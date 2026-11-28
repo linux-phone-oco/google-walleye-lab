@@ -15305,7 +15305,7 @@ Note
 : The author, 2026-11-28 (relayed by the Top): he looks at the osfact image only 'if that image has everything that we discovered working and made working'. Display first, then NFC and the modem (one agent at a time).
 
 Blocked by
-: walleye-osfact-nfc-open-step-cut
+: walleye-osfact-shell-death-wider-read
 
 About
 : walleye-display-s6e3fa5
@@ -15836,6 +15836,31 @@ Needs
 
 Proof
 : the procedure runs the open, the gpio debugfs read, i2cdetect on blsp2_i2c2 and the clk_summary read as four steps in that order, each logging the uptime it answered, the dead-shell record naming the last step that answered; steps tests and a dry run pass; image unchanged (5e294989)
+
+Rank
+: 16
+
+
+<a id="walleye-osfact-shell-death-wider-read"></a>
+### What kills the USB shell at check 13 on the osfact display+NFC image: what the shell and NFC share on msm8998, what stock Android does at the open, and who else saw it
+
+Status
+: open
+
+Note
+: The Top 2026-11-28 (the hindrance rule): three runs stopped at check 13 (PRs 1447, 1451, 1455); the cut landed (#1459) before this read, so the display run waits on it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-28
+
+Needs
+: research
+
+Proof
+: a research row, read only, with sources: what the USB gadget shell and NFC share on msm8998 (blsp2 i2c, the NFC IRQ and gpio93, the USB PHY and its clocks, the watchdog, mmcc clocks under clk_summary), what stock Android's logs and NFC HAL do at the open, whether OnePlus 5 mainline or sdm845 phones saw a freeze on NFC open or a clk_summary read; it names the likeliest cause and what the cut run (#1459's four steps) must record to test it, ending in backlog rows
 
 Rank
 : 16
