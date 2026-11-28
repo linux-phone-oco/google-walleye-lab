@@ -15304,9 +15304,6 @@ Status
 Note
 : The author, 2026-11-28 (relayed by the Top): he looks at the osfact image only 'if that image has everything that we discovered working and made working'. Display first, then NFC and the modem (one agent at a time).
 
-Waits
-: the Top's whole-stack research (decision 2026-11-28-walleye-holds-for-the-whole-stack-research)
-
 Blocked by
 : walleye-osfact-judge-and-window-agree
 
