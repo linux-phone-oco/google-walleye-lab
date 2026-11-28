@@ -15945,3 +15945,31 @@ Proof
 
 Rank
 : 31
+
+
+<a id="walleye-declare-self-reboot-window"></a>
+### device.toml declares self_reboot_window = 180 on walleye's test images that end themselves (the osfact display+NFC image, the modem image)
+
+Status
+: open
+
+Note
+: Orchestration 2026-11-29: from the stack research's chain (osfact-image-self-reboot-window).
+
+Waits
+: walleye's procedures locking an lpoco-attended on the lpoco-manifest that reads [images.NAME] self_reboot_window (lab-tools #537; orchestration sends the tag)
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-28
+
+Needs
+: build
+
+Proof
+: device.toml has self_reboot_window = 180 on each image whose init reboots itself (cited from its init: the 180 s window); bin/check-device-toml.sh and bin/attended check pass; the harness then uses the declared window, not a constant
+
+Rank
+: 18
