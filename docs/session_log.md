@@ -11776,3 +11776,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-28-osfact-check-13-cut-into-four-timed-steps"></a>
+### osfact check 13 cut into four timed steps
+
+Entry date
+: 2026-11-28
+
+Done
+: OPEN_PIECES in nfc_boot.rs: open, gpio table, i2cdetect, clk_summary last, each its own shell line, raw file and uptime line; the osfact entry runs them in that order; the judge joins the four files into open.txt and verdict.txt. Tests first (seen failing), 583 pass, clippy and fmt clean, dry run 19 steps.
+
+Considered
+: keeping the gpio-before read inside the open piece
+
+Rejected
+: gpio-before read: the decision puts the open first and a debugfs read in the open piece would blur which step hangs; pin movement is said 'not known yet' in the cut read. nfc-boot keeps the one-line open.
+
+About
+: walleye-bootimage

@@ -15820,10 +15820,10 @@ Rank
 ### osfact-display-nfc's check 13 cut into its pieces, each its own step with the uptime after it: the nfc0 open, the gpio read, i2cdetect, the clk_summary read last
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run. Suspect, not measured: reading clk_summary on the display kernel touches mmcc clocks whose power domain may be off, which can hang the bus (the NFC-only kernel had no display and ran the same compound step). Then one keeper run of walleye-osfact-image-display.
+: Built: osfact-display-nfc runs the open as four timed steps (the nfc0 open, the gpio read, the i2cdetect read, the clk_summary read last), nfc_boot.rs OPEN_PIECES; steps tests 583 pass, dry run passes 19 steps, image unchanged (5e294989). Next: the keeper's run of walleye-osfact-image-display; uptimes.txt names the last piece that answered.
 
 About
 : walleye-bootimage
