@@ -52,10 +52,26 @@ fn main() {
         judged.hold(lab.timed("the display read", display.the_signs_are_read_and_judged())),
     );
     check_from("nfc-present is run and the kernel's nxp-nci lines are read and kept", "research:walleye-nfc-image-built", judged.alongside(lab.timed("the nfc read", nfc.the_nfc_is_read())));
+    // the open read in its four pieces, each with its uptime (decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run): the last piece answered is where a dead shell stopped
     check_from(
-        "nfc0 is opened, the pins, the bus and the clock are read around it",
+        "nfc0 is opened (the opener's answer is kept)",
         "research:walleye-nfc-clock-and-minus-121",
-        judged.alongside(lab.timed("the nfc0 open", nfc.the_nfc0_is_opened_and_the_pins_read())),
+        judged.alongside(lab.timed("the nfc0 open", nfc.the_nfc0_is_opened())),
+    );
+    check_from(
+        "the gpio pin table is read from debugfs after the open",
+        "research:walleye-nfc-clock-and-minus-121",
+        judged.alongside(lab.timed("the gpio read", nfc.the_gpio_table_is_read())),
+    );
+    check_from(
+        "i2cdetect reads the bus of the node",
+        "research:walleye-nfc-clock-and-minus-121",
+        judged.alongside(lab.timed("the i2cdetect read", nfc.the_bus_is_probed())),
+    );
+    check_from(
+        "clk_summary is read last, and the four answers are judged",
+        "research:walleye-nfc-clock-and-minus-121",
+        judged.alongside(lab.timed("the clk_summary read", nfc.the_clock_summary_is_read())),
     );
     check_from(
         "the display was clean on this kernel: no passthrough, no fault, no warning, connected, drm up",

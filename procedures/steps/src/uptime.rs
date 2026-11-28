@@ -289,16 +289,17 @@ mod procedure_order {
         let shell = at("shell_answers_and_the_image_has_its_delay");
         let display = at("the_signs_are_read_and_judged");
         let read = at("the_nfc_is_read");
-        let open = at("the_nfc0_is_opened_and_the_pins_read");
+        let open = at("the_nfc0_is_opened()");
+        let clock = at("the_clock_summary_is_read()");
         let judged = at("give_back()");
         assert!(
-            shell < display && display < read && read < open && open < judged,
-            "{shell} {display} {read} {open} {judged}"
+            shell < display && display < read && read < open && open < clock && clock < judged,
+            "{shell} {display} {read} {open} {clock} {judged}"
         );
         assert_eq!(
             src.matches(".timed(").count(),
-            4,
-            "the shell, the display, the nfc read and the open are each timed"
+            7,
+            "the shell, the display, the nfc read and the four pieces of the open are each timed"
         );
     }
 }
