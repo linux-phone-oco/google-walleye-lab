@@ -11860,3 +11860,18 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-29-0030-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-28
+
+Done
+: walleye-keeper run 4 of osfact-display-nfc-on-the-pixel-2: 20 of 20 steps pass, shell alive through the nfc0 open (the earlier stops were the harness deadman). Way back ran: Android slot b, adb device, stock z21 kept; nothing flashed. No go was open.
+
+Considered
+: next: walleye-osfact-image-display's open proof (glass and getty on an osfact install root) waits on the install image; walleye coordinator to name the next phone item

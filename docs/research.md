@@ -10277,3 +10277,22 @@ About
 
 Material
 : research/osfact/2026-11-28-stack-whole/
+
+
+<a id="walleye-osfact-display-nfc-run-4-all-20-steps-pass"></a>
+### walleye-osfact-display-nfc-run-4-all-20-steps-pass
+
+Date
+: 2026-11-28
+
+Brief
+: osfact display+nfc run 4 (after judge-and-window fix #1467): all 20 steps pass; shell alive past the nfc0 open (uptime 20 s); display clean, NFC DEV_UP acked; harness deadman was the cause
+
+Question
+: Does the osfact display+NFC image's shell survive the nfc0 open once the judge counts the done line and the display wait fits the init's window?
+
+Found
+: Run 4 passed 20 of 20. Display read at 9 s: no passthrough, 0 faults, 0 rcg warnings, 0 DSI -110, 13/13 modules, connector connected, drm up (panel_bound and crtc_active not known yet: no captured text). nfc0 open at 10-20 s: gpio116 (VEN) went high, nxp-nci irq count 0 to 8, chip answered NCI init (DEV_UP after CORE_RESET and CORE_INIT), no tag in range. The shell answered through i2cdetect and clk_summary; way back to Android slot b worked (z21 kept). The earlier three stops (runs 1-3) were the harness's own deadman, not the NFC open. Pstore not readable after the way back (empty): not known yet. Glass and getty on tty1 still owed: needs the Alpine root of an osfact install; item walleye-osfact-image-display stays open. Used by run 4; no go was open.
+
+About
+: walleye-display-s6e3fa5
