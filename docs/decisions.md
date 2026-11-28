@@ -4884,3 +4884,28 @@ Scope
 
 Tracked by
 : walleye-osfact-nfc-open-step-cut
+
+
+<a id="2026-11-28-walleye-holds-for-the-whole-stack-research"></a>
+### 2026-11-28-walleye-holds-for-the-whole-stack-research
+
+Date
+: 2026-11-28
+
+Brief
+: walleye holds every phone run and the check-13 cut while one research lead looks at the whole stack, on the author's word
+
+Decision
+: No walleye phone run, no cut run, no new launch until the Top's whole-stack research reports; a look-around builder already running may finish its read and report. walleye-osfact-image-display waits on that research.
+
+Why
+: The author, 2026-11-28 (relayed by the Top): 'maybe that problem should not exist at all, and something is faulting in how big picture comes together, how we fit this all together, and maybe we reimplement a wheel with something that is well known in the world'.
+
+Rejected
+: Running the four-step cut now: it tests a position in a stack the author asks to look at whole first.
+
+About
+: walleye-bootimage
+
+Scope
+: the walleye lane
