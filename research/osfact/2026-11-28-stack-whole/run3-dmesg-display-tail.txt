@@ -1,0 +1,9 @@
+[    6.030498] walleye-display: insmod /lib/modules/7.3.0-00011-gb24d9bc68235-dirty/kernel/drivers/soc/qcom/mdt_loader.ko
+[    6.038932] walleye-display: ok
+[    6.039195] walleye-display: insmod /lib/modules/7.3.0-00011-gb24d9bc68235-dirty/kernel/drivers/soc/qcom/ubwc_config.ko
+[    6.048023] walleye-display: ok
+[    6.048279] walleye-display: insmod /lib/modules/7.3.0-00011-gb24d9bc68235-dirty/kernel/drivers/gpu/drm/msm/msm.ko
+[    6.168885] walleye-display: ok
+[    6.169185] walleye-display: insmod /lib/modules/7.3.0-00011-gb24d9bc68235-dirty/kernel/drivers/gpu/drm/panel/panel-samsung-s6e3fa5.ko
+[    6.175856] walleye-display: ok
+[    6.176018] walleye-display: modules done

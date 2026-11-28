@@ -15308,7 +15308,7 @@ Waits
 : the Top's whole-stack research (decision 2026-11-28-walleye-holds-for-the-whole-stack-research)
 
 Blocked by
-: walleye-osfact-shell-death-wider-read
+: walleye-osfact-judge-and-window-agree
 
 About
 : walleye-display-s6e3fa5
@@ -15848,10 +15848,10 @@ Rank
 ### What kills the USB shell at check 13 on the osfact display+NFC image: what the shell and NFC share on msm8998, what stock Android does at the open, and who else saw it
 
 Status
-: open
+: done
 
 Note
-: The Top 2026-11-28 (the hindrance rule): three runs stopped at check 13 (PRs 1447, 1451, 1455); the cut landed (#1459) before this read, so the display run waits on it.
+: Answered twice the same day: research walleye-osfact-shell-and-nfc-share-what (the open's aftermath, suspect) and research walleye-osfact-check-13-is-the-harness-own-deadman (research-stack, timed: the judge's 170 s wait for a done line the image never says, then the init's own 180 s self-reboot; it explains each run's stop, the other does not explain run 2's 168 s alive after the open). Decision 2026-11-28-walleye-osfact-judge-and-window-agree; next walleye-osfact-judge-and-window-agree.
 
 About
 : walleye-bootimage
@@ -15867,3 +15867,84 @@ Proof
 
 Rank
 : 16
+
+
+<a id="walleye-osfact-judge-and-window-agree"></a>
+### osfact display+nfc: the judge counts the image's done line and the procedure's steps fit inside the init's self-reboot window
+
+Status
+: open
+
+Note
+: Research walleye-osfact-check-13-is-the-harness-own-deadman. Image unchanged if LOOP_DONE is widened; a rebuilt ramdisk if display-load is changed (then a new sha256 declared). The cut steps (#1459) can stay. Then the keeper reruns walleye-osfact-image-display.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-28
+
+Needs
+: build
+
+Proof
+: display_smmu::tests::the_judge_counts_the_done_line_the_osfact_display_load_says un-ignored and passing; a test that the osfact display+nfc procedure's bounds end before the init's 180 s window (as modem_boot's window tests); steps tests and a dry run pass
+
+Rank
+: 16
+
+
+<a id="walleye-modem-by-root-services"></a>
+### walleye's modem runs from the booted root's services (udev, udev-trigger, dbus, ModemManager, rmtfs, pd-mapper, tqftpserv) instead of mm-up's udevd and uevent replay in a chroot
+
+Status
+: open
+
+Note
+: The chroot binds and udev-by-hand (decisions 2026-11-27-walleye-mm-up-starts-udevd-for-the-candidate-tags, -replays-by-uevent-writes) come from entering a root instead of booting it. mm-up stays until this passes.
+
+Waits
+: lab-tools alpine-test-root-runs-its-services (docs decision 2026-11-28-test-image-boots-its-root-by-a-real-init)
+
+About
+: modem-calls
+
+Opened
+: 2026-11-28
+
+Needs
+: build
+
+Proof
+: walleye-modem-up passes on the osfact image entered by switch_root, with no mm-up step
+
+Rank
+: 30
+
+
+<a id="walleye-nfc-by-neard"></a>
+### nfc0 brought up and polled by neard (nfctool) on the booted root, beside walleye-nfc-up's known answer
+
+Status
+: open
+
+Note
+: Decision 2026-11-28-test-image-boots-its-root-by-a-real-init: neard is Alpine's (community 0.20); walleye-nfc-up is kept as the bring-up probe until neard is measured here.
+
+Waits
+: lab-tools alpine-test-root-runs-its-services
+
+About
+: nfc
+
+Opened
+: 2026-11-28
+
+Needs
+: phone
+
+Proof
+: nfc-present passes and nfctool's poll ends with no target (the known case, walleye-nfc-poll-no-tag-run) on the osfact image
+
+Rank
+: 31

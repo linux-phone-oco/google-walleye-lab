@@ -10255,3 +10255,25 @@ About
 
 Material
 : research/nfc/2026-11-28-osfact-display-nfc/
+
+
+<a id="walleye-osfact-check-13-is-the-harness-own-deadman"></a>
+### walleye-osfact-check-13-is-the-harness-own-deadman
+
+Date
+: 2026-11-28
+
+Brief
+: The osfact shell death at check 13 is our harness: the judge waits 170 s for a done line the image never says, then the init's own 180 s deadman reboots the phone
+
+Question
+: Why does walleye's osfact display+NFC image lose the lab's telnet shell at the same check in three runs (PRs 1447, 1451, 1455), and is it the device at all? (item walleye-osfact-shell-death-wider-read, before the cut run)
+
+Found
+: Read from main and the kept runs, nothing run. (1) The ramdisk's init is build/initramfs-osfact-display/init (slpi's z14 lineage): its watchdog petter pets for 90 beats of 2 s and then does reboot -f (sysrq b behind it) - a self-reboot at ~180 s uptime, the deadman every bring-up ramdisk carries. (2) Its display-load says 'walleye-display: modules done' (run 3 dmesg.txt line 373, uptime 6.18 s); DisplaySmmu::the_signs_are_read_and_judged waits until loop_is_done, which wants a line ending 'display modules: done' (display_boot.rs LOOP_DONE, the line init-display and ramroot's init say) - never seen, so it reads dmesg every 2 s for all of boot.device_wait (170 s). (3) Run 3 uptimes.txt: shell at 5 s, the display read answered at 176 s (verdict 'finished false' though 13 of 13 ok), nfc read at 176 s, then the nfc0 open (a 10 s poll) never answered and no new connection: it began ~181 s, at the deadman. Run 2 (NFC first): nfc files at 22:00:04-15 with the log ending at 2.3 s (boot ~22:00:00), then the display wait, then dmesg asked at ~22:03:03 = uptime ~183 s: dead (the 'dmesg stall' and the 'shell dies after the NFC open' are this one event). Run 1 has the same order and stop; its host times are not kept (not known yet, the same flow). The empty pstore fits a reboot -f, not a crash. The harness knows the window elsewhere (modem_boot INIT_WINDOW_S = 180, touch SELF_REBOOT_S) but display_smmu was written against init-display's 600 s hold and osfact reused slpi's init: two names for one 'done' and two deadman windows, neither declared by the image. Of the shared candidates the item names, the watchdog is the one - our own init's petter, not the SoC; blsp2 i2c, gpio93, the USB PHY clocks and mmcc under clk_summary are not needed to explain any run, and stock Android's NFC HAL and other phones' reports were not read (not needed once the clock explains each stop). The cut steps of #1459 would stop at the first piece after ~176 s. Failing test: display_smmu::tests::the_judge_counts_the_done_line_the_osfact_display_load_says (ignored in CI, fails with --ignored). Against research walleye-osfact-shell-and-nfc-share-what (same day, 'what the open leaves behind'): its run 2 evidence holds - the open's compound read answered whole - but that answer is at 22:00:15 (uptime ~15 s) and the shell was still there until the display read's 170 s wait ended (~22:03:03, uptime ~183 s): about 168 s alive after the open, not seconds; in run 3 the open began at ~181 s. The open is followed by the death in every run only because the procedure's order puts it near the 180 s mark.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-28-stack-whole/

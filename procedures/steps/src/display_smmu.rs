@@ -716,4 +716,23 @@ mod tests {
             assert!(!code.contains("adb(&[\"root\"])"), "{file}");
         }
     }
+
+    /// The osfact image's display-load says its own done line (run 3's kept log: `[    6.176018] walleye-display: modules done`),
+    /// and the judge waits for LOOP_DONE: never counted, so the display read waits all of device_wait (170 s) and the NFC open
+    /// starts at uptime ~176 s, inside the slpi init's self-reboot at ~180 s (research walleye-osfact-check-13-is-the-harness-own-deadman).
+    #[test]
+    #[ignore = "failing until backlog walleye-osfact-judge-and-window-agree: the judge does not count the osfact display-load's done line"]
+    fn the_judge_counts_the_done_line_the_osfact_display_load_says() {
+        let script = include_str!("../../../build/initramfs-osfact-display/display-load");
+        let said = script
+            .lines()
+            .filter_map(|l| l.split("echo \"").nth(1)?.split('"').next())
+            .find(|t| t.contains("done"))
+            .expect("display-load says a done line");
+        assert!(
+            loop_is_done(&format!("[    6.176018] {said}\n")),
+            "the judge waits for '{}'; the osfact display-load says '{said}'",
+            crate::display_boot::LOOP_DONE
+        );
+    }
 }
