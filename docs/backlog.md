@@ -15963,7 +15963,7 @@ Note
 : Orchestration 2026-11-29: from the stack research's chain (osfact-image-self-reboot-window).
 
 Waits
-: walleye's procedures locking an lpoco-attended on the lpoco-manifest that reads [images.NAME] self_reboot_window (lab-tools #537; orchestration sends the tag)
+: walleye's procedures locking the lpoco-attended release that carries lab-tools #541 (orchestration's chain sends the tag); lab-tools' switch_root chain waits on this proof
 
 About
 : walleye-bootimage
@@ -15975,7 +15975,7 @@ Needs
 : build
 
 Proof
-: device.toml has self_reboot_window = 180 on each image whose init reboots itself (cited from its init: the 180 s window); bin/check-device-toml.sh and bin/attended check pass; the harness then uses the declared window, not a constant
+: device.toml has self_reboot_window = 180 on [images.osfact-display-nfc] (and the modem image), cited from its init's window; the osfact-display-nfc procedure's steps carry .within() (lab-tools #541: Step::within, boot_once opens the window); a dry run whose step bounds pass the window is refused naming the steps, and the real procedure's dry run passes; bin/check-device-toml.sh and bin/attended check pass
 
 Rank
-: 18
+: 16
