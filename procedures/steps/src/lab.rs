@@ -47,25 +47,86 @@ impl Lab {
         Shell::open(&self.s.address, self.s.port, Duration::from_secs(wait))
     }
 
+    /// A new connection whose shell has answered `echo up-42`: a line sent before the shell starts can be lost, so a connection is trusted only after this.
+    pub fn shell_that_answers(&self) -> Result<Shell, String> {
+        let mut sh = self.shell(5)?;
+        let said = sh.run("echo up-$((6*7))", Duration::from_secs(5))?;
+        if said.contains("up-42") {
+            Ok(sh)
+        } else {
+            Err(format!("the shell said: {said}"))
+        }
+    }
+
     /// The phone's shell, tried until it answers or `device_wait` is over: the gadget on the bus is not yet telnetd.
     pub fn shell_when_up(&self) -> Result<Shell, String> {
         let until = Instant::now() + Duration::from_secs(self.s.device_wait);
         loop {
-            let up = self.shell(5).and_then(|mut sh| {
-                let said = sh.run("echo up-$((6*7))", Duration::from_secs(5))?;
-                if said.contains("up-42") {
-                    Ok(sh)
-                } else {
-                    Err(format!("the shell said: {said}"))
-                }
-            });
-            match up {
+            match self.shell_that_answers() {
                 Ok(sh) => return Ok(sh),
                 Err(e) if Instant::now() >= until => {
                     return Err(format!("no shell within {} s: {e}", self.s.device_wait))
                 }
                 Err(_) => std::thread::sleep(Duration::from_secs(2)),
             }
+        }
+    }
+
+    /// What the phone is asked on a new connection when `dmesg` was not answered: how long it has been up, its load, and which processes wait where. It keeps the evidence of a stall (a kernel
+    /// that is wedged, a line lost on a fresh connection and a blocked reader leave different files); it does not decide the cause (research walleye-osfact-display-dmesg-silent-read).
+    pub const STALL_PROBE: &'static str =
+        "cat /proc/uptime /proc/loadavg; (ps -o pid,stat,wchan,args 2>&1 || ps 2>&1)";
+
+    /// The phone's kernel log, bounded by `wait`. A `dmesg` not answered in time is not the end of the read: the lines that did come are kept (`dmesg-partial.txt`), the phone is asked
+    /// on a NEW connection whether it lives ([`Lab::STALL_PROBE`], kept as `dmesg-stall.txt`), and `dmesg` is asked there once more; if that answers, `sh` becomes the new connection
+    /// and the log is the answer, said on the way. Otherwise the error says how many lines came and whether a new connection answers: not known yet, never a verdict on the log.
+    pub fn read_dmesg(&self, sh: &mut Shell, wait: Duration) -> Result<String, String> {
+        let (lines, ended) = sh.run_partial("dmesg", wait)?;
+        if ended {
+            return Ok(lines.join("\n"));
+        }
+        // the evidence is kept redacted (the serial is in the command line) and a failed save is said, never a reason to give up the read
+        let kept = |name: &str, text: &str| {
+            if let Err(e) = self.save(name, &crate::touch::redact(text)) {
+                println!("NOT KNOWN YET: {name} could not be kept: {e}");
+            }
+        };
+        kept("dmesg-partial.txt", &lines.join("\n"));
+        let mut fresh = match self.shell_that_answers() {
+            Ok(f) => f,
+            Err(e) => {
+                kept(
+                    "dmesg-stall.txt",
+                    &format!("no new connection answers: {e}"),
+                );
+                return Err(format!(
+                    "`dmesg` was not answered within {} s ({} lines came, kept in dmesg-partial.txt) and no new connection answers ({e}): the phone's shell is not known yet",
+                    wait.as_secs(),
+                    lines.len()
+                ));
+            }
+        };
+        let probe = match fresh.run(Self::STALL_PROBE, Duration::from_secs(10)) {
+            Ok(p) => p,
+            Err(e) => format!("the probe was not answered: {e}"),
+        };
+        kept("dmesg-stall.txt", &probe);
+        match fresh.run("dmesg", wait) {
+            Ok(text) => {
+                println!(
+                    "  dmesg was not answered on the first connection within {} s ({} lines came); the new connection answered ({} lines); kept: dmesg-partial.txt, dmesg-stall.txt",
+                    wait.as_secs(),
+                    lines.len(),
+                    text.lines().count()
+                );
+                *sh = fresh;
+                Ok(text)
+            }
+            Err(_) => Err(format!(
+                "`dmesg` was not answered within {} s on two connections ({} lines came on the first, kept in dmesg-partial.txt); a new connection answers other commands (dmesg-stall.txt holds its uptime, load and processes)",
+                wait.as_secs(),
+                lines.len()
+            )),
         }
     }
 
@@ -413,6 +474,122 @@ mod tests {
         assert!(d.join("sysrq-sent").exists(), "the second way was not sent");
         assert!(e.contains("did not come back to Android"), "{e}");
         assert!(e.contains(POWER_HOLD), "{e}");
+    }
+
+    /// source: a kernel log a phone printed, 378 lines and 27 KB (tests/fixtures/phone-text/SOURCES.toml, display-b-r5-smmu-id-dmesg-20261128.cap) - the size run 1's `dmesg` had to carry.
+    const CAPTURED_DMESG: &str =
+        include_str!("../../../tests/fixtures/phone-text/display-b-r5-smmu-id-dmesg-20261128.cap");
+
+    fn dmesg_lab(name: &str, port: u16) -> Lab {
+        let lab = lab_in(name, None);
+        let mut s = (*lab.s).clone();
+        s.port = port;
+        s.out = lab.s.lab.join("out");
+        Lab::new(Rc::new(s))
+    }
+
+    #[test]
+    fn a_captured_log_of_the_real_size_is_read_whole_within_its_bound() {
+        let port = crate::phone::fake::phone(vec![("dmesg", CAPTURED_DMESG)], vec![]);
+        let lab = dmesg_lab("dmesg-size", port);
+        let mut sh = lab.shell(5).unwrap();
+        let t = Instant::now();
+        let text = lab.read_dmesg(&mut sh, Duration::from_secs(20)).unwrap();
+        assert!(t.elapsed() < Duration::from_secs(5), "{:?}", t.elapsed());
+        assert_eq!(text.lines().count(), CAPTURED_DMESG.lines().count());
+        assert!(
+            !lab.s.out.join("dmesg-partial.txt").exists(),
+            "a read that ended keeps no stall files"
+        );
+    }
+
+    #[test]
+    fn a_first_dmesg_that_is_never_answered_is_asked_again_on_a_new_connection_and_the_stall_is_kept(
+    ) {
+        // the first asker of "dmesg" on any connection hangs (the stand-in's `?once=`), the next gets the log
+        let port = crate::phone::fake::phone(
+            vec![
+                ("dmesg", "?once=[    0.1] first\n[    0.2] second"),
+                ("echo up-", "up-42"),
+                ("cat /proc/uptime", "17.5 3.0\n0.00 0.00 0.00 1/80 600\n  PID STAT WCHAN ARGS\n    1 S    -     init"),
+            ],
+            vec![],
+        );
+        let lab = dmesg_lab("dmesg-retry", port);
+        let mut sh = lab.shell(5).unwrap();
+        let text = lab.read_dmesg(&mut sh, Duration::from_secs(2)).unwrap();
+        assert_eq!(text, "[    0.1] first\n[    0.2] second");
+        let stall = std::fs::read_to_string(lab.s.out.join("dmesg-stall.txt")).unwrap();
+        assert!(
+            stall.contains("17.5 3.0") && stall.contains("init"),
+            "{stall}"
+        );
+        assert!(lab.s.out.join("dmesg-partial.txt").exists());
+        // `sh` is the connection that answered: it works for the commands after
+        assert_eq!(sh.run("dmesg", Duration::from_secs(2)).unwrap(), text);
+    }
+
+    #[test]
+    fn the_lines_that_came_before_a_stall_are_kept_redacted_and_counted() {
+        // a dmesg that prints two lines (the second the command line, serial in it: the phone's own format, from the captured log's line) and then never ends
+        let port = crate::phone::fake::phone(
+            vec![
+                ("dmesg", "?partial=[    0.0] Linux version 7\n[    0.0] Kernel command line: ignore_loglevel androidboot.serialno=SECRET123 panic=5"),
+                ("echo up-", "up-42"),
+                ("cat /proc/uptime", "17.5 3.0"),
+            ],
+            vec![],
+        );
+        let lab = dmesg_lab("dmesg-partial", port);
+        let mut sh = lab.shell(5).unwrap();
+        let e = lab.read_dmesg(&mut sh, Duration::from_secs(2)).unwrap_err();
+        assert!(e.contains("2 lines came"), "{e}");
+        let kept = std::fs::read_to_string(lab.s.out.join("dmesg-partial.txt")).unwrap();
+        assert!(
+            kept.contains("Linux version 7") && kept.contains("ignore_loglevel"),
+            "{kept}"
+        );
+        assert!(
+            kept.contains("androidboot.serialno=REDACTED") && !kept.contains("SECRET123"),
+            "{kept}"
+        );
+    }
+
+    #[test]
+    fn a_dmesg_never_answered_on_two_connections_ends_the_read_within_two_bounds_as_not_known_yet()
+    {
+        let port = crate::phone::fake::phone(
+            vec![
+                ("dmesg", "?"),
+                ("echo up-", "up-42"),
+                ("cat /proc/uptime", "17.5 3.0"),
+            ],
+            vec![],
+        );
+        let lab = dmesg_lab("dmesg-stall", port);
+        let mut sh = lab.shell(5).unwrap();
+        let t = Instant::now();
+        let e = lab.read_dmesg(&mut sh, Duration::from_secs(2)).unwrap_err();
+        assert!(t.elapsed() < Duration::from_secs(12), "{:?}", t.elapsed());
+        assert!(
+            e.contains("two connections") && e.contains("0 lines came"),
+            "{e}"
+        );
+        let stall = std::fs::read_to_string(lab.s.out.join("dmesg-stall.txt")).unwrap();
+        assert!(
+            stall.contains("17.5 3.0"),
+            "the probe was asked and kept: {stall}"
+        );
+    }
+
+    #[test]
+    fn a_new_connection_that_does_not_answer_its_handshake_is_said_and_no_connection_is_trusted() {
+        let port = crate::phone::fake::phone(vec![("dmesg", "?")], vec![]);
+        let lab = dmesg_lab("dmesg-gone", port);
+        let mut sh = lab.shell(5).unwrap();
+        // the stand-in's one hung connection holds the port, but the next `echo up-42` is answered "" (no table row): no handshake
+        let e = lab.read_dmesg(&mut sh, Duration::from_secs(2)).unwrap_err();
+        assert!(e.contains("no new connection answers"), "{e}");
     }
 
     #[test]

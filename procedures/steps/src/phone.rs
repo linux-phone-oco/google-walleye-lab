@@ -253,6 +253,14 @@ pub(crate) mod fake {
                                 Some(text) => text,
                                 None => answer,
                             };
+                            // "?partial=TEXT" writes TEXT, then never ends: the lines of a command that stalls midway
+                            if let Some(text) = answer.strip_prefix("?partial=") {
+                                for a in text.lines() {
+                                    let _ = write!(c, "{a}\r\n");
+                                }
+                                std::thread::sleep(std::time::Duration::from_secs(120));
+                                return;
+                            }
                             if answer == "?" {
                                 std::thread::sleep(std::time::Duration::from_secs(120));
                                 return;
