@@ -15254,6 +15254,9 @@ Status
 Note
 : binds readable on main 2026-11-28 (lpoco-attended 0.46.13 on lpoco-manifest 0.56.7, #1401; osfact 0.4.0, #1398): add [install.root] binds (proc, sys, dev) to device.toml, moving device.toml's lpoco-lab pin to a release that reads it if bin/check-device-toml.sh refuses it. | From run 4 (PR 1392). walleye's data: its own Alpine profile (ModemManager, dbus, udev in the package set; today runs use lab-tools' fixture alpine.toml) and ipa_fws in the parts' ramdisk; lab-tools': the binds (osfact-enter-binds). The pieces exist in walleye's modem boot (build/modem-mm-rootfs.nix, the firmware tar, mm-up's binds).
 
+Waits
+: lab-tools' install root with services (the Top 2026-11-28: the modem joins by root services, walleye-modem-by-root-services, after lab-tools' switch_root into OpenRC)
+
 About
 : modem-calls
 
@@ -15303,6 +15306,9 @@ Status
 
 Note
 : Not as built (research-stack, the Top 2026-11-28): the five-step cut would answer until ~176 s and stop at whatever came next, telling nothing. After walleye-osfact-judge-and-window-agree, the one run's outcomes are: the shell dead within seconds of the NFC open means the open's aftermath (research walleye-osfact-shell-and-nfc-share-what, #1462); the shell alive ~170 s, clear of the init's reboot, means the harness was the cause. Timeline: docs research/osfact/2026-11-28-stack-whole/timeline.md. | The author, 2026-11-28 (relayed by the Top): he looks at the osfact image only 'if that image has everything that we discovered working and made working'. Display first, then NFC and the modem (one agent at a time).
+
+Waits
+: lab-tools' install root for the osfact image (switch_root into the Alpine root with OpenRC and its getty; the stack research's chain), for the glass and login proof; the kernel side passed in run 4 (#1471: 13/13 modules, 0 SMMU faults, drm and fbcon)
 
 Blocked by
 : walleye-osfact-judge-and-window-agree
@@ -15461,10 +15467,10 @@ Rank
 ### If the reset alone is not clean with the SMMU on: msm maps the reserved splash region 1:1 in its own domain before attach (stock Android's way), as a patch for dri-devel/iommu
 
 Status
-: open
+: dropped
 
 Note
-: Researched 2026-11-28 (PR 1427): fallback only; waits on walleye-display-identity-client-list-try
+: dropped 2026-11-29: not needed, the identity-list fix works (#1435, #1471)
 
 Blocked by
 : walleye-display-identity-client-list-try
@@ -15489,10 +15495,10 @@ Rank
 ### Read where the bootloader's framebuffer really is (stock dtb says 0x9d600000+0x2400000, OnePlus reserves 0x9d400000)
 
 Status
-: open
+: dropped
 
 Note
-: Settles which region a reserved-memory node declares; walleye's dts reserves nothing now.
+: dropped 2026-11-29: the splash map-before-attach fallback is not needed - the identity-list fix keeps the display lit with the SMMU on (#1435, witnessed; #1471)
 
 About
 : walleye-display-s6e3fa5
