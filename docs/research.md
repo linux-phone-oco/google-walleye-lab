@@ -10192,3 +10192,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-osfact-display-nfc-run-2-shell-dies-after-nfc-open"></a>
+### walleye-osfact-display-nfc-run-2-shell-dies-after-nfc-open
+
+Date
+: 2026-11-28
+
+Brief
+: osfact-display-nfc run 2: checks 1-12 pass again; after check 12 the telnet shell is dead (no dmesg, no new connection): same place twice, so not the dmesg read
+
+Question
+: Does the dmesg stall at check 13 clear with the keep-probe-retry read, or is the shell gone?
+
+Found
+: Run 2 (22:03): nfc-present passes, nfc0 opened and DEV_UP acked, poll: no target. Then check 13: dmesg not answered in 20 s (0 lines) and a new connection to 172.16.43.1:23 times out. So the phone's shell is gone after the NFC open, not slow: the retry read ruled out a slow dmesg. The way back ran, Android b, adb device, no pstore console (sysrq b path leaves none). Both runs died right after check 12 (the NCI open and poll); the display half was never reached. Cause not known yet: candidates are the NFC poll or the open taking the phone down or its USB gadget; next is to run the display half alone (osfact-display-ramdisk) and the NFC half alone (osfact-nfc-ramdisk) to see which one the shell dies with.
+
+About
+: walleye-display-s6e3fa5

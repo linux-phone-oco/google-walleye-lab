@@ -11719,3 +11719,21 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-28-2210-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-28
+
+Done
+: walleye-keeper run 2 of osfact-display-nfc-on-the-pixel-2: checks 1-12 pass, then the shell is dead at check 13 (no dmesg, no new connection) - same place as run 1; way back ran: Android slot b, adb device, stock z21 kept. Research walleye-osfact-display-nfc-run-2-shell-dies-after-nfc-open. No go was open, nothing to close.
+
+Considered
+: next: split the run - the display half alone (osfact-display-ramdisk) and the NFC half alone (osfact-nfc-ramdisk) - to see which half loses the shell; for the coordinator, a turning point (fails twice, reason not in the logs)
+
+About
+: walleye-display-s6e3fa5
