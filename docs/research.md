@@ -10211,3 +10211,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-osfact-display-nfc-run-3-shell-dies-at-the-nfc0-open"></a>
+### walleye-osfact-display-nfc-run-3-shell-dies-at-the-nfc0-open
+
+Date
+: 2026-11-28
+
+Brief
+: osfact display+nfc run 3 (display read first): display read and nfc-present pass, then the shell dies at the nfc0 open (check 13); the display half is not what kills it
+
+Question
+: With the display read first and the uptime at each step, which step loses the telnet shell: the display read or the NFC open?
+
+Found
+: Run 3 (reordered image): shell up at 5 s; check 11 display read ran (13 of 13 modules ok, no passthrough, 0 smmu faults, connector connected, drm initialized; verdict not clean only because the init had not finished the list and panel_bound/crtc_active stay not known yet) answered at uptime 176 s; check 12 nfc-present passed (nfc0 from nxp-nci) answered at 176 s; check 13 (walleye-nfc-up open of nfc0 with gpio/i2c/clock reads) got no answer in 60 s and no new connection. So the shell dies at or after the nfc0 open, never at the display read; runs 1 and 2 stopped at the same place after the NFC open. The pstore on way back held no console-ramoops (not known yet what the kernel said). Way back ran: Android slot b, adb device. Nothing flashed. Open: which of the check 13 commands hangs the phone (the nfc open, the i2cdetect on c1b6000.i2c, or the debugfs reads); the next cut is the open alone, then the i2cdetect.
+
+About
+: walleye-display-s6e3fa5

@@ -11758,3 +11758,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-28-2300-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-28
+
+Done
+: walleye-keeper run 3 of osfact-display-nfc-on-the-pixel-2 (display read first): shell up, display read and nfc-present pass, shell dead at check 13 (the nfc0 open with the gpio, i2c and clock reads) - the third run to stop after the NFC open; the display half is cleared. Way back ran: Android slot b, adb device, stock z21 kept; nothing flashed. No go was open, nothing to close. Research walleye-osfact-display-nfc-run-3-shell-dies-at-the-nfc0-open.
+
+Considered
+: next: cut check 13 into its commands (open alone, i2cdetect alone, debugfs reads alone) over one run each, shell asked between; a turning point for the walleye coordinator (three stops at one place, reason not in the logs, no pstore console)
+
+About
+: walleye-display-s6e3fa5
