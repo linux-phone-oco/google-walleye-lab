@@ -11839,3 +11839,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-28-osfact-judge-and-window-agree"></a>
+### osfact display+nfc: the judge counts the done line, the display wait fits the init's window
+
+Entry date
+: 2026-11-28
+
+Done
+: display_boot::loop_is_done counts OSFACT_LOOP_DONE as well as LOOP_DONE; the judge test is un-ignored and passes; Settings for the osfact entry cap device_wait at OSFACT_DISPLAY_WAIT_S (50 s) so shell + display read + NFC pieces end before the init's 180 s self-reboot; a window test reads the init source. Image and its sha256 unchanged. Dry run of osfact-display-nfc-on-the-pixel-2 passes (20 steps).
+
+Considered
+: Widening LOOP_DONE alone (leaves a 170 s wait on any miss); changing display-load to say the old line (rebuilds the ramdisk and a new sha256)
+
+Rejected
+: Rebuilding the ramdisk: the harness had the wrong word, the image said its own line truthfully
+
+About
+: walleye-bootimage

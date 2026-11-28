@@ -27,6 +27,8 @@ pub const KERNEL: &str = "b2";
 const SAYS: &str = "walleye-display: ";
 /// What the init says to the kernel log (as a banner step) when it has been through the whole list.
 pub const LOOP_DONE: &str = "display modules: done";
+/// What the osfact image's display-load says when it has been through the list (its kept log: `walleye-display: modules done`, research walleye-osfact-check-13-is-the-harness-own-deadman).
+pub const OSFACT_LOOP_DONE: &str = "walleye-display: modules done";
 /// The card and the connector the proof names.
 const CARD: &str = "card0";
 const CONNECTOR: &str = "DSI-1";
@@ -77,7 +79,10 @@ pub fn ok_lines(dmesg: &str) -> usize {
 
 /// The init has been through the whole list (it says so after the last line).
 pub fn loop_is_done(dmesg: &str) -> bool {
-    dmesg.lines().any(|l| l.trim_end().ends_with(LOOP_DONE))
+    dmesg.lines().any(|l| {
+        let l = l.trim_end();
+        l.ends_with(LOOP_DONE) || l.ends_with(OSFACT_LOOP_DONE)
+    })
 }
 
 /// The module files of the phone's /display-modules.list, in its order.
@@ -380,7 +385,7 @@ impl DisplayBoot {
                     e
                 } else {
                     format!(
-                        "{e} (the init had not said '{LOOP_DONE}' {} s after the shell answered)",
+                        "{e} (the init had not said '{LOOP_DONE}' or '{OSFACT_LOOP_DONE}' {} s after the shell answered)",
                         d.s.device_wait
                     )
                 }

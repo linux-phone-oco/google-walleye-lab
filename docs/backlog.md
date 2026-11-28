@@ -15870,10 +15870,10 @@ Rank
 ### osfact display+nfc: the judge counts the image's done line and the procedure's steps fit inside the init's self-reboot window
 
 Status
-: open
+: done
 
 Note
-: Research walleye-osfact-check-13-is-the-harness-own-deadman. Image unchanged if LOOP_DONE is widened; a rebuilt ramdisk if display-load is changed (then a new sha256 declared). The cut steps (#1459) can stay. Then the keeper reruns walleye-osfact-image-display.
+: Done 2026-11-28 (walleye-builder): loop_is_done also counts the osfact display-load's 'walleye-display: modules done' (image unchanged, no new sha256); the osfact settings cap device_wait to 50 s (OSFACT_DISPLAY_WAIT_S = 180 - 90 after - 30 shell and one read - 10 slack); test settings::tests::the_osfact_procedure_ends_inside_the_inits_self_reboot_window reads the init's 90 pets of 2 s and the built settings. Steps tests 588 pass, dry run 20 steps pass. Next: keeper reruns walleye-osfact-image-display.
 
 About
 : walleye-bootimage

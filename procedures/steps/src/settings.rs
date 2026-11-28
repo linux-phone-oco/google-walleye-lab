@@ -36,6 +36,17 @@ pub const UFS_PROCEDURE: &str = "UFS matched image on the Pixel 2";
 pub const DISPLAY_DELAY_PROCEDURE: &str = "display delay bisect on the Pixel 2";
 pub const DISPLAY_SMMU_PROCEDURE: &str = "display smmu on on the Pixel 2";
 pub const OSFACT_DISPLAY_NFC_PROCEDURE: &str = "osfact display nfc on the Pixel 2";
+/// The osfact image's init restarts the phone by itself about 180 s after it booted (build/initramfs-osfact-display/init: 90 pets of 2 s, then reboot -f).
+pub const OSFACT_INIT_WINDOW_S: u64 = 180;
+/// What the steps after the display read usually take at most: the NFC read and the five open pieces, 10 + 10 + 40 + 10 + 10 + 10 s (the open's own timeout is 30 s); each shell call has a larger bound of its own (nfc_boot's 60 s), so this is the usual worst, not an enforced one.
+pub const OSFACT_AFTER_DISPLAY_S: u64 = 90;
+/// Margin: the init's petter counts from its own start, the phone's uptime from the kernel's.
+pub const OSFACT_SLACK_S: u64 = 10;
+/// The longest the shell may take to answer (typical 5 s) and the longest one dmesg read (20 s) that may run past the display read's deadline.
+pub const OSFACT_SHELL_AND_READ_S: u64 = 10 + 20;
+/// The display read's wait (`device_wait`) on the osfact image: what is left of the init's window once the rest is counted. The done line ends it much sooner.
+pub const OSFACT_DISPLAY_WAIT_S: u64 =
+    OSFACT_INIT_WINDOW_S - OSFACT_AFTER_DISPLAY_S - OSFACT_SHELL_AND_READ_S - OSFACT_SLACK_S;
 pub const INSTALL_PROCEDURE: &str = "install rootfs on the Pixel 2";
 pub const REHEARSE_INSTALL_PROCEDURE: &str = "rehearse install rootfs on the Pixel 2";
 pub const ROOTFS_BOOT_PROCEDURE: &str = "rootfs boots on the Pixel 2";
@@ -801,6 +812,7 @@ impl Settings {
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));
                 s.delays = vec![number("delay", proc("delay"))];
                 s.modules = number("modules", proc("modules"));
+                s.device_wait = s.device_wait.min(OSFACT_DISPLAY_WAIT_S);
                 s.out = s.out_dir("osfact-display-nfc");
             }
             Try::DisplayDelay => {
@@ -971,6 +983,32 @@ fn today() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The osfact display+nfc procedure ends before its init restarts the phone (research walleye-osfact-check-13-is-the-harness-own-deadman):
+    /// the window is the init's own 90 pets of 2 s (read from its source), the display read's wait is what is left after the shell and the steps that follow,
+    /// and the settings arm applies it (as modem_boot's window tests count its steps against INIT_WINDOW_S).
+    #[test]
+    fn the_osfact_procedure_ends_inside_the_inits_self_reboot_window() {
+        let init = include_str!("../../../build/initramfs-osfact-display/init");
+        assert!(
+            init.contains("-lt 90 ]") && init.contains("sleep 2; done"),
+            "the init's petter changed"
+        );
+        assert_eq!(OSFACT_INIT_WINDOW_S, 90 * 2);
+        let worst = OSFACT_SLACK_S
+            + OSFACT_SHELL_AND_READ_S
+            + OSFACT_DISPLAY_WAIT_S
+            + OSFACT_AFTER_DISPLAY_S;
+        assert!(
+            worst <= OSFACT_INIT_WINDOW_S,
+            "{worst} s must fit the window"
+        );
+        let s = Settings::stand_in(Try::OsfactDisplayNfc);
+        assert_eq!(
+            s.device_wait, OSFACT_DISPLAY_WAIT_S,
+            "the settings arm caps the manifest's 170 s"
+        );
+    }
 
     #[test]
     fn each_try_reads_its_own_values_and_images() {
