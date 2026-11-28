@@ -15302,7 +15302,7 @@ Status
 : open
 
 Note
-: The author, 2026-11-28 (relayed by the Top): he looks at the osfact image only 'if that image has everything that we discovered working and made working'. Display first, then NFC and the modem (one agent at a time).
+: Not as built (research-stack, the Top 2026-11-28): the five-step cut would answer until ~176 s and stop at whatever came next, telling nothing. After walleye-osfact-judge-and-window-agree, the one run's outcomes are: the shell dead within seconds of the NFC open means the open's aftermath (research walleye-osfact-shell-and-nfc-share-what, #1462); the shell alive ~170 s, clear of the init's reboot, means the harness was the cause. Timeline: docs research/osfact/2026-11-28-stack-whole/timeline.md. | The author, 2026-11-28 (relayed by the Top): he looks at the osfact image only 'if that image has everything that we discovered working and made working'. Display first, then NFC and the modem (one agent at a time).
 
 Blocked by
 : walleye-osfact-judge-and-window-agree
