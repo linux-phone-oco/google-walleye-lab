@@ -15305,7 +15305,7 @@ Note
 : The author, 2026-11-28 (relayed by the Top): he looks at the osfact image only 'if that image has everything that we discovered working and made working'. Display first, then NFC and the modem (one agent at a time).
 
 Blocked by
-: walleye-osfact-display-nfc-order-swapped
+: walleye-osfact-nfc-open-step-cut
 
 About
 : walleye-display-s6e3fa5
@@ -15811,6 +15811,31 @@ Needs
 
 Proof
 : the procedure's display group runs before the NFC open; each step logs the phone's uptime; a dead shell is recorded with the last uptime it answered; steps tests and a dry run pass; the image unchanged (5e294989)
+
+Rank
+: 16
+
+
+<a id="walleye-osfact-nfc-open-step-cut"></a>
+### osfact-display-nfc's check 13 cut into its pieces, each its own step with the uptime after it: the nfc0 open, the gpio read, i2cdetect, the clk_summary read last
+
+Status
+: open
+
+Note
+: Decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run. Suspect, not measured: reading clk_summary on the display kernel touches mmcc clocks whose power domain may be off, which can hang the bus (the NFC-only kernel had no display and ran the same compound step). Then one keeper run of walleye-osfact-image-display.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-28
+
+Needs
+: build
+
+Proof
+: the procedure runs the open, the gpio debugfs read, i2cdetect on blsp2_i2c2 and the clk_summary read as four steps in that order, each logging the uptime it answered, the dead-shell record naming the last step that answered; steps tests and a dry run pass; image unchanged (5e294989)
 
 Rank
 : 16

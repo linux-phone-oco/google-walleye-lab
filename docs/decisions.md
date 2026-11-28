@@ -4856,3 +4856,31 @@ Scope
 
 Tracked by
 : walleye-osfact-display-nfc-order-swapped
+
+
+<a id="2026-11-28-walleye-osfact-check-13-cut-in-one-run"></a>
+### 2026-11-28-walleye-osfact-check-13-cut-in-one-run
+
+Date
+: 2026-11-28
+
+Brief
+: The osfact image's shell death at check 13 is cut into its four pieces, each a step with its uptime, in one run on the same image
+
+Decision
+: Check 13 (nfc0 open, gpio debugfs read, i2cdetect, clk_summary) becomes four steps, the clock read last; one keeper run of the same image names the piece after which the shell stops. The display half is proven clean in this image (run 3, PR 1455): 13/13 modules, no passthrough, 0 SMMU faults, drm up.
+
+Why
+: Three runs (PRs 1447, 1451, 1455) lost the shell at check 13, and the same compound step ran on the NFC-only kernel; the display kernel adds mmcc clocks, and a clk_summary read under a powered-down domain can hang the bus (suspect, not measured). One cut run tells the pieces apart.
+
+Rejected
+: Dropping the clock read untried: a fix before the stop is read. Separate images per piece: more builds for what one run's steps tell.
+
+About
+: walleye-bootimage
+
+Scope
+: the walleye lane's osfact image
+
+Tracked by
+: walleye-osfact-nfc-open-step-cut
