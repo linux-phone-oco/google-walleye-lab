@@ -245,6 +245,11 @@ impl DisplaySmmu {
         }
     }
 
+    /// The lab this try shares (its folder is where `uptimes.txt` is kept by [`Lab::timed`]).
+    pub fn lab(&self) -> Lab {
+        self.lab.clone()
+    }
+
     /// The test kernel the try boots (its `[images.NAME]` and `[kernels] test` entry): steps::phone_ready names it.
     pub fn kernel(&self) -> String {
         self.s.image_name.clone()

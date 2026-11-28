@@ -11737,3 +11737,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-28-walleye-osfact-order-swapped-built"></a>
+### osfact display+nfc: display read first, uptime at every step
+
+Entry date
+: 2026-11-28
+
+Done
+: procedures/osfact-display-nfc-on-the-pixel-2.rs now runs: shell answers, display read, nfc read, nfc0 open, display judgement given back; each of the four phone steps is timed by Lab::timed (new steps/src/uptime.rs): uptimes.txt gets one line per step, a dead shell is told with the last uptime it answered. 578 steps tests pass (10 new/related), dry run 16 steps pass, image unchanged (5e294989), nothing run on the phone.
+
+Considered
+: Failing the run at the display's judgement (would hide the NFC reads of the same boot): held with uptime::Held and given back after the NFC steps. Fixture: the lab host's own /proc/uptime (captured, research/walleye-bootimage/2026-11-28-uptime-format); the phone's own first reading is the next run's uptimes.txt.
+
+Rejected
+: A typed stand-in uptime line as fixture: captured text only.
+
+About
+: walleye-bootimage

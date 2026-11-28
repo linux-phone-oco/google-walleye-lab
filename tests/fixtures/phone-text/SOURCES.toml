@@ -101,3 +101,7 @@ source = "file:research/walleye-display-s6e3fa5/2026-11-28-smmu-on-captures/b-a5
 
 [scripts."display-b-r5-smmu-id-dmesg-20261128.cap"]
 source = "file:research/walleye-display-s6e3fa5/2026-11-28-smmu-on-captures/b-r5-smmu-id-run-20261128-175948-dmesg.txt"
+
+# The lab machine's own /proc/uptime (a Linux kernel's text, the format the phone's busybox `cat /proc/uptime` prints; the phone's own first reading will be a run's uptimes.txt).
+[scripts."proc-uptime-lab-host-2026-11-28.cap"]
+source = "file:research/walleye-bootimage/2026-11-28-uptime-format/proc-uptime.txt"

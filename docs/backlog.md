@@ -15795,10 +15795,10 @@ Rank
 ### osfact-display-nfc-on-the-pixel-2 reads the display before it opens nfc0, with uptime at every step and when the shell stops
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-11-28-walleye-osfact-shell-death-told-by-order; then one keeper run of walleye-osfact-image-display.
+: Built 2026-11-28: display read before the nfc0 open, uptimes.txt per step, a held display judgement; tests and dry run pass, image unchanged. Next: one keeper run of walleye-osfact-image-display.
 
 About
 : walleye-bootimage
