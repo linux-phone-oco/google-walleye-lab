@@ -15823,7 +15823,7 @@ Status
 : done
 
 Note
-: Built: osfact-display-nfc runs the open as four timed steps (the nfc0 open, the gpio read, the i2cdetect read, the clk_summary read last), nfc_boot.rs OPEN_PIECES; steps tests 583 pass, dry run passes 19 steps, image unchanged (5e294989). Next: the keeper's run of walleye-osfact-image-display; uptimes.txt names the last piece that answered.
+: The Top 2026-11-28 (the hindrance rule, look-around-first step 1): first a short research row, read only - what the USB gadget shell and NFC share on msm8998 (blsp2 i2c, the NFC IRQ and gpio93, the USB PHY and its clocks, the watchdog, mmcc clocks under clk_summary), what stock Android's logs and NFC HAL do at the open, whether OnePlus 5 mainline or sdm845 phones saw a freeze on NFC open or a clk_summary read; it names the likeliest cause, and the cut's order and records test it. | Built: osfact-display-nfc runs the open as four timed steps (the nfc0 open, the gpio read, the i2cdetect read, the clk_summary read last), nfc_boot.rs OPEN_PIECES; steps tests 583 pass, dry run passes 19 steps, image unchanged (5e294989). Next: the keeper's run of walleye-osfact-image-display; uptimes.txt names the last piece that answered.
 
 About
 : walleye-bootimage
