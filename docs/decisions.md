@@ -4940,3 +4940,34 @@ Amends
 
 Scope
 : walleye-bootimage, osfact-display-nfc procedure
+
+
+<a id="2026-11-28-walleye-osfact-judge-and-window-agree"></a>
+### 2026-11-28-walleye-osfact-judge-and-window-agree
+
+Date
+: 2026-11-28
+
+Brief
+: Before the cut run: the judge counts the image's done line and every osfact step ends inside the init's declared self-reboot window, then the image is run once
+
+Decision
+: The cut run waits. One build change first: the image says its done line in the one vocabulary the judge reads (display-load says 'display modules: done', or LOOP_DONE accepts both - the builder picks one, the failing test pins it), and the osfact procedure budgets its steps against the init's window as modem_boot does (INIT_WINDOW_S), refusing before the phone is touched when device_wait plus the NFC steps cannot end before it. Then one keeper run of the procedure with the cut steps (#1459). Larger direction in docs decision 2026-11-28-test-image-boots-its-root-by-a-real-init.
+
+Why
+: Run 3's own log has the done line at 6.18 s and the shell's last answer at 176 s = 5 s + device_wait 170 s; the init reboots itself at ~180 s; run 2's host times put its death at uptime ~183 s. The cut run as built would answer until ~176 s again and stop at the first piece after it, telling nothing new.
+
+Rejected
+: Running the cut now (decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run): it measures the pieces of a step that dies of the clock, not of its commands. Dropping the clock read: no evidence it hangs anything. Raising the petter's 90 beats: hides the mismatch and makes every failed image hold the phone longer. Lowering device_wait alone: the display read would then pass on time but judge 'finished false' forever.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-osfact-check-13-is-the-harness-own-deadman
+
+Amends
+: 2026-11-28-walleye-osfact-check-13-cut-in-one-run
+
+Tracked by
+: walleye-osfact-judge-and-window-agree

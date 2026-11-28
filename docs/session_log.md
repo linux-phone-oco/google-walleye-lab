@@ -11818,3 +11818,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-28-research-stack-check-13-is-the-harness"></a>
+### research-stack: check 13 is the harness's own deadman
+
+Entry date
+: 2026-11-28
+
+Done
+: From main and the kept runs (no phone touched): the osfact judge waits 170 s for 'display modules: done', the image says 'walleye-display: modules done', and the slpi init reboots itself at ~180 s - the shell's death in runs 2 and 3, timed in research/osfact/2026-11-28-stack-whole/. Research walleye-osfact-check-13-is-the-harness-own-deadman closes walleye-osfact-shell-death-wider-read; decision 2026-11-28-walleye-osfact-judge-and-window-agree; item walleye-osfact-judge-and-window-agree now blocks walleye-osfact-image-display; failing test display_smmu::tests::the_judge_counts_the_done_line_the_osfact_display_load_says (ignored until the fix); items walleye-modem-by-root-services and walleye-nfc-by-neard from docs decision 2026-11-28-test-image-boots-its-root-by-a-real-init (docs #1021).
+
+Considered
+: running the check-13 cut
+
+Rejected
+: the cut run first: measures a step that dies of the clock
+
+About
+: walleye-bootimage
