@@ -4797,3 +4797,34 @@ About
 
 Research
 : walleye-osfact-display-nfc-image-packed-equal
+
+
+<a id="2026-11-28-walleye-a-dmesg-stall-keeps-its-evidence"></a>
+### 2026-11-28-walleye-a-dmesg-stall-keeps-its-evidence
+
+Date
+: 2026-11-28
+
+Brief
+: A dmesg that is not answered is kept, probed on a new connection and asked again once; the stall is never a verdict on the display
+
+Decision
+: Lab::read_dmesg replaces a bare sh.run("dmesg") in the display signs read: partial lines kept, a new connection probed (uptime, load, ps), dmesg asked once more there; a read that still fails is said not known yet.
+
+Why
+: Run 1's files cannot say why dmesg stalled, and the read threw away what it had (research walleye-osfact-display-dmesg-silent-read); decision 2026-11-23-a-stop-is-read-before-the-fix says the cause is read before the change - here the read is that the cause is not in the files, so the change makes the next stall carry its own cause.
+
+Rejected
+: Raising the 20 s bound: no file shows the answer was merely late. Redirecting dmesg to a file on the phone and fetching it: still blind to a wedged kernel, and a second step with its own failure. Retrying the same connection: a lost line on it would stay lost.
+
+About
+: walleye-display-s6e3fa5
+
+Research
+: walleye-osfact-display-dmesg-silent-read
+
+Scope
+: walleye procedures reading dmesg on a test image (display_smmu first)
+
+Tracked by
+: walleye-osfact-display-dmesg-read-fixed

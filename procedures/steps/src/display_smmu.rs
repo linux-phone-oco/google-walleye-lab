@@ -322,7 +322,7 @@ impl DisplaySmmu {
             let (dmesg, row) = {
                 let mut last: Option<Row> = None;
                 loop {
-                    let dmesg = redact(&sh.run("dmesg", Duration::from_secs(20))?);
+                    let dmesg = redact(&d.lab.read_dmesg(&mut sh, Duration::from_secs(20))?);
                     let row = score(d.delay(), d.s.modules as usize, &dmesg);
                     let settled = loop_is_done(&dmesg) && last.as_ref() == Some(&row);
                     if settled || Instant::now() >= until {

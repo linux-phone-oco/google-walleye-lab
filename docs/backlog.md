@@ -15770,10 +15770,10 @@ Rank
 ### Why dmesg gave no answer in 20 s on the osfact display+NFC image's shell, read from run 1's kept files, and the procedure's display read fixed
 
 Status
-: open
+: done
 
 Note
-: Coordinator 2026-11-28: before walleye-osfact-image-display reruns, so the one rerun does not stall the same way.
+: Cause not provable from run 1's files (research walleye-osfact-display-dmesg-silent-read); the display read now keeps partial lines (redacted), probes a new connection and asks dmesg once more there (decision 2026-11-28-walleye-a-dmesg-stall-keeps-its-evidence). Steps tests 571 pass, osfact-display-nfc dry run passes; the rerun's files will say why if it stalls again.
 
 About
 : walleye-display-s6e3fa5

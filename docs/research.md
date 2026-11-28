@@ -10173,3 +10173,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-osfact-display-dmesg-silent-read"></a>
+### walleye-osfact-display-dmesg-silent-read
+
+Date
+: 2026-11-28
+
+Brief
+: Run 1's dmesg stall: the files show when it happened and what the read threw away, not why; the read now keeps, probes and retries, so the rerun answers why
+
+Question
+: Why did dmesg give no answer in 20 s on the osfact display+NFC image's shell (run 1, check 13)?
+
+Found
+: Read from run 1's kept files (lab-material/walleye/osfact-display-nfc-20261128-203441/nfc: dmesg.txt, open.txt, read.txt, verdict.txt) and the code. FACTS: (1) the NFC half's `dmesg` of the same boot answered whole (345 lines, 25 KB) and ends at kernel time 2.338 s ("walleye-init: command loop"): it was read about 3 s after boot, BEFORE the image's 5 s delay, so no display-load line is in it; the display half's `dmesg` was the first read after the display modules began to load (delay 5 s, then 13 modules, msm.ko with the SMMU on), later in the same boot, after the NFC open and its 10 s poll. (2) The cmdline is the same as the earlier display runs that read dmesg fine (ignore_loglevel, no console=, panic=5); a 27 KB log is not too big (captured display-b-r5-smmu-id log: 378 lines, 27 KB, answered in tests). (3) The way back then ran, so the phone was alive; pstore empty. (4) Shell::run threw away the lines that did come and the display step opened one connection with no handshake and asked once: nothing kept says whether the kernel was wedged by the display load, one line was lost on a fresh telnet connection, or the log reader blocked. NOT KNOWN YET: which of the three. It is not a display fail (check 13 never read the display's signs). CHANGE: Lab::read_dmesg keeps the partial lines (dmesg-partial.txt), asks a NEW connection (handshake, then uptime, load and ps with state and wchan: dmesg-stall.txt) and asks dmesg once more there; the error says how many lines came and whether a new connection answers. A wedged kernel, a lost line and a blocked reader now read differently in the rerun's files. Tested on stand-in shells: a captured 27 KB log answered whole; a first dmesg that never answers is answered on the second connection; one that never answers on two ends within two bounds with the probe kept; a phone whose new connection does not answer says so. The stand-in phone is the test fake (table of answers); the log it carries is captured text.
+
+About
+: walleye-display-s6e3fa5

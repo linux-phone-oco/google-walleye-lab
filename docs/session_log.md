@@ -11698,3 +11698,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-28-the-display-read-s-dmesg-keeps-its-evidence"></a>
+### The display read's dmesg keeps its evidence
+
+Entry date
+: 2026-11-28
+
+Done
+: Read run 1's kept files (nfc half's dmesg whole at kernel 2.3 s; display half later; partial lines thrown away); said the cause is not in them; added Lab::read_dmesg (partial kept, new connection probed, dmesg retried once) and four stand-in tests, a 27 KB captured log among them. Steps tests 570 pass, dry run of osfact-display-nfc passes.
+
+Considered
+: a longer bound; the log kept to a file on the phone
+
+Rejected
+: both: see decision 2026-11-28-walleye-a-dmesg-stall-keeps-its-evidence
+
+About
+: walleye-display-s6e3fa5
