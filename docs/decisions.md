@@ -4909,3 +4909,34 @@ About
 
 Scope
 : the walleye lane
+
+
+<a id="2026-11-28-walleye-osfact-cut-order-tests-the-open-s-aftermath"></a>
+### 2026-11-28-walleye-osfact-cut-order-tests-the-open-s-aftermath
+
+Date
+: 2026-11-28
+
+Brief
+: The check-13 cut is five steps (state before, open alone, state after, i2cdetect, clk_summary last) with the interrupt count and, on a dead shell, the host's USB and ping view
+
+Decision
+: The cut keeps the open alone but adds a control read before it and a state read right after it (pins and /proc/interrupts), restoring the pin movement; i2cdetect and clk_summary follow. On a dead shell the host's view (gadget 1d6b:0104 on the bus, one ping) is kept in uptimes.txt. The likeliest cause is what the open leaves behind, not a read.
+
+Why
+: Run 2 answered the whole one-line read, clk_summary included, on this kernel and lost the shell only afterwards (research walleye-osfact-shell-and-nfc-share-what): a cut that only splits the reads would put the death at the open or after it and not say which mechanism (interrupt storm, reset, hang).
+
+Rejected
+: clk_summary first or alone: it answered in run 2. A shorter poll or no poll in this run: changing one thing at a time, the poll is the next try if the open's aftermath is the cause. Reading without the control: a death at the first read could not be told from the open.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-osfact-shell-and-nfc-share-what
+
+Amends
+: 2026-11-28-walleye-osfact-check-13-cut-in-one-run
+
+Scope
+: walleye-bootimage, osfact-display-nfc procedure

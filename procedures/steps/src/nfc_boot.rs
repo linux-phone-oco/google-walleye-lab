@@ -28,15 +28,16 @@ pub const HEALTH_CHECK: &str = "tests/health/base/nfc-present.sh";
 /// The health line this check says: its test and component.
 pub const HEALTH_TEST: &str = "nfc-present";
 /// The files of the run's folder; an earlier run of the day's are forgotten at the start (a stale answer is never this run's).
-pub const STALE: [&str; 8] = [
+pub const STALE: [&str; 9] = [
     "read.txt",
     "dmesg.txt",
     "open.txt",
     "verdict.txt",
-    "open-1-nfc0.txt",
-    "open-2-gpio.txt",
-    "open-3-i2c.txt",
-    "open-4-clock.txt",
+    "open-1-before.txt",
+    "open-2-nfc0.txt",
+    "open-3-after.txt",
+    "open-4-i2c.txt",
+    "open-5-clock.txt",
 ];
 
 /// `say` and `check` of the health suite's lib.sh (lab-tools health/suite/lib.sh), one line each: the check sources that file on a phone with the suite, and the image's shell has none.
@@ -275,28 +276,34 @@ pub struct OpenPiece {
     pub command: &'static str,
 }
 
-/// The open read cut into the four pieces of decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run, in its order: the open, the pin table, the bus, the clock summary last (reading clk_summary is the suspect:
-/// mmcc clocks whose power domain may be off can hang the bus). Each is one shell line with one mark and runs as its own step with the phone's uptime after it. The pins are read after the open only:
-/// which of them moved with the open is not known yet in this cut. [`OPEN_COMMAND`] is the same read in one line, for the entries that do not need the cut.
-pub const OPEN_PIECES: [OpenPiece; 4] = [
+/// The open read cut into five pieces (decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run, its order amended by research walleye-osfact-shell-and-nfc-share-what): each is one shell line and runs as its own step with the phone's uptime after it.
+/// What the runs say (research walleye-osfact-shell-and-nfc-share-what): run 2 answered the whole one-line read (gpio, open with its poll, i2cdetect, clk_summary) and lost the shell only afterwards, so the reads are not the likeliest cause; the likeliest is what the open leaves behind
+/// (the chip powered and polling, its level-high interrupt on gpio92). So the state is read BEFORE the open (the control: the debugfs read and /proc/interrupts, cheap), the open is alone, the state is read again right AFTER it (the interrupt count shows a storm),
+/// and the reads that touch other hardware (i2cdetect, then clk_summary, the old suspect) come last: the last piece answered says whether the shell died with the open, a moment after it, or at a read.
+pub const OPEN_PIECES: [OpenPiece; 5] = [
+    OpenPiece {
+        name: "the state before the open",
+        file: "open-1-before.txt",
+        command: "mount -t debugfs none /sys/kernel/debug 2>/dev/null; P='^ *gpio(12|116|92|93) +:'; echo ---gpio-before; grep -E \"$P\" /sys/kernel/debug/gpio; echo ---irq-before; grep -iE 'nci|nfc|nxp' /proc/interrupts; echo ---end",
+    },
     OpenPiece {
         name: "the nfc0 open",
-        file: "open-1-nfc0.txt",
+        file: "open-2-nfc0.txt",
         command: "echo ---open; if command -v walleye-nfc-up >/dev/null; then timeout 30 walleye-nfc-up --index 0 --poll 10 2>&1; echo rc=$?; else echo no-tool; fi; echo ---end",
     },
     OpenPiece {
-        name: "the gpio read",
-        file: "open-2-gpio.txt",
-        command: "mount -t debugfs none /sys/kernel/debug 2>/dev/null; P='^ *gpio(12|116|92|93) +:'; echo ---gpio-after; grep -E \"$P\" /sys/kernel/debug/gpio; echo ---end",
+        name: "the state after the open",
+        file: "open-3-after.txt",
+        command: "P='^ *gpio(12|116|92|93) +:'; echo ---gpio-after; grep -E \"$P\" /sys/kernel/debug/gpio; echo ---irq-after; grep -iE 'nci|nfc|nxp' /proc/interrupts; echo ---end",
     },
     OpenPiece {
         name: "the i2cdetect read",
-        file: "open-3-i2c.txt",
+        file: "open-4-i2c.txt",
         command: "echo ---i2c; B=$(ls /sys/bus/platform/devices/c1b6000.i2c 2>/dev/null | grep '^i2c-' | head -1 | cut -c5-); if [ -n \"$B\" ]; then i2cdetect -y $B 2>&1; else echo no-bus; fi; echo ---end",
     },
     OpenPiece {
         name: "the clk_summary read",
-        file: "open-4-clock.txt",
+        file: "open-5-clock.txt",
         command: "echo ---clock; grep -i ln_bb_clk3 /sys/kernel/debug/clk/clk_summary 2>/dev/null; echo ---end",
     },
 ];
@@ -344,11 +351,22 @@ pub struct OpenAnswer {
     pub moved: Vec<u32>,
     /// the pins were read before the open too (the one-line open read does; the cut read does not): without it what moved is not known yet
     pub before_read: bool,
+    /// /proc/interrupts lines of the controller before and after the open (a storm shows as a count that runs away); None: the cut read did not have them
+    pub irqs: Option<(Vec<String>, Vec<String>)>,
     /// the cell of the row 20: at column 8 (0x28): `--` no ACK, `UU` the address is held by a driver, `28` an ACK; None: the bus was not found or the table is unreadable
     pub cell: Option<String>,
     pub clocks: Vec<String>,
     /// what the tool said of the poll after the open (walleye-nfc-up --poll)
     pub poll: Poll,
+}
+
+/// The interrupt lines of a /proc/interrupts grep, each as its words in single spaces (an empty list: no line names the controller).
+fn irq_words(lines: &[&str]) -> Vec<String> {
+    lines
+        .iter()
+        .map(|l| l.split_whitespace().collect::<Vec<_>>().join(" "))
+        .filter(|l| !l.is_empty())
+        .collect()
 }
 
 /// The cell for 0x28 in busybox's i2cdetect table (its rows: `20: ` then one cell per address, `--`, `UU` or the address in hex).
@@ -424,6 +442,10 @@ pub fn open_judge(read: &str) -> Result<OpenAnswer, String> {
         after: after_pins,
         moved,
         before_read: before_read.is_some(),
+        irqs: match (section(read, "irq-before"), section(read, "irq-after")) {
+            (Some(b), Some(a)) => Some((irq_words(&b), irq_words(&a))),
+            _ => None,
+        },
         cell,
         clocks: clock
             .iter()
@@ -489,8 +511,24 @@ impl OpenAnswer {
             }
             Poll::NotRun => "poll not known yet (not run)",
         };
+        let irqs = match &self.irqs {
+            Some((b, a)) => format!(
+                "interrupts before: {}; after: {}",
+                if b.is_empty() {
+                    "no line".to_string()
+                } else {
+                    b.join(" / ")
+                },
+                if a.is_empty() {
+                    "no line".to_string()
+                } else {
+                    a.join(" / ")
+                }
+            ),
+            None => "interrupts not known yet (not read)".to_string(),
+        };
         format!(
-            "before: {}; after: {}; {moved}; {cell}; {clock}; {cause}; {poll}",
+            "before: {}; after: {}; {moved}; {irqs}; {cell}; {clock}; {cause}; {poll}",
             pins(&self.before),
             pins(&self.after)
         )
@@ -612,25 +650,30 @@ impl NfcBoot {
         }
     }
 
-    /// The first piece of the cut open read ([`OPEN_PIECES`]): nfc0 is opened. Whatever the opener says, the step passes (no tool is "not known yet").
-    pub fn the_nfc0_is_opened(&self) -> impl FnOnce() -> Done + 'static {
+    /// The first piece of the cut open read ([`OPEN_PIECES`]): the pins and the interrupt count before the open (the control: cheap reads, nothing opened yet).
+    pub fn the_state_before_the_open_is_read(&self) -> impl FnOnce() -> Done + 'static {
         self.piece(0)
     }
 
-    /// The second piece: the four pins' table is read from debugfs, after the open.
-    pub fn the_gpio_table_is_read(&self) -> impl FnOnce() -> Done + 'static {
+    /// The second piece: nfc0 is opened, alone. Whatever the opener says, the step passes (no tool is "not known yet").
+    pub fn the_nfc0_is_opened(&self) -> impl FnOnce() -> Done + 'static {
         self.piece(1)
     }
 
-    /// The third piece: i2cdetect on the bus of the node.
-    pub fn the_bus_is_probed(&self) -> impl FnOnce() -> Done + 'static {
+    /// The third piece: the pins and the interrupt count again, right after the open (what the open left behind).
+    pub fn the_state_after_the_open_is_read(&self) -> impl FnOnce() -> Done + 'static {
         self.piece(2)
+    }
+
+    /// The fourth piece: i2cdetect on the bus of the node.
+    pub fn the_bus_is_probed(&self) -> impl FnOnce() -> Done + 'static {
+        self.piece(3)
     }
 
     /// The last piece, the suspect: clk_summary is read; then the four answers are joined into open.txt and judged like the one-line read, the verdict added to verdict.txt.
     pub fn the_clock_summary_is_read(&self) -> impl FnOnce() -> Done + 'static {
         let n = self.clone();
-        let read = self.piece(3);
+        let read = self.piece(4);
         move || {
             read()?;
             let mut joined = String::new();
@@ -1085,38 +1128,48 @@ mod tests {
         assert!(u.said().contains("0x28 not known yet"), "{}", u.said());
     }
 
-    /// Decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run: the open read as four pieces, in the order the decision names, each its own phone command with one mark.
+    /// The open read as five pieces (decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run, order amended by research walleye-osfact-shell-and-nfc-share-what): the state before as the control, the open alone, the state right after it,
+    /// then the reads that touch other hardware, clk_summary last; each its own phone command, and the marks that test the cause (the interrupt count before and after the open) are in the pieces that read them.
     #[test]
-    fn the_open_read_is_four_pieces_in_the_decided_order() {
+    fn the_open_read_is_five_pieces_in_the_order_that_tests_the_cause() {
         let names: Vec<&str> = OPEN_PIECES.iter().map(|p| p.name).collect();
         assert_eq!(
             names,
             [
+                "the state before the open",
                 "the nfc0 open",
-                "the gpio read",
+                "the state after the open",
                 "the i2cdetect read",
                 "the clk_summary read"
             ]
         );
-        let marks = ["---open", "---gpio-after", "---i2c", "---clock"];
-        for (piece, mark) in OPEN_PIECES.iter().zip(marks) {
-            assert!(piece.command.contains(&format!("echo {mark};")), "{mark}");
-            for other in marks.iter().filter(|m| **m != mark) {
+        let marks: [&[&str]; 5] = [
+            &["---gpio-before", "---irq-before"],
+            &["---open"],
+            &["---gpio-after", "---irq-after"],
+            &["---i2c"],
+            &["---clock"],
+        ];
+        for (piece, mine) in OPEN_PIECES.iter().zip(marks) {
+            for m in mine {
+                assert!(piece.command.contains(&format!("echo {m};")), "{m}");
+            }
+            for other in marks.iter().filter(|o| *o != &mine).flat_map(|o| o.iter()) {
                 assert!(
                     !piece.command.contains(&format!("echo {other}")),
-                    "{mark} has {other}"
+                    "{} has {other}",
+                    piece.name
                 );
             }
-            assert!(!piece.command.contains('\n'), "{mark}");
+            assert!(!piece.command.contains('\n'), "{}", piece.name);
             let ok = std::process::Command::new("sh")
                 .arg("-n")
                 .arg("-c")
                 .arg(piece.command)
                 .status()
                 .unwrap();
-            assert!(ok.success(), "{mark} does not parse");
+            assert!(ok.success(), "{} does not parse", piece.name);
         }
-        // what each piece touches: only the open runs the tool, only the gpio read reads the pin table, only the last reads clk_summary
         let touching = |needle: &str| -> Vec<&str> {
             OPEN_PIECES
                 .iter()
@@ -1128,62 +1181,81 @@ mod tests {
             touching("walleye-nfc-up --index 0 --poll 10"),
             ["the nfc0 open"]
         );
-        assert_eq!(touching("/sys/kernel/debug/gpio"), ["the gpio read"]);
+        assert_eq!(
+            touching("/sys/kernel/debug/gpio"),
+            ["the state before the open", "the state after the open"]
+        );
+        assert_eq!(
+            touching("/proc/interrupts"),
+            ["the state before the open", "the state after the open"]
+        );
         assert_eq!(touching("i2cdetect -y"), ["the i2cdetect read"]);
         assert_eq!(touching("clk_summary"), ["the clk_summary read"]);
+        // the debugfs mount is made by the first piece, before anything reads debugfs
+        assert!(OPEN_PIECES[0].command.contains("mount -t debugfs"));
         for n in GPIOS {
-            assert!(OPEN_PIECES[1].command.contains(&n.to_string()), "{n}");
+            assert!(
+                OPEN_PIECES[0].command.contains(&n.to_string())
+                    && OPEN_PIECES[2].command.contains(&n.to_string()),
+                "{n}"
+            );
         }
         assert!(
-            OPEN_PIECES[2].command.contains("c1b6000.i2c")
-                && OPEN_PIECES[3].command.contains("ln_bb_clk3")
+            OPEN_PIECES[3].command.contains("c1b6000.i2c")
+                && OPEN_PIECES[4].command.contains("ln_bb_clk3")
         );
     }
 
     #[test]
-    fn the_pieces_joined_are_judged_and_pins_before_the_open_are_not_known_yet() {
-        let after = pins(&capture());
+    fn the_pieces_joined_are_judged_with_the_pins_and_the_interrupts_before_and_after() {
+        let pins = pins(&capture());
         let joined = format!(
-            "---open\nrc=0\n---gpio-after\n{after}\n---i2c\n20: -- -- -- -- -- -- -- -- UU -- -- -- -- -- -- --\n---clock\n ln_bb_clk3 0 0 0 19200000 0 0 50000\n"
+            "---gpio-before\n{pins}\n---irq-before\n---open\nrc=0\n---gpio-after\n{pins}\n---irq-after\n 92:  0  0  msmgpio  92 Level  nxp-nci_i2c\n---i2c\n20: -- -- -- -- -- -- -- -- UU -- -- -- -- -- -- --\n---clock\n ln_bb_clk3 0 0 0 19200000 0 0 50000\n"
         );
         let a = open_judge(&joined).unwrap();
         assert_eq!(a.cause, Cause::Answers);
-        assert!(a.moved.is_empty() && !a.before_read);
+        assert!(a.before_read);
+        let said = a.said();
         assert!(
-            a.said()
-                .contains("pin movement not known yet (the pins were read after the open only)"),
-            "{}",
-            a.said()
+            said.contains(
+                "interrupts before: no line; after: 92: 0 0 msmgpio 92 Level nxp-nci_i2c"
+            ),
+            "{said}"
         );
-        // a read that has the before-pins still says what moved
-        let whole = open_judge(&open_read(&after, "rc=0", &after, "UU")).unwrap();
-        assert!(whole.before_read && whole.said().contains("no pin moved with the open"));
+        // a read without the interrupt marks says so, never "no line"
+        let old = open_judge(&open_read(&pins, "rc=0", &pins, "UU")).unwrap();
+        assert!(
+            old.said().contains("interrupts not known yet (not read)"),
+            "{}",
+            old.said()
+        );
     }
 
-    /// Read from the entry file itself: the four pieces, in this order, each timed, and the compound open is not used.
+    /// Read from the entry file itself: the five pieces, in this order, each timed, and the compound open is not used.
     #[test]
-    fn the_osfact_entry_runs_the_four_pieces_each_with_its_uptime() {
+    fn the_osfact_entry_runs_the_five_pieces_each_with_its_uptime() {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../procedures/");
         let real =
             std::fs::read_to_string(format!("{dir}osfact-display-nfc-on-the-pixel-2.rs")).unwrap();
         assert!(!real.contains("the_nfc0_is_opened_and_the_pins_read"));
-        let at: Vec<usize> = [
+        let calls = [
+            "the_state_before_the_open_is_read()",
             "the_nfc0_is_opened()",
-            "the_gpio_table_is_read()",
+            "the_state_after_the_open_is_read()",
             "the_bus_is_probed()",
             "the_clock_summary_is_read()",
-        ]
-        .iter()
-        .map(|m| real.find(m).unwrap_or_else(|| panic!("{m}")))
-        .collect();
+        ];
+        let at: Vec<usize> = calls
+            .iter()
+            .map(|m| real.find(m).unwrap_or_else(|| panic!("{m}")))
+            .collect();
         assert!(at.windows(2).all(|w| w[0] < w[1]), "{at:?}");
-        for name in [
-            "the nfc0 open",
-            "the gpio read",
-            "the i2cdetect read",
-            "the clk_summary read",
-        ] {
-            assert!(real.contains(&format!("lab.timed(\"{name}\"")), "{name}");
+        for p in &OPEN_PIECES {
+            assert!(
+                real.contains(&format!("lab.timed(\"{}\"", p.name)),
+                "{}",
+                p.name
+            );
         }
     }
 
@@ -1195,6 +1267,6 @@ mod tests {
         let mut files: Vec<&str> = OPEN_PIECES.iter().map(|p| p.file).collect();
         files.sort();
         files.dedup();
-        assert_eq!(files.len(), 4);
+        assert_eq!(files.len(), OPEN_PIECES.len());
     }
 }

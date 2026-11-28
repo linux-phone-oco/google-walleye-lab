@@ -115,10 +115,45 @@ impl Lab {
             asked.as_deref().map_err(|e| e.as_str()),
             &so_far,
         );
+        let said = if asked.is_err() {
+            format!("{said}; {}", host_view(&self.s.address))
+        } else {
+            said
+        };
         self.save(UPTIMES_FILE, &format!("{so_far}{said}"))?;
         println!("  {said}");
         Ok((said, asked.is_ok()))
     }
+}
+
+/// What the lab host sees of a phone whose shell does not answer: its gadget on the USB bus (`lsusb -d 1d6b:0104`) and whether its net answers one ping. Told apart: a phone that reset leaves the bus (and comes back as something else),
+/// a hung one keeps the gadget listed and may still answer the ping (research walleye-osfact-shell-and-nfc-share-what). Each part is "not known yet" when its tool could not be run.
+pub fn host_view(address: &str) -> String {
+    let usb = std::process::Command::new("lsusb")
+        .args(["-d", "1d6b:0104"])
+        .output()
+        .ok()
+        .map(|o| !String::from_utf8_lossy(&o.stdout).trim().is_empty());
+    let ping = std::process::Command::new("ping")
+        .args(["-c", "1", "-W", "2", address])
+        .output()
+        .ok()
+        .map(|o| o.status.success());
+    view_text(usb, ping)
+}
+
+/// The words for [`host_view`]'s two answers.
+pub fn view_text(usb: Option<bool>, ping: Option<bool>) -> String {
+    let word = |known: Option<bool>, yes: &str, no: &str| match known {
+        Some(true) => yes.to_string(),
+        Some(false) => no.to_string(),
+        None => "not known yet".to_string(),
+    };
+    format!(
+        "the host sees: gadget 1d6b:0104 {}; ping {}",
+        word(usb, "on the bus", "gone from the bus"),
+        word(ping, "answered", "not answered")
+    )
 }
 
 /// A judgement that failed, kept to be given back by a later step.
@@ -219,6 +254,38 @@ mod tests {
     }
 
     #[test]
+    fn the_host_view_tells_a_reset_from_a_hang() {
+        assert_eq!(
+            view_text(Some(false), Some(false)),
+            "the host sees: gadget 1d6b:0104 gone from the bus; ping not answered"
+        );
+        assert_eq!(
+            view_text(Some(true), Some(false)),
+            "the host sees: gadget 1d6b:0104 on the bus; ping not answered"
+        );
+        assert_eq!(
+            view_text(None, Some(true)),
+            "the host sees: gadget 1d6b:0104 not known yet; ping answered"
+        );
+    }
+
+    #[test]
+    fn a_dead_line_with_the_host_view_still_gives_the_last_uptime() {
+        let first = line("the shell answers", None, Ok("17.50 30.0"), "");
+        let dead = line(
+            "the nfc0 open",
+            Some("x"),
+            Err("refused"),
+            &format!("{first}\n"),
+        );
+        let with_view = format!("{dead}; {}", view_text(Some(true), Some(true)));
+        let log = format!("{first}\n{with_view}\n");
+        assert_eq!(
+            last_answered(&log),
+            Some((17, "the shell answers".to_string()))
+        );
+    }
+    #[test]
     fn a_held_failure_is_given_back_once_and_the_run_goes_on_meanwhile() {
         let held = Held::default();
         assert_eq!(held.hold(|| Err("signs failed".into()))(), Ok(()));
@@ -298,8 +365,8 @@ mod procedure_order {
         );
         assert_eq!(
             src.matches(".timed(").count(),
-            7,
-            "the shell, the display, the nfc read and the four pieces of the open are each timed"
+            8,
+            "the shell, the display, the nfc read and the five pieces of the open are each timed"
         );
     }
 }
