@@ -10230,3 +10230,28 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-osfact-shell-and-nfc-share-what"></a>
+### walleye-osfact-shell-and-nfc-share-what
+
+Date
+: 2026-11-28
+
+Brief
+: The dead shell is likelier what the NFC open leaves behind than any read: run 2 answered gpio, open, i2cdetect and clk_summary whole on the display kernel, then lost the shell
+
+Question
+: What do the USB gadget shell and NFC share on msm8998, what does Android do at the NFC open, did others see a freeze on NFC open or a clk_summary read, and which cause is likeliest?
+
+Found
+: READ ONLY, 2026-11-28. (1) Evidence in our own runs. Run 2 (~/lab-material/walleye/osfact-display-nfc-20261128-215924/nfc/open.txt) answered the WHOLE one-line read on the display+NFC kernel: gpio before and after, the open (DEV_UP ok, poll 10 s no target, rc=0), i2cdetect, and the ln_bb_clk3 clk_summary lines, all with their marks and ---end; only after it the shell was gone (the dmesg ask, check 13 then). So the gpio debugfs read, i2cdetect and clk_summary all ANSWERED on this kernel: they are not the likeliest cause, and the decision's suspect (clk_summary on mmcc clocks) is weakened. The NFC-only run of 2026-11-26 (nfc-boot-20261126-161808) also read all of it; but its init had no hold and the way back ran straight after the read, so it never asked the shell anything after the open: it does not show the shell lives. Run 3 (224032, display read first) lost the shell INSIDE the same compound step (60 s, no output), last uptime answered 176 s. So in all three runs the shell is gone within seconds to tens of seconds AFTER the nfc0 open, never before it, and the display half (read first in run 3, answered at 176 s) is cleared. (2) What the gadget shell and NFC share on msm8998 (walleye dts, init banner): the walleye init starts a watchdog petter before the gadget (banner step 2); the shell is telnetd on usb0 over the dwc3 gadget a800000.usb; the NFC node is on blsp2_i2c2 (c1b6000) with the chip's IRQ gpio92 level-high on the TLMM (one parent interrupt for all gpios), VEN gpio116 (Android: gpio12; both pulled up), FIRM gpio93, and its clock ln_bb_clk3 (rpmcc, enable count 0, deviceless: nothing consumes it; Android's nq-clkreq is PM8998 gpio21). Shared: the TLMM summary interrupt, the CPU's interrupt load, the RPM/SMD channel (ln_bb_clk3 is an RPM clock), the watchdog petter and the gadget's USB interrupt. No shared I2C bus: the gadget is not on blsp2. (3) What Android does at the open (research walleye-nfc-android-dtb-read, vendor inventory): nq-nci binds 8-0028 with ven gpio12, firm gpio93, clkreq PM8998 gpio21 and BBCLK3 as ref_clk, i.e. Android turns the 19.2 MHz reference on with clkreq at the open; our open sets gpio116 high, takes no clock (mainline nxp-nci has none, research walleye-nfc-clock-and-minus-121) and walleye-nfc-up exits with the chip left powered. The NFC HAL's logcat at the open was NOT captured: not known yet. (4) Others: web searches (2026-11-28) found no report of a dead shell or freeze on NFC open from OnePlus 5 mainline or sdm845 phones, and none of clk_summary reads hanging; the OnePlus 5 (same SoC, same pin layout) reads tags with the same node (Kettunen 2022). Absence of reports is NOT evidence: those boards rarely run a USB gadget shell with a watchdog petter. LIKELIEST CAUSE (an inference, not measured): the open leaves the chip powered with its level-high interrupt on gpio92, and the interrupt load starves the gadget interrupt or the watchdog petter, or the chip's draw drops the USB; a PMIC watchdog reset would also end the shell. These predict different records, which the cut now takes: (a) an interrupt storm: the nxp-nci line in /proc/interrupts runs away between the state read before the open and right after it; (b) a reset: after the shell stops the host no longer sees gadget 1d6b:0104; (c) a hang with the net alive: the gadget stays on the bus and ping may answer; (d) a read (i2cdetect or clk_summary): the step before it answered and its own did not. THE CUT'S ORDER TESTS IT: state before the open (control), the open alone, state right after (counts), i2cdetect, clk_summary last, each with its uptime and, on a dead shell, the host's view (USB bus, ping).
+
+Sources
+: walleye-nfc-clock-and-minus-121
+
+About
+: walleye-bootimage
+
+Material
+: research/nfc/2026-11-28-osfact-display-nfc/

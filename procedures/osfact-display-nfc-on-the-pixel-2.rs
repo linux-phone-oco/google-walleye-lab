@@ -52,16 +52,22 @@ fn main() {
         judged.hold(lab.timed("the display read", display.the_signs_are_read_and_judged())),
     );
     check_from("nfc-present is run and the kernel's nxp-nci lines are read and kept", "research:walleye-nfc-image-built", judged.alongside(lab.timed("the nfc read", nfc.the_nfc_is_read())));
-    // the open read in its four pieces, each with its uptime (decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run): the last piece answered is where a dead shell stopped
+    // the open read in five pieces, each with its uptime (decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run; research walleye-osfact-shell-and-nfc-share-what): the cause tested is what the open LEAVES BEHIND (the chip on and polling, gpio92's level-high interrupt),
+    // so the state is read before (the control), the open is alone, the state is read right after it (the interrupt count), and i2cdetect and clk_summary (the old suspect, which run 2 answered) come last. The last step answered is where a dead shell stopped; on a dead shell the host's view of the gadget is kept with it.
+    check_from(
+        "the pins and the interrupt count are read before the open (the control)",
+        "research:walleye-osfact-shell-and-nfc-share-what",
+        judged.alongside(lab.timed("the state before the open", nfc.the_state_before_the_open_is_read())),
+    );
     check_from(
         "nfc0 is opened (the opener's answer is kept)",
         "research:walleye-nfc-clock-and-minus-121",
         judged.alongside(lab.timed("the nfc0 open", nfc.the_nfc0_is_opened())),
     );
     check_from(
-        "the gpio pin table is read from debugfs after the open",
-        "research:walleye-nfc-clock-and-minus-121",
-        judged.alongside(lab.timed("the gpio read", nfc.the_gpio_table_is_read())),
+        "the pins and the interrupt count are read right after the open",
+        "research:walleye-osfact-shell-and-nfc-share-what",
+        judged.alongside(lab.timed("the state after the open", nfc.the_state_after_the_open_is_read())),
     );
     check_from(
         "i2cdetect reads the bus of the node",
@@ -69,8 +75,8 @@ fn main() {
         judged.alongside(lab.timed("the i2cdetect read", nfc.the_bus_is_probed())),
     );
     check_from(
-        "clk_summary is read last, and the four answers are judged",
-        "research:walleye-nfc-clock-and-minus-121",
+        "clk_summary is read last, and the five answers are judged",
+        "research:walleye-osfact-shell-and-nfc-share-what",
         judged.alongside(lab.timed("the clk_summary read", nfc.the_clock_summary_is_read())),
     );
     check_from(

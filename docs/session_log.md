@@ -11797,3 +11797,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-28-walleye-shell-and-nfc-what-they-share-the-cut"></a>
+### walleye shell and NFC: what they share, the cut amended
+
+Entry date
+: 2026-11-28
+
+Done
+: Read run 2/3 files, the dtb research and the init banner; searched for others (nothing found); wrote research walleye-osfact-shell-and-nfc-share-what; the cut now has a control and an after-state read with the interrupt count, and the host's view on a dead shell. Tests first-ish, 586 pass, dry run 20 steps.
+
+Considered
+: the poll shortened in the same run
+
+Rejected
+: changing the tool's poll now: one change at a time
+
+About
+: walleye-bootimage
