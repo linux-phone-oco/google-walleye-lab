@@ -15305,7 +15305,7 @@ Note
 : The author, 2026-11-28 (relayed by the Top): he looks at the osfact image only 'if that image has everything that we discovered working and made working'. Display first, then NFC and the modem (one agent at a time).
 
 Blocked by
-: walleye-osfact-display-dmesg-read-fixed
+: walleye-osfact-display-nfc-order-swapped
 
 About
 : walleye-display-s6e3fa5
@@ -15789,3 +15789,28 @@ Proof
 
 Rank
 : 17
+
+
+<a id="walleye-osfact-display-nfc-order-swapped"></a>
+### osfact-display-nfc-on-the-pixel-2 reads the display before it opens nfc0, with uptime at every step and when the shell stops
+
+Status
+: open
+
+Note
+: Decision 2026-11-28-walleye-osfact-shell-death-told-by-order; then one keeper run of walleye-osfact-image-display.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-28
+
+Needs
+: build
+
+Proof
+: the procedure's display group runs before the NFC open; each step logs the phone's uptime; a dead shell is recorded with the last uptime it answered; steps tests and a dry run pass; the image unchanged (5e294989)
+
+Rank
+: 16

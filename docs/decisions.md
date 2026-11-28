@@ -4828,3 +4828,31 @@ Scope
 
 Tracked by
 : walleye-osfact-display-dmesg-read-fixed
+
+
+<a id="2026-11-28-walleye-osfact-shell-death-told-by-order"></a>
+### 2026-11-28-walleye-osfact-shell-death-told-by-order
+
+Date
+: 2026-11-28
+
+Brief
+: The display+NFC image's dead shell is told apart by one reordered run (display read first, NFC open after, uptime at each step), not by splitting into two images
+
+Decision
+: osfact-display-nfc-on-the-pixel-2 reads the display signs before it opens nfc0, and records the phone's uptime at every step and the uptime the shell stops answering; the same image (5e294989) runs once. If the display reads clean and the shell dies only after the NFC open, the open kills it (next: what nxp-nci or VEN does with the display present); if it dies before the open at a like uptime, it is time-bound (the image's init window, a watchdog), not a part.
+
+Why
+: Runs 1 and 2 (PRs 1447, 1451) lost the shell right after the NFC open, at check 13; each half kept its shell alone (the identity-list run read its signs; the NFC runs on the nfc kernel). One run with the order swapped tells the two causes apart.
+
+Rejected
+: Splitting into a display-only and an NFC-only osfact image: two builds and two runs for what one reordered run tells.
+
+About
+: walleye-bootimage
+
+Scope
+: the walleye lane's osfact image
+
+Tracked by
+: walleye-osfact-display-nfc-order-swapped
