@@ -34,6 +34,7 @@ pub mod slpi_boot;
 pub mod touch;
 pub mod transport;
 pub mod ufs;
+pub mod uptime;
 pub mod watch;
 pub mod wdt0;
 
