@@ -5002,3 +5002,28 @@ Scope
 
 Tracked by
 : walleye-dsi-panel-graph-endpoint
+
+
+<a id="2026-11-29-walleye-binding-maintainer-is-the-author"></a>
+### 2026-11-29-walleye-binding-maintainer-is-the-author
+
+Date
+: 2026-11-29
+
+Brief
+: Where a binding or MAINTAINERS entry needs a person, walleye's fork writes the author: Vladimir Kanishchev <grenudi@gmail.com>; his Signed-off-by stays his to add at send time
+
+Decision
+: The s6e3fa5 panel binding's maintainers: line, and any other binding or MAINTAINERS entry that needs a person, carry 'Vladimir Kanishchev <grenudi@gmail.com>' in linux-phone-oco/linux as is. No agent adds his Signed-off-by; he adds it when he sends.
+
+Why
+: The author, 2026-11-29 (relayed by the Top): 'more work in trying to avoid it then its worth. lets use it where needed "Vladimir Kanishchev" grenudi@gmail.com . its gonna be open on the kernel lore, so not much point in hiding it anyway'.
+
+Rejected
+: Leaving the line out or using a placeholder: more work than it is worth, in his words.
+
+About
+: walleye-display-s6e3fa5
+
+Scope
+: walleye's kernel topics and their bindings
