@@ -16144,7 +16144,7 @@ Status
 : open
 
 Note
-: Follow-up of walleye-board-topic (which stays in-progress until this image boots): the wrapper is the research walleye-first-fastboot-boot/2026-11-19-upstream-dts-image form (include the board file, delete pcie0 and what touches blsp1_i2c5, then the stubs from build/gen-overlay-stubs.sh); the keeper run is queued after it with ikb backlog-needs --needs phone.
+: Coordinator 2026-11-29: a builder (local_d56b27d4) started it and ended its turn mid-build; nothing landed. Its uncommitted work is in the worktree ~/.local/share/agent-worktrees/google-walleye-lab/builder/item-1795979709 (device.toml edit, research/walleye-board-image-from-tag/), and its kernel build (lpoco-bringup image ensure walleye-ufs-off-board, measured sha256 07e7b68a..., unlike the slpi kernel's) was still running at 19:51. The next builder resumes from that worktree, not from scratch. | Follow-up of walleye-board-topic (which stays in-progress until this image boots): the wrapper is the research walleye-first-fastboot-boot/2026-11-19-upstream-dts-image form (include the board file, delete pcie0 and what touches blsp1_i2c5, then the stubs from build/gen-overlay-stubs.sh); the keeper run is queued after it with ikb backlog-needs --needs phone.
 
 About
 : walleye-bootimage
