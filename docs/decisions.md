@@ -5052,3 +5052,31 @@ About
 
 Research
 : walleye-board-tps61099-wrapper-built
+
+
+<a id="2026-11-30-walleye-named-image-boot-chosen-by-environment"></a>
+### 2026-11-30-walleye-named-image-boot-chosen-by-environment
+
+Date
+: 2026-11-30
+
+Brief
+: The named image boot takes its image from WALLEYE_BOOT_IMAGE (argenv), one of [kernels] test; a procedure per image is not made
+
+Decision
+: procedures/boot-image-on-the-pixel-2.rs boots [images.NAME] where NAME is WALLEYE_BOOT_IMAGE, checked against [kernels] test and the image's path and sha256 before any phone step; no oops/panic/BUG line in the kernel log is a check, no power supply is an answer said in the verdict.
+
+Why
+: The attended runner declares and refuses every flag, so --image NAME would be refused before the procedure ran (precedent: procedures/steps/src/ufs/choice.rs, WALLEYE_UFS_PIN). The board boot by hand (PR 1499) showed a lab with no power_supply is a state to read, not a fault: research walleye-board-tps61099-vbus-deferral-read.
+
+Rejected
+: a flag --image: the runner refuses it. A procedure file per image: a copy per image is what steps::phone_ready(NAME) already avoids; one file reads like the procedure and the name is data.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-board-image-first-boot-boots-shell-and-gadget
+
+Tracked by
+: walleye-boot-named-image-procedure

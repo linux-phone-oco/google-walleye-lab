@@ -195,6 +195,8 @@ jobs:
           : > build/images/images-nfc/boot-nfc.img
           mkdir -p build/images/images-z21
           : > build/images/images-z21/boot-z21.img
+          mkdir -p build/images/images-board
+          : > build/images/images-board/boot-board.img
           mkdir -p build/images/images-display-delay
           for n in 5 15 25 35 50; do : > build/images/images-display-delay/boot-b-d$n.img; done
           mkdir -p build/images/images-display-reset-smmu

@@ -16247,10 +16247,10 @@ Rank
 ### One procedure boots any declared test image by name from RAM and reads the base health, so no keeper boots by hand
 
 Status
-: open
+: done
 
 Note
-: From PR 1499: the board boot was run by hand through lpoco lab for want of it.
+: Landed: procedures/boot-image-on-the-pixel-2.rs (WALLEYE_BOOT_IMAGE=NAME bin/attended run boot-image-on-the-pixel-2); dry run and the steps tests pass. A real run on the phone is the keeper's, on any declared image.
 
 About
 : walleye-bootimage
@@ -16262,7 +16262,7 @@ Needs
 : build
 
 Proof
-: procedures/boot-image-on-the-pixel-2.rs (bin/attended run boot-image-on-the-pixel-2 --image NAME, or a part per image) boots [images.NAME] from RAM by fastboot boot, reads the shell, gadget, dmesg oops count and power_supply, keeps them, takes the way back; dry run and steps tests pass
+: procedures/boot-image-on-the-pixel-2.rs (WALLEYE_BOOT_IMAGE=NAME bin/attended run boot-image-on-the-pixel-2) boots [images.NAME] from RAM by fastboot boot, reads the shell, gadget, dmesg oops count and power_supply, keeps them, takes the way back; dry run and steps tests pass
 
 Rank
 : 12

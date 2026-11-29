@@ -479,7 +479,7 @@ pub const READ_COMMAND: &str = "echo ---id; id -u; echo ---kernel; uname -r; ech
 
 /// The capture's one ssh command: the power supplies' facts as tests/host/mainline-shell-read.sh reads them (the format the charger and fuel-gauge
 /// checks parse), under `---power-supply`, then `---end`. Reads only. A glob that matches nothing is skipped, never read as a supply named `*`.
-const CAPTURE_COMMAND: &str = "echo ---power-supply; for d in /sys/class/power_supply/*; do [ -e \"$d\" ] || continue; echo \"== ${d##*/}\"; for k in type online status health usb_type voltage_now current_now capacity present temp; do echo \"$k=$(cat $d/$k 2>&1)\"; done; done; echo ---end";
+pub(crate) const CAPTURE_COMMAND: &str = "echo ---power-supply; for d in /sys/class/power_supply/*; do [ -e \"$d\" ] || continue; echo \"== ${d##*/}\"; for k in type online status health usb_type voltage_now current_now capacity present temp; do echo \"$k=$(cat $d/$k 2>&1)\"; done; done; echo ---end";
 
 /// What the lab reads, read-only, when a check after the boot failed and the phone is still on the image (item
 /// walleye-rootfs-boots-run-2-diagnose): the kernel log's tail and the init's own lines, the command line, the mounts, the

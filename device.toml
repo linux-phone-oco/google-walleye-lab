@@ -1012,6 +1012,11 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 off_wait = 60                       # seconds the phone may take to be off (adb and fastboot list nothing) after `adb shell reboot -p`
 hold_wait = 120                     # seconds after the author's ok that the bootloader may take to list the phone (the hold is volume-down and power together)
 
+# The named image boot (procedures/boot-image-on-the-pixel-2.rs; item walleye-boot-named-image-procedure): the image is WALLEYE_BOOT_IMAGE, one of [kernels] test; booted from memory, its shell, kernel log and power supplies read, the way back.
+[procedures.boot-image-on-the-pixel-2]
+read_wait = 30                      # seconds each read of the image's shell (the supplies, the kernel log) may take
+dry_run_image = "board"             # the image a dry run walks when WALLEYE_BOOT_IMAGE is not set (lpoco-attended check walks every procedure)
+
 [images.wdt2-hard]
 path = "images-wdt2/boot-wdt2-hard.img"
 kernel_tag = "int/walleye/ufs-off-wdt2/v7.3/1"
