@@ -12019,3 +12019,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-walleye-builder-boot-named-image"></a>
+### walleye: one procedure boots any declared test image by name
+
+Entry date
+: 2026-11-29
+
+Done
+: procedures/boot-image-on-the-pixel-2.rs and steps/src/boot_image.rs: WALLEYE_BOOT_IMAGE=NAME (argenv) is checked against [kernels] test, the image's sha256 and the UFS-off gate, booted from RAM by steps::phone_ready(NAME), the gadget and shell checked, the kernel log's oops/panic/BUG lines counted (any stops the run), the power supplies listed (none is said, not a fault), read.txt dmesg.txt verdict.txt kept, the way back by leave_known_good. The steps tests (601) pass against the captured ufs-root power-supply and dmesg text; the real dry run lists 10 steps for WALLEYE_BOOT_IMAGE=board and refuses no name and a non-test image. NOT KNOWN YET: a real run on the phone (the keeper's).
+
+Considered
+: a part per image; reusing the host scripts charger-check.sh and dmesg-clean-check.sh (they require a charger, which the board image lacks until tps61099 is solved)
+
+Rejected
+: a --image flag (the runner refuses flags of its own)
+
+About
+: walleye-bootimage

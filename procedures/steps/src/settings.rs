@@ -14,6 +14,7 @@
 //! | the touch try's values | `[procedures.touch-events-on-z21] window`, `min_window` |
 //! | the PMIC try's values | `[procedures.pmic-watchdog-v1-on-the-pixel-2] stay`, `bite_wait` |
 //! | the PON control read's values | `[procedures.pon-control-read-on-the-pixel-2] off_wait`, `hold_wait` (image `[images.pon-read]`) |
+//! | the named image boot's values | `[procedures.boot-image-on-the-pixel-2] read_wait`; the image is the environment variable `WALLEYE_BOOT_IMAGE`, one of `[kernels] test`, its `[images.NAME]` `path` and `sha256` |
 //! | the display try's values | `[images.l7]`, `[procedures.display-stripes-on-the-pixel-2] hold`, `module_pause` |
 //! | the UFS try's values | `[images.ufs-match]` (`path`, `sha256`), `[procedures.ufs-matched-image-on-the-pixel-2]` `dtb`, `kernel_tree`, `go_item`, `lun`, `load_mb`, `load_limit`, `luns`, `ramp_mb`, `devfreq` |
 //! | the install write's values | `[images.alpine-rootfs]` (`path`, `sha256`), `[procedures.install-rootfs-on-the-pixel-2]` `backup`, `stage_dir`, `by_name` |
@@ -99,6 +100,7 @@ pub const TRANSPORT_PROCEDURE: &str = "transport on the Pixel 2";
 pub const REHEARSE_TRANSPORT_PROCEDURE: &str = "rehearse transport on the Pixel 2";
 pub const WAY_BACK_PROCEDURE: &str = "way back on the Pixel 2";
 pub const PON_CONTROL_PROCEDURE: &str = "PON control read on the Pixel 2";
+pub const BOOT_IMAGE_PROCEDURE: &str = "boot image on the Pixel 2";
 
 /// The image of the root boot: the name of its `[images.NAME]` table.
 pub const ROOT_IMAGE: &str = "ufs-root";
@@ -130,6 +132,7 @@ pub enum Try {
     Transport,
     WayBack,
     PonControl,
+    BootImage,
 }
 
 /// One image of the delay bisect: the seconds of uptime its init waits, its file and the sha256 `device.toml` records.
@@ -175,6 +178,8 @@ pub struct Settings {
     /// the PON control read: seconds the phone may take to power off after `reboot -p`, seconds the author's hold may take to show the bootloader (its image is `image`, `[images.pon-read]`)
     pub off_wait: u64,
     pub hold_wait: u64,
+    /// the named image boot: seconds each read of the image's shell may take (its image is `image`, the `[images.NAME]` its environment variable names)
+    pub read_wait: u64,
     /// the display try: seconds the drawer holds the stripes, seconds between two module loads
     pub hold: u64,
     pub module_pause: u64,
@@ -437,6 +442,20 @@ impl Settings {
         })
     }
 
+    /// The named image boot's settings (item walleye-boot-named-image-procedure), read from the device's `device.toml` (call after `procedure(...)`): the image is `[images.NAME]`, its path and sha256 declared there.
+    pub fn for_boot_image(name: &str) -> Settings {
+        let mut s = Settings::read_linked(Try::BootImage, &|k| dev(k).to_string(), &|k| {
+            proc(k).to_string()
+        });
+        s.image = s
+            .lab
+            .join(dev("images.dir").to_string())
+            .join(dev(&format!("images.{name}.path")).to_string());
+        s.image_sha256 = dev(&format!("images.{name}.sha256")).to_string();
+        s.out = s.out_dir(&format!("boot-{name}"));
+        s
+    }
+
     /// The PMIC try's settings, read from the device's `device.toml` (call after `procedure(...)`).
     pub fn for_pmic() -> Settings {
         Settings::read_linked(Try::Pmic, &|k| dev(k).to_string(), &|k| proc(k).to_string())
@@ -499,6 +518,7 @@ impl Settings {
             bite_wait: 0,
             off_wait: 0,
             hold_wait: 0,
+            read_wait: 0,
             hold: 0,
             module_pause: 0,
             modules: 0,
@@ -545,6 +565,9 @@ impl Settings {
                 s.window = number("window", proc("window"));
                 s.min_window = number("min_window", proc("min_window"));
                 s.out = s.out_dir("touch");
+            }
+            Try::BootImage => {
+                s.read_wait = number("read_wait", proc("read_wait"));
             }
             Try::PonControl => {
                 s.image = image(crate::pon_control::KERNEL);
@@ -913,6 +936,9 @@ impl Settings {
             ("bite_wait", "150"),
             ("off_wait", "60"),
             ("hold_wait", "120"),
+            ("read_wait", "30"),
+            ("images.board.path", "images-board/boot-board.img"),
+            ("images.board.sha256", "8668"),
             ("images.pon-read.path", "boot-pon-read.img"),
             ("images.l7.path", "boot-l7.img"),
             ("hold", "60"),
@@ -1100,6 +1126,7 @@ mod tests {
             (Try::Touch, TOUCH_PROCEDURE),
             (Try::Pmic, PMIC_PROCEDURE),
             (Try::PonControl, PON_CONTROL_PROCEDURE),
+            (Try::BootImage, BOOT_IMAGE_PROCEDURE),
             (Try::Display, DISPLAY_PROCEDURE),
             (Try::DisplayBoot, DISPLAY_BOOT_PROCEDURE),
             (Try::Ufs, UFS_PROCEDURE),
