@@ -12012,7 +12012,7 @@ Entry date
 : 2026-11-29
 
 Done
-: Wrapper fix built (board 8668f3f8), board-gpio cedc2f0b on a new kernel build with DYNAMIC_DEBUG; ensure --rebuild equal for all three; queued for the keeper (phone). Boot not known yet.
+: Wrapper fix built (board 8668f3f8), board-gpio d88ad7ab on a new kernel build with DYNAMIC_DEBUG; ensure --rebuild equal for all three; queued for the keeper (phone). Boot not known yet.
 
 Considered
 : Reusing the board kernel for board-gpio: it has no DYNAMIC_DEBUG, so rejected.

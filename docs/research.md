@@ -10428,7 +10428,7 @@ Date
 : 2026-11-29
 
 Brief
-: The board image's wrapper now disables /soc@0/tps61099 (image 8668f3f8); board-gpio (cedc2f0b, a kernel with DYNAMIC_DEBUG) adds the spmi-gpio dyndbg words; host checks pass, boot not known yet
+: The board image's wrapper now disables /soc@0/tps61099 (image 8668f3f8); board-gpio (d88ad7ab, a kernel with DYNAMIC_DEBUG) adds the spmi-gpio dyndbg words; host checks pass, boot not known yet
 
 Question
 : Does the wrapper fix build and keep the host gates, and can one variant say why the tps61099 regulator's GPIO is not found?
