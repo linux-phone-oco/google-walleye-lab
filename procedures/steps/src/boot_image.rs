@@ -101,6 +101,19 @@ pub fn the_name_is_a_declared_test_image(name: &str, device_toml: &str) -> Done 
     Ok(())
 }
 
+/// The image a dry run with no `WALLEYE_BOOT_IMAGE` walks: `dry_run_image` of the procedure's table in device.toml.
+pub fn dry_run_image(device_toml: &str) -> Result<String, String> {
+    let raw: toml::Value = device_toml
+        .parse()
+        .map_err(|e| format!("device.toml does not parse: {e}"))?;
+    raw.get("procedures")
+        .and_then(|p| p.get("boot-image-on-the-pixel-2"))
+        .and_then(|t| t.get("dry_run_image"))
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .ok_or_else(|| "no image named and device.toml has no [procedures.boot-image-on-the-pixel-2] dry_run_image".into())
+}
+
 /// The kernel log's lines that say an oops, a panic or a BUG.
 pub fn oopses(dmesg: &str) -> Vec<String> {
     crate::ramroot::trouble(dmesg)
@@ -235,13 +248,18 @@ pub struct BootImage {
 
 impl BootImage {
     /// The image named by the environment (see [`choice`]), a declared test image of this lab, with its settings read from device.toml (call after `procedure(...)`).
-    pub fn from_env() -> Result<BootImage, String> {
-        let name = choice::from_process_env()?;
+    pub fn from_env(dry_run: bool) -> Result<BootImage, String> {
         let path = std::env::current_dir()
             .unwrap_or_default()
             .join("device.toml");
         let text =
             std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let name = match choice::from_process_env() {
+            Ok(n) => n,
+            // `lpoco-attended check` walks every procedure in a dry run with no environment: the lab declares which image that walk names
+            Err(_) if dry_run => dry_run_image(&text)?,
+            Err(e) => return Err(e),
+        };
         the_name_is_a_declared_test_image(&name, &text)?;
         Ok(BootImage::new(Settings::for_boot_image(&name), name))
     }
@@ -578,5 +596,21 @@ mod walkthrough {
     fn the_image_is_named_to_phone_ready_as_declared() {
         let b = boot("board-gpio", tmp("name"), fake::closed());
         assert_eq!(b.kernel(), "board-gpio");
+    }
+}
+
+#[cfg(test)]
+mod dry_run_tests {
+    use super::*;
+
+    /// The lab's own device.toml names the image a dry run walks, and it is a test image of the lab.
+    #[test]
+    fn the_dry_run_image_is_declared_and_is_a_test_image() {
+        let toml =
+            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
+                .unwrap();
+        let name = dry_run_image(&toml).unwrap();
+        the_name_is_a_declared_test_image(&name, &toml).unwrap();
+        assert!(dry_run_image("[procedures]\n").is_err());
     }
 }

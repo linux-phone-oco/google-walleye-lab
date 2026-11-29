@@ -19,7 +19,7 @@ use walleye_tries::{settings::BOOT_IMAGE_PROCEDURE, watch};
 
 fn main() {
     let _run = procedure(BOOT_IMAGE_PROCEDURE, "google-walleye");
-    let b = BootImage::from_env().unwrap_or_else(|e| {
+    let b = BootImage::from_env(std::env::args().any(|a| a == "--dry-run")).unwrap_or_else(|e| {
         eprintln!("boot image on the Pixel 2: {e}");
         std::process::exit(1)
     }); // the name from WALLEYE_BOOT_IMAGE, every key from device.toml, read here

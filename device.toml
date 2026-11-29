@@ -1015,6 +1015,7 @@ hold_wait = 120                     # seconds after the author's ok that the boo
 # The named image boot (procedures/boot-image-on-the-pixel-2.rs; item walleye-boot-named-image-procedure): the image is WALLEYE_BOOT_IMAGE, one of [kernels] test; booted from memory, its shell, kernel log and power supplies read, the way back.
 [procedures.boot-image-on-the-pixel-2]
 read_wait = 30                      # seconds each read of the image's shell (the supplies, the kernel log) may take
+dry_run_image = "board"             # the image a dry run walks when WALLEYE_BOOT_IMAGE is not set (lpoco-attended check walks every procedure)
 
 [images.wdt2-hard]
 path = "images-wdt2/boot-wdt2-hard.img"
