@@ -16,7 +16,10 @@ use walleye_tries::lpoco_attended::{prelude::*, steps};
 use walleye_tries::{
     display_smmu::DisplaySmmu,
     nfc_boot::NfcBoot,
-    settings::{Settings, OSFACT_DISPLAY_NFC_PROCEDURE},
+    settings::{
+        Settings, OSFACT_CLK_SUMMARY_S, OSFACT_DISPLAY_NFC_PROCEDURE, OSFACT_DISPLAY_READ_S, OSFACT_I2CDETECT_S, OSFACT_NFC_READ_S,
+        OSFACT_OPEN_S, OSFACT_SHELL_S, OSFACT_STATE_AFTER_S, OSFACT_STATE_BEFORE_S,
+    },
     uptime::Held,
 };
 
@@ -44,39 +47,45 @@ fn main() {
     run_group(ready); // boots the image the manifest names from memory, nothing flashed, its gadget on the bus
     let lab = display.lab(); // its folder holds uptimes.txt: the phone's uptime after each of the four steps below, or that it did not answer (the shell's death, told by the order)
     let judged = Held::default(); // a display that fails its signs does not hide the NFC's reads of the same boot: its judgement is given back after them
-    step("the shell answers and the image has its delay", lab.timed("the shell answers", display.shell_answers_and_the_image_has_its_delay()));
+    run_step(Step::new(Kind::Do, "the shell answers and the image has its delay", lab.timed("the shell answers", display.shell_answers_and_the_image_has_its_delay())).within(OSFACT_SHELL_S as u32)); // bounds count in the image's window (device.toml self_reboot_window; its boot_wait is the first)
     // the display is read FIRST, the NFC opened after (decision 2026-11-28-walleye-osfact-shell-death-told-by-order): runs 1 and 2 lost the shell right after the NFC open
-    check_from(
+    check_from_within(
         "the display is read on this kernel: its signs and the log are kept (judged after the NFC's reads)",
         "research:walleye-display-reset-image-b-r5-tried-signs-vanish",
+        OSFACT_DISPLAY_READ_S as u32,
         judged.hold(lab.timed("the display read", display.the_signs_are_read_and_judged())),
     );
-    check_from("nfc-present is run and the kernel's nxp-nci lines are read and kept", "research:walleye-nfc-image-built", judged.alongside(lab.timed("the nfc read", nfc.the_nfc_is_read())));
+    check_from_within("nfc-present is run and the kernel's nxp-nci lines are read and kept", "research:walleye-nfc-image-built", OSFACT_NFC_READ_S as u32, judged.alongside(lab.timed("the nfc read", nfc.the_nfc_is_read())));
     // the open read in five pieces, each with its uptime (decision 2026-11-28-walleye-osfact-check-13-cut-in-one-run; research walleye-osfact-shell-and-nfc-share-what): the cause tested is what the open LEAVES BEHIND (the chip on and polling, gpio92's level-high interrupt),
     // so the state is read before (the control), the open is alone, the state is read right after it (the interrupt count), and i2cdetect and clk_summary (the old suspect, which run 2 answered) come last. The last step answered is where a dead shell stopped; on a dead shell the host's view of the gadget is kept with it.
-    check_from(
+    check_from_within(
         "the pins and the interrupt count are read before the open (the control)",
         "research:walleye-osfact-shell-and-nfc-share-what",
+        OSFACT_STATE_BEFORE_S as u32,
         judged.alongside(lab.timed("the state before the open", nfc.the_state_before_the_open_is_read())),
     );
-    check_from(
+    check_from_within(
         "nfc0 is opened (the opener's answer is kept)",
         "research:walleye-nfc-clock-and-minus-121",
+        OSFACT_OPEN_S as u32,
         judged.alongside(lab.timed("the nfc0 open", nfc.the_nfc0_is_opened())),
     );
-    check_from(
+    check_from_within(
         "the pins and the interrupt count are read right after the open",
         "research:walleye-osfact-shell-and-nfc-share-what",
+        OSFACT_STATE_AFTER_S as u32,
         judged.alongside(lab.timed("the state after the open", nfc.the_state_after_the_open_is_read())),
     );
-    check_from(
+    check_from_within(
         "i2cdetect reads the bus of the node",
         "research:walleye-nfc-clock-and-minus-121",
+        OSFACT_I2CDETECT_S as u32,
         judged.alongside(lab.timed("the i2cdetect read", nfc.the_bus_is_probed())),
     );
-    check_from(
+    check_from_within(
         "clk_summary is read last, and the five answers are judged",
         "research:walleye-osfact-shell-and-nfc-share-what",
+        OSFACT_CLK_SUMMARY_S as u32,
         judged.alongside(lab.timed("the clk_summary read", nfc.the_clock_summary_is_read())),
     );
     check_from(

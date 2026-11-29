@@ -10375,3 +10375,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-osfact-boot-wait-10-fits-the-window"></a>
+### walleye-osfact-boot-wait-10-fits-the-window
+
+Date
+: 2026-11-29
+
+Brief
+: osfact-display-nfc declares boot_wait 10 and bounded steps: the real dry run passes, one with boot_wait 100 is refused at step 13 (ends at 190 s)
+
+Question
+: Does the osfact procedure's dry run pass with the image's own boot_wait and the steps' bounds, and refuse a run over the window?
+
+Found
+: boot_wait = 10 (gadget answered at uptime 5 s in one run, research/osfact/2026-11-28-stack-whole/run3-uptimes.txt) + shell 10 + display read 60 + after-display 90 = 170 s of 180, slack 10. bin/attended run osfact-display-nfc-on-the-pixel-2 --dry-run: all 20 steps passed. With boot_wait = 100: stopped at check 13, ends at 190 s. Bounds are declared, not enforced: nfc_boot's shell calls keep their 60 s timeouts. The display wait cap fell from 50 to 40 s. The modem image's boot_wait is not known yet (no measured gadget time).
+
+About
+: walleye-bootimage
+
+Supersedes
+: walleye-osfact-window-bound-boot-wait-counts-170

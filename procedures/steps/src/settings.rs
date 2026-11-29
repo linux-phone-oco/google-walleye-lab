@@ -38,15 +38,43 @@ pub const DISPLAY_SMMU_PROCEDURE: &str = "display smmu on on the Pixel 2";
 pub const OSFACT_DISPLAY_NFC_PROCEDURE: &str = "osfact display nfc on the Pixel 2";
 /// The osfact image's init restarts the phone by itself about 180 s after it booted (build/initramfs-osfact-display/init: 90 pets of 2 s, then reboot -f).
 pub const OSFACT_INIT_WINDOW_S: u64 = 180;
-/// What the steps after the display read usually take at most: the NFC read and the five open pieces, 10 + 10 + 40 + 10 + 10 + 10 s (the open's own timeout is 30 s); each shell call has a larger bound of its own (nfc_boot's 60 s), so this is the usual worst, not an enforced one.
-pub const OSFACT_AFTER_DISPLAY_S: u64 = 90;
+/// The bounds the procedure declares (`check_from_within`) on the steps after the display read, each what the step usually takes at most. They are DECLARED for the dry run's window count, not enforced: each shell call keeps its own larger timeout (nfc_boot's 60 s), so a hung step can still pass the window.
+/// The NFC read.
+pub const OSFACT_NFC_READ_S: u64 = 10;
+/// The pins and interrupt count before the open.
+pub const OSFACT_STATE_BEFORE_S: u64 = 10;
+/// The nfc0 open (its own timeout is 30 s).
+pub const OSFACT_OPEN_S: u64 = 40;
+/// The pins and interrupt count right after the open.
+pub const OSFACT_STATE_AFTER_S: u64 = 10;
+/// The i2cdetect read.
+pub const OSFACT_I2CDETECT_S: u64 = 10;
+/// The clk_summary read.
+pub const OSFACT_CLK_SUMMARY_S: u64 = 10;
+/// All the steps after the display read: 10 + 10 + 40 + 10 + 10 + 10 s.
+pub const OSFACT_AFTER_DISPLAY_S: u64 = OSFACT_NFC_READ_S
+    + OSFACT_STATE_BEFORE_S
+    + OSFACT_OPEN_S
+    + OSFACT_STATE_AFTER_S
+    + OSFACT_I2CDETECT_S
+    + OSFACT_CLK_SUMMARY_S;
+/// The image's own boot wait (device.toml [images.osfact-display-nfc] boot_wait, a test holds the two equal): the first of the run's bounds inside the window. The gadget answered at uptime 5 s in ONE run (research/osfact/2026-11-28-stack-whole/run3-uptimes.txt).
+pub const OSFACT_BOOT_WAIT_S: u64 = 10;
 /// Margin: the init's petter counts from its own start, the phone's uptime from the kernel's.
 pub const OSFACT_SLACK_S: u64 = 10;
-/// The longest the shell may take to answer (typical 5 s) and the longest one dmesg read (20 s) that may run past the display read's deadline.
-pub const OSFACT_SHELL_AND_READ_S: u64 = 10 + 20;
+/// The longest the shell may take to answer (typical 5 s).
+pub const OSFACT_SHELL_S: u64 = 10;
+/// The longest one dmesg read (20 s) that may run past the display read's deadline.
+pub const OSFACT_DMESG_READ_S: u64 = 20;
 /// The display read's wait (`device_wait`) on the osfact image: what is left of the init's window once the rest is counted. The done line ends it much sooner.
-pub const OSFACT_DISPLAY_WAIT_S: u64 =
-    OSFACT_INIT_WINDOW_S - OSFACT_AFTER_DISPLAY_S - OSFACT_SHELL_AND_READ_S - OSFACT_SLACK_S;
+pub const OSFACT_DISPLAY_WAIT_S: u64 = OSFACT_INIT_WINDOW_S
+    - OSFACT_BOOT_WAIT_S
+    - OSFACT_SHELL_S
+    - OSFACT_DMESG_READ_S
+    - OSFACT_AFTER_DISPLAY_S
+    - OSFACT_SLACK_S;
+/// The display read's bound in the procedure: its wait and the dmesg read that may run past it.
+pub const OSFACT_DISPLAY_READ_S: u64 = OSFACT_DISPLAY_WAIT_S + OSFACT_DMESG_READ_S;
 pub const INSTALL_PROCEDURE: &str = "install rootfs on the Pixel 2";
 pub const REHEARSE_INSTALL_PROCEDURE: &str = "rehearse install rootfs on the Pixel 2";
 pub const ROOTFS_BOOT_PROCEDURE: &str = "rootfs boots on the Pixel 2";
@@ -996,12 +1024,31 @@ mod tests {
         );
         assert_eq!(OSFACT_INIT_WINDOW_S, 90 * 2);
         let worst = OSFACT_SLACK_S
-            + OSFACT_SHELL_AND_READ_S
+            + OSFACT_BOOT_WAIT_S
+            + OSFACT_SHELL_S
+            + OSFACT_DMESG_READ_S
             + OSFACT_DISPLAY_WAIT_S
             + OSFACT_AFTER_DISPLAY_S;
         assert!(
             worst <= OSFACT_INIT_WINDOW_S,
             "{worst} s must fit the window"
+        );
+        // the image declares the same boot wait and window (the runner counts them first among the run's bounds)
+        let manifest: toml::Value =
+            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
+                .unwrap()
+                .parse()
+                .unwrap();
+        let image = &manifest["images"]["osfact-display-nfc"];
+        assert_eq!(
+            image["boot_wait"].as_integer(),
+            Some(OSFACT_BOOT_WAIT_S as i64),
+            "device.toml's boot_wait"
+        );
+        assert_eq!(
+            image["self_reboot_window"].as_integer(),
+            Some(OSFACT_INIT_WINDOW_S as i64),
+            "device.toml's self_reboot_window"
         );
         let s = Settings::stand_in(Try::OsfactDisplayNfc);
         assert_eq!(

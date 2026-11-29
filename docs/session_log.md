@@ -11965,3 +11965,21 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-29-walleye-builder-boot-wait"></a>
+### walleye: boot_wait 10 and bounded steps on the osfact image
+
+Entry date
+: 2026-11-29
+
+Done
+: device.toml boot_wait = 10, schema pin lpoco-lab 0.55.5, the osfact procedure's steps carry Step::within / check_from_within from named constants (a test holds device.toml and the constants equal); dry run passes, an over-window one is refused
+
+Rejected
+: boot_wait about 60 as the item said: with the steps' bounds it sums past 180 s; modem boot_wait: no measured gadget time
+
+About
+: walleye-bootimage

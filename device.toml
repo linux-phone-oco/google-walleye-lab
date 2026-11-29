@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.55.3/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.55.5/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema, CI reads the file with that release.
 # This phone's manifest - the only file a new phone's lab needs to say. Every tool reads it:
 # lpoco lab (linux-phone-oco/lab-tools) finds it like cargo finds Cargo.toml, or by --device.
@@ -539,6 +539,7 @@ path = "images-osfact-display-nfc/boot-osfact-display-nfc.img"
 kernel_tag = "int/walleye/display-smmu-id/v7.3/1"
 sha256 = "5e294989e7b3054fa5da4b8b7ee450d334a1bdfbbcb8babcefe71457ecf34478"
 self_reboot_window = 180   # the init pets 90 times 2 s, then reboot -f (build/initramfs-osfact-display/init); settings.rs OSFACT_INIT_WINDOW_S counts the same
+boot_wait = 10   # the gadget answered at uptime 5 s in one run (research/osfact/2026-11-28-stack-whole/run3-uptimes.txt), so the boot waits 10 s, not [boot] device_wait 170 s; settings.rs OSFACT_BOOT_WAIT_S counts the same
 # The registers image B-q5 (item walleye-display-scanout-registers): B-d5 whose init also reads the DPU, interface, pingpong and DSI registers with devmem (read only) at 4, 10 and 30 s and says them to the kernel log
 # (script retired, rebuilt from its recipe; kernel, dtb, command line, header words, size and the 5 s delay are B-d5's). Run: delays = "5" and image_prefix = "b-q" (set both, run, put them back); the run waits for
 # the init's "registers: done" and keeps regs-d5.txt (the register table, which registers change between the samples) beside dmesg-d5.txt in the lab's material.
