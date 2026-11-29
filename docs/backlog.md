@@ -15963,7 +15963,7 @@ Note
 : 2026-11-29 walleye-builder: device.toml declares self_reboot_window = 180 on osfact-display-nfc and modem (schema pin lpoco-lab-v0.55.3; bin/check-device-toml.sh passes). The .within() bounds on the procedures wait on the two lab-tools gaps in the research: with the 170 s boot wait no bound above 10 s fits the window.
 
 Waits
-: lab-tools: the boot's wait for an image that declares a self_reboot_window is the image's own (now [boot] device_wait 170 counts whole), and check_from takes a bound (Step::within on a sourced check); research walleye-osfact-window-bound-boot-wait-counts-170
+: lab-tools attended-window-bounds-fit-the-image released (a boot wait per image below its window, a bounded check_from) and walleye's procedures locking it; the declaration half landed (#1481)
 
 About
 : walleye-bootimage
@@ -16014,9 +16014,6 @@ Status
 
 Note
 : Orchestration 2026-11-29: switch_root needs PID 1, so walleye's ramdisk init must do it; the lab-tools fixture's key path is a stand-in.
-
-Waits
-: the osfact release carrying lab-tools #543 (switch_root, ssh root_connection, way_back.root_command) on walleye's main by rhizoid's bump of bin/install-osfact.sh
 
 About
 : walleye-bootimage
