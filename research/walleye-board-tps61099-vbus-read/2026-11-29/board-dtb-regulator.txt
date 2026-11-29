@@ -1,0 +1,8 @@
+3407-
+3408:	tps61099_vbus_regulator: regulator-tps61099-vbus {
+3409-		compatible = "regulator-fixed";
+3410-		regulator-name = "tps61099-vbus";
+3411-		gpios = <0x5b 0x05 0x00>;
+3412-		enable-active-high;
+3413-		phandle = <0x123>;
+3414-	};

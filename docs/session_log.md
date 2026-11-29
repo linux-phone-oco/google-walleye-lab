@@ -11983,3 +11983,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-29-walleye-builder-tps61099-read"></a>
+### walleye: why the board boot defers the tps61099 regulator and charger, read
+
+Entry date
+: 2026-11-29
+
+Done
+: Read the board boot's dmesg, the image's dtb, the topic and dt/: the charger's wait is the overlay's tps61099 node (wrapper fix); the regulator's GPIO cause is not known yet. Recorded, follow-up item opened. No phone, no image rebuilt.
+
+Rejected
+: Editing topic/walleye-board: its file is upstream-clean and the node is the bootloader's merge, not ours. Guessing a gpio fix: the board boot has no gpio debug line to read.
+
+About
+: walleye-bootimage

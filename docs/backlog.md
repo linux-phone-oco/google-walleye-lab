@@ -16216,10 +16216,10 @@ Rank
 ### Why the tps61099 charger waits on its VBUS GPIO in the board topic, read and fixed, so a power_supply appears
 
 Status
-: open
+: in-progress
 
 Note
-: From the board boot (PR 1499): shell, gadget and no oops; the charger defers on the tps61099 vbus GPIO.
+: Read 2026-11-29 (research walleye-board-tps61099-vbus-deferral-read): cause 1 (charger supplier) is the wrapper's, cause 2 (GPIO) not known yet. Continues in walleye-board-tps61099-wrapper-and-gpio-read; this item closes when that one's proof passes.
 
 About
 : walleye-bootimage
@@ -16285,3 +16285,28 @@ Proof
 
 Rank
 : 14
+
+
+<a id="walleye-board-tps61099-wrapper-and-gpio-read"></a>
+### The board image's wrapper disables /soc@0/tps61099, and one variant carries the spmi-gpio dyndbg words so a boot says why the regulator's GPIO is not found
+
+Status
+: open
+
+Note
+: From research walleye-board-tps61099-vbus-deferral-read (2026-11-29 walleye-builder). Wrapper (-board-base.dts) gains &soc { tps61099 { status = disabled; }; } as dt/ has it; the topic stays untouched. Then keeper run of the variant, dmesg read for gpio@c000 registering.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: the rebuilt board dtb has /soc@0/tps61099 disabled (dtc read), dtbo-overlay-merges and ufs-off-image.sh pass, image ensure --rebuild equal; then the keeper's boot shows power_supply or names the GPIO failure from the spmi-gpio debug lines
+
+Rank
+: 11
