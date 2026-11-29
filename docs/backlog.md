@@ -16297,10 +16297,10 @@ Rank
 ### The board image's wrapper disables /soc@0/tps61099, and one variant carries the spmi-gpio dyndbg words so a boot says why the regulator's GPIO is not found
 
 Status
-: in-progress
+: done
 
 Note
-: Built 2026-11-29: wrapper disables /soc@0/tps61099 (board 8668f3f8), board-gpio d88ad7ab carries the spmi-gpio dyndbg words; host proofs pass (research walleye-board-tps61099-wrapper-built). Next: one keeper boot of board-gpio, dmesg read; done when it shows power_supply or names the GPIO failure.
+: proven by keeper boot of board-gpio (run boot-board-gpio-20261130-003300): pmi8998-charger power_supply listed; research walleye-board-gpio-boot-charger-registers. Next: fuel gauge (capacity/present/temp absent); the spmi-gpio dyndbg lines did not print, not known yet
 
 Blocked by
 : walleye-boot-named-image-procedure

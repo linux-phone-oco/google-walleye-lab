@@ -12040,3 +12040,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-0100-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-29
+
+Done
+: walleye-keeper run: board-gpio booted once from RAM (10/10 steps), Linux 7.3.0, 0 oops, pmi8998-charger listed (USB online Full); way back passed, Android slot b, stock kept, nothing flashed; item walleye-board-tps61099-wrapper-and-gpio-read done
+
+Considered
+: next: charger fuel gauge (capacity/present/temp absent) is the next board step; spmi-gpio dyndbg lines did not print, not known yet
+
+About
+: walleye-bootimage
