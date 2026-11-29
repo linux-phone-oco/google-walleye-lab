@@ -15976,3 +15976,28 @@ Proof
 
 Rank
 : 16
+
+
+<a id="walleye-stock-kernel-reference-confirmed"></a>
+### Confirm walleye's stock kernel reference: is kernel/msm android-msm-wahoo-4.4-android11 @52750b8f the phone's own stock kernel, or which commit is
+
+Status
+: open
+
+Note
+: The Top 2026-11-28: rhizoid pins android-walleye-stock = kernel/msm android-msm-wahoo-4.4-android11 @52750b8f as primary, LineageOS only as a labelled extra (decision 2026-11-27-walleye-modem-stock-android-reference-no-sim-goal: stock Android is the reference). After the osfact path.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: research
+
+Proof
+: a research row: the phone's /proc/version read over adb on stock Android (read only, no Linux boot) or the stock boot.img's version string, matched against 52750b8f's build (its version, the -g<sha> suffix, the build date); it says whether 52750b8f is that kernel or names the commit that is
+
+Rank
+: 35
