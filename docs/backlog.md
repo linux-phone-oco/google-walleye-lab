@@ -16119,7 +16119,7 @@ Status
 : in-progress
 
 Note
-: Done 2026-11-29 (walleye-builder): topic/walleye-board @083057777db5 on v7.3 pushed to the fork (two patches: qcom.yaml google,walleye, then the board dts), upstream-item walleye-board in docs (PR 1036), list ufs-off now board first then pmic-wdt, assembled without conflict as int/walleye/ufs-off/v7.3/2 (local; published when an image names it), lpoco-bringup dt-check dtbs clean on the topic and on the tag's tree. The board holds what has no topic of its own (running reserved memory, regulators, USB, UART, charger and battery, tps61099 supply, UFS described and off); touch, NFC, sensor hub, vibrator, fuel gauge, pmic-wdt enable stay in dt/ until their parts move into topics (walleye-parts-into-topics). Left: the ufs-off image from tag /2 (dtb of the tag's tree with the bootloader-overlay wrapper and stubs, ramdisk, kernel_builds row, sha256s) = walleye-board-image-from-tag, then one keeper run.
+: Topic/walleye-board @083057777db5 on v7.3 (qcom.yaml google,walleye, then the board dts), upstream-item walleye-board (PR 1036), list ufs-off board first; the board holds what has no topic (reserved memory, regulators, USB, UART, charger/battery, tps61099, UFS described and off); touch, NFC, sensor hub, vibrator, fuel gauge, pmic-wdt enable stay in dt/ (walleye-parts-into-topics). Image board (ed1dcc8f, tag /2) built, rebuilt equal, host-checked; waits for one keeper run: fastboot boot, health checks as dt/ did. NOT KNOWN YET: that it boots.
 
 About
 : walleye-bootimage
@@ -16128,7 +16128,7 @@ Opened
 : 2026-11-29
 
 Needs
-: build
+: phone
 
 Proof
 : dtbs_check clean on the topic; the ufs-off image built from int/walleye/LIST/v7.3/N with the board topic first boots by fastboot boot and passes its health checks as the dt/ dtb did
@@ -16141,10 +16141,10 @@ Rank
 ### The ufs-off image from int/walleye/ufs-off/v7.3/2 (board topic first): its dtb is the tag's board dts under the lab's overlay wrapper and stubs; sha256 of every part
 
 Status
-: open
+: done
 
 Note
-: Coordinator 2026-11-29: a builder (local_d56b27d4) started it and ended its turn mid-build; nothing landed. Its uncommitted work is in the worktree ~/.local/share/agent-worktrees/google-walleye-lab/builder/item-1795979709 (device.toml edit, research/walleye-board-image-from-tag/), and its kernel build (lpoco-bringup image ensure walleye-ufs-off-board, measured sha256 07e7b68a..., unlike the slpi kernel's) was still running at 19:51. The next builder resumes from that worktree, not from scratch. | Follow-up of walleye-board-topic (which stays in-progress until this image boots): the wrapper is the research walleye-first-fastboot-boot/2026-11-19-upstream-dts-image form (include the board file, delete pcie0 and what touches blsp1_i2c5, then the stubs from build/gen-overlay-stubs.sh); the keeper run is queued after it with ikb backlog-needs --needs phone.
+: Done 2026-11-29 (walleye-builder): the ufs-off image from int/walleye/ufs-off/v7.3/2 (tag published): [kernel_builds.walleye-ufs-off-board] sha 07e7b68a (built equal in Nix's sandbox; differs from the slpi kernel because the version string carries the tag's build clock), dtb edbeda3c (tag's board dts, unedited, under wrapper + 126 stubs, research/walleye-board-image-from-tag/2026-11-29), [images.board] ed1dcc8f recipe on z21, image ensure --rebuild board equal. ufs-off-image.sh passes on the image; the dtb passes dtbo-overlay-merges, overlay-collisions, overlay-clock-gcc, adreno-smmu-disabled. Boots: NOT KNOWN YET - one keeper run queued on walleye-board-topic (image board, in [kernels] test).
 
 About
 : walleye-bootimage
