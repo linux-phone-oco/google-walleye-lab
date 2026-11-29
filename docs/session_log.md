@@ -11947,3 +11947,21 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-29-2200-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-29
+
+Done
+: walleye-keeper run: board image ed1dcc8f booted once from RAM (shell, gadget, no oops), way back by the 180 s deadman, Android slot b, stock kept, nothing flashed. Charger waits on tps61099 vbus GPIO, no power_supply: item walleye-board-topic left in-progress
+
+Considered
+: next: walleye-board-topic needs the tps61099 vbus GPIO deferral read in the topic (a builder), then one more run; a prepared procedure for booting a named image would spare a hand-typed run
+
+About
+: walleye-bootimage

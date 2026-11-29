@@ -16119,7 +16119,7 @@ Status
 : in-progress
 
 Note
-: Topic/walleye-board @083057777db5 on v7.3 (qcom.yaml google,walleye, then the board dts), upstream-item walleye-board (PR 1036), list ufs-off board first; the board holds what has no topic (reserved memory, regulators, USB, UART, charger/battery, tps61099, UFS described and off); touch, NFC, sensor hub, vibrator, fuel gauge, pmic-wdt enable stay in dt/ (walleye-parts-into-topics). Image board (ed1dcc8f, tag /2) built, rebuilt equal, host-checked; waits for one keeper run: fastboot boot, health checks as dt/ did. NOT KNOWN YET: that it boots.
+: run 2026-11-29: the image boots from RAM (shell, gadget, no oops) - research walleye-board-image-first-boot-boots-shell-and-gadget; not done: charger/battery wait on tps61099 vbus GPIO (no power_supply), so the health comparison with dt/ is open. Next: say why the tps61099 vbus GPIO is not gettable on the board topic (its gpio/pinctrl node) and fix in the topic.
 
 About
 : walleye-bootimage
