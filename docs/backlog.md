@@ -16219,10 +16219,10 @@ Rank
 ### Why the tps61099 charger waits on its VBUS GPIO in the board topic, read and fixed, so a power_supply appears
 
 Status
-: in-progress
+: done
 
 Note
-: Read 2026-11-29 (research walleye-board-tps61099-vbus-deferral-read): cause 1 (charger supplier) is the wrapper's, cause 2 (GPIO) not known yet. Continues in walleye-board-tps61099-wrapper-and-gpio-read; this item closes when that one's proof passes.
+: proven by the board-gpio boot (PR 1514): with the vendor overlay's /soc@0/tps61099 disabled in the board wrapper (#1509), pmi8998-charger is listed (USB, online, Full), 0 oops; why the regulator found no GPIO is moot with the node off (the spmi-gpio dyndbg lines did not print).
 
 Blocked by
 : walleye-board-tps61099-wrapper-and-gpio-read
