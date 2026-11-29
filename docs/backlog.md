@@ -16121,6 +16121,9 @@ Status
 Note
 : Topic/walleye-board @083057777db5 on v7.3 (qcom.yaml google,walleye, then the board dts), upstream-item walleye-board (PR 1036), list ufs-off board first; the board holds what has no topic (reserved memory, regulators, USB, UART, charger/battery, tps61099, UFS described and off); touch, NFC, sensor hub, vibrator, fuel gauge, pmic-wdt enable stay in dt/ (walleye-parts-into-topics). Image board (ed1dcc8f, tag /2) built, rebuilt equal, host-checked; waits for one keeper run: fastboot boot, health checks as dt/ did. NOT KNOWN YET: that it boots.
 
+Blocked by
+: walleye-dsi-panel-graph-endpoint
+
 About
 : walleye-bootimage
 
@@ -16194,7 +16197,7 @@ Status
 : open
 
 Note
-: The Top 2026-11-29 from the lore research (docs #1040): adopt first, before the carried series.
+: Then reassemble int/walleye/ufs-off (v7.3/3) and rebuild [images.board] with the endpoint, so walleye-board-topic's one keeper boot boots the board as it will stay. | The Top 2026-11-29 from the lore research (docs #1040): adopt first, before the carried series.
 
 About
 : walleye-display-s6e3fa5
