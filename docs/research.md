@@ -10356,3 +10356,22 @@ About
 
 Material
 : research/walleye-display-s6e3fa5/2026-11-29-dsi-graph/
+
+
+<a id="walleye-board-image-first-boot-boots-shell-and-gadget"></a>
+### walleye-board-image-first-boot-boots-shell-and-gadget
+
+Date
+: 2026-11-29
+
+Brief
+: The board-topic ufs-off image (ed1dcc8f) booted once from RAM on walleye: Linux 7.3.0 up, USB gadget and telnet shell answer, no oops; charger waits on tps61099, no power_supply yet
+
+Question
+: Does the ufs-off image built from int/walleye/ufs-off/v7.3/2 (topic/walleye-board first) boot by fastboot boot and pass the checks the dt/ dtb passed?
+
+Found
+: Run by hand through lpoco lab (no prepared procedure names this image): battery 100, adb reboot bootloader, lpoco lab fastboot boot now boot-board.img (sha256 ed1dcc8f... read before). Left fastboot after 15 s, USB gadget 1d6b:0104 after 18 s, telnet shell on 172.16.43.1, kernel 7.3.0 (Nov 29 18:37:47), Machine model Google Pixel 2, a800000.usb in /sys/class/udc, up 1 min, no panic or oops in 332 dmesg lines. Same as the dt/ boots: msm_serial c16f000.serial probe error -2. New with the board topic: 'regulator-tps61099-vbus: deferred probe pending: can't get GPIO' and 'charger@1000: wait for supplier tps61099' - /sys/class/power_supply is empty. The init's 180 s deadman ended the try; Android answered on slot b (adb device, slot_suffix _b). Not done: the dt/ comparison of power_supply, i2c and input lists (walleye has no suite login), slots' flags after not read. Dmesg kept at the build dir board-run/dmesg.txt.
+
+About
+: walleye-bootimage
