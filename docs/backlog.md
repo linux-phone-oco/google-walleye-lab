@@ -15962,9 +15962,6 @@ Status
 Note
 : Orchestration 2026-11-29: from the stack research's chain (osfact-image-self-reboot-window).
 
-Waits
-: walleye's procedures locking the lpoco-attended release that carries lab-tools #541 (orchestration's chain sends the tag); lab-tools' switch_root chain waits on this proof
-
 About
 : walleye-bootimage
 
