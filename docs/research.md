@@ -10296,3 +10296,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-modem-mm-first-try-run-11-tqftpserv-wlanmdsp-served-ruleset-and-mcfg-loop-remain"></a>
+### walleye-modem-mm-first-try-run-11-tqftpserv-wlanmdsp-served-ruleset-and-mcfg-loop-remain
+
+Date
+: 2026-11-29
+
+Brief
+: Eleventh modem try (run modem-boot-20261129-005757): 26 of 26 pass; wlanmdsp.mbn now served; ota_firewall/ruleset still refused, mcfg.tmp written 9 times; tqftpserv-clean fails
+
+Question
+: With wlanmdsp.mbn in the firmware tar, does the next modem boot's tqftpserv log pass modem-tqftpserv-clean.sh?
+
+Found
+: No: fail 'refused ota_firewall/ruleset' (RRQ /readwrite/ota_firewall/ruleset: unable to open (2)); 9 WRQ+RRQ pairs of /readwrite/mcfg.tmp (the loop, same count as run 5's capture); wlanmdsp.mbn RRQ now answered (rsize=3723164), no refusal of any /readonly file. Other lines: remoteproc modem CRASHED, slpi_v2.mdt firmware load failed -2 (qcom/msm8998/google/walleye), mmcli -L 'No modems were found', qmicli ids error; qrtr-lookup 6 services. Way back: fastboot reboot, Android b in 30 s, card/boot chain/slots equal. Nothing flashed. Kept in ~/lab-material/walleye/modem-boot-20261129-005757. The 3-write threshold is not decided by this boot: the loop is 9 and not clean.
+
+About
+: modem-calls

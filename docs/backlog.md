@@ -14516,7 +14516,7 @@ Status
 : open
 
 Note
-: Seen in run 4 of mm-first-try (PR 1300). Built 2026-11-27 (walleye-builder): the firmware tar holds wlanmdsp.mbn (tests/host/modem-firmware-served.sh passes, tar sha 9073e47e); research walleye-modem-tqftpserv-serves. Left for the phone: the next modem boot's tqftpserv log judged by tests/host/modem-tqftpserv-clean.sh; the mcfg.tmp loop and ota_firewall/ruleset : the modem writes mcfg.tmp and reads ota_firewall/ruleset, cause and source not known yet; the first clean boot decides the check's loop threshold.
+: Run 11 (modem-boot-20261129-005757): wlanmdsp.mbn served; check fails: ota_firewall/ruleset still refused (/readwrite, absent: the modem reads it before anything writes it) and mcfg.tmp loop 9. Next: research who writes /readwrite/ota_firewall/ruleset and why mcfg.tmp is rewritten (clean-room: stock Android's /vendor/rfs layout), then seed or serve it.
 
 About
 : modem-calls
@@ -14878,7 +14878,7 @@ Status
 : open
 
 Note
-: Keeper try after the image ends by sysrq b: over the telnet shell write 1e40000.ipa to /sys/bus/platform/drivers/ipa/unbind, timed, dmesg read, then reboot -f timed; sysrq b stays the way out. Settles whether the fix is in the image or in ipa's shutdown path (kernel).
+: 2026-11-29 keeper: not taken - the modem-boot procedure has no unbind step (procedures/steps/src/modem_boot.rs way_back only); a builder adds it as a prepared step with its selftest before a keeper runs it. Images for a run: the modem image 9e3e3ab2, firmware 9073e47e and rootfs 5484b570 sit under ~/.cache/agent-build/99c40d and /nix/store (images-modem is not in git).
 
 Blocked by
 : walleye-modem-image-ends-by-sysrq-b
