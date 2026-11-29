@@ -10397,3 +10397,25 @@ About
 
 Supersedes
 : walleye-osfact-window-bound-boot-wait-counts-170
+
+
+<a id="walleye-board-tps61099-vbus-deferral-read"></a>
+### walleye-board-tps61099-vbus-deferral-read
+
+Date
+: 2026-11-29
+
+Brief
+: Two causes: the charger waits on the vendor overlay's /soc@0/tps61099 (dt/ disables it; the board image's wrapper does not); why the regulator's GPIO is not found is not known yet
+
+Question
+: Why does the board boot (ed1dcc8f) defer regulator-tps61099-vbus on its GPIO and the charger on its supplier, when dt/'s boots did not?
+
+Found
+: The charger's supplier /soc@0/tps61099/ti,tps61099 comes from the bootloader-merged vendor dtbo; dt/ sets it disabled, the topic (upstream-clean) and the image wrapper do not: fix is the wrapper's, not the topic's. The regulator's gpios phandle resolves to pmic@0/gpio@c000 pin 5 as in dt/, PINCTRL_QCOM_SPMI_PMIC=y; dt/ boots with spmi-gpio debug show the chip registering, the board boot has no debug so whether it registered is not known yet. Captured text and the decompiled dtb in the folder.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-board-tps61099-vbus-read/2026-11-29/

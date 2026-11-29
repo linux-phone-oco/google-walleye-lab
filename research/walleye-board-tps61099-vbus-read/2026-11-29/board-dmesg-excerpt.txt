@@ -1,0 +1,11 @@
+# Lines of the board boot's dmesg (PR 1499's run, image ed1dcc8f), verbatim from board-run/dmesg.txt: lines 264-271, 326-327
+[    0.542112] spmi_pmic_arb 800f000.spmi: PMIC arbiter version v3 (0x30000000)
+[    0.581505] spmi spmi-0: node /soc@0/spmi@800f000/qcom,pm8998@0 err (-22) does not have 'reg' property
+[    0.581605] spmi spmi-0: node /soc@0/spmi@800f000/qcom,pmi8998@3 err (-22) does not have 'reg' property
+[    0.589521] tun: Universal TUN/TAP device driver, 1.6
+[    0.591081] VFIO - User Level meta-driver version: 0.3
+[    0.609793] usbcore: registered new interface driver usb-storage
+[    0.627774] i2c_dev: i2c /dev entries driver
+[    0.645696] input: pm8941_pwrkey as /devices/platform/soc@0/800f000.spmi/spmi-0/0-00/800f000.spmi:pmic@0:pon@800/800f000.spmi:pmic@0:pon@800:pwrkey/input/input0
+[   11.242792] platform regulator-tps61099-vbus: deferred probe pending: reg-fixed-voltage: can't get GPIO
+[   11.242834] platform 800f000.spmi:pmic@2:charger@1000: deferred probe pending: platform: wait for supplier /soc@0/tps61099/ti,tps61099

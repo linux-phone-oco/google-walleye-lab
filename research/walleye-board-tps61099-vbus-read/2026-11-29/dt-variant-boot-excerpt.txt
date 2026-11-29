@@ -1,0 +1,3 @@
+631:7,522,1024494,-;reg-fixed-voltage regulator-tps61099-vbus: using DT '/regulator-tps61099-vbus' for '(default)' GPIO lookup
+633: DEVICE=+platform:regulator-tps61099-vbus
+634:7,523,1024789,-;of_get_named_gpiod_flags: parsed 'gpios' property of node '/regulator-tps61099-vbus[0]' - status (0)
