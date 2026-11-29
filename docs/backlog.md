@@ -14516,7 +14516,7 @@ Status
 : open
 
 Note
-: Run 11 (modem-boot-20261129-005757): wlanmdsp.mbn served; check fails: ota_firewall/ruleset still refused (/readwrite, absent: the modem reads it before anything writes it) and mcfg.tmp loop 9. Next: research who writes /readwrite/ota_firewall/ruleset and why mcfg.tmp is rewritten (clean-room: stock Android's /vendor/rfs layout), then seed or serve it.
+: Run 11 (PR 1476): wlanmdsp.mbn is served now; ota_firewall/ruleset is still refused and mcfg.tmp loops 9 times - research first: who writes them on stock Android (rmtfs, tqftpserv's readwrite dir, the modem's own EFS), read off the phone without changing it. | Run 11 (modem-boot-20261129-005757): wlanmdsp.mbn served; check fails: ota_firewall/ruleset still refused (/readwrite, absent: the modem reads it before anything writes it) and mcfg.tmp loop 9. Next: research who writes /readwrite/ota_firewall/ruleset and why mcfg.tmp is rewritten (clean-room: stock Android's /vendor/rfs layout), then seed or serve it.
 
 About
 : modem-calls
@@ -14525,7 +14525,7 @@ Opened
 : 2026-11-27
 
 Needs
-: phone
+: research
 
 Proof
 : tests/host/modem-tqftpserv-clean.sh
@@ -14878,7 +14878,7 @@ Status
 : open
 
 Note
-: 2026-11-29 keeper: not taken - the modem-boot procedure has no unbind step (procedures/steps/src/modem_boot.rs way_back only); a builder adds it as a prepared step with its selftest before a keeper runs it. Images for a run: the modem image 9e3e3ab2, firmware 9073e47e and rootfs 5484b570 sit under ~/.cache/agent-build/99c40d and /nix/store (images-modem is not in git).
+: Coordinator 2026-11-29 (keeper of run 11, PR 1476): the modem-boot procedure has no unbind step, so a builder adds one (write 1e40000.ipa to ipa's unbind, timed, dmesg read, then reboot -f timed, sysrq b the way out); then one keeper run.
 
 Blocked by
 : walleye-modem-image-ends-by-sysrq-b
@@ -14890,7 +14890,7 @@ Opened
 : 2026-11-27
 
 Needs
-: phone
+: build
 
 Proof
 : a research row with the unbind's time and dmesg lines
