@@ -16066,7 +16066,7 @@ Status
 : open
 
 Note
-: docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 3. A new version on lore remakes the topic and re-runs the proven list.
+: The Top 2026-11-29 from the lore research (docs #1040, research lore-relevant-work-2026-11-29), each fetched by message-id with b4 shazam onto its topic before writing our own: tries - Baryshkov's msm8998 clock fixes (may remove clk_ignore_unused), his msm8998 interconnect series (MDSS/UFS rates, bears on UFS gears and on walleye-msm8998-interconnect-provider), TAS2557 v4 (Boiano: rebase our v3 onto it), Val Packett's q6afe clock-vote fix with the ADSP series; rebase - pm8916_wdt's move to DEFINE_SIMPLE_DEV_PM_OPS under our PMIC series; evidence - Petr Hodina's u-boot Yoshino UFS series (the same Hynix quirks). Ours alone upstream: s6e3fa5, drv2624, IPA v3.1, the MDSS SMMU identity. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 3. A new version on lore remakes the topic and re-runs the proven list.
 
 About
 : walleye-bootimage
@@ -16185,3 +16185,28 @@ Proof
 
 Rank
 : 13
+
+
+<a id="walleye-dsi-panel-graph-endpoint"></a>
+### topic/walleye-board and the panel topic carry the DSI-to-panel graph endpoint Kozlowski's v4 makes required
+
+Status
+: open
+
+Note
+: The Top 2026-11-29 from the lore research (docs #1040): adopt first, before the carried series.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: both topics' dts carry the port/endpoint graph between mdss_dsi0 and the panel as the v4 binding requires (cited by message-id from docs research lore-relevant-work-2026-11-29); dtbs_check clean against the v4 binding; the topics' commits checkpatch-clean and tagged; the kernel list assembles
+
+Rank
+: 8
