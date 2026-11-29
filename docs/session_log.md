@@ -11875,3 +11875,18 @@ Done
 
 Considered
 : next: walleye-osfact-image-display's open proof (glass and getty on an osfact install root) waits on the install image; walleye coordinator to name the next phone item
+
+---
+
+
+<a id="2026-11-29-0130-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-29
+
+Done
+: walleye-keeper run (modem boot 11, modem-boot-20261129-005757): 26 of 26 pass, nothing flashed; Android slot b, adb device, stock z21 kept. tqftpserv check fails: ota_firewall/ruleset refused, mcfg.tmp loop 9; wlanmdsp.mbn served. Item ipa-unbind-measure has no prepared step, left open with a note. The hold on phone runs had lifted (PR 1465).
+
+Considered
+: next: walleye-modem-tqftpserv-serves-what-the-modem-asks needs research on who writes ota_firewall/ruleset and the mcfg.tmp loop; walleye-modem-ipa-unbind-measure needs a builder to add its unbind step to the modem-boot procedure
