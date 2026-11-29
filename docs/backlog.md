@@ -16031,31 +16031,6 @@ Rank
 : 11
 
 
-<a id="walleye-board-topic"></a>
-### topic/walleye-board on v7.3: msm8998-google-walleye.dts as one upstream-form patch (UFS off, only what v7.3 supports), OURS(walleye-board), its upstream-item row (qcom tree, arm64-for)
-
-Status
-: open
-
-Note
-: docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 1: the board leaves the lab's dt/ for the fork; from dt/msm8998-google-walleye.dts (archive/walleye-dts-polish is the older form). First in every walleye list. The ufs-off image rebuilt from a list board + pmic-wdt, its dtb from the tag's tree.
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-11-29
-
-Needs
-: build
-
-Proof
-: dtbs_check clean on the topic; the ufs-off image built from int/walleye/LIST/v7.3/N with the board topic first boots by fastboot boot and passes its health checks as the dt/ dtb did
-
-Rank
-: 10
-
-
 <a id="walleye-parts-into-topics"></a>
 ### Each proven part's board node and 'arm64: defconfig: Enable X' move into its topic (display, NFC, modem, touch, UFS); the matching dt/ variant, overlay and build/ fragment retire
 
@@ -16135,3 +16110,53 @@ Proof
 
 Rank
 : 14
+
+
+<a id="walleye-board-topic"></a>
+### topic/walleye-board on v7.3: msm8998-google-walleye.dts as one upstream-form patch (UFS off, only what v7.3 supports), OURS(walleye-board), its upstream-item row (qcom tree, arm64-for)
+
+Status
+: in-progress
+
+Note
+: Done 2026-11-29 (walleye-builder): topic/walleye-board @083057777db5 on v7.3 pushed to the fork (two patches: qcom.yaml google,walleye, then the board dts), upstream-item walleye-board in docs (PR 1036), list ufs-off now board first then pmic-wdt, assembled without conflict as int/walleye/ufs-off/v7.3/2 (local; published when an image names it), lpoco-bringup dt-check dtbs clean on the topic and on the tag's tree. The board holds what has no topic of its own (running reserved memory, regulators, USB, UART, charger and battery, tps61099 supply, UFS described and off); touch, NFC, sensor hub, vibrator, fuel gauge, pmic-wdt enable stay in dt/ until their parts move into topics (walleye-parts-into-topics). Left: the ufs-off image from tag /2 (dtb of the tag's tree with the bootloader-overlay wrapper and stubs, ramdisk, kernel_builds row, sha256s) = walleye-board-image-from-tag, then one keeper run.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: dtbs_check clean on the topic; the ufs-off image built from int/walleye/LIST/v7.3/N with the board topic first boots by fastboot boot and passes its health checks as the dt/ dtb did
+
+Rank
+: 10
+
+
+<a id="walleye-board-image-from-tag"></a>
+### The ufs-off image from int/walleye/ufs-off/v7.3/2 (board topic first): its dtb is the tag's board dts under the lab's overlay wrapper and stubs; sha256 of every part
+
+Status
+: open
+
+Note
+: Follow-up of walleye-board-topic (which stays in-progress until this image boots): the wrapper is the research walleye-first-fastboot-boot/2026-11-19-upstream-dts-image form (include the board file, delete pcie0 and what touches blsp1_i2c5, then the stubs from build/gen-overlay-stubs.sh); the keeper run is queued after it with ikb backlog-needs --needs phone.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: device.toml [kernel_builds] and [images] rows for the tag with sha256 for every part; tests/host/ufs-off-image.sh passes on it; the dtb's overlay merge with the vendor dtbo succeeds (tests/host/dtbo-overlay-merges.sh)
+
+Rank
+: 9
