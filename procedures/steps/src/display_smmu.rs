@@ -718,8 +718,8 @@ mod tests {
     }
 
     /// The osfact image's display-load says its own done line (run 3's kept log: `[    6.176018] walleye-display: modules done`),
-    /// and the judge waits for LOOP_DONE: never counted, so the display read waits all of device_wait (170 s) and the NFC open
-    /// starts at uptime ~176 s, inside the slpi init's self-reboot at ~180 s (research walleye-osfact-check-13-is-the-harness-own-deadman).
+    /// and the judge waits for LOOP_DONE: when it was never counted the display read waited all of device_wait (170 s) and the NFC open
+    /// started at uptime ~176 s, at the self-reboot at ~180 s (research walleye-osfact-check-13-is-the-harness-own-deadman); it counts the line now, and the bounds of settings.rs size the wait.
     #[test]
     fn the_judge_counts_the_done_line_the_osfact_display_load_says() {
         let script = include_str!("../../../build/initramfs-osfact-display/display-load");
