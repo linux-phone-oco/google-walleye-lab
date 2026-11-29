@@ -11,6 +11,11 @@ branches = ["topic/ITEM", "backport/ITEM/BASE", "archive/ITEM"]
 base = "v7.3"
 
 [[lists.ufs-off.entries]]
+branch = "topic/walleye-board"
+for = "the Pixel 2's board file and its binding compatible: first in every walleye list (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list)"
+state = "trying"
+
+[[lists.ufs-off.entries]]
 branch = "topic/pmic-wdt-wake-in-suspend"
 for = "the PMIC watchdog that keeps running through suspend"
 state = "trying"
