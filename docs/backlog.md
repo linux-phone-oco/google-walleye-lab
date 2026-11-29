@@ -15962,9 +15962,6 @@ Status
 Note
 : Lab-tools attended-window-bounds-fit-the-image (decision 2026-11-29-an-image-names-its-own-boot-wait): lpoco-manifest 0.58.0 [images.NAME] boot_wait, lpoco-attended 0.46.22 boot_once uses it and adds check_from_within. Declare boot_wait (about 60, cited from the measured boot) beside self_reboot_window = 180 on osfact-display-nfc and modem, bound the osfact procedure's checks with check_from_within, and show a dry run over the window refused, then the real one passing. It closes lab-tools' osfact-image-self-reboot-window too.
 
-Waits
-: walleye's procedures locking lpoco-attended 0.46.22 (rhizoid's bump, orchestration 2026-11-29)
-
 About
 : walleye-bootimage
 
