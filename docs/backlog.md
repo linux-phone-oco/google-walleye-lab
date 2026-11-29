@@ -16001,3 +16001,31 @@ Proof
 
 Rank
 : 35
+
+
+<a id="walleye-osfact-switch-root-handover"></a>
+### walleye's osfact ramdisk init hands PID 1 to switch_root as the plan asks, and device.toml declares [install.root_connection] (ssh) with walleye's own key path
+
+Status
+: open
+
+Note
+: Orchestration 2026-11-29: switch_root needs PID 1, so walleye's ramdisk init must do it; the lab-tools fixture's key path is a stand-in.
+
+Waits
+: the osfact release carrying lab-tools #543 (switch_root, ssh root_connection, way_back.root_command) on walleye's main by rhizoid's bump of bin/install-osfact.sh
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: the osfact image's init (PID 1) execs switch_root into the pushed root when the plan's enter line asks, tested on a stand-in (the exec line and its order); device.toml has [install.root_connection] for ssh with the key's path on the lab (the key itself a mode-600 file outside the repo, never in git) and way_back.root_command; osfact install now --dry-run lists the switch_root enter and the ssh check; image rebuilt, UFS-off gate passes; then one keeper run proves the handover
+
+Rank
+: 17
