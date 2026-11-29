@@ -1,0 +1,30 @@
+# dtbs_check of qcom/msm8998-google-walleye.dtb, kernel v7.3 + the v4 DSI binding (lore 20261114-display-msm-of-graph-v4-0-b8de044c6c1b@oss.qualcomm.com patch 4/4:
+# dsi-controller-main.yaml, blob e4fd1cbbd4e0..e9446a333fa1 - the same blob hash the patch names), by lpoco-bringup dt-check dtbs,
+# image lpoco-dt-check@sha256:632e25f8b283316564bbe54d2a9d80be74276870361ec4f506d334a39e7bd1d2. 2026-11-29. Output text as printed.
+
+== 1. the board topic alone (083057777db5: no display node, mdss_dsi0 disabled by msm8998.dtsi)
+dt-check: clean (ARCH=arm64 CHECK_DTBS=y qcom/msm8998-google-walleye.dtb)
+
+== 2. the panel nodes in, the remote-endpoint line of &mdss_dsi0_out removed (a negative: the check has teeth)
+/src/arch/arm64/boot/dts/qcom/msm8998-google-walleye.dts:315.23-317.6: Warning (graph_endpoint): /soc@0/display-subsystem@c900000/dsi@c994000/panel@0/port/endpoint: graph connection to node '/soc@0/display-subsystem@c900000/dsi@c994000/ports/port@1/endpoint' is not bidirectional
+arch/arm64/boot/dts/qcom/msm8998-google-walleye.dtb: display-subsystem@c900000 (qcom,msm8998-mdss): Unevaluated properties are not allowed ('hdmi-phy@c9a0600', 'hdmi-tx@c9a0000' were unexpected)
+arch/arm64/boot/dts/qcom/msm8998-google-walleye.dtb: dsi@c994000 (qcom,msm8998-dsi-ctrl): ports:port@1:endpoint: 'remote-endpoint' is a required property
+arch/arm64/boot/dts/qcom/msm8998-google-walleye.dtb: /soc@0/display-subsystem@c900000/dsi@c994000/panel@0: failed to match any schema with compatible: ['samsung,s6e3fa5']
+dt-check: failed (ARCH=arm64 CHECK_DTBS=y qcom/msm8998-google-walleye.dtb): 3 violation(s), named above
+
+== 3. the panel series as pushed (4585483f5e8e: panel binding, mdss HDMI children, driver, board nodes with the graph)
+dt-check: clean (ARCH=arm64 CHECK_DTBS=y qcom/msm8998-google-walleye.dtb)
+
+== 4. the panel binding and the mdss binding, dt_binding_check
+dt-check: clean (ARCH=arm64 DT_SCHEMA_FILES=display/panel/samsung,s6e3fa5.yaml dt_binding_check)
+dt-check: clean (ARCH=arm64 DT_SCHEMA_FILES=display/msm/qcom,msm8998-mdss.yaml dt_binding_check)
+
+== 5. before the mdss binding's HDMI children (series without commit 2650ba8c620a), the panel nodes in, the endpoint present
+arch/arm64/boot/dts/qcom/msm8998-google-walleye.dtb: display-subsystem@c900000 (qcom,msm8998-mdss): Unevaluated properties are not allowed ('hdmi-phy@c9a0600', 'hdmi-tx@c9a0000' were unexpected)
+dt-check: failed (ARCH=arm64 CHECK_DTBS=y qcom/msm8998-google-walleye.dtb): 1 violation(s), named above
+# oneplus-cheeseburger.dtb is clean in the same tree because no v7.3 msm8998 board enables the MDSS: the gap in qcom,msm8998-mdss.yaml was never reached.
+
+== 6. after the review fixes (4585483f5e8e: sleep pin state and set-load dropped, data-lanes first, port optional in the panel binding, Kconfig order), v4 binding applied
+dt-check: clean (ARCH=arm64 CHECK_DTBS=y qcom/msm8998-google-walleye.dtb)
+dt-check: clean (ARCH=arm64 DT_SCHEMA_FILES=display/panel/samsung,s6e3fa5.yaml dt_binding_check)
+# checkpatch --strict: only the missing Signed-off-by, and the per-patch MAINTAINERS note on the driver (the entry rides in the binding patch).

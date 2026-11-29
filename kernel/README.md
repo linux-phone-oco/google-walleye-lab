@@ -17,7 +17,7 @@ byte for byte the file of the branch (`cmp`). The files are in this folder's his
 | drv2624 | `topic/walleye-drv2624` | 51274968e | 0001-0004: equal to the 4 commits; 0005 (the walleye dts) equals `dt/msm8998-google-walleye.dts`'s own lines (it reverse-applies to it) |
 | fuel-gauge-rfc | `topic/walleye-fuel-gauge-rfc` | 064940411 | 0001-0003: equal to the 3 commits |
 | display-mdss-reset | `topic/walleye-mdss-reset` | 58d8fd902 | 0001: equal to the commit |
-| panel-samsung-s6e3fa5.c | `topic/walleye-panel-s6e3fa5` | db21bdf17 | the driver, byte for byte (and `wip/walleye/ufs-root-display` carries the same) |
+| panel-samsung-s6e3fa5.c | `topic/walleye-panel-s6e3fa5` | db21bdf17 (the driver-only tip, now `archive/walleye-panel-s6e3fa5-db21bdf17`; the topic is remade 2026-11-29, below) | the driver, byte for byte (and `wip/walleye/ufs-root-display` carries the same) |
 | tas2557 | `topic/walleye-tas2557-v3` | 4b5ddbd8f821 | born as a branch (2026-11-26): Boiano's v3 binding and driver as FROMLIST on v7.3; no patch files ever; its walleye node is `dt/msm8998-google-walleye-tas2557.dtso` (research walleye-tas2557-v3-builds) |
 
 KEPT, a difference named and judged: `audio-adsp-q6/0009-*.patch` (with its `SHA256SUMS`) is the walleye board dts change, not a commit of
@@ -33,3 +33,13 @@ a worktree of the clone builds it): `topic/ufs-match-android` plus the commits o
 List `display-smmu-id` of `topics.toml` (tag `int/walleye/display-smmu-id/v7.3/1`): the tree the display images' kernel was built from (v7.3, `archive/pmic-wdt-e123d3bff`, `topic/walleye-fuel-gauge-rfc`; commit 7430c717a94c) and on it
 `topic/iommu-arm-smmu-qcom-msm8998-mdss-identity` (one line, upstream item `iommu-arm-smmu-qcom-msm8998-mdss-identity`). Image B-r5-smmu-id takes it; how it was built and proved is research
 `walleye-display-identity-client-list-image-built` (material: research/walleye-display-s6e3fa5/2026-11-28-identity-image/).
+
+## The panel series, remade on the board (2026-11-29)
+
+`topic/walleye-panel-s6e3fa5` @ 4585483f5e8e is four commits on `topic/walleye-board` (item walleye-dsi-panel-graph-endpoint): the panel's binding
+(`samsung,s6e3fa5.yaml`, with the MAINTAINERS entry), the HDMI children of `qcom,msm8998-mdss.yaml` (the SoC dtsi has them, the binding did not),
+the driver (the old tip, its long lines wrapped and its Kconfig help completed), and the board's MDSS, DSI and panel nodes with the graph endpoint
+the v4 DSI binding requires (lore `20261114-display-msm-of-graph-v4-0-b8de044c6c1b@oss.qualcomm.com`). The old driver-only tip is kept at
+`archive/walleye-panel-s6e3fa5-db21bdf17`, which `build/build-display-late.sh` reads (it pins the driver's sha256). The board topic itself needs no
+endpoint: its DSI is disabled and dtschema skips disabled nodes. List `ufs-off-panel-series` assembles the two; it is not to boot (no
+`topic/walleye-mdss-reset`, no identity topic). The checks are in research/walleye-display-s6e3fa5/2026-11-29-dsi-graph/.

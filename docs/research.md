@@ -10334,3 +10334,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-dsi-panel-graph-endpoint-dtbs-check"></a>
+### walleye-dsi-panel-graph-endpoint-dtbs-check
+
+Date
+: 2026-11-29
+
+Brief
+: The v4 DSI binding needs no endpoint on the board topic (its DSI is disabled); the panel series carries the graph and dtbs_check is clean against v4
+
+Question
+: What does Kozlowski's v4 DSI graph-endpoint binding ask of walleye's board and panel topics, and does the dtb pass it?
+
+Found
+: The v4 binding (lore 20261114-display-msm-of-graph-v4-0-b8de044c6c1b, patch 4/4: port@1 must carry an endpoint with remote-endpoint) applies to an enabled DSI node; dtschema skips disabled ones. topic/walleye-board holds no display node (mdss_dsi0 is disabled by msm8998.dtsi), so its dtb is clean with v4 and needs no endpoint. The only place the graph existed was the lab's dt/msm8998-google-walleye-display.dts. Measured with lpoco-bringup dt-check dtbs on v7.3 + the patch's blob (e4fd1cbbd4e0..e9446a333fa1): the panel nodes with the endpoint removed fail ('remote-endpoint' is a required property), so the check has teeth. Two other gaps showed once the MDSS was enabled: samsung,s6e3fa5 had no binding, and qcom,msm8998-mdss.yaml rejects the SoC dtsi's hdmi-tx and hdmi-phy children (no v7.3 board had enabled the MDSS; oneplus-cheeseburger is clean for that reason). The remade topic/walleye-panel-s6e3fa5 (4585483f5e8e, four commits on the board: panel binding, mdss HDMI children, driver, board nodes with the graph) is dtbs_check clean against v4, both bindings pass dt_binding_check, the driver builds with W=1, checkpatch --strict is clean but for the sign-off (and MAINTAINERS' per-patch note on the driver, whose entry rides in the binding patch). List ufs-off-panel-series assembles (tag int/walleye/ufs-off-panel-series/v7.3/1, not published: no image names it). NOT KNOWN YET: that the panel nodes boot from the board file (the lab's variant has booted them; the board file's pin states and rails are the same values under new labels); that lore has no HDMI-children fix of its own already.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-s6e3fa5/2026-11-29-dsi-graph/

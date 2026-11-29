@@ -11926,3 +11926,24 @@ Done
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-29-walleye-builder-dsi-panel-graph-endpoint"></a>
+### walleye: the panel series carries the DSI graph endpoint, dtbs_check clean against v4
+
+Entry date
+: 2026-11-29
+
+Done
+: Read Kozlowski's v4 (lore 20261114-display-msm-of-graph-v4-0-b8de044c6c1b, patch 4/4). Found the board topic has no display node, so nothing to add there; remade topic/walleye-panel-s6e3fa5 on the board (4585483f5e8e: panel binding, mdss HDMI children, driver cleaned for checkpatch, board nodes with the graph), archived the old tip, pushed both and read them back with git ls-remote. dtbs_check clean against v4 (a negative without the endpoint fails), bindings pass, driver W=1 clean, checkpatch clean but for the sign-off. List ufs-off-panel-series assembles. build-display-late.sh reads the archive ref.
+
+Considered
+: Adding the display to the ufs-off list and rebuilding [images.board] as the item's note said: not done, the board topic is unchanged and the panel without the two display fixes hangs the boot.
+
+Rejected
+: Putting the panel nodes in the board topic (decision 2026-11-29-walleye-panel-series-carries-the-graph-board-topic-stays-display-free).
+
+About
+: walleye-display-s6e3fa5
