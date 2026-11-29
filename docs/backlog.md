@@ -16028,7 +16028,7 @@ Proof
 : the osfact image's init (PID 1) execs switch_root into the pushed root when the plan's enter line asks, tested on a stand-in (the exec line and its order); device.toml has [install.root_connection] for ssh with the key's path on the lab (the key itself a mode-600 file outside the repo, never in git) and way_back.root_command; osfact install now --dry-run lists the switch_root enter and the ssh check; image rebuilt, UFS-off gate passes; then one keeper run proves the handover
 
 Rank
-: 17
+: 11
 
 
 <a id="walleye-board-topic"></a>
@@ -16051,6 +16051,9 @@ Needs
 
 Proof
 : dtbs_check clean on the topic; the ufs-off image built from int/walleye/LIST/v7.3/N with the board topic first boots by fastboot boot and passes its health checks as the dt/ dtb did
+
+Rank
+: 10
 
 
 <a id="walleye-parts-into-topics"></a>
@@ -16077,6 +16080,9 @@ Needs
 Proof
 : per part: the image from the tag (no dt/ file, no part fragment) passes that part's health check (display-boot-clean, nfc-present, modem-up, touch, ufs-sustained-read); the retired file is gone in the same change
 
+Rank
+: 12
+
 
 <a id="walleye-carried-series-by-message-id"></a>
 ### Others' series carried by message-id: topic/walleye-fuel-gauge-rfc and topic/walleye-tas2557-v3 remade with b4 shazam MSGID on v7.3, their upstream-item rows naming the lore thread (--bug) and version
@@ -16098,6 +16104,9 @@ Needs
 
 Proof
 : b4 shazam of the recorded message-id on v7.3 gives the topic's tree (git diff empty), for both topics; tad q carried names the thread for both
+
+Rank
+: 13
 
 
 <a id="walleye-proven-list"></a>
@@ -16123,3 +16132,6 @@ Needs
 
 Proof
 : tests/health/base/kernel-from-proven-list.sh passes on the phone together with display-boot-clean, nfc-present, modem-up and ufs-sustained-read in one boot
+
+Rank
+: 14
