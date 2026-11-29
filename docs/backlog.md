@@ -15985,7 +15985,7 @@ Status
 : open
 
 Note
-: The Top 2026-11-28: rhizoid pins android-walleye-stock = kernel/msm android-msm-wahoo-4.4-android11 @52750b8f as primary, LineageOS only as a labelled extra (decision 2026-11-27-walleye-modem-stock-android-reference-no-sim-goal: stock Android is the reference). After the osfact path.
+: Orchestration 2026-11-29: offline first, no phone - the kernel version string in walleye's final stock factory image's boot.img (the factory images kept in ~/lab-material, or Google's published one, checksum checked), against docs' rhizoid tag reference/android-walleye-stock/android11-52750b8f. If it differs, the research names the matched commit and the coordinator sends it to orchestration, which moves the edge's commit and tag. The phone's /proc/version only if the image is not at hand. | The Top 2026-11-28: rhizoid pins android-walleye-stock = kernel/msm android-msm-wahoo-4.4-android11 @52750b8f as primary, LineageOS only as a labelled extra (decision 2026-11-27-walleye-modem-stock-android-reference-no-sim-goal: stock Android is the reference). After the osfact path.
 
 About
 : walleye-bootimage
