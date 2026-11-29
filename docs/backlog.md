@@ -16294,10 +16294,10 @@ Rank
 ### The board image's wrapper disables /soc@0/tps61099, and one variant carries the spmi-gpio dyndbg words so a boot says why the regulator's GPIO is not found
 
 Status
-: open
+: in-progress
 
 Note
-: From research walleye-board-tps61099-vbus-deferral-read (2026-11-29 walleye-builder). Wrapper (-board-base.dts) gains &soc { tps61099 { status = disabled; }; } as dt/ has it; the topic stays untouched. Then keeper run of the variant, dmesg read for gpio@c000 registering.
+: Built 2026-11-29: wrapper disables /soc@0/tps61099 (board 8668f3f8), board-gpio cedc2f0b carries the spmi-gpio dyndbg words; host proofs pass (research walleye-board-tps61099-wrapper-built). Next: one keeper boot of board-gpio, dmesg read; done when it shows power_supply or names the GPIO failure.
 
 About
 : walleye-bootimage
@@ -16306,10 +16306,10 @@ Opened
 : 2026-11-29
 
 Needs
-: build
+: phone
 
 Proof
-: the rebuilt board dtb has /soc@0/tps61099 disabled (dtc read), dtbo-overlay-merges and ufs-off-image.sh pass, image ensure --rebuild equal; then the keeper's boot shows power_supply or names the GPIO failure from the spmi-gpio debug lines
+: the keeper's boot of board-gpio (lpoco lab fastboot boot) shows power_supply, or its dmesg names the GPIO failure from the spmi-gpio debug lines (gpio@c000 try to register 26 pins present or absent)
 
 Rank
 : 11

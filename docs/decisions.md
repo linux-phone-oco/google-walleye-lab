@@ -5027,3 +5027,28 @@ About
 
 Scope
 : walleye's kernel topics and their bindings
+
+
+<a id="2026-11-29-walleye-board-wrapper-disables-tps61099"></a>
+### 2026-11-29-walleye-board-wrapper-disables-tps61099
+
+Date
+: 2026-11-29
+
+Brief
+: The board image's wrapper disables /soc@0/tps61099; the board topic stays upstream-clean; the gpio try runs on a kernel with DYNAMIC_DEBUG
+
+Decision
+: Vendor-overlay nodes with no driver are disabled in the image wrapper (research/walleye-board-image-from-tag), as dt/ does; the board-gpio image uses its own kernel build with DYNAMIC_DEBUG only.
+
+Why
+: The topic is the upstream file and holds no vendor node; the board kernel has no DYNAMIC_DEBUG so dyndbg on it prints nothing (read from build/walleye.config).
+
+Rejected
+: Disabling in the topic (upstream gets a vendor node); dyndbg words on the existing board kernel (silent); DEBUG_GPIO via walleye-diag.config (more output than the question needs).
+
+About
+: walleye-bootimage
+
+Research
+: walleye-board-tps61099-wrapper-built

@@ -217,6 +217,17 @@ patches = []
 targets = ["Image.gz"]
 sha256 = "07e7b68a29a09cb2351e668f40c360f8e2a929fbc7b5c5e113505f4b188811f8"
 
+# The board kernel with CONFIG_DYNAMIC_DEBUG (item walleye-board-tps61099-wrapper-and-gpio-read): the same tag and the same config as above plus build/walleye-wdt.config (that fragment is DYNAMIC_DEBUG only, no DEBUG_GPIO),
+# so the command line of the board-gpio image can switch on the pr_debug lines of gpiolib, gpiolib-of and pinctrl-spmi-gpio. The board kernel above has no CONFIG_DYNAMIC_DEBUG: dyndbg words on it would do nothing.
+[kernel_builds.walleye-ufs-off-board-dyndbg]
+tag = "int/walleye/ufs-off/v7.3/2"
+rev = "d7917c47e5c84b1a6e849b06c48a0b640b9a92c1"
+epoch = 1795977467
+configs = ["695954ce34021b736e8b3b6231fb35953e7d6c5badf191313fa45faed1a164f3", "ba86b52ad7a4988d386a6eee045492283d35c4f0fc07af2f2b6ef03cb7b2474b"]   # build/walleye.config, build/walleye-wdt.config
+patches = []
+targets = ["Image.gz"]
+sha256 = "345b6d6c80c64039caad6e233704bb7d428c6d5133a3db4f8bddbed3174218ab"
+
 # The kernel of the UFS-on list, built from its int/ tag (item walleye-declares-ufs-on-kernel-build): the tag the production image was built from, rebuilt in Nix's sandbox; NOT byte-equal to the shipped image (built by hand; its config predates 3e5694a, QCOM_PD_MAPPER=y).
 # The fragments are the ones build/build-ufs-root-production.sh merged after walleye.config (retired by walleye-retire-build-scripts): walleye, diag, ufs-root, by sha256.
 # The tag holds the pmic-wdt topic, the fuel-gauge RFC and ufs-match-android (kernel/topics.toml, list ufs-on). The dtbs are recipe parts by sha256 (Image.gz holds none).
@@ -253,7 +264,7 @@ sha256 = "0347728b82e416fbdc4c90c7ef7abef3ad3216366fb45cd207560a7e4b7aa1ad"   # 
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "nfc", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -331,13 +342,27 @@ self_reboot_window = 180   # slpi's init pets 90 times 2 s (build/initramfs-slpi
 [images.board]
 path = "images-board/boot-board.img"
 kernel_tag = "int/walleye/ufs-off/v7.3/2"
-sha256 = "ed1dcc8f4edbe26884b971fba86f82fa67c17c7d77e1a5a56f8e92f5828c32e0"
+sha256 = "8668f3f82179b0f57c945ee472193a24af76fa2e5376f1340f8204523e3786e2"
 
 [images.board.recipe]
 control = "z21"
 kernel = "07e7b68a29a09cb2351e668f40c360f8e2a929fbc7b5c5e113505f4b188811f8"
-dtb = "edbeda3c6ab7e995d2dc386d41cad7bfe5f417ba2c595c0597e8e13f92dfe61d"
+dtb = "7913135af2005f9bb7d0a7890cc299ef74d77f679f04a34eb9e193bf85e5b999"
 cmdline = "clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3"
+
+# The board image with the gpio dyndbg words (item walleye-board-tps61099-wrapper-and-gpio-read; research walleye-board-tps61099-vbus-deferral-read): the board image's kernel, dtb and ramdisk,
+# and the command line of the first boot plus dyndbg for gpiolib, gpiolib-of and pinctrl-spmi-gpio, so a boot's dmesg says whether pmic@0:gpio@c000 registers ("try to register 26 pins")
+# and why regulator-tps61099-vbus gets or misses its gpio. NOT KNOWN YET: that it boots (one keeper run).
+[images.board-gpio]
+path = "images-board/boot-board-gpio.img"
+kernel_tag = "int/walleye/ufs-off/v7.3/2"
+sha256 = "cedc2f0bb5bf7f3f6db15953759bacd1c7ed4cdc4001a9bd947c8a3089e4c10e"
+
+[images.board-gpio.recipe]
+kernel = "345b6d6c80c64039caad6e233704bb7d428c6d5133a3db4f8bddbed3174218ab"
+control = "board"
+dtb = "7913135af2005f9bb7d0a7890cc299ef74d77f679f04a34eb9e193bf85e5b999"
+cmdline = 'clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3 dyndbg="file drivers/gpio/gpiolib.c +p; file drivers/gpio/gpiolib-of.c +p; file drivers/pinctrl/qcom/pinctrl-spmi-gpio.c +p"'
 
 # z20: z21's control (UFS ON, NOT TO BOOT: tests/host/ufs-off-image.sh refuses it by design); no [kernels] list and no procedure names it.
 [images.z20]
