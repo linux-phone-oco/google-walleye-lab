@@ -16260,3 +16260,28 @@ Proof
 
 Rank
 : 12
+
+
+<a id="walleye-alpine-profile-enables-services"></a>
+### walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started
+
+Status
+: open
+
+Note
+: Orchestration 2026-11-29: lab-tools #553 (alpine-test-root-runs-its-services part 1). Still lab-tools': alpine-pd-mapper-packaged, alpine-neard-packaged, alpine-test-root-usb0-network. The modem by root services (walleye-modem-by-root-services) builds on this.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: a walleye profile (not lab-tools' fixture) with the package set and [[enable]] links, packed twice byte-equal; then on the phone after switch_root, rc-status lists each enabled service started (kept as rc-status.txt); pd-mapper and neard marked not known yet until lab-tools packages them
+
+Rank
+: 14
