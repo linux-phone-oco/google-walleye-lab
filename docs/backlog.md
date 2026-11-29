@@ -16091,7 +16091,7 @@ Status
 : open
 
 Note
-: docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 2; every later topic change goes through lab-tools' kernel-proven-list-gate (docs) and is refused on a conflict, a build failure or a failing proven check. The phone run is the keeper's: fastboot boot only, never flash.
+: Lab-tools #547 (kernel-proven-list-gate, out with the next lpoco-bringup release via install-bringup.sh): the keeper's fastboot boot of the candidate tag writes the health csv (check,result,run,tag), then lpoco-bringup kernel propose --health moves [lists.proven] to N+1 only if every check passes; a refusal leaves it at N. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 2; every later topic change goes through lab-tools' kernel-proven-list-gate (docs) and is refused on a conflict, a build failure or a failing proven check. The phone run is the keeper's: fastboot boot only, never flash.
 
 Blocked by
 : walleye-parts-into-topics
@@ -16160,3 +16160,28 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-topics-known-good-tested"></a>
+### Every known-good entry in walleye's kernel/topics.toml carries test_run and tested_commit, as real rhizoid needs
+
+Status
+: open
+
+Note
+: Orchestration 2026-11-29 (lab-tools #547).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: each known-good entry names the run that proved it (test_run, a run id or research row) and the commit it ran (tested_commit), read from the records, not inferred; an entry with no proving run is marked not known yet, not known-good; the lab's checks pass
+
+Rank
+: 13
