@@ -16029,3 +16029,97 @@ Proof
 
 Rank
 : 17
+
+
+<a id="walleye-board-topic"></a>
+### topic/walleye-board on v7.3: msm8998-google-walleye.dts as one upstream-form patch (UFS off, only what v7.3 supports), OURS(walleye-board), its upstream-item row (qcom tree, arm64-for)
+
+Status
+: open
+
+Note
+: docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 1: the board leaves the lab's dt/ for the fork; from dt/msm8998-google-walleye.dts (archive/walleye-dts-polish is the older form). First in every walleye list. The ufs-off image rebuilt from a list board + pmic-wdt, its dtb from the tag's tree.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: dtbs_check clean on the topic; the ufs-off image built from int/walleye/LIST/v7.3/N with the board topic first boots by fastboot boot and passes its health checks as the dt/ dtb did
+
+
+<a id="walleye-parts-into-topics"></a>
+### Each proven part's board node and 'arm64: defconfig: Enable X' move into its topic (display, NFC, modem, touch, UFS); the matching dt/ variant, overlay and build/ fragment retire
+
+Status
+: open
+
+Note
+: docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 1. Display: panel node into topic/walleye-panel-s6e3fa5 beside the mdss-reset and identity topics; NFC: a topic with nfc@28 (OnePlus 5 form) and NFC_NXP_NCI; modem: remoteproc_mss, mpss memory and QCOM_IPA; UFS: topic/ufs-match-android enables the host on the board. Add OURS(item) subjects to mdss-reset, panel, drv2624, audio. The lab keeps one image-shape fragment (=y for a module-less boot, debug).
+
+Blocked by
+: walleye-board-topic
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: per part: the image from the tag (no dt/ file, no part fragment) passes that part's health check (display-boot-clean, nfc-present, modem-up, touch, ufs-sustained-read); the retired file is gone in the same change
+
+
+<a id="walleye-carried-series-by-message-id"></a>
+### Others' series carried by message-id: topic/walleye-fuel-gauge-rfc and topic/walleye-tas2557-v3 remade with b4 shazam MSGID on v7.3, their upstream-item rows naming the lore thread (--bug) and version
+
+Status
+: open
+
+Note
+: docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 3. A new version on lore remakes the topic and re-runs the proven list.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: b4 shazam of the recorded message-id on v7.3 gives the topic's tree (git diff empty), for both topics; tad q carried names the thread for both
+
+
+<a id="walleye-proven-list"></a>
+### walleye's one kernel: [lists.proven] (board, then every proven part's topic, each known-good with its run), tag int/walleye/proven/v7.3/1 built with LOCALVERSION -proven-1, osfact's image of it booted with every proven part's check passing
+
+Status
+: open
+
+Note
+: docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 2; every later topic change goes through lab-tools' kernel-proven-list-gate (docs) and is refused on a conflict, a build failure or a failing proven check. The phone run is the keeper's: fastboot boot only, never flash.
+
+Blocked by
+: walleye-parts-into-topics
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: phone
+
+Proof
+: tests/health/base/kernel-from-proven-list.sh passes on the phone together with display-boot-clean, nfc-present, modem-up and ufs-sustained-read in one boot
