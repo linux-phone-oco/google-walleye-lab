@@ -256,7 +256,7 @@ impl BootImage {
             std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let name = match choice::from_process_env() {
             Ok(n) => n,
-            // `lpoco-attended check` walks every procedure in a dry run with no environment: the lab declares which image that walk names
+            // the attended check walks every procedure in a dry run with no environment: the lab declares which image that walk names
             Err(_) if dry_run => dry_run_image(&text)?,
             Err(e) => return Err(e),
         };
