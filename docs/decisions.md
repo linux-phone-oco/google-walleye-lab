@@ -4971,3 +4971,34 @@ Amends
 
 Tracked by
 : walleye-osfact-judge-and-window-agree
+
+
+<a id="2026-11-29-walleye-panel-series-carries-the-graph-board-topic-stays-display-free"></a>
+### 2026-11-29-walleye-panel-series-carries-the-graph-board-topic-stays-display-free
+
+Date
+: 2026-11-29
+
+Brief
+: The DSI-to-panel graph endpoint lives in the panel series on the board, not in the board topic; ufs-off and its board image stay as they are
+
+Decision
+: The graph endpoint (panel port, mdss_dsi0_out remote-endpoint and data-lanes) is carried by topic/walleye-panel-s6e3fa5, remade as four commits on topic/walleye-board: the panel binding, the HDMI children of qcom,msm8998-mdss.yaml, the driver and the board's MDSS/DSI/panel nodes. The board topic gets no display node. The old driver-only tip is kept at archive/walleye-panel-s6e3fa5-db21bdf17 (build-display-late.sh reads it). List ufs-off-panel-series assembles board plus panel series for checks only. int/walleye/ufs-off stays at /2 and [images.board] is not rebuilt: the board topic did not change.
+
+Why
+: The v4 binding applies to an enabled DSI and dtschema skips disabled nodes (measured: the board dtb alone is clean with v4). The decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 1 has each part's topic add its own node on the board, so the panel nodes belong to the panel series. Without topic/walleye-mdss-reset and the identity topic the SMMU-on display dies at the iommu probe (research walleye-display-splash-identity-default-domain-before-reset), so the panel nodes must not enter a list a keeper boots.
+
+Rejected
+: Display nodes in topic/walleye-board: the board stays what v7.3 supports with UFS off, and a keeper boot of the board image would carry a panel that hangs without the two display fixes. The panel nodes in the existing ufs-off list: same hang. Keeping the driver-only topic and adding the dts on top: a panel topic cannot modify a file the base lacks, it would not apply alone. Rewriting the topic with no archive ref: build-display-late.sh pins the old driver's sha256 and would refuse. Leaving the panel without a binding or the mdss HDMI children: dtbs_check fails on both once the MDSS is enabled.
+
+About
+: walleye-display-s6e3fa5
+
+Research
+: walleye-dsi-panel-graph-endpoint-dtbs-check
+
+Scope
+: walleye lane; topic/walleye-board, topic/walleye-panel-s6e3fa5
+
+Tracked by
+: walleye-dsi-panel-graph-endpoint

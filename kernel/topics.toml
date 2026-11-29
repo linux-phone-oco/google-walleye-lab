@@ -39,6 +39,24 @@ branch = "topic/ufs-match-android"
 for = "UFS storage on the Pixel 2: reset pin, PHY tables, the card's one quirk, the purge guard"
 state = "trying"
 
+# The board with the panel series, UFS off (item walleye-dsi-panel-graph-endpoint): the board topic and the panel series (the panel's binding, the MDSS
+# HDMI children, the driver, the board's MDSS, DSI and panel nodes with the DSI-to-panel graph endpoint the v4 DSI binding requires; lore message-id
+# 20261114-display-msm-of-graph-v4-0-b8de044c6c1b@oss.qualcomm.com). It is a list to assemble and check, NOT to boot: without topic/walleye-mdss-reset
+# and the identity topic the SMMU-on display dies at the iommu probe (research walleye-display-splash-identity-default-domain-before-reset); those
+# two join it when walleye-parts-into-topics tags the mdss-reset commit (rhizoid refuses an untagged commit).
+[lists.ufs-off-panel-series]
+base = "v7.3"
+
+[[lists.ufs-off-panel-series.entries]]
+branch = "topic/walleye-board"
+for = "the Pixel 2's board file and its binding compatible: first in every walleye list (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list)"
+state = "trying"
+
+[[lists.ufs-off-panel-series.entries]]
+branch = "topic/walleye-panel-s6e3fa5"
+for = "the panel: binding, driver, the board's MDSS, DSI and panel nodes with the DSI-to-panel graph endpoint (dtbs_check clean against the v4 DSI binding)"
+state = "trying"
+
 # FROZEN lists: what the shipped images were built from (decision 2026-11-23-walleye-frozen-lists-reproduce-shipped-images).
 # They pin the watchdog topic at e123d3bff on an archive ref; the live lists above take the topic's tip and build the NEXT images.
 [lists.ufs-off-e123d3bff]
