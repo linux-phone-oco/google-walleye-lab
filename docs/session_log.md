@@ -11890,3 +11890,24 @@ Done
 
 Considered
 : next: walleye-modem-tqftpserv-serves-what-the-modem-asks needs research on who writes ota_firewall/ruleset and the mcfg.tmp loop; walleye-modem-ipa-unbind-measure needs a builder to add its unbind step to the modem-boot procedure
+
+---
+
+
+<a id="2026-11-29-walleye-builder-self-reboot-window"></a>
+### walleye: self_reboot_window declared; the bounds wait on lab-tools
+
+Entry date
+: 2026-11-29
+
+Done
+: device.toml: schema pin lpoco-lab-v0.55.3, self_reboot_window = 180 on [images.osfact-display-nfc] and [images.modem], each citing its init; check-device-toml passes against the pin and the newest. Tried Step::within on the osfact procedure's shell step: the dry run is refused at 200 s because the boot's wait counts 170 s.
+
+Considered
+: Lowering [boot] device_wait for all tries; a bound on every step regardless of source (sourced checks lose their source judgement).
+
+Rejected
+: Lowering device_wait: other tries need 170 s. Bounding checks through Step::sourced without needs_source: the dry run would stop refusing a check that names no source (decision 2026-11-23-a-stop-is-read-before-the-fix).
+
+About
+: walleye-bootimage
