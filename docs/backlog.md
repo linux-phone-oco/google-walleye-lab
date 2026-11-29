@@ -16118,6 +16118,9 @@ Status
 Note
 : run 2026-11-29: the image boots from RAM (shell, gadget, no oops) - research walleye-board-image-first-boot-boots-shell-and-gadget; not done: charger/battery wait on tps61099 vbus GPIO (no power_supply), so the health comparison with dt/ is open. Next: say why the tps61099 vbus GPIO is not gettable on the board topic (its gpio/pinctrl node) and fix in the topic.
 
+Blocked by
+: walleye-board-tps61099-vbus-deferral,walleye-boot-named-image-procedure
+
 About
 : walleye-bootimage
 
@@ -16207,3 +16210,53 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-board-tps61099-vbus-deferral"></a>
+### Why the tps61099 charger waits on its VBUS GPIO in the board topic, read and fixed, so a power_supply appears
+
+Status
+: open
+
+Note
+: From the board boot (PR 1499): shell, gadget and no oops; the charger defers on the tps61099 vbus GPIO.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: the deferral read from the board boot's dmesg (PR 1499's run) and the board dts against the dt/ variant that had a power_supply, cited before any change; the board topic carries the fix, checkpatch-clean and tagged; image rebuilt equal; then the board boot shows power_supply and matches dt/'s health
+
+Rank
+: 11
+
+
+<a id="walleye-boot-named-image-procedure"></a>
+### One procedure boots any declared test image by name from RAM and reads the base health, so no keeper boots by hand
+
+Status
+: open
+
+Note
+: From PR 1499: the board boot was run by hand through lpoco lab for want of it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: procedures/boot-image-on-the-pixel-2.rs (bin/attended run boot-image-on-the-pixel-2 --image NAME, or a part per image) boots [images.NAME] from RAM by fastboot boot, reads the shell, gadget, dmesg oops count and power_supply, keeps them, takes the way back; dry run and steps tests pass
+
+Rank
+: 12
