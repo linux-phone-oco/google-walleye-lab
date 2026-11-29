@@ -16224,6 +16224,9 @@ Status
 Note
 : Read 2026-11-29 (research walleye-board-tps61099-vbus-deferral-read): cause 1 (charger supplier) is the wrapper's, cause 2 (GPIO) not known yet. Continues in walleye-board-tps61099-wrapper-and-gpio-read; this item closes when that one's proof passes.
 
+Blocked by
+: walleye-board-tps61099-wrapper-and-gpio-read
+
 About
 : walleye-bootimage
 
