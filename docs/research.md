@@ -10441,3 +10441,28 @@ About
 
 Material
 : research/walleye-board-image-from-tag/2026-11-29/
+
+
+<a id="walleye-board-gpio-boot-charger-registers"></a>
+### walleye-board-gpio-boot-charger-registers
+
+Date
+: 2026-11-29
+
+Brief
+: board-gpio (wrapper disables tps61099) booted once from RAM: Linux 7.3.0 up 9 s, 0 oops, pmi8998-charger appears as a power supply (USB, online 1, Full)
+
+Question
+: Does the board image with tps61099 disabled show a power_supply, and what do the spmi-gpio dyndbg lines say?
+
+Found
+: Run boot-board-gpio-20261130-003300 (WALLEYE_BOOT_IMAGE=board-gpio, 10/10 steps): shell and gadget answer, 0 oops/panic/BUG, power supply pmi8998-charger type USB online 1 status Full health Good; capacity/present/temp absent (no fuel gauge yet). So the wrapper disabling /soc@0/tps61099 closes the charger deferral. The dmesg has no spmi-gpio register lines (gpio@c000 try to register not seen) and no tps61099 line: the GPIO question is not known yet, moot while the node is disabled. One spmi line: pmi8998@3 has no 'reg' property (err -22). Way back passed, Android slot b, nothing flashed.
+
+Sources
+: walleye-board-tps61099-wrapper-built
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-11-30-board-gpio-run/

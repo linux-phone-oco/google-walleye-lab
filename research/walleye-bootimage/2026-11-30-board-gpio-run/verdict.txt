@@ -1,0 +1,1 @@
+image board-gpio: Linux 7.3.0 up 9 s; oops/panic/BUG lines 0; power supplies: pmi8998-charger (type USB, online 1, status Full)
