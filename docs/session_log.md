@@ -11911,3 +11911,18 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-29-research-kernel-org-walleye"></a>
+### research-kernel-org: walleye's kernel work into topics, one proven list
+
+Entry date
+: 2026-11-29
+
+Done
+: From docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list: backlog walleye-board-topic, walleye-parts-into-topics, walleye-carried-series-by-message-id, walleye-proven-list; the failing check tests/health/base/kernel-from-proven-list.sh (fails on every per-part kernel, passes on a -proven-N release; tried on the host with lab-tools' suite lib).
+
+About
+: walleye-bootimage
