@@ -9,3 +9,13 @@ Built on the lab, no phone touched. Method as ../../walleye-first-fastboot-boot/
 Numbers: dtb edbeda3c6ab7e995d2dc386d41cad7bfe5f417ba2c595c0597e8e13f92dfe61d; kernel (Nix sandbox, tag/2) 07e7b68a29a09cb2351e668f40c360f8e2a929fbc7b5c5e113505f4b188811f8; image ed1dcc8f4edbe26884b971fba86f82fa67c17c7d77e1a5a56f8e92f5828c32e0 (`image ensure --rebuild board`: equal).
 Host checks passed: ufs-off-image.sh on the image; on the dtb dtbo-overlay-merges, overlay-collisions (0), overlay-clock-gcc, adreno-smmu-disabled. `image check`: 12 ok.
 Not known yet: that it boots (one keeper run, topic walleye-board-topic).
+
+## 2026-11-29 (later): the wrapper disables /soc@0/tps61099 (item walleye-board-tps61099-wrapper-and-gpio-read)
+
+`-board-base.dts` gains `&soc { tps61099 { status = "disabled"; }; };` as dt/ has it (the board topic stays untouched); the stubs are unchanged (no label added: the stubs and base dtb were not regenerated).
+Rebuilt as above (tag int/walleye/ufs-off/v7.3/2 detached, `DTC_FLAGS=-@`, clock_gcc by fdtput): dtb 7913135a (was edbeda3c; 87915 bytes, 44 more), `fdtget /soc@0/tps61099 status` = disabled (the old dtb: FDT_ERR_NOTFOUND).
+Host checks on the dtb: dtbo-overlay-merges, overlay-collisions (0), overlay-clock-gcc, adreno-smmu-disabled pass; ufs-off-image.sh passes on both images; `image check`: board 12 ok; board-gpio 11 ok, its one FAIL is the cmdline line (it compares with [boot] cmdline, as it fails for wdt1-a).
+Images (`image ensure NAME --rebuild`: equal, both):
+- `board`: 8668f3f8 (was ed1dcc8f; the old file kept as boot-board-ed1dcc8f-before-tps61099.img in images-board).
+- `board-gpio`: d88ad7ab, `board`'s dtb and ramdisk and the kernel of [kernel_builds.walleye-ufs-off-board-dyndbg] (345b6d6c: the same tag and config plus CONFIG_DYNAMIC_DEBUG; the board kernel had none, so dyndbg words on it would do nothing; built by `image ensure`, equal), with `dyndbg="file pinctrl-spmi-gpio.c +p"` (158 bytes, under the 160 budget; gpiolib and gpiolib-of left out: the regulator's own failure line prints without them).
+Not known yet: that either boots with a power_supply, and why the regulator's GPIO is not found; one keeper run of board-gpio says (gpio@c000 "try to register 26 pins" present or absent).

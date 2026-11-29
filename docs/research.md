@@ -10419,3 +10419,25 @@ About
 
 Material
 : research/walleye-board-tps61099-vbus-read/2026-11-29/
+
+
+<a id="walleye-board-tps61099-wrapper-built"></a>
+### walleye-board-tps61099-wrapper-built
+
+Date
+: 2026-11-29
+
+Brief
+: The board image's wrapper now disables /soc@0/tps61099 (image 8668f3f8); board-gpio (d88ad7ab, a kernel with DYNAMIC_DEBUG) adds the spmi-gpio dyndbg words; host checks pass, boot not known yet
+
+Question
+: Does the wrapper fix build and keep the host gates, and can one variant say why the tps61099 regulator's GPIO is not found?
+
+Found
+: The build works: tps61099 disabled in the dtb (dtc read); dtbo-overlay-merges, overlay-collisions, overlay-clock-gcc, adreno-smmu-disabled and ufs-off-image pass; image check passes for board; ensure equal for board, board-gpio and the new kernel build walleye-ufs-off-board-dyndbg (the board kernel had no DYNAMIC_DEBUG, so dyndbg on it would print nothing). Rejected: the node disabled in the topic (upstream-clean, dt/ keeps it locally) and dyndbg on the old kernel. Not known yet: whether the charger gets its supplier and whether gpio@c000 registers; the keeper's board-gpio boot says.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-board-image-from-tag/2026-11-29/

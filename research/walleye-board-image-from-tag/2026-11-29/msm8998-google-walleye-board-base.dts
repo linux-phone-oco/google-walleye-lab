@@ -9,3 +9,15 @@
 
 /delete-node/ &pcie0;
 /delete-node/ &blsp1_i2c5;
+
+/*
+ * The phone's dtbo overlay (entry 3) adds /soc@0/tps61099 and points the charger's external-vbus-supply at its child, which has no driver: the charger
+ * waits on it for ever (fw_devlink: "wait for supplier /soc@0/tps61099/ti,tps61099"). dt/msm8998-google-walleye.dts disables the node for that reason;
+ * the board topic is the upstream-clean file and keeps no vendor node, so the image's wrapper does it
+ * (research walleye-board-tps61099-vbus-deferral-read, backlog walleye-board-tps61099-wrapper-and-gpio-read).
+ */
+&soc {
+	tps61099 {
+		status = "disabled";
+	};
+};
