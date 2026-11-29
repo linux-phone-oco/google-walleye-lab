@@ -16299,6 +16299,9 @@ Status
 Note
 : Built 2026-11-29: wrapper disables /soc@0/tps61099 (board 8668f3f8), board-gpio d88ad7ab carries the spmi-gpio dyndbg words; host proofs pass (research walleye-board-tps61099-wrapper-built). Next: one keeper boot of board-gpio, dmesg read; done when it shows power_supply or names the GPIO failure.
 
+Blocked by
+: walleye-boot-named-image-procedure
+
 About
 : walleye-bootimage
 
