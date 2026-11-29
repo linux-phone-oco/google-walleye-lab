@@ -15957,10 +15957,13 @@ Rank
 ### device.toml declares self_reboot_window = 180 on walleye's test images that end themselves (the osfact display+NFC image, the modem image)
 
 Status
-: open
+: in-progress
 
 Note
-: Orchestration 2026-11-29: from the stack research's chain (osfact-image-self-reboot-window).
+: 2026-11-29 walleye-builder: device.toml declares self_reboot_window = 180 on osfact-display-nfc and modem (schema pin lpoco-lab-v0.55.3; bin/check-device-toml.sh passes). The .within() bounds on the procedures wait on the two lab-tools gaps in the research: with the 170 s boot wait no bound above 10 s fits the window.
+
+Waits
+: lab-tools: the boot's wait for an image that declares a self_reboot_window is the image's own (now [boot] device_wait 170 counts whole), and check_from takes a bound (Step::within on a sourced check); research walleye-osfact-window-bound-boot-wait-counts-170
 
 About
 : walleye-bootimage

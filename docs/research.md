@@ -10315,3 +10315,22 @@ Found
 
 About
 : modem-calls
+
+
+<a id="walleye-osfact-window-bound-boot-wait-counts-170"></a>
+### walleye-osfact-window-bound-boot-wait-counts-170
+
+Date
+: 2026-11-29
+
+Brief
+: A dry run of the osfact procedure with one 30 s bound is refused: boot_once counts [boot] device_wait 170 s of the 180 s window, so every bounded step after it ends past it
+
+Question
+: With self_reboot_window = 180 declared on osfact-display-nfc and Step::within on the steps (lab-tools #537, #541, lpoco-attended 0.46.20), does the real procedure's dry run pass?
+
+Found
+: No. bin/attended run osfact-display-nfc-on-the-pixel-2 --dry-run with the shell step bounded at 30 s stops at step 10: 'image osfact-display-nfc reboots itself 180 s after its boot (self_reboot_window), and the run's bounds pass it: the shell answers and the image has its delay (ends at 200 s)'. The window opens at boot_once (step 7) with the wait for the gadget, which is [boot] device_wait = 170 (steps.rs memory_boot_of), shared by every try; the steps after it may total 10 s. The real steps need about 30 + 50 + 90 s. Two gaps in lab-tools, neither in walleye: (1) the boot's wait cannot be set for one image - it should be the image's own, below its window; (2) check_from has no bound: Step::within needs run_step(Step::new(Kind::Check ...).sourced(..)), and needs_source is private, so the dry run would stop refusing a check with no source. Source: lab-tools origin/main attended/src/lib.rs (judge_window, Step::within), attended/src/steps.rs (memory_boot_of).
+
+About
+: walleye-bootimage
