@@ -16038,7 +16038,7 @@ Status
 : open
 
 Note
-: docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 1. Display: panel node into topic/walleye-panel-s6e3fa5 beside the mdss-reset and identity topics; NFC: a topic with nfc@28 (OnePlus 5 form) and NFC_NXP_NCI; modem: remoteproc_mss, mpss memory and QCOM_IPA; UFS: topic/ufs-match-android enables the host on the board. Add OURS(item) subjects to mdss-reset, panel, drv2624, audio. The lab keeps one image-shape fragment (=y for a module-less boot, debug).
+: From #1494 (2026-11-29): the OURS tag on the mdss-reset commit, the defconfig patch, and retiring the dt/ display variants; list ufs-off-panel-series assembles but is not booted without mdss-reset and the SMMU identity line. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 1. Display: panel node into topic/walleye-panel-s6e3fa5 beside the mdss-reset and identity topics; NFC: a topic with nfc@28 (OnePlus 5 form) and NFC_NXP_NCI; modem: remoteproc_mss, mpss memory and QCOM_IPA; UFS: topic/ufs-match-android enables the host on the board. Add OURS(item) subjects to mdss-reset, panel, drv2624, audio. The lab keeps one image-shape fragment (=y for a module-less boot, debug).
 
 Blocked by
 : walleye-board-topic
@@ -16066,7 +16066,7 @@ Status
 : open
 
 Note
-: The Top 2026-11-29 from the lore research (docs #1040, research lore-relevant-work-2026-11-29), each fetched by message-id with b4 shazam onto its topic before writing our own: tries - Baryshkov's msm8998 clock fixes (may remove clk_ignore_unused), his msm8998 interconnect series (MDSS/UFS rates, bears on UFS gears and on walleye-msm8998-interconnect-provider), TAS2557 v4 (Boiano: rebase our v3 onto it), Val Packett's q6afe clock-vote fix with the ADSP series; rebase - pm8916_wdt's move to DEFINE_SIMPLE_DEV_PM_OPS under our PMIC series; evidence - Petr Hodina's u-boot Yoshino UFS series (the same Hynix quirks). Ours alone upstream: s6e3fa5, drv2624, IPA v3.1, the MDSS SMMU identity. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 3. A new version on lore remakes the topic and re-runs the proven list.
+: Also (#1494): check lore for an existing fix of the msm8998 mdss HDMI children (Baryshkov's or others') before carrying ours in topic/walleye-panel-s6e3fa5. | The Top 2026-11-29 from the lore research (docs #1040, research lore-relevant-work-2026-11-29), each fetched by message-id with b4 shazam onto its topic before writing our own: tries - Baryshkov's msm8998 clock fixes (may remove clk_ignore_unused), his msm8998 interconnect series (MDSS/UFS rates, bears on UFS gears and on walleye-msm8998-interconnect-provider), TAS2557 v4 (Boiano: rebase our v3 onto it), Val Packett's q6afe clock-vote fix with the ADSP series; rebase - pm8916_wdt's move to DEFINE_SIMPLE_DEV_PM_OPS under our PMIC series; evidence - Petr Hodina's u-boot Yoshino UFS series (the same Hynix quirks). Ours alone upstream: s6e3fa5, drv2624, IPA v3.1, the MDSS SMMU identity. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 3. A new version on lore remakes the topic and re-runs the proven list.
 
 About
 : walleye-bootimage
