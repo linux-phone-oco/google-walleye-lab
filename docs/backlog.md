@@ -16310,3 +16310,28 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-panel-binding-maintainer-line"></a>
+### The s6e3fa5 panel binding in topic/walleye-panel-s6e3fa5 carries maintainers: Vladimir Kanishchev <grenudi@gmail.com>
+
+Status
+: open
+
+Note
+: No agent writes his Signed-off-by.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: the binding's maintainers: line reads exactly that (decision 2026-11-29-walleye-binding-maintainer-is-the-author); dt_binding_check clean against v4; checkpatch clean but for the absent Signed-off-by, which is his to add; the topic's old tip kept before the rewrite
+
+Rank
+: 12
