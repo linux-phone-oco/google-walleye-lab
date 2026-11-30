@@ -16990,10 +16990,10 @@ Rank
 ### One Tested-by reply per passing thread prepared in ~/kernel-send for the author's one command; upstream-item state prepared, not sent
 
 Status
-: open
+: done
 
 Note
-: Tell the Top when a reply is prepared so it can ping the author.
+: Three replies prepared in ~/kernel-send/replies (icc-msm8998-baryshkov, clk-msm8998-fixes-baryshkov, icc-rpm-fixes-dybcio), upstream-items draft: prepared, not sent. q6afe not exercised, so no reply. Headers from the lore threads (b4 mbox). The author sends with his own command.
 
 Blocked by
 : walleye-upstream-tries-phone-run

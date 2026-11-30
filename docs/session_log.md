@@ -12691,3 +12691,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-tested-by-drafts"></a>
+### Tested-by replies prepared for the passing upstream series
+
+Entry date
+: 2026-11-30
+
+Done
+: Three reply files in ~/kernel-send/replies, threaded by In-Reply-To to the lore cover letters (headers read with b4 mbox): MSM8998 interconnect, MSM8996/98 clock fixes, icc-rpm fixes (prerequisite). Each Tested-by line is followed by only what the run showed (research walleye-upstream-tries-phone-run-both-images-boot). Three upstream-items in draft: prepared, not sent.
+
+Considered
+: A Tested-by for the icc-rpm fixes: kept, worded as exercised only as the prerequisite.
+
+Rejected
+: A reply for the q6afe fix: not exercised on the phone. State ready: that needs the author's word. Sending: no agent sends mail.
+
+About
+: walleye-bootimage
