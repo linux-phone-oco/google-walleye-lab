@@ -68,3 +68,89 @@ Note
 
 Last update
 : 2026-11-27
+
+
+<a id="tas2557-v3-boiano"></a>
+### TAS2557 smart amplifier binding and driver (Gianluca Boiano, v3), carried as topic/walleye-tas2557-v3
+
+Upstream
+: linux-sound
+
+Form
+: patch
+
+State
+: under-review
+
+From work
+: walleye-carried-series-by-message-id
+
+Domain
+: audio
+
+Tags
+: kernel,tas2557
+
+About
+: walleye-tas2557-driver
+
+Local ref
+: linux-phone-oco/linux topic/walleye-tas2557-v3 (tip 4b5ddbd8f821)
+
+Bug
+: https://lore.kernel.org/linux-sound/20260717233402.414326-1-morf3089@gmail.com/
+
+Version
+: v3
+
+Carried in
+: fork-linux/topic/walleye-tas2557-v3
+
+Note
+: Not ours: Boiano's. b4 shazam -H -v 3 20260717233402.414326-1-morf3089@gmail.com on v7.3 gives the topic's tree (tree a5ca773bcaa4, git diff empty), read 2026-11-30. A v4 is on lore (uses tas2781-comlib); to rebase onto it is the item walleye-tas2557-v4. A new version remakes the topic.
+
+Last update
+: 2026-11-30
+
+
+<a id="fuel-gauge-rfc-heidelberg"></a>
+### Qualcomm PMI8998 fuel gauge: binding, driver and pmi8998 node (RFC 1-3 of 8, David Heidelberg for Joel Selvaraj), carried as topic/walleye-fuel-gauge-rfc
+
+Upstream
+: linux-pm
+
+Form
+: patch
+
+State
+: under-review
+
+From work
+: walleye-carried-series-by-message-id
+
+Domain
+: power
+
+Tags
+: kernel,fuel-gauge,pmi8998
+
+About
+: walleye-bootimage
+
+Local ref
+: linux-phone-oco/linux topic/walleye-fuel-gauge-rfc (tip f77c77d5d24d)
+
+Bug
+: https://lore.kernel.org/all/20251124-pmi8998_fuel_gauge-v1-0-dd3791f61478@ixit.cz/
+
+Version
+: RFC v1
+
+Carried in
+: fork-linux/topic/walleye-fuel-gauge-rfc
+
+Note
+: Not ours: patches 1-3 of 8 (the other five enable it on other boards). b4 shazam -H -P 1-3 20251124-pmi8998_fuel_gauge-v1-0-dd3791f61478@ixit.cz on v7.3 gives the topic's tree (61a6231c4e26, git diff empty), read 2026-11-30; the commits are subject-tagged OURS(walleye-fuel-gauge-rfc), to be FROMLIST. A new version remakes the topic.
+
+Last update
+: 2026-11-30

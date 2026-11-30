@@ -16060,10 +16060,10 @@ Rank
 ### Others' series carried by message-id: topic/walleye-fuel-gauge-rfc and topic/walleye-tas2557-v3 remade with b4 shazam MSGID on v7.3, their upstream-item rows naming the lore thread (--bug) and version
 
 Status
-: open
+: done
 
 Note
-: The author agrees (2026-11-30, via the Top): when the tries of Baryshkov's msm8998 clock series and his interconnect series pass on the phone, prepare one Tested-by reply per thread for him to send - plain text, bottom-quoted, naming the board (Google Pixel 2 (walleye)), the kernel tag that ran, and what was checked (the run's own signs, cited) - in ~/kernel-send, ready for one command; record each on its upstream item (ikb upstream-item, state prepared, not sent). Sending is his, in his name; no agent sends mail. walleye's first contact with the lists. | Also (#1494): check lore for an existing fix of the msm8998 mdss HDMI children (Baryshkov's or others') before carrying ours in topic/walleye-panel-s6e3fa5. | The Top 2026-11-29 from the lore research (docs #1040, research lore-relevant-work-2026-11-29), each fetched by message-id with b4 shazam onto its topic before writing our own: tries - Baryshkov's msm8998 clock fixes (may remove clk_ignore_unused), his msm8998 interconnect series (MDSS/UFS rates, bears on UFS gears and on walleye-msm8998-interconnect-provider), TAS2557 v4 (Boiano: rebase our v3 onto it), Val Packett's q6afe clock-vote fix with the ADSP series; rebase - pm8916_wdt's move to DEFINE_SIMPLE_DEV_PM_OPS under our PMIC series; evidence - Petr Hodina's u-boot Yoshino UFS series (the same Hynix quirks). Ours alone upstream: s6e3fa5, drv2624, IPA v3.1, the MDSS SMMU identity. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 3. A new version on lore remakes the topic and re-runs the proven list.
+: Done 2026-11-30: both topics tree-equal to b4 shazam on v7.3 (tas2557: -v 3 of 20260717233402.414326-1-morf3089@gmail.com; fuel gauge: -P 1-3 of 20251124-pmi8998_fuel_gauge-v1-0-dd3791f61478@ixit.cz, 3 of 8 patches); upstream items tas2557-v3-boiano, fuel-gauge-rfc-heidelberg carry the thread and version; tad q carried names both. Topic commits NOT remade (their tips are named by known-good tags; tree equality is the proof). Left: the tries of Baryshkov's clock/interconnect series, Packett's q6afe fix, pm8916_wdt rebase, the Tested-by drafts (each after a phone pass) - not in this item's proof; tas2557 v4 and the HDMI lore check are their own items.
 
 About
 : walleye-bootimage
@@ -16881,6 +16881,56 @@ Needs
 
 Proof
 : bin/install-osfact.sh pins 0.12.0 (its CI stand-ins updated); device.toml's [install.from_android] has probe adb -s {serial} get-state, reboot adb -s {serial} reboot bootloader, fastboot -s {serial} getvar product and a wait, as osfact 0.12.0's schema and docs name them; osfact's own config check passes on it; a dry run shows the step before step 1
+
+Rank
+: 14
+
+
+<a id="walleye-tas2557-v4-rebase"></a>
+### Rebase topic/walleye-tas2557-v3 onto Boiano's v4 (b4 shazam of the same message-id, no -v, remakes the topic as v4)
+
+Status
+: open
+
+Note
+: From walleye-carried-series-by-message-id: v4 (tas2781-comlib, no imon/vmon-slot properties) is on lore; v3 is carried and tree-equal today. A topic remake moves its tip: re-run the lists that name it.
+
+About
+: walleye-tas2557-driver
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: b4 shazam -H 20260717233402.414326-1-morf3089@gmail.com on v7.3 equals the new topic's tree; the tas2557 host builds check passes; tad q carried names v4; the proven list re-run
+
+Rank
+: 14
+
+
+<a id="walleye-mdss-hdmi-children-lore-check"></a>
+### Check lore for an existing fix of the msm8998 mdss HDMI children before carrying ours in topic/walleye-panel-s6e3fa5
+
+Status
+: open
+
+Note
+: Split from walleye-carried-series-by-message-id (#1494 note).
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: research
+
+Proof
+: a research row naming the lore search (message-ids found or none), and the topic's binding commit carried by message-id when one exists
 
 Rank
 : 14
