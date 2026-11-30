@@ -16013,7 +16013,7 @@ Note
 : Half built 2026-11-30: the ramdisk init (PID 1) hands over to switch_root on a request (tests/host/osfact-handover.sh), image c96d34bb rebuilt twice equal, UFS-off gate pass (research walleye-osfact-switch-root-handover-built). Left: (1) lab-tools: osfact's declaration must read [install.root_connection], how and root_command, and pack write the switch-root plan without binds (0.7.2 refuses them; the dry run lists the switch_root enter only for a hand-edited plan); (2) walleye: the key path in device.toml (a mode-600 file on the lab, the key made by the author or his yes) and its public half in the profile's /root/.ssh/authorized_keys with sshd allowing it; (3) then one keeper run.
 
 Waits
-: lab-tools: osfact's declaration accepts [install.root_connection], how and root_command, pack writes a switch_root plan, and the post-switch check is /sbin/init; the author's yes for a lab ssh key (a mode-600 file on the lab, its public half in rootfs/osfact-alpine.toml's authorized_keys) - research/osfact/2026-11-30-switch-root-handover/; the ramdisk half landed (#1522, boot.img c96d34bb)
+: lab-tools osfact-pack-writes-switch-root-plans released (docs #1062: the declaration accepts how / [install.root_connection] / root_command, pack writes switch-root plans, the check at /sbin/init); the test key is the author's yes (decision 2026-11-30-walleye-test-images-get-their-own-ssh-key) and is made in walleye's slot after it
 
 About
 : walleye-bootimage
