@@ -11128,3 +11128,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-osfact-0-16-root-login-witnessed"></a>
+### walleye-osfact-0-16-root-login-witnessed
+
+Date
+: 2026-11-30
+
+Brief
+: The author saw the osfact 0.16 root's OpenRC boot to 'localhost login:' with a blinking cursor on the glass; dbus failed on an empty /etc/machine-id, so polkit and ModemManager did not start
+
+Question
+: What does the glass show during walleye-root-messagebus-user's keeper run (2026-11-30 ~22:27), on the root packed by osfact 0.16.0 (#1627)?
+
+Found
+: The author's photo (~/lab-material/walleye/witness/2026-11-30-osfact-0.16-openrc-login.jpg, his, mode 600, kept out of git), read by the coordinator; his words, relayed by the Top: 'nice, login blinking cursor is present'. Kernel 7.3.0-00011-gb24d9bc68235-dirty (the osfact-display-nfc image's, device.toml). The display modules load and the console goes full-panel (135x120); walleye-switch-root asks PID 1 to hand over to /mnt/sbin/init; 'OpenRC 0.63.2 is starting up'; clock skew warnings (no RTC time; deptree mtime set to Jan 1 2026); eudev 3.2.14; the four gcc-msm8998 sync_state() pending lines (item walleye-gcc-sync-state-pending-consumers); networking lo and usb0 ('ip: RTNETLINK answers: File exists'); /run/dbus created, then 'UUID file /etc/machine-id should contain a hex string of length 32, not length 0' -> 'ERROR: dbus failed to start' -> polkit and modemmanager not started as dbus would not start; dnsmasq, tqftpserv and RMTFS start; ssh-keygen makes host keys; sshd starts; 'Welcome to Alpine Linux 3.24', 'localhost login:' on tty1. So the messagebus user is no longer the stop: the empty machine-id is. Cause (the Top): osfact's reproducibility step empties /etc/machine-id; empty is systemd's first-boot marker, but dbus-uuidgen --ensure on OpenRC creates only a missing file and refuses an empty one - the distribution must leave it absent for OpenRC. Filed for lab-tools: osfact-machine-id-absent-for-openrc.
+
+About
+: walleye-bootimage
