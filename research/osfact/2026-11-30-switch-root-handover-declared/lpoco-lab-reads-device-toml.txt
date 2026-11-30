@@ -1,0 +1,25 @@
+Error: device.toml is not read by lpoco-lab 0.55.6: the declaration: TOML parse error at line 176, column 1
+    |
+176 | how = "switch-root"
+    | ^^^
+unknown field `how`, expected one of `port`, `receive`, `to`, `wait`, `path`, `size_mib`, `command`, `check`, `check_wait`, `binds`
+
+Error: device.toml is not read by lpoco-lab 0.55.7: the declaration: TOML parse error at line 176, column 1
+    |
+176 | how = "switch-root"
+    | ^^^
+unknown field `how`, expected one of `port`, `receive`, `to`, `wait`, `path`, `size_mib`, `command`, `check`, `check_wait`, `binds`
+
+Error: device.toml is not read by lpoco-lab 0.55.8: the declaration: TOML parse error at line 176, column 1
+    |
+176 | how = "switch-root"
+    | ^^^
+unknown field `how`, expected one of `port`, `receive`, `to`, `wait`, `path`, `size_mib`, `command`, `check`, `check_wait`, `binds`
+
+Error: device.toml is not read by lpoco-lab 0.55.9: the declaration: TOML parse error at line 176, column 1
+    |
+176 | how = "switch-root"
+    | ^^^
+unknown field `how`, expected one of `port`, `receive`, `to`, `wait`, `path`, `size_mib`, `command`, `check`, `check_wait`, `binds`
+
+device.toml: read by lpoco-lab 0.55.10

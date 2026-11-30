@@ -16010,7 +16010,7 @@ Status
 : in-progress
 
 Note
-: Built 2026-11-30: ramdisk handover, lab-tools 0.8.0 declaration read, the test key made, device.toml declares how/switch-root, [install.root_connection], root_command; osfact install now --dry-run lists the switch_root enter, the ssh wait and check, and the ssh way back (research walleye-osfact-switch-root-handover-declared; tests/host/osfact-switch-root-plan.sh). Left: one keeper run proves the handover (PID 1 hands over, sshd answers on 172.16.43.1 with the test key, way back to Android) - Alpine's own sshd_config is in the pack (not the old overlay's), so whether it lets the key in is read there: NOT KNOWN YET.
+: Built 2026-11-30: ramdisk handover; osfact 0.8.0 and lpoco-lab 0.55.10 read the declaration; the test key made; device.toml declares how = switch-root, [install.root_connection], root_command; osfact install now --dry-run lists the switch_root enter, the ssh wait and check, and the ssh way back (research walleye-osfact-switch-root-handover-declared; tests/host/osfact-switch-root-plan.sh). Left: one keeper run proves the handover. Its sshd answering on 172.16.43.1 with the test key is the proof the switch happened (the ssh check test -e /sbin/init passes on any root with an init). The pack has Alpine's default sshd_config, not the old overlay's: whether it lets the key in is NOT KNOWN YET.
 
 About
 : walleye-bootimage

@@ -20,6 +20,7 @@ cmp -s "$OUT/got" "$OUT/want" || say fail "the dry run's enter..end lines differ
 tar -tvzf "$OUT/pack/root.tar.gz" | grep -E ' \./root/\.ssh/authorized_keys$' | grep -q '^-rw------- ' || say fail "root/.ssh/authorized_keys is not in root.tar.gz with mode 600"
 if tar -tzf "$OUT/pack/root.tar.gz" | grep -E -q 'id_(ed25519|rsa|ecdsa)$|walleye-test-image-ed25519$'; then say fail "root.tar.gz holds a private key's file name"; fi
 mkdir "$OUT/x" && tar -xzf "$OUT/pack/root.tar.gz" -C "$OUT/x" ./root/.ssh/authorized_keys 2>/dev/null || say fail "authorized_keys not extractable"
+if grep -a -q "PRIVATE KEY" "$OUT/x/root/.ssh/authorized_keys"; then say fail "authorized_keys holds private key text"; fi
 [ "$(wc -l < "$OUT/x/root/.ssh/authorized_keys")" -eq 1 ] && grep -q '^ssh-ed25519 ' "$OUT/x/root/.ssh/authorized_keys" || say fail "authorized_keys is not one ssh-ed25519 line"
 grep -qF "$(cat "$OUT/x/root/.ssh/authorized_keys")" "$HERE/rootfs/osfact-alpine.toml" || say fail "the key line is not the profile's"
 KEY=$(awk '/^\[install.root_connection\]/{e=1;next} /^\[/{e=0} e&&$1=="key"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")
@@ -27,7 +28,7 @@ KEY=$(awk '/^\[install.root_connection\]/{e=1;next} /^\[/{e=0} e&&$1=="key"{gsub
 k=""
 if [ -e "$KEY" ]; then
   [ "$(stat -c %a "$KEY")" = 600 ] || say fail "the key file is not mode 600"
-  [ "$(ssh-keygen -y -f "$KEY" | cut -d' ' -f1,2)" = "$(cut -d' ' -f1,2 "$OUT/x/root/.ssh/authorized_keys")" ] || say fail "the key file's public half is not the image's authorized key"
+  [ "$(ssh-keygen -y -f "$KEY" </dev/null | cut -d' ' -f1,2)" = "$(cut -d' ' -f1,2 "$OUT/x/root/.ssh/authorized_keys")" ] || say fail "the key file's public half is not the image's authorized key"
   k=", key file mode 600 and its public half is the image's"
 fi
 say pass "plan reads root_connection, switch-root enter and ssh check equal the captured lines, authorized_keys mode 600 one key line, no private key$k (root.tar.gz $(sha256sum < "$OUT/pack/root.tar.gz" | cut -c1-8))"

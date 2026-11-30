@@ -10,3 +10,4 @@ Built 2026-11-30 by walleye-builder with osfact 0.8.0 and lpoco-lab 0.55.10 (the
 | root-ssh-listing.txt | root.tar.gz: root/.ssh 755 and authorized_keys mode 600 |
 
 The test key: ~/lab-material/walleye/walleye-test-image-ed25519 (mode 600, never printed), its public half in rootfs/osfact-alpine.toml. Not run on the phone: the first keeper run reads whether PID 1 hands over and sshd answers (NOT KNOWN YET).
+| lpoco-lab-reads-device-toml.txt | `lpoco-lab manifest check` of this device.toml by 0.55.6 to 0.55.10: the first four refuse `how`, 0.55.10 reads it. dry-run-from-device-toml.txt came from a pack of the same inputs in another output folder (same root sha 53d27aef) |

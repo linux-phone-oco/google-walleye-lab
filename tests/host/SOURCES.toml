@@ -462,4 +462,4 @@ source = "file:rootfs/osfact-alpine.toml"
 source = "research:walleye-osfact-switch-root-handover-built"
 
 [scripts."osfact-switch-root-plan.sh"]
-source = "research:walleye-osfact-switch-root-handover-built"
+source = "research:walleye-osfact-switch-root-handover-declared"
