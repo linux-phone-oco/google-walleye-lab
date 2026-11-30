@@ -16831,3 +16831,31 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-overlay-targets-allow-list-shrinks"></a>
+### The overlay-target check requires a stub to be empty, and each of the 11 allowed real labels is shown harmless or moved to a stub
+
+Status
+: open
+
+Note
+: From builder report on #1584 and decision 2026-11-30-walleye-overlay-targets-real-labels-by-allow-list: the 11 allowed real labels' vendor patches are not known harmless yet; the empty-stub rule was not done.
+
+Blocked by
+: walleye-display-panel-series-boot
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: tests/host/dtb-overlay-targets-stubbed.sh fails a stub node with properties or children; each allow-list entry carries what the vendor overlay writes into it and why that is harmless on mainline (source), or the label moves to a stub and leaves the list
+
+Rank
+: 24
