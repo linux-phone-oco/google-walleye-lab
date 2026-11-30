@@ -12118,3 +12118,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-0400-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run: osfact switch_root handover item walleye-osfact-switch-root-handover done (research walleye-osfact-switch-root-handover-run-passes): ssh with the test key answers 41 s after the push, /sbin/init check passes, kernel 7.3.0 no oops. Way back by hand through lpoco lab phone root over ssh: Android slot b, stock, nothing flashed. No go was open; no step claim made (the chain query is docs').
+
+Considered
+: next: rmtfs and tqftpserv fail and dbus is stopped in the root (read the logs over ssh first); osfact should run the way back on success (lab-tools: install leaves the phone in the root; the keeper ran sysrq over a scratch ssh manifest)
+
+About
+: walleye-bootimage

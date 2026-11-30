@@ -1,0 +1,79 @@
+BusyBox v1.37.0 (2026-01-10 15:38:28 UTC) multi-call binary.
+
+Usage: ip [OPTIONS] address|route|link|tunnel|neigh|rule [ARGS]
+
+OPTIONS := -f[amily] inet|inet6|link | -o[neline]
+
+ip addr add|del IFADDR dev IFACE | show|flush [dev IFACE] [to PREFIX]
+ip route list|flush|add|del|change|append|replace|test ROUTE
+ip link set IFACE [up|down] [arp on|off] [multicast on|off]
+	[promisc on|off] [mtu NUM] [name NAME] [qlen NUM] [address MAC]
+	[master IFACE | nomaster] [netns PID]
+ip tunnel add|change|del|show [NAME]
+	[mode ipip|gre|sit] [remote ADDR] [local ADDR] [ttl TTL]
+ip neigh show|flush [to PREFIX] [dev DEV] [nud STATE]
+ip rule [list] | add|del SELECTOR ACTION
+7.3.0-00011-gb24d9bc68235-dirty
+ 00:10:02 up 10 min,  0 users,  load average: 0.30, 0.28, 0.15
+init
+Runlevel: sysinit
+ udev                                                              [  started  ]
+ udev-trigger                                                      [  started  ]
+ udev-settle                                                       [  started  ]
+Runlevel: shutdown
+Runlevel: nonetwork
+Runlevel: default
+ udev-postmount                                                    [  started  ]
+ tqftpserv                                                            [ failed ]
+ dbus                                                              [  stopped  ]
+ dnsmasq                                                           [  started  ]
+ sshd                                                              [  started  ]
+ rmtfs                                                                [ failed ]
+ modemmanager                                                      [  stopped  ]
+Runlevel: boot
+ networking                                                        [  started  ]
+Dynamic Runlevel: hotplugged
+Dynamic Runlevel: needed/wanted
+ sysfs                                                             [  started  ]
+ devfs                                                             [  started  ]
+ fsck                                                              [  started  ]
+ root                                                              [  started  ]
+ localmount                                                        [  started  ]
+ hostname                                                          [  started  ]
+Dynamic Runlevel: manual
+ tqftpserv                                                            [ failed ]
+ rmtfs                                                                [ failed ]
+PID   USER     TIME  COMMAND
+    1 root      0:01 /sbin/init
+    3 root      0:00 [pool_workqueue_]
+   15 root      0:00 [rcu_preempt]
+   16 root      0:00 [rcu_exp_par_gp_]
+   17 root      0:00 [rcu_exp_gp_kthr]
+   18 root      0:00 [migration/0]
+   19 root      0:00 [cpuhp/0]
+   20 root      0:00 [cpuhp/1]
+   21 root      0:00 [migration/1]
+   25 root      0:00 [cpuhp/2]
+   26 root      0:00 [migration/2]
+   30 root      0:00 [cpuhp/3]
+   31 root      0:00 [migration/3]
+5
+[    0.000000] OF: reserved mem: 0x00000000a1100000..0x00000000a12fffff (2048 KiB) map non-reusable ramoops@a1100000
+[    0.077768] printk: legacy console [ramoops-1] enabled
+[    0.078520] pstore: Registered ramoops as persistent store backend
+[    0.078579] ramoops: using 0x200000@0xa1100000, ecc: 0
+[   13.738091] walleye-handover: stopping udhcpd, telnetd and the serial loops, moving proc, sys and dev, then switch_root /mm /sbin/init
+1
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: usb0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000
+    inet 172.16.43.1/24 brd 172.16.43.255 scope global usb0
+NAME="Alpine Linux"
+ID=alpine
+ * status: stopped
+[    0.000000] Machine model: Google Pixel 2
+[    0.000000] printk: debug: ignoring loglevel setting.
+[    0.000000] efi: UEFI not found.
+[    0.000000] [Firmware Bug]: Kernel image misaligned at boot, please fix your bootloader!
+[    0.000000] OF: reserved mem: 0x00000000bfffc000..0x00000000bfffffff (16 KiB) nomap non-reusable mpss-metadata
+AuthorizedKeysFile	.ssh/authorized_keys

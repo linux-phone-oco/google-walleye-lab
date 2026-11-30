@@ -10510,3 +10510,25 @@ About
 
 Material
 : research/osfact/2026-11-30-switch-root-handover-declared/
+
+
+<a id="walleye-osfact-switch-root-handover-run-passes"></a>
+### walleye-osfact-switch-root-handover-run-passes
+
+Date
+: 2026-11-30
+
+Brief
+: switch_root handover on the real walleye: PID 1 hands over, root's sshd answers the test key at 41 s, check passes; rmtfs and tqftpserv fail
+
+Question
+: does the osfact image's PID 1 hand over by switch_root and does the root's sshd let the test key in?
+
+Found
+: Yes: install now (osfact 0.8.0, boot.img c96d34bb) passed steps 1-3; ssh answered 41 s in and test -e /sbin/init held. In the root openrc runs: udev, sshd, dnsmasq, networking started; rmtfs and tqftpserv failed, dbus and modemmanager stopped (cause not read: NOT KNOWN YET). Kernel 7.3.0, no oops. osfact does not run the way back on success: run through lpoco lab phone root over ssh; Android slot b, nothing flashed. Run 1 stopped at step 1: phone was in Android, not fastboot.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-30-switch-root-handover-run/
