@@ -5276,3 +5276,28 @@ Scope
 
 Tracked by
 : walleye-display-dsi-symbol-image-boot
+
+
+<a id="2026-11-30-walleye-vendor-overlay-targets-resolve-to-stubs"></a>
+### 2026-11-30-walleye-vendor-overlay-targets-resolve-to-stubs
+
+Date
+: 2026-11-30
+
+Brief
+: Every label the bootloader-merged vendor dtbo targets resolves to a stub in walleye's images, never to a real mainline node; a host check enforces it on every image
+
+Decision
+: walleye's dtb wrapper (or the board topic's label set) keeps each symbol the phone's dtbo entry 3 targets (mdss_dsi0 and every other) on an empty stub node; a host check reads the dtbo's fixup targets and fails any image whose dtb resolves one to a real node. The panel series gets this fix, its image is rebuilt, and the display run passes on it.
+
+Why
+: Run 8 (PR 1581, research walleye-display-panel-series-xstub-binds): with only mdss_dsi0 on a stub, c994000.dsi binds, drm comes up and the panel binds; the vendor overlay had poured lab/ibb/vci/wqhd-vddio supplies and pinctrl into the real DSI host. Second instance of the class after the tps61099 (#1509), so the root is fixed once for all labels, not label by label.
+
+Rejected
+: Stubbing mdss_dsi0 alone: the next vendor target would bite the same way. The reverse six (xr1..xr6): not needed after the symbol image bound.
+
+About
+: walleye-bootimage
+
+Scope
+: every walleye image the bootloader merges a vendor dtbo into
