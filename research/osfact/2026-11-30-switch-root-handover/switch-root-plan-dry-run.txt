@@ -1,0 +1,14 @@
+fastboot -s $WALLEYE_SERIAL boot /home/mll/.cache/agent-build/88a07e/handover/pack1/boot.img
+wait for the connection 172.16.43.1:23 (60 s)
+push root.tar.gz to 172.16.43.1:9001 as /tmp/root.tar.gz, sha256 60a184a267e402f86655ec3b3b7ee5aea9f0c57509f2d8f390d302238619027c checked on the device (receiver: nc -l -p 9001)
+enter root: switch-root /mm /sbin/init (unpacked into a 400 MiB tmpfs)
+on the device: mkdir -p /mm
+on the device: mount -t tmpfs -o size=400m tmpfs /mm
+on the device: gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+on the device: rm -f /tmp/root.tar.gz
+on the device: setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+wait for the root's sshd at root@172.16.43.1:22 (60 s)
+over ssh to root@172.16.43.1:22: test -e /mm/sbin/init (tried every second for 60 s)
+way back: in the shell `sync; echo b > /proc/sysrq-trigger` (wait 240 s for google-walleye)
+way back once the root has taken over: over ssh to root@172.16.43.1:22 `sync; echo b > /proc/sysrq-trigger`
+way back confirmed by: adb -s {serial} get-state (until it ends with status 0, 240 s)

@@ -1,0 +1,16 @@
+#!/bin/sh
+# What `switch_root` means in this image's shell (init links /bin/switch_root to this file). osfact's enter line is
+# `setsid switch_root ROOT COMMAND > /dev/null 2>&1 &` (lab-tools osfact install.rs, Enter::SwitchRoot), run by the telnet shell, which is a child of
+# the init; busybox's switch_root works only as PID 1. So this asks PID 1: it checks ROOT is a mount point holding COMMAND and writes "ROOT COMMAND" to
+# /tmp/handover.req; the init's loop (build/initramfs-osfact-display/init) execs /bin/walleye-handover with it. It never switches by itself.
+# A refusal says why on the kernel log (nothing else reads this shell's output: the plan sends it to /dev/null) and ends 2; the plan's ssh check then fails and the way back runs.
+say() { echo "<3>walleye-switch-root: $*" > /dev/kmsg 2>/dev/null; echo "walleye-switch-root: $*" >&2; }
+[ $# -eq 2 ] || { say "wants ROOT and COMMAND, got $# arguments"; exit 2; }
+root=$1; cmd=$2
+case $root in /?*) ;; *) say "ROOT $root is not an absolute folder"; exit 2 ;; esac
+case $cmd in /?*) ;; *) say "COMMAND $cmd is not an absolute path"; exit 2 ;; esac
+case "$root$cmd" in *[!A-Za-z0-9/._-]*) say "ROOT and COMMAND may hold only letters, digits and / . _ -"; exit 2 ;; esac
+mountpoint -q "$root" || { say "$root is not a mount point (the push unpacks into a tmpfs)"; exit 2; }
+{ [ -e "$root$cmd" ] || [ -L "$root$cmd" ]; } || { say "$root$cmd is not there"; exit 2; }
+echo "$root $cmd" > /tmp/handover.req.new && mv /tmp/handover.req.new /tmp/handover.req || { say "cannot write /tmp/handover.req"; exit 2; }
+say "asked PID 1 to hand over to $root $cmd"

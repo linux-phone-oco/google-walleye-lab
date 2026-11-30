@@ -12076,3 +12076,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-walleye-builder-switch-root-handover"></a>
+### walleye: the osfact ramdisk hands over by switch_root on a request; declaration waits on lab-tools
+
+Entry date
+: 2026-11-30
+
+Done
+: build/initramfs-osfact-display: walleye-switch-root (shim), walleye-handover, the init's loop and /bin/switch_root link, both specs; tests/host/osfact-handover.sh (seen failing on swapped order, then passing) and the two ramdisk tests updated; ramdisk and boot.img rebuilt (ef955bcd, twice equal, UFS-off gate pass), device.toml's sha updated; research osfact/2026-11-30-switch-root-handover. Not booted: NOT KNOWN YET.
+
+Considered
+: Declaring [install.root_connection] now: osfact 0.7.2 refuses it, shown.
+
+Rejected
+: A key for the root's ssh made by an agent: creating an identity is the author's yes.
+
+About
+: walleye-bootimage

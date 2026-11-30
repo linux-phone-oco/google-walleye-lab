@@ -1,0 +1,6 @@
+boot.img sha256 (pack 1, pack 2): ef955bcd6d60ad258781d605c30a67faec67a54dfa90af79e44f3065eb87961d ef955bcd6d60ad258781d605c30a67faec67a54dfa90af79e44f3065eb87961d
+root.tar.gz: 60a184a267e402f86655ec3b3b7ee5aea9f0c57509f2d8f390d302238619027c 60a184a267e402f86655ec3b3b7ee5aea9f0c57509f2d8f390d302238619027c
+ramdisk (parts/ramdisk): 7cdcb570d1efb32ccd8a8165c37a243b4f98097aa2f3638d6962a1b2495735a0
+ok   UFS is off in boot.img
+/home/mll/.cache/agent-build/88a07e/handover/pack1.log:built twice: equal
+/home/mll/.cache/agent-build/88a07e/handover/pack2.log:built twice: equal

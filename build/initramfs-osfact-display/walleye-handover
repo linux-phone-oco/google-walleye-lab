@@ -1,0 +1,18 @@
+#!/bin/sh
+# PID 1's hand-over, exec'd by the init's loop with the ROOT and COMMAND /bin/walleye-switch-root was given (the plan's enter line, osfact switch-root).
+# Order, which tests/host/osfact-handover.sh holds: first the ramdisk's two network services go (udhcpd leases 172.16.43.2 and would hold the root's dnsmasq off port 67;
+# telnetd is an open root shell that must not outlive the image); then /proc, /sys and /dev move into ROOT (osfact refuses `binds` on a switch-root plan - "the root's own init mounts what it needs" -
+# but the root's init needs /dev/console and the gadget's configfs under /sys: the old root init, build/initramfs-root/init, moved the same three); then the exec of busybox's
+# switch_root, which only works as PID 1 - the shell is replaced, so nothing runs after it.
+# The SoC watchdog's petter (a subshell of the init) is left running: it keeps its device open and, after the switch, finds sleep, sync and reboot in the root's own busybox links (the profile's link list).
+# It is NOT KNOWN YET that this holds on the phone; the init's 180 s window then ends the run the old way.
+root=$1; cmd=$2
+[ -n "$root" ] && [ -n "$cmd" ] || { echo "walleye-handover: wants ROOT and COMMAND" > /dev/kmsg; exit 2; }
+echo "<6>walleye-handover: stopping udhcpd and telnetd, moving proc, sys and dev, then switch_root $root $cmd" > /dev/kmsg 2>/dev/null   # before the moves: after them /dev/kmsg is the root's
+killall udhcpd 2>/dev/null
+killall telnetd 2>/dev/null
+mkdir -p "$root/proc" "$root/sys" "$root/dev"
+for m in proc sys dev; do
+  mount --move "/$m" "$root/$m" || { echo "<3>walleye-handover: mount --move /$m $root/$m failed" > /dev/kmsg 2>/dev/null; exit 1; }
+done
+exec busybox switch_root "$root" "$cmd"

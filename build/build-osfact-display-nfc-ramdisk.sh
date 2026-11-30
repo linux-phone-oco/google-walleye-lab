@@ -1,5 +1,5 @@
 #!/bin/sh
-# The ramdisk of the osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc): slpi's init plus the display-load line (as the osfact display image), the 13 display modules
+# The ramdisk of the osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc): slpi's init plus the display-load line and the switch_root hand-over (walleye-switch-root, walleye-handover) (as the osfact display image), the 13 display modules
 # of THE KERNEL OF THIS IMAGE (build-display-late.sh's modroot of the tag int/walleye/display-smmu-id/v7.3/1 with walleye-nfc.config), and /bin/walleye-nfc-up (the NFC image's proven tool).
 # Nothing here touches a phone. The spec is build/initramfs-osfact-display-nfc/spec plus one dir/file line per module found in LATE_DIR/modroot.
 #   build-osfact-display-nfc-ramdisk.sh LATE_DIR DELAY_FILE NFC_UP ROOT OUT_RAMDISK
@@ -14,7 +14,7 @@ BB=${BUSYBOX:-$HOME/Projects/walleye-build/busybox-arm64}
 [ "$(sha256sum "$BB" | cut -d' ' -f1)" = "$want_bb" ] || { echo "build-osfact-display-nfc-ramdisk: $BB is not the recorded arm64 busybox" >&2; exit 1; }
 [ -z "$(ls -A "$ROOT" 2>/dev/null)" ] || { echo "build-osfact-display-nfc-ramdisk: ROOT is not empty" >&2; exit 1; }
 mkdir -p "$ROOT"
-cp "$BB" "$ROOT/busybox"; cp "$HERE/build/initramfs-osfact-display/init" "$HERE/build/initramfs-osfact-display/display-load" "$ROOT/"; cp "$HERE/build/initramfs-slpi/udhcpd.conf" "$ROOT/"
+cp "$BB" "$ROOT/busybox"; cp "$HERE/build/initramfs-osfact-display/init" "$HERE/build/initramfs-osfact-display/display-load" "$HERE/build/initramfs-osfact-display/walleye-switch-root" "$HERE/build/initramfs-osfact-display/walleye-handover" "$ROOT/"; cp "$HERE/build/initramfs-slpi/udhcpd.conf" "$ROOT/"
 cp "$NFCUP" "$ROOT/walleye-nfc-up"; cp "$DELAY" "$ROOT/display-delay"; cp "$LATE/display-modules.list" "$ROOT/display-modules.list"
 cp -r "$LATE/modroot/lib" "$ROOT/lib"
 KVER=$(ls "$ROOT/lib/modules")

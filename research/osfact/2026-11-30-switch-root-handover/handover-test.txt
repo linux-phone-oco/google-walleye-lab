@@ -1,0 +1,1 @@
+pass walleye-osfact-handover host the shim writes the request only for a mount point holding the command and refuses seven wrong asks (2); the handover stops udhcpd, then telnetd, moves proc, sys and dev into the root, then execs switch_root; the init links, loops and execs it; both specs carry both files

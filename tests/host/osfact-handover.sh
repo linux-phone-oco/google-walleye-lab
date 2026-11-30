@@ -1,0 +1,61 @@
+#!/bin/sh
+# walleye-osfact-handover, run on the lab host: does the osfact image's PID 1 hand over to the pushed root when the plan's enter line asks (item walleye-osfact-switch-root-handover)?
+# Source of the enter line: lab-tools osfact/src/install.rs (Enter::SwitchRoot), `setsid switch_root ROOT COMMAND > /dev/null 2>&1 &`, tag osfact-v0.7.2; the test runs that line's
+# command part (`switch_root /mm /sbin/init`) in the shim, then the init's loop's exec as the handover script, with busybox, killall, mountpoint and the kernel log replaced by stand-ins that write
+# the order of their calls. Holds: (1) the shim, given ROOT and COMMAND, writes exactly "ROOT COMMAND" to the request and refuses a non-mount, a missing command, a relative path, odd characters
+# and a wrong argument count (each ends 2, no request); (2) the handover calls killall udhcpd, killall telnetd, mount --move of /proc /sys /dev into ROOT (osfact refuses binds on a switch-root plan: osfact-v0.7.2 install.rs, "binds belong to a chroot"), THEN busybox switch_root ROOT COMMAND, nothing after; (3) the init links /bin/switch_root to
+# the shim after busybox's own links, loops on the request and execs the handover with it, and the old `sleep 3600` loop is gone; (4) the ramdisk specs carry both files, mode 755.
+# What it does not say: that busybox switch_root takes the pushed tmpfs on the phone (needs PID 1): NOT KNOWN YET until the keeper's run.
+# Prints `pass|fail|skip walleye-osfact-handover host DETAIL`; exit 0 only on pass. Writes only under a temp folder it removes.
+HERE=$(cd "$(dirname "$0")/../.." && pwd)
+D=$HERE/build/initramfs-osfact-display
+say() { echo "$1 walleye-osfact-handover host $2"; [ "$1" = pass ]; exit $?; }
+for f in init walleye-switch-root walleye-handover spec; do [ -f "$D/$f" ] || say fail "$D/$f is missing"; done
+umask 077; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+mkdir "$T/bin" "$T/root" "$T/tmp"
+# stand-ins: each writes its name and arguments to $T/calls (order kept); mountpoint says yes for the folder the test made
+for c in killall busybox mount; do printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n' "$c" "$T" > "$T/bin/$c"; done
+printf '#!/bin/sh\n[ "$2" = "%s/root" ]\n' "$T" > "$T/bin/mountpoint"
+chmod 755 "$T/bin/"*
+# the scripts read /dev/kmsg and /tmp: run them on copies whose absolute paths point into $T (the same text, only the folder moved)
+sed "s|/tmp/|$T/tmp/|g; s|/dev/kmsg|$T/kmsg|g" "$D/walleye-switch-root" > "$T/shim"
+sed "s|/dev/kmsg|$T/kmsg|g" "$D/walleye-handover" > "$T/handover"
+mkdir -p "$T/root/sbin"; : > "$T/root/sbin/init"
+R=$T/root
+run_shim() { PATH="$T/bin:$PATH" sh "$T/shim" "$@" > /dev/null 2>&1; }
+run_shim "$R" /sbin/init || say fail "the shim refused a root that is a mount point and holds /sbin/init"
+[ "$(cat "$T/tmp/handover.req")" = "$R /sbin/init" ] || say fail "the request is not exactly 'ROOT COMMAND': $(cat "$T/tmp/handover.req")"
+rm -f "$T/tmp/handover.req"
+ln -s /bin/busybox "$R/sbin/link"   # an Alpine /sbin/init is a link to a path of the root, dangling here: still there as far as the shim asks
+run_shim "$R" /sbin/link || say fail "the shim refused a command that is a link"
+rm -f "$T/tmp/handover.req"
+for bad in "$R/nope /sbin/init" "$R /sbin/missing" "root /sbin/init" "$R sbin/init" "$R /sbin/in it" "$R" "$R /sbin/init extra"; do
+  # shellcheck disable=SC2086
+  run_shim $bad && say fail "the shim accepted: $bad"
+  [ $? -ne 2 ] || true
+  [ ! -e "$T/tmp/handover.req" ] || say fail "a refused ask left a request: $bad"
+done
+run_shim "$R/nope" /sbin/init; [ $? -eq 2 ] || say fail "a refusal does not end 2"
+# the handover: stand-ins give the order
+PATH="$T/bin:$PATH" sh "$T/handover" "$R" /sbin/init
+want="killall udhcpd
+killall telnetd
+mount --move /proc $R/proc
+mount --move /sys $R/sys
+mount --move /dev $R/dev
+busybox switch_root $R /sbin/init"
+[ "$(cat "$T/calls")" = "$want" ] || say fail "the handover's calls are not 'killall udhcpd, killall telnetd, mount --move proc, sys, dev into ROOT, busybox switch_root ROOT COMMAND' in that order: $(tr '\n' ';' < "$T/calls")"
+n=$(grep -n '^exec ' "$D/walleye-handover" | cut -d: -f1); last=$(grep -c '' "$D/walleye-handover")
+[ "$n" = "$last" ] || say fail "walleye-handover has a line after its exec"
+# the init
+i=$(grep -n '^/bin/busybox --install -s /bin$' "$D/init" | cut -d: -f1); l=$(grep -n '^ln -sf walleye-switch-root /bin/switch_root' "$D/init" | cut -d: -f1)
+[ -n "$i" ] && [ -n "$l" ] && [ "$l" -gt "$i" ] || say fail "the init does not link /bin/switch_root to the shim after busybox's links"
+grep -q 'exec /bin/walleye-handover \$(cat /tmp/handover.req)' "$D/init" || say fail "the init's loop does not exec the handover with the request"
+grep -q 'sleep 3600' "$D/init" && say fail "the init still ends in a loop that never looks for a request"
+sh -n "$D/init" && sh -n "$D/walleye-switch-root" && sh -n "$D/walleye-handover" || say fail "a script does not parse"
+for s in "$D/spec" "$HERE/build/initramfs-osfact-display-nfc/spec"; do
+  for f in walleye-switch-root walleye-handover; do
+    grep -qx "file /bin/$f $f 755 0 0" "$s" || say fail "$s does not carry /bin/$f at mode 755"
+  done
+done
+say pass "the shim writes the request only for a mount point holding the command and refuses seven wrong asks (2); the handover stops udhcpd, then telnetd, moves proc, sys and dev into the root, then execs switch_root; the init links, loops and execs it; both specs carry both files"

@@ -1,0 +1,59 @@
+[install]
+device = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/tmp/stand-in-key"
+wait = 60
+
+[install.connection]
+address = "172.16.43.1"
+shell_port = 23
+wait = 60
+
+[[install.image]]
+name = "boot"
+file = "/home/mll/.cache/agent-build/88a07e/handover/pack1/boot.img"
+sha256 = "ef955bcd6d60ad258781d605c30a67faec67a54dfa90af79e44f3065eb87961d"
+
+[[install.image]]
+name = "root"
+file = "/home/mll/.cache/agent-build/88a07e/handover/pack1/root.tar.gz"
+sha256 = "60a184a267e402f86655ec3b3b7ee5aea9f0c57509f2d8f390d302238619027c"
+compression = "gzip"
+
+[[install.step]]
+do = "boot-from-ram"
+write = "boot"
+via = "fastboot"
+
+[[install.step]]
+do = "push"
+write = "root"
+via = "network"
+port = 9001
+receive = "nc -l -p 9001"
+to = "/tmp/root.tar.gz"
+wait = 60
+
+[[install.step]]
+do = "enter"
+write = "root"
+via = "shell"
+how = "switch-root"
+root = "/mm"
+size_mib = 400
+command = "/sbin/init"
+check = "test -e /mm/sbin/init"
+check_wait = 60
+
+[install.way_back]
+root_command = "sync; echo b > /proc/sysrq-trigger"
+via = "shell"
+do = "reboot"
+wait = 240
+command = "sync; echo b > /proc/sysrq-trigger"
+back_on = ["adb", "-s", "{serial}", "get-state"]

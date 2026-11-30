@@ -28,6 +28,8 @@ dir /lib/modules/7.3.0-00007-g7430c717a94c-dirty/kernel/drivers/soc 755 0 0
 dir /lib/modules/7.3.0-00007-g7430c717a94c-dirty/kernel/drivers/soc/qcom 755 0 0
 file /bin/busybox busybox 755 0 0
 file /bin/display-load display-load 755 0 0
+file /bin/walleye-switch-root walleye-switch-root 755 0 0
+file /bin/walleye-handover walleye-handover 755 0 0
 file /init init 755 0 0
 file /etc/udhcpd.conf udhcpd.conf 644 0 0
 file /display-delay display-delay 644 0 0

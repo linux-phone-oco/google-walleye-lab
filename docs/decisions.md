@@ -5105,3 +5105,28 @@ About
 
 Scope
 : google-walleye-lab
+
+
+<a id="2026-11-30-walleye-osfact-handover-by-a-request-to-pid-1"></a>
+### 2026-11-30-walleye-osfact-handover-by-a-request-to-pid-1
+
+Date
+: 2026-11-30
+
+Brief
+: The osfact image's switch_root is a shim that asks PID 1; PID 1 stops udhcpd and telnetd, moves proc, sys and dev, and execs busybox switch_root
+
+Decision
+: In the osfact ramdisk /bin/switch_root links to walleye-switch-root: it checks ROOT is a mount point holding COMMAND, writes ROOT COMMAND to /tmp/handover.req and ends; the init's last loop looks for the file each second and execs /bin/walleye-handover with it. The handover stops udhcpd and telnetd, moves /proc /sys /dev into ROOT, and execs busybox switch_root. The SoC watchdog petter is left running and finds its commands in the root's busybox links.
+
+Why
+: osfact's enter line (osfact 0.7.2 install.rs) is run by the telnet shell, and busybox switch_root works only as PID 1. osfact refuses binds on a switch-root plan, and the root's init needs /dev/console and the gadget's configfs, as the old root init (build/initramfs-root/init) moved them. udhcpd would hold dnsmasq off port 67 and telnetd is an open root shell.
+
+Rejected
+: A chroot (what osfact 0.7.2 packs): keeps the ramdisk's shell, so no real init is proven. A signal trap in the init: sleep 3600 blocks it. Starting a new petter in the root: the watchdog device may be opened once, so a second open could fail; keeping the old one open is kept. Leaving telnetd and udhcpd running: port 67 clash and an open root shell. A request over a fifo: a polled file is simpler to test.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-osfact-switch-root-handover-built
