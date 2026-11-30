@@ -469,3 +469,6 @@ source = "research:walleye-osfact-switch-root-handover-run-passes"
 
 [scripts."dtb-crossover.sh"]
 source = "research:walleye-display-dsi-crossover-images-built"
+
+[scripts."dtb-crossover-reverse.sh"]
+source = "research:walleye-display-dsi-reverse-bisect-images-built"

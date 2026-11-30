@@ -10904,3 +10904,25 @@ About
 
 Material
 : research/walleye-display-s6e3fa5/2026-11-30/
+
+
+<a id="walleye-display-dsi-reverse-bisect-images-built"></a>
+### walleye-display-dsi-reverse-bisect-images-built
+
+Date
+: 2026-11-30
+
+Brief
+: Reverse images xr1..xr6 (known-good dtb minus one group) and xstub (panel series dtb, symbol mdss_dsi0 on a stub): the symbol is a dtb difference the normaliser cannot see; never booted
+
+Question
+: Can the known-good dtb be taken back to the panel series' value one group at a time, so six keeper boots name a necessary piece of the c994000.dsi bind; and is every difference of the two dtbs in the five groups?
+
+Found
+: xr1..xr6 built (dtb sha e3301269, 89ecaab6, 6d83ca2e, 24140987, 3706b336, 8d421bfc), each changes only its own lines of the 120-line captured diff, twice equal, gates pass. Beyond the groups: __symbols__ (the normaliser drops it): mdss_dsi0 names a stub in the known-good dtb and the real dsi@c994000 in the panel series' one; fdtoverlay of the phone's dtbo entry 3 onto the panel series' dtb adds pinctrl-0/-1 (empty stubs), lab/ibb/vci/wqhd-vddio supplies and platform gpios to c994000.dsi and onto the known-good dtb adds nothing; a pinctrl state on an empty stub is a silent defer in the pinctrl bind (read in source earlier, not measured). xstub = the panel series' dtb with that one symbol changed. Never booted: not known yet whether the bootloader merges so on the phone and whether xstub binds.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-dsi-reverse-bisect-images-built/2026-11-30/

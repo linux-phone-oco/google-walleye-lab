@@ -12532,3 +12532,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-walleye-builder-reverse-bisect-images"></a>
+### walleye: reverse bisect images xr1..xr6, and xstub for the symbol the crossover could not see
+
+Entry date
+: 2026-11-30
+
+Done
+: build/dtb-crossover r1..r6 and s1, tests/host/dtb-crossover-reverse.sh (seen failing six ways), images display-panel-series-xr1..xr6 and xstub declared in device.toml and [kernels] test, built from recipe equal, rebuilt equal, gates pass; research walleye-display-dsi-reverse-bisect-images-built; decision to boot xstub first.
+
+Considered
+: xr6 as raw panel-series phandle numbers in the good dtb (rejected: points the clocks at other nodes); dropping the fuel gauge's power-supplies cell for xr6 (chosen: the panel series has no fuel gauge, its value is none); a second symbol image with the four pinctrl symbols on real states, as the L4 image of 2026-11-19 did (not built: the panel series has no suspend state to point at).
+
+Rejected
+: Leaving stale labels in __symbols__ (the gate failed with FDT_ERR_NOTFOUND on xr1 and xr3, found by running the gates).
+
+About
+: walleye-display-s6e3fa5

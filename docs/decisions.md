@@ -5242,3 +5242,37 @@ Scope
 
 Tracked by
 : walleye-display-dsi-crossover-bisect-images
+
+
+<a id="2026-11-30-walleye-boot-the-symbol-image-before-the-reverse-six"></a>
+### 2026-11-30-walleye-boot-the-symbol-image-before-the-reverse-six
+
+Date
+: 2026-11-30
+
+Brief
+: Boot display-panel-series-xstub first; the six reverse images xr1..xr6 follow only if it does not bind
+
+Decision
+: The keeper boots display-panel-series-xstub (the panel series' dtb, symbol mdss_dsi0 naming a stub) before xr1..xr6, and reads pinctrl-names of /proc/device-tree/.../dsi@c994000 in that run. If xstub binds, the cause is the symbol, the board topic or the image wrapper's stub generation is fixed and xr1..xr6 and the groups retire unbooted. If it does not, xr1..xr6 run in order and the one that loses the bind names a necessary piece.
+
+Why
+: The dtbo's fragments target mdss_dsi0; on the panel series' dtb they land in the real dsi node (fdtoverlay, host-measured), on the known-good dtb in a stub. That is a difference of the two dtbs the five groups did not contain (the normaliser drops __symbols__), it fits the silent 76-microsecond defer, and the forward images xg1..xg5 could not test it. One boot may settle what six would, and all six xrN keep mdss_dsi0 on a stub, so they probably all bind.
+
+Rejected
+: Booting the six reverse images first, as the item said: most likely six binds that name nothing. A kernel patch for the pinctrl bind: the defer is the overlay's, the kernel is right. Setting the mmcc clocks list to the panel series' raw numbers in the good dtb: it would point the clocks at other nodes; the list is equal by meaning.
+
+About
+: walleye-display-s6e3fa5
+
+Research
+: walleye-display-dsi-reverse-bisect-images-built
+
+Amends
+: 2026-11-30-walleye-dsi-defer-halved-by-crossover
+
+Scope
+: walleye lane: keeper's order of the bisect boots
+
+Tracked by
+: walleye-display-dsi-symbol-image-boot

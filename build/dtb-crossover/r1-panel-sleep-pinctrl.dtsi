@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Reverse group 1 (item walleye-display-dsi-reverse-bisect-images; research walleye-display-dsi-whole-tree-dtb-diff, difference 1): laid over the known-good dtb (B-r5-smmu-id's, c6d840a7), the panel's
+// pinctrl as the panel series' dtb has it: only "default", the states named panel-active-state / panel-te-state (same pins, same functions), no "sleep" state. Every value is the panel series' (its dts, `dtc -I dtb -O dts -s`).
+// The four labels the phone's own overlay targets (mdss_dsi_active, mdss_dsi_suspend, mdss_te_active, mdss_te_suspend) name the empty stubs under /vendor-overlay-stubs, as in the panel series' dtb; the three that only
+// the known-good dtb has (*_state) go from __symbols__ with their nodes (a symbol naming a node that is gone would fail the overlay's merge).
+/delete-node/ &mdss_dsi_active_state;
+/delete-node/ &mdss_dsi_suspend_state;
+/delete-node/ &mdss_te_state;
+
+&tlmm {
+	panel_active_state: panel-active-state {
+		bias-disable;
+		drive-strength = <0x08>;
+		function = "gpio";
+		pins = "gpio94";
+	};
+
+	panel_te_state: panel-te-state {
+		bias-pull-down;
+		drive-strength = <0x02>;
+		function = "mdp_vsync_a";
+		pins = "gpio10";
+	};
+};
+
+&{/vendor-overlay-stubs} {
+	mdss_dsi_active: mdss_dsi_active {
+	};
+
+	mdss_dsi_suspend: mdss_dsi_suspend {
+	};
+
+	mdss_te_active: mdss_te_active {
+	};
+
+	mdss_te_suspend: mdss_te_suspend {
+	};
+};
+
+&{/soc@0/display-subsystem@c900000/dsi@c994000/panel@0} {
+	pinctrl-0 = <&panel_active_state &panel_te_state>;
+	/delete-property/ pinctrl-1;
+	pinctrl-names = "default";
+};
+
+/ {
+	__symbols__ {
+		mdss_dsi_active = "/vendor-overlay-stubs/mdss_dsi_active";
+		mdss_dsi_suspend = "/vendor-overlay-stubs/mdss_dsi_suspend";
+		mdss_te_active = "/vendor-overlay-stubs/mdss_te_active";
+		mdss_te_suspend = "/vendor-overlay-stubs/mdss_te_suspend";
+		/delete-property/ mdss_dsi_active_state;
+		/delete-property/ mdss_dsi_suspend_state;
+		/delete-property/ mdss_te_state;
+	};
+};

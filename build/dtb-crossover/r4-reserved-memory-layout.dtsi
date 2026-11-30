@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Reverse group 4 (research walleye-display-dsi-whole-tree-dtb-diff, difference 4): laid over the known-good dtb, the reserved-memory layout of the panel series' dtb (mainline's) in place of the stock Android one:
+// mba 94500000 (2 MiB), venus 94700000 (5 MiB), slpi 94c00000 (15 MiB), ipa_gpu 95b00000; no ipa firmware, ipa gsi, gpu or wlan msa node, and no memory-region on the wifi. The consumers point at the new nodes.
+// The labels are the panel series' (mba_mem, venus_mem, slpi_mem, ipa_gpu_mem); the labels of the nodes that are gone leave __symbols__, the others name the new nodes.
+/delete-node/ &venus_mem;
+/delete-node/ &mba_mem;
+/delete-node/ &slpi_mem;
+/delete-node/ &ipa_fw_mem;
+/delete-node/ &ipa_gsi_mem;
+/delete-node/ &gpu_mem;
+/delete-node/ &wlan_msa_mem;
+
+&{/reserved-memory} {
+	r4_mba_mem: memory@94500000 {
+		no-map;
+		reg = <0x00 0x94500000 0x00 0x200000>;
+	};
+
+	r4_venus_mem: memory@94700000 {
+		no-map;
+		reg = <0x00 0x94700000 0x00 0x500000>;
+	};
+
+	r4_slpi_mem: memory@94c00000 {
+		no-map;
+		reg = <0x00 0x94c00000 0x00 0xf00000>;
+	};
+
+	r4_ipa_gpu_mem: memory@95b00000 {
+		no-map;
+		reg = <0x00 0x95b00000 0x00 0x100000>;
+	};
+};
+
+&{/soc@0/remoteproc@4080000/mba} {
+	memory-region = <&r4_mba_mem>;
+};
+
+&remoteproc_slpi {
+	memory-region = <&r4_slpi_mem>;
+};
+
+&venus {
+	memory-region = <&r4_venus_mem>;
+};
+
+&wifi {
+	/delete-property/ memory-region;
+};
+
+/ {
+	__symbols__ {
+		mba_mem = "/reserved-memory/memory@94500000";
+		venus_mem = "/reserved-memory/memory@94700000";
+		slpi_mem = "/reserved-memory/memory@94c00000";
+		ipa_gpu_mem = "/reserved-memory/memory@95b00000";
+		/delete-property/ ipa_fw_mem;
+		/delete-property/ ipa_gsi_mem;
+		/delete-property/ gpu_mem;
+		/delete-property/ wlan_msa_mem;
+	};
+};
