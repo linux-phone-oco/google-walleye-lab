@@ -16377,8 +16377,8 @@ Status
 Note
 : Run 13 (2026-11-30, research walleye-messagebus-run-reads-empty-machine-id): the messagebus user and group are in the root now, dbus still does not start: /etc/machine-id is an empty file and dbus-uuidgen --ensure refuses it (modemmanager and polkit follow). Next: osfact pack leaves /etc/machine-id absent or writes a valid id (lab-tools item), then repeat the run. Also open, for walleye-root-syslog-and-qrtr-order: tqftpserv fails at boot, ok by hand (/var/run/supervise-*.pid missing); rmtfs stopped at boot.
 
-Waits
-: lab-tools item osfact-machine-id-absent-for-openrc (docs): osfact packs /etc/machine-id empty and dbus-uuidgen --ensure refuses it; run 13 (PR 1633, research walleye-messagebus-run-reads-empty-machine-id) and the author's look (research walleye-osfact-0-16-root-login-witnessed) show it. Then the keeper repeats the run.
+Blocked by
+: walleye-osfact-0-16-1-readme
 
 About
 : walleye-bootimage
@@ -17143,13 +17143,13 @@ Rank
 
 
 <a id="walleye-osfact-0-16-1-readme"></a>
-### osfact pinned to 0.16.1 and tests/host/osfact-pack-env.sh drops its copy-without-README step (lab-tools #613)
+### osfact pinned to 0.17.0 (README skipped since 0.16.1, /etc/machine-id absent for OpenRC since 0.17.0); tests/host/osfact-pack-env.sh drops its copy-without-README step; the root rebuilt
 
 Status
 : open
 
 Note
-: From orchestration via the Top 2026-11-30: osfact 0.16.1 skips a folder's README.md (lab-tools #613, item osfact-commons-readme-refused).
+: From orchestration via the Top 2026-11-30: osfact 0.16.1 skips a folder's README.md (lab-tools #613); osfact 0.17.0 leaves /etc/machine-id absent for OpenRC (lab-tools #617, item osfact-machine-id-absent-for-openrc). Then the keeper reruns walleye-root-messagebus-user.
 
 About
 : walleye-bootimage
@@ -17161,7 +17161,7 @@ Needs
 : build
 
 Proof
-: bin/install-osfact.sh pins 0.16.1 (CI stand-ins updated); osfact-pack-env.sh packs straight from the lab-tools checkout at tag osfact-v0.16.1 with parts/README.md in place; the four osfact host tests pass; the packing stays equal to #1627's
+: bin/install-osfact.sh pins 0.17.0 (CI stand-ins updated); osfact-pack-env.sh packs straight from the lab-tools checkout at tag osfact-v0.17.0 with parts/README.md in place; the four osfact host tests pass; the packed root has no /etc/machine-id, keeps the messagebus user, and packs twice equal
 
 Rank
-: 12
+: 7
