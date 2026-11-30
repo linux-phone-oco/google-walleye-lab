@@ -17118,3 +17118,28 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-gcc-sync-state-pending-consumers"></a>
+### gcc-msm8998's sync_state waits on four consumers that never probe in walleye's images (bt_wcn3990, c16f000.serial, mmc, c179000.i2c); find each and let gcc's sync_state run
+
+Status
+: open
+
+Note
+: Seen on the glass in the author's photo of the defconfig display image (research walleye-display-defconfig-glass-witnessed), 16.6 s. Until sync_state runs, fw_devlink keeps gcc's unused clocks on: may relate to the 4 'status stuck at on' clocks of research walleye-upstream-tries-phone-run-both-images-boot (unread).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: research
+
+Proof
+: a research row naming, per pending consumer, why it never probes in the display images (no driver built, disabled node, deferred) and the fix (enable, disable the node, or drop the clock reference); then a boot's dmesg shows no 'sync_state() pending' line for gcc-msm8998
+
+Rank
+: 30
