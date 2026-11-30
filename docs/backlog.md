@@ -16375,7 +16375,7 @@ Status
 : open
 
 Note
-: Not by hand in walleye's profile (the Top 2026-11-30, via orchestration). Until it lands, dbus and modemmanager stopped is known, not a walleye fault; this item closes when a run shows them started. | Coordinator 2026-11-30: the wait is met - osfact runs the packages' install scripts since 0.11.0 and #1627's packing (osfact 0.16.0, the shared distribution plus this lab's parts) holds the messagebus user. The run: the same osfact install with switch_root and the rc-status read as walleye-alpine-profile-enables-services' run (research walleye-osfact-services-run-reads-why), on the root #1627 packs. Outcomes: dbus started proves the messagebus user and machine-id reach the phone; dbus stopped with checkpath naming messagebus means the packed root differs from the host test's (read the image's passwd); modemmanager started proves dbus plus polkit suffice; modemmanager stopped with dbus started names its own cause in its log (polkit or the modem); tqftpserv is item walleye-root-syslog-and-qrtr-order's, read but not judged here. Way back as in that run.
+: Run 13 (2026-11-30, research walleye-messagebus-run-reads-empty-machine-id): the messagebus user and group are in the root now, dbus still does not start: /etc/machine-id is an empty file and dbus-uuidgen --ensure refuses it (modemmanager and polkit follow). Next: osfact pack leaves /etc/machine-id absent or writes a valid id (lab-tools item), then repeat the run. Also open, for walleye-root-syslog-and-qrtr-order: tqftpserv fails at boot, ok by hand (/var/run/supervise-*.pid missing); rmtfs stopped at boot.
 
 About
 : walleye-bootimage

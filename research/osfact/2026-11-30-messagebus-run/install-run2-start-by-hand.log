@@ -1,0 +1,118 @@
+[    0.0 s] > host once: fastboot -s {serial} getvar product (up to 5 s)
+[    5.0 s] < host once failed: fastboot did not end within 5 s
+[    5.0 s] > host once: adb -s {serial} get-state (up to 5 s)
+[    5.2 s] < host once ended with status 0
+[    5.2 s] > host once: adb -s {serial} reboot bootloader (up to 10 s)
+[   11.2 s] < host once ended with status 0
+[   11.2 s] > host: fastboot -s {serial} getvar product (up to 60 s)
+[   18.4 s] < host ended with status 0
+[   18.4 s] > fastboot boot /home/mll/.cache/agent-build/d8d94f/msg-run/pack/boot.img
+[   19.4 s] < boot ended
+[   19.4 s] > connect (up to 60 s)
+[   36.9 s] < connect answered
+[   36.9 s] > rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   37.0 s] < (up to 5 s) shell status 0
+[   37.0 s] < ~ # rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   37.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   37.0 s] > ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </dev/null > /dev/null 2>&1 &
+[   37.0 s] < (up to 5 s) shell status 0
+[   37.0 s] < ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </de
+[   37.0 s] < v/null > /dev/null 2>&1 &
+[   37.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   37.0 s] > send /home/mll/.cache/agent-build/d8d94f/msg-run/pack/root.tar.gz to port 9001 (up to 60 s)
+[   37.5 s] < send 15668849 bytes
+[   37.5 s] > cat /tmp/root.tar.gz.status
+[   37.5 s] < (up to 5 s) shell status 1
+[   37.5 s] < cat /tmp/root.tar.gz.status
+[   37.5 s] < cat: can't open '/tmp/root.tar.gz.status': No such file or directory
+[   37.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   38.5 s] > cat /tmp/root.tar.gz.status
+[   38.5 s] < (up to 5 s) shell status 0
+[   38.5 s] < [1]+  Done                       (nc -l -p 9001 1>/tmp/root.tar.gz; echo ${?} 1>/tmp/root.tar.gz.status)
+[   38.5 s] < ~ # cat /tmp/root.tar.gz.status
+[   38.5 s] < 0
+[   38.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   38.5 s] > sha256sum /tmp/root.tar.gz
+[   39.9 s] < (up to 60 s) shell status 0
+[   39.9 s] < sha256sum /tmp/root.tar.gz
+[   39.9 s] < 4b4c594e5c1e6400decbe3593ec56c797e1e362ef88d70c1bae15ac38c56e3d3  /tmp/root.tar.gz
+[   39.9 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   39.9 s] > mkdir -p /mm
+[   40.0 s] < (up to 60 s) shell status 0
+[   40.0 s] < mkdir -p /mm
+[   40.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   40.0 s] > mountpoint -q /mm
+[   40.0 s] < (up to 10 s) shell status 1
+[   40.0 s] < mountpoint -q /mm
+[   40.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   40.0 s] > mount -t tmpfs -o size=400m tmpfs /mm
+[   40.0 s] < (up to 60 s) shell status 0
+[   40.0 s] < mount -t tmpfs -o size=400m tmpfs /mm
+[   40.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   40.0 s] > gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   45.7 s] < (up to 60 s) shell status 0
+[   45.7 s] < gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   45.7 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   45.7 s] > rm -f /tmp/root.tar.gz
+[   45.8 s] < (up to 60 s) shell status 0
+[   45.8 s] < rm -f /tmp/root.tar.gz
+[   45.8 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   45.8 s] > setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   45.8 s] < (up to 60 s) shell status 0
+[   45.8 s] < setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   45.8 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   45.8 s] > connect to the root over ssh (up to 60 s)
+[   61.6 s] < connect root answered
+[   61.6 s] > ssh: sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; sleep 20; echo ---id; id messagebus; ls -ld /etc/machine-id /run/dbus /run; echo ---rcstatus; rc-status -a | grep -e dbus -e rmtfs -e tqftpserv -e modemmanager; echo ---dbus-start; rc-service -v dbus start; echo rc=$?; echo ---tqftpserv-start; rc-service -v tqftpserv start; echo rc=$?; echo ---rmtfs-start; rc-service -v rmtfs start; echo rc=$?; echo ---mm-start; rc-service -v modemmanager start; echo rc=$?; echo ---status; rc-status -a | grep -e dbus -e rmtfs -e tqftpserv -e modemmanager; echo ---dmesg; dmesg | grep -i -e qrtr -e rmtfs -e tqftp -e remoteproc; true; }'
+[   82.9 s] < (up to 60 s) ssh status 0
+[   82.9 s] < ---id
+[   82.9 s] < uid=101(messagebus) gid=102(messagebus) groups=102(messagebus),102(messagebus)
+[   82.9 s] < -rw-r--r--    1 root     root             0 Jan  1  2026 /etc/machine-id
+[   82.9 s] < drwxr-xr-x    6 root     root           240 Jan  1 00:00 /run
+[   82.9 s] < drwxr-xr-x    2 root     messagebus        40 Jan  1 00:00 /run/dbus
+[   82.9 s] < ---rcstatus
+[   82.9 s] <  tqftpserv                                                            [ failed ]
+[   82.9 s] <  dbus                                                              [  stopped  ]
+[   82.9 s] <  rmtfs                                                             [  stopped  ]
+[   82.9 s] <  modemmanager                                                      [  stopped  ]
+[   82.9 s] <  tqftpserv                                                            [ failed ]
+[   82.9 s] < ---dbus-start
+[   82.9 s] <  * Executing: /usr/libexec/rc/sh/openrc-run.sh /etc/init.d/dbus start
+[   82.9 s] < rc=1
+[   82.9 s] < ---tqftpserv-start
+[   82.9 s] <  * Executing: /usr/libexec/rc/sh/openrc-run.sh /etc/init.d/tqftpserv start
+[   82.9 s] <  * Starting tqftpserv ...
+[   82.9 s] <  * Detaching to start `/usr/bin/tqftpserv'
+[   82.9 s] <  [ ok ]
+[   82.9 s] < rc=0
+[   82.9 s] < ---rmtfs-start
+[   82.9 s] <  * Executing: /usr/libexec/rc/sh/openrc-run.sh /etc/init.d/rmtfs start
+[   82.9 s] <  * Starting RMTFS ...
+[   82.9 s] <  * Detaching to start `/usr/bin/rmtfs'
+[   82.9 s] <  [ ok ]
+[   82.9 s] < rc=0
+[   82.9 s] < ---mm-start
+[   82.9 s] <  * Executing: /usr/libexec/rc/sh/openrc-run.sh /etc/init.d/dbus start
+[   82.9 s] <  * Executing: /usr/libexec/rc/sh/openrc-run.sh /etc/init.d/dbus start
+[   82.9 s] < rc=1
+[   82.9 s] < ---status
+[   82.9 s] <  tqftpserv                                             [  started 00:00:00 (0) ]
+[   82.9 s] <  dbus                                                              [  stopped  ]
+[   82.9 s] <  rmtfs                                                 [  started 00:00:00 (0) ]
+[   82.9 s] <  modemmanager                                                      [  stopped  ]
+[   82.9 s] < ---dmesg
+[   82.9 s] < UUID file '/etc/machine-id' should contain a hex string of length 32, not length 0, with no other text
+[   82.9 s] <  * ERROR: dbus failed to start
+[   82.9 s] <  * supervise-daemon: fopen `/var/run/supervise-tqftpserv.pid': No such file or directory
+[   82.9 s] <  * supervise-daemon: fopen `/var/run/supervise-rmtfs.pid': No such file or directoryUUID file '/etc/machine-id' should contain a hex string of length 32, not length 0, with no other text
+[   82.9 s] <  * ERROR: dbus failed to start
+[   82.9 s] < UUID file '/etc/machine-id' should contain a hex string of length 32, not length 0, with no other text
+[   82.9 s] <  * ERROR: dbus failed to start
+[   82.9 s] <  * ERROR: cannot start polkit as dbus would not start
+[   82.9 s] <  * ERROR: cannot start modemmanager as dbus would not start
+[   82.9 s] > ssh: sync; echo b > /proc/sysrq-trigger
+[   88.5 s] < (up to 10 s) ssh status 255
+[   88.5 s] > way back
+[   88.5 s] < way back sent
+[   88.5 s] > back on: adb -s {serial} get-state (up to 240 s)
+[  104.1 s] < back on answered

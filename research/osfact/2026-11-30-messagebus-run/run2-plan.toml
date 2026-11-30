@@ -1,0 +1,66 @@
+[install]
+device = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+after = "way-back"
+
+[install.connection]
+address = "172.16.43.1"
+shell_port = 23
+wait = 60
+
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+wait = 60
+
+[install.from_android]
+probe = ["adb", "-s", "{serial}", "get-state"]
+reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
+fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
+wait = 60
+
+[[install.image]]
+name = "boot"
+file = "/home/mll/.cache/agent-build/d8d94f/msg-run/pack/boot.img"
+sha256 = "c96d34bb6af63eaa2d38e1cfa99ab692c7dceb7134fde720b77ec217ffe740c9"
+
+[[install.image]]
+name = "root"
+file = "/home/mll/.cache/agent-build/d8d94f/msg-run/pack/root.tar.gz"
+sha256 = "4b4c594e5c1e6400decbe3593ec56c797e1e362ef88d70c1bae15ac38c56e3d3"
+compression = "gzip"
+
+[[install.step]]
+do = "boot-from-ram"
+write = "boot"
+via = "fastboot"
+
+[[install.step]]
+do = "push"
+write = "root"
+via = "network"
+port = 9001
+receive = "nc -l -p 9001"
+to = "/tmp/root.tar.gz"
+wait = 60
+
+[[install.step]]
+do = "enter"
+write = "root"
+via = "shell"
+how = "switch-root"
+root = "/mm"
+size_mib = 400
+command = "/sbin/init"
+check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; sleep 20; echo ---id; id messagebus; ls -ld /etc/machine-id /run/dbus /run; echo ---rcstatus; rc-status -a | grep -e dbus -e rmtfs -e tqftpserv -e modemmanager; echo ---dbus-start; rc-service -v dbus start; echo rc=$?; echo ---tqftpserv-start; rc-service -v tqftpserv start; echo rc=$?; echo ---rmtfs-start; rc-service -v rmtfs start; echo rc=$?; echo ---mm-start; rc-service -v modemmanager start; echo rc=$?; echo ---status; rc-status -a | grep -e dbus -e rmtfs -e tqftpserv -e modemmanager; echo ---dmesg; dmesg | grep -i -e qrtr -e rmtfs -e tqftp -e remoteproc; true; }'"
+check_wait = 60
+
+[install.way_back]
+via = "shell"
+do = "reboot"
+wait = 240
+command = "sync; echo b > /proc/sysrq-trigger"
+root_command = "sync; echo b > /proc/sysrq-trigger"
+back_on = ["adb", "-s", "{serial}", "get-state"]
