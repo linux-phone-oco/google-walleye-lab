@@ -457,3 +457,6 @@ source = "research:walleye-osfact-display-nfc-image-packed-equal"
 
 [scripts."osfact-alpine-profile.sh"]
 source = "file:rootfs/osfact-alpine.toml"
+
+[scripts."osfact-handover.sh"]
+source = "research:walleye-osfact-switch-root-handover-built"
