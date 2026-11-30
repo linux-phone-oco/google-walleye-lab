@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// The one difference the crossover normaliser cannot see (item walleye-display-dsi-reverse-bisect-images; research walleye-display-dsi-reverse-bisect-images-built, "Found beyond the groups"): __symbols__.
+// The phone's own dtbo entry 3 has fragments that target the symbol mdss_dsi0 (qcom,platform-reset-gpio, -te-gpio, -err_fg-gpio, pinctrl-0/1 on the stubs mdss_dsi_active and friends, lab-supply, ibb-supply, vci-supply, wqhd-vddio-supply).
+// In the known-good dtb mdss_dsi0 names an empty stub under /vendor-overlay-stubs, so the bootloader's merge leaves dsi@c994000 as it is; in the panel series' dtb it names the real dsi@c994000, so the merge puts those properties
+// into it (fdtoverlay of the dtbo onto each dtb, the node read back). Laid over the PANEL SERIES' dtb: the symbol names a stub, as the known-good dtb has it; the real node keeps its label. Nothing else changes by meaning (the stub's label s1_mdss_dsi0 is one extra symbol).
+&{/vendor-overlay-stubs} {
+	s1_mdss_dsi0: mdss_dsi0 {
+	};
+};
+
+/ {
+	__symbols__ {
+		mdss_dsi0 = "/vendor-overlay-stubs/mdss_dsi0";
+	};
+};

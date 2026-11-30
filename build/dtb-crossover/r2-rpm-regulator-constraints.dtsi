@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Reverse group 2 (research walleye-display-dsi-whole-tree-dtb-diff, difference 2): laid over the known-good dtb, the rpm regulators as the panel series' dtb has them: no regulator-allow-set-load on l14 and l22,
+// and no voltages on the rails l6 and l28 (the nodes stay; the touchscreen's supplies, group 3, are not touched).
+&vreg_l14a_1p8 {
+	/delete-property/ regulator-allow-set-load;
+};
+
+&vreg_l22a_3p0 {
+	/delete-property/ regulator-allow-set-load;
+};
+
+&vreg_l6a_1p8 {
+	/delete-property/ regulator-min-microvolt;
+	/delete-property/ regulator-max-microvolt;
+};
+
+&vreg_l28_3p0 {
+	/delete-property/ regulator-min-microvolt;
+	/delete-property/ regulator-max-microvolt;
+};

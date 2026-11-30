@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Reverse group 5 (research walleye-display-dsi-whole-tree-dtb-diff, difference 5): laid over the known-good dtb, the root compatible of the panel series' dtb, without "google,wahoo".
+/ {
+	compatible = "google,walleye", "qcom,msm8998";
+};

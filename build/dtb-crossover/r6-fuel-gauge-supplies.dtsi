@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Reverse 6 (item walleye-display-dsi-reverse-bisect-images): the differences the crossover test's normaliser hid. Laid over the known-good dtb:
+//  - the fuel gauge's power-supplies cell (a raw phandle the normaliser cannot name; the charger's): the panel series' dtb has no fuel gauge, so its value there is none - the property is dropped, the node stays;
+//  - the mmcc's clocks list (the dsi phys' phandles renumbered 0x8a 0x8b 0x8c in the good dtb, 0x89 0x8a 0x8b in the panel series', the null phandle between): it names the same three phys in the same order in both
+//    (research walleye-display-dsi-whole-tree-dtb-diff, "Parsing is whole"), so by meaning there is nothing to set and the dtb keeps the good dtb's list; the numbers themselves are no value the kernel reads.
+&pmi8998_fg {
+	/delete-property/ power-supplies;
+};

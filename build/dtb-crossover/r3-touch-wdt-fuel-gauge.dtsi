@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Reverse group 3 (research walleye-display-dsi-whole-tree-dtb-diff, difference 3): laid over the known-good dtb, without the nodes only it has: the Synaptics touchscreen on qup@c179000, its touch-power regulator and
+// the pins of its two gpios, the pm8998 watchdog, the pmi8998 fuel gauge. The rails l6 and l28 keep their voltages (they are group 2's: reverse group 2 takes them).
+// As in the panel series' dtb the label pmi8998_fg the phone's own overlay targets names an empty stub under /vendor-overlay-stubs, and the labels of the nodes that are gone leave __symbols__
+// (a symbol naming a node that is gone would fail the overlay's merge).
+/delete-node/ &touch_power_regulator;
+/delete-node/ &ts_int_active;
+/delete-node/ &ts_reset_active;
+/delete-node/ &blsp1_i2c5;
+/delete-node/ &pm8998_wdt;
+/delete-node/ &pmi8998_fg;
+
+&{/vendor-overlay-stubs} {
+	pmi8998_fg: pmi8998_fg {
+	};
+};
+
+/ {
+	__symbols__ {
+		pmi8998_fg = "/vendor-overlay-stubs/pmi8998_fg";
+		/delete-property/ touch_power_regulator;
+		/delete-property/ ts_int_active;
+		/delete-property/ ts_reset_active;
+		/delete-property/ blsp1_i2c5;
+		/delete-property/ rmi4_f12;
+		/delete-property/ pm8998_wdt;
+	};
+};

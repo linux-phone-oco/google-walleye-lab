@@ -1,0 +1,18 @@
+# dtbo entry 3 merged onto the PANEL SERIES dtb (3c5af651): dsi@c994000 before (<) and after (>) the merge (indentation stripped)
+8a9
+> ibb-supply;
+10a12
+> lab-supply;
+14a17,19
+> pinctrl-0 = <0x150 0x15d>;
+> pinctrl-1 = <0x151 0x15e>;
+> pinctrl-names = "mdss_default", "mdss_sleep";
+15a21,24
+> qcom,dsi-pref-prim-pan = <0x1c6>;
+> qcom,platform-err_fg-gpio = <0x5e 0x0e 0x00>;
+> qcom,platform-reset-gpio = <0x2b 0x5e 0x00>;
+> qcom,platform-te-gpio = <0x2b 0x0a 0x00>;
+18a28
+> vci-supply = <0x174>;
+20a31
+> wqhd-vddio-supply = <0x16e>;

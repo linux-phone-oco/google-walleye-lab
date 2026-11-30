@@ -1,0 +1,26 @@
+comm: file 1 is not in sorted order
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+comm: file 1 is not in sorted order
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+r1-panel-sleep-pinctrl: changes 25 of the 120 differences, sha256 e33012699e9e8342b4a18790f531c0b4c56d5a93ca536bf1c12f4c53f1b12bfe
+r2-rpm-regulator-constraints: changes 6 of the 120 differences, sha256 89ecaab6999bf170e8f67d2c05870a76526307d01ef6a53b16c4b73acec35880
+comm: file 1 is not in sorted order
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+comm: file 1 is not in sorted order
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+r3-touch-wdt-fuel-gauge: changes 56 of the 120 differences, sha256 6d83ca2e83079ecdcc8a67bd6e8bba044b8581fc2713afcd4717ea8f766d153c
+comm: file 1 is not in sorted order
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+comm: file 1 is not in sorted order
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+r4-reserved-memory-layout: changes 29 of the 120 differences, sha256 2414098764f2ad32ee6ab414ab185cc052b059393bddbae5e93e9e91f8db8e21
+r5-wahoo-compatible: changes 2 of the 120 differences, sha256 3706b3365bf2ff65f9a2815a8b54ed7442be146bd8f79098d56b6dde12f67ef1
+r6-fuel-gauge-supplies: changes 1 of the 120 differences, sha256 8d421bfce95e80bac60c7edebbeec3bf1246617b3b0dbd51e9ebc3dcd669a864
+s1-dsi-symbol-stub: mdss_dsi0 names /vendor-overlay-stubs/mdss_dsi0 (the base's: /soc@0/display-subsystem@c900000/dsi@c994000), sha256 fb5ed14e49b2a7e85ac984a84c1d1c2a52162181f3be85463d5377f7cf2a0869
+pass walleye-dtb-crossover-reverse six reverse groups, each changes only lines of the captured difference and none of another group's, none leaves a symbol naming a gone node; together every captured difference but the mmcc clocks renumbering; s1 names a stub by mdss_dsi0 and changes no property
