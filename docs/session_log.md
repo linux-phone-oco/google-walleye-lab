@@ -12868,3 +12868,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-2330-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 14: osfact 0.17.0 root (machine-id absent) booted from RAM once, nothing flashed; dbus, polkit, modemmanager, rmtfs started, tqftpserv failed at boot. Way back: Android slot b, adb device. Item walleye-root-messagebus-user done. Stock kept.
+
+Considered
+: next: tqftpserv at boot (walleye-root-syslog-and-qrtr-order); display-late-probe-poll-stripes-rc, fingerprint-spi-hwid; deep-sleep-baseline needs a meter
+
+About
+: walleye-bootimage

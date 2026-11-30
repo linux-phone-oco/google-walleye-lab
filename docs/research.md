@@ -11169,3 +11169,25 @@ About
 
 Material
 : research/osfact/2026-11-30-messagebus-run/
+
+
+<a id="walleye-machine-id-absent-run-dbus-modemmanager-start"></a>
+### walleye-machine-id-absent-run-dbus-modemmanager-start
+
+Date
+: 2026-11-30
+
+Brief
+: osfact 0.17.0 root (machine-id absent): dbus, polkit, modemmanager and rmtfs start at boot from RAM; tqftpserv still fails
+
+Question
+: With /etc/machine-id absent (lab-tools #617), do dbus and modemmanager start on the walleye root?
+
+Found
+: Yes: rc-status at 78 s shows dbus, rmtfs, modemmanager, polkit started; tqftpserv failed. Nothing flashed; way back to Android b worked (adb device).
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-30-machine-id-absent-run/
