@@ -583,10 +583,22 @@ cmdline = "clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walley
 # tps61099 disabled, ramoops laid out as stock Android lays it) and 126 generated stubs, clock_gcc named real; the four dtb checks and the UFS-off gate pass. Ramdisk: b-r5-smmu-id's (its init, busybox, walleye-stripes, delay 5) with the tag's display modules (12: mdt_loader is built in on this tree) and depmod files.
 # Header words and command line are b-r5-smmu-id's (no iommu.passthrough). Swapped twice equal. Parts in ~/Projects/walleye-build/display-panel-series (SHA256SUMS there). NEVER BOOTED: NOT KNOWN YET (one keeper run of procedures.display-smmu-on-on-the-pixel-2).
 # Since 2026-11-30 (item walleye-display-dsi-vdd-supply; research walleye-display-dsi-vdd-supply): the tag is /3, whose one difference from /2 is the board topic's `vdd-supply = <&vreg_l1a_0p875>` on the DSI controller (the known-good B-r5-smmu-id dtb has it); kernel and ramdisk are /2's, the dtb is rebuilt from /3 (only that line differs), swapped twice equal. The image of /2 (3565f2d8, run 1 and run 2) is kept beside it as boot-display-panel-series-3565f2d8.img.
+[images.display-panel-series-unstubbed]
+path = "images-display-panel-series/boot-display-panel-series-f43d8bd5.img"
+kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
+sha256 = "f43d8bd5309fee6040aacfb011eb438e9c1e4c548831628a46d39685b857fd3b"
+
+# The display image since 2026-11-30 (item walleye-vendor-overlay-targets-stubbed; decision 2026-11-30-walleye-vendor-overlay-targets-resolve-to-stubs; research walleye-display-panel-series-xstub-binds):
+# the image above with its dtb's symbol mdss_dsi0 naming an empty stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi), so the bootloader's merge of the phone's dtbo entry 3 no longer pours its supplies and pinctrl into the real DSI host.
+# Its bytes are display-panel-series-xstub's (3abf8a3c: only that dtb differs) and the host check tests/host/dtb-overlay-targets-stubbed.sh passes it. The image before it (f43d8bd5, runs 1 to 7) is [images.display-panel-series-unstubbed]; its file is kept beside this one.
 [images.display-panel-series]
 path = "images-display-panel-series/boot-display-panel-series.img"
 kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "f43d8bd5309fee6040aacfb011eb438e9c1e4c548831628a46d39685b857fd3b"
+sha256 = "3abf8a3c3d02e4ebb7c247988b8dad1f742859602c92f565a610a7919c1ad801"
+
+[images.display-panel-series.recipe]
+control = "display-panel-series-unstubbed"
+dtb = "fb5ed14e49b2a7e85ac984a84c1d1c2a52162181f3be85463d5377f7cf2a0869"      # the panel series' dtb with mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
 
 # The same image with a command line that reads why c994000.dsi defers (item walleye-display-dsi-defer-dyndbg-image; decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first, step two): the control's kernel, dtb and ramdisk, and a command line that adds
 # log_buf_len=1M and dyndbg for the msm DSI files (dsi*.c by basename), the regulator core ('*regulator/core.c': a query matches the whole path or the basename) and the driver core's dd.c (probe deferral). To stay within the 160-byte header budget
@@ -598,7 +610,7 @@ kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
 sha256 = "3a0c8b9f544ae80dd4c09e77acd9927c4c30a8b3f90e4c70b1ee0c3037864f07"
 
 [images.display-panel-series-dyndbg.recipe]
-control = "display-panel-series"
+control = "display-panel-series-unstubbed"   # booted in run 4 on this dtb: its bytes stay as they ran (the check tests/host/dtb-overlay-targets-stubbed.exempt names it)
 cmdline = 'clk_ignore_unused panic=5 androidboot.hardware=walleye androidboot.dtbo_idx=3 log_buf_len=1M dyndbg="file dsi*.c +p;file *regulator/core.c +p;file dd.c +p"'
 
 # The same control with drm.debug=0x2 in place of the dyndbg words (item walleye-display-dsi-defer-drm-debug-image; research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): run 4 booted the dyndbg image and c994000.dsi
@@ -607,7 +619,7 @@ cmdline = 'clk_ignore_unused panic=5 androidboot.hardware=walleye androidboot.dt
 [images.display-panel-series-drmdebug]
 path = "images-display-panel-series/boot-display-panel-series-drmdebug.img"
 kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "ba3e0afed36cdb72607837de1145e8edbf65e7a3d7f9dc9593cc0e73c1aa6b5e"
+sha256 = "fe3e35ba95f2c47a0b6fe708d2680737d3eaf4e0df24bf92e997a23fa4c2a20d"   # since 2026-11-30 on the stubbed dtb (never booted: before it ba3e0afe)
 
 [images.display-panel-series-drmdebug.recipe]
 control = "display-panel-series"

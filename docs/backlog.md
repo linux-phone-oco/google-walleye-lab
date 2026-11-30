@@ -16812,10 +16812,10 @@ Rank
 ### Every vendor-dtbo target label resolves to a stub in walleye's dtbs, checked on the host for every image; the panel-series image rebuilt with it
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-11-30-walleye-vendor-overlay-targets-resolve-to-stubs. Then walleye-display-panel-series-boot runs once on the rebuilt image; walleye-display-dsi-reverse-bisect-images' xr1..xr6 are not booted.
+: Landed: tools/walleye-dtb-overlay-targets, tests/host/dtb-overlay-targets-stubbed.sh (+ allow, exempt, selftest); display-panel-series image rebuilt equal. Not known yet: that it binds (the keeper's run of walleye-display-panel-series-boot); the 13 exempt images are not rebuilt.
 
 About
 : walleye-bootimage

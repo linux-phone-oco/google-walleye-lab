@@ -12571,3 +12571,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-walleye-builder-overlay-targets-stubbed"></a>
+### Vendor overlay targets checked on every image
+
+Entry date
+: 2026-11-30
+
+Done
+: New Rust tool walleye-dtb-overlay-targets (argenv; 7 tests on text captured from the dtbo and three images, seen failing first) and tests/host/dtb-overlay-targets-stubbed.sh: dtbo entry 3's 137 target labels read against each image's __symbols__. It fails the unstubbed display-panel-series (mdss_dsi0 on the real dsi@c994000 alone), passes xstub and b-r5-smmu-id; over the [kernels] test list 25 pass, 13 are exempt by name. display-panel-series is now the symbol image's bytes (recipe on display-panel-series-unstubbed, rebuilt equal 3abf8a3c); drmdebug rebuilt (fe3e35ba, never booted); dyndbg keeps its booted bytes.
+
+Considered
+: A tag change: the wrapper lives in this lab (research walleye-display-image-from-tag), so no topic or tag changed; the dtb is the crossover tool's s1 dtsi over the panel-series dtb.
+
+Rejected
+: Shell parsing of the dts text (practice 21): a Rust tool. See decision 2026-11-30-walleye-overlay-targets-real-labels-by-allow-list.
+
+About
+: walleye-bootimage

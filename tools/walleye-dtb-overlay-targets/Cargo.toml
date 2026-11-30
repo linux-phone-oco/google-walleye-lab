@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "walleye-dtb-overlay-targets"
+version = "0.1.0"
+edition = "2021"
+description = "Which nodes the bootloader-merged vendor dtbo overlay patches in a walleye dtb: every target label must name an empty stub, but the ones an allow list names (decision 2026-11-30-walleye-vendor-overlay-targets-resolve-to-stubs)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "walleye_dtb_overlay_targets"
+
+[[bin]]
+name = "walleye-dtb-overlay-targets"
+path = "src/main.rs"
+
+[dependencies]
+# the command line is declared once (argenv), not parsed by hand
+argenv-resolve = "0.4"
