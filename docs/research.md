@@ -11008,3 +11008,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-11-30-upstream-tries/
+
+
+<a id="walleye-upstream-tries-phone-run-both-images-boot"></a>
+### walleye-upstream-tries-phone-run-both-images-boot
+
+Date
+: 2026-11-30
+
+Brief
+: upstream-tries (icc+clk series in) boots from RAM: gadget, display, 0 oops, MDSS and USB resolve interconnect paths; noclkignore stays up past 110 s, 4 stuck-clk warnings, none of the series' clocks
+
+Question
+: Do the upstream-tries images (interconnect and clock series, q6afe not exercised) pass the outcomes written in walleye-upstream-tries-image-built?
+
+Found
+: Image upstream-tries (d26c5f62), procedure boot-image-on-the-pixel-2: all 10 steps passed, Linux 7.3.0-00041-gaccb71eadac6 up 9 s, oops/panic/BUG 0, display fb0 up, pmi8998-charger Full. By hand over the gadget shell (second boot): interconnect_summary lists the NoC providers' nodes with c900000.display-subsystem and a8f8800.usb holding paths (no deferral of MDSS or USB, no provider probe error in dmesg): PASS for series 1 (icc-rpm fixes + MSM8998 interconnect), proves only that the providers probe and the MDSS and USB paths resolve. Image upstream-tries-noclkignore (6fbeaca9, no clk_ignore_unused): booted once, shell answered at 1 min 55 s and 2 min 1 s, no reset; clk_summary lists none of gcc_gpu_bimc_gfx_src_clk, gcc_gpu_snoc_dvm_gfx_clk, gcc_mmss_qm_core_clk, gcc_mmss_qm_ahb_clk: PASS for series 2 (no control boot of the base without clk_ignore_unused, so it does not show the fix helped). Read, not judged a fail: clk_disable_unused raised 4 WARNINGs 'status stuck at on' (vmem_ahb_clk, vmem_maxi_clk, mdss_ahb_clk, gcc_rx1_usb2_clkref_clk), none a clock of the series. q6afe fix: not exercised (no audio topic, no ADSP). Nothing flashed; way back by the declared procedure, Android b (adb device). Runs kept in ~/lab-material/walleye/boot-upstream-tries-20261130-165936.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-11-30-upstream-tries-run/

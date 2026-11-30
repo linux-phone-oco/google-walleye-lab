@@ -12673,3 +12673,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-1730-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 10: upstream-tries and upstream-tries-noclkignore each booted from RAM (nothing flashed): interconnect and clock series pass by their written outcomes, q6afe not exercised, 4 'status stuck at on' warnings under clk_disable_unused read not judged; way back Android slot b, adb device; stock kept z21; item walleye-upstream-tries-phone-run done (research walleye-upstream-tries-phone-run-both-images-boot)
+
+Considered
+: next: walleye-deep-sleep-baseline needs a meter and the author's hands; display-late-probe-poll-stripes-rc (rank 30) and fingerprint-spi-hwid are the other ready items; the four stuck-clock warnings (vmem_ahb, vmem_maxi, mdss_ahb, gcc_rx1_usb2_clkref) are unread against the base kernel
+
+About
+: walleye-bootimage

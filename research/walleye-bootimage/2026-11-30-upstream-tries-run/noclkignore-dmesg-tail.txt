@@ -1,0 +1,43 @@
+~ # [    1.158973] clk: Disabling unused clocks
+[    1.160054] ------------[ cut here ]------------
+[    1.160121] vmem_ahb_clk status stuck at 'on'
+[    1.161435] WARNING: drivers/clk/qcom/clk-branch.c:88 at clk_branch_toggle+0x128/0x168, CPU#4: swapper/0/1
+[    1.161626] Modules linked in:
+[    1.161762] CPU: 4 UID: 0 PID: 1 Comm: swapper/0 Not tainted 7.3.0-00041-gaccb71eadac6 #1 PREEMPT 
+[    1.161843] Hardware name: Google Pixel 2 (DT)
+[    1.161902] pstate: 600000c5 (nZCv daIF -PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[    1.161970] pc : clk_branch_toggle+0x128/0x168
+[    1.162036] lr : clk_branch_toggle+0x124/0x168
+[    1.162086] sp : ffff80008005b920
+[    1.162132] x29: ffff80008005b930 x28: 0000000000000000 x27: 0000000000000000
+[    1.162211] x26: 0000000000000000 x25: 0000000000000000 x24: 0000000000000000
+[    1.162274] x23: 0000000000000000 x22: ffffad9774572bed x21: ffffad9774cf57c8
+[    1.162342] x20: ffffad9772f4df2c x19: 0000000000000000 x18: 00000000f975c398
+[    1.162403] x17: 00000000ff50d7d7 x16: 000000005d7ea751 x15: 0000000000000003
+[    1.162468] x14: ffffad9774a5c698 x13: 0000000000000fff x12: 0000000000000003
+[    1.162529] x11: 0000000000000003 x10: 0000000000000002 x9 : c49e2d68f9f03000
+[    1.162590] x8 : c49e2d68f9f03000 x7 : 0000000000000000 x6 : 0000000000000027
+[    1.162650] x5 : ffffad9775039d29 x4 : ffffad977444b5c0 x3 : 0000000000000000
+[    1.162710] x2 : 0000000000000000 x1 : ffff80008005b6f0 x0 : 00000000fffffff0
+[    1.162772] Call trace:
+[    1.162810]  clk_branch_toggle+0x128/0x168 (P)
+[    1.162868]  clk_branch2_disable+0x1c/0x28
+[    1.162916]  clk_disable_unused_subtree+0x100/0x198
+[    1.163014]  clk_disable_unused_subtree+0x30/0x198
+[    1.163065]  clk_disable_unused_subtree+0x30/0x198
+[    1.163115]  clk_disable_unused_subtree+0x30/0x198
+[    1.163165]  clk_disable_unused_subtree+0x30/0x198
+[    1.163216]  clk_disable_unused_subtree+0x30/0x198
+[    1.163265]  clk_disable_unused+0xb8/0x1e8
+[    1.163313]  do_one_initcall+0xe4/0x210
+[    1.163439]  do_initcall_level+0x9c/0xd0
+[    1.163539]  do_initcalls+0x54/0x94
+[    1.163589]  do_basic_setup+0x20/0x2c
+[    1.163639]  kernel_init_freeable+0xcc/0x150
+[    1.163691]  kernel_init+0x24/0x128
+[    1.163796]  ret_from_fork+0x10/0x20
+[    1.163841] ---[ end trace 0000000000000000 ]---
+[    1.164586] ------------[ cut here ]------------
+[    1.164626] mdss_ahb_clk status stuck at 'on'
+ 00:02:01 up 2 min,  0 users,  load average: 0.34, 0.12, 0.04
+~ # ~ # 
