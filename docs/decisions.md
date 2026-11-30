@@ -5183,3 +5183,31 @@ About
 
 Scope
 : the walleye lane's display topics
+
+
+<a id="2026-11-30-walleye-dsi-defer-halved-by-crossover"></a>
+### 2026-11-30-walleye-dsi-defer-halved-by-crossover
+
+Date
+: 2026-11-30
+
+Brief
+: After five runs of debug variants, the DSI host's defer is halved by one crossover image: the panel-series kernel with B-r5-smmu-id's known-good dtb
+
+Decision
+: Build display-panel-series-xdtb: the panel-series kernel and ramdisk (tag v7.3/3) with B-r5-smmu-id's dtb, everything else equal; one keeper run. Lit or c994000.dsi bound: the cause is in the dtb, whatever the diffs said - diff again with the crossover as the oracle. Still deferred: the cause is in the kernel or its modules - then a function_graph trace of msm_dsi_host_init (after checking CONFIG_FUNCTION_GRAPH_TRACER) names the callee that defers. No more debug-flag variants.
+
+Why
+: Runs 1-5 (PRs 1548, 1552, 1557, 1560, 1563): dtb diff, kernel diff, vdd-supply, dyndbg and drm.debug each left c994000.dsi deferring with no reason; drm.debug printed no [drm line at all (inert on this kernel). B-r5-smmu-id (#1435, witnessed) is a known-good pair; a crossover splits kernel from dtb in one run (the hindrance rule: look wider before patching past).
+
+Rejected
+: A dyndbg variant on the drm debug sites: another instrument that may be inert, when a crossover gives a yes/no in one run.
+
+About
+: walleye-display-s6e3fa5
+
+Scope
+: the walleye lane's display topics
+
+Tracked by
+: walleye-display-panel-series-boot
