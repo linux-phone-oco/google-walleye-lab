@@ -16007,10 +16007,10 @@ Rank
 ### walleye's osfact ramdisk init hands PID 1 to switch_root as the plan asks, and device.toml declares [install.root_connection] (ssh) with walleye's own key path
 
 Status
-: in-progress
+: done
 
 Note
-: Built 2026-11-30: ramdisk handover; osfact 0.8.0 and lpoco-lab 0.55.10 read the declaration; the test key made; device.toml declares how = switch-root, [install.root_connection], root_command; osfact install now --dry-run lists the switch_root enter, the ssh wait and check, and the ssh way back (research walleye-osfact-switch-root-handover-declared; tests/host/osfact-switch-root-plan.sh). Left: one keeper run proves the handover. Its sshd answering on 172.16.43.1 with the test key is the proof the switch happened (the ssh check test -e /sbin/init passes on any root with an init). The pack has Alpine's default sshd_config, not the old overlay's: whether it lets the key in is NOT KNOWN YET.
+: proven by keeper run 2026-11-30 (research walleye-osfact-switch-root-handover-run-passes): sshd answered with the test key at 41 s, test -e /sbin/init passed; used by run 1 (no go was open)
 
 About
 : walleye-bootimage

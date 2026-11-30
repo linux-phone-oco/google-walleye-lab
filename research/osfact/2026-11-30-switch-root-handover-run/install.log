@@ -1,0 +1,65 @@
+[    0.0 s] > fastboot boot /home/mll/.cache/agent-build/c93ae1/handover-run-1796006272/boot.img
+[   60.1 s] < boot failed: fastboot boot /home/mll/.cache/agent-build/c93ae1/handover-run-1796006272/boot.img did not end within 60 s (no device in the bootloader?)
+[   60.1 s] > way back
+[  120.1 s] < way back failed: fastboot reboot did not end within 60 s (no device in the bootloader?)
+[  120.1 s] > back on: adb -s {serial} get-state (up to 240 s)
+[  120.3 s] < back on answered
+[    0.0 s] > fastboot boot /home/mll/.cache/agent-build/c93ae1/handover-run-1796006272/boot.img
+[    1.0 s] < boot ended
+[    1.0 s] > connect (up to 60 s)
+[   18.5 s] < connect answered
+[   18.5 s] > rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   18.6 s] < (up to 5 s) shell status 0
+[   18.6 s] < ~ # rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   18.6 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   18.6 s] > ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </dev/null > /dev/null 2>&1 &
+[   18.6 s] < (up to 5 s) shell status 0
+[   18.6 s] < ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </de
+[   18.6 s] < v/null > /dev/null 2>&1 &
+[   18.6 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   18.6 s] > send /home/mll/.cache/agent-build/c93ae1/handover-run-1796006272/root.tar.gz to port 9001 (up to 60 s)
+[   19.1 s] < send 15666756 bytes
+[   19.1 s] > cat /tmp/root.tar.gz.status
+[   19.1 s] < (up to 5 s) shell status 1
+[   19.1 s] < cat /tmp/root.tar.gz.status
+[   19.1 s] < cat: can't open '/tmp/root.tar.gz.status': No such file or directory
+[   19.1 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   20.1 s] > cat /tmp/root.tar.gz.status
+[   20.1 s] < (up to 5 s) shell status 0
+[   20.1 s] < [1]+  Done                       (nc -l -p 9001 1>/tmp/root.tar.gz; echo ${?} 1>/tmp/root.tar.gz.status)
+[   20.1 s] < ~ # cat /tmp/root.tar.gz.status
+[   20.1 s] < 0
+[   20.1 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   20.1 s] > sha256sum /tmp/root.tar.gz
+[   21.5 s] < (up to 60 s) shell status 0
+[   21.5 s] < sha256sum /tmp/root.tar.gz
+[   21.5 s] < 53d27aeff08eeaa1f71f48c51e961c83db73df83008d093905c62ee458f4b5c0  /tmp/root.tar.gz
+[   21.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   21.5 s] > mkdir -p /mm
+[   21.6 s] < (up to 60 s) shell status 0
+[   21.6 s] < mkdir -p /mm
+[   21.6 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   21.6 s] > mountpoint -q /mm
+[   21.6 s] < (up to 10 s) shell status 1
+[   21.6 s] < mountpoint -q /mm
+[   21.6 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   21.6 s] > mount -t tmpfs -o size=400m tmpfs /mm
+[   21.6 s] < (up to 60 s) shell status 0
+[   21.6 s] < mount -t tmpfs -o size=400m tmpfs /mm
+[   21.6 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   21.6 s] > gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   27.3 s] < (up to 60 s) shell status 0
+[   27.3 s] < gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   27.3 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   27.3 s] > rm -f /tmp/root.tar.gz
+[   27.4 s] < (up to 60 s) shell status 0
+[   27.4 s] < rm -f /tmp/root.tar.gz
+[   27.4 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   27.4 s] > setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   27.4 s] < (up to 60 s) shell status 0
+[   27.4 s] < setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   27.4 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   27.4 s] > connect to the root over ssh (up to 60 s)
+[   41.0 s] < connect root answered
+[   41.0 s] > ssh: test -e /sbin/init
+[   41.3 s] < (up to 60 s) ssh status 0
