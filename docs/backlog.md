@@ -16458,6 +16458,9 @@ Status
 Note
 : run 2 (2026-11-30 08:08): stopped at check 10 again; devices-deferred.txt names c994000.dsi alone (research walleye-display-panel-series-run-2-dsi-deferred); one more host read, then a try
 
+Blocked by
+: walleye-display-dsi-defer-kernel-diff
+
 About
 : walleye-display-s6e3fa5
 
@@ -16494,6 +16497,31 @@ Needs
 
 Proof
 : a research row with the dts diff of the display subtree (both dtbs decompiled; mdss/mdp/dsi/panel compatibles, status, clocks, iommus, port/endpoint graph, HDMI children) and the msm.ko alias/OF match table checked against the nodes' compatibles; it names the cause or says not known yet; if named, the topic is fixed, the image rebuilt equal and the UFS-off gate passes
+
+Rank
+: 9
+
+
+<a id="walleye-display-dsi-defer-kernel-diff"></a>
+### Why c994000.dsi defers silently on the panel-series kernel but not on B-r5-smmu-id's: diff the two kernels' msm DSI and panel code, and their module lists
+
+Status
+: open
+
+Note
+: From run 2 (PR 1552, research walleye-display-panel-series-run-2-dsi-deferred): devices_deferred names c994000.dsi alone; msm-mdss, dpu, dsi phy bound; mipi-dsi bus empty. The dtb matches the known-good one (#1550). Coordinator 2026-11-30: host read first, a drm.debug/dyndbg phone try only if it does not name it (decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first).
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: a research row, host only: git diff of drivers/gpu/drm/msm/dsi, the s6e3fa5 panel driver and their bindings between int/walleye/display-smmu-id/v7.3/1 and int/walleye/ufs-off-panel-series/v7.3/2, read for the DSI host's probe path (mipi_dsi_host_register, of_graph/devm_drm_of_get_bridge, regulator and clock gets that can return -EPROBE_DEFER); the two images' module lists compared (13 against 12, from ~/lab-material run files); it names the cause or says not known yet; if named, the topic is fixed and the image rebuilt
 
 Rank
 : 9
