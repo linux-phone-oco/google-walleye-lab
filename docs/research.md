@@ -10762,3 +10762,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent"></a>
+### walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series-dyndbg (used by run 4): c994000.dsi defers at once, no dsi*.c or regulator/core.c line says why; DBG() there is drm.debug, not dyndbg
+
+Question
+: Why does c994000.dsi defer on the panel-series image with the vdd-supply carried?
+
+Found
+: Run 4 (image display-panel-series-dyndbg 3a0c8b9f, tag /3, from RAM, readings ~/lab-material/walleye/display-smmu-on-20261130-091835): 12 of 12 modules, SMMU on, signs 0, no card0, c994000.dsi the only deferred device, way back Android b. dmesg: dd.c lines show msm_dsi probing c994000.dsi at 6.2018 s and Added to deferred list in the same millisecond; the DSI phy (c994400) is bound and msm_dpu bound before it. dyndbg for dsi*.c printed no line at all (msm's DBG() is DRM_DEBUG_DRIVER, switched by drm.debug=0x2, never by dyndbg), regulator/core.c printed nothing about it: so the defer is not a regulator lookup that the core logs, and dsi.c's two phy-not-ready paths would print DRM_DEV_ERROR and did not. Not known yet: which call in msm_dsi_host_init/dsi_host_parse_dt returns -EPROBE_DEFER. Next: a cmdline with drm.debug=0x2 (fits the 160-byte budget if dyndbg words are cut) and/or a function-graph or kprobe trace of msm_dsi_host_init's callees.
+
+About
+: walleye-display-s6e3fa5

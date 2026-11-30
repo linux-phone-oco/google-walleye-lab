@@ -12376,3 +12376,21 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-1020-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 4 of display-panel-series-dyndbg (3a0c8b9f): 12 of 12 modules, SMMU on, signs 0, no card0; c994000.dsi defers silently, dyndbg dsi*.c and regulator/core.c print nothing; nothing flashed; way back Android slot b, adb device; stock kept z21
+
+Considered
+: next: a builder makes a display image with drm.debug=0x2 (msm DBG is DRM_DEBUG_DRIVER) in the cmdline, within 160 bytes, and/or a trace of msm_dsi_host_init's callees; coordinator decides; also boot-image-on-the-pixel-2 cannot take recipe images (check 2 wants SHA256SUMS)
+
+About
+: walleye-display-s6e3fa5
