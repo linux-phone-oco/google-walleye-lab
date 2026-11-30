@@ -12631,3 +12631,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-carried-series-by-message-id"></a>
+### Carried series read by message-id
+
+Entry date
+: 2026-11-30
+
+Done
+: b4 shazam on v7.3 reproduced topic/walleye-tas2557-v3 (-v 3; plain shazam fetches v4) and topic/walleye-fuel-gauge-rfc (-P 1-3; whole thread's patch 8 does not apply) tree-for-tree; recorded linux-sound, linux-pm, fork-linux upstreams and two upstream items.
+
+Considered
+: Remaking the commits with b4 so they are FROMLIST: changes tips the int tags name
+
+Rejected
+: Remaking the topic commits now: tree equality is the proof; a remake belongs with a new version.
+
+About
+: walleye-bootimage

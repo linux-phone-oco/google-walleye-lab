@@ -70,3 +70,42 @@ Contacts
 
 Notes
 : Subjects 'watchdog: pm8916_wdt: ...'; an AI agent adds no Signed-off-by (docs row has the full rule)
+
+
+<a id="linux-sound"></a>
+### linux-sound
+
+Kind
+: list
+
+Address
+: linux-sound@vger.kernel.org
+
+How
+: git send-email to the list; ASoC maintainers (Mark Brown, Liam Girdwood) and the DT binding reviewers in Cc (scripts/get_maintainer.pl)
+
+
+<a id="linux-pm"></a>
+### linux-pm
+
+Kind
+: list
+
+Address
+: linux-pm@vger.kernel.org
+
+How
+: git send-email to the list; power supply maintainer (Sebastian Reichel) and the DT binding reviewers in Cc (scripts/get_maintainer.pl)
+
+
+<a id="fork-linux"></a>
+### linux-phone-oco/linux (the lab's kernel fork)
+
+Kind
+: code-project
+
+Address
+: https://github.com/linux-phone-oco/linux
+
+How
+: topic branches topic/ITEM on a mainline tag, pushed to the fork; a patch is carried there until its upstream has it
