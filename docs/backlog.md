@@ -16010,10 +16010,7 @@ Status
 : open
 
 Note
-: Half built 2026-11-30: the ramdisk init (PID 1) hands over to switch_root on a request (tests/host/osfact-handover.sh), image c96d34bb rebuilt twice equal, UFS-off gate pass (research walleye-osfact-switch-root-handover-built). Left: (1) lab-tools: osfact's declaration must read [install.root_connection], how and root_command, and pack write the switch-root plan without binds (0.7.2 refuses them; the dry run lists the switch_root enter only for a hand-edited plan); (2) walleye: the key path in device.toml (a mode-600 file on the lab, the key made by the author or his yes) and its public half in the profile's /root/.ssh/authorized_keys with sshd allowing it; (3) then one keeper run.
-
-Waits
-: lab-tools osfact-pack-writes-switch-root-plans released (docs #1062: the declaration accepts how / [install.root_connection] / root_command, pack writes switch-root plans, the check at /sbin/init); the test key is the author's yes (decision 2026-11-30-walleye-test-images-get-their-own-ssh-key) and is made in walleye's slot after it
+: Ready 2026-11-30 on osfact 0.8.0 (lab-tools #566, #567; OSFACT_VERSION=0.8.0 until rhizoid's bump of bin/install-osfact.sh lands): make the test key first by decision 2026-11-30-walleye-test-images-get-their-own-ssh-key (ed25519, private half mode 600 under ~/lab-material/walleye, never in git, never printed; public half labelled in rootfs/osfact-alpine.toml authorized_keys); then device.toml's [install.root] how = switch_root and check = /sbin/init, [install.root_connection] (ssh, the test key's path), way_back.root_command; pack the plan and dry-run it; then one keeper run. | Half built 2026-11-30: the ramdisk init (PID 1) hands over to switch_root on a request (tests/host/osfact-handover.sh), image c96d34bb rebuilt twice equal, UFS-off gate pass (research walleye-osfact-switch-root-handover-built). Left: (1) lab-tools: osfact's declaration must read [install.root_connection], how and root_command, and pack write the switch-root plan without binds (0.7.2 refuses them; the dry run lists the switch_root enter only for a hand-edited plan); (2) walleye: the key path in device.toml (a mode-600 file on the lab, the key made by the author or his yes) and its public half in the profile's /root/.ssh/authorized_keys with sshd allowing it; (3) then one keeper run.
 
 About
 : walleye-bootimage
