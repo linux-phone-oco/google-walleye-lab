@@ -16631,10 +16631,10 @@ Rank
 ### display-panel-series-xdtb: the panel-series kernel and ramdisk (tag v7.3/3) with B-r5-smmu-id's known-good dtb
 
 Status
-: open
+: in-progress
 
 Note
-: Decision 2026-11-30-walleye-dsi-defer-halved-by-crossover; one keeper run follows.
+: Image built 2026-11-30: display-panel-series-xdtb, sha256 05aeb536, rebuilt equal, host gates pass (research walleye-display-panel-series-xdtb-image-built). Next: one keeper run, WALLEYE_BOOT_IMAGE=display-panel-series-xdtb with procedures/display-smmu-on-on-the-pixel-2.rs; lit or c994000.dsi bound = cause in the dtb, still deferred = kernel/modules (function_graph trace).
 
 About
 : walleye-display-s6e3fa5
@@ -16643,10 +16643,10 @@ Opened
 : 2026-11-30
 
 Needs
-: build
+: phone
 
 Proof
-: an image whose kernel and ramdisk are display-panel-series' (f43d8bd5's) and whose dtb is B-r5-smmu-id's, cited by sha; the board's own cmdline; rebuilt equal, UFS-off gate passes; the display procedure boots it by WALLEYE_BOOT_IMAGE
+: display-smmu-on-on-the-pixel-2 with WALLEYE_BOOT_IMAGE=display-panel-series-xdtb: c994000.dsi bound or still deferred, read from the run's devices_deferred
 
 Rank
 : 9

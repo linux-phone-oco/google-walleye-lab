@@ -10800,3 +10800,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-display-panel-series-xdtb-image-built"></a>
+### walleye-display-panel-series-xdtb-image-built
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series-xdtb built: the panel-series kernel and ramdisk (v7.3/3) with B-r5-smmu-id's dtb c6d840a7; rebuilt equal, gates pass; never booted
+
+Question
+: Can the DSI host's defer be split between dtb and kernel by one crossover image (decision 2026-11-30-walleye-dsi-defer-halved-by-crossover)?
+
+Found
+: Recipe [images.display-panel-series-xdtb]: control display-panel-series, dtb c6d840a7 (B-r5-smmu-id's). lpoco-bringup image ensure then --rebuild: sha256 05aeb536a95f0e13ce643b243658b2c342a9c13375cc5797affdd8e22de3ce50 equal; header command line equals the control's (unpack_bootimg); kernel 15802757 -> 15805560 bytes (the dtb differs). Gates pass: ufs-off-image, image-ramoops-stock-layout, image-without-iommu-passthrough, image-recipe. Never booted: NOT KNOWN YET; one keeper run with WALLEYE_BOOT_IMAGE=display-panel-series-xdtb.
+
+About
+: walleye-display-s6e3fa5
