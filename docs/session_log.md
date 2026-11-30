@@ -12610,3 +12610,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-builder-install-from-android"></a>
+### walleye builder: osfact 0.12.0 pinned, [install.from_android] declared
+
+Entry date
+: 2026-11-30
+
+Done
+: Took walleye-parts-into-topics first (first ready row), read what the display retirement removes and found it blocked on a kernel from the tag with the defconfig enables, not a host step; recorded that in its note. Built walleye-install-from-android instead: pin 0.12.0, device.toml [install.from_android], tests/host/osfact-install-from-android.sh seen failing on main's device.toml, then passing; captured dry run in research.
+
+Considered
+: Deleting the display dt/ files and fragments now (the proof names them gone).
+
+Rejected
+: Deleting them now: build-display-late.sh and the NFC ramdisk build still read them and the image's kernel config still merges walleye-display-late.config, so the delete would break a live build or leave the image unreproducible.
+
+About
+: walleye-bootimage

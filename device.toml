@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.55.12/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.55.16/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema, CI reads the file with that release.
 # This phone's manifest - the only file a new phone's lab needs to say. Every tool reads it:
 # lpoco lab (linux-phone-oco/lab-tools) finds it like cargo finds Cargo.toml, or by --device.
@@ -197,6 +197,15 @@ wait = 60                          # seconds sshd may take to answer after the h
 command = "sync; echo b > /proc/sysrq-trigger"   # the first half of build/initramfs-modem/window-end (it then sleeps 5 and reboot -f)
 root_command = "sync; echo b > /proc/sysrq-trigger"   # the same, told to the root over ssh once it has taken over (the telnet shell is gone)
 back_on = ["adb", "-s", "{serial}", "get-state"]  # the known good is stock Android, which answers adb (lab-tools #492: pack refuses a way back without it; osfact's walleye fixture has this line)
+
+# A phone that is in Android is brought to fastboot before step 1 (osfact 0.12.0, lab-tools #587: three host commands as argv, never run through a shell; osfact stops naming the bound if fastboot never answers).
+# wait = 60: the phone was listed in fastboot 13 s after `adb reboot bootloader` (research/walleye-bootimage/2026-11-26/transport.txt) and the way back allows 60 s for the same (procedures/rootfs-boots-on-the-pixel-2.rs).
+# Not run on the phone yet: NOT KNOWN YET (the next keeper run that installs from Android).
+[install.from_android]
+probe = ["adb", "-s", "{serial}", "get-state"]
+reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
+fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
+wait = 60
 
 [tools]
 adb = "adb"

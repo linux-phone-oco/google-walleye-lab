@@ -16035,7 +16035,7 @@ Status
 : in-progress
 
 Note
-: Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity. Display image from tag /3 (f43d8bd5; /2's 3565f2d8 lacked the DSI vdd-supply, research walleye-display-dsi-vdd-supply), host checks pass; the keeper boot is item walleye-display-panel-series-boot. Next: on its pass retire the display dt/ variants, then NFC, modem, touch, UFS each the same way (a topic carrying the board node, an image from the tag, one keeper run).
+: Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity. Display image from tag /3, host checks pass; display-panel-series-boot passed (run 9). Display retirement read 2026-11-30, NOT a host step: dt/msm8998-google-walleye-display.dts and build/walleye-display-late.config are still read by build-display-late.sh (the NFC ramdisk build, kernel/README.md) and the panel-series image's kernel config is walleye.config + walleye-display-late.config, not the tag's defconfig. Next: an 'arm64: defconfig: Enable' commit for the display set on the panel topic, a kernel and image from the tag with no fragment, one keeper run of display-boot-clean; then delete the two dt/ display files, both display configs and build-display-late.sh (and its users) in that change. Then NFC, modem, touch, UFS the same way.
 
 Blocked by
 : walleye-display-panel-series-boot
@@ -16865,10 +16865,10 @@ Rank
 ### osfact 0.12.0 pinned and device.toml declares [install.from_android]: adb probe, reboot to bootloader, fastboot getvar product, a wait
 
 Status
-: open
+: done
 
 Note
-: From orchestration 2026-11-30: osfact 0.12.0 (lab-tools #587) brings a phone in Android to fastboot before step 1 and stops naming the bound if fastboot never answers. The phone proof comes with the next keeper run that installs from Android.
+: Done 2026-11-30: bin/install-osfact.sh pins 0.12.0; device.toml declares [install.from_android] (probe adb get-state, reboot adb reboot bootloader, fastboot getvar product, wait 60) and its schema pin is lpoco-lab 0.55.16; osfact check ok; tests/host/osfact-install-from-android.sh fails on main's device.toml and passes on this one (research walleye-osfact-install-from-android-declared). On the phone: not known yet, the next keeper run that installs from Android reads it.
 
 About
 : walleye-bootimage
