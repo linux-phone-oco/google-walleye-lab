@@ -16458,6 +16458,9 @@ Status
 Note
 : run 2 (2026-11-30 08:08): stopped at check 10; c994000.dsi alone deferred. The DSI node now carries the known-good vdd-supply (item walleye-display-dsi-vdd-supply): image display-panel-series is f43d8bd5, tag /3. Next: one keeper run of the procedure on it. If c994000.dsi stays deferred: the phone try of decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first step two (devices_deferred, /sys/class/regulator, dyndbg on regulator core).
 
+Blocked by
+: walleye-display-dsi-defer-dyndbg-image
+
 About
 : walleye-display-s6e3fa5
 
@@ -16544,6 +16547,31 @@ Needs
 
 Proof
 : the known-good dtb's dsi0 vdd-supply/vdda-supply targets read (decompiled) and cited; the topic's board or panel commit carries the same supplies, checkpatch-clean, dtbs_check clean against the v4 DSI binding; the kernel list reassembled and the display-panel-series image rebuilt equal, UFS-off gate passes; the research row says why #1550's diff missed it
+
+Rank
+: 9
+
+
+<a id="walleye-display-dsi-defer-dyndbg-image"></a>
+### A display-panel-series variant whose cmdline turns on dynamic debug for msm DSI, the regulator core and the driver core's probe deferral, so one run prints why c994000.dsi defers
+
+Status
+: open
+
+Note
+: Decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first, step two: the dtb diff, the kernel diff and the vdd-supply fix (runs 1-3, PRs 1548, 1552, 1557) left c994000.dsi deferring with no reason line.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: an image display-panel-series-dyndbg from the same tag (int/walleye/ufs-off-panel-series/v7.3/3) whose cmdline adds dyndbg for drivers/gpu/drm/msm/dsi/*, drivers/regulator/core.c and drivers/base/dd.c (+p) and a bigger log_buf_len, with CONFIG_DYNAMIC_DEBUG checked in its config; rebuilt equal, UFS-off gate passes; the display procedure can name it; the cmdline stays within the header budget (walleye-cmdline-budget)
 
 Rank
 : 9
