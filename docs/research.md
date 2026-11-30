@@ -10680,3 +10680,22 @@ About
 
 Material
 : research/walleye-display-panel-series-dtb-diff/2026-11-30/
+
+
+<a id="walleye-display-panel-series-run-2-dsi-deferred"></a>
+### walleye-display-panel-series-run-2-dsi-deferred
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series run 2 (used by run 2): 12 of 12 modules, SMMU on, signs 0; msm-mdss, dpu, dsi-phy bound, c994000.dsi alone deferred, no card0, no mipi-dsi device
+
+Question
+: Why does msm not probe on the panel-series image (run 2, devices-deferred.txt)?
+
+Found
+: Readings in ~/lab-material/walleye/display-smmu-on-20261130-080803. devices_deferred lists only c994000.dsi; c900000 (msm-mdss), c901000 (msm_dpu), c994400 (dsi phy) have drivers bound; the dsi has none, and /sys/bus/mipi-dsi/devices is empty, so the panel (s6e3fa5, loaded at 6.17 s) never gets its device. dmesg has no probe line: a silent defer of the DSI host, after the dpu bound. The dtb is the same as the known-good one (dtb diff), so the cause is in the kernel side: the dsi host waits on a provider the panel series changed (candidates: a supply the DSI binding v4 now takes, or the panel/graph endpoint). Not known yet which. Next: read the dsi node's supplies and graph in the built dtb against msm dsi probe's defer paths (host-side), then one phone try with dynamic debug on dsi_host.
+
+About
+: walleye-display-s6e3fa5

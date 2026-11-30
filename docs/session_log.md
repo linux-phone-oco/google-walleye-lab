@@ -12277,3 +12277,21 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-0815-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 2: display-panel-series booted once from fastboot (nothing flashed), stopped at check 10; devices-deferred names c994000.dsi alone; way back Android slot b, adb device; stock kept z21; lease released
+
+Considered
+: next: host read of the dsi node's supplies/graph in the built dtb against msm dsi_host probe defer paths; then a try with dynamic debug on the dsi
+
+About
+: walleye-display-s6e3fa5
