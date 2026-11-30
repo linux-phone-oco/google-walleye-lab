@@ -10838,3 +10838,25 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-display-dsi-whole-tree-dtb-diff"></a>
+### walleye-display-dsi-whole-tree-dtb-diff
+
+Date
+: 2026-11-30
+
+Brief
+: Whole-tree dtb diff, panel-series vs B-r5-smmu-id: the DSI host's whole dependency chain is equal by meaning; five groups differ elsewhere; cause not known yet
+
+Question
+: Which difference in the panel-series dtb keeps c994000.dsi deferring, read over the whole tree (regulators and parents, pinctrl, clocks, power-domains, graph, HDMI, chosen, aliases, reserved-memory)?
+
+Found
+: Same kernel, ramdisk, header; only the dtb differs. By meaning (dts-norm.awk, labels stripped) c994000.dsi, its phy, mmcc parent clocks, rpmpd/opp, l1 and l2 and their parents, graph, HDMI, chosen, aliases and smem are equal. Differences: panel pinctrl sleep state; allow-set-load on l14/l22 and min/max on l6/l28; touch, pm8998 wdt, fuel-gauge nodes; reserved-memory layout (stock Android vs mainline); google,wahoo compatible. Runs 2-5: devices_deferred reason empty, probe deferred 76 us after really_probe with no dsi/regulator/dd line, so a silent regulator-lookup defer; the diff shows no reason. Cause NOT KNOWN YET; next a bisect by crossover over the five groups.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-dsi-whole-tree-dtb-diff/2026-11-30/

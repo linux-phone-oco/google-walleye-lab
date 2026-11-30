@@ -1,0 +1,62 @@
+60a61
+> Console: switching to colour frame buffer device 135x120
+96a98,99
+> [drm:dpu_kms_hw_init:1168] dpu hardware revision:0x30000000
+> [drm] Initialized msm 1.13.0 for c901000.display-controller on minor 0
+135c138,139
+< input: soc@0:gpio_keys as /devices/platform/soc@0/soc@0:gpio_keys/input/input1
+---
+> input: soc@0:gpio_keys as /devices/platform/soc@0/soc@0:gpio_keys/input/input2
+> input: Synaptics S3708AR as /devices/platform/soc@0/c179000.qup/i2c-0/0-0020/rmi4-00/input/input1
+146c150
+---
+158a163
+> l28: Bringing 0uV into 3008000-3008000uV
+159a165
+> l6: Bringing 0uV into 1808000-1808000uV
+168c174
+< Memory: 3689000K/4166400K available (18304K kernel code, 6122K rwdata, 14952K rodata, 3072K init, 700K bss, 437832K reserved, 32768K cma-reserved)
+---
+> Memory: 3701428K/4166400K available (18304K kernel code, 6122K rwdata, 14952K rodata, 3072K init, 700K bss, 425404K reserved, 32768K cma-reserved)
+171a178,180
+> msm_dpu c901000.display-controller: bound c994000.dsi (ops dsi_ops [msm])
+> msm_dpu c901000.display-controller: [drm] fb0: msmdrmfb frame buffer device
+> msm_dpu c901000.display-controller: no GPU device was found
+192,195c201,204
+<   node   0: [mem 0x000000008ab00000-0x00000000943fffff]
+<   node   0: [mem 0x0000000094400000-0x00000000944fffff]
+<   node   0: [mem 0x0000000094500000-0x0000000095bfffff]
+<   node   0: [mem 0x0000000095c00000-0x00000000bfffbfff]
+---
+>   node   0: [mem 0x000000008ab00000-0x0000000095214fff]
+>   node   0: [mem 0x0000000095215000-0x00000000955fffff]
+>   node   0: [mem 0x0000000095600000-0x00000000957fffff]
+>   node   0: [mem 0x0000000095800000-0x00000000bfffbfff]
+198c207
+< NODE_DATA(0) allocated [mem 0x17dc52c00-0x17dc552ff]
+---
+> NODE_DATA(0) allocated [mem 0x17dc4c300-0x17dc4e9ff]
+210,213c219,225
+< OF: reserved mem: 0x0000000094500000..0x00000000946fffff (2048 KiB) nomap non-reusable memory@94500000
+< OF: reserved mem: 0x0000000094700000..0x0000000094bfffff (5120 KiB) nomap non-reusable memory@94700000
+< OF: reserved mem: 0x0000000094c00000..0x0000000095afffff (15360 KiB) nomap non-reusable memory@94c00000
+< OF: reserved mem: 0x0000000095b00000..0x0000000095bfffff (1024 KiB) nomap non-reusable memory@95b00000
+---
+> OF: reserved mem: 0x0000000094400000..0x00000000948fffff (5120 KiB) nomap non-reusable memory@94400000
+> OF: reserved mem: 0x0000000094900000..0x0000000094afffff (2048 KiB) nomap non-reusable memory@94900000
+> OF: reserved mem: 0x0000000094b00000..0x00000000951fffff (7168 KiB) nomap non-reusable memory@94b00000
+> OF: reserved mem: 0x0000000095200000..0x000000009520ffff (64 KiB) nomap non-reusable memory@95200000
+> OF: reserved mem: 0x0000000095210000..0x0000000095214fff (20 KiB) nomap non-reusable memory@95210000
+> OF: reserved mem: 0x0000000095600000..0x00000000956fffff (1024 KiB) nomap non-reusable memory@95600000
+> OF: reserved mem: 0x0000000095700000..0x00000000957fffff (1024 KiB) nomap non-reusable memory@95700000
+229c241
+< printk: early log buf free: 125648(95%)
+---
+> printk: debug: ignoring loglevel setting.
+232c244
+< printk: log buffer data + meta data: 1048576 + 4456448 = 5505024 bytes
+---
+> printk: log buffer data + meta data: 131072 + 557056 = 688128 bytes
+258a271,272
+> rmi4_f01 rmi4-00.fn01: found RMI device, manufacturer: Synaptics, product: S3708AR, fw id: 2520908
+> rmi4_i2c 0-0020: registering I2C-connected sensor

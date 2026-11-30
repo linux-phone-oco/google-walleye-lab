@@ -12472,3 +12472,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-builder-dsi-whole-tree-dtb-diff"></a>
+### Whole-tree dtb diff for the DSI defer
+
+Entry date
+: 2026-11-30
+
+Done
+: Unpacked both images' dtbs (kernel, ramdisk, header equal), normalised the whole trees with build/dts-norm.awk, diffed: the DSI chain is equal by meaning; five groups of other differences; read the dsi probe path in the tag and the runs' dmesg: a silent regulator-lookup defer, reason empty. Recorded research walleye-display-dsi-whole-tree-dtb-diff and the build item for the crossover bisect images; the item stays open, blocked by it.
+
+Considered
+: A property-by-property reading of the dsi probe for the cause: the lookups it can fail on all match in both dtbs.
+
+Rejected
+: Naming a group from likelihood alone and fixing the topic: nothing measured it, and the topic fix needs the bisect's pass (measured-not-claimed).
+
+About
+: walleye-display-s6e3fa5
