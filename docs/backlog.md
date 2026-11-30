@@ -16375,7 +16375,10 @@ Status
 : open
 
 Note
-: From the services run: dbus start stops at checkpath: owner 'root:messagebus' not found. Package scripts do not run in osfact's tree build; make the user by the profile's [[file]] or by osfact (lab-tools) - look at how the profile and lab-tools' fixture do users first. modemmanager also needs polkit (not known yet whether it is in the package set).
+: Not by hand in walleye's profile (the Top 2026-11-30, via orchestration). Until it lands, dbus and modemmanager stopped is known, not a walleye fault; this item closes when a run shows them started.
+
+Waits
+: lab-tools research osfact-install-scripts-under-qemu (rank 1): osfact builds the root without running the packages' install scripts, so dbus's pre-install adduser messagebus never ran (the same class as the missing /sbin/init links); the fix covers every package's users, groups and links at once
 
 About
 : walleye-bootimage
