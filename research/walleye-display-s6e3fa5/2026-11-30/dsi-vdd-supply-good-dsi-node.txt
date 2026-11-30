@@ -1,0 +1,33 @@
+			dsi@c994000 {
+				vdd-supply = <0x25>;
+				compatible = "qcom,msm8998-dsi-ctrl", "qcom,mdss-dsi-ctrl";
+				reg = <0xc994000 0x400>;
+				reg-names = "dsi_ctrl";
+				interrupt-parent = <0x8f>;
+				interrupts = <0x04>;
+				clocks = <0x8d 0x48 0x8d 0x52 0x8d 0x41 0x8d 0x4a 0x8d 0x3e 0x8d 0x40>;
+				clock-names = "byte", "byte_intf", "pixel", "core", "iface", "bus";
+				assigned-clocks = <0x8d 0x10 0x8d 0x2f>;
+				assigned-clock-parents = <0x8a 0x00 0x8a 0x01>;
+				operating-points-v2 = <0x95>;
+				power-domains = <0x2f 0x00>;
+				phys = <0x8a>;
+				phy-names = "dsi";
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				status = "okay";
+				vdda-supply = <0x26>;
+				phandle = <0x12a>;
+
+				ports {
+					vreg_l1a_0p875: l1 {
+						regulator-min-microvolt = <0xd6d80>;
+						regulator-max-microvolt = <0xd6d80>;
+						phandle = <0x25>;
+					};
+
+					vreg_l2a_1p2: l2 {
+						regulator-min-microvolt = <0x124f80>;
+						regulator-max-microvolt = <0x124f80>;
+						phandle = <0x26>;
+					};

@@ -10721,3 +10721,25 @@ About
 
 Material
 : research/walleye-display-s6e3fa5/2026-11-30/
+
+
+<a id="walleye-display-dsi-vdd-supply"></a>
+### walleye-display-dsi-vdd-supply
+
+Date
+: 2026-11-30
+
+Brief
+: The known-good DSI node's vdd-supply (vreg_l1a) carried into the panel-series topic; tag /3 and the display image rebuilt (f43d8bd5), host checks pass; whether it clears the defer is not known yet
+
+Question
+: What vdd-supply does the known-good B-r5-smmu-id dtb give the DSI controller, and does the panel-series topic carry it?
+
+Found
+: dsi@c994000 has vdd-supply = vreg_l1a_0p875 and vdda = vreg_l2a_1p2; the topic had only vdda. Added to topic/walleye-panel-s6e3fa5 (tip bae99f27, old tip archived), tag int/walleye/ufs-off-panel-series/v7.3/3 differs from /2 by that line, dtb differs from /2's by exactly it, image rebuilt equal twice; checks pass. Not run on the phone: cause not known yet.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-s6e3fa5/2026-11-30/

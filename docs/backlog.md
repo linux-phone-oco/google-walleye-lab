@@ -16035,7 +16035,7 @@ Status
 : in-progress
 
 Note
-: Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity (tag v7.3/2). Display image from that tag built (3565f2d8, research walleye-display-image-from-tag), host checks pass; the keeper boot is item walleye-display-panel-series-boot. Next: on its pass retire the display dt/ variants, then NFC, modem, touch, UFS each the same way (a topic carrying the board node, an image from the tag, one keeper run).
+: Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity. Display image from tag /3 (f43d8bd5; /2's 3565f2d8 lacked the DSI vdd-supply, research walleye-display-dsi-vdd-supply), host checks pass; the keeper boot is item walleye-display-panel-series-boot. Next: on its pass retire the display dt/ variants, then NFC, modem, touch, UFS each the same way (a topic carrying the board node, an image from the tag, one keeper run).
 
 Blocked by
 : walleye-board-topic
@@ -16456,10 +16456,7 @@ Status
 : in-progress
 
 Note
-: run 2 (2026-11-30 08:08): stopped at check 10; c994000.dsi alone deferred. Host reads done (dtb diff, kernel diff: research walleye-display-dsi-defer-kernel-diff): cause not known yet, narrowed to a silent regulator defer in msm_dsi_host_init. Next: the phone try of decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first step two (devices_deferred, /sys/class/regulator, dyndbg on regulator core); first read the known-good dtb's vdd-supply target on the host.
-
-Blocked by
-: walleye-display-dsi-vdd-supply
+: run 2 (2026-11-30 08:08): stopped at check 10; c994000.dsi alone deferred. The DSI node now carries the known-good vdd-supply (item walleye-display-dsi-vdd-supply): image display-panel-series is f43d8bd5, tag /3. Next: one keeper run of the procedure on it. If c994000.dsi stays deferred: the phone try of decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first step two (devices_deferred, /sys/class/regulator, dyndbg on regulator core).
 
 About
 : walleye-display-s6e3fa5
@@ -16531,10 +16528,10 @@ Rank
 ### The panel-series topic's DSI node gets the vdd-supply (and vdda) the known-good B-r5-smmu-id dtb has, read on the host, then the image is rebuilt
 
 Status
-: open
+: done
 
 Note
-: From research walleye-display-dsi-defer-kernel-diff (PR 1554): msm, soc/qcom and drivers/base identical between the two tags; the candidate is a silent regulator defer in msm_dsi_host_init, the new dts has no vdd-supply and the known-good does (#1550's dtb diff said they match - that read missed it). Coordinator 2026-11-30: host fix first; the phone's regulator dyndbg try only if the rerun stays dark.
+: Done 2026-11-30 (research walleye-display-dsi-vdd-supply): vdd-supply = vreg_l1a_0p875 (the known-good dtb's, read) is in topic/walleye-panel-s6e3fa5 (tip bae99f27, old tip archived), tag int/walleye/ufs-off-panel-series/v7.3/3, display-panel-series image f43d8bd5 rebuilt equal twice, host checks pass. Whether it clears c994000.dsi's defer is the keeper's run (walleye-display-panel-series-boot).
 
 About
 : walleye-display-s6e3fa5
