@@ -16456,7 +16456,7 @@ Status
 : in-progress
 
 Note
-: Coordinator 2026-11-30: the one keeper session for walleye-display-dsi-crossover-bisect-images boots all five group images in sequence in this item's run; the bound/deferred line per image names the group. run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Image ready (item walleye-display-dsi-defer-drm-debug-image): one keeper run of display-smmu-on with WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug (no device.toml edit); read the drm debug lines in dmesg for where msm_dsi_host_init returns -EPROBE_DEFER. Not a pass: proof stays image display-panel-series.
+: Coordinator 2026-11-30: the one keeper session for walleye-display-dsi-crossover-bisect-images boots all five group images in sequence in this item's run; the bound/deferred line per image names the group. run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Image ready (item walleye-display-dsi-defer-drm-debug-image): one keeper run of display-smmu-on with WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug (no device.toml edit); read the drm debug lines in dmesg for where msm_dsi_host_init returns -EPROBE_DEFER. Not a pass: proof stays image display-panel-series. | Images ready 2026-11-30 (research walleye-display-dsi-crossover-images-built): WALLEYE_BOOT_IMAGE=display-panel-series-xg1 .. xg5, one keeper boot each, in the likelihood order of research walleye-display-dsi-whole-tree-dtb-diff: xg2 (rpm constraints and rails), xg3 (touchscreen, wdt, fuel gauge with the rails), xg4 (reserved-memory layout), xg1 (panel pinctrl sleep), xg5 (google,wahoo); record c994000.dsi bound or deferred per image. The first that binds names the group; one halving of its dtsi names the node.
 
 Blocked by
 : walleye-display-dsi-whole-tree-dtb-diff
@@ -16684,10 +16684,10 @@ Rank
 ### Build the crossover bisect images: the panel-series dtb plus one group of the known-good dtb's differences each
 
 Status
-: open
+: done
 
 Note
-: Coordinator 2026-11-30 (decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run's spirit): one builder session makes all five images (the panel-series dtb with one group swapped to B-r5-smmu-id's each: panel sleep pinctrl; l14/l22/l6/l28 regulator props; touch/wdt/fg nodes; reserved-memory layout; google,wahoo compatible), each named by its group; then ONE keeper session boots them one after another with the display procedure (WALLEYE_BOOT_IMAGE), recording c994000.dsi bound or deferred per image - the group whose swap binds it is the cause. | From research walleye-display-dsi-whole-tree-dtb-diff: five groups differ and the host cannot say which defers c994000.dsi. Build from the panel-series dtb (3c5af651), one dtb per group taken from B-r5-smmu-id's (c6d840a7): (2) rpm regulator constraints and allow-set-load with (3) touch/wdt/fuel-gauge nodes, (4) reserved-memory, (1) panel pinctrl sleep, (5) root compatible; swapped into the panel-series kernel and ramdisk (recipe dtb = sha), each image built twice equal, UFS-off gate passes, named in device.toml [images.*], queued for one keeper run each (ikb backlog-needs --needs phone). The first that binds c994000.dsi names the group; one halving names the node.
+: Done 2026-11-30 (research walleye-display-dsi-crossover-images-built): five images display-panel-series-xg1..xg5, each the panel-series image with its dtb plus one group of the known-good dtb's differences (1 panel pinctrl sleep, 2 rpm constraints and rails l6/l28, 3 touchscreen, wdt, fuel gauge with the rails, 4 reserved-memory layout, 5 google,wahoo). tools/walleye-dtb-crossover makes each dtb from build/dtb-crossover/gN-*.dtsi; tests/host/dtb-crossover.sh proves each group removes only its own lines of the captured diff and adds none. Built from the recipe equal to the declared sha256 and rebuilt equal; ufs-off, ramoops, no-iommu-passthrough and recipe gates pass. Boot each with WALLEYE_BOOT_IMAGE=display-panel-series-xgN in item walleye-display-panel-series-boot (keeper).
 
 About
 : walleye-display-s6e3fa5

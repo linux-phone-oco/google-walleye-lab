@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Crossover group 5 (research walleye-display-dsi-whole-tree-dtb-diff, difference 5): the root compatible of the known-good dtb, which adds "google,wahoo".
+/ {
+	compatible = "google,walleye", "google,wahoo", "qcom,msm8998";
+};

@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Crossover group 4 (research walleye-display-dsi-whole-tree-dtb-diff, difference 4): the stock Android reserved-memory layout of the known-good dtb in place of mainline's:
+// venus 94400000 (5 MiB), mba 94900000 (2 MiB), slpi 94b00000 (7 MiB), ipa firmware 95200000, ipa gsi 95210000, gpu 95600000, wlan msa 95700000; the panel series' ipa_gpu 95b00000 goes.
+// The consumers (the modem's mba, the slpi, the video codec, the wifi) point at the new nodes. New labels (xo_), the old ones go with their nodes.
+/delete-node/ &mba_mem;
+/delete-node/ &venus_mem;
+/delete-node/ &slpi_mem;
+/delete-node/ &ipa_gpu_mem;
+
+&{/reserved-memory} {
+	xo_venus_mem: memory@94400000 {
+		no-map;
+		reg = <0x00 0x94400000 0x00 0x500000>;
+	};
+
+	xo_mba_mem: memory@94900000 {
+		no-map;
+		reg = <0x00 0x94900000 0x00 0x200000>;
+	};
+
+	xo_slpi_mem: memory@94b00000 {
+		no-map;
+		reg = <0x00 0x94b00000 0x00 0x700000>;
+	};
+
+	memory@95200000 {
+		no-map;
+		reg = <0x00 0x95200000 0x00 0x10000>;
+	};
+
+	memory@95210000 {
+		no-map;
+		reg = <0x00 0x95210000 0x00 0x5000>;
+	};
+
+	memory@95600000 {
+		no-map;
+		reg = <0x00 0x95600000 0x00 0x100000>;
+	};
+
+	xo_wlan_msa_mem: memory@95700000 {
+		no-map;
+		reg = <0x00 0x95700000 0x00 0x100000>;
+	};
+};
+
+&{/soc@0/remoteproc@4080000/mba} {
+	memory-region = <&xo_mba_mem>;
+};
+
+&remoteproc_slpi {
+	memory-region = <&xo_slpi_mem>;
+};
+
+&venus {
+	memory-region = <&xo_venus_mem>;
+};
+
+&wifi {
+	memory-region = <&xo_wlan_msa_mem>;
+};

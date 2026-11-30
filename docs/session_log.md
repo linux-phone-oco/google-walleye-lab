@@ -12493,3 +12493,24 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-walleye-builder-crossover-images"></a>
+### walleye: five crossover bisect images of the DSI defer
+
+Entry date
+: 2026-11-30
+
+Done
+: Built tools/walleye-dtb-crossover and the five groups of build/dtb-crossover; tests/host/dtb-crossover.sh proves each against the captured diff (seen failing twice); images display-panel-series-xg1..xg5 declared, built from recipe equal, rebuilt equal, gates pass; queued in walleye-display-panel-series-boot for one keeper run each; research walleye-display-dsi-crossover-images-built.
+
+Considered
+: Taking parts-into-topics (first row) instead: its next step waits on the keeper's display pass, which these images feed.
+
+Rejected
+: Python or fdtput scripts (practice 21; see the decision).
+
+About
+: walleye-display-s6e3fa5

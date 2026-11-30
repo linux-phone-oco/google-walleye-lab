@@ -5211,3 +5211,34 @@ Scope
 
 Tracked by
 : walleye-display-panel-series-boot
+
+
+<a id="2026-11-30-walleye-dtb-groups-laid-by-dtc-merge"></a>
+### 2026-11-30-walleye-dtb-groups-laid-by-dtc-merge
+
+Date
+: 2026-11-30
+
+Brief
+: A dtb group is a dtsi in the base's labels, laid over the decompiled base by dtc's own merge and delete; proven against the captured diff, not by eye
+
+Decision
+: The crossover groups are dtsi files (build/dtb-crossover) naming nodes by the base dtb's labels, appended to the base's decompiled source and compiled with symbols by tools/walleye-dtb-crossover; dtc merges a node defined twice, replaces a property set twice, deletes with /delete-node/. Each group is proven by tests/host/dtb-crossover.sh against research walleye-display-dsi-whole-tree-dtb-diff's captured diff: it removes only that diff's lines and adds none. Group 3 carries the rails l6 and l28 its touchscreen supplies need.
+
+Why
+: The base dtb round-trips through dtc with only two label orders changed, so the text edit is by meaning; labels keep phandle numbers out of the groups, which a property-by-property edit could not.
+
+Rejected
+: fdtput per property: phandle cells of the touchscreen, clocks and memory-region would be typed by number, and a deleted node leaves dangling numbers. fdtoverlay: cannot delete the base's four reserved-memory nodes. Editing the board topic's dts: the base dtb is a built part of the image, the topic stays untouched until the cause is named. Two separate images for rails and touch with no shared rails: the touchscreen's supplies do not resolve without them.
+
+About
+: walleye-display-s6e3fa5
+
+Research
+: walleye-display-dsi-crossover-images-built
+
+Scope
+: walleye lab: tools/walleye-dtb-crossover, build/dtb-crossover
+
+Tracked by
+: walleye-display-dsi-crossover-bisect-images

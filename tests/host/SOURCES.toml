@@ -466,3 +466,6 @@ source = "research:walleye-osfact-switch-root-handover-declared"
 
 [scripts."osfact-services-read.sh"]
 source = "research:walleye-osfact-switch-root-handover-run-passes"
+
+[scripts."dtb-crossover.sh"]
+source = "research:walleye-display-dsi-crossover-images-built"

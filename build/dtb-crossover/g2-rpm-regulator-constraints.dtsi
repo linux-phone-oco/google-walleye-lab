@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Crossover group 2 (research walleye-display-dsi-whole-tree-dtb-diff, difference 2): the rpm regulator constraints of the known-good dtb:
+// regulator-allow-set-load on l14 and l22 (the panel's vddio and vci supplies), and the rails l6 and l28 with their voltages.
+&vreg_l14a_1p8 {
+	regulator-allow-set-load;
+};
+
+&vreg_l22a_3p0 {
+	regulator-allow-set-load;
+};
+
+/include/ "rails-l6-l28.dtsi"
