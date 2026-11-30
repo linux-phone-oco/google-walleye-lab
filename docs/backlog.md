@@ -16032,7 +16032,7 @@ Rank
 ### Each proven part's board node and 'arm64: defconfig: Enable X' move into its topic (display, NFC, modem, touch, UFS); the matching dt/ variant, overlay and build/ fragment retire
 
 Status
-: in-progress
+: open
 
 Note
 : Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity. Display image from tag /3, host checks pass; display-panel-series-boot passed (run 9). Display retirement read 2026-11-30, NOT a host step: dt/msm8998-google-walleye-display.dts and build/walleye-display-late.config are still read by build-display-late.sh (the NFC ramdisk build, kernel/README.md) and the panel-series image's kernel config is walleye.config + walleye-display-late.config, not the tag's defconfig. Next: an 'arm64: defconfig: Enable' commit for the display set on the panel topic, a kernel and image from the tag with no fragment, one keeper run of display-boot-clean; then delete the two dt/ display files, both display configs and build-display-late.sh (and its users) in that change. Then NFC, modem, touch, UFS the same way.
