@@ -16377,6 +16377,9 @@ Status
 Note
 : Run 13 (2026-11-30, research walleye-messagebus-run-reads-empty-machine-id): the messagebus user and group are in the root now, dbus still does not start: /etc/machine-id is an empty file and dbus-uuidgen --ensure refuses it (modemmanager and polkit follow). Next: osfact pack leaves /etc/machine-id absent or writes a valid id (lab-tools item), then repeat the run. Also open, for walleye-root-syslog-and-qrtr-order: tqftpserv fails at boot, ok by hand (/var/run/supervise-*.pid missing); rmtfs stopped at boot.
 
+Waits
+: lab-tools item osfact-machine-id-absent-for-openrc (docs): osfact packs /etc/machine-id empty and dbus-uuidgen --ensure refuses it; run 13 (PR 1633, research walleye-messagebus-run-reads-empty-machine-id) and the author's look (research walleye-osfact-0-16-root-login-witnessed) show it. Then the keeper repeats the run.
+
 About
 : walleye-bootimage
 
