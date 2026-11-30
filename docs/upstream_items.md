@@ -341,13 +341,19 @@ Form
 : information
 
 State
-: draft
+: sent
 
 From work
 : walleye-upstream-tested-by-drafts
 
 About
 : walleye-bootimage
+
+Sent on
+: 2026-11-30
+
+Forwarded
+: <20261130170855.3784416-2-grenudi@gmail.com>
 
 Bug
 : https://lore.kernel.org/linux-pm/20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com/
@@ -356,7 +362,7 @@ Waits
 : the author sends it (~/kernel-send/replies, docs upstream/SENDING.md 'Replies'); prepared and dry-run by the Top 2026-11-30, not sent
 
 Note
-: Prepared, not sent: ~/kernel-send/replies/icc-msm8998-baryshkov.eml (In-Reply-To the cover letter). Claims only: providers probe, MDSS and USB paths resolve (research walleye-upstream-tries-phone-run-both-images-boot). Sent by the author's own command; no agent sends mail.
+: Sent by the author 2026-11-30 18:08 +0100 through Gmail (250), recipients as in the file; threaded to 20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com. Next: lore shows it under the thread; replies followed by the lore watch.
 
 Last update
 : 2026-11-30
@@ -372,13 +378,19 @@ Form
 : information
 
 State
-: draft
+: sent
 
 From work
 : walleye-upstream-tested-by-drafts
 
 About
 : walleye-bootimage
+
+Sent on
+: 2026-11-30
+
+Forwarded
+: <20261130170855.3784416-1-grenudi@gmail.com>
 
 Bug
 : https://lore.kernel.org/linux-clk/20261019-msm8998-fix-clocks-v1-0-370949e4d8a0@oss.qualcomm.com/
@@ -387,7 +399,7 @@ Waits
 : the author sends it (~/kernel-send/replies, docs upstream/SENDING.md 'Replies'); prepared and dry-run by the Top 2026-11-30, not sent
 
 Note
-: Prepared, not sent: ~/kernel-send/replies/clk-msm8998-fixes-baryshkov.eml (In-Reply-To the cover letter). Claims only: boots without clk_ignore_unused, none of the series' clocks listed in clk_summary; no control boot of the base, said in the reply. Sent by the author's own command; no agent sends mail.
+: Sent by the author 2026-11-30 18:08 +0100 through Gmail (250), recipients as in the file; threaded to 20261019-msm8998-fix-clocks-v1-0-370949e4d8a0@oss.qualcomm.com. Next: lore shows it under the thread; replies followed by the lore watch.
 
 Last update
 : 2026-11-30
@@ -403,13 +415,19 @@ Form
 : information
 
 State
-: draft
+: sent
 
 From work
 : walleye-upstream-tested-by-drafts
 
 About
 : walleye-bootimage
+
+Sent on
+: 2026-11-30
+
+Forwarded
+: <20261130170855.3784416-3-grenudi@gmail.com>
 
 Bug
 : https://lore.kernel.org/linux-pm/20260909-topic-icc_rpm_smd_qol-v1-0-6dc5b5e97626@oss.qualcomm.com/
@@ -418,7 +436,7 @@ Waits
 : the author sends it (~/kernel-send/replies, docs upstream/SENDING.md 'Replies'); prepared and dry-run by the Top 2026-11-30, not sent
 
 Note
-: A private copy reached Konrad Dybcio 2026-11-30 17:59 +0100 (Message-ID <20261130165946.3774451-1-grenudi@gmail.com>), not on the lists: a self-test with --to=self --suppress-cc=all still added the file's To: header (the Top's command; docs upstream/SENDING.md now strips To:/Cc: first). The list reply is still to be sent by the author.
+: Sent by the author 2026-11-30 18:08 +0100 through Gmail (250), recipients as in the file; threaded to 20260909-topic-icc_rpm_smd_qol-v1-0-6dc5b5e97626@oss.qualcomm.com. Konrad Dybcio already had a private copy at 17:59 (<20261130165946.3774451-1-grenudi@gmail.com>) from a self-test that kept the file's To:. Next: lore shows it under the thread; replies followed by the lore watch.
 
 Last update
 : 2026-11-30
