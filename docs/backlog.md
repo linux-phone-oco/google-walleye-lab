@@ -16431,10 +16431,7 @@ Status
 : open
 
 Note
-: Orchestration 2026-11-30; until it lands, keepers send the way back by hand.
-
-Waits
-: bin/install-osfact.sh at osfact 0.10.0 or later (lab-tools #572; rhizoid's bump, or OSFACT_VERSION meanwhile)
+: Coordinator 2026-11-30 (the Top: don't hold the lab idle): if bin/install-osfact.sh still reads 0.9.0, move it to 0.10.0 by hand in this change (the one pin), then declare after = "way-back". Orchestration 2026-11-30; until it lands, keepers send the way back by hand.
 
 About
 : walleye-bootimage
