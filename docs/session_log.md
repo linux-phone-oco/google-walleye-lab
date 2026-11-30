@@ -12454,3 +12454,21 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-1130-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 6 of display-panel-series-xdtb (20261130-100804): 12 of 12 modules, SMMU on, signs 0, c994000.dsi bound, panel driver bound to c994000.dsi.0, connector connected, drm up; nothing flashed; way back Android slot b, adb device; stock kept z21
+
+Considered
+: next: diff the panel-series dtb against B-r5-smmu-id's over the whole tree (not only the display subtree) to find what keeps the DSI host deferred; coordinator decides
+
+About
+: walleye-display-s6e3fa5

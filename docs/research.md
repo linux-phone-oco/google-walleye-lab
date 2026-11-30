@@ -10819,3 +10819,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-display-panel-series-xdtb-run-6-dsi-bound"></a>
+### walleye-display-panel-series-xdtb-run-6-dsi-bound
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series-xdtb (used by run 6, 20261130-100804): c994000.dsi bound, panel-samsung-s6e3fa5 bound to c994000.dsi.0, DSI-1 connected, drm up; the cause of the defer is in the dtb
+
+Question
+: Does the panel-series kernel and ramdisk (tag v7.3/3) with B-r5-smmu-id's known-good dtb bind c994000.dsi?
+
+Found
+: 12 of 12 modules, SMMU on, faults 0, rcg 0, dsi -110 0; msm_dpu bound c994000.dsi; the mipi-dsi device c994000.dsi.0 has the s6e3fa5 driver; connector connected, drm initialized, CRTC thread present; panel_bound and crtc_active not judged by the procedure (no captured text yet). Nothing flashed; way back Android slot b, adb device; pstore empty (nothing to read). So the kernel and modules are fine; the panel-series dtb differs from the known-good one in a way that keeps the DSI host deferred. Readings: ~/lab-material/walleye/display-smmu-on-20261130-100804/. Next: diff the two dtbs by decompiled text on the host (the earlier diff compared the display subtree and aliases only; look at the whole tree: regulators, pinctrl, clocks the DSI node references).
+
+About
+: walleye-display-s6e3fa5
