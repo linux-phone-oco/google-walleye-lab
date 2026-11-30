@@ -17146,10 +17146,10 @@ Rank
 ### osfact pinned to 0.17.0 (README skipped since 0.16.1, /etc/machine-id absent for OpenRC since 0.17.0); tests/host/osfact-pack-env.sh drops its copy-without-README step; the root rebuilt
 
 Status
-: open
+: done
 
 Note
-: From orchestration via the Top 2026-11-30: osfact 0.16.1 skips a folder's README.md (lab-tools #613); osfact 0.17.0 leaves /etc/machine-id absent for OpenRC (lab-tools #617, item osfact-machine-id-absent-for-openrc). Then the keeper reruns walleye-root-messagebus-user.
+: Done 2026-11-30: pin 0.17.0, pack env without the copy, machine-id expected absent; the four osfact host tests pass on the lab (root.tar.gz 4add3a52, packs equal). The keeper reruns walleye-root-messagebus-user next.
 
 About
 : walleye-bootimage

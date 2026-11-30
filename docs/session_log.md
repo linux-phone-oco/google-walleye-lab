@@ -12847,3 +12847,24 @@ Done
 
 Considered
 : next: osfact pack: machine-id absent or valid, then repeat the run; display-late-probe-poll-stripes-rc, fingerprint-spi-hwid; deep-sleep-baseline needs a meter
+
+---
+
+
+<a id="2026-11-30-builder-osfact-0-17-0"></a>
+### osfact pinned to 0.17.0
+
+Entry date
+: 2026-11-30
+
+Done
+: bin/install-osfact.sh pins 0.17.0 (the CI stand-in test uses its own versions, unchanged, passes). tests/host/osfact-pack-env.sh no longer copies lab-tools' parts/ without README.md: COMMONS is the checkout at tag osfact-v0.17.0 (README skipped since 0.16.1, lab-tools #613). osfact-alpine-profile.sh now expects NO /etc/machine-id in the root (absent for OpenRC since 0.17.0, lab-tools #617). Version words in the four osfact host tests read 0.17.0. Run on the lab with osfact 0.17.0, lab-tools at osfact-v0.17.0, BUILT=walleye-build/osfact-display-nfc/parts: osfact-alpine-profile (two packs equal, root.tar.gz 4add3a52, messagebus user kept, no machine-id), osfact-install-from-android, osfact-services-read, osfact-switch-root-plan all pass.
+
+Considered
+: Asserting machine-id absent in the root's file list, from the item's proof and lab-tools #617.
+
+Rejected
+: Keeping the README-less copy as a guard: 0.16.1 skips the README itself, the copy only hid a regression.
+
+About
+: walleye-bootimage

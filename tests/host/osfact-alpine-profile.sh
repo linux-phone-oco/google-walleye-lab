@@ -1,8 +1,8 @@
 #!/bin/sh
-# walleye-profile-drops-script-glue, run on the lab host: does walleye's Alpine root pack, since osfact 0.16.0, from the ONE Alpine distribution file of lab-tools plus
+# walleye-profile-drops-script-glue, run on the lab host: does walleye's Alpine root pack, since osfact 0.17.0, from the ONE Alpine distribution file of lab-tools plus
 # this lab's parts (core, modem, lab/usb-access) and the commons' qcom/modem-userland, with no hand script glue (no profile of its own, no [[file]] of a distribution, no
 # [[link_list]], no user entry)? Passes only when (1) rootfs/osfact-alpine.toml is gone and no file of rootfs/ is a distro profile, (2) `osfact pack now` built its root twice equal
-# (its own line "built twice: equal") and two packs agree on every sha256 (rootfs.img, boot.img, root.tar.gz), (3) root.tar.gz holds /sbin/init, the messagebus user in
+# (its own line "built twice: equal") and two packs agree on every sha256 (rootfs.img, boot.img, root.tar.gz), (3) root.tar.gz holds /sbin/init, no /etc/machine-id (absent for OpenRC since osfact 0.17.0, lab-tools #617), the messagebus user in
 # etc/passwd (made by dbus's own install script under the emulator, never typed), and - for each service a part names (modemmanager, rmtfs, tqftpserv, dnsmasq) and each base
 # service of the distribution (udev, udev-trigger, udev-settle, udev-postmount, dbus, sshd, networking) - its runlevel link into /etc/init.d/NAME and that init script,
 # and (4) each [[file]] of the lab's parts is in the root. The expected services are read from the distribution file's [services] and the parts' `services`, not retyped.
@@ -10,7 +10,7 @@
 # Prints `pass|fail|skip walleye-profile-drops-script-glue root DETAIL`; exit 0 only on pass.
 # Sources of what is expected: the item's proof (data/backlog.json walleye-profile-drops-script-glue), lab-tools osfact/docs/design.md section 4 (walleye's parts) and the
 # fixtures tests/fixtures/apk/init-scripts of osfact (each service's -openrc package ships /etc/init.d/NAME).
-# Environment: OSFACT (osfact 0.16.0), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.16.0), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
+# Environment: OSFACT (osfact 0.17.0), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.17.0), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-profile-drops-script-glue root $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, LAB_TOOLS=folder, BUILT=folder and OUT=folder: not known yet"
@@ -31,7 +31,7 @@ mkdir "$OUT/x" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" ./etc/passwd || 
 grep -q '^messagebus:' "$OUT/x/etc/passwd" || say fail "the root has no messagebus user (dbus's install script did not run)"
 mkdir "$OUT/g" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/g" ./etc/group || say fail "etc/group not extractable"
 grep -q "^messagebus:" "$OUT/g/etc/group" || say fail "the root has no messagebus group"
-grep -qxF "./etc/machine-id" "$OUT/root.list" || say fail "the root has no etc/machine-id (emptied for the first boot)"
+! grep -qxF "./etc/machine-id" "$OUT/root.list" || say fail "the root has /etc/machine-id: osfact 0.17.0 leaves it absent for OpenRC (lab-tools #617)"
 # the services: the distribution's [services] lists and every part's `services`
 { awk '/^\[services\]/{e=1;next} /^\[/{e=0} e' "$DISTRO" | grep -o '"[^"]*"' | tr -d '"'
   for p in core modem lab/usb-access; do grep -h '^services' "$HERE/parts/$p.toml" | grep -o '"[^"]*"' | tr -d '"'; done
