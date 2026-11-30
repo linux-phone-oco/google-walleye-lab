@@ -16272,7 +16272,7 @@ Note
 : Keeper run 2026-11-30 (research walleye-osfact-services-run-reads-why): the read works (device.toml's check now sh -c '...': osfact sends each word quoted, a bare && failed run 1). rc-status: udev, udev-trigger, udev-settle, udev-postmount, dnsmasq, sshd, networking, rmtfs started; dbus stopped (checkpath: owner root:messagebus not found: no messagebus user, no /etc/machine-id in the packed root), modemmanager stopped (needs dbus, polkit); tqftpserv failed at boot yet starts by hand (why not known yet: CONFIG_QRTR=m, no log, no syslog in the profile). Proof not met until dbus, modemmanager, tqftpserv start: items walleye-root-messagebus-user, walleye-root-syslog-and-qrtr-order. pd-mapper and neard not known yet (lab-tools). The way back is by hand still (osfact-pack-declares-after).
 
 Blocked by
-: walleye-root-messagebus-user,walleye-root-syslog-and-qrtr-order
+: walleye-root-syslog-and-qrtr-order
 
 About
 : walleye-bootimage
