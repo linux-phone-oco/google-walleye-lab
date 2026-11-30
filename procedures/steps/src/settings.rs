@@ -265,14 +265,18 @@ impl Settings {
 
     /// The SMMU-on display try's settings, read from the device's `device.toml` (call after `procedure(...)`).
     pub fn for_display_smmu(image: Option<String>) -> Settings {
-        Settings::read_linked(
-            Try::DisplaySmmu,
-            &|k| dev(k).to_string(),
-            &|k| match (k, &image) {
-                ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
-                _ => proc(k).to_string(),
-            },
-        )
+        let mut s = Settings::read_linked(Try::DisplaySmmu, &|k| dev(k).to_string(), &|k| match (
+            k, &image,
+        ) {
+            ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
+            _ => proc(k).to_string(),
+        });
+        // an image whose init loads another number of display modules says so itself (`modules_of_IMAGE` in the procedure's table); the procedure's `modules` is the default
+        let path = s.lab.join("device.toml");
+        let text =
+            std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        s.modules = modules_for(&text, &s.image_name, s.modules);
+        s
     }
 
     /// The osfact display-and-NFC boot's settings (one image, both parts read in one boot): the keys of the SMMU-on display try (image, delay, modules) from its own procedure table; the NFC half
@@ -1019,6 +1023,44 @@ impl Settings {
     }
 }
 
+/// The number of display modules an image's init loads when the procedure's table has `modules_of_IMAGE`, none when it does not (the procedure's `modules` then stands).
+/// `device_toml` is the file's text, `procedure` the procedure's name as `procedure(...)` takes it; a value that is not a whole number is an error, never a silent default.
+pub fn image_modules(
+    device_toml: &str,
+    procedure: &str,
+    name: &str,
+) -> Result<Option<u64>, String> {
+    let raw: toml::Value = device_toml
+        .parse()
+        .map_err(|e| format!("device.toml does not parse: {e}"))?;
+    let table: Vec<String> = procedure
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_ascii_lowercase)
+        .collect();
+    let Some(v) = raw
+        .get("procedures")
+        .and_then(|p| p.get(table.join("-")))
+        .and_then(|p| p.get(format!("modules_of_{name}")))
+    else {
+        return Ok(None);
+    };
+    v.as_integer()
+        .and_then(|n| u64::try_from(n).ok())
+        .map(Some)
+        .ok_or(format!(
+            "[procedures.{}] modules_of_{name} in device.toml is not a whole number: {v}",
+            table.join("-")
+        ))
+}
+
+/// The module count the SMMU-on display try checks for an image: its `modules_of_IMAGE`, else the procedure's `default`; a bad value ends the run naming it.
+pub fn modules_for(device_toml: &str, image: &str, default: u64) -> u64 {
+    image_modules(device_toml, DISPLAY_SMMU_PROCEDURE, image)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .unwrap_or(default)
+}
+
 /// A path with a leading `~/` taken from the home folder.
 fn home_path(text: &str) -> PathBuf {
     match text.strip_prefix("~/") {
@@ -1108,6 +1150,58 @@ mod tests {
         assert_eq!((b.modules, b.image_sha256.as_str()), (13, "e4c8"));
         assert!(b.out.ends_with(format!("display-boot-{}", b.day)));
         assert_eq!((b.hold, b.module_pause), (60, 0));
+    }
+
+    /// The defconfig image's init loads 15 display modules (its ramdisk's list; run 1 said "15 modules ok" and check 10 stopped against 12): the procedure's table says 15 for it,
+    /// says nothing for the panel-series image, which keeps the procedure's 12.
+    #[test]
+    fn an_image_may_say_its_own_module_count_and_the_procedures_stays_the_default() {
+        let text =
+            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
+                .unwrap();
+        let of = |image: &str| image_modules(&text, DISPLAY_SMMU_PROCEDURE, image);
+        assert_eq!(of("display-panel-series-defconfig"), Ok(Some(15)));
+        assert_eq!(of("display-panel-series"), Ok(None));
+        let raw: toml::Value = text.parse().unwrap();
+        let own = &raw["procedures"]["display-smmu-on-on-the-pixel-2"];
+        assert_eq!(own["modules"].as_integer(), Some(12));
+        assert_eq!(own["image"].as_str(), Some("display-panel-series"));
+    }
+
+    /// The wiring: the count the try checks is the image's own when it has one (also for an image WALLEYE_BOOT_IMAGE names), else the procedure's; and every `modules_of_*` key names a declared image (a typo would leave 12).
+    #[test]
+    fn the_try_checks_the_images_count_and_every_modules_of_key_names_an_image() {
+        let text =
+            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
+                .unwrap();
+        assert_eq!(modules_for(&text, "display-panel-series-defconfig", 12), 15);
+        assert_eq!(modules_for(&text, "display-panel-series", 12), 12);
+        let raw: toml::Value = text.parse().unwrap();
+        for key in raw["procedures"]["display-smmu-on-on-the-pixel-2"]
+            .as_table()
+            .unwrap()
+            .keys()
+        {
+            if let Some(image) = key.strip_prefix("modules_of_") {
+                assert!(
+                    raw["images"].get(image).is_some(),
+                    "{key} names no [images.{image}]"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_module_count_that_is_no_whole_number_is_named() {
+        let of = |text: &str| image_modules(text, DISPLAY_SMMU_PROCEDURE, "x");
+        let head = "[procedures.display-smmu-on-on-the-pixel-2]\n";
+        assert!(of(&format!("{head}modules_of_x = \"fifteen\"\n"))
+            .unwrap_err()
+            .contains("modules_of_x"));
+        assert!(of(&format!("{head}modules_of_x = -1\n")).is_err());
+        assert_eq!(of(&format!("{head}modules_of_y = 15\n")), Ok(None));
+        assert_eq!(of("[images.x]\npath = \"p\"\n"), Ok(None));
+        assert_eq!(of(&format!("{head}modules_of_x = 15\n")), Ok(Some(15)));
     }
 
     /// Every key the program reads is in this lab's real device.toml (a renamed key fails here, not at the author's dry run).

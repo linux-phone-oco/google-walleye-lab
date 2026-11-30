@@ -5329,3 +5329,31 @@ Amends
 
 Scope
 : walleye images: tests/host/dtb-overlay-targets-stubbed.sh
+
+
+<a id="2026-11-30-walleye-display-modules-per-image-flat-key"></a>
+### 2026-11-30-walleye-display-modules-per-image-flat-key
+
+Date
+: 2026-11-30
+
+Brief
+: The SMMU-on display try reads an image's module count from modules_of_IMAGE in its procedure table, default the procedure's modules
+
+Decision
+: device.toml [procedures.display-smmu-on-on-the-pixel-2] gains modules_of_display-panel-series-defconfig = 15; Settings::for_display_smmu applies modules_for(). An image without the key keeps modules = 12.
+
+Why
+: The item named an optional modules key on [images.NAME]; lpoco-lab 0.55.16/0.56.1 refuses it (unknown field) and refuses a nested table under a procedure (ProcValue is scalar), seen in check-device-toml and the dry run. The 15 is run 1's count (research walleye-display-defconfig-image-run-1-clean-count-stop). Tests: both images' counts, wiring, every modules_of_ key names an image.
+
+Rejected
+: modules in [images.NAME]: schema refuses it, and a schema change is lab-tools' (ask lab-tools-builder if wanted); a nested image_modules table: refused; one procedure per image: the named-image boot decision rejects it.
+
+About
+: walleye-display-s6e3fa5
+
+Scope
+: walleye display procedure; lab-tools lpoco-lab schema
+
+Tracked by
+: walleye-display-modules-want-per-image

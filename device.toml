@@ -865,7 +865,10 @@ modules = 13                        # the display modules each init loads, each 
 [procedures.display-smmu-on-on-the-pixel-2]
 image = "display-panel-series"            # the name of its [images.NAME] (path, sha256)
 delay = 5                           # seconds of uptime at which the init loads the display modules (B-r5's own, in /display-delay)
-modules = 12                        # the display modules the init must say ok for
+modules = 12                        # the display modules the init must say ok for (the default: an image without its modules_of_IMAGE)
+# An image whose init loads another number of display modules says so as modules_of_IMAGE (the [images.NAME] table and a nested table here are lpoco-lab's schema and refuse a `modules`); the image the run boots (WALLEYE_BOOT_IMAGE or `image`) reads its own, else `modules` stands.
+# display-panel-series-defconfig: the tag's 15 (its ramdisk's list; run 1 said "15 modules ok" and check 10 stopped against 12: item walleye-display-modules-want-per-image).
+modules_of_display-panel-series-defconfig = 15
 
 # The osfact display-and-NFC boot (procedures/osfact-display-nfc-on-the-pixel-2.rs; item walleye-osfact-image-display-and-nfc): the image `image` names is booted once from memory (UFS off by the gate, nothing flashed); in that one boot the display's signs
 # (as display-smmu-on reads them: 13 modules at the delay, no passthrough, no SMMU fault, connected, drm up) and the NFC's (nfc-present, the nxp-nci lines, nfc0 opened) are read. The root is not pushed here: both parts live in the ramdisk. No go and no ssh key.
