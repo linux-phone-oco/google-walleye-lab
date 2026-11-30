@@ -16372,10 +16372,10 @@ Rank
 ### walleye's osfact Alpine profile gives the root a messagebus user and group and /etc/machine-id, so dbus starts (and ModemManager can)
 
 Status
-: open
+: done
 
 Note
-: Run 13 (2026-11-30, research walleye-messagebus-run-reads-empty-machine-id): the messagebus user and group are in the root now, dbus still does not start: /etc/machine-id is an empty file and dbus-uuidgen --ensure refuses it (modemmanager and polkit follow). Next: osfact pack leaves /etc/machine-id absent or writes a valid id (lab-tools item), then repeat the run. Also open, for walleye-root-syslog-and-qrtr-order: tqftpserv fails at boot, ok by hand (/var/run/supervise-*.pid missing); rmtfs stopped at boot.
+: proven by run 14 (research walleye-machine-id-absent-run-dbus-modemmanager-start): rc-status shows dbus and modemmanager started. tqftpserv failing at boot is walleye-root-syslog-and-qrtr-order's.
 
 Blocked by
 : walleye-osfact-0-16-1-readme
