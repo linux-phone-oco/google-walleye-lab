@@ -1,0 +1,591 @@
+~ #  00:00:30 up 0 min,  0 users,  load average: 0.00, 0.00, 0.00
+---icc
+ node                                  tag          avg         peak
+--------------------------------------------------------------------
+master_gnoc_bimc                                      0        76800
+  c900000.display-subsystem              7            0        76800
+  a8f8800.usb                            7            0        40000
+master_oxili                                          0            0
+master_mnoc_bimc                                 605282       800000
+  c900000.display-subsystem              7       302641       800000
+  c900000.display-subsystem              7       302641       800000
+  c900000.display-subsystem              7            0       400000
+  c900000.display-subsystem              7            0       400000
+master_snoc_bimc                                 240000       700000
+  a8f8800.usb                            7       240000       700000
+slave_ebi                                        845282       800000
+  c900000.display-subsystem              7       302641       800000
+  c900000.display-subsystem              7       302641       800000
+  c900000.display-subsystem              7            0       400000
+  c900000.display-subsystem              7            0       400000
+  a8f8800.usb                            7       240000       700000
+slave_hmss_l3                                         0            0
+slave_bimc_snoc_0                                     0        76800
+  c900000.display-subsystem              7            0        76800
+  a8f8800.usb                            7            0        40000
+slave_bimc_snoc_1                                     0            0
+master_snoc_cnoc                                      0        76800
+  c900000.display-subsystem              7            0        76800
+  a8f8800.usb                            7            0        40000
+master_qdss_dap                                       0            0
+slave_cnoc_a2noc                                      0            0
+slave_ssc_cfg                                         0            0
+slave_mpm                                             0            0
+slave_pmic_arb                                        0            0
+slave_tlmm_north                                      0            0
+slave_pimem_cfg                                       0            0
+slave_imem_cfg                                        0            0
+slave_message_ram                                     0            0
+slave_skl                                             0            0
+slave_bimc_cfg                                        0            0
+slave_prng                                            0            0
+slave_a2noc_cfg                                       0            0
+slave_ipa                                             0            0
+slave_tcsr                                            0            0
+slave_snoc_cfg                                        0            0
+slave_clk_ctl                                         0            0
+slave_glm                                             0            0
+slave_spdm                                            0            0
+slave_gpuss_cfg                                       0            0
+slv_cnoc_mnoc_cfg                                     0            0
+slave_qm_cfg                                          0            0
+slave_mss_cfg                                         0            0
+slave_ufs_cfg                                         0            0
+slave_tlmm_west                                       0            0
+slave_a1noc_cfg                                       0            0
+slave_ahb2phy                                         0            0
+slave_blsp_2                                          0            0
+slave_pdm                                             0            0
+slave_usb3_0                                          0        40000
+  a8f8800.usb                            7            0        40000
+slave_a1noc_smmu_cfg                                  0            0
+slave_blsp_1                                          0            0
+slave_sdcc_2                                          0            0
+slave_sdcc_4                                          0            0
+slave_tsif                                            0            0
+slave_qdss_cfg                                        0            0
+slave_tlmm_east                                       0            0
+slave_cnoc_mnoc_mmss_cfg                              0        76800
+  c900000.display-subsystem              7            0        76800
+slave_srvc_cnoc                                       0            0
+master_hmss                                           0            0
+master_qdss_bam                                       0            0
+master_snoc_cfg                                       0            0
+master_bimc_snoc_0                                    0        76800
+  c900000.display-subsystem              7            0        76800
+  a8f8800.usb                            7            0        40000
+master_bimc_snoc_1                                    0            0
+master_a1noc_snoc                                240000       700000
+  a8f8800.usb                            7       240000       700000
+master_a2noc_snoc                                     0            0
+master_qdss_etr                                       0            0
+slave_hmss                                            0            0
+slave_lpass                                           0            0
+slave_wlan                                            0            0
+slave_snoc_bimc                                  240000       700000
+  a8f8800.usb                            7       240000       700000
+slave_snoc_cnoc                                       0        76800
+  c900000.display-subsystem              7            0        76800
+  a8f8800.usb                            7            0        40000
+slave_imem                                            0            0
+slave_pimem                                           0            0
+slave_qdss_stm                                        0            0
+slave_pcie_0                                          0            0
+slave_srvc_snoc                                       0            0
+master_pcie_0                                         0            0
+master_usb3                                      240000       700000
+  a8f8800.usb                            7       240000       700000
+master_ufs                                            0            0
+master_blsp_2                                         0            0
+slave_a1noc_snoc                                 240000       700000
+  a8f8800.usb                            7       240000       700000
+master_ipa                                            0            0
+master_cnoc_a2noc                                     0            0
+master_sdcc_2                                         0            0
+master_sdcc_4                                         0            0
+master_a2noc_tsif                                     0            0
+master_blsp_1                                         0            0
+master_crvirt_a2noc                                   0            0
+master_crypto_c0                                      0            0
+slave_a2noc_snoc                                      0            0
+slave_crvirt_a2noc                                    0            0
+master_apps_proc                                      0        76800
+  c900000.display-subsystem              7            0        76800
+  a8f8800.usb                            7            0        40000
+slave_gnoc_bimc                                       0        76800
+  c900000.display-subsystem              7            0        76800
+  a8f8800.usb                            7            0        40000
+master_cnoc_mnoc_cfg                                  0            0
+master_cpp                                            0            0
+master_jpeg                                           0            0
+master_mdp_p0                                    302641       800000
+  c900000.display-subsystem              7       302641       800000
+  c900000.display-subsystem              7            0       400000
+master_mdp_p1                                    302641       800000
+  c900000.display-subsystem              7       302641       800000
+  c900000.display-subsystem              7            0       400000
+master_rotator                                        0            0
+master_venus                                          0            0
+master_vfe                                            0            0
+master_venus_vmem                                     0            0
+slave_mnoc_bimc                                  605282       800000
+  c900000.display-subsystem              7       302641       800000
+  c900000.display-subsystem              7       302641       800000
+  c900000.display-subsystem              7            0       400000
+  c900000.display-subsystem              7            0       400000
+slave_vmem                                            0            0
+slave_srvc_mnoc                                       0            0
+master_cnoc_mnoc_mmss_cfg                             0        76800
+  c900000.display-subsystem              7            0        76800
+slave_camera_cfg                                      0            0
+slave_camera_throttle_cfg                             0            0
+slave_misc_cfg                                        0            0
+slave_venus_throttle_cfg                              0            0
+slave_venus_cfg                                       0            0
+slave_vmem_cfg                                        0            0
+slave_mmss_clk_xpu_cfg                                0            0
+slave_mmss_clk_cfg                                    0            0
+slave_display_cfg                                     0        76800
+  c900000.display-subsystem              7            0        76800
+slave_display_throttle_cfg                            0            0
+slave_smmu_cfg                                        0            0
+---clk
+                                 enable  prepare  protect                                duty  hardware                            connection
+   clock                          count    count    count        rate   accuracy phase  cycle    enable   consumer                         id
+---------------------------------------------------------------------------------------------------------------------------------------------
+ gcc_mss_q6_bimc_axi_clk             1       1        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ hlos1_vote_lpass_adsp_smmu_clk      0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ hlos1_vote_lpass_core_smmu_clk      0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_im_sleep_clk                    0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_bimc_gfx_clk                    0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_mss_mnoc_bimc_axi_clk           0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_mss_snoc_axi_clk                0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_mss_gpll0_div_clk_src           0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_boot_rom_ahb_clk                0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_mss_cfg_ahb_clk                 0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_usb_phy_cfg_ahb2phy_clk         1       1        0        0           0          0     50000      Y   c012000.phy                     cfg_ahb                  
+                                                                                                           deviceless                      no_connection_id         
+ gcc_usb3_phy_pipe_clk               0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_usb30_sleep_clk                 1       1        0        0           0          0     50000      Y   usb@a8f8800                     no_connection_id         
+                                                                                                           deviceless                      no_connection_id         
+ gcc_ufs_tx_symbol_0_clk             0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_ufs_rx_symbol_1_clk             0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_ufs_rx_symbol_0_clk             0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_ufs_phy_aux_clk                 0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_ufs_ice_core_clk                0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_ufs_ahb_clk                     0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_tsif_inactivity_timers_clk      0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_tsif_ahb_clk                    0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_sdcc4_ahb_clk                   0       0        0        0           0          0     50000      N   1700000.interconnect            sdcc4_ahb                
+                                                                                                           deviceless                      no_connection_id         
+ gcc_sdcc2_ahb_clk                   0       0        0        0           0          0     50000      N   1700000.interconnect            sdcc2_ahb                
+                                                                                                           deviceless                      no_connection_id         
+ gcc_prng_ahb_clk                    0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_pdm_xo4_clk                     0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_pdm_ahb_clk                     0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_pcie_0_slv_axi_clk              0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_pcie_0_pipe_clk                 0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_pcie_0_mstr_axi_clk             0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_pcie_0_cfg_ahb_clk              0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_mss_at_clk                      0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_mmss_sys_noc_axi_clk            0       0        0        0           0          0     50000      N   1620000.interconnect            iface                    
+                                                                                                           deviceless                      no_connection_id         
+ gcc_mmss_noc_cfg_ahb_clk            1       1        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_hmss_trig_clk                   0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_hmss_at_clk                     0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_gpu_cfg_ahb_clk                 1       1        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_gpu_bimc_gfx_clk                0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_blsp2_sleep_clk                 0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_blsp2_ahb_clk                   0       1        0        0           0          0     50000      N   c1b0000.serial                  iface                    
+                                                                                                           c184000.dma-controller          bam_clk                  
+                                                                                                           1660000.interconnect            blsp2_ahb                
+                                                                                                           deviceless                      no_connection_id         
+ gcc_blsp1_sleep_clk                 0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_blsp1_ahb_clk                   0       1        0        0           0          0     50000      N   c144000.dma-controller          bam_clk                  
+                                                                                                           1700000.interconnect            blsp1_ahb                
+                                                                                                           deviceless                      no_connection_id         
+ gcc_bimc_mss_q6_axi_clk             0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_bimc_hmss_axi_clk               0       0        0        0           0          0     50000      N   deviceless                      no_connection_id         
+ gcc_apss_qdss_tsctr_div8_clk        0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_apss_qdss_tsctr_div2_clk        0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ gcc_aggre1_noc_xo_clk               0       0        0        0           0          0     50000      Y   deviceless                      no_connection_id         
+ xo_board                            3       3        0        19200000    0          0     50000      Y   deviceless                      no_connection_id         
+    ln_bb_clk2_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk2_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk3_a_pin                    0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk3_pin                      0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk3_a                        0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk3                          0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk2_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk2                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    div_clk3_a                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    div_clk3                         0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ce1_a_clk                        0       0        0        2147483647  0          0     50000      Y      deviceless                      no_connection_id         
+    ce1_clk                          0       0        0        2147483647  0          0     50000      Y      deviceless                      no_connection_id         
+    ipa_a_clk                        0       0        0        2147483647  0          0     50000      Y      deviceless                      no_connection_id         
+    ipa_clk                          0       0        0        2147483647  0          0     50000      Y      1700000.interconnect            ipa                      
+                                                                                                              deviceless                      no_connection_id         
+    div_clk2_a                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    div_clk2                         0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    div_clk1_a                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    div_clk1                         0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk2_a_pin                    0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk2_pin                      0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk1_a_pin                    0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk1_pin                      0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk2_a                        0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk2                          0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk1_a                        0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    rf_clk1                          0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    qdss_a_clk                       0       0        0        2147483647  0          0     50000      Y      deviceless                      no_connection_id         
+    qdss_clk                         0       0        0        2147483647  0          0     50000      Y      deviceless                      no_connection_id         
+    pcnoc_a_clk                      1       1        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    pcnoc_clk                        0       0        0        2147483647  0          0     50000      Y      deviceless                      no_connection_id         
+    bi_tcxo_a                        1       1        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    bi_tcxo                          9       9        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+       ahb_clk_src                   4       4        0        19200000    0          0     50000      Y         1740000.interconnect:interconnect-mnoc-ahb  bus                      
+                                                                                                                 deviceless                      no_connection_id         
+          vmem_ahb_clk               0       0        0        19200000    0          0     50000      Y            deviceless                      no_connection_id         
+          bimc_smmu_ahb_clk          1       1        0        19200000    0          0     50000      Y            iommu@cd00000                   no_connection_id         
+                                                                                                                    deviceless                      no_connection_id         
+          mnoc_ahb_clk               2       2        0        19200000    0          0     50000      Y            display-controller@c901000      no_connection_id         
+                                                                                                                    1740000.interconnect            iface                    
+                                                                                                                    iommu@cd00000                   no_connection_id         
+                                                                                                                    deviceless                      no_connection_id         
+          fd_ahb_clk                 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_cpp_vbif_ahb_clk     0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_vfe_vbif_ahb_clk     0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_cpp_ahb_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_vfe1_ahb_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_vfe0_ahb_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_jpeg_ahb_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_micro_ahb_clk        0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_ahb_clk              0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_top_ahb_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_cci_ahb_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_ispif_ahb_clk        0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi3_ahb_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi2_ahb_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi1_ahb_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi0_ahb_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          mdss_hdmi_dp_ahb_clk       0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          mdss_ahb_clk               4       4        0        19200000    0          0     50000      Y            c994000.dsi                     iface                    
+                                                                                                                    c994000.dsi                     iface                    
+                                                                                                                    display-controller@c901000      no_connection_id         
+                                                                                                                    c994400.phy                     iface                    
+                                                                                                                    display-subsystem@c900000       no_connection_id         
+                                                                                                                    deviceless                      no_connection_id         
+          video_ahb_clk              0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          misc_ahb_clk               0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       dsi0vco_clk                   1       1        0        1667327929  0          0     50000      Y         deviceless                      no_connection_id         
+          dsi0_pll_out_div_clk       1       1        0        416831983   0          0     50000      Y            deviceless                      no_connection_id         
+             dsi0_pll_post_out_div_clk 0       0        0        104207995   0          0     50000      Y               deviceless                      no_connection_id         
+             dsi0_pll_bit_clk        2       2        0        416831983   0          0     50000      Y               deviceless                      no_connection_id         
+                dsi0_pclk_mux        1       1        0        416831983   0          0     50000      Y                  deviceless                      no_connection_id         
+                   dsi0_phy_pll_out_dsiclk 1       1        0        138943995   0          0     50000      Y                     deviceless                      no_connection_id         
+                      pclk0_clk_src  1       1        0        138943995   0          0     50000      Y                        deviceless                      no_connection_id         
+                         mdss_pclk0_clk 1       1        0        138943995   0          0     50000      Y                           c994000.dsi                     pixel                    
+                                                                                                                                   deviceless                      no_connection_id         
+                dsi0_pll_by_2_bit_clk 0       0        0        208415991   0          0     50000      Y                  deviceless                      no_connection_id         
+                dsi0_phy_pll_out_byteclk 1       1        0        52103997    0          0     50000      Y                  deviceless                      no_connection_id         
+                   byte0_clk_src     2       2        0        52103997    0          0     50000      Y                     deviceless                      no_connection_id         
+                      mdss_byte0_intf_clk 1       1        0        52103997    0          0     50000      Y                        c994000.dsi                     byte_intf                
+                                                                                                                                deviceless                      no_connection_id         
+                      mdss_byte0_clk 1       1        0        52103997    0          0     50000      Y                        c994000.dsi                     byte                     
+                                                                                                                                c994000.dsi                     byte                     
+                                                                                                                                deviceless                      no_connection_id         
+       vfe1_clk_src                  0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_vfe1_stream_clk      0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi_vfe1_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_vfe1_clk             0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       vfe0_clk_src                  0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_vfe0_stream_clk      0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi_vfe0_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_vfe0_clk             0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       video_subcore1_clk_src        0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          video_subcore1_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       video_subcore0_clk_src        0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          video_subcore0_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       video_core_clk_src            0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          video_core_clk             0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       rot_clk_src                   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_rot_clk               0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       pclk1_clk_src                 0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_pclk1_clk             0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       vsync_clk_src                 1       1        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+          mdss_vsync_clk             1       1        0        19200000    0          0     50000      Y            display-controller@c901000      no_connection_id         
+                                                                                                                    deviceless                      no_connection_id         
+       mclk3_clk_src                 0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_mclk3_clk            0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       mclk2_clk_src                 0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_mclk2_clk            0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       mclk1_clk_src                 0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_mclk1_clk            0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       mclk0_clk_src                 0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_mclk0_clk            0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       jpeg0_clk_src                 0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_jpeg0_clk            0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       hdmi_clk_src                  0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_hdmi_clk              0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       fd_core_clk_src               0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          fd_core_uar_clk            0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          fd_core_clk                0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       extpclk_clk_src               0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_extpclk_clk           0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       esc1_clk_src                  0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_esc1_clk              0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       esc0_clk_src                  1       1        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+          mdss_esc0_clk              2       2        0        19200000    0          0     50000      Y            c994000.dsi                     core                     
+                                                                                                                    c994000.dsi                     core                     
+                                                                                                                    deviceless                      no_connection_id         
+       dp_pixel_clk_src              0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_dp_pixel_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       dp_link_clk_src               0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_dp_link_intf_clk      0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          mdss_dp_link_clk           0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       dp_crypto_clk_src             0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_dp_crypto_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       dp_aux_clk_src                0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_dp_aux_clk            0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       csi2phytimer_clk_src          0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_csi2phytimer_clk     0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       csi1phytimer_clk_src          0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_csi1phytimer_clk     0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       csi0phytimer_clk_src          0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_csi0phytimer_clk     0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       csiphy_clk_src                0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_csiphy2_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csiphy1_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csiphy0_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_cphy_csid3_clk       0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_cphy_csid2_clk       0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_cphy_csid1_clk       0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_cphy_csid0_clk       0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       csi3_clk_src                  0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_csi3pix_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi3rdi_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi3_clk             0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       csi2_clk_src                  0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_csi2pix_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi2rdi_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi2_clk             0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       csi1_clk_src                  0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_csi1pix_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi1rdi_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi1_clk             0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       csi0_clk_src                  0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_csi0pix_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi0rdi_clk          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          camss_csi0_clk             0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       cpp_clk_src                   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_cpp_clk              0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       cci_clk_src                   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          camss_cci_clk              0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       byte1_clk_src                 0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          mdss_byte1_intf_clk        0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          mdss_byte1_clk             0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       mmpll10                       0       0        0        576000000   0          0     50000      N         deviceless                      no_connection_id         
+          mmpll10_out_even           0       0        0        576000000   0          0     50000      Y            deviceless                      no_connection_id         
+       mmpll7                        0       0        0        960000000   0          0     50000      N         deviceless                      no_connection_id         
+          mmpll7_out_even            0       0        0        960000000   0          0     50000      Y            deviceless                      no_connection_id         
+       mmpll6                        0       0        0        888000000   0          0     50000      N         deviceless                      no_connection_id         
+          mmpll6_out_even            0       0        0        888000000   0          0     50000      Y            deviceless                      no_connection_id         
+       mmpll5                        1       1        0        825000000   0          0     50000      Y         deviceless                      no_connection_id         
+          mmpll5_out_even            1       1        0        825000000   0          0     50000      Y            deviceless                      no_connection_id         
+             mdp_clk_src             1       1        0        275000000   0          0     50000      Y               deviceless                      no_connection_id         
+                mdss_mdp_lut_clk     0       0        0        275000000   0          0     50000      N                  deviceless                      no_connection_id         
+                mdss_mdp_clk         2       2        0        275000000   0          0     50000      Y                  display-controller@c901000      no_connection_id         
+                                                                                                                          c901000.display-controller      core                     
+                                                                                                                          display-subsystem@c900000       no_connection_id         
+                                                                                                                          deviceless                      no_connection_id         
+       mmpll4                        0       0        0        768000000   0          0     50000      N         deviceless                      no_connection_id         
+          mmpll4_out_even            0       0        0        768000000   0          0     50000      Y            deviceless                      no_connection_id         
+       mmpll3                        0       0        0        1065999902  0          0     50000      N         deviceless                      no_connection_id         
+          mmpll3_out_even            0       0        0        1065999902  0          0     50000      Y            deviceless                      no_connection_id         
+       mmpll1                        1       1        0        811999804   0          0     50000      Y         deviceless                      no_connection_id         
+          mmpll1_out_even            1       1        0        811999804   0          0     50000      Y            deviceless                      no_connection_id         
+             axi_clk_src             2       2        0        405999902   0          0     50000      Y               deviceless                      no_connection_id         
+                bimc_smmu_axi_clk    1       1        0        405999902   0          0     50000      Y                  iommu@cd00000                   no_connection_id         
+                                                                                                                          deviceless                      no_connection_id         
+                camss_cpp_axi_clk    0       0        0        405999902   0          0     50000      N                  deviceless                      no_connection_id         
+                camss_vfe_vbif_axi_clk 0       0        0        405999902   0          0     50000      N                  deviceless                      no_connection_id         
+                camss_jpeg_axi_clk   0       0        0        405999902   0          0     50000      N                  deviceless                      no_connection_id         
+                mdss_axi_clk         3       3        0        405999902   0          0     50000      Y                  c994000.dsi                     bus                      
+                                                                                                                          display-controller@c901000      no_connection_id         
+                                                                                                                          display-subsystem@c900000       no_connection_id         
+                                                                                                                          deviceless                      no_connection_id         
+                video_axi_clk        0       0        0        405999902   0          0     50000      N                  deviceless                      no_connection_id         
+       mmpll0                        0       0        0        807999902   0          0     50000      N         deviceless                      no_connection_id         
+          mmpll0_out_even            0       0        0        807999902   0          0     50000      Y            deviceless                      no_connection_id         
+       gpucc_cxo_clk                 1       1        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+          gpupll0                    0       0        0        513999902   0          0     50000      N            deviceless                      no_connection_id         
+             gpupll0_out_even        0       0        0        256999951   0          0     50000      Y               deviceless                      no_connection_id         
+          rbcpr_clk_src              0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+             rbcpr_clk               0       0        0        19200000    0          0     50000      N               deviceless                      no_connection_id         
+          gfx3d_clk_src              0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+             gfx3d_clk               0       0        0        19200000    0          0     50000      N               deviceless                      no_connection_id         
+          rbbmtimer_clk_src          0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+             rbbmtimer_clk           0       0        0        19200000    0          0     50000      N               deviceless                      no_connection_id         
+          gfx3d_isense_clk_src       0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+             gfx3d_isense_clk        0       0        0        19200000    0          0     50000      N               deviceless                      no_connection_id         
+       gcc_rx1_usb2_clkref_clk       0       0        0        19200000    0          0     50000      Y         c012000.phy                     ref                      
+                                                                                                                 deviceless                      no_connection_id         
+       gcc_pcie_clkref_clk           0       0        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+       gcc_ufs_clkref_clk            0       0        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+       gcc_hdmi_clkref_clk           0       0        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+       gcc_usb3_clkref_clk           0       0        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+       usb3_phy_aux_clk_src          0       0        0        1200000     0          0     50000      Y         deviceless                      no_connection_id         
+          gcc_usb3_phy_aux_clk       0       0        0        1200000     0          0     50000      Y            deviceless                      no_connection_id         
+       usb30_mock_utmi_clk_src       1       1        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+          gcc_usb30_mock_utmi_clk    1       1        0        19200000    0          0     50000      Y            usb@a8f8800                     no_connection_id         
+                                                                                                                    deviceless                      no_connection_id         
+       tsif_ref_clk_src              0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_tsif_ref_clk           0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       sdcc4_apps_clk_src            0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_sdcc4_apps_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       sdcc2_apps_clk_src            0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_sdcc2_apps_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       pdm2_clk_src                  0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_pdm2_clk               0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       pcie_aux_clk_src              0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_pcie_0_aux_clk         0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+          gcc_pcie_phy_aux_clk       0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       hmss_rbcpr_clk_src            0       0        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+          gcc_hmss_rbcpr_clk         0       0        0        19200000    0          0     50000      Y            deviceless                      no_connection_id         
+       hmss_ahb_clk_src              0       0        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+          gcc_hmss_ahb_clk           0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       gpll4                         0       0        0        384000000   0          0     50000      N         deviceless                      no_connection_id         
+          gpll4_out_test             0       0        0        384000000   0          0     50000      Y            deviceless                      no_connection_id         
+          gpll4_out_odd              0       0        0        384000000   0          0     50000      Y            deviceless                      no_connection_id         
+          gpll4_out_main             0       0        0        384000000   0          0     50000      Y            deviceless                      no_connection_id         
+          gpll4_out_even             0       0        0        384000000   0          0     50000      Y            deviceless                      no_connection_id         
+       gpll3                         0       0        0        1555200000  0          0     50000      N         deviceless                      no_connection_id         
+          gpll3_out_test             0       0        0        1555200000  0          0     50000      Y            deviceless                      no_connection_id         
+          gpll3_out_odd              0       0        0        1555200000  0          0     50000      Y            deviceless                      no_connection_id         
+          gpll3_out_main             0       0        0        1555200000  0          0     50000      Y            deviceless                      no_connection_id         
+          gpll3_out_even             0       0        0        1555200000  0          0     50000      Y            deviceless                      no_connection_id         
+       gpll2                         0       0        0        1804800000  0          0     50000      N         deviceless                      no_connection_id         
+          gpll2_out_test             0       0        0        1804800000  0          0     50000      Y            deviceless                      no_connection_id         
+          gpll2_out_odd              0       0        0        1804800000  0          0     50000      Y            deviceless                      no_connection_id         
+          gpll2_out_main             0       0        0        1804800000  0          0     50000      Y            deviceless                      no_connection_id         
+          gpll2_out_even             0       0        0        1804800000  0          0     50000      Y            deviceless                      no_connection_id         
+       gpll1                         0       0        0        1057889062  0          0     50000      N         deviceless                      no_connection_id         
+          gpll1_out_test             0       0        0        1057889062  0          0     50000      Y            deviceless                      no_connection_id         
+          gpll1_out_odd              0       0        0        1057889062  0          0     50000      Y            deviceless                      no_connection_id         
+          gpll1_out_main             0       0        0        1057889062  0          0     50000      Y            deviceless                      no_connection_id         
+          gpll1_out_even             0       0        0        1057889062  0          0     50000      Y            deviceless                      no_connection_id         
+       gpll0                         1       1        0        600000000   0          0     50000      Y         deviceless                      no_connection_id         
+          gpll0_out_test             0       0        0        600000000   0          0     50000      Y            deviceless                      no_connection_id         
+          gpll0_out_odd              0       0        0        600000000   0          0     50000      Y            deviceless                      no_connection_id         
+          gpll0_out_main             1       1        0        600000000   0          0     50000      Y            deviceless                      no_connection_id         
+             gcc_gpu_gpll0_clk       0       0        0        600000000   0          0     50000      N               deviceless                      no_connection_id         
+             gcc_gpu_gpll0_div_clk   0       0        0        600000000   0          0     50000      N               deviceless                      no_connection_id         
+             gcc_mmss_gpll0_div_clk  0       0        0        600000000   0          0     50000      N               deviceless                      no_connection_id         
+             hmss_gpll0_clk_src      0       0        0        600000000   0          0     50000      Y               deviceless                      no_connection_id         
+             gcc_mmss_gpll0_clk      0       0        0        600000000   0          0     50000      N               deviceless                      no_connection_id         
+                maxi_clk_src         0       0        0        200000000   0          0     50000      Y                  deviceless                      no_connection_id         
+                   vmem_maxi_clk     0       0        0        200000000   0          0     50000      Y                     deviceless                      no_connection_id         
+                   mnoc_maxi_clk     0       0        0        200000000   0          0     50000      N                     1740000.interconnect            mnoc_bus                 
+                                                                                                                             deviceless                      no_connection_id         
+                   video_maxi_clk    0       0        0        200000000   0          0     50000      N                     deviceless                      no_connection_id         
+             ufs_unipro_core_clk_src 0       0        0        150000000   0          0     50000      Y               deviceless                      no_connection_id         
+                gcc_ufs_unipro_core_clk 0       0        0        150000000   0          0     50000      Y                  deviceless                      no_connection_id         
+             usb30_master_clk_src    3       3        0        60000000    0          0     50000      Y               deviceless                      no_connection_id         
+                gcc_aggre1_usb3_axi_clk 1       1        0        60000000    0          0     50000      Y                  usb@a8f8800                     no_connection_id         
+                                                                                                                          1660000.interconnect            usb_axi                  
+                                                                                                                          deviceless                      no_connection_id         
+                gcc_cfg_noc_usb3_axi_clk 1       1        0        60000000    0          0     50000      Y                  usb@a8f8800                     no_connection_id         
+                                                                                                                          1500000.interconnect            iface                    
+                                                                                                                          deviceless                      no_connection_id         
+                gcc_usb30_master_clk 1       1        0        60000000    0          0     50000      Y                  usb@a8f8800                     no_connection_id         
+                                                                                                                          deviceless                      no_connection_id         
+             ufs_axi_clk_src         0       0        0        200000000   0          0     50000      N               deviceless                      no_connection_id         
+                gcc_aggre1_ufs_axi_clk 0       0        0        200000000   0          0     50000      N                  1660000.interconnect            aggre1_ufs_axi           
+                                                                                                                          deviceless                      no_connection_id         
+                gcc_ufs_axi_clk      0       0        0        200000000   0          0     50000      N                  1660000.interconnect            ufs_axi                  
+                                                                                                                          deviceless                      no_connection_id         
+          gpll0_out_even             0       0        0        600000000   0          0     50000      Y            deviceless                      no_connection_id         
+       gp3_clk_src                   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_gp3_clk                0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       gp2_clk_src                   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_gp2_clk                0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       gp1_clk_src                   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_gp1_clk                0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_uart3_apps_clk_src      0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_uart3_apps_clk   0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_uart2_apps_clk_src      0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_uart2_apps_clk   0       0        0        19200000    0          0     50000      N            c1b0000.serial                  core                     
+                                                                                                                    c1b0000.serial                  core                     
+                                                                                                                    deviceless                      no_connection_id         
+       blsp2_uart1_apps_clk_src      0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_uart1_apps_clk   0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup6_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup6_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup6_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup6_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup5_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup5_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup5_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      Y         deviceless                      no_connection_id         
+          gcc_blsp2_qup5_i2c_apps_clk 0       0        0        19200000    0          0     50000      Y            deviceless                      no_connection_id         
+       blsp2_qup4_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup4_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup4_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup4_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup3_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup3_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup3_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup3_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup2_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup2_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup2_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup2_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup1_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup1_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp2_qup1_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp2_qup1_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_uart3_apps_clk_src      0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_uart3_apps_clk   0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_uart2_apps_clk_src      0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_uart2_apps_clk   0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_uart1_apps_clk_src      0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_uart1_apps_clk   0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup6_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup6_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup6_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup6_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup5_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup5_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup5_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup5_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup4_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup4_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup4_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup4_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup3_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup3_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup3_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup3_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup2_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup2_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup2_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup2_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup1_spi_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup1_spi_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+       blsp1_qup1_i2c_apps_clk_src   0       0        0        19200000    0          0     50000      N         deviceless                      no_connection_id         
+          gcc_blsp1_qup1_i2c_apps_clk 0       0        0        19200000    0          0     50000      N            deviceless                      no_connection_id         
+ sleep-clk                           1       1        0        32764       0          0     50000      Y   17817000.watchdog               no_connection_id         
+                                                                                                           deviceless                      no_connection_id         
+---dmesg-icc
+[    0.145591] /soc@0/interconnect@1740000/interconnect-mnoc-ahb: Fixed dependency cycle(s) with /soc@0/clock-controller@c8c0000
+[    0.145683] /soc@0/display-subsystem@c900000: Fixed dependency cycle(s) with /soc@0/interconnect@1740000/interconnect-mnoc-ahb
+[    0.145804] /soc@0/interconnect@1740000: Fixed dependency cycle(s) with /soc@0/clock-controller@c8c0000
+[    0.145871] /soc@0/display-subsystem@c900000: Fixed dependency cycle(s) with /soc@0/interconnect@1740000
+~ # ~ # 

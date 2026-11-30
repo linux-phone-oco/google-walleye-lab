@@ -16965,10 +16965,10 @@ Rank
 ### One keeper run of the upstream-tries images: interconnect and clock series each pass or fail by its written outcome (q6afe: not exercised)
 
 Status
-: open
+: done
 
 Note
-: From RAM by fastboot boot; nothing flashed.
+: proven by research walleye-upstream-tries-phone-run-both-images-boot (used by run 10): icc series pass, clock series pass, q6afe not exercised
 
 About
 : walleye-bootimage

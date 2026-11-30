@@ -1,0 +1,7 @@
+~ # 4
+      1 gcc_rx1_usb2_clkref_clk status stuck at 'on'
+      1 mdss_ahb_clk status stuck at 'on'
+      1 vmem_ahb_clk status stuck at 'on'
+      1 vmem_maxi_clk status stuck at 'on'
+4
+~ # ~ # 
