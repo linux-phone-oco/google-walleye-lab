@@ -16458,6 +16458,9 @@ Status
 Note
 : run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Image ready (item walleye-display-dsi-defer-drm-debug-image): one keeper run of display-smmu-on with WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug (no device.toml edit); read the drm debug lines in dmesg for where msm_dsi_host_init returns -EPROBE_DEFER. Not a pass: proof stays image display-panel-series.
 
+Blocked by
+: walleye-display-dsi-crossover-image
+
 About
 : walleye-display-s6e3fa5
 
@@ -16622,3 +16625,28 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-display-dsi-crossover-image"></a>
+### display-panel-series-xdtb: the panel-series kernel and ramdisk (tag v7.3/3) with B-r5-smmu-id's known-good dtb
+
+Status
+: open
+
+Note
+: Decision 2026-11-30-walleye-dsi-defer-halved-by-crossover; one keeper run follows.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: an image whose kernel and ramdisk are display-panel-series' (f43d8bd5's) and whose dtb is B-r5-smmu-id's, cited by sha; the board's own cmdline; rebuilt equal, UFS-off gate passes; the display procedure boots it by WALLEYE_BOOT_IMAGE
+
+Rank
+: 9
