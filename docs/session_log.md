@@ -12775,3 +12775,18 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-2000-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 12: display-panel-series-defconfig booted from RAM (nothing flashed), display-boot-clean: 15 of 15 modules, SMMU on, signs 0, DSI-1 connected, drm up, panel driver bound; item walleye-display-defconfig-image-run done. Way back Android slot b, adb device; stock kept z21
+
+Considered
+: next: display-late-probe-poll-stripes-rc, fingerprint-spi-hwid; deep-sleep-baseline needs a meter; panel_bound and crtc_active still print not known yet (no captured text to judge them: a capture of panel-driver.txt/drm-state.txt as fixtures would settle it)
