@@ -16459,7 +16459,7 @@ Note
 : run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Image ready (item walleye-display-dsi-defer-drm-debug-image): one keeper run of display-smmu-on with WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug (no device.toml edit); read the drm debug lines in dmesg for where msm_dsi_host_init returns -EPROBE_DEFER. Not a pass: proof stays image display-panel-series.
 
 Blocked by
-: walleye-display-dsi-crossover-image
+: walleye-display-dsi-whole-tree-dtb-diff
 
 About
 : walleye-display-s6e3fa5
@@ -16647,6 +16647,31 @@ Needs
 
 Proof
 : display-smmu-on-on-the-pixel-2 with WALLEYE_BOOT_IMAGE=display-panel-series-xdtb: c994000.dsi bound or still deferred, read from the run's devices_deferred
+
+Rank
+: 9
+
+
+<a id="walleye-display-dsi-whole-tree-dtb-diff"></a>
+### Name the panel-series dtb's difference that keeps c994000.dsi deferring: a whole-tree diff against B-r5-smmu-id's dtb, which binds it on the same kernel (crossover run 6)
+
+Status
+: open
+
+Note
+: Decision 2026-11-30-walleye-dsi-defer-halved-by-crossover: run 6 (PR 1566) - the panel-series kernel with B-r5-smmu-id's dtb binds c994000.dsi (panel on c994000.dsi.0, connector connected, drm up), so the cause is in the panel-series dtb. Then walleye-display-panel-series-boot reruns once.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: both dtbs decompiled and diffed over the whole tree (not only the display subtree): every node c994000.dsi and its phy reference by phandle - regulators and their parents, pinctrl states, clocks/assigned-clocks, power-domains, interconnects, the port/endpoint graph and the HDMI children - and the /chosen, aliases and reserved-memory; the difference named and cited; the panel-series topic fixed to match; tag reassembled, image rebuilt equal, UFS-off gate passes; the research row says why the #1550 and #1554 reads missed it
 
 Rank
 : 9
