@@ -5080,3 +5080,28 @@ Research
 
 Tracked by
 : walleye-boot-named-image-procedure
+
+
+<a id="2026-11-30-walleye-owns-its-osfact-alpine-profile"></a>
+### 2026-11-30-walleye-owns-its-osfact-alpine-profile
+
+Date
+: 2026-11-30
+
+Brief
+: walleye's Alpine test root is packed from rootfs/osfact-alpine.toml in this lab, a profile of its own, not lab-tools' fixture
+
+Decision
+: The distro profile osfact packs walleye's test root from lives in this lab (rootfs/osfact-alpine.toml): packages, [[enable]] runlevel links, usb0 [[file]]s. It started as lab-tools' fixture at osfact 0.7.2 and is owned here; tests/host/osfact-alpine-profile.sh packs it twice equal and checks each link and file against the profile's own tables.
+
+Why
+: Item walleye-alpine-profile-enables-services; the fixture is lab-tools' test input (its usb0 address is walleye's only by coincidence of net 43); the earlier profiles sat in ~/Projects/walleye-build outside git.
+
+Rejected
+: Pack from lab-tools' fixture (it changes with lab-tools' tests, not with the phone); keep the profile in walleye-build outside git (unreviewed, unrecorded).
+
+About
+: walleye-bootimage
+
+Scope
+: google-walleye-lab

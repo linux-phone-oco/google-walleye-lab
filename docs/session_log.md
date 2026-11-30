@@ -12058,3 +12058,21 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-walleye-builder-alpine-profile"></a>
+### walleye: own osfact Alpine profile enables its services, packed twice equal
+
+Entry date
+: 2026-11-30
+
+Done
+: rootfs/osfact-alpine.toml (udev, dbus, sshd, modemmanager, rmtfs, tqftpserv, networking, dnsmasq enabled; usb0 files) and tests/host/osfact-alpine-profile.sh; osfact 0.7.2 packed it twice equal: rootfs.img e0d76355, root.tar.gz 60a184a2, boot.img 5e294989 (the osfact-display-nfc parts); 11 links and 3 files checked in the tarball. The phone's rc-status is NOT KNOWN YET: queued for the keeper. pd-mapper and neard wait on lab-tools.
+
+Considered
+: A profile per image; the profile's enables read by the check from its own tables.
+
+About
+: walleye-bootimage
