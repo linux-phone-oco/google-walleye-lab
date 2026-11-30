@@ -10699,3 +10699,25 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-display-dsi-defer-kernel-diff"></a>
+### walleye-display-dsi-defer-kernel-diff
+
+Date
+: 2026-11-30
+
+Brief
+: msm's DSI code is identical on both kernels; the diff is the panel driver and bindings; cause not known yet, narrowed to a silent regulator defer in msm_dsi_host_init
+
+Question
+: Why c994000.dsi defers silently on the panel-series kernel but not on B-r5-smmu-id's: the kernel diff and the DSI probe path
+
+Found
+: No difference in drivers/gpu/drm/msm, soc/qcom or drivers/base between tags display-smmu-id/v7.3/1 and ufs-off-panel-series/v7.3/2; five files differ (panel driver, Kconfig, Makefile, two bindings). The only silent -EPROBE_DEFER on the DSI probe path is devm_regulator_bulk_get_const (vdd, vdda) in msm_dsi_host_init; the new dts gives no vdd-supply, the known-good one does; run 2's dmesg shows neither the dummy-regulator warning nor any DSI probe line. Cause: not known yet.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-s6e3fa5/2026-11-30/

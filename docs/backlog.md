@@ -16456,7 +16456,7 @@ Status
 : in-progress
 
 Note
-: run 2 (2026-11-30 08:08): stopped at check 10 again; devices-deferred.txt names c994000.dsi alone (research walleye-display-panel-series-run-2-dsi-deferred); one more host read, then a try
+: run 2 (2026-11-30 08:08): stopped at check 10; c994000.dsi alone deferred. Host reads done (dtb diff, kernel diff: research walleye-display-dsi-defer-kernel-diff): cause not known yet, narrowed to a silent regulator defer in msm_dsi_host_init. Next: the phone try of decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first step two (devices_deferred, /sys/class/regulator, dyndbg on regulator core); first read the known-good dtb's vdd-supply target on the host.
 
 Blocked by
 : walleye-display-dsi-defer-kernel-diff
@@ -16506,10 +16506,10 @@ Rank
 ### Why c994000.dsi defers silently on the panel-series kernel but not on B-r5-smmu-id's: diff the two kernels' msm DSI and panel code, and their module lists
 
 Status
-: open
+: done
 
 Note
-: From run 2 (PR 1552, research walleye-display-panel-series-run-2-dsi-deferred): devices_deferred names c994000.dsi alone; msm-mdss, dpu, dsi phy bound; mipi-dsi bus empty. The dtb matches the known-good one (#1550). Coordinator 2026-11-30: host read first, a drm.debug/dyndbg phone try only if it does not name it (decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first).
+: Done 2026-11-30: research walleye-display-dsi-defer-kernel-diff: msm/soc-qcom/base code identical on both tags, the diff is the panel driver and bindings; cause not known yet, narrowed to a silent regulator defer in msm_dsi_host_init (vdd/vdda); the module lists were compared in #1551.
 
 About
 : walleye-display-s6e3fa5
