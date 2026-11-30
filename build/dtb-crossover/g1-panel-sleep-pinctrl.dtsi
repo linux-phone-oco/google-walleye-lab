@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Crossover group 1 (item walleye-display-dsi-crossover-bisect-images; research walleye-display-dsi-whole-tree-dtb-diff, difference 1):
+// the panel's pinctrl as B-r5-smmu-id's dtb has it: a "sleep" state (mdss-dsi-suspend-state, mdss-te-state) next to "default", the states named
+// mdss-dsi-active-state / mdss-te-state in place of the panel series' panel-active-state / panel-te-state (same pins, same functions).
+// Appended to the panel-series dtb's decompiled source by walleye-dtb-crossover; every value is the known-good dtb's (its dts, `dtc -I dtb -O dts -s`).
+/delete-node/ &panel_active_state;
+/delete-node/ &panel_te_state;
+
+&tlmm {
+	xo_mdss_dsi_active: mdss-dsi-active-state {
+		bias-disable;
+		drive-strength = <0x08>;
+		function = "gpio";
+		pins = "gpio94";
+	};
+
+	xo_mdss_dsi_suspend: mdss-dsi-suspend-state {
+		bias-pull-down;
+		drive-strength = <0x02>;
+		function = "gpio";
+		pins = "gpio94";
+	};
+
+	xo_mdss_te: mdss-te-state {
+		bias-pull-down;
+		drive-strength = <0x02>;
+		function = "mdp_vsync_a";
+		pins = "gpio10";
+	};
+};
+
+&{/soc@0/display-subsystem@c900000/dsi@c994000/panel@0} {
+	pinctrl-0 = <&xo_mdss_dsi_active &xo_mdss_te>;
+	pinctrl-1 = <&xo_mdss_dsi_suspend &xo_mdss_te>;
+	pinctrl-names = "default", "sleep";
+};

@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// Crossover group 3 (research walleye-display-dsi-whole-tree-dtb-diff, difference 3): the nodes only the known-good dtb has: the Synaptics touchscreen on qup@c179000
+// with its touch-power regulator and the pins of its two gpios, the pm8998 watchdog, the pmi8998 fuel gauge. The touchscreen's supplies are the rails of
+// rails-l6-l28.dtsi (included), so this image carries those nodes too: an image that binds with group 3 and not with group 2 says the nodes, not the voltages.
+// The fuel gauge's label pmi8998_fg is a stub's in this dtb, so the node takes none.
+/include/ "rails-l6-l28.dtsi"
+
+/ {
+	touch_power_regulator: regulator-touch-power {
+		compatible = "regulator-fixed";
+		enable-active-high;
+		gpios = <&pmi8998_gpios 0x02 0x00>;
+		regulator-name = "touch-power";
+		startup-delay-us = <0x4e20>;
+		vin-supply = <&vreg_l28_3p0>;
+	};
+};
+
+&tlmm {
+	xo_ts_int_active: ts-int-active-state {
+		bias-pull-up;
+		drive-strength = <0x08>;
+		function = "gpio";
+		pins = "gpio125";
+	};
+
+	xo_ts_reset_active: ts-reset-active-state {
+		bias-pull-up;
+		drive-strength = <0x08>;
+		function = "gpio";
+		pins = "gpio89";
+	};
+};
+
+&{/soc@0} {
+	xo_blsp1_i2c5: qup@c179000 {
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clock-frequency = <0x61a80>;
+		clock-names = "core", "iface";
+		clocks = <&gcc 0x2e &gcc 0x25>;
+		compatible = "qcom,i2c-qup-v2.2.1";
+		dma-names = "tx", "rx";
+		dmas = <&blsp1_dma 0x0e &blsp1_dma 0x0f>;
+		interrupts = <0x00 0x63 0x04>;
+		pinctrl-0 = <&blsp1_i2c5_default>;
+		pinctrl-1 = <&blsp1_i2c5_sleep>;
+		pinctrl-names = "default", "sleep";
+		reg = <0xc179000 0x600>;
+		status = "okay";
+
+		touchscreen@20 {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			compatible = "syna,rmi4-i2c";
+			interrupt-parent = <&tlmm>;
+			interrupts = <0x7d 0x02>;
+			pinctrl-0 = <&xo_ts_int_active &xo_ts_reset_active>;
+			pinctrl-names = "default";
+			reg = <0x20>;
+			syna,reset-delay-ms = <0x14>;
+			syna,startup-delay-ms = <0x14>;
+			vdd-supply = <&touch_power_regulator>;
+			vio-supply = <&vreg_l6a_1p8>;
+
+			rmi4-f01@1 {
+				reg = <0x01>;
+				syna,nosleep-mode = <0x01>;
+			};
+
+			rmi4-f12@12 {
+				reg = <0x12>;
+				syna,rezero-wait-ms = <0x14>;
+				syna,sensor-type = <0x01>;
+			};
+		};
+	};
+};
+
+&pm8998_pon {
+	watchdog {
+		compatible = "qcom,pm8998-wdt";
+		interrupts = <0x00 0x08 0x06 0x01>;
+		status = "okay";
+		wakeup-source;
+	};
+};
+
+&pmi8998_lsid0 {
+	fuel-gauge@4000 {
+		compatible = "qcom,pmi8998-fg";
+		interrupt-names = "soc-delta";
+		interrupts = <0x02 0x40 0x03 0x01>;
+		monitored-battery = <&battery>;
+		power-supplies = <&pmi8998_charger>;
+		reg = <0x4000>;
+		status = "okay";
+	};
+};

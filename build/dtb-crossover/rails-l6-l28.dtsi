@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
+// The touchscreen's two rpm rails as the known-good dtb has them (research walleye-display-dsi-whole-tree-dtb-diff, difference 2 and 3): l6 at 1.8 V, l28 at 3.0 V.
+// Included by group 2 (the constraints alone) and by group 3 (the touchscreen's supplies need them).
+&rpm_requests {
+	regulators-0 {
+		vreg_l6a_1p8: l6 {
+			regulator-max-microvolt = <0x1b9680>;
+			regulator-min-microvolt = <0x1b9680>;
+		};
+
+		vreg_l28_3p0: l28 {
+			regulator-max-microvolt = <0x2de600>;
+			regulator-min-microvolt = <0x2de600>;
+		};
+	};
+};

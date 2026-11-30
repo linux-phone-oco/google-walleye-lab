@@ -10860,3 +10860,25 @@ About
 
 Material
 : research/walleye-display-dsi-whole-tree-dtb-diff/2026-11-30/
+
+
+<a id="walleye-display-dsi-crossover-images-built"></a>
+### walleye-display-dsi-crossover-images-built
+
+Date
+: 2026-11-30
+
+Brief
+: Five crossover images xg1..xg5: the panel-series dtb plus one group of the known-good dtb's differences each, proven by the captured diff; built twice equal; never booted
+
+Question
+: Can the five groups of the dtbs' differences be laid over the panel-series dtb one at a time, so five keeper boots name the group that keeps c994000.dsi deferred?
+
+Found
+: tools/walleye-dtb-crossover lays build/dtb-crossover/gN-*.dtsi over the decompiled base (labels kept) and compiles with symbols; tests/host/dtb-crossover.sh: each group removes only lines of the captured whole-tree diff and adds none (seen failing on a wrong donor and on a mistyped group), twice equal. Images display-panel-series-xg1..5 (groups: panel pinctrl sleep 25 lines; rpm constraints and rails 6; touch, wdt, fuel gauge with the rails 59; reserved-memory layout 29; google,wahoo 2) built from recipes equal to the declared sha256, --rebuild equal; gates ufs-off, ramoops stock layout, no iommu.passthrough, recipe pass. Group 3 carries the rails l6 and l28 its supplies need. Never booted: NOT KNOWN YET; one keeper run each (WALLEYE_BOOT_IMAGE=display-panel-series-xgN).
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-dsi-crossover-images-built/2026-11-30/

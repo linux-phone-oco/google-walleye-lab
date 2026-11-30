@@ -1,0 +1,6 @@
+g1-panel-sleep-pinctrl: removes 25 of the 120 differences, sha256 3fab8de8f5a18ccec13d197e40535d5b3de80b18edf00939d0ec0db0a9986a21
+g2-rpm-regulator-constraints: removes 6 of the 120 differences, sha256 8a08c8c2e2b26018011d59ea4cf3913b44017d0d6bbee706d216e025ddb08fd3
+g3-touch-wdt-fuel-gauge: removes 59 of the 120 differences, sha256 9cff252b4be1cfb0aa62a60b6bcd4e2bef3fb752d85f9185363e176dcfe27139
+g4-reserved-memory-layout: removes 29 of the 120 differences, sha256 8ec9ffe67b7d3dce634cdc9cc42ac6a75509e5a338c6124b6af9634c863a2a14
+g5-wahoo-compatible: removes 2 of the 120 differences, sha256 d02f8ef51e3b93c14bd9d5b026ad468f28f80899c8400c1c839dbcfd5bd023c6
+pass walleye-dtb-crossover five groups, each removes only its own differences and adds none; together every captured difference but the mmcc clocks renumbering

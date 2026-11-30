@@ -106,6 +106,17 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo run --locked -q -- --device ../../device.toml --exceptions ../../tests/host/cmdline-over-budget.toml
+  dtb-crossover:
+    name: the crossover tool lays a group over a dtb (the decompiled base, the group appended, compiled again)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tests, fmt, clippy (the groups themselves are proven on the lab host by tests/host/dtb-crossover.sh, which needs the two real dtbs)
+        run: |
+          cd tools/walleye-dtb-crossover
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
   kernel-config:
     name: every kernel fragment keeps the protection domain mapper built in
     runs-on: ubuntu-latest

@@ -625,6 +625,61 @@ sha256 = "05aeb536a95f0e13ce643b243658b2c342a9c13375cc5797affdd8e22de3ce50"
 control = "display-panel-series"
 dtb = "c6d840a79fb0c0c2e77ce939de5d503f71274d1e9e0add7fcc566ab35696a87e"      # B-r5-smmu-id's dtb (its control B-r5-smmu's: ramoops as stock Android lays it)
 
+# The crossover bisect images (item walleye-display-dsi-crossover-bisect-images; decision 2026-11-30-walleye-dsi-defer-halved-by-crossover; research walleye-display-dsi-whole-tree-dtb-diff): run 6 showed the cause of the c994000.dsi defer is in the dtb (xdtb bound it),
+# and five groups of the dtbs' differences are left (that research). Each image is the panel series' kernel, ramdisk, header and command line (the control display-panel-series, tag v7.3/3) with the panel series' dtb plus ONE group of the known-good dtb's differences,
+# made by tools/walleye-dtb-crossover from build/dtb-crossover/gN-*.dtsi (tests/host/dtb-crossover.sh proves each group removes only its own differences of the captured diff and adds none). Run each by its key, one keeper run after another:
+# WALLEYE_BOOT_IMAGE=display-panel-series-xgN procedures/display-smmu-on-on-the-pixel-2.rs. The first that binds c994000.dsi (panel-samsung-s6e3fa5 bound to c994000.dsi.0) names the group; one halving of that group names the node. NEVER BOOTED: NOT KNOWN YET.
+# Group 1: the panel's pinctrl sleep state (mdss-dsi-suspend-state, mdss-te-state) and the states' names.
+[images.display-panel-series-xg1]
+path = "images-display-panel-series/boot-display-panel-series-xg1.img"
+kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
+sha256 = "1dfb17ec200e3988d36d27ee825842543cd115bd89eeaea538bcad36df00920a"
+
+[images.display-panel-series-xg1.recipe]
+control = "display-panel-series"
+dtb = "3fab8de8f5a18ccec13d197e40535d5b3de80b18edf00939d0ec0db0a9986a21"      # the panel series' dtb with group 1 (build/dtb-crossover/g1-panel-sleep-pinctrl.dtsi)
+
+# Group 2: the rpm regulator constraints: allow-set-load on l14 and l22, the rails l6 (1.8 V) and l28 (3.0 V) with their voltages.
+[images.display-panel-series-xg2]
+path = "images-display-panel-series/boot-display-panel-series-xg2.img"
+kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
+sha256 = "76c60f8830c67600dd0c95f1594ccf9d9b3ab563fc3ec7bc3ab879d179b638c6"
+
+[images.display-panel-series-xg2.recipe]
+control = "display-panel-series"
+dtb = "8a08c8c2e2b26018011d59ea4cf3913b44017d0d6bbee706d216e025ddb08fd3"      # the panel series' dtb with group 2 (build/dtb-crossover/g2-rpm-regulator-constraints.dtsi)
+
+# Group 3: the touchscreen on qup@c179000 with its touch-power regulator and pins, the pm8998 watchdog, the pmi8998 fuel gauge. It carries the rails l6 and l28 its supplies need (group 2's nodes with their voltages), so an image that binds with this
+# group and not with group 2 says the nodes, not the voltages.
+[images.display-panel-series-xg3]
+path = "images-display-panel-series/boot-display-panel-series-xg3.img"
+kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
+sha256 = "18e4e8592afa1ba61cfe3d564819db138ddb03e6df81d9ea1780d4f053cba7ff"
+
+[images.display-panel-series-xg3.recipe]
+control = "display-panel-series"
+dtb = "9cff252b4be1cfb0aa62a60b6bcd4e2bef3fb752d85f9185363e176dcfe27139"      # the panel series' dtb with group 3 (build/dtb-crossover/g3-touch-wdt-fuel-gauge.dtsi)
+
+# Group 4: the stock Android reserved-memory layout (venus 94400000, mba 94900000, slpi 94b00000, ipa firmware and gsi, gpu, wlan msa) in place of mainline's, the consumers pointing at it.
+[images.display-panel-series-xg4]
+path = "images-display-panel-series/boot-display-panel-series-xg4.img"
+kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
+sha256 = "7ea74b4351bb3838b9d90af6a99beba9e9849159dcdc38448286596b7c3f59d6"
+
+[images.display-panel-series-xg4.recipe]
+control = "display-panel-series"
+dtb = "8ec9ffe67b7d3dce634cdc9cc42ac6a75509e5a338c6124b6af9634c863a2a14"      # the panel series' dtb with group 4 (build/dtb-crossover/g4-reserved-memory-layout.dtsi)
+
+# Group 5: the root compatible with "google,wahoo".
+[images.display-panel-series-xg5]
+path = "images-display-panel-series/boot-display-panel-series-xg5.img"
+kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
+sha256 = "c0fc9a23983f23c941777aed07929f5b8f50582f81b5af46672a61caf8ef1ce2"
+
+[images.display-panel-series-xg5.recipe]
+control = "display-panel-series"
+dtb = "d02f8ef51e3b93c14bd9d5b026ad468f28f80899c8400c1c839dbcfd5bd023c6"      # the panel series' dtb with group 5 (build/dtb-crossover/g5-wahoo-compatible.dtsi)
+
 # The osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run): one boot.img from `osfact pack now` (osfact 0.4.1; parts in ~/Projects/walleye-build/osfact-display-nfc, SHA256SUMS there), built twice equal.
 # Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh of lab commit e121ca26 with build/walleye-nfc.config added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,
 # NFC_NXP_NCI and NFC_NXP_NCI_I2C (m to y); the 13 display modules are that build's (version 7.3.0-00011-gb24d9bc68235-dirty). Dtb: B-r5-smmu's (c6d840a7: mdss reset, ramoops as stock Android lays it) with dt/msm8998-google-walleye-nfc.dtso applied (build/osfact-display-nfc-dtb.sh).
