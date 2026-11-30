@@ -5130,3 +5130,31 @@ About
 
 Research
 : walleye-osfact-switch-root-handover-built
+
+
+<a id="2026-11-30-walleye-test-images-get-their-own-ssh-key"></a>
+### 2026-11-30-walleye-test-images-get-their-own-ssh-key
+
+Date
+: 2026-11-30
+
+Brief
+: walleye's test images get a new ed25519 key of their own, never the lab's existing key: private half mode 600 in ~/lab-material/walleye, public half labelled in the Alpine profile
+
+Decision
+: A new ed25519 keypair used only for test images: the private half a mode-600 file under ~/lab-material/walleye, never in git, never printed or copied into a message or a log; the public half in rootfs/osfact-alpine.toml's authorized_keys, labelled as the lab's test-image key so it can be replaced at any time. The lab's existing key is not used.
+
+Why
+: The author, 2026-11-30 (relayed by the Top): 'yes, new test key'.
+
+Rejected
+: Using the lab's existing key: a test image would then hold the key to the lab's other machines.
+
+About
+: walleye-bootimage
+
+Scope
+: walleye's test images
+
+Tracked by
+: walleye-osfact-switch-root-handover
