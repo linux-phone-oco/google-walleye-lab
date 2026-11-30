@@ -16659,7 +16659,10 @@ Status
 : open
 
 Note
-: Decision 2026-11-30-walleye-dsi-defer-halved-by-crossover: run 6 (PR 1566) - the panel-series kernel with B-r5-smmu-id's dtb binds c994000.dsi (panel on c994000.dsi.0, connector connected, drm up), so the cause is in the panel-series dtb. Then walleye-display-panel-series-boot reruns once.
+: 2026-11-30 (builder): the host diff is done - research walleye-display-dsi-whole-tree-dtb-diff: the DSI host's whole dependency chain is equal in both dtbs by meaning, so the difference is not named; five groups differ elsewhere. Open until the bisect (item walleye-display-dsi-crossover-bisect-images, then keeper runs) names it and the topic is fixed to match.
+
+Blocked by
+: walleye-display-dsi-crossover-bisect-images
 
 About
 : walleye-display-s6e3fa5
@@ -16672,6 +16675,31 @@ Needs
 
 Proof
 : both dtbs decompiled and diffed over the whole tree (not only the display subtree): every node c994000.dsi and its phy reference by phandle - regulators and their parents, pinctrl states, clocks/assigned-clocks, power-domains, interconnects, the port/endpoint graph and the HDMI children - and the /chosen, aliases and reserved-memory; the difference named and cited; the panel-series topic fixed to match; tag reassembled, image rebuilt equal, UFS-off gate passes; the research row says why the #1550 and #1554 reads missed it
+
+Rank
+: 9
+
+
+<a id="walleye-display-dsi-crossover-bisect-images"></a>
+### Build the crossover bisect images: the panel-series dtb plus one group of the known-good dtb's differences each
+
+Status
+: open
+
+Note
+: From research walleye-display-dsi-whole-tree-dtb-diff: five groups differ and the host cannot say which defers c994000.dsi. Build from the panel-series dtb (3c5af651), one dtb per group taken from B-r5-smmu-id's (c6d840a7): (2) rpm regulator constraints and allow-set-load with (3) touch/wdt/fuel-gauge nodes, (4) reserved-memory, (1) panel pinctrl sleep, (5) root compatible; swapped into the panel-series kernel and ramdisk (recipe dtb = sha), each image built twice equal, UFS-off gate passes, named in device.toml [images.*], queued for one keeper run each (ikb backlog-needs --needs phone). The first that binds c994000.dsi names the group; one halving names the node.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: images built twice equal for each group, gates pass, each [images.NAME] has its recipe dtb sha and its group named; walleye-display-panel-series-boot's procedure takes each by WALLEYE_BOOT_IMAGE
 
 Rank
 : 9

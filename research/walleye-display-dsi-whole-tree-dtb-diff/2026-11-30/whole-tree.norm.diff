@@ -1,0 +1,145 @@
+4c4
+< / compatible = "google,walleye", "google,wahoo", "qcom,msm8998"
+---
+> / compatible = "google,walleye", "qcom,msm8998"
+131,136d130
+< //regulator-touch-power compatible = "regulator-fixed"
+< //regulator-touch-power enable-active-high = 
+< //regulator-touch-power gpios = <&//soc@0/spmi@800f000/pmic@2/gpio@c000 0x02 0x00>
+< //regulator-touch-power regulator-name = "touch-power"
+< //regulator-touch-power startup-delay-us = <0x4e20>
+< //regulator-touch-power vin-supply = <&//remoteproc/glink-edge/rpm-requests/regulators-0/l28>
+184d177
+< //remoteproc/glink-edge/rpm-requests/regulators-0/l14 regulator-allow-set-load = 
+192d184
+< //remoteproc/glink-edge/rpm-requests/regulators-0/l22 regulator-allow-set-load = 
+200,203d191
+< //remoteproc/glink-edge/rpm-requests/regulators-0/l28 regulator-max-microvolt = <0x2de600>
+< //remoteproc/glink-edge/rpm-requests/regulators-0/l28 regulator-min-microvolt = <0x2de600>
+< //remoteproc/glink-edge/rpm-requests/regulators-0/l6 regulator-max-microvolt = <0x1b9680>
+< //remoteproc/glink-edge/rpm-requests/regulators-0/l6 regulator-min-microvolt = <0x1b9680>
+239,252c227,234
+< //reserved-memory/memory@94400000 no-map = 
+< //reserved-memory/memory@94400000 reg = <0x00 0x94400000 0x00 0x500000>
+< //reserved-memory/memory@94900000 no-map = 
+< //reserved-memory/memory@94900000 reg = <0x00 0x94900000 0x00 0x200000>
+< //reserved-memory/memory@94b00000 no-map = 
+< //reserved-memory/memory@94b00000 reg = <0x00 0x94b00000 0x00 0x700000>
+< //reserved-memory/memory@95200000 no-map = 
+< //reserved-memory/memory@95200000 reg = <0x00 0x95200000 0x00 0x10000>
+< //reserved-memory/memory@95210000 no-map = 
+< //reserved-memory/memory@95210000 reg = <0x00 0x95210000 0x00 0x5000>
+< //reserved-memory/memory@95600000 no-map = 
+< //reserved-memory/memory@95600000 reg = <0x00 0x95600000 0x00 0x100000>
+< //reserved-memory/memory@95700000 no-map = 
+< //reserved-memory/memory@95700000 reg = <0x00 0x95700000 0x00 0x100000>
+---
+> //reserved-memory/memory@94500000 no-map = 
+> //reserved-memory/memory@94500000 reg = <0x00 0x94500000 0x00 0x200000>
+> //reserved-memory/memory@94700000 no-map = 
+> //reserved-memory/memory@94700000 reg = <0x00 0x94700000 0x00 0x500000>
+> //reserved-memory/memory@94c00000 no-map = 
+> //reserved-memory/memory@94c00000 reg = <0x00 0x94c00000 0x00 0xf00000>
+> //reserved-memory/memory@95b00000 no-map = 
+> //reserved-memory/memory@95b00000 reg = <0x00 0x95b00000 0x00 0x100000>
+322c304
+< //soc@0/clock-controller@c8c0000 clocks = <RAW 0x22 0x00 0x24 0xb2 0x8a 0x01 0x8a 0x00 0x8b 0x01 0x8b 0x00 0x8c 0x00 0x00 0x24 0xb8>
+---
+> //soc@0/clock-controller@c8c0000 clocks = <RAW 0x22 0x00 0x24 0xb2 0x89 0x01 0x89 0x00 0x8a 0x01 0x8a 0x00 0x8b 0x00 0x00 0x24 0xb8>
+388,390c370,371
+< //soc@0/display-subsystem@c900000/dsi@c994000/panel@0 pinctrl-0 = <&//soc@0/pinctrl@3400000/mdss-dsi-active-state &//soc@0/pinctrl@3400000/mdss-te-state>
+< //soc@0/display-subsystem@c900000/dsi@c994000/panel@0 pinctrl-1 = <&//soc@0/pinctrl@3400000/mdss-dsi-suspend-state &//soc@0/pinctrl@3400000/mdss-te-state>
+< //soc@0/display-subsystem@c900000/dsi@c994000/panel@0 pinctrl-names = "default", "sleep"
+---
+> //soc@0/display-subsystem@c900000/dsi@c994000/panel@0 pinctrl-0 = <&//soc@0/pinctrl@3400000/panel-active-state &//soc@0/pinctrl@3400000/panel-te-state>
+> //soc@0/display-subsystem@c900000/dsi@c994000/panel@0 pinctrl-names = "default"
+1101,1112c1082,1089
+< //soc@0/pinctrl@3400000/mdss-dsi-active-state bias-disable = 
+< //soc@0/pinctrl@3400000/mdss-dsi-active-state drive-strength = <0x08>
+< //soc@0/pinctrl@3400000/mdss-dsi-active-state function = "gpio"
+< //soc@0/pinctrl@3400000/mdss-dsi-active-state pins = "gpio94"
+< //soc@0/pinctrl@3400000/mdss-dsi-suspend-state bias-pull-down = 
+< //soc@0/pinctrl@3400000/mdss-dsi-suspend-state drive-strength = <0x02>
+< //soc@0/pinctrl@3400000/mdss-dsi-suspend-state function = "gpio"
+< //soc@0/pinctrl@3400000/mdss-dsi-suspend-state pins = "gpio94"
+< //soc@0/pinctrl@3400000/mdss-te-state bias-pull-down = 
+< //soc@0/pinctrl@3400000/mdss-te-state drive-strength = <0x02>
+< //soc@0/pinctrl@3400000/mdss-te-state function = "mdp_vsync_a"
+< //soc@0/pinctrl@3400000/mdss-te-state pins = "gpio10"
+---
+> //soc@0/pinctrl@3400000/panel-active-state bias-disable = 
+> //soc@0/pinctrl@3400000/panel-active-state drive-strength = <0x08>
+> //soc@0/pinctrl@3400000/panel-active-state function = "gpio"
+> //soc@0/pinctrl@3400000/panel-active-state pins = "gpio94"
+> //soc@0/pinctrl@3400000/panel-te-state bias-pull-down = 
+> //soc@0/pinctrl@3400000/panel-te-state drive-strength = <0x02>
+> //soc@0/pinctrl@3400000/panel-te-state function = "mdp_vsync_a"
+> //soc@0/pinctrl@3400000/panel-te-state pins = "gpio10"
+1135,1142d1111
+< //soc@0/pinctrl@3400000/ts-int-active-state bias-pull-up = 
+< //soc@0/pinctrl@3400000/ts-int-active-state drive-strength = <0x08>
+< //soc@0/pinctrl@3400000/ts-int-active-state function = "gpio"
+< //soc@0/pinctrl@3400000/ts-int-active-state pins = "gpio125"
+< //soc@0/pinctrl@3400000/ts-reset-active-state bias-pull-up = 
+< //soc@0/pinctrl@3400000/ts-reset-active-state drive-strength = <0x08>
+< //soc@0/pinctrl@3400000/ts-reset-active-state function = "gpio"
+< //soc@0/pinctrl@3400000/ts-reset-active-state pins = "gpio89"
+1149,1179d1117
+< //soc@0/qup@c179000 #address-cells = <0x01>
+< //soc@0/qup@c179000 #size-cells = <0x00>
+< //soc@0/qup@c179000 clock-frequency = <0x61a80>
+< //soc@0/qup@c179000 clock-names = "core", "iface"
+< //soc@0/qup@c179000 clocks = <&//soc@0/clock-controller@100000 0x2e &//soc@0/clock-controller@100000 0x25>
+< //soc@0/qup@c179000 compatible = "qcom,i2c-qup-v2.2.1"
+< //soc@0/qup@c179000 dma-names = "tx", "rx"
+< //soc@0/qup@c179000 dmas = <&//soc@0/dma-controller@c144000 0x0e &//soc@0/dma-controller@c144000 0x0f>
+< //soc@0/qup@c179000 interrupts = <0x00 0x63 0x04>
+< //soc@0/qup@c179000 pinctrl-0 = <&//soc@0/pinctrl@3400000/blsp1-i2c5-default-state>
+< //soc@0/qup@c179000 pinctrl-1 = <&//soc@0/pinctrl@3400000/blsp1-i2c5-sleep-state>
+< //soc@0/qup@c179000 pinctrl-names = "default", "sleep"
+< //soc@0/qup@c179000 reg = <0xc179000 0x600>
+< //soc@0/qup@c179000 status = "okay"
+< //soc@0/qup@c179000/touchscreen@20 #address-cells = <0x01>
+< //soc@0/qup@c179000/touchscreen@20 #size-cells = <0x00>
+< //soc@0/qup@c179000/touchscreen@20 compatible = "syna,rmi4-i2c"
+< //soc@0/qup@c179000/touchscreen@20 interrupt-parent = <&//soc@0/pinctrl@3400000>
+< //soc@0/qup@c179000/touchscreen@20 interrupts = <0x7d 0x02>
+< //soc@0/qup@c179000/touchscreen@20 pinctrl-0 = <&//soc@0/pinctrl@3400000/ts-int-active-state &//soc@0/pinctrl@3400000/ts-reset-active-state>
+< //soc@0/qup@c179000/touchscreen@20 pinctrl-names = "default"
+< //soc@0/qup@c179000/touchscreen@20 reg = <0x20>
+< //soc@0/qup@c179000/touchscreen@20 syna,reset-delay-ms = <0x14>
+< //soc@0/qup@c179000/touchscreen@20 syna,startup-delay-ms = <0x14>
+< //soc@0/qup@c179000/touchscreen@20 vdd-supply = <&//regulator-touch-power>
+< //soc@0/qup@c179000/touchscreen@20 vio-supply = <&//remoteproc/glink-edge/rpm-requests/regulators-0/l6>
+< //soc@0/qup@c179000/touchscreen@20/rmi4-f01@1 reg = <0x01>
+< //soc@0/qup@c179000/touchscreen@20/rmi4-f01@1 syna,nosleep-mode = <0x01>
+< //soc@0/qup@c179000/touchscreen@20/rmi4-f12@12 reg = <0x12>
+< //soc@0/qup@c179000/touchscreen@20/rmi4-f12@12 syna,rezero-wait-ms = <0x14>
+< //soc@0/qup@c179000/touchscreen@20/rmi4-f12@12 syna,sensor-type = <0x01>
+1215c1153
+< //soc@0/remoteproc@4080000/mba memory-region = <&//reserved-memory/memory@94900000>
+---
+> //soc@0/remoteproc@4080000/mba memory-region = <&//reserved-memory/memory@94500000>
+1223c1161
+< //soc@0/remoteproc@5800000 memory-region = <&//reserved-memory/memory@94b00000>
+---
+> //soc@0/remoteproc@5800000 memory-region = <&//reserved-memory/memory@94c00000>
+1456,1459d1393
+< //soc@0/spmi@800f000/pmic@0/pon@800/watchdog compatible = "qcom,pm8998-wdt"
+< //soc@0/spmi@800f000/pmic@0/pon@800/watchdog interrupts = <0x00 0x08 0x06 0x01>
+< //soc@0/spmi@800f000/pmic@0/pon@800/watchdog status = "okay"
+< //soc@0/spmi@800f000/pmic@0/pon@800/watchdog wakeup-source = 
+1489,1495d1422
+< //soc@0/spmi@800f000/pmic@2/fuel-gauge@4000 compatible = "qcom,pmi8998-fg"
+< //soc@0/spmi@800f000/pmic@2/fuel-gauge@4000 interrupt-names = "soc-delta"
+< //soc@0/spmi@800f000/pmic@2/fuel-gauge@4000 interrupts = <0x02 0x40 0x03 0x01>
+< //soc@0/spmi@800f000/pmic@2/fuel-gauge@4000 monitored-battery = <&//battery>
+< //soc@0/spmi@800f000/pmic@2/fuel-gauge@4000 power-supplies = <0x5f>
+< //soc@0/spmi@800f000/pmic@2/fuel-gauge@4000 reg = <0x4000>
+< //soc@0/spmi@800f000/pmic@2/fuel-gauge@4000 status = "okay"
+1639c1566
+< //soc@0/video-codec@cc00000 memory-region = <&//reserved-memory/memory@94400000>
+---
+> //soc@0/video-codec@cc00000 memory-region = <&//reserved-memory/memory@94700000>
+1660d1586
+< //soc@0/wifi@18800000 memory-region = <&//reserved-memory/memory@95700000>
