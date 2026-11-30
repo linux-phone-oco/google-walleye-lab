@@ -12415,3 +12415,21 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-1100-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 5 of display-panel-series-drmdebug (20261130-094807): 12 of 12 modules, SMMU on, signs 0, no card0; drm.debug=0x2 on the cmdline gave no [drm line at all; c994000.dsi still deferred; nothing flashed; way back Android slot b, adb device; stock kept z21
+
+Considered
+: next: check whether the kernel has CONFIG_DRM_USE_DYNAMIC_DEBUG (then drm.debug is inert and msm/dsi DBG lines need dyndbg on the drm_dbg sites, e.g. dyndbg="file dsi_host.c +p" with the drm class), or a trace of msm_dsi_host_init callees; coordinator decides
+
+About
+: walleye-display-s6e3fa5

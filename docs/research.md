@@ -10781,3 +10781,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-display-panel-series-run-5-drmdebug-no-drm-lines"></a>
+### walleye-display-panel-series-run-5-drmdebug-no-drm-lines
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series-drmdebug (used by run 5): drm.debug=0x2 reached the cmdline, yet dmesg holds no [drm line at all; c994000.dsi still deferred, no card0
+
+Question
+: With drm.debug=0x2 on the cmdline, where does msm_dsi_host_init return -EPROBE_DEFER?
+
+Found
+: Run 5 (20261130-094807, display-smmu-on, WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug, from RAM, nothing flashed): cmdline shows drm.debug=0x2; 12 of 12 modules ok, SMMU on, faults 0, rcg 0, dsi_110 0; devices_deferred: c994000.dsi only; no card0; dmesg (363 lines) has no [drm line, not even from drm.ko or msm.ko, so drm.debug has no effect in this kernel - candidate: CONFIG_DRM_USE_DYNAMIC_DEBUG, so DBG is a dyndbg site not drm.debug; not known yet. Way back Android b, adb device. Readings in ~/lab-material/walleye/display-smmu-on-20261130-094807.
+
+About
+: walleye-display-s6e3fa5
