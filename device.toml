@@ -141,8 +141,11 @@ rndis = false
 #     the USB gadget address 172.16.43.1 on telnet port 23; decisions 2026-11-27-walleye-mm-runs-in-a-pushed-alpine-rootfs and
 #     2026-11-28-walleye-modem-push-the-rootfs-compressed), the way back its init's window end (build/initramfs-modem/window-end: sync; sysrq b).
 # Nothing here writes anything by itself: osfact prints the install command; the run is under the coordinator's go.
-# NOT KNOWN YET how a run returns to Android by itself: osfact 0.9.0 reads `after = "way-back"` in a plan (lab-tools #570) but its declaration reader refuses `[install] after`
-# ("unknown field `after`", read 2026-11-30) and pack writes `after = "stay"`; backlog item osfact-pack-declares-after (lab-tools) asks for it. Until then the way back below runs by hand.
+# A good run returns to Android by itself: osfact 0.10.0 (lab-tools #572) reads [install] after and pack writes it into the plan; the way back is [install.way_back] below, run after the root check
+# (osfact 0.9.0 refused `after` here: "unknown field `after`", read 2026-11-30). Whether the phone is back on Android is the keeper run's read (back_on): NOT KNOWN YET.
+[install]
+after = "way-back"
+
 [[install.step]]
 write = "rootfs"
 to = "system_{other}"

@@ -16428,10 +16428,10 @@ Rank
 ### device.toml declares [install] after = "way-back" for the osfact switch_root plan, so a good run returns to Android by itself
 
 Status
-: open
+: done
 
 Note
-: Coordinator 2026-11-30 (the Top: don't hold the lab idle): if bin/install-osfact.sh still reads 0.9.0, move it to 0.10.0 by hand in this change (the one pin), then declare after = "way-back". Orchestration 2026-11-30; until it lands, keepers send the way back by hand.
+: Host side proven 2026-11-30: tests/host/osfact-switch-root-plan.sh pass on osfact 0.10.0 (research osfact-0100-after-way-back-declared). Not measured: the phone's return to Android by itself (back_on) - the next keeper run reads it.
 
 About
 : walleye-bootimage

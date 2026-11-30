@@ -10576,3 +10576,25 @@ About
 
 Material
 : research/osfact/2026-11-30-services-run/
+
+
+<a id="osfact-0100-after-way-back-declared"></a>
+### osfact-0100-after-way-back-declared
+
+Date
+: 2026-11-30
+
+Brief
+: osfact 0.10.0 reads device.toml's [install] after = way-back; pack writes it and the dry run lists the way back after the root check
+
+Question
+: Does device.toml declare the way back so a good run returns to Android by itself, with osfact 0.10.0?
+
+Found
+: Yes on the host: pack writes after = "way-back" into install.toml; install now --dry-run ends with 'the way back below is run (after = way-back)', the shell way back, the over-ssh way back and back_on. 0.10.0 prints the ssh check as one sh -c string (0.9.0 as separate words), so the plan test compares to a new capture. Not measured: the phone's return (a keeper run's back_on).
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-30-after-way-back/
