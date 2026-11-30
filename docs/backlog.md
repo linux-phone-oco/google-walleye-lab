@@ -16032,10 +16032,10 @@ Rank
 ### Each proven part's board node and 'arm64: defconfig: Enable X' move into its topic (display, NFC, modem, touch, UFS); the matching dt/ variant, overlay and build/ fragment retire
 
 Status
-: open
+: in-progress
 
 Note
-: From #1494 (2026-11-29): the OURS tag on the mdss-reset commit, the defconfig patch, and retiring the dt/ display variants; list ufs-off-panel-series assembles but is not booted without mdss-reset and the SMMU identity line. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 1. Display: panel node into topic/walleye-panel-s6e3fa5 beside the mdss-reset and identity topics; NFC: a topic with nfc@28 (OnePlus 5 form) and NFC_NXP_NCI; modem: remoteproc_mss, mpss memory and QCOM_IPA; UFS: topic/ufs-match-android enables the host on the board. Add OURS(item) subjects to mdss-reset, panel, drv2624, audio. The lab keeps one image-shape fragment (=y for a module-less boot, debug).
+: Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio (panel, board, identity already had them); list ufs-off-panel-series now joins mdss-reset and identity, tag int/walleye/ufs-off-panel-series/v7.3/2 assembled and pushed, dtb built, not booted. Next: per part, the topic gets its board node and defconfig change and the dt/ variant retires - display first (move the panel/MDSS nodes' remaining dt/ variants, a keeper boots v7.3/2 for display-boot-clean), then NFC, modem, touch, UFS.
 
 Blocked by
 : walleye-board-topic

@@ -41,9 +41,9 @@ state = "trying"
 
 # The board with the panel series, UFS off (item walleye-dsi-panel-graph-endpoint): the board topic and the panel series (the panel's binding, the MDSS
 # HDMI children, the driver, the board's MDSS, DSI and panel nodes with the DSI-to-panel graph endpoint the v4 DSI binding requires; lore message-id
-# 20261114-display-msm-of-graph-v4-0-b8de044c6c1b@oss.qualcomm.com). It is a list to assemble and check, NOT to boot: without topic/walleye-mdss-reset
-# and the identity topic the SMMU-on display dies at the iommu probe (research walleye-display-splash-identity-default-domain-before-reset); those
-# two join it when walleye-parts-into-topics tags the mdss-reset commit (rhizoid refuses an untagged commit).
+# 20261114-display-msm-of-graph-v4-0-b8de044c6c1b@oss.qualcomm.com). Without topic/walleye-mdss-reset and the identity topic the SMMU-on display dies at the iommu
+# probe (research walleye-display-splash-identity-default-domain-before-reset); both joined it when walleye-parts-into-topics tagged the
+# mdss-reset commit OURS (rhizoid refuses an untagged commit). Booting it is a keeper try.
 [lists.ufs-off-panel-series]
 base = "v7.3"
 
@@ -55,6 +55,16 @@ state = "trying"
 [[lists.ufs-off-panel-series.entries]]
 branch = "topic/walleye-panel-s6e3fa5"
 for = "the panel: binding, driver, the board's MDSS, DSI and panel nodes with the DSI-to-panel graph endpoint (dtbs_check clean against the v4 DSI binding)"
+state = "trying"
+
+[[lists.ufs-off-panel-series.entries]]
+branch = "topic/walleye-mdss-reset"
+for = "the MDSS reset: the block the bootloader left scanning out starts from a known state"
+state = "trying"
+
+[[lists.ufs-off-panel-series.entries]]
+branch = "topic/iommu-arm-smmu-qcom-msm8998-mdss-identity"
+for = "qcom,msm8998-mdss on arm-smmu-qcom's identity clients: the display's default domain does not translate while the bootloader scan-out is live"
 state = "trying"
 
 # FROZEN lists: what the shipped images were built from (decision 2026-11-23-walleye-frozen-lists-reproduce-shipped-images).

@@ -10598,3 +10598,22 @@ About
 
 Material
 : research/osfact/2026-11-30-after-way-back/
+
+
+<a id="walleye-ours-tags-and-panel-series-list-assembled"></a>
+### walleye-ours-tags-and-panel-series-list-assembled
+
+Date
+: 2026-11-30
+
+Brief
+: OURS tags on mdss-reset, drv2624 and audio topics; ufs-off-panel-series now carries mdss-reset and the identity topic: assembled as int/walleye/ufs-off-panel-series/v7.3/2, dtb builds, not booted
+
+Question
+: Which topic commits lack the OURS(item) subject, and does the panel series list assemble with mdss-reset and the identity topic once they are tagged?
+
+Found
+: Panel (4 commits), board, identity and fuel-gauge already carried OURS. Rewrote subjects only (git diff of each tree empty): topic/walleye-mdss-reset 58d8fd902 -> 2f42eeda4, topic/walleye-drv2624 51274968e -> 37d683387 (4 commits), topic/walleye-audio-adsp-q6 a8be02235 -> 1d87786e4 (8 commits); old tips kept at archive/walleye-mdss-reset-58d8fd902, archive/walleye-drv2624-51274968e, archive/walleye-audio-adsp-q6-a8be02235, all pushed and read back by ls-remote. lpoco bringup kernel assemble ufs-off-panel-series merged all four topics (board, panel, mdss-reset, identity): tag int/walleye/ufs-off-panel-series/v7.3/2 (commit 73131617b), pushed; qcom/msm8998-google-walleye.dtb builds from it and holds the s6e3fa5 node. Not booted: a boot is a keeper try. tas2557-v3 stays FROMLIST (Boiano's patches, not ours).
+
+About
+: walleye-bootimage

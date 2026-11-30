@@ -12196,3 +12196,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-walleye-ours-tags-on-mdss-reset-drv2624-audio"></a>
+### walleye: OURS tags on mdss-reset, drv2624, audio; panel series list joined by mdss-reset and identity
+
+Entry date
+: 2026-11-30
+
+Done
+: Retagged three topics (subjects only, trees equal, old tips archived and pushed), added the mdss-reset and identity topics to list ufs-off-panel-series, assembled int/walleye/ufs-off-panel-series/v7.3/2 and built its walleye dtb on the host. Item walleye-parts-into-topics stays open: the per-part moves (NFC topic, modem, touch, UFS host on the board, retiring dt/ and build/ fragments) each need a part health check on the phone.
+
+Considered
+: Taking the whole item in one change; the proof per part is a phone health check, which a builder never runs.
+
+Rejected
+: Leaving mdss-reset untagged and the list unbootable: rhizoid refuses an untagged commit.
+
+About
+: walleye-bootimage
