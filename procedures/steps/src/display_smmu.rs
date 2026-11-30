@@ -659,7 +659,14 @@ mod tests {
         // source: research walleye-display-panel-series-dtb-diff (a deferred probe prints nothing in dmesg; the kernel lists it in debugfs devices_deferred)
         assert!(DEFERRED_COMMAND.starts_with("mount -t debugfs none /sys/kernel/debug"));
         assert!(DEFERRED_COMMAND.contains("/sys/kernel/debug/devices_deferred"));
-        assert!(DEFERRED_COMMAND.contains("c900000.display-subsystem"));
+        for node in [
+            "c900000.display-subsystem",
+            "c901000.display-controller",
+            "c994000.dsi",
+            "c994400.phy",
+        ] {
+            assert!(DEFERRED_COMMAND.contains(node), "{node}");
+        }
         let own = source("src/display_smmu.rs");
         assert!(own.contains("d.lab.save(\"devices-deferred.txt\""));
     }
