@@ -12712,3 +12712,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-builder-display-defconfig-image"></a>
+### Display image from the tag with no part fragment
+
+Entry date
+: 2026-11-30
+
+Done
+: Read what defconfig lacked (one symbol), committed it on the panel topic, tag /4 published, kernel from defconfig + walleye.config, 15 modules, image display-panel-series-defconfig swapped twice equal and ensured from its recipe, host checks pass; keeper run queued.
+
+Considered
+: Putting the fragment's =y lines and the diagnostics in the commit; BACKLIGHT/LLCC/OCMEM as =y.
+
+Rejected
+: =y lines in a defconfig commit: upstream's defconfig builds drivers as modules and the display set loads them from the ramdisk; netconsole and dynamic debug are diagnostics, not the display part.
+
+About
+: walleye-bootimage

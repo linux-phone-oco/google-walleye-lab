@@ -11030,3 +11030,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-11-30-upstream-tries-run/
+
+
+<a id="walleye-display-defconfig-image-built"></a>
+### walleye-display-defconfig-image-built
+
+Date
+: 2026-11-30
+
+Brief
+: Display image from tag /4 (one defconfig line on the panel topic) with no part fragment: built, swapped twice equal f954ffb3, host checks pass; never booted
+
+Question
+: What does the display part still need from build/ fragments once the kernel comes from the tag?
+
+Found
+: Only DRM_PANEL_SAMSUNG_S6E3FA5=m was missing from arm64 defconfig; one OURS commit on topic/walleye-panel-s6e3fa5, tag ufs-off-panel-series/v7.3/4, kernel from defconfig + walleye.config alone, 15 modules in the ramdisk; image display-panel-series-defconfig, not booted: not known yet
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-s6e3fa5/2026-11-30-defconfig-image/
