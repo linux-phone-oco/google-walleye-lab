@@ -16459,7 +16459,7 @@ Note
 : Coordinator 2026-11-30: the one keeper session for walleye-display-dsi-crossover-bisect-images boots all five group images in sequence in this item's run; the bound/deferred line per image names the group. run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Image ready (item walleye-display-dsi-defer-drm-debug-image): one keeper run of display-smmu-on with WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug (no device.toml edit); read the drm debug lines in dmesg for where msm_dsi_host_init returns -EPROBE_DEFER. Not a pass: proof stays image display-panel-series. | Images ready 2026-11-30 (research walleye-display-dsi-crossover-images-built): WALLEYE_BOOT_IMAGE=display-panel-series-xg1 .. xg5, one keeper boot each, in the likelihood order of research walleye-display-dsi-whole-tree-dtb-diff: xg2 (rpm constraints and rails), xg3 (touchscreen, wdt, fuel gauge with the rails), xg4 (reserved-memory layout), xg1 (panel pinctrl sleep), xg5 (google,wahoo); record c994000.dsi bound or deferred per image. The first that binds names the group; one halving of its dtsi names the node.
 
 Blocked by
-: walleye-display-dsi-reverse-bisect-images
+: walleye-display-dsi-symbol-image-boot
 
 About
 : walleye-display-s6e3fa5
