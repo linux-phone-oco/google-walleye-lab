@@ -26,7 +26,7 @@ lab's dts or the board file's change has a topic of its own. The series' `README
 
 The kernel of image U-d5 (item walleye-install-ufs-root-display-image) is the branch `wip/walleye/ufs-root-display` of the fork (pushed 2026-11-23, ac7eefecb;
 a worktree of the clone builds it): `topic/ufs-match-android` plus the commits of `topic/walleye-mdss-reset` and `topic/walleye-panel-s6e3fa5`. It is built by
-`build/build-display-late.sh` with `EXTRA_CONFIG="build/walleye-diag.config build/walleye-ufs-root.config"` and made into the image by `build/build-ufs-root-display-image.sh` (retired 2026-11-25: [images.ufs-root-display.recipe] in device.toml rebuilds it, `lpoco bringup image ensure ufs-root-display`).
+`build/build-display-late.sh` (retired 2026-11-30, in git history) with `EXTRA_CONFIG="build/walleye-diag.config build/walleye-ufs-root.config"` and made into the image by `build/build-ufs-root-display-image.sh` (retired 2026-11-25: [images.ufs-root-display.recipe] in device.toml rebuilds it, `lpoco bringup image ensure ufs-root-display`).
 
 ## The display kernel with the identity client (2026-11-28)
 
@@ -40,7 +40,7 @@ List `display-smmu-id` of `topics.toml` (tag `int/walleye/display-smmu-id/v7.3/1
 (`samsung,s6e3fa5.yaml`, with the MAINTAINERS entry), the HDMI children of `qcom,msm8998-mdss.yaml` (the SoC dtsi has them, the binding did not),
 the driver (the old tip, its long lines wrapped and its Kconfig help completed), and the board's MDSS, DSI and panel nodes with the graph endpoint
 the v4 DSI binding requires (lore `20261114-display-msm-of-graph-v4-0-b8de044c6c1b@oss.qualcomm.com`). The old driver-only tip is kept at
-`archive/walleye-panel-s6e3fa5-db21bdf17`, which `build/build-display-late.sh` reads (it pins the driver's sha256). The board topic itself needs no
+`archive/walleye-panel-s6e3fa5-db21bdf17`, which `build/build-display-late.sh` (retired 2026-11-30, in git history) read (it pins the driver's sha256). The board topic itself needs no
 endpoint: its DSI is disabled and dtschema skips disabled nodes. List `ufs-off-panel-series` assembles the two; it is not to boot (no
 `topic/walleye-mdss-reset`, no identity topic). The checks are in research/walleye-display-s6e3fa5/2026-11-29-dsi-graph/.
 

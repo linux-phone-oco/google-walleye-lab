@@ -16037,12 +16037,6 @@ Status
 Note
 : Display part DONE 2026-11-30 (proof: run 2 display-boot-clean, research walleye-display-defconfig-image-run-2-display-boot-clean): the same change deleted dt/msm8998-google-walleye-display.dts and its splash variant, build/walleye-display.config, build/walleye-display-late.config, build/build-display-late.sh and the two scripts that only consumed its output (build-osfact-display-nfc-ramdisk.sh, build-display-any-order-images.sh). Left for the next part: the NFC, modem, touch and UFS parts the same way (fragments build/walleye-nfc.config, walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs, nfc.dtso); tests/host/osfact-display-nfc-ramdisk.sh stays (it reads built bytes) until the NFC part retires the combined image's rows. Earlier: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity.
 
-Waits
-: none
-
-Blocked by
-: walleye-display-defconfig-image-run
-
 About
 : walleye-bootimage
 

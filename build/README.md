@@ -280,7 +280,7 @@ z21's boot.img with the display kernel (`d0`), then the display dtb in stages: `
 `lpoco-bringup image bisect build/series/display-bisect.toml --out images-display-bisect` packs the three, `build/check-display-bisect.sh IMAGES Z21 PARTS BOOT_DISPLAY_IMG` counts each against z21 (and the parts against the display image)'s (ramdisk, header, size, footer, UFS-off gate) and writes `SHA256SUMS`.
 Built only; the try is walleye-try-display-bisect.
 
-## The display late probe (item walleye-display-late-probe-image)
+## The display late probe (item walleye-display-late-probe-image) (retired 2026-11-30, in git history)
 
 d1 (the display nodes on, the driver built in) loses the shell and no log survives, so the display path is built as modules and loaded by hand from the shell, with the kernel log already going to the host.
 `build/build-display-late.sh ~/.local/share/agent-worktrees/linux/wt-k-fg OUT` builds the kernel (`build/walleye-display-late.config`: DRM, DRM_MSM and the panel driver `=m`, NETCONSOLE and NETCONSOLE_DYNAMIC `=y`, DYNAMIC_DEBUG) and the display dtb, stages `msm.ko`, the panel driver and every module they need under `OUT/modroot` with depmod run, and writes `OUT/display-modules.list` (insmod lines, dependency order).

@@ -6,7 +6,7 @@ Brief: one patch on kernel.org v7.3 (item walleye-display-dts-any-order; decisio
 The bootloader leaves the display block scanning out; `msm_mdss_reset()` pulses the one unnamed reset at probe, so msm starts from a known state however early or late it loads.
 The common mdss binding (`mdss-common.yaml`) already allows `resets`, so no binding patch is needed. B-r5 proved the effect with the same property put in by fdtput (research walleye-display-reset-image-b-r5-tried-signs-vanish).
 
-`tests/host/dtb-display-reset.sh` passes on a dtb built from a tree with this patch. `SHA256SUMS` pins the patch. `build/build-display-any-order-images.sh` builds the images B-r2 and B-rp2 on that dtb.
+`tests/host/dtb-display-reset.sh` passes on a dtb built from a tree with this patch. `SHA256SUMS` pins the patch. `build/build-display-any-order-images.sh` (retired 2026-11-30, in git history) builds the images B-r2 and B-rp2 on that dtb.
 
 The dtb of the any-order images is built from kernel.org v7.3 (the display tree's commit e123d3bff) with this patch, the fuel-gauge series' dts patch (commit 3 of `topic/walleye-fuel-gauge-rfc`, the board file names `pmi8998_fg`)
 and the board's `dt/` files, `DTC_FLAGS=-@ make qcom/msm8998-google-walleye-display.dtb`. It also has the board's i2c@c17a000 enabled with the drv2624 node (no driver in the display kernel); the image script checks that is the only new node.
