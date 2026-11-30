@@ -12592,3 +12592,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-1330-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 9: display-panel-series (stubbed dtb) display-boot-clean: dsi bound, drm up, connector connected, panel bound, 12/12 modules, SMMU on, signs 0; nothing flashed; way back Android slot b, adb device; stock kept z21; item walleye-display-panel-series-boot done
+
+Considered
+: next: crtc_active judged from drm-state.txt and the glass looked at (attended); walleye-display-late-probe-poll-stripes-rc and deep-sleep next in the queue; dsi pinctrl-names still unread
+
+About
+: walleye-display-s6e3fa5
