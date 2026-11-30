@@ -16883,4 +16883,4 @@ Proof
 : bin/install-osfact.sh pins 0.12.0 (its CI stand-ins updated); device.toml's [install.from_android] has probe adb -s {serial} get-state, reboot adb -s {serial} reboot bootloader, fastboot -s {serial} getvar product and a wait, as osfact 0.12.0's schema and docs name them; osfact's own config check passes on it; a dry run shows the step before step 1
 
 Rank
-: 9
+: 14
