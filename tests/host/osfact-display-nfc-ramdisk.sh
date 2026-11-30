@@ -21,11 +21,12 @@ mkdir "$T/ours" "$T/nfc" "$T/id"
 [ "$(sum "$NFC_RAMDISK")" = "$(want_of nfc)" ] || say fail "NFC_RAMDISK is not the ramdisk of [images.nfc.recipe] in device.toml"
 [ "$(sum "$ID_RAMDISK")" = "$(want_of b-r5-smmu-id)" ] || say fail "ID_RAMDISK is not the ramdisk of [images.b-r5-smmu-id.recipe] in device.toml"
 [ -x "$T/nfc/bin/walleye-nfc-up" ] || say fail "$NFC_RAMDISK holds no /bin/walleye-nfc-up"
-unz "$RAMDISK" | cpio -tv 2>/dev/null | awk '$NF=="init"||$NF=="bin/display-load"||$NF=="bin/walleye-nfc-up"{ if ($1!="-rwxr-xr-x") bad=1 } $0 ~ /bin\/sh -> busybox/ {l=1} END{exit !(l&&!bad)}' || say fail "/init, /bin/display-load or /bin/walleye-nfc-up is not mode 755, or /bin/sh is not a link to busybox"
+unz "$RAMDISK" | cpio -tv 2>/dev/null | awk '$NF=="init"||$NF=="bin/display-load"||$NF=="bin/walleye-nfc-up"||$NF=="bin/walleye-switch-root"||$NF=="bin/walleye-handover"{ if ($1!="-rwxr-xr-x") bad=1 } $0 ~ /bin\/sh -> busybox/ {l=1} END{exit !(l&&!bad)}' || say fail "/init, /bin/display-load or /bin/walleye-nfc-up is not mode 755, or /bin/sh is not a link to busybox"
 want_bb=$(sed -n 's/^\([0-9a-f]\{64\}\)  busybox-arm64$/\1/p' "$HERE/build/initramfs-modem/tools.sha256")
 [ -n "$want_bb" ] && [ "$(sum "$T/ours/bin/busybox")" = "$want_bb" ] || say fail "/bin/busybox is not the recorded arm64 build"
 cmp -s "$T/ours/init" "$HERE/build/initramfs-osfact-display/init" || say fail "/init differs from build/initramfs-osfact-display/init"
 cmp -s "$T/ours/bin/display-load" "$HERE/build/initramfs-osfact-display/display-load" || say fail "/bin/display-load differs from build/initramfs-osfact-display/display-load"
+for f in walleye-switch-root walleye-handover; do cmp -s "$T/ours/bin/$f" "$HERE/build/initramfs-osfact-display/$f" || say fail "/bin/$f differs from build/initramfs-osfact-display/$f"; done
 cmp -s "$T/ours/etc/udhcpd.conf" "$HERE/build/initramfs-slpi/udhcpd.conf" || say fail "/etc/udhcpd.conf differs from build/initramfs-slpi/udhcpd.conf"
 cmp -s "$T/ours/bin/walleye-nfc-up" "$T/nfc/bin/walleye-nfc-up" || say fail "/bin/walleye-nfc-up is not the proven NFC ramdisk's, byte for byte"
 cmp -s "$T/ours/display-delay" "$T/id/display-delay" || say fail "/display-delay differs from the identity-list image's"

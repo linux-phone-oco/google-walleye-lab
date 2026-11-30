@@ -1,0 +1,21 @@
+#!/bin/sh
+# PID 1's hand-over, exec'd by the init's loop with the ROOT and COMMAND /bin/walleye-switch-root was given (the plan's enter line, osfact switch-root).
+# This shell IS PID 1: it must never exit (the kernel panics, and only the watchdog's window brings the phone back), so every failure ends in stay(), which keeps PID 1 alive.
+# Order, which tests/host/osfact-handover.sh holds: first the ramdisk's services go: udhcpd (it would hold the root's dnsmasq off port 67), telnetd (an open root shell) and the
+# init's banner writer and serial command loop (pids in /tmp/handover.kill; another open root shell on the gadget's port); then /proc, /sys and /dev move into ROOT (osfact refuses `binds` on a
+# switch-root plan - "the root's own init mounts what it needs" - but the root's init needs /dev/console and the gadget's configfs under /sys: build/initramfs-root/init moved the same three);
+# then the exec of busybox's switch_root, which only works as PID 1. The SoC watchdog's petter (a subshell of the init) is left running: after the switch it finds sleep, sync and reboot in the
+# root's own busybox links (the profile's link list). It is NOT KNOWN YET that this holds on the phone; the init's 180 s window then ends the run the old way.
+stay() { echo "<3>walleye-handover: $* - PID 1 stays, the window ends the run" > /dev/kmsg 2>/dev/null; exec busybox sh -c 'while :; do sleep 1; done'; }
+root=$1; cmd=$2
+[ -n "$root" ] && [ -n "$cmd" ] || stay "wants ROOT and COMMAND"
+echo "<6>walleye-handover: stopping udhcpd, telnetd and the serial loops, moving proc, sys and dev, then switch_root $root $cmd" > /dev/kmsg 2>/dev/null   # before the moves: after them /dev/kmsg is the root's
+killall udhcpd 2>/dev/null
+killall telnetd 2>/dev/null
+[ -r /tmp/handover.kill ] && while read -r p; do kill "$p" 2>/dev/null; done < /tmp/handover.kill
+mkdir -p "$root/proc" "$root/sys" "$root/dev"
+for m in proc sys dev; do
+  mount --move "/$m" "$root/$m" || stay "mount --move /$m $root/$m failed"
+done
+exec busybox switch_root "$root" "$cmd"
+stay "switch_root did not run"

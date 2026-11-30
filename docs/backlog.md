@@ -16010,7 +16010,10 @@ Status
 : open
 
 Note
-: Orchestration 2026-11-29: switch_root needs PID 1, so walleye's ramdisk init must do it; the lab-tools fixture's key path is a stand-in.
+: Half built 2026-11-30: the ramdisk init (PID 1) hands over to switch_root on a request (tests/host/osfact-handover.sh), image c96d34bb rebuilt twice equal, UFS-off gate pass (research walleye-osfact-switch-root-handover-built). Left: (1) lab-tools: osfact's declaration must read [install.root_connection], how and root_command, and pack write the switch-root plan without binds (0.7.2 refuses them; the dry run lists the switch_root enter only for a hand-edited plan); (2) walleye: the key path in device.toml (a mode-600 file on the lab, the key made by the author or his yes) and its public half in the profile's /root/.ssh/authorized_keys with sshd allowing it; (3) then one keeper run.
+
+Waits
+: lab-tools: osfact reads [install.root_connection] and a switch-root enter from the declaration; the author's yes for an ssh key
 
 About
 : walleye-bootimage

@@ -10466,3 +10466,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-11-30-board-gpio-run/
+
+
+<a id="walleye-osfact-switch-root-handover-built"></a>
+### walleye-osfact-switch-root-handover-built
+
+Date
+: 2026-11-30
+
+Brief
+: walleye's osfact ramdisk hands PID 1 to switch_root on a request (host test passes, image packed twice equal); osfact 0.7.2 refuses the declaration's root_connection
+
+Question
+: Can walleye's osfact image hand over to the pushed root when the plan's switch-root enter line asks, and can device.toml declare the ssh root connection?
+
+Found
+: The enter line is 'setsid switch_root /mm /sbin/init' run by the telnet shell, which is not PID 1; so /bin/switch_root in the ramdisk is a shim that checks the mount point and command and writes /tmp/handover.req, and PID 1's loop execs /bin/walleye-handover: killall udhcpd, telnetd, mount --move proc sys dev into the root (osfact refuses binds on a switch-root plan), exec busybox switch_root. tests/host/osfact-handover.sh passes on stand-ins and fails when the order is swapped. Image rebuilt: boot.img c96d34bb twice equal, UFS-off gate pass, not booted. Not done: osfact 0.7.2's declaration reader refuses [install.root_connection], how and root_command (deny_unknown_fields) and pack writes chroot plans, so device.toml cannot declare them and the dry run lists a switch-root enter only for a hand-edited plan; lab-tools must read them.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-30-switch-root-handover/

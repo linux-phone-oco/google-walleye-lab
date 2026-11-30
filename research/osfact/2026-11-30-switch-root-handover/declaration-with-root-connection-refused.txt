@@ -1,0 +1,6 @@
+osfact: /home/mll/.cache/agent-build/88a07e/handover/device-try.toml: the declaration: TOML parse error at line 1044, column 10
+     |
+1044 | [install.root_connection]
+     |          ^^^^^^^^^^^^^^^
+unknown field `root_connection`, expected one of `connection`, `root`, `way_back`, `step`
+
