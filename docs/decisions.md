@@ -5158,3 +5158,28 @@ Scope
 
 Tracked by
 : walleye-osfact-switch-root-handover
+
+
+<a id="2026-11-30-walleye-msm-silent-read-by-dtb-diff-first"></a>
+### 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first
+
+Date
+: 2026-11-30
+
+Brief
+: Why msm does not probe on the panel-series image is read first by diffing its dtb against B-r5-smmu-id's known-good one on the host; a phone debug try only if the diff does not explain it
+
+Decision
+: A builder compiles both dtbs to source (dtc -I dtb -O dts) and diffs the display subtree (mdss, mdp, dsi0/phy, the panel, their compatibles, status, clocks, iommus, the new port/endpoint graph and the HDMI children) and the msm module's alias/OF match table against those compatibles; it names the difference and fixes the topic. Only if no difference explains a silent probe does one phone try run with drm.debug and fw_devlink's dyndbg.
+
+Why
+: Run 1 (PR 1548, research walleye-display-panel-series-run-1-msm-silent): 12/12 modules, SMMU on, 0 faults, but no drm card0 and no msm/dpu/dsi probe or deferral line; a loaded driver that never probes usually matches no node, and B-r5-smmu-id (#1435, witnessed) is a known-good dtb with the same SMMU fix.
+
+Rejected
+: A debug try on the phone first: a phone run for what a host diff may tell.
+
+About
+: walleye-display-s6e3fa5
+
+Scope
+: the walleye lane's display topics

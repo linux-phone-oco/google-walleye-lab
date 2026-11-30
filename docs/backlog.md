@@ -16458,6 +16458,9 @@ Status
 Note
 : run 1 stopped at check 10: msm.ko inserted but no drm card0 and no probe line; cause not in the logs; to coordinator
 
+Blocked by
+: walleye-display-panel-series-dtb-diff
+
 About
 : walleye-display-s6e3fa5
 
@@ -16472,3 +16475,28 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-display-panel-series-dtb-diff"></a>
+### Diff the panel-series display dtb against B-r5-smmu-id's known-good one, and the msm module's OF matches, to name why msm does not probe
+
+Status
+: open
+
+Note
+: Decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first; then walleye-display-panel-series-boot reruns once.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: a research row with the dts diff of the display subtree (both dtbs decompiled; mdss/mdp/dsi/panel compatibles, status, clocks, iommus, port/endpoint graph, HDMI children) and the msm.ko alias/OF match table checked against the nodes' compatibles; it names the cause or says not known yet; if named, the topic is fixed, the image rebuilt equal and the UFS-off gate passes
+
+Rank
+: 9
