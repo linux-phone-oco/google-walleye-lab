@@ -352,6 +352,9 @@ About
 Bug
 : https://lore.kernel.org/linux-pm/20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com/
 
+Waits
+: the author sends it (~/kernel-send/replies, docs upstream/SENDING.md 'Replies'); prepared and dry-run by the Top 2026-11-30, not sent
+
 Note
 : Prepared, not sent: ~/kernel-send/replies/icc-msm8998-baryshkov.eml (In-Reply-To the cover letter). Claims only: providers probe, MDSS and USB paths resolve (research walleye-upstream-tries-phone-run-both-images-boot). Sent by the author's own command; no agent sends mail.
 
@@ -380,6 +383,9 @@ About
 Bug
 : https://lore.kernel.org/linux-clk/20261019-msm8998-fix-clocks-v1-0-370949e4d8a0@oss.qualcomm.com/
 
+Waits
+: the author sends it (~/kernel-send/replies, docs upstream/SENDING.md 'Replies'); prepared and dry-run by the Top 2026-11-30, not sent
+
 Note
 : Prepared, not sent: ~/kernel-send/replies/clk-msm8998-fixes-baryshkov.eml (In-Reply-To the cover letter). Claims only: boots without clk_ignore_unused, none of the series' clocks listed in clk_summary; no control boot of the base, said in the reply. Sent by the author's own command; no agent sends mail.
 
@@ -407,6 +413,9 @@ About
 
 Bug
 : https://lore.kernel.org/linux-pm/20260909-topic-icc_rpm_smd_qol-v1-0-6dc5b5e97626@oss.qualcomm.com/
+
+Waits
+: the author sends it (~/kernel-send/replies, docs upstream/SENDING.md 'Replies'); prepared and dry-run by the Top 2026-11-30, not sent
 
 Note
 : Prepared, not sent: ~/kernel-send/replies/icc-rpm-fixes-dybcio.eml (In-Reply-To the cover letter). Exercised only as the prerequisite of the MSM8998 interconnect series' boot; the reply says so. Sent by the author's own command; no agent sends mail.
