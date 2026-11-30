@@ -16272,7 +16272,7 @@ Status
 : in-progress
 
 Note
-: Built 2026-11-30 (walleye-builder, research walleye-osfact-services-read-planned): device.toml's ssh check now reads, after a 20 s settle, rc-status -a, rc-service status and the init scripts of rmtfs, tqftpserv, dbus and modemmanager, /var/log, the qrtr and rmtfs nodes, the kernel's lines, ps - ending in true; tests/host/osfact-services-read.sh passes on osfact 0.9.0 (install.log of the keeper's run keeps the output; keep it as rc-status.txt and read why). NOT possible yet: device.toml cannot say after = way-back (osfact 0.9.0's declaration reader refuses [install] after, pack writes stay): lab-tools' osfact-pack-declares-after; the way back stays by hand (lpoco lab phone root). | Also (orchestration 2026-11-30, osfact 0.9.0, lab-tools #570, #571): set device.toml's [install] after = "way-back" once bin/install-osfact.sh is at 0.9.0 (rhizoid's bump, or OSFACT_VERSION=0.9.0 meanwhile), so the run returns to Android by itself, confirmed by back_on. | From the handover run (PR 1528, research walleye-osfact-switch-root-handover-run-passes): in the switched root udev, sshd, dnsmasq and networking started; rmtfs and tqftpserv failed and dbus stayed stopped, cause not known yet (their logs were not read). Next: the procedure reads, over ssh after switch_root, rc-status, each failed service's rc-service status and its log (/var/log/messages or the service's own), and keeps them; then one keeper run reads why. | Also the usb0 network (lab-tools #555): [[file]] /etc/network/interfaces (usb0 172.16.43.1/24, walleye's net 43) and [[enable]] networking in boot and dnsmasq leasing 172.16.43.2 (no router, no DNS), as lab-tools' Alpine fixture; the keeper's on-phone ssh-over-USB proof closes lab-tools' alpine-test-root-usb0-network. | Orchestration 2026-11-29: lab-tools #553 (alpine-test-root-runs-its-services part 1). Still lab-tools': alpine-pd-mapper-packaged, alpine-neard-packaged, alpine-test-root-usb0-network. The modem by root services (walleye-modem-by-root-services) builds on this.
+: Keeper run 2026-11-30 (research walleye-osfact-services-run-reads-why): the read works (device.toml's check now sh -c '...': osfact sends each word quoted, a bare && failed run 1). rc-status: udev, udev-trigger, udev-settle, udev-postmount, dnsmasq, sshd, networking, rmtfs started; dbus stopped (checkpath: owner root:messagebus not found: no messagebus user, no /etc/machine-id in the packed root), modemmanager stopped (needs dbus, polkit); tqftpserv failed at boot yet starts by hand (why not known yet: CONFIG_QRTR=m, no log, no syslog in the profile). Proof not met until dbus, modemmanager, tqftpserv start: items walleye-root-messagebus-user, walleye-root-syslog-and-qrtr-order. pd-mapper and neard not known yet (lab-tools). The way back is by hand still (osfact-pack-declares-after).
 
 About
 : walleye-bootimage
@@ -16366,3 +16366,53 @@ Proof
 
 Rank
 : 12
+
+
+<a id="walleye-root-messagebus-user"></a>
+### walleye's osfact Alpine profile gives the root a messagebus user and group and /etc/machine-id, so dbus starts (and ModemManager can)
+
+Status
+: open
+
+Note
+: From the services run: dbus start stops at checkpath: owner 'root:messagebus' not found. Package scripts do not run in osfact's tree build; make the user by the profile's [[file]] or by osfact (lab-tools) - look at how the profile and lab-tools' fixture do users first. modemmanager also needs polkit (not known yet whether it is in the package set).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: tests/host/osfact-alpine-profile.sh passes (packed twice equal) with messagebus in the root's passwd and group; then a keeper run's rc-status shows dbus started
+
+Rank
+: 11
+
+
+<a id="walleye-root-syslog-and-qrtr-order"></a>
+### walleye's Alpine root keeps a log (syslog) and loads qrtr before tqftpserv, so why tqftpserv failed at boot is read and fixed
+
+Status
+: open
+
+Note
+: From the services run: tqftpserv failed at boot, started ok by hand afterwards; /var/log empty (busybox syslog not enabled), CONFIG_QRTR=m with no qrtr line in dmesg. Candidates, none proven: the qrtr module not loaded when tqftpserv starts; a race with the remoteproc/smd. Enable syslog and modules-load first, then read.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: tests/host/osfact-alpine-profile.sh passes; a keeper run's rc-status shows tqftpserv started and /var/log holds its lines
+
+Rank
+: 11

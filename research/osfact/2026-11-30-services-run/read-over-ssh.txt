@@ -1,0 +1,27 @@
+id: unknown user messagebus
+ls: /etc/machine-id: No such file or directory
+---dbus
+ * checkpath: owner 'root:messagebus' not found
+ * ERROR: dbus failed to start
+---tqftp
+ * Starting tqftpserv ... [ ok ]
+---qrtr
+CONFIG_QRTR=m
+CONFIG_QRTR_SMD=m
+CONFIG_QRTR_TUN=m
+CONFIG_QRTR_MHI=m
+---id
+---dmesg
+[    6.203076] msm_dpu c901000.display-controller: no GPU device was found
+[    6.447009] Console: switching to colour frame buffer device 135x120
+[    6.497022] msm_dpu c901000.display-controller: [drm] fb0: msmdrmfb frame buffer device
+[   13.667102] walleye-switch-root: asked PID 1 to hand over to /mm /sbin/init
+[   13.674344] walleye-banner: step 10: handover asked: /mm /sbin/init
+[   13.682560] walleye-handover: stopping udhcpd, telnetd and the serial loops, moving proc, sys and dev, then switch_root /mm /sbin/init
+[   15.621465] udevd[530]: starting version 3.2.14
+[   15.688853] udevd[530]: starting eudev-3.2.14
+[   16.353519] gcc-msm8998 100000.clock-controller: sync_state() pending due to soc@0:bt_wcn3990
+[   16.353613] gcc-msm8998 100000.clock-controller: sync_state() pending due to c16f000.serial
+[   16.353653] gcc-msm8998 100000.clock-controller: sync_state() pending due to soc@0:mnh-sm
+[   16.353700] gcc-msm8998 100000.clock-controller: sync_state() pending due to c179000.i2c
+---rproc

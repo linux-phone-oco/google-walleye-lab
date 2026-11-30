@@ -10554,3 +10554,25 @@ About
 
 Material
 : research/osfact/2026-11-30-services-read/
+
+
+<a id="walleye-osfact-services-run-reads-why"></a>
+### walleye-osfact-services-run-reads-why
+
+Date
+: 2026-11-30
+
+Brief
+: services run: rmtfs started; dbus needs a messagebus user the root lacks, so modemmanager stays stopped; tqftpserv failed at boot, cause not known yet
+
+Question
+: why did rmtfs, tqftpserv, dbus and modemmanager not start in the switched root, and does rc-status show the enabled services started
+
+Found
+: Read: rmtfs started (29 s); tqftpserv failed at boot, but `rc-service tqftpserv start` answered ok by hand after (why it failed at boot: NOT KNOWN YET; CONFIG_QRTR=m, no AF_QIPCRTR in /proc/net/protocols, no log: the profile has no syslog); dbus stopped: "checkpath: owner 'root:messagebus' not found" - the packed root has no messagebus user (nor /etc/machine-id), so dbus never starts and modemmanager (needs dbus, polkit) stays stopped; udev, udev-trigger, udev-settle, udev-postmount, dnsmasq, sshd, networking started. /var/log is empty. /sys/class/remoteproc lists nothing. No oops. Way back: sysrq b over ssh (lpoco lab phone root), adb get-state device, slot _b, nothing flashed.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-30-services-run/
