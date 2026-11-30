@@ -12256,3 +12256,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-walleye-display-panel-series-dtb-diff"></a>
+### Panel-series display dtb diffed on the host
+
+Entry date
+: 2026-11-30
+
+Done
+: Diffed the display subtree of the panel-series dtb against B-r5-smmu-id's and msm.ko's OF aliases: equal where it matters, cause not known yet; found msm_mdss's silent -EPROBE_DEFER path (ubwc config needs smem) as the candidate; display-smmu-on keeps devices_deferred next run (test first, seen failing, 603 pass).
+
+Considered
+: A debug try with drm.debug first (the decision rejected it: a phone run for what a host diff may tell); a kernel change with no cause named
+
+Rejected
+: Naming smem as the cause: read in source only, nothing measured
+
+About
+: walleye-display-s6e3fa5

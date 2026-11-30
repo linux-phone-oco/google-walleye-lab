@@ -1,0 +1,255 @@
+		mdss: display-subsystem@c900000 {
+			resets = <P X>;
+			compatible = "qcom,msm8998-mdss";
+			reg = <P X>;
+			reg-names = "mdss";
+			interrupts = <P X X>;
+			interrupt-controller;
+			#interrupt-cells = <P>;
+			clocks = <P X X X X X>;
+			clock-names = "iface", "bus", "core";
+			power-domains = <P X>;
+			iommus = <P X>;
+			#address-cells = <P>;
+			#size-cells = <P>;
+			ranges;
+			status = "okay";
+
+			mdss_mdp: display-controller@c901000 {
+				compatible = "qcom,msm8998-dpu";
+				reg = <P X X X X X X X>;
+				reg-names = "mdp", "regdma", "vbif", "vbif_nrt";
+				interrupt-parent = <P>;
+				interrupts = <P>;
+				clocks = <P X X X X X X X X X>;
+				clock-names = "iface", "bus", "mnoc", "core", "vsync";
+				assigned-clocks = <P X>;
+				assigned-clock-rates = <P>;
+				operating-points-v2 = <P>;
+				power-domains = <P X>;
+				status = "okay";
+
+				mdp_opp_table: opp-table {
+					compatible = "operating-points-v2";
+
+					opp-171430000 {
+						opp-hz = <P X>;
+						required-opps = <P>;
+					};
+
+					opp-275000000 {
+						opp-hz = <P X>;
+						required-opps = <P>;
+					};
+
+					opp-330000000 {
+						opp-hz = <P X>;
+						required-opps = <P>;
+					};
+
+					opp-412500000 {
+						opp-hz = <P X>;
+						required-opps = <P>;
+					};
+				};
+
+				ports {
+					#address-cells = <P>;
+					#size-cells = <P>;
+
+					port@0 {
+						reg = <P>;
+
+						dpu_intf1_out: endpoint {
+							remote-endpoint = <P>;
+						};
+					};
+
+					port@1 {
+						reg = <P>;
+
+						dpu_intf2_out: endpoint {
+							remote-endpoint = <P>;
+						};
+					};
+
+					port@2 {
+						reg = <P>;
+
+						dpu_intf3_out: endpoint {
+							remote-endpoint = <P>;
+						};
+					};
+				};
+			};
+
+			dsi@c994000 {
+				vdd-supply = <P>;
+				compatible = "qcom,msm8998-dsi-ctrl", "qcom,mdss-dsi-ctrl";
+				reg = <P X>;
+				reg-names = "dsi_ctrl";
+				interrupt-parent = <P>;
+				interrupts = <P>;
+				clocks = <P X X X X X X X X X X X>;
+				clock-names = "byte", "byte_intf", "pixel", "core", "iface", "bus";
+				assigned-clocks = <P X X X>;
+				assigned-clock-parents = <P X X X>;
+				operating-points-v2 = <P>;
+				power-domains = <P X>;
+				phys = <P>;
+				phy-names = "dsi";
+				#address-cells = <P>;
+				#size-cells = <P>;
+				status = "okay";
+				vdda-supply = <P>;
+
+				ports {
+					#address-cells = <P>;
+					#size-cells = <P>;
+
+					port@0 {
+						reg = <P>;
+
+						mdss_dsi0_in: endpoint {
+							remote-endpoint = <P>;
+						};
+					};
+
+					port@1 {
+						reg = <P>;
+
+						mdss_dsi0_out: endpoint {
+							remote-endpoint = <P>;
+							data-lanes = <P X X X>;
+						};
+					};
+				};
+
+				panel@0 {
+					compatible = "samsung,s6e3fa5";
+					reg = <P>;
+					vddio-supply = <P>;
+					vci-supply = <P>;
+					reset-gpios = <P X X>;
+					pinctrl-names = "default", "sleep";
+					pinctrl-0 = <P X>;
+					pinctrl-1 = <P X>;
+
+					port {
+
+						panel_in: endpoint {
+							remote-endpoint = <P>;
+						};
+					};
+				};
+			};
+
+			mdss_dsi0_phy: phy@c994400 {
+				compatible = "qcom,dsi-phy-10nm-8998";
+				reg = <P X X X X X>;
+				reg-names = "dsi_phy", "dsi_phy_lane", "dsi_pll";
+				clocks = <P X X X>;
+				clock-names = "iface", "ref";
+				#clock-cells = <P>;
+				#phy-cells = <P>;
+				status = "okay";
+				vdds-supply = <P>;
+			};
+
+			mdss_dsi1: dsi@c996000 {
+				compatible = "qcom,msm8998-dsi-ctrl", "qcom,mdss-dsi-ctrl";
+				reg = <P X>;
+				reg-names = "dsi_ctrl";
+				interrupt-parent = <P>;
+				interrupts = <P>;
+				clocks = <P X X X X X X X X X X X>;
+				clock-names = "byte", "byte_intf", "pixel", "core", "iface", "bus";
+				assigned-clocks = <P X X X>;
+				assigned-clock-parents = <P X X X>;
+				operating-points-v2 = <P>;
+				power-domains = <P X>;
+				phys = <P>;
+				phy-names = "dsi";
+				#address-cells = <P>;
+				#size-cells = <P>;
+				status = "disabled";
+
+				ports {
+					#address-cells = <P>;
+					#size-cells = <P>;
+
+					port@0 {
+						reg = <P>;
+
+						mdss_dsi1_in: endpoint {
+							remote-endpoint = <P>;
+						};
+					};
+
+					port@1 {
+						reg = <P>;
+
+						mdss_dsi1_out: endpoint {
+						};
+					};
+				};
+			};
+
+			mdss_dsi1_phy: phy@c996400 {
+				compatible = "qcom,dsi-phy-10nm-8998";
+				reg = <P X X X X X>;
+				reg-names = "dsi_phy", "dsi_phy_lane", "dsi_pll";
+				clocks = <P X X X>;
+				clock-names = "iface", "ref";
+				#clock-cells = <P>;
+				#phy-cells = <P>;
+				status = "disabled";
+			};
+
+			mdss_hdmi: hdmi-tx@c9a0000 {
+				compatible = "qcom,hdmi-tx-8998";
+				reg = <P X X X X X>;
+				reg-names = "core_physical", "qfprom_physical", "hdcp_physical";
+				interrupt-parent = <P>;
+				interrupts = <P>;
+				clocks = <P X X X X X X X X X X X X X X X>;
+				clock-names = "mdp_core", "iface", "core", "alt_iface", "extp", "bus", "mnoc", "iface_mmss";
+				phys = <P>;
+				#sound-dai-cells = <P>;
+				pinctrl-0 = <P X X>;
+				pinctrl-1 = <P X X>;
+				pinctrl-names = "default", "sleep";
+				status = "disabled";
+
+				ports {
+					#address-cells = <P>;
+					#size-cells = <P>;
+
+					port@0 {
+						reg = <P>;
+
+						hdmi_in: endpoint {
+							remote-endpoint = <P>;
+						};
+					};
+
+					port@1 {
+						reg = <P>;
+
+						hdmi_out: endpoint {
+						};
+					};
+				};
+			};
+
+			mdss_hdmi_phy: hdmi-phy@c9a0600 {
+				compatible = "qcom,hdmi-phy-8998";
+				reg = <P X X X X X X X X X X X>;
+				reg-names = "hdmi_pll", "hdmi_tx_l0", "hdmi_tx_l1", "hdmi_tx_l2", "hdmi_tx_l3", "hdmi_phy";
+				#clock-cells = <P>;
+				#phy-cells = <P>;
+				clocks = <P X X X X X>;
+				clock-names = "iface", "ref", "xo";
+				status = "disabled";
+			};
+		};

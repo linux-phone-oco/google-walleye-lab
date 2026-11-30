@@ -1,0 +1,19 @@
+2d1
+< 			resets = <P X>;
+12a12
+> 			resets = <P X>;
+86,87c86
+< 			dsi@c994000 {
+< 				vdd-supply = <P>;
+---
+> 			mdss_dsi0: dsi@c994000 {
+122d120
+< 							remote-endpoint = <P>;
+123a122
+> 							remote-endpoint = <P>;
+134d132
+< 					pinctrl-names = "default", "sleep";
+136c134
+< 					pinctrl-1 = <P X>;
+---
+> 					pinctrl-names = "default";

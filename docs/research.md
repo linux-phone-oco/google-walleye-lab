@@ -10658,3 +10658,25 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-display-panel-series-dtb-diff"></a>
+### walleye-display-panel-series-dtb-diff
+
+Date
+: 2026-11-30
+
+Brief
+: Panel-series display dtb vs B-r5-smmu-id's on the host: the display subtree and msm.ko's OF aliases match; the dtb is not the cause, not known yet; a silent defer is the candidate
+
+Question
+: Why does msm not probe on the panel-series image: what differs in the display dtb or the msm OF matches?
+
+Found
+: Display subtrees equal in compatibles, status, clocks, iommus, graph, HDMI; diffs only a missing dsi vdd-supply, a missing panel sleep pinctrl, label and order. msm.ko aliases cover every node. Same smem node and config. Both kernels 7.3. Cause NOT KNOWN YET; candidate: msm_mdss.c:380 qcom_ubwc_config_get_data returns a silent -EPROBE_DEFER when smem is not available (read, not run). Next: one phone read of devices_deferred.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-panel-series-dtb-diff/2026-11-30/
