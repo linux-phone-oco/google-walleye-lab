@@ -17040,3 +17040,28 @@ Proof
 
 Rank
 : 20
+
+
+<a id="walleye-lab-tools-part-rename"></a>
+### The next lpoco-attended/lpoco pin bump renames lab-tools #597's old words in walleye's procedures and health runs
+
+Status
+: open
+
+Note
+: From orchestration 2026-11-30 (lab-tools #597): the old names are refused, so rhizoid's next bump of attended/lpoco fails until renamed. Surya's row for the same rename waits with its pause.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: in the bump's own change: --part -> --stage, part() -> stage(), unknown_part -> unknown_stage, [part_builds] -> [static_builds], recipe parts -> [boot.hooks] inputs, 85-parts.sh -> 85-components.sh; git grep finds none of the old words; the bump's checks pass and it lands
+
+Rank
+: 11
