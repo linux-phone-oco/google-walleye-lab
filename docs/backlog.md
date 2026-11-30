@@ -16934,3 +16934,84 @@ Proof
 
 Rank
 : 14
+
+
+<a id="walleye-upstream-tries-image"></a>
+### Baryshkov's msm8998 clock and interconnect series and Packett's q6afe fix carried by message-id on topics, and one test image that carries them
+
+Status
+: open
+
+Note
+: From the Top 2026-11-30 (the author asked where the upstream entry stands); left over from walleye-carried-series-by-message-id. Then walleye-upstream-tries-phone-run, then walleye-upstream-tested-by-drafts.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: each series' lore message-id and version found (lore search recorded) and applied with b4 shazam on v7.3 onto its own topic, tree equal to the shazam; its upstream-item row names the thread (tad q carried lists all three); one test image built from a tag carrying them on walleye-board, passing the UFS-off gate and the overlay-target check; the phone run's outcomes written per series (what each proves)
+
+Rank
+: 7
+
+
+<a id="walleye-upstream-tries-phone-run"></a>
+### One keeper run of the upstream-tries image: clock, interconnect and q6afe series each pass or fail by its written outcome
+
+Status
+: open
+
+Note
+: From RAM by fastboot boot; nothing flashed.
+
+Blocked by
+: walleye-upstream-tries-image
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: phone
+
+Proof
+: the keeper run's report names per series pass or fail by the outcomes written in walleye-upstream-tries-image, with dmesg and the health report kept under ~/lab-material/walleye
+
+Rank
+: 7
+
+
+<a id="walleye-upstream-tested-by-drafts"></a>
+### One Tested-by reply per passing thread prepared in ~/kernel-send for the author's one command; upstream-item state prepared, not sent
+
+Status
+: open
+
+Note
+: Tell the Top when a reply is prepared so it can ping the author.
+
+Blocked by
+: walleye-upstream-tries-phone-run
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: for each series that passed on the phone: a reply file in ~/kernel-send threaded to its lore message-id (In-Reply-To), Tested-by: Vladimir Kanishchev <grenudi@gmail.com> # Pixel 2 (walleye) with what was run; its upstream-item row says prepared, not sent; no agent sends mail
+
+Rank
+: 7
