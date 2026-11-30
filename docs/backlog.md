@@ -16456,10 +16456,7 @@ Status
 : in-progress
 
 Note
-: run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dyndbg image booted, dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Next: a builder makes an image with drm.debug=0x2 in place of the dyndbg words (and/or a trace of msm_dsi_host_init's callees); one keeper run of display-smmu-on with its image key set to it (the procedure's own image is fixed in device.toml; boot-image-on-the-pixel-2 stops at check 2 for a recipe image: it wants a SHA256SUMS line, display-smmu's check ensures from the recipe). Not a pass: proof stays image display-panel-series.
-
-Blocked by
-: walleye-display-dsi-defer-drm-debug-image
+: run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Image ready (item walleye-display-dsi-defer-drm-debug-image): one keeper run of display-smmu-on with WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug (no device.toml edit); read the drm debug lines in dmesg for where msm_dsi_host_init returns -EPROBE_DEFER. Not a pass: proof stays image display-panel-series.
 
 About
 : walleye-display-s6e3fa5
@@ -16581,10 +16578,10 @@ Rank
 ### A display-panel-series variant with drm.debug=0x2 (msm's DBG is DRM_DEBUG_DRIVER), so one run prints where msm_dsi_host_init returns -EPROBE_DEFER
 
 Status
-: open
+: done
 
 Note
-: From run 4 (PR 1560): c994000.dsi defers at once at 6.2 s; dyndbg of dsi*.c and regulator/core.c printed nothing; msm's DBG() needs drm.debug. If drm.debug still leaves it open, a trace of msm_dsi_host_init's callees comes next.
+: Done 2026-11-30: image display-panel-series-drmdebug (ba3e0afe), the control's header with drm.debug=0x2 and log_buf_len=1M, 100 characters of command line (budget 160); built from its recipe, hash fixed by nix, header-equals-recipe, image-recipe and UFS-off gate pass; in [kernels] test. The display procedure takes WALLEYE_BOOT_IMAGE=NAME (argenv, optional; steps tests 604 ok; dry run walks the image by its key). Boot: item walleye-display-panel-series-boot.
 
 About
 : walleye-display-s6e3fa5

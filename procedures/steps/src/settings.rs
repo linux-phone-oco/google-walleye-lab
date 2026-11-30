@@ -264,9 +264,10 @@ impl Settings {
     }
 
     /// The SMMU-on display try's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_display_smmu() -> Settings {
-        Settings::read_linked(Try::DisplaySmmu, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
+    pub fn for_display_smmu(image: Option<String>) -> Settings {
+        Settings::read_linked(Try::DisplaySmmu, &|k| dev(k).to_string(), &|k| match (k, &image) {
+            ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
+            _ => proc(k).to_string(),
         })
     }
 

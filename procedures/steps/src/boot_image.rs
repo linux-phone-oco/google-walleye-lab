@@ -46,8 +46,13 @@ pub mod choice {
         from_env(&ProcessEnv)
     }
 
-    /// The name from `env` (a test gives it a map): a misspelled variable is refused by the lint, and no name given says what to set.
-    pub fn from_env(env: &impl EnvSource) -> Result<String, String> {
+    /// The name from the process's environment when one is set, none when not: a procedure whose image is declared in device.toml takes this one in its place (item walleye-display-dsi-defer-drm-debug-image).
+    pub fn optional_from_process_env() -> Result<Option<String>, String> {
+        optional_from_env(&ProcessEnv)
+    }
+
+    /// The name from `env` when one is set (blank is none); a misspelled variable is refused by the lint as in [`from_env`].
+    pub fn optional_from_env(env: &impl EnvSource) -> Result<Option<String>, String> {
         let model = Contract::records();
         let resolved = Invocation::from_env(env).resolve(&model);
         let refused: Vec<String> = lint(&model, &resolved)
@@ -61,14 +66,35 @@ pub mod choice {
                 refused.join("; ")
             ));
         }
-        match Contract::IMAGE.get_from(&resolved).as_deref().map(str::trim) {
-            None | Some("") => Err(
-                "no image named: set WALLEYE_BOOT_IMAGE to one of device.toml [kernels] test (WALLEYE_BOOT_IMAGE=board bin/attended run boot-image-on-the-pixel-2)"
-                    .into(),
-            ),
-            Some(name) => Ok(name.to_string()),
-        }
+        Ok(Contract::IMAGE
+            .get_from(&resolved)
+            .as_deref()
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .map(str::to_string))
     }
+
+    /// The name from `env` (a test gives it a map): a misspelled variable is refused by the lint, and no name given says what to set.
+    pub fn from_env(env: &impl EnvSource) -> Result<String, String> {
+        optional_from_env(env)?.ok_or_else(|| {
+            "no image named: set WALLEYE_BOOT_IMAGE to one of device.toml [kernels] test (WALLEYE_BOOT_IMAGE=board bin/attended run boot-image-on-the-pixel-2)".to_string()
+        })
+    }
+}
+
+/// The image WALLEYE_BOOT_IMAGE names in place of a procedure's declared one, none when unset: it must be a declared test image of this lab (checked before any step), and the run says it was overridden.
+pub fn override_from_process_env(declared: &str) -> Result<Option<String>, String> {
+    let Some(name) = choice::optional_from_process_env()? else {
+        return Ok(None);
+    };
+    let path = std::env::current_dir()
+        .unwrap_or_default()
+        .join("device.toml");
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    the_name_is_a_declared_test_image(&name, &text)
+        .map_err(|e| format!("WALLEYE_BOOT_IMAGE={name}: {e}"))?;
+    println!("image: {name} (WALLEYE_BOOT_IMAGE; declared: {declared})");
+    Ok(Some(name))
 }
 
 /// The name is a test image of the device: in `[kernels] test`, and its `[images.NAME]` has a path and a sha256. `device_toml` is the file's text.
@@ -415,6 +441,19 @@ mod tests {
         assert!(choice::from_env(&typo).is_err());
     }
 
+    #[test]
+    fn the_optional_name_is_none_when_unset_or_blank_and_a_typo_is_refused() {
+        assert_eq!(choice::optional_from_env(&env(None)), Ok(None));
+        assert_eq!(choice::optional_from_env(&env(Some("  "))), Ok(None));
+        assert_eq!(
+            choice::optional_from_env(&env(Some(" display-panel-series-drmdebug\n"))),
+            Ok(Some("display-panel-series-drmdebug".into()))
+        );
+        let typo: BTreeMap<String, String> =
+            [("WALLEYE_BOOT_IMG".to_string(), "board".to_string())].into();
+        assert!(choice::optional_from_env(&typo).is_err());
+    }
+
     /// The lab's own device.toml is the source: `board` and `board-gpio` are declared there, `walleye-reboot` (a tool, not a boot image) and a misspelling are not test images.
     #[test]
     fn a_name_is_a_test_image_of_the_labs_own_device_toml() {
@@ -423,6 +462,7 @@ mod tests {
                 .unwrap();
         the_name_is_a_declared_test_image("board", &toml).unwrap();
         the_name_is_a_declared_test_image("board-gpio", &toml).unwrap();
+        the_name_is_a_declared_test_image("display-panel-series-drmdebug", &toml).unwrap();
         let e = the_name_is_a_declared_test_image("walleye-reboot", &toml).unwrap_err();
         assert!(e.contains("not a test image") && e.contains("board"), "{e}");
         assert!(the_name_is_a_declared_test_image("bord", &toml).is_err());
