@@ -12355,3 +12355,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-walleye-builder-dyndbg-image"></a>
+### walleye: display-panel-series-dyndbg image, cmdline within the 160-byte budget
+
+Entry date
+: 2026-11-30
+
+Done
+: Made image display-panel-series-dyndbg (3a0c8b9f) by swapping only the header cmdline of display-panel-series (f43d8bd5); swapped twice equal; declared as a recipe (control + cmdline), rebuilt equal by make land-check; UFS-off gate, image-recipe and header-equals-recipe pass; added to [kernels] test. Checked lib/dynamic_debug.c of tag /3: a file query matches the whole path, the basename or the prefix-trimmed path, so dsi*.c covers dsi.c, dsi_host.c, dsi_manager.c, dsi_cfg.c and the dsi_phy*.c; *regulator/core.c matches drivers/regulator/core.c only; dd.c is unique in the tree.
+
+Considered
+: Module-prefixed msm.dyndbg=+p (all of msm, shorter) - not used: the DSI files are what is asked for. A runtime write to dynamic_debug/control from the init - not used: it changes the ramdisk and the msm module loads before it could be armed for module files.
+
+Rejected
+: The full cmdline with the paths drivers/gpu/drm/msm/dsi/*, drivers/regulator/core.c, drivers/base/dd.c and ignore_loglevel and androidboot.console kept: 184+ bytes, over the 160 budget (the bootloader cuts at 1363 bytes, our header must stay under about 270, research walleye-stage2-cmdline-budget-and-slot-sources); raising the lab's budget was not asked. ignore_loglevel dropped: pr_debug goes to the log buffer whatever the console level, and runs read dmesg over the gadget; if the keeper's run shows no lines, restore it and drop something else.
+
+About
+: walleye-display-s6e3fa5

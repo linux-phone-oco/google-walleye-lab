@@ -16456,7 +16456,7 @@ Status
 : in-progress
 
 Note
-: run 2 (2026-11-30 08:08): stopped at check 10; c994000.dsi alone deferred. The DSI node now carries the known-good vdd-supply (item walleye-display-dsi-vdd-supply): image display-panel-series is f43d8bd5, tag /3. Next: one keeper run of the procedure on it. If c994000.dsi stays deferred: the phone try of decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first step two (devices_deferred, /sys/class/regulator, dyndbg on regulator core).
+: run 3 (PR 1557): c994000.dsi still deferred with no reason line. Next: one keeper run of the procedure with WALLEYE_BOOT_IMAGE=display-panel-series-dyndbg (sha256 3a0c8b9f, same tag /3): its dmesg should carry the dyndbg lines of the msm DSI files, regulator/core.c and dd.c that say why c994000.dsi defers; read them, then fix. Not a pass of the item: the proof stays image display-panel-series.
 
 Blocked by
 : walleye-display-dsi-defer-dyndbg-image
@@ -16556,10 +16556,10 @@ Rank
 ### A display-panel-series variant whose cmdline turns on dynamic debug for msm DSI, the regulator core and the driver core's probe deferral, so one run prints why c994000.dsi defers
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first, step two: the dtb diff, the kernel diff and the vdd-supply fix (runs 1-3, PRs 1548, 1552, 1557) left c994000.dsi deferring with no reason line.
+: Built 2026-11-30: image display-panel-series-dyndbg, sha256 3a0c8b9f, a recipe of control display-panel-series (header differs only; kernel, dtb, ramdisk are f43d8bd5's, tag /3) with cmdline 'clk_ignore_unused panic=5 androidboot.hardware=walleye androidboot.dtbo_idx=3 log_buf_len=1M dyndbg="file dsi*.c +p;file *regulator/core.c +p;file dd.c +p"' (155 bytes, budget 160: ignore_loglevel and androidboot.console left out). CONFIG_DYNAMIC_DEBUG=y in the kernel.config; rebuilt equal from its recipe by make land-check; UFS-off gate and header-equals-recipe pass; in [kernels] test. Never booted: not known yet.
 
 About
 : walleye-display-s6e3fa5
