@@ -16703,3 +16703,28 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-dtb-crossover-normaliser-native"></a>
+### tests/host/dtb-crossover.sh's dts normaliser treats null phandles and power-supplies natively, so its two typed exemptions go
+
+Status
+: open
+
+Note
+: From the bisect builder (PR 1570, 2026-11-30).
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: the normaliser reads a null phandle and a power-supplies list as values (not text), the test's two typed exemptions are removed, and the test still proves each of xg1..xg5 removes only its own lines of the captured diff; it fails on a stand-in where a group's swap leaks into another's
+
+Rank
+: 30
