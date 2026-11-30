@@ -10945,3 +10945,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-display-panel-series-run-9-stubbed-dtb-clean"></a>
+### walleye-display-panel-series-run-9-stubbed-dtb-clean
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series (stubbed dtb, bytes of xstub) run 9: c994000.dsi bound, drm up, DSI-1 connected, panel-samsung-s6e3fa5 bound, 12/12 modules, SMMU on, signs 0; display-boot-clean
+
+Question
+: Does the panel series' own image, with the vendor-overlay targets on stubs, boot display-boot-clean on the phone (used by run 9)?
+
+Found
+: One run of procedures/display-smmu-on-on-the-pixel-2.rs on display-panel-series (3abf8a3c bytes): no passthrough, smmu_faults 0, rcg 0, dsi -110 0, modules 12 of 12, connector connected, drm initialized, crtc thread yes; msm_dpu bound c994000.dsi; sysfs shows c994000.dsi.0 driven by panel-samsung-s6e3fa5. Not judged: crtc_active (drm-state.txt kept), glass not looked at. pstore console empty. Way back Android slot b, adb device. Nothing flashed. Run files in ~/lab-material/walleye/display-smmu-on-20261130-131448/. The crossover xg1..xg5 and reverse xr1..xr6 images are not needed: the stub fix binds it.
+
+About
+: walleye-display-s6e3fa5

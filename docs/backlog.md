@@ -16453,10 +16453,10 @@ Rank
 ### Boot the display image of the panel series' tag once: display-boot-clean without any dt/ display file
 
 Status
-: in-progress
+: done
 
 Note
-: Coordinator 2026-11-30: the one keeper session for walleye-display-dsi-crossover-bisect-images boots all five group images in sequence in this item's run; the bound/deferred line per image names the group. run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Image ready (item walleye-display-dsi-defer-drm-debug-image): one keeper run of display-smmu-on with WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug (no device.toml edit); read the drm debug lines in dmesg for where msm_dsi_host_init returns -EPROBE_DEFER. Not a pass: proof stays image display-panel-series. | Images ready 2026-11-30 (research walleye-display-dsi-crossover-images-built): WALLEYE_BOOT_IMAGE=display-panel-series-xg1 .. xg5, one keeper boot each, in the likelihood order of research walleye-display-dsi-whole-tree-dtb-diff: xg2 (rpm constraints and rails), xg3 (touchscreen, wdt, fuel gauge with the rails), xg4 (reserved-memory layout), xg1 (panel pinctrl sleep), xg5 (google,wahoo); record c994000.dsi bound or deferred per image. The first that binds names the group; one halving of its dtsi names the node.
+: proven by procedures/display-smmu-on-on-the-pixel-2.rs on display-panel-series, run 9 (research walleye-display-panel-series-run-9-stubbed-dtb-clean): 12 modules ok, no SMMU fault, DSI-1 connected, drm up, panel bound. xg1..xg5 not needed. crtc_active and the glass not judged.
 
 Blocked by
 : walleye-vendor-overlay-targets-stubbed
