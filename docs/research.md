@@ -10882,3 +10882,25 @@ About
 
 Material
 : research/walleye-display-dsi-crossover-images-built/2026-11-30/
+
+
+<a id="walleye-display-dsi-crossover-xg1-xg5-all-deferred"></a>
+### walleye-display-dsi-crossover-xg1-xg5-all-deferred
+
+Date
+: 2026-11-30
+
+Brief
+: All five crossover images (xg1..xg5, panel-series dtb + one group each) leave c994000.dsi deferred: no single group of the dtb diff binds it; xdtb (whole dtb) does
+
+Question
+: Which of the five dtb groups (xg1 pinctrl sleep, xg2 rpm constraints/rails, xg3 touch/wdt/fuel gauge, xg4 reserved-memory, xg5 google,wahoo) clears the DSI host's defer when laid on the panel-series dtb?
+
+Found
+: Run 7, one keeper boot each of display-smmu-on (20261130-113021 xg2, -113217 xg3, -113336 xg4, -113451 xg5, -113609 xg1; run dirs in ~/lab-material/walleye): every image 12 of 12 modules, SMMU on, signs 0, c994000.dsi in devices_deferred, no mipi-dsi device, drm not initialized, card0 absent; the phone came back to Android slot b each time, nothing flashed. So no one group alone binds the host. The cause is a combination of groups, or a difference the five groups do not cover (xdtb binds, run 6). Not known yet which. Also found: the five xg keys were declared under [images] but missing from [kernels] test, so WALLEYE_BOOT_IMAGE refused them; fixed in PR 1573 first.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-s6e3fa5/2026-11-30/

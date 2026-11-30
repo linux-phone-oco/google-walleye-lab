@@ -12514,3 +12514,21 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-1200-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 7 of display-smmu-on over xg1..xg5 (PR 1573 added the keys to [kernels] test first): all five 12 of 12 modules, SMMU on, signs 0, c994000.dsi deferred, drm not up; nothing flashed; way back Android slot b, adb device; stock kept z21
+
+Considered
+: next: no single group binds; halve the combination - lay groups pairwise (xg2+xg3, xg2+xg4 ...) or all five and then halve, or find what the five groups do not cover in the whole-tree diff; coordinator decides
+
+About
+: walleye-display-s6e3fa5
