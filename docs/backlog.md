@@ -16341,3 +16341,28 @@ Proof
 
 Rank
 : 12
+
+
+<a id="walleye-receiver-wait-test-flaky"></a>
+### modem_boot::tests::a_receiver_that_never_listens_is_named_after_the_wait is timing-dependent: it failed once in 'the attended tries prove themselves' on a data-only PR and passed on rerun
+
+Status
+: open
+
+Note
+: Seen on google-walleye-lab #1531 (2026-11-30), a data-only change; the second such test after the mmcli ask's.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: the test runs on the fake clock the mmcli ask test uses (walleye-mmcli-ask-test-flaky, #1399), so it passes 200 runs in a row under load and still fails when the wait's naming is broken
+
+Rank
+: 12
