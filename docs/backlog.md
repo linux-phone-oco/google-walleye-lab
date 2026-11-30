@@ -16456,7 +16456,7 @@ Status
 : in-progress
 
 Note
-: Ready for one keeper rerun: the procedure now also keeps devices-deferred.txt (debugfs devices_deferred and the driver links of c900000/c901000/c994000/c994400), which says why msm does not probe; read it from the readings, then fix the topic (builder). From run 1: stopped at check 10, no drm card0, no probe line.
+: Coordinator 2026-11-30, a lead for the rerun: B-r5-smmu-id loaded 13 modules (#1435, witnessed lit), display-panel-series 12 (#1548), with the same dtb (#1550); name the module missing from the 12 (lsmod against B-r5-smmu-id's run files in ~/lab-material) beside devices-deferred.txt - a missing smem/rpmsg provider would leave msm_mdss deferring silently (the builder's source candidate). | Ready for one keeper rerun: the procedure now also keeps devices-deferred.txt (debugfs devices_deferred and the driver links of c900000/c901000/c994000/c994400), which says why msm does not probe; read it from the readings, then fix the topic (builder). From run 1: stopped at check 10, no drm card0, no probe line.
 
 About
 : walleye-display-s6e3fa5
