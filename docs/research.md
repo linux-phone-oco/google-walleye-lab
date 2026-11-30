@@ -10986,3 +10986,25 @@ About
 
 Material
 : research/osfact/2026-11-30-install-from-android/
+
+
+<a id="walleye-upstream-tries-image-built"></a>
+### walleye-upstream-tries-image-built
+
+Date
+: 2026-11-30
+
+Brief
+: Four series of others' carried by message-id on topics (icc-rpm fixes, MSM8998 interconnect, MSM8996/98 clocks, q6afe fix) and one test image from tag ufs-off-upstream-tries/1; not booted
+
+Question
+: Where are Baryshkov's clock and interconnect series and Packett's q6afe fix on lore, do they carry on v7.3, and does one image from a tag carrying them pass the UFS-off gate and the overlay-target check?
+
+Found
+: Found on patchwork (lore's search answers 403 here; a thread by message-id answers): interconnect v1 (8 patches, 20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com), clock fixes v1 (10 patches, 20261019-msm8998-fix-clocks-v1-0-370949e4d8a0@oss.qualcomm.com), q6afe [RESEND,v2] (1 patch, 20261016063536.598610-1-val@packett.cool). All apply on v7.3 with b4 shazam, but the interconnect series does NOT build on v7.3: it sets .qos.aux_qos_port, added by Konrad Dybcio's 'Assorted fixes for icc-rpm' v1 (6 patches, 20260909-topic-icc_rpm_smd_qol-v1-0-6dc5b5e97626@oss.qualcomm.com), now a fourth topic ahead of it (b4 guessed v7.2 as its base; --merge-base v7.3 fixes it). Four topics, trees equal to the shazam, commits FROMLIST(item); pushed to the fork and read back. List ufs-off-upstream-tries merges all 11 topics cleanly: tag int/walleye/ufs-off-upstream-tries/v7.3/1 (accb71eadac6, 7.3.0-00041), published. Image upstream-tries d26c5f62 (rebuilt from its recipe equal) and its variant upstream-tries-noclkignore 6fbeaca9 (the clock series' claim is a boot without clk_ignore_unused): UFS-off gate, overlay-targets (64 of 64 stubs, 10 allowed real), merges, collisions 0, clock_gcc all pass on the lab host. Outcomes per series written in the README. The q6afe fix is NOT exercised by this image (no audio nodes, only display modules in the ramdisk). NEVER BOOTED: NOT KNOWN YET.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-11-30-upstream-tries/

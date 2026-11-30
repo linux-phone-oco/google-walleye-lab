@@ -16940,10 +16940,10 @@ Rank
 ### Baryshkov's msm8998 clock and interconnect series and Packett's q6afe fix carried by message-id on topics, and one test image that carries them
 
 Status
-: open
+: done
 
 Note
-: From the Top 2026-11-30 (the author asked where the upstream entry stands); left over from walleye-carried-series-by-message-id. Then walleye-upstream-tries-phone-run, then walleye-upstream-tested-by-drafts.
+: Done 2026-11-30 (walleye-builder): four series carried by message-id on topics (Dybcio's icc-rpm fixes is the one the interconnect series needs: it does not build on v7.3 without it), trees equal to the shazam, pushed to the fork; tag int/walleye/ufs-off-upstream-tries/v7.3/1 published; images upstream-tries d26c5f62 and upstream-tries-noclkignore 6fbeaca9 (rebuilt from recipes equal), UFS-off gate, overlay-targets, merges, collisions and clock_gcc pass; outcomes per series in research walleye-upstream-tries-image-built. Next: walleye-upstream-tries-phone-run (upstream-tries first, then -noclkignore; WALLEYE_BOOT_IMAGE names the image). The q6afe fix is not exercised by this image: item walleye-q6afe-fix-exercised.
 
 About
 : walleye-bootimage
@@ -16969,9 +16969,6 @@ Status
 
 Note
 : From RAM by fastboot boot; nothing flashed.
-
-Blocked by
-: walleye-upstream-tries-image
 
 About
 : walleye-bootimage
@@ -17015,3 +17012,31 @@ Proof
 
 Rank
 : 7
+
+
+<a id="walleye-q6afe-fix-exercised"></a>
+### Packett's q6afe clk vote fix exercised on the phone: the audio topic and the ADSP in one image
+
+Status
+: open
+
+Note
+: From walleye-upstream-tries-image: the fix is in the kernel (q6afe.ko built) but the board file has no audio nodes and the ramdisk only the display modules, so the upstream-tries image cannot exercise it. Needs topic/walleye-audio-adsp-q6 in a list with the fix and a boot that loads q6afe with the ADSP up.
+
+Blocked by
+: walleye-upstream-tries-image
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: an image whose kernel carries topic/q6afe-clk-vote-packett and the audio topic, whose run's dmesg shows q6afe's clock vote answered (no response-type mismatch), per the fix's own commit message
+
+Rank
+: 20

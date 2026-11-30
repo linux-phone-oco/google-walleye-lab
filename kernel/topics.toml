@@ -141,3 +141,48 @@ state = "trying"
 branch = "topic/iommu-arm-smmu-qcom-msm8998-mdss-identity"
 for = "qcom,msm8998-mdss on arm-smmu-qcom's identity clients: the display's default domain does not translate while the bootloader scan-out is live"
 state = "trying"
+
+# The upstream tries (item walleye-upstream-tries-image): the panel series' proven set (the board, the panel series, the MDSS reset, the identity topic; booted, run 9) and on it three series of others', each carried by message-id (b4 shazam on v7.3, tree equal):
+# Baryshkov's MSM8998 interconnect provider (v1, linux-pm), his clock stability fixes (v1, linux-clk) and Packett's q6afe clk vote fix (v2, linux-sound). Each series' outcome on the phone is written per series (what each proves). UFS off.
+[lists.ufs-off-upstream-tries]
+base = "v7.3"
+
+[[lists.ufs-off-upstream-tries.entries]]
+branch = "topic/walleye-board"
+for = "the Pixel 2's board file and its binding compatible: first in every walleye list (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list)"
+state = "trying"
+
+[[lists.ufs-off-upstream-tries.entries]]
+branch = "topic/walleye-panel-s6e3fa5"
+for = "the panel: binding, driver, the board's MDSS, DSI and panel nodes with the DSI-to-panel graph endpoint"
+state = "trying"
+
+[[lists.ufs-off-upstream-tries.entries]]
+branch = "topic/walleye-mdss-reset"
+for = "the MDSS reset: the block the bootloader left scanning out starts from a known state"
+state = "trying"
+
+[[lists.ufs-off-upstream-tries.entries]]
+branch = "topic/iommu-arm-smmu-qcom-msm8998-mdss-identity"
+for = "qcom,msm8998-mdss on arm-smmu-qcom's identity clients: the display's default domain does not translate while the bootloader scan-out is live"
+state = "trying"
+
+[[lists.ufs-off-upstream-tries.entries]]
+branch = "topic/msm8998-clock-fixes-baryshkov"
+for = "Baryshkov's clock stability fixes for MSM8996/98 (carried: others' patches, v1)"
+state = "trying"
+
+[[lists.ufs-off-upstream-tries.entries]]
+branch = "topic/icc-rpm-fixes-dybcio"
+for = "Dybcio's icc-rpm fixes (carried: others' patches, v1): the auxiliary QoS port field the MSM8998 interconnect driver sets"
+state = "trying"
+
+[[lists.ufs-off-upstream-tries.entries]]
+branch = "topic/msm8998-icc-baryshkov"
+for = "Baryshkov's MSM8998 interconnect provider (carried: others' patches, v1)"
+state = "trying"
+
+[[lists.ufs-off-upstream-tries.entries]]
+branch = "topic/q6afe-clk-vote-packett"
+for = "Packett's q6afe clk vote response fix (carried: others' patch, v2)"
+state = "trying"

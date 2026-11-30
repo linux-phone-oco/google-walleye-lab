@@ -43,3 +43,9 @@ the v4 DSI binding requires (lore `20261114-display-msm-of-graph-v4-0-b8de044c6c
 `archive/walleye-panel-s6e3fa5-db21bdf17`, which `build/build-display-late.sh` reads (it pins the driver's sha256). The board topic itself needs no
 endpoint: its DSI is disabled and dtschema skips disabled nodes. List `ufs-off-panel-series` assembles the two; it is not to boot (no
 `topic/walleye-mdss-reset`, no identity topic). The checks are in research/walleye-display-s6e3fa5/2026-11-29-dsi-graph/.
+
+## The upstream tries (2026-11-30)
+
+List `ufs-off-upstream-tries` (tag `int/walleye/ufs-off-upstream-tries/v7.3/1`, 7.3.0-00041-gaccb71eadac6): the panel series' set and four series of others', each a topic made by `b4 shazam -H [--merge-base v7.3] MSGID` with its commits tagged `FROMLIST(ITEM)` and its tree equal to the shazam's:
+`topic/icc-rpm-fixes-dybcio` (Dybcio, v1: the auxiliary QoS port field the interconnect driver sets), `topic/msm8998-icc-baryshkov` (v1), `topic/msm8998-clock-fixes-baryshkov` (v1) and `topic/q6afe-clk-vote-packett` ([RESEND,v2]); message-ids and the build that found the prerequisite in research `walleye-upstream-tries-image-built`.
+Images `upstream-tries` and `upstream-tries-noclkignore` (device.toml); `build/walleye-upstream-tries.config` is the one config fragment (INTERCONNECT_QCOM_MSM8998=y).

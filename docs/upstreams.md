@@ -109,3 +109,16 @@ Address
 
 How
 : topic branches topic/ITEM on a mainline tag, pushed to the fork; a patch is carried there until its upstream has it
+
+
+<a id="linux-clk"></a>
+### linux-clk
+
+Kind
+: list
+
+Address
+: linux-clk@vger.kernel.org
+
+How
+: git send-email to the list; clk maintainers (Michael Turquette, Stephen Boyd) and the Qualcomm clock maintainers in Cc (scripts/get_maintainer.pl)
