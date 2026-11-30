@@ -16781,3 +16781,28 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-display-dsi-symbol-image-boot"></a>
+### Boot display-panel-series-xstub once: c994000.dsi bound or deferred, and pinctrl-names of the dsi node read
+
+Status
+: open
+
+Note
+: Image ready (research walleye-display-dsi-reverse-bisect-images-built; decision 2026-11-30-walleye-boot-the-symbol-image-before-the-reverse-six). WALLEYE_BOOT_IMAGE=display-panel-series-xstub, one keeper run of display-smmu-on; record c994000.dsi bound or deferred and cat /proc/device-tree/soc@0/display-subsystem@c900000/dsi@c994000/pinctrl-names. If it binds, the cause is the symbol: fix the board topic or the wrapper's stub generation. If not, boot xr1..xr6.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: phone
+
+Proof
+: procedures/display-smmu-on-on-the-pixel-2.rs with WALLEYE_BOOT_IMAGE=display-panel-series-xstub: c994000.dsi bound or deferred is recorded, and the dsi node's pinctrl-names read
+
+Rank
+: 9
