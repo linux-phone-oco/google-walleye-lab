@@ -17096,10 +17096,10 @@ Rank
 ### Boot the display image from the tag with no part fragment: one keeper run
 
 Status
-: open
+: done
 
 Note
-: Run 1 (research walleye-display-defconfig-image-run-1-clean-count-stop, used by run 1): all signs clean but check 10 stopped on 15 modules vs the procedure's 12. Blocked on the per-image module count; then rerun.
+: proven by run 2 (research walleye-display-defconfig-image-run-2-display-boot-clean, used by run 2): display-boot-clean, 15 of 15 modules, no SMMU fault, DSI-1 connected, drm up, panel driver bound
 
 Blocked by
 : walleye-display-modules-want-per-image

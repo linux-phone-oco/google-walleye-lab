@@ -11071,3 +11071,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-display-defconfig-image-run-2-display-boot-clean"></a>
+### walleye-display-defconfig-image-run-2-display-boot-clean
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series-defconfig (f954ffb3, no part fragment) run 2, 20261130-195140: 15 of 15 modules, SMMU on, signs 0, connected, drm up, panel driver bound; display-boot-clean
+
+Question
+: Does the tag's own defconfig line (CONFIG_DRM_PANEL_SAMSUNG_S6E3FA5=m, no part fragment) give a clean display boot from RAM with the SMMU on?
+
+Found
+: Run 2 (used by run 2 of item walleye-display-defconfig-image-run), after modules_of_IMAGE: passthrough no, smmu_faults 0, rcg_warnings 0, dsi_110 0, modules_ok 15 of 15, connector connected, drm initialized, crtc thread yes; verdict display-boot-clean. panel-driver.txt shows c994000.dsi.0 linked to panel-samsung-s6e3fa5 (the procedure still prints panel_bound/crtc_active as not known yet: no captured text to judge them by). Way back Android slot b, adb device, stock kept z21; nothing flashed. pstore read empty (not known yet). Run files: ~/lab-material/walleye/display-smmu-on-20261130-195140/. Not looked at on the glass.
+
+About
+: walleye-display-s6e3fa5
