@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only OR BSD-3-Clause
 // Reverse group 4 (research walleye-display-dsi-whole-tree-dtb-diff, difference 4): laid over the known-good dtb, the reserved-memory layout of the panel series' dtb (mainline's) in place of the stock Android one:
 // mba 94500000 (2 MiB), venus 94700000 (5 MiB), slpi 94c00000 (15 MiB), ipa_gpu 95b00000; no ipa firmware, ipa gsi, gpu or wlan msa node, and no memory-region on the wifi. The consumers point at the new nodes.
-// The labels are the panel series' (mba_mem, venus_mem, slpi_mem, ipa_gpu_mem); the labels of the nodes that are gone leave __symbols__, the others name the new nodes.
+// The nodes carry r4_* labels; the symbols (mba_mem, venus_mem, slpi_mem, ipa_gpu_mem) are the panel series' and the symbols of the nodes that are gone leave __symbols__, the others name the new nodes.
 /delete-node/ &venus_mem;
 /delete-node/ &mba_mem;
 /delete-node/ &slpi_mem;

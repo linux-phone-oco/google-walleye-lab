@@ -8,8 +8,8 @@ Item walleye-display-dsi-reverse-bisect-images; decision 2026-11-30-walleye-dsi-
 - Each reverse group is a dtsi of build/dtb-crossover (r1..r6) laid over the known-good dtb by tools/walleye-dtb-crossover: the nodes and properties of group N go back to the panel series' value (its dts, `dtc -I dtb -O dts -s`).
   r1 panel pinctrl (no sleep state, panel-*-state names), r2 rpm constraints (allow-set-load l14/l22, voltages l6/l28), r3 touchscreen, touch-power regulator, pins, watchdog, fuel gauge (the rails keep their voltages: they are r2's),
   r4 mainline's reserved-memory layout (consumers re-pointed, no wifi memory-region), r5 root compatible without google,wahoo, r6 the fuel gauge's power-supplies cell only.
-- Proof (tests/host/dtb-crossover-reverse.sh, output dtb-crossover-reverse-test.txt): by the research's own normaliser each group's dtb changes only lines of the 120-line captured whole-tree.norm.diff (25, 6, 56, 29, 2, 1) and none of another group
-  (r6's one line is inside r3's), together every line but the mmcc clocks pair, twice equal. Seen failing: a mistyped compatible in r5 (a line the diff does not name), an extra property in r5, r1 appended to r5 (both change a line), the dtbs swapped (not the dtbs the research read),
+- Proof (tests/host/dtb-crossover-reverse.sh, which also fails on a symbol that takes a value the panel series does not have and on a missing or extra group;, output dtb-crossover-reverse-test.txt): by the research's own normaliser each group's dtb changes only lines of the 120-line captured whole-tree.norm.diff (25, 6, 56, 29, 2, 1) and none of another group
+  (r6's one line is inside r3's), together every line but the mmcc clocks pair, twice equal. Seen failing (run by hand on copies of the groups, not captured as files; the messages: "changes a line the captured difference does not name", "both change", "not the dtbs it read", "names a node that is gone", "not a stub", "symbol ... which the base does not have", "the reverse groups are [...]"): a mistyped compatible in r5 (a line the diff does not name), an extra property in r5, r1 appended to r5 (both change a line), the dtbs swapped (not the dtbs the research read),
   a group without its __symbols__ lines (below), and s1 with a wrong symbol.
 - Images: `lpoco-bringup image swap` on the control display-panel-series (tag v7.3/3: kernel, ramdisk, header, command line) with each dtb, twice equal; declared in device.toml [images.display-panel-series-xrN] with recipe (control, dtb sha256) and listed in [kernels] test;
   `image ensure` with the dtbs as seed built each equal to the declared sha256, `--rebuild` again equal. Gates ufs-off-image, image-ramoops-stock-layout, image-without-iommu-passthrough and image-recipe pass for all seven.
@@ -24,7 +24,7 @@ Item walleye-display-dsi-reverse-bisect-images; decision 2026-11-30-walleye-dsi-
 | display-panel-series-xr6 | the fuel gauge's power-supplies cell | 1 | 8d421bfc... | 79a787d4... |
 | display-panel-series-xstub | (the PANEL series' dtb with mdss_dsi0 naming a stub, below) | 0 by meaning | fb5ed14e... | 3abf8a3c... |
 
-(Full hashes in device.toml.) 25 + 6 + 56 + 29 + 2 = 118, + the fuel-gauge cell inside group 3, + the 2 mmcc clocks lines = 120.
+(Full hashes in device.toml.) 25 + 6 + 56 + 29 + 2 = 118 (r6's one line is inside r3's 56), + the 2 mmcc clocks lines = 120. The test pins these counts (typed from this build) and the file set r1..r6.
 
 ## The exemptions of the forward test, and what is left of them
 
@@ -50,3 +50,5 @@ the test proves it changes no property by meaning and leaves no dead symbol; the
 
 NEVER BOOTED, NOT KNOWN YET: whether the bootloader merges entry 3 onto an image of ours this way on the phone (the UFS-off gate's own assumption, decision 2026-11-19-walleye-ufs-off-by-a-gate; a keeper run can read /proc/device-tree/soc@0/display-subsystem@c900000/dsi@c994000 for pinctrl-0), and whether xstub binds c994000.dsi.
 If xstub binds, the cause is the symbol and the six xrN are not needed (the board topic or the image wrapper's stub generation is fixed, not a group). If it does not bind, the six xrN run one after another: the one that loses the bind names a necessary piece.
+
+Side effects, named: groups r4 and s1 add labels r4_* and s1_mdss_dsi0 (extra symbols no overlay targets); r2 and r3 leave the symbols vreg_l6a_1p8 and vreg_l28_3p0 in place (nodes exist in both dtbs). xr6 is a strict subset of xr3 and carries only half of the item's two exemptions (the mmcc list is equal by meaning). The merge of dtbo entry 3 onto the known-good dtb leaves its real dsi node as it is (dsi-node-overlay-merge-good.diff).

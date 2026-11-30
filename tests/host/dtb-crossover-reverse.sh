@@ -26,6 +26,9 @@ norm() { # DTB -> sorted normalised lines
   sed -E 's/^([[:space:]]*)([A-Za-z0-9_]+: )+/\1/' "$T/raw.dts" > "$T/n.dts" || return 1
   gawk -f "$LAB/build/dts-norm.awk" "$T/n.dts" "$T/n.dts" | LC_ALL=C sort
 }
+symbols() { # DTB -> "name path" lines of __symbols__, sorted
+  dtc -I dtb -O dts -s "$1" 2>/dev/null | sed -n '/^\t__symbols__ {/,/^\t};/p' | sed -n 's/^[[:space:]]*\([A-Za-z0-9_]*\) = "\(.*\)";$/\1 \2/p' | LC_ALL=C sort
+}
 dead_symbols() { # DTB -> the __symbols__ paths of DTB that name no node
   dtc -I dtb -O dts -s "$1" 2>/dev/null | sed -n '/^\t__symbols__ {/,/^\t};/p' | grep -oE '"/[^"]*"' | tr -d '"' | sort -u | while read -r p; do
     fdtget -p "$1" "$p" >/dev/null 2>&1 || echo "$p"
@@ -33,6 +36,10 @@ dead_symbols() { # DTB -> the __symbols__ paths of DTB that name no node
 }
 norm "$DONOR" > "$T/good.n" || say fail "cannot read $DONOR"
 norm "$BASE" > "$T/base.n" || say fail "cannot read $BASE"
+symbols "$DONOR" > "$T/donor.sym"; symbols "$BASE" > "$T/base.sym"
+# the groups are exactly r1..r6 and each changes the number of captured lines this build recorded (README of the research, table)
+expected_files="r1 r2 r3 r4 r5 r6"; found_files=$(for g in "$GROUPS_DIR"/r?-*.dtsi; do basename "$g" | cut -c1-2; done | tr "\n" " " | sed "s/ $//")
+[ "$found_files" = "$expected_files" ] || say fail "the reverse groups are [$found_files], not [$expected_files]"
 diff "$T/good.n" "$T/base.n" | grep '^[<>]' | sort > "$T/d0"
 grep '^[<>]' "$CAP" | sort > "$T/cap"
 cmp -s "$T/d0" "$T/cap" || say fail "the donor against the base differs from the research's captured diff: these are not the dtbs it read"
@@ -45,10 +52,21 @@ for g in "$GROUPS_DIR"/r?-*.dtsi; do
   norm "$T/$n.1.dtb" > "$T/$n.n" || say fail "$n: the dtb does not decompile"
   diff "$T/good.n" "$T/$n.n" | grep '^[<>]' | sort > "$T/$n.changed"
   [ -s "$T/$n.changed" ] || say fail "$n: changes none of the donor's lines"
+  case $n in r1*) want=25;; r2*) want=6;; r3*) want=56;; r4*) want=29;; r5*) want=2;; r6*) want=1;; esac
+  [ "$(wc -l < "$T/$n.changed")" -eq "$want" ] || say fail "$n: changes $(wc -l < "$T/$n.changed") lines, this build recorded $want"
   comm -13 "$T/cap" "$T/$n.changed" > "$T/$n.extra"
   [ -s "$T/$n.extra" ] && say fail "$n: changes a line the captured difference does not name: $(head -1 "$T/$n.extra")"
   # a symbol of __symbols__ naming a node that is gone would fail the bootloader's merge of the phone's own dtbo (seen: UFS-off gate, FDT_ERR_NOTFOUND)
   dead=$(dead_symbols "$T/$n.1.dtb"); [ -z "$dead" ] || say fail "$n: __symbols__ names a node that is gone: $dead"
+  # a symbol a group changes against DONOR takes the BASE's value, or goes when BASE has none (a symbol on the wrong existing node would pass the dead-symbol check)
+  symbols "$T/$n.1.dtb" > "$T/$n.sym"; comm -13 "$T/donor.sym" "$T/$n.sym" | grep -v '^\(r4\|s1\)_' > "$T/$n.symnew" || true
+  while read -r sname spath; do
+    [ -n "$sname" ] || continue
+    [ "$(grep "^$sname " "$T/base.sym" | cut -d' ' -f2)" = "$spath" ] || say fail "$n: symbol $sname names $spath, which the base does not have"
+  done < "$T/$n.symnew"
+  comm -23 "$T/donor.sym" "$T/$n.sym" | while read -r sname spath; do
+    ! grep -q "^$sname " "$T/$n.sym" && grep -q "^$sname " "$T/base.sym" && echo "$sname"
+  done > "$T/$n.symlost"; [ -s "$T/$n.symlost" ] && say fail "$n: drops symbol $(head -1 "$T/$n.symlost"), which the base has"
   cat "$T/$n.changed" >> "$T/changed.all"
   echo "$n: changes $(wc -l < "$T/$n.changed") of the $(wc -l < "$T/d0") differences, sha256 $(sha256sum "$T/$n.1.dtb" | cut -d' ' -f1)" >&2
 done
