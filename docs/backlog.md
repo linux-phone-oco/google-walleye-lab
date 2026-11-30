@@ -16734,10 +16734,10 @@ Rank
 ### Reverse bisect of the DSI defer: B-r5-smmu-id's working dtb with one piece taken from the panel-series dtb each - the five groups, plus the normaliser's two exemptions (null phandles, power-supplies)
 
 Status
-: open
+: done
 
 Note
-: From run 7 (PRs 1573, 1574): xg1..xg5 (panel-series dtb plus one working group each) all still defer, while xdtb (the whole working dtb) binds, so it is a combination or something outside the five groups; the normaliser's two typed exemptions (walleye-dtb-crossover-normaliser-native) were never compared. Coordinator 2026-11-30.
+: Built 2026-11-30 (research walleye-display-dsi-reverse-bisect-images-built): xr1..xr6 and xstub in [kernels] test, gates pass, rebuilt equal; xr6 carries only the power-supplies half of the two exemptions (the mmcc list is equal by meaning). Boot xstub first (decision 2026-11-30-walleye-boot-the-symbol-image-before-the-reverse-six).
 
 About
 : walleye-display-s6e3fa5
