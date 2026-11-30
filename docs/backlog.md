@@ -16459,7 +16459,7 @@ Note
 : run 2 (2026-11-30 08:08): stopped at check 10; c994000.dsi alone deferred. Host reads done (dtb diff, kernel diff: research walleye-display-dsi-defer-kernel-diff): cause not known yet, narrowed to a silent regulator defer in msm_dsi_host_init. Next: the phone try of decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first step two (devices_deferred, /sys/class/regulator, dyndbg on regulator core); first read the known-good dtb's vdd-supply target on the host.
 
 Blocked by
-: walleye-display-dsi-defer-kernel-diff
+: walleye-display-dsi-vdd-supply
 
 About
 : walleye-display-s6e3fa5
@@ -16522,6 +16522,31 @@ Needs
 
 Proof
 : a research row, host only: git diff of drivers/gpu/drm/msm/dsi, the s6e3fa5 panel driver and their bindings between int/walleye/display-smmu-id/v7.3/1 and int/walleye/ufs-off-panel-series/v7.3/2, read for the DSI host's probe path (mipi_dsi_host_register, of_graph/devm_drm_of_get_bridge, regulator and clock gets that can return -EPROBE_DEFER); the two images' module lists compared (13 against 12, from ~/lab-material run files); it names the cause or says not known yet; if named, the topic is fixed and the image rebuilt
+
+Rank
+: 9
+
+
+<a id="walleye-display-dsi-vdd-supply"></a>
+### The panel-series topic's DSI node gets the vdd-supply (and vdda) the known-good B-r5-smmu-id dtb has, read on the host, then the image is rebuilt
+
+Status
+: open
+
+Note
+: From research walleye-display-dsi-defer-kernel-diff (PR 1554): msm, soc/qcom and drivers/base identical between the two tags; the candidate is a silent regulator defer in msm_dsi_host_init, the new dts has no vdd-supply and the known-good does (#1550's dtb diff said they match - that read missed it). Coordinator 2026-11-30: host fix first; the phone's regulator dyndbg try only if the rerun stays dark.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: the known-good dtb's dsi0 vdd-supply/vdda-supply targets read (decompiled) and cited; the topic's board or panel commit carries the same supplies, checkpatch-clean, dtbs_check clean against the v4 DSI binding; the kernel list reassembled and the display-panel-series image rebuilt equal, UFS-off gate passes; the research row says why #1550's diff missed it
 
 Rank
 : 9
