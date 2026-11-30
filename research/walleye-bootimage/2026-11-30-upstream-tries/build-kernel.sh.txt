@@ -1,0 +1,9 @@
+set -eu
+M="make -C /home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-upstream-tries-v7.3-1 ARCH=arm64 LLVM=1 O=/home/mll/.cache/agent-build/9b1835/upstream-tries/b"
+$M defconfig
+/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-upstream-tries-v7.3-1/scripts/kconfig/merge_config.sh -m -O /home/mll/.cache/agent-build/9b1835/upstream-tries/b /home/mll/.cache/agent-build/9b1835/upstream-tries/b/.config /home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/upstream-tries-image/build/walleye.config /home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/upstream-tries-image/build/walleye-display-late.config /home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/upstream-tries-image/build/walleye-upstream-tries.config
+$M olddefconfig
+grep -x -E 'CONFIG_INTERCONNECT_QCOM_MSM8998=y' /home/mll/.cache/agent-build/9b1835/upstream-tries/b/.config
+grep -x -E 'CONFIG_SND_SOC_QDSP6_Q6AFE=m|CONFIG_SND_SOC_QDSP6_Q6AFE=y|CONFIG_SND_SOC_QDSP6=m|CONFIG_SND_SOC_QDSP6=y' /home/mll/.cache/agent-build/9b1835/upstream-tries/b/.config || echo 'q6afe: not enabled by defconfig (named, not failing)'
+DTC_FLAGS=-@ $M -j12 Image.gz modules qcom/msm8998-google-walleye.dtb
+$M -s kernelrelease

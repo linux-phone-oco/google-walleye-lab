@@ -12652,3 +12652,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-upstream-tries-image"></a>
+### Upstream tries: four series carried, one image, not booted
+
+Entry date
+: 2026-11-30
+
+Done
+: Found the three series' message-ids on patchwork (lore search is 403 here), carried each by b4 shazam on its own topic (FROMLIST(item), tree equal), found by the build that the interconnect series needs Dybcio's icc-rpm fixes (a fourth topic), assembled ufs-off-upstream-tries/v7.3/1, built the kernel, dtb, ramdisk and images upstream-tries and upstream-tries-noclkignore (rebuilt from recipes equal), ran the UFS-off gate and the four dtb checks, pushed the topics and the tag, read them back. Phone run unblocked for the keeper.
+
+Considered
+: One image only (the item's words): the clock series' claim is a boot without clk_ignore_unused, so the same parts got a second command line, run second.
+
+Rejected
+: Carrying the interconnect series alone on v7.3: it applies and does not build (aux_qos_port). Topic names walleye-*: the record check wants topic/ITEM = the upstream-item id. Holding the q6afe fix out of the image: it costs nothing there, but its outcome is not known yet, said so (item walleye-q6afe-fix-exercised).
+
+About
+: walleye-bootimage

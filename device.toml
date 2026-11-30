@@ -295,7 +295,7 @@ sha256 = "0347728b82e416fbdc4c90c7ef7abef3ad3216366fb45cd207560a7e4b7aa1ad"   # 
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -608,6 +608,34 @@ sha256 = "3abf8a3c3d02e4ebb7c247988b8dad1f742859602c92f565a610a7919c1ad801"
 [images.display-panel-series.recipe]
 control = "display-panel-series-unstubbed"
 dtb = "fb5ed14e49b2a7e85ac984a84c1d1c2a52162181f3be85463d5377f7cf2a0869"      # the panel series' dtb with mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
+
+# The upstream tries image (item walleye-upstream-tries-image; research walleye-upstream-tries-image-built, material research/walleye-bootimage/2026-11-30-upstream-tries/): the display image's set (the board, the panel series, the MDSS reset, the identity topic)
+# and four series of others' carried by message-id: Dybcio's icc-rpm fixes (the aux_qos_port field), Baryshkov's MSM8998 interconnect provider, his clock stability fixes, Packett's q6afe clk vote fix. Kernel: Image.gz of the tag int/walleye/ufs-off-upstream-tries/v7.3/1 (7.3.0-00041-gaccb71eadac6),
+# built with clang on a detached worktree of the tag with build/walleye.config, build/walleye-display-late.config and build/walleye-upstream-tries.config (INTERCONNECT_QCOM_MSM8998=y checked in the built .config); a seed (two builds not proved equal).
+# Dtb: the tag's board file under the image's wrapper (as display-panel-series) with 126 generated stubs, clock_gcc named real and mdss_dsi0 naming a stub; the host checks pass it (ufs-off-image, dtbo-overlay-merges, overlay-collisions, overlay-clock-gcc, dtb-overlay-targets-stubbed).
+# Ramdisk: display-panel-series' (init, busybox, stripes, delay 5, each byte for byte) with the tag's 12 display modules and depmod files. Header words and command line are display-panel-series'. Swapped twice equal. Parts in ~/Projects/walleye-build/upstream-tries (kernel.config there).
+# NEVER BOOTED: NOT KNOWN YET (one keeper run, item walleye-upstream-tries-phone-run).
+[images.upstream-tries]
+path = "images-upstream-tries/boot-upstream-tries.img"
+kernel_tag = "int/walleye/ufs-off-upstream-tries/v7.3/1"
+sha256 = "d26c5f620649f9a6d66bfbe1c50b7f56d9888805f2e50c0f1ad04c89e4990e4e"
+
+[images.upstream-tries.recipe]
+control = "display-panel-series"
+kernel = "4fa85019674f214e66b8dacb12337418040608897d4de5d7366c72f02f2fdbce"   # Image.gz of the tag int/walleye/ufs-off-upstream-tries/v7.3/1
+ramdisk = "8371ecebde124193ac8e845fb1ce3a62d53b2075f998eb0c1990a058ce0450e7"  # display-panel-series' ramdisk with the tag's 12 display modules and depmod files (xz -6e --check=crc32)
+dtb = "da1e7188a2802bd4f6787c57721f2e18dbbeae8122248f47815182b87b0c7566"      # the tag's board file under the wrapper, 126 stubs, clock_gcc real, mdss_dsi0 a stub
+
+# The same image without clk_ignore_unused: Baryshkov's clock series says MSM8998 then survives the gating of unused clocks (gcc_gpu_bimc_gfx_src_clk, gcc_gpu_snoc_dvm_gfx_clk and the MMSS QM clocks stay on), so only this command line tests it.
+# Run second: if the SoC resets after the unused clocks go (seconds into the boot), the clock series fails by its written outcome and the first image's reads stand. NEVER BOOTED: NOT KNOWN YET.
+[images.upstream-tries-noclkignore]
+path = "images-upstream-tries/boot-upstream-tries-noclkignore.img"
+kernel_tag = "int/walleye/ufs-off-upstream-tries/v7.3/1"
+sha256 = "6fbeaca98e78283a8ba93e477ec4dc2dbc17b8ab4c320c14581d6f3f4823025a"
+
+[images.upstream-tries-noclkignore.recipe]
+control = "upstream-tries"
+cmdline = "ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3"   # upstream-tries' without clk_ignore_unused
 
 # The same image with a command line that reads why c994000.dsi defers (item walleye-display-dsi-defer-dyndbg-image; decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first, step two): the control's kernel, dtb and ramdisk, and a command line that adds
 # log_buf_len=1M and dyndbg for the msm DSI files (dsi*.c by basename), the regulator core ('*regulator/core.c': a query matches the whole path or the basename) and the driver core's dd.c (probe deferral). To stay within the 160-byte header budget

@@ -154,3 +154,178 @@ Note
 
 Last update
 : 2026-11-30
+
+
+<a id="msm8998-icc-baryshkov"></a>
+### MSM8998 interconnect provider: binding, driver, icc-rpm changes and dts (Dmitry Baryshkov and Konrad Dybcio, v1, 8 patches), carried as topic/msm8998-icc-baryshkov
+
+Upstream
+: linux-pm
+
+Form
+: patch
+
+State
+: under-review
+
+From work
+: walleye-upstream-tries-image
+
+Domain
+: interconnect
+
+Tags
+: kernel,interconnect,msm8998
+
+About
+: walleye-bootimage
+
+Local ref
+: linux-phone-oco/linux topic/msm8998-icc-baryshkov (tip 75986b577bb3)
+
+Bug
+: https://lore.kernel.org/linux-pm/20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com/
+
+Version
+: v1
+
+Carried in
+: fork-linux/topic/msm8998-icc-baryshkov
+
+Waits
+: needs icc-rpm-fixes-dybcio (aux_qos_port, in struct qcom_icc_qos) merged before it
+
+Note
+: Not ours: Baryshkov and Dybcio. b4 shazam -H 20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com on v7.3 applies all 8 and builds only with icc-rpm-fixes-dybcio; topic tree equal to the shazam, read 2026-11-30. Commits tagged FROMLIST. On the phone it shows the providers probing and the MDSS and USB paths resolving (dtb has interconnects on mdss, usb3, gpu, sdhc, ufs, venus; none on ipa).
+
+Last update
+: 2026-11-30
+
+
+<a id="q6afe-clk-vote-packett"></a>
+### ASoC qdsp6 q6afe: fix clk vote response type mismatch (Val Packett, [RESEND,v2], 1 patch), carried as topic/q6afe-clk-vote-packett
+
+Upstream
+: linux-sound
+
+Form
+: patch
+
+State
+: under-review
+
+From work
+: walleye-upstream-tries-image
+
+Domain
+: audio
+
+Tags
+: kernel,audio,q6afe
+
+About
+: walleye-bootimage
+
+Local ref
+: linux-phone-oco/linux topic/q6afe-clk-vote-packett (tip 355b7ba00fde)
+
+Bug
+: https://lore.kernel.org/linux-sound/20261016063536.598610-1-val@packett.cool/
+
+Version
+: v2
+
+Carried in
+: fork-linux/topic/q6afe-clk-vote-packett
+
+Note
+: Not ours: Packett. b4 shazam -H -v 2 20261016063536.598610-1-val@packett.cool on v7.3 applies (blob guess failed, HEAD used); topic tree equal to the shazam, read 2026-11-30. Commit tagged FROMLIST with an (am from) line.
+
+Last update
+: 2026-11-30
+
+
+<a id="msm8998-clock-fixes-baryshkov"></a>
+### Clock fixes for stability on MSM8996/98 (Dmitry Baryshkov, v1, 10 patches), carried as topic/msm8998-clock-fixes-baryshkov
+
+Upstream
+: linux-clk
+
+Form
+: patch
+
+State
+: under-review
+
+From work
+: walleye-upstream-tries-image
+
+Domain
+: clock
+
+Tags
+: kernel,clock,msm8998
+
+About
+: walleye-bootimage
+
+Local ref
+: linux-phone-oco/linux topic/msm8998-clock-fixes-baryshkov (tip 70412544c76d)
+
+Bug
+: https://lore.kernel.org/linux-clk/20261019-msm8998-fix-clocks-v1-0-370949e4d8a0@oss.qualcomm.com/
+
+Version
+: v1
+
+Carried in
+: fork-linux/topic/msm8998-clock-fixes-baryshkov
+
+Note
+: Not ours: Baryshkov. b4 shazam -H 20261019-msm8998-fix-clocks-v1-0-370949e4d8a0@oss.qualcomm.com on v7.3 applies all 10 (3 are MSM8998: gcc BIMC/SNOC DVM and MMSS QM clocks left on, gpucc droop bit; the rest MSM8996/Pro); topic tree equal to the shazam, read 2026-11-30. Commits tagged FROMLIST with an (am from) line.
+
+Last update
+: 2026-11-30
+
+
+<a id="icc-rpm-fixes-dybcio"></a>
+### Assorted fixes for icc-rpm (Konrad Dybcio, v1, 6 patches), carried as topic/icc-rpm-fixes-dybcio
+
+Upstream
+: linux-pm
+
+Form
+: patch
+
+State
+: under-review
+
+From work
+: walleye-upstream-tries-image
+
+Domain
+: interconnect
+
+Tags
+: kernel,interconnect,icc-rpm
+
+About
+: walleye-bootimage
+
+Local ref
+: linux-phone-oco/linux topic/icc-rpm-fixes-dybcio (tip 766cd8670932)
+
+Bug
+: https://lore.kernel.org/linux-pm/20260909-topic-icc_rpm_smd_qol-v1-0-6dc5b5e97626@oss.qualcomm.com/
+
+Version
+: v1
+
+Carried in
+: fork-linux/topic/icc-rpm-fixes-dybcio
+
+Note
+: Not ours: Dybcio. The prerequisite of msm8998-icc-baryshkov: its driver sets .qos.aux_qos_port, a field patch 4 of this series adds (found 2026-11-30: the icc series applies on v7.3 but msm8998.c does not build without it). b4 shazam -H --merge-base v7.3 20260909-topic-icc_rpm_smd_qol-v1-0-6dc5b5e97626@oss.qualcomm.com (b4 guessed v7.2 as base); topic tree equal to the shazam. Only v1 on patchwork 2026-11-30.
+
+Last update
+: 2026-11-30
