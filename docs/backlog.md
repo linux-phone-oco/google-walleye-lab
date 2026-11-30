@@ -16787,10 +16787,10 @@ Rank
 ### Boot display-panel-series-xstub once: c994000.dsi bound or deferred, and pinctrl-names of the dsi node read
 
 Status
-: open
+: done
 
 Note
-: Image ready (research walleye-display-dsi-reverse-bisect-images-built; decision 2026-11-30-walleye-boot-the-symbol-image-before-the-reverse-six). WALLEYE_BOOT_IMAGE=display-panel-series-xstub, one keeper run of display-smmu-on; record c994000.dsi bound or deferred and cat /proc/device-tree/soc@0/display-subsystem@c900000/dsi@c994000/pinctrl-names. If it binds, the cause is the symbol: fix the board topic or the wrapper's stub generation. If not, boot xr1..xr6.
+: proven by run 8: c994000.dsi bound, drm up, panel bound (research walleye-display-panel-series-xstub-binds). pinctrl-names not read (not kept by the procedure). Next: builder fixes the board topic / stub generation so the symbol is right in the panel series' dtb.
 
 About
 : walleye-display-s6e3fa5

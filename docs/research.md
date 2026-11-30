@@ -10926,3 +10926,22 @@ About
 
 Material
 : research/walleye-display-dsi-reverse-bisect-images-built/2026-11-30/
+
+
+<a id="walleye-display-panel-series-xstub-binds"></a>
+### walleye-display-panel-series-xstub-binds
+
+Date
+: 2026-11-30
+
+Brief
+: xstub (panel-series dtb, symbol mdss_dsi0 on a stub) BINDS: c994000.dsi bound, drm up, connector connected, panel-samsung-s6e3fa5 bound, 12/12 modules, SMMU on, signs 0
+
+Question
+: Does display-panel-series-xstub bind the DSI host, i.e. is the dtb symbol the cause of the defer?
+
+Found
+: Run 8 (display-smmu-on, WALLEYE_BOOT_IMAGE=display-panel-series-xstub, nothing flashed): verdict display-boot-clean; passthrough no, smmu faults 0, rcg 0, dsi -110 0, connector connected, drm initialized, crtc thread yes, msm_dpu bound c994000.dsi (dmesg 6.165), panel driver panel-samsung-s6e3fa5 on c994000.dsi.0. The five groups xg1..xg5 never bound; the symbol alone does. So the cause is the symbol: fix the board topic or the wrapper's stub generation. The six xr images are not needed (decision 2026-11-30-walleye-boot-the-symbol-image-before-the-reverse-six). Not read: dsi node pinctrl-names (the procedure does not keep it); crtc_active not judged. Way back: Android slot b, adb device, stock kept z21. Readings: ~/lab-material/walleye/display-smmu-on-20261130-124404/.
+
+About
+: walleye-display-s6e3fa5
