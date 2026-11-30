@@ -1,6 +1,6 @@
 # The switch_root hand-over of walleye's osfact image (item walleye-osfact-switch-root-handover)
 
-Built 2026-11-30 by walleye-builder, on the lab machine, osfact 0.7.2 built from lab-tools origin/main c77a6b7 (tag osfact-v0.7.2).
+Built 2026-11-30 by walleye-builder, on the lab machine, the osfact that bin/install-osfact.sh pins at the time (its version line; osfact-version.txt says which ran).
 
 | File | What it shows |
 |---|---|
@@ -13,4 +13,4 @@ Built 2026-11-30 by walleye-builder, on the lab machine, osfact 0.7.2 built from
 
 Not measured: that the phone's PID 1 hands over, that the root's sshd answers, and that the petter survives the switch (NOT KNOWN YET).
 
-Review fixes (programmer, same day): PID 1 never exits (stay); the shim resolves a link inside the root and wants an executable; the banner writer and the serial command loop are stopped (pids in /tmp/handover.kill); the test runs the recorded x86 busybox's ash, quotes its asks, and holds the failed-move case. The by-hand plan's check is `test -e /sbin/init`: after the switch, /mm is `/` - a check derived from the root's path (`/mm/sbin/init`, osfact 0.7.2 pack) would fail over ssh; for lab-tools.
+Review fixes (programmer, same day): PID 1 never exits (stay); the shim resolves a link inside the root and wants an executable; the banner writer and the serial command loop are stopped (pids in /tmp/handover.kill); the test runs the recorded x86 busybox's ash, quotes its asks, and holds the failed-move case. The by-hand plan's check is `test -e /sbin/init`: after the switch, /mm is `/` - a check derived from the root's path (`/mm/sbin/init`, as osfact packed it then) would fail over ssh; for lab-tools.

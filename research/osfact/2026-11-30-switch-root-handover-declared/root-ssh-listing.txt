@@ -1,0 +1,25 @@
+-rw-r--r-- 0/0             687 2026-01-01 01:00 ./etc/conf.d/sshd
+-rwxr-xr-x 0/0            3905 2026-01-01 01:00 ./etc/init.d/sshd
+lrwxrwxrwx 0/0               0 2026-01-01 01:00 ./etc/runlevels/default/sshd -> /etc/init.d/sshd
+drwxr-xr-x 0/0               0 2026-01-01 01:00 ./etc/ssh/
+-rw-r--r-- 0/0          766246 2026-01-01 01:00 ./etc/ssh/moduli
+-rw-r--r-- 0/0            1659 2026-01-01 01:00 ./etc/ssh/ssh_config
+drwxr-xr-x 0/0               0 2026-01-01 01:00 ./etc/ssh/ssh_config.d/
+-rw-r--r-- 0/0            3542 2026-01-01 01:00 ./etc/ssh/sshd_config
+drwxr-xr-x 0/0               0 2026-01-01 01:00 ./etc/ssh/sshd_config.d/
+drwxr-xr-x 0/0               0 2026-01-01 01:00 ./root/.ssh/
+-rw------- 0/0             118 2026-01-01 01:00 ./root/.ssh/authorized_keys
+-rwxr-xr-x 0/0          723672 2026-01-01 01:00 ./usr/bin/ssh
+-rwxr-xr-x 0/0          329808 2026-01-01 01:00 ./usr/bin/ssh-add
+-rwxr-xr-x 0/0          264248 2026-01-01 01:00 ./usr/bin/ssh-agent
+-rwxr-xr-x 0/0           14421 2026-01-01 01:00 ./usr/bin/ssh-copy-id
+-rwxr-xr-x 0/0          395464 2026-01-01 01:00 ./usr/bin/ssh-keygen
+-rwxr-xr-x 0/0          395672 2026-01-01 01:00 ./usr/bin/ssh-keyscan
+-rwxr-xr-x 0/0          264240 2026-01-01 01:00 ./usr/bin/ssh-pkcs11-helper
+drwxr-xr-x 0/0               0 2026-01-01 01:00 ./usr/lib/ssh/
+-rwxr-xr-x 0/0          198552 2026-01-01 01:00 ./usr/lib/ssh/sftp-server
+-rwxr-xr-x 0/0          264240 2026-01-01 01:00 ./usr/lib/ssh/ssh-pkcs11-helper
+-rwxr-xr-x 0/0          789280 2026-01-01 01:00 ./usr/lib/ssh/sshd-auth
+-rwxr-xr-x 0/0          789648 2026-01-01 01:00 ./usr/lib/ssh/sshd-session
+-rwxr-xr-x 0/0            3993 2026-01-01 01:00 ./usr/sbin/setup-sshd
+-rwxr-xr-x 0/0          395752 2026-01-01 01:00 ./usr/sbin/sshd

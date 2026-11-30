@@ -1,0 +1,34 @@
+#!/bin/sh
+# walleye-osfact-switch-root-plan, run on the lab host: does device.toml, packed by osfact 0.8.0, give the switch_root plan (item walleye-osfact-switch-root-handover)?
+# Passes only when `osfact pack now` takes device.toml's [install.root_connection], how = "switch-root" and way_back.root_command, and `osfact install now --dry-run` on the plan
+# prints, from "enter root:" to its end, exactly the lines of the captured dry run research/osfact/2026-11-30-switch-root-handover/switch-root-plan-dry-run.txt (a hand-edited
+# plan on osfact 0.7.2; the same lines, the shape osfact 0.8.0 reads); and root.tar.gz holds root/.ssh/authorized_keys mode 600 with exactly the profile's key line and no private key.
+# The key file itself (mode 600, outside git) is checked when it exists. Read-only on the lab; writes only under OUT.
+# Prints `pass|fail|skip walleye-osfact-switch-root-plan plan DETAIL`; exit 0 only on pass.
+# Environment: OSFACT (osfact 0.8.0 or later), PARTS (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
+HERE=$(cd "$(dirname "$0")/../.." && pwd)
+say() { echo "$1 walleye-osfact-switch-root-plan plan $2"; [ "$1" = pass ]; exit $?; }
+[ -x "${OSFACT:-}" ] && [ -d "${PARTS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, PARTS=folder and OUT=folder: not known yet"
+CAP="$HERE/research/osfact/2026-11-30-switch-root-handover/switch-root-plan-dry-run.txt"
+mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
+"$OSFACT" pack now --device "$HERE/device.toml" --distro "$HERE/rootfs/osfact-alpine.toml" --parts "$PARTS" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
+"$OSFACT" install now --plan "$OUT/pack/install.toml" --dry-run > "$OUT/dry-run.txt" 2>&1 || say fail "the dry run stopped: see $OUT/dry-run.txt"
+sed -n '/^enter root:/,$p' "$OUT/dry-run.txt" > "$OUT/got"
+sed -n '/^enter root:/,$p' "$CAP" > "$OUT/want"
+[ -s "$OUT/want" ] || say fail "the captured dry run has no enter line"
+cmp -s "$OUT/got" "$OUT/want" || say fail "the dry run's enter..end lines differ from the captured ones: diff $OUT/got $OUT/want"
+tar -tvzf "$OUT/pack/root.tar.gz" | grep -E ' \./root/\.ssh/authorized_keys$' | grep -q '^-rw------- ' || say fail "root/.ssh/authorized_keys is not in root.tar.gz with mode 600"
+if tar -tzf "$OUT/pack/root.tar.gz" | grep -E -q 'id_(ed25519|rsa|ecdsa)$|walleye-test-image-ed25519$'; then say fail "root.tar.gz holds a private key's file name"; fi
+mkdir "$OUT/x" && tar -xzf "$OUT/pack/root.tar.gz" -C "$OUT/x" ./root/.ssh/authorized_keys 2>/dev/null || say fail "authorized_keys not extractable"
+if grep -a -q "PRIVATE KEY" "$OUT/x/root/.ssh/authorized_keys"; then say fail "authorized_keys holds private key text"; fi
+[ "$(wc -l < "$OUT/x/root/.ssh/authorized_keys")" -eq 1 ] && grep -q '^ssh-ed25519 ' "$OUT/x/root/.ssh/authorized_keys" || say fail "authorized_keys is not one ssh-ed25519 line"
+grep -qF "$(cat "$OUT/x/root/.ssh/authorized_keys")" "$HERE/rootfs/osfact-alpine.toml" || say fail "the key line is not the profile's"
+KEY=$(awk '/^\[install.root_connection\]/{e=1;next} /^\[/{e=0} e&&$1=="key"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")
+[ -n "$KEY" ] || say fail "device.toml names no root_connection key"
+k=""
+if [ -e "$KEY" ]; then
+  [ "$(stat -c %a "$KEY")" = 600 ] || say fail "the key file is not mode 600"
+  [ "$(ssh-keygen -y -f "$KEY" </dev/null | cut -d' ' -f1,2)" = "$(cut -d' ' -f1,2 "$OUT/x/root/.ssh/authorized_keys")" ] || say fail "the key file's public half is not the image's authorized key"
+  k=", key file mode 600 and its public half is the image's"
+fi
+say pass "plan reads root_connection, switch-root enter and ssh check equal the captured lines, authorized_keys mode 600 one key line, no private key$k (root.tar.gz $(sha256sum < "$OUT/pack/root.tar.gz" | cut -c1-8))"

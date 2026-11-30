@@ -1,9 +1,9 @@
 #!/bin/sh
 # walleye-osfact-handover, run on the lab host: does the osfact image's PID 1 hand over to the pushed root when the plan's enter line asks (item walleye-osfact-switch-root-handover)?
-# Source of the enter line: lab-tools osfact/src/install.rs (Enter::SwitchRoot), `setsid switch_root ROOT COMMAND > /dev/null 2>&1 &`, tag osfact-v0.7.2; the test runs that line's
+# Source of the enter line: lab-tools osfact/src/install.rs (Enter::SwitchRoot), `setsid switch_root ROOT COMMAND > /dev/null 2>&1 &`, the tag bin/install-osfact.sh pins (its version line); the test runs that line's
 # command part (`switch_root /mm /sbin/init`) in the shim, then the init's loop's exec as the handover script, with busybox, killall, mountpoint and the kernel log replaced by stand-ins that write
 # the order of their calls. Holds: (1) the shim, given ROOT and COMMAND, writes exactly "ROOT COMMAND" to the request and refuses a non-mount, a missing command, a relative path, odd characters
-# and a wrong argument count (each ends 2, no request); (2) the handover calls killall udhcpd, killall telnetd, mount --move of /proc /sys /dev into ROOT (osfact refuses binds on a switch-root plan: osfact-v0.7.2 install.rs, "binds belong to a chroot"), THEN busybox switch_root ROOT COMMAND, nothing after; (3) the init links /bin/switch_root to
+# and a wrong argument count (each ends 2, no request); (2) the handover calls killall udhcpd, killall telnetd, mount --move of /proc /sys /dev into ROOT (osfact refuses binds on a switch-root plan: the pinned tag's install.rs, "binds belong to a chroot"), THEN busybox switch_root ROOT COMMAND, nothing after; (3) the init links /bin/switch_root to
 # the shim after busybox's own links, loops on the request and execs the handover with it, and the old `sleep 3600` loop is gone; (4) the ramdisk specs carry both files, mode 755.
 # What it does not say: that busybox switch_root takes the pushed tmpfs on the phone (needs PID 1): NOT KNOWN YET until the keeper's run.
 # Prints `pass|fail|skip walleye-osfact-handover host DETAIL`; exit 0 only on pass. Writes only under a temp folder it removes.

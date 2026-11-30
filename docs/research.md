@@ -10488,3 +10488,25 @@ About
 
 Material
 : research/osfact/2026-11-30-switch-root-handover/
+
+
+<a id="walleye-osfact-switch-root-handover-declared"></a>
+### walleye-osfact-switch-root-handover-declared
+
+Date
+: 2026-11-30
+
+Brief
+: device.toml declares the ssh root connection and switch_root; osfact 0.8.0 packs the plan, the dry run lists the handover, the test key is made
+
+Question
+: Does walleye's device.toml, on osfact 0.8.0 and lpoco-lab 0.55.10, pack a switch_root plan with the root's ssh connection and a test key's public half in the root?
+
+Found
+: Yes on the host. [install.root] how = switch-root (no binds), check test -e /sbin/init, [install.root_connection] 172.16.43.1:22 root with the test key's absolute path, way_back.root_command: osfact pack writes them; the dry run from the enter line equals the captured switch-root dry run (tests/host/osfact-switch-root-plan.sh). The new ed25519 test key (private mode 600 outside git) has its public half in rootfs/osfact-alpine.toml as root/.ssh/authorized_keys mode 600, two packs equal (root.tar.gz 53d27aef), boot.img unchanged c96d34bb. lpoco-lab 0.55.6-0.55.9 refuse the new keys, 0.55.10 reads them: the schema pin moved to it. The pack carries Alpine's own sshd_config, not the old overlay's 10-lab.conf; whether it lets the key in and listens on usb0 is NOT KNOWN YET (the keeper run reads it). Not run on the phone.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-30-switch-root-handover-declared/
