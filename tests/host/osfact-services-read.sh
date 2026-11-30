@@ -26,5 +26,7 @@ for s in $(cat "$OUT/not-started"); do
   case "$CHECK" in *"rc-service $s status"*) ;; *) say fail "the ssh check does not read rc-service $s status" ;; esac
   case "$CHECK" in *"/etc/init.d/$s"*) ;; *) say fail "the ssh check does not read /etc/init.d/$s" ;; esac
 done
+grep -E "^over ssh" "$OUT/dry-run.txt" | head -1 | grep -q -E "[A-Za-z0-9;]\||\|[A-Za-z0-9;]" && say fail "a word of the ssh check holds a | (an alternation loses its quotes when ssh joins the words, and becomes a pipeline: use grep -e A -e B)"
+case "$CHECK" in *"PATH=/sbin:/usr/sbin"*) ;; *) say fail "the ssh check does not put /sbin and /usr/sbin on PATH (a non-login ssh command may lack them)" ;; esac
 case "$CHECK" in *"; true; }") ;; *) say fail "the ssh check does not end in true: a read must not decide the check" ;; esac
 say pass "ssh check = test -e /sbin/init, rc-status -a, rc-service status and the init script of $(tr '\n' ' ' < "$OUT/not-started")ending in true (osfact $("$OSFACT" --version | cut -d' ' -f2))"
