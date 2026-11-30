@@ -16859,3 +16859,28 @@ Proof
 
 Rank
 : 24
+
+
+<a id="walleye-install-from-android"></a>
+### osfact 0.12.0 pinned and device.toml declares [install.from_android]: adb probe, reboot to bootloader, fastboot getvar product, a wait
+
+Status
+: open
+
+Note
+: From orchestration 2026-11-30: osfact 0.12.0 (lab-tools #587) brings a phone in Android to fastboot before step 1 and stops naming the bound if fastboot never answers. The phone proof comes with the next keeper run that installs from Android.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: bin/install-osfact.sh pins 0.12.0 (its CI stand-ins updated); device.toml's [install.from_android] has probe adb -s {serial} get-state, reboot adb -s {serial} reboot bootloader, fastboot -s {serial} getvar product and a wait, as osfact 0.12.0's schema and docs name them; osfact's own config check passes on it; a dry run shows the step before step 1
+
+Rank
+: 9
