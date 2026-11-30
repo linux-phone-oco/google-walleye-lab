@@ -16038,7 +16038,7 @@ Note
 : Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity. Display image from tag /3 (f43d8bd5; /2's 3565f2d8 lacked the DSI vdd-supply, research walleye-display-dsi-vdd-supply), host checks pass; the keeper boot is item walleye-display-panel-series-boot. Next: on its pass retire the display dt/ variants, then NFC, modem, touch, UFS each the same way (a topic carrying the board node, an image from the tag, one keeper run).
 
 Blocked by
-: walleye-board-topic
+: walleye-display-panel-series-boot
 
 About
 : walleye-bootimage
@@ -16753,3 +16753,31 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-profile-drops-script-glue"></a>
+### walleye's Alpine profile drops its hand script glue now that osfact runs the packages' own install scripts (messagebus, dnsmasq, klogd, shadow, setuid helpers, /sbin/init)
+
+Status
+: open
+
+Note
+: The Top and orchestration 2026-11-30: osfact 0.11.0 (lab-tools #579) runs install scripts under qemu-user in a user namespace; build and test on the lab host (CI runners: lab-tools osfact-scripts-on-ci-and-older-hosts). After the reverse bisect.
+
+Blocked by
+: walleye-display-dsi-reverse-bisect-images
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: rootfs/osfact-alpine.toml gains the [[emulator]] table osfact 0.11.0 needs for a foreign-arch build and drops every [[file]]/[[link_list]]/user entry the install scripts now make; packed twice equal on the lab host; the packed root holds the messagebus user and /sbin/init; then the next services run shows dbus and modemmanager started (closing walleye-root-messagebus-user)
+
+Rank
+: 10
