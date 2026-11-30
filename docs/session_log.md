@@ -12316,3 +12316,24 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-walleye-builder-dsi-vdd-supply"></a>
+### walleye: the DSI node's vdd-supply carried, tag /3 and the display image rebuilt
+
+Entry date
+: 2026-11-30
+
+Done
+: Read the known-good dtb's dsi supplies (vdd = l1a 0.875 V, vdda = l2a 1.2 V); the topic had vdda only; added vdd to topic/walleye-panel-s6e3fa5 (amended tip bae99f27, old tip archived and pushed), dtbs_check clean, tag /3 assembled and published, dtb rebuilt from /3 (differs from /2's by that one property), image f43d8bd5 swapped twice equal, five host checks pass, device.toml names tag and sha.
+
+Considered
+: Patching the old dtb with fdtput (not built from the tag); a new commit on top of the topic (the line belongs in the board-nodes commit); rebuilding the kernel and modules (code of /2 and /3 is equal).
+
+Rejected
+: Guessing vdd-supply = l2 (a guess; the known-good dtb says l1). Claiming the defer is cured: not known yet until the keeper run.
+
+About
+: walleye-display-s6e3fa5
