@@ -16762,7 +16762,7 @@ Status
 : open
 
 Note
-: The Top and orchestration 2026-11-30: osfact 0.11.0 (lab-tools #579) runs install scripts under qemu-user in a user namespace; build and test on the lab host (CI runners: lab-tools osfact-scripts-on-ci-and-older-hosts). After the reverse bisect.
+: The Top and orchestration 2026-11-30: osfact 0.11.0 (lab-tools #579) runs install scripts under qemu-user in a user namespace; build and test on the lab host (CI runners: lab-tools osfact-scripts-on-ci-and-older-hosts). After the reverse bisect. | Orchestration 2026-11-30 (lab-tools #594): walleye's root built from parts measured equal to today's profile root (2044 entries, same listing and content sums); parts do not prove the emulator and per_machine glue yet, both from alpine.toml, so this item still carries it.
 
 Blocked by
 : walleye-display-dsi-reverse-bisect-images
