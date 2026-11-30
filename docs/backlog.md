@@ -16078,7 +16078,7 @@ Proof
 : b4 shazam of the recorded message-id on v7.3 gives the topic's tree (git diff empty), for both topics; tad q carried names the thread for both
 
 Rank
-: 13
+: 8
 
 
 <a id="walleye-proven-list"></a>
@@ -16677,7 +16677,7 @@ Proof
 : both dtbs decompiled and diffed over the whole tree (not only the display subtree): every node c994000.dsi and its phy reference by phandle - regulators and their parents, pinctrl states, clocks/assigned-clocks, power-domains, interconnects, the port/endpoint graph and the HDMI children - and the /chosen, aliases and reserved-memory; the difference named and cited; the panel-series topic fixed to match; tag reassembled, image rebuilt equal, UFS-off gate passes; the research row says why the #1550 and #1554 reads missed it
 
 Rank
-: 9
+: 40
 
 
 <a id="walleye-display-dsi-crossover-bisect-images"></a>
