@@ -16459,7 +16459,7 @@ Note
 : run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dyndbg image booted, dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Next: a builder makes an image with drm.debug=0x2 in place of the dyndbg words (and/or a trace of msm_dsi_host_init's callees); one keeper run of display-smmu-on with its image key set to it (the procedure's own image is fixed in device.toml; boot-image-on-the-pixel-2 stops at check 2 for a recipe image: it wants a SHA256SUMS line, display-smmu's check ensures from the recipe). Not a pass: proof stays image display-panel-series.
 
 Blocked by
-: walleye-display-dsi-defer-dyndbg-image
+: walleye-display-dsi-defer-drm-debug-image
 
 About
 : walleye-display-s6e3fa5
@@ -16575,3 +16575,53 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-display-dsi-defer-drm-debug-image"></a>
+### A display-panel-series variant with drm.debug=0x2 (msm's DBG is DRM_DEBUG_DRIVER), so one run prints where msm_dsi_host_init returns -EPROBE_DEFER
+
+Status
+: open
+
+Note
+: From run 4 (PR 1560): c994000.dsi defers at once at 6.2 s; dyndbg of dsi*.c and regulator/core.c printed nothing; msm's DBG() needs drm.debug. If drm.debug still leaves it open, a trace of msm_dsi_host_init's callees comes next.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: image display-panel-series-drmdebug from tag v7.3/3 whose cmdline carries drm.debug=0x2 and log_buf_len, within the 160-byte header budget (the dyndbg words dropped, as they printed nothing in run 4); rebuilt equal, UFS-off gate passes; the display procedure boots it by its own key without a hand edit
+
+Rank
+: 9
+
+
+<a id="walleye-boot-image-procedure-takes-recipe-images"></a>
+### boot-image-on-the-pixel-2 boots recipe-built images (no SHA256SUMS line needed), and the display procedure takes its image by key without a hand edit
+
+Status
+: open
+
+Note
+: From run 4 (PR 1560): the keeper set the display procedure's image key by hand and reverted it, because boot-image-on-the-pixel-2 stops at check 2 for recipe images.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: the procedure's image check reads the sha256 from device.toml's [images.NAME] for recipe images (and SHA256SUMS only for seeds); WALLEYE_BOOT_IMAGE (or a key) selects the display procedure's image without editing it; steps tests and dry runs pass for a recipe image and a seed
+
+Rank
+: 10
