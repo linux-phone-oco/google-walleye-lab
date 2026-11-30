@@ -16453,10 +16453,10 @@ Rank
 ### Boot the display image of the panel series' tag once: display-boot-clean without any dt/ display file
 
 Status
-: open
+: in-progress
 
 Note
-: Image 3565f2d8 built and checked on the host (research walleye-display-image-from-tag); the procedure's image is now display-panel-series, modules 12. On a pass: retire dt/msm8998-google-walleye-display.dts, display-splash.dts and build/walleye-display*.config in the same change as the claim; walleye-parts-into-topics moves to NFC next.
+: run 1 stopped at check 10: msm.ko inserted but no drm card0 and no probe line; cause not in the logs; to coordinator
 
 About
 : walleye-display-s6e3fa5
