@@ -455,8 +455,11 @@ source = "file:procedures/steps/.cargo/config.toml"
 [scripts."osfact-display-nfc-ramdisk.sh"]
 source = "research:walleye-osfact-display-nfc-image-packed-equal"
 
+[scripts."osfact-pack-env.sh"]
+source = "file:parts/lab/usb-access.toml"
+
 [scripts."osfact-alpine-profile.sh"]
-source = "file:rootfs/osfact-alpine.toml"
+source = "file:parts/lab/usb-access.toml"
 
 [scripts."osfact-handover.sh"]
 source = "research:walleye-osfact-switch-root-handover-built"

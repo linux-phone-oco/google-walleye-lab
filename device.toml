@@ -184,7 +184,7 @@ check_wait = 60                    # PROPOSED: a bound for the gunzip of /tmp/ro
 how = "switch-root"
 
 # The root's own sshd once its init runs (decision 2026-11-30-walleye-test-images-get-their-own-ssh-key): the key is the test-image key, a new ed25519 pair of its own,
-# the private half a mode-600 file on the lab outside git (never printed, never in an image), the public half in rootfs/osfact-alpine.toml's root/.ssh/authorized_keys.
+# the private half a mode-600 file on the lab outside git (never printed, never in an image), the public half in parts/lab/usb-access.toml's root/.ssh/authorized_keys.
 # osfact wants the key's absolute path. The pack carries Alpine's default sshd_config, NOT the old overlay's 10-lab.conf: that sshd lets this key in and listens on usb0 is NOT KNOWN YET (the keeper run reads it).
 [install.root_connection]
 address = "172.16.43.1"
