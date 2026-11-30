@@ -16456,7 +16456,7 @@ Status
 : in-progress
 
 Note
-: run 3 (PR 1557): c994000.dsi still deferred with no reason line. Next: one keeper run of the procedure with WALLEYE_BOOT_IMAGE=display-panel-series-dyndbg (sha256 3a0c8b9f, same tag /3): its dmesg should carry the dyndbg lines of the msm DSI files, regulator/core.c and dd.c that say why c994000.dsi defers; read them, then fix. Not a pass of the item: the proof stays image display-panel-series.
+: run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dyndbg image booted, dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Next: a builder makes an image with drm.debug=0x2 in place of the dyndbg words (and/or a trace of msm_dsi_host_init's callees); one keeper run of display-smmu-on with its image key set to it (the procedure's own image is fixed in device.toml; boot-image-on-the-pixel-2 stops at check 2 for a recipe image: it wants a SHA256SUMS line, display-smmu's check ensures from the recipe). Not a pass: proof stays image display-panel-series.
 
 Blocked by
 : walleye-display-dsi-defer-dyndbg-image
