@@ -1,0 +1,16 @@
+# The images of device.toml's [kernels] test list that tests/host/dtb-overlay-targets-stubbed.sh does not hold to the check: one per line, then the reason.
+# An exemption is not "harmless": it says the image predates decision 2026-11-30-walleye-vendor-overlay-targets-resolve-to-stubs and was not rebuilt; its effect is not known yet.
+# A new image never goes here: it names a stub for every target, or an allow-list line with its source.
+z21 shipped image of an older kernel, before the decision; its dtb names the real DSI host (the overlay's effect on it is not known yet)
+board shipped image of an older kernel, before the decision; its dtb names the real DSI host (not known yet)
+board-gpio shipped image of an older kernel, before the decision; its dtb names the real DSI host (not known yet)
+nfc shipped image of an older kernel, before the decision; its dtb names the real DSI host (not known yet)
+wdt1-a watchdog try, before the decision; its dtb names the real DSI host (not known yet)
+wdt1-b watchdog try, before the decision; its dtb names the real DSI host (not known yet)
+pon-read PON read try, before the decision; its dtb names the real DSI host (not known yet)
+display-panel-series-dyndbg booted in run 4 on the unstubbed dtb: its bytes stay as they ran (device.toml: control display-panel-series-unstubbed)
+display-panel-series-xg1 crossover group over the unstubbed panel-series dtb; the bisect it belongs to is closed (the reverse six and the groups are not booted after the symbol image binds); not rebuilt
+display-panel-series-xg2 as xg1
+display-panel-series-xg3 as xg1
+display-panel-series-xg4 as xg1
+display-panel-series-xg5 as xg1

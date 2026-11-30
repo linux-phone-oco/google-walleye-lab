@@ -1,0 +1,16 @@
+# The labels the phone's dtbo entry 3 PATCHES (a fragment's target) that may name a REAL node in a walleye dtb: one per line, then a source and a reason.
+# Every other patched label must name an empty stub under /vendor-overlay-stubs (decision 2026-11-30-walleye-vendor-overlay-targets-resolve-to-stubs, amended by 2026-11-30-walleye-overlay-targets-real-labels-by-allow-list).
+# Labels the overlay only references (clocks, pinctrl-0: a phandle) need a symbol and no stub, and are not listed.
+# These 11 are real in b-r5-smmu-id (the known-good dtb) and display-panel-series-xstub, the images that bind the DSI host (research walleye-display-panel-series-xstub-binds).
+# That the vendor's patches to them are harmless is NOT known: only that the images that bind carry them. mdss_dsi0 is not here on purpose. (mdss_dsi1, the sibling DSI host, is: not known yet whether it matters.)
+mdss_dsi1 file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+mdss_mdp file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+pm8998_adc_tm file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+pm8998_gpios file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+pmi8998_charger file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+pmi8998_fg file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+pmi8998_gpios file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+pmi8998_wled file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+soc file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+spmi_bus file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb
+tlmm file:tests/fixtures/dtb-text/symbols-b-r5-smmu-id.txt patched, real in the known-good dtb

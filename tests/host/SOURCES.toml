@@ -472,3 +472,9 @@ source = "research:walleye-display-dsi-crossover-images-built"
 
 [scripts."dtb-crossover-reverse.sh"]
 source = "research:walleye-display-dsi-reverse-bisect-images-built"
+
+[scripts."dtb-overlay-targets-stubbed.sh"]
+source = "file:tests/fixtures/dtb-text/stock-dtbo3-fixups.txt"
+
+[scripts."dtb-overlay-targets-stubbed-selftest.sh"]
+source = "file:tests/fixtures/dtb-text/symbols-display-panel-series.txt"
