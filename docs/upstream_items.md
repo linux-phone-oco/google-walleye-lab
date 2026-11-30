@@ -353,13 +353,13 @@ Sent on
 : 2026-11-30
 
 Forwarded
-: <20261130170855.3784416-2-grenudi@gmail.com>
+: https://lore.kernel.org/all/20261130170855.3784416-2-grenudi@gmail.com/
 
 Bug
 : https://lore.kernel.org/linux-pm/20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com/
 
 Note
-: Sent by the author 2026-11-30 18:08 +0100 through Gmail (250), recipients as in the file; threaded to 20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com. Next: lore shows it under the thread; replies followed by the lore watch.
+: Sent by the author 2026-11-30 18:08 +0100 through Gmail (250). On lore under its thread (checked 2026-11-30, the thread 20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com lists it at 17:08 UTC). Next: replies, followed by the lore watch.
 
 Last update
 : 2026-11-30
@@ -387,13 +387,13 @@ Sent on
 : 2026-11-30
 
 Forwarded
-: <20261130170855.3784416-1-grenudi@gmail.com>
+: https://lore.kernel.org/all/20261130170855.3784416-1-grenudi@gmail.com/
 
 Bug
 : https://lore.kernel.org/linux-clk/20261019-msm8998-fix-clocks-v1-0-370949e4d8a0@oss.qualcomm.com/
 
 Note
-: Sent by the author 2026-11-30 18:08 +0100 through Gmail (250), recipients as in the file; threaded to 20261019-msm8998-fix-clocks-v1-0-370949e4d8a0@oss.qualcomm.com. Next: lore shows it under the thread; replies followed by the lore watch.
+: Sent by the author 2026-11-30 18:08 +0100 through Gmail (250). On lore under its thread (checked 2026-11-30, the thread 20261019-msm8998-fix-clocks-v1-0-370949e4d8a0@oss.qualcomm.com lists it at 17:08 UTC). Next: replies, followed by the lore watch.
 
 Last update
 : 2026-11-30
@@ -421,13 +421,13 @@ Sent on
 : 2026-11-30
 
 Forwarded
-: <20261130170855.3784416-3-grenudi@gmail.com>
+: https://lore.kernel.org/all/20261130170855.3784416-3-grenudi@gmail.com/
 
 Bug
 : https://lore.kernel.org/linux-pm/20260909-topic-icc_rpm_smd_qol-v1-0-6dc5b5e97626@oss.qualcomm.com/
 
 Note
-: Sent by the author 2026-11-30 18:08 +0100 through Gmail (250), recipients as in the file; threaded to 20260909-topic-icc_rpm_smd_qol-v1-0-6dc5b5e97626@oss.qualcomm.com. Konrad Dybcio already had a private copy at 17:59 (<20261130165946.3774451-1-grenudi@gmail.com>) from a self-test that kept the file's To:. Next: lore shows it under the thread; replies followed by the lore watch.
+: Sent by the author 2026-11-30 18:08 +0100 through Gmail (250). On lore under its thread (checked 2026-11-30, the thread 20260909-topic-icc_rpm_smd_qol-v1-0-6dc5b5e97626@oss.qualcomm.com lists it at 17:08 UTC). Konrad Dybcio already had a private copy at 17:59 +0100 (<20261130165946.3774451-1-grenudi@gmail.com>) from a self-test that kept the file's To:. Next: replies, followed by the lore watch.
 
 Last update
 : 2026-11-30
