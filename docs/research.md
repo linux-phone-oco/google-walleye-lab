@@ -11102,7 +11102,7 @@ Brief
 : The author saw display-panel-series-defconfig's kernel console on the glass at full panel size (135x120 = 1080x1920): 'here is what was on the screen'
 
 Question
-: Does the glass show what the defconfig display image's dmesg says, during the keeper's rerun of walleye-display-defconfig-image-run (2026-11-30 ~19:50)?
+: Does the glass show what the defconfig display image's dmesg says, in keeper run 12 (walleye-display-defconfig-image-run's second run, PR 1619, run folder ~/lab-material/walleye/display-smmu-on-20261130-195140; the photo is from 19:54, the run started 19:51:40 and landed 19:58)?
 
 Found
 : The author's photo (~/lab-material/walleye/witness/2026-11-30-display-defconfig-console.jpg, his, mode 600, kept out of git), read by the coordinator: kernel 7.3.0-00013-g2fec0ce5d135 (tag int/walleye/ufs-off-panel-series/v7.3/4's commit, so this image); walleye-display insmods ending with panel-samsung-s6e3fa5.ko; 'msm_dpu c901000.display-controller: bound c994000.dsi'; 'dpu hardware revision:0x30000000'; 'Initialized msm 1.13.0'; 'no GPU device was found'; 'Console: switching to colour frame buffer device 135x120' (8x16 font: 1080x1920, the full panel); 'fb0: msmdrmfb'; 'walleye-banner: step 11: display modules: done'; at 16.6 s four gcc-msm8998 sync_state() pending lines (soc@0:bt_wcn3990, c16f000.serial, soc@0:mmc..., c179000.i2c); 'random: crng init done' at 28.7 s. His words, relayed by the Top: 'here is what was on the screen'. This is the glass the keeper's runs 9-11 left 'not judged'. Not shown: crtc_active read by the procedure, colour or touch.
