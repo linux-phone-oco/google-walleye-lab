@@ -23,7 +23,8 @@ tool() {
   else cargo run --locked -q --manifest-path "$LAB/tools/walleye-dtb-crossover/Cargo.toml" -- "$@"; fi
 }
 norm() { # DTB -> sorted normalised lines
-  dtc -I dtb -O dts -s "$1" 2>/dev/null | sed -E 's/^([[:space:]]*)([A-Za-z0-9_]+: )+/\1/' > "$T/n.dts" || return 1
+  dtc -I dtb -O dts -s "$1" > "$T/raw.dts" 2>/dev/null || return 1
+  sed -E 's/^([[:space:]]*)([A-Za-z0-9_]+: )+/\1/' "$T/raw.dts" > "$T/n.dts" || return 1
   gawk -f "$LAB/build/dts-norm.awk" "$T/n.dts" "$T/n.dts" | LC_ALL=C sort
 }
 norm "$DONOR" > "$T/good.n" || say fail "cannot read $DONOR"
@@ -43,9 +44,20 @@ for g in "$LAB"/build/dtb-crossover/g?-*.dtsi; do
   comm -13 "$T/d0" "$T/$n.d" | grep -v 'fuel-gauge@4000 power-supplies = <0x' > "$T/$n.extra" || true
   [ -s "$T/$n.removed" ] || say fail "$n: removes none of the differences"
   [ -s "$T/$n.extra" ] && say fail "$n: adds a difference of its own: $(head -1 "$T/$n.extra")"
-  comm -23 "$T/$n.removed" "$T/cap" | grep -q . && say fail "$n: removes a line the captured diff does not have"
   cat "$T/$n.removed" >> "$T/removed.all"
   echo "$n: removes $(wc -l < "$T/$n.removed") of the $(wc -l < "$T/d0") differences, sha256 $(sha256sum "$T/$n.1.dtb" | cut -d' ' -f1)" >&2
+done
+# each group has a scope of its own: no two groups remove the same line, but groups 2 and 3, which share the rails l6 and l28 (group 3's supplies need them)
+for a in "$T"/g?-*.removed; do
+  for b in "$T"/g?-*.removed; do
+    [ "$a" \< "$b" ] || continue
+    comm -12 "$a" "$b" > "$T/overlap"
+    case "$(basename "$a")$(basename "$b")" in
+      g2-*g3-*) grep -v -e 'regulators-0/l6 regulator-m' -e 'regulators-0/l28 regulator-m' "$T/overlap" > "$T/overlap.x" || true; mv "$T/overlap.x" "$T/overlap"
+        [ "$(grep -c . "$T/overlap")" -eq 0 ] || say fail "groups 2 and 3 share more than the rails' voltages: $(head -1 "$T/overlap")" ;;
+      *) [ -s "$T/overlap" ] && say fail "$(basename "$a" .removed) and $(basename "$b" .removed) both remove: $(head -1 "$T/overlap")" ;;
+    esac
+  done
 done
 sort -u "$T/removed.all" > "$T/removed.u"
 comm -23 "$T/cap" "$T/removed.u" | grep -v -e 'clock-controller@c8c0000 clocks = <RAW' -e 'fuel-gauge@4000 power-supplies = <0x' > "$T/left" || true

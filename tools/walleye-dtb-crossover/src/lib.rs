@@ -51,7 +51,7 @@ fn run(dtc: &str, args: &[&str]) -> Result<Vec<u8>, String> {
 /// Write `job.out`: the base with the group laid over it. The scratch source sits beside the output and goes when it is done.
 pub fn crossover(job: &Job) -> Result<(), String> {
     let group = Path::new(&job.group);
-    let name = group
+    group
         .file_name()
         .and_then(|n| n.to_str())
         .ok_or_else(|| format!("{} names no file", job.group))?;
@@ -68,7 +68,12 @@ pub fn crossover(job: &Job) -> Result<(), String> {
     let text = String::from_utf8(decompiled)
         .map_err(|e| format!("the decompiled base is not text: {e}"))?;
     let scratch = PathBuf::from(format!("{}.src.dts", job.out));
-    fs::write(&scratch, source_text(&text, name))
+    let abs = fs::canonicalize(group).map_err(|e| format!("{}: {e}", job.group))?;
+    let abs = abs.to_string_lossy();
+    if abs.contains('"') || abs.contains('\n') {
+        return Err(format!("the group path {abs:?} holds a quote or a newline"));
+    }
+    fs::write(&scratch, source_text(&text, &abs))
         .map_err(|e| format!("{}: {e}", scratch.display()))?;
     let built = run(
         &job.dtc,
@@ -85,8 +90,12 @@ pub fn crossover(job: &Job) -> Result<(), String> {
             &scratch.to_string_lossy(),
         ],
     );
-    let _ = fs::remove_file(&scratch);
-    built.map(|_| ())
+    if built.is_ok() {
+        let _ = fs::remove_file(&scratch);
+    }
+    built
+        .map(|_| ())
+        .map_err(|e| format!("{e} (source kept at {})", scratch.display()))
 }
 
 #[cfg(test)]
