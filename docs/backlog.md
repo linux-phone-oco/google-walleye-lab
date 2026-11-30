@@ -17067,6 +17067,31 @@ Rank
 : 11
 
 
+<a id="walleye-display-modules-want-per-image"></a>
+### The SMMU-on display procedure takes its module count from the image, not one procedure value
+
+Status
+: open
+
+Note
+: From the defconfig image run 1: 15 modules ok against modules = 12 stopped check 10 though every sign was clean. Fix is code (programmer): an optional modules key on [images.NAME], read by Settings::for_display_smmu, default the procedure's. Then the keeper reruns walleye-display-defconfig-image-run.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: steps tests: a run of display-panel-series-defconfig scores 15 of 15; display-panel-series stays 12; dry run passes
+
+Rank
+: 5
+
+
 <a id="walleye-display-defconfig-image-run"></a>
 ### Boot the display image from the tag with no part fragment: one keeper run
 
@@ -17074,7 +17099,10 @@ Status
 : open
 
 Note
-: Image f954ffb3 (tag ufs-off-panel-series/v7.3/4, research walleye-display-defconfig-image-built): run WALLEYE_BOOT_IMAGE=display-panel-series-defconfig. Not known yet that it boots. If c994000.dsi still defers as on the control, the cause is the one the xg bisect is reading, not this image; then read the result against the control's. On pass: the same change retires dt/msm8998-google-walleye-display.dts, build/walleye-display.config, build/walleye-display-late.config, build-display-late.sh and its users.
+: Run 1 (research walleye-display-defconfig-image-run-1-clean-count-stop, used by run 1): all signs clean but check 10 stopped on 15 modules vs the procedure's 12. Blocked on the per-image module count; then rerun.
+
+Blocked by
+: walleye-display-modules-want-per-image
 
 About
 : walleye-display-s6e3fa5
