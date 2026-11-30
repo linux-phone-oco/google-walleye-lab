@@ -10743,3 +10743,22 @@ About
 
 Material
 : research/walleye-display-s6e3fa5/2026-11-30/
+
+
+<a id="walleye-display-panel-series-run-3-dsi-still-deferred"></a>
+### walleye-display-panel-series-run-3-dsi-still-deferred
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series run 3 (tag /3, f43d8bd5, with the DSI vdd-supply): 12 of 12 modules, SMMU on, signs 0; c994000.dsi still the only deferred device, no card0; the vdd-supply did not clear it
+
+Question
+: Does the DSI node's known-good vdd-supply (vreg_l1a) clear the c994000.dsi defer on the panel-series image?
+
+Found
+: No. Run 3 (2026-11-30 08:55, readings in ~/lab-material/walleye/display-smmu-on-20261130-085505) stopped at check 10 like run 2: passthrough no, smmu_faults 0, rcg 0, dsi_110 0, modules 12/12; devices_deferred lists only c994000.dsi; msm-mdss, dpu, dsi-phy bound; no card0, drm not initialized; no msm probe line in dmesg. Way back Android b, adb device; pstore empty (nothing readable). Not known yet why dsi defers: next is the decision's step two, a phone try reading it (devices_deferred reason, /sys/class/regulator, dyndbg on regulator core and msm dsi), which needs a debug image/cmdline built first.
+
+About
+: walleye-display-s6e3fa5

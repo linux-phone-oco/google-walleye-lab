@@ -12337,3 +12337,21 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-0930-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 3 of display-panel-series (f43d8bd5, vdd-supply carried): stopped at check 10, c994000.dsi still deferred, no card0; nothing flashed; way back Android slot b, adb device; stock kept z21
+
+Considered
+: next: a builder makes a display image with dyndbg on regulator core and msm dsi (or a cmdline with it) so one keeper try reads why the DSI defers; coordinator decides
+
+About
+: walleye-display-s6e3fa5
