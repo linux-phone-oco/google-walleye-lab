@@ -10617,3 +10617,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-display-image-from-tag"></a>
+### walleye-display-image-from-tag
+
+Date
+: 2026-11-30
+
+Brief
+: Display image from the panel series' tag built: kernel, 12 modules and dtb from int/walleye/ufs-off-panel-series/v7.3/2, no dt/ file; 3565f2d8 twice equal, host checks pass, never booted
+
+Question
+: Can the display image be made from the tag alone, so the dt/ display variants retire after one keeper boot?
+
+Found
+: Yes on the host: the tag's board file under the image wrapper (overlay deletions, tps61099 off, stock ramoops layout) and 126 generated stubs gives dtb 71c980fd; the four dtb checks and the UFS-off gate pass; the kernel of walleye.config plus walleye-display-late.config has 12 display modules (mdt_loader built in); image 3565f2d8 swapped twice equal into b-r5-smmu-id's header and ramdisk shape; image ensure takes it from the seed. Not booted: NOT KNOWN YET.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-image-from-tag/2026-11-30/
