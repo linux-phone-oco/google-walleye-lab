@@ -306,8 +306,8 @@ checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 
 [[package]]
 name = "lpoco-attended"
-version = "0.47.1"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.47.1#07cdd09edb6945e747eb9d5793fc21ec87aa5332"
+version = "0.47.3"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.47.3#87c0ee8f83530b4ddf33c5c4b53b3037de28c9c7"
 dependencies = [
  "argenv-resolve",
  "lpoco-manifest",
@@ -320,8 +320,8 @@ dependencies = [
 
 [[package]]
 name = "lpoco-manifest"
-version = "0.59.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.59.0#c1351a34cffc165567afc9d4efcb1a1d61cb7fe2"
+version = "0.59.1"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.59.1#00825340c529fd5ab996d1349927d79882e231ba"
 dependencies = [
  "argenv-resolve",
  "osfact",
@@ -366,8 +366,8 @@ checksum = "ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33"
 
 [[package]]
 name = "osfact"
-version = "0.14.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.59.0#c1351a34cffc165567afc9d4efcb1a1d61cb7fe2"
+version = "0.14.1"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.59.1#00825340c529fd5ab996d1349927d79882e231ba"
 dependencies = [
  "abootimg-oxide",
  "argenv-resolve",
