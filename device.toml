@@ -625,7 +625,7 @@ delays = "5 15 25 35 50"           # the delays tried, in this order, seconds of
 image_prefix = "b-d"                # the images are named PREFIX+delay in [images.*]: b-d5, b-d15 ...; the splash image B-s5 is run with delays = "5" and image_prefix = "b-s" (set both, run, put them back)
 modules = 13                        # the display modules each init loads, each said "walleye-display: ok": a row with fewer says nothing about the signs (the ramdisk's /display-modules.list has this many lines)
 
-# The SMMU-on display try (item walleye-display-smmu-on-procedure; procedures/display-smmu-on-on-the-pixel-2.rs): the image below (B-r5-smmu-id since 2026-11-28; B-r5-smmu before) from memory, nothing flashed, then the signs read:
+# The SMMU-on display try (item walleye-display-smmu-on-procedure; procedures/display-smmu-on-on-the-pixel-2.rs): the image below (display-panel-series, from the panel series tag, since 2026-11-30; B-r5-smmu-id before it; its readings keep the folder name display-smmu-on-DAY, so say the image in the run note; 12 modules, not 13: mdt_loader is built in) from memory, nothing flashed, then the signs read:
 # no iommu.passthrough on the command line, no arm-smmu context fault, rcg warning or DSI -110, the connector connected, the panel bound, drm initialized. Unattended; the glass is not looked at.
 [procedures.display-smmu-on-on-the-pixel-2]
 image = "display-panel-series"            # the name of its [images.NAME] (path, sha256)
