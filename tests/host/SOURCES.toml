@@ -478,3 +478,6 @@ source = "file:tests/fixtures/dtb-text/stock-dtbo3-fixups.txt"
 
 [scripts."dtb-overlay-targets-stubbed-selftest.sh"]
 source = "file:tests/fixtures/dtb-text/symbols-display-panel-series.txt"
+
+[scripts."osfact-install-from-android.sh"]
+source = "research:walleye-osfact-install-from-android-declared"

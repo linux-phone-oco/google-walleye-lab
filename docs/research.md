@@ -10964,3 +10964,25 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-osfact-install-from-android-declared"></a>
+### walleye-osfact-install-from-android-declared
+
+Date
+: 2026-11-30
+
+Brief
+: osfact 0.12.0 reads device.toml's [install.from_android] (adb probe, reboot bootloader, fastboot getvar, wait 60); its dry run brings the phone to fastboot before step 1
+
+Question
+: Does osfact 0.12.0 accept a [install.from_android] declared in device.toml, and what does its dry run print?
+
+Found
+: osfact check says ok: device.toml; the dry run of the captured plan with the table prints the bring-to-fastboot line first, then the unchanged steps. wait = 60 from a 13 s listing after adb reboot bootloader. pack of device.toml cannot run yet (needs [[emulator]]); on a phone: not known yet.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-30-install-from-android/
