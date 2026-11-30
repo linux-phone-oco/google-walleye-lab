@@ -16,7 +16,7 @@ CAP="$HERE/research/osfact/2026-11-30-switch-root-handover-run/phone-after-hando
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 "$OSFACT" pack now --device "$HERE/device.toml" --distro "$HERE/rootfs/osfact-alpine.toml" --parts "$PARTS" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
 "$OSFACT" install now --plan "$OUT/pack/install.toml" --dry-run > "$OUT/dry-run.txt" 2>&1 || say fail "the dry run stopped: see $OUT/dry-run.txt"
-grep -E -q '^over ssh to root@172\.16\.43\.1:22: test -e /sbin/init' "$OUT/dry-run.txt" || say fail "the dry run's ssh check does not start with test -e /sbin/init"
+grep -E -q '^over ssh to root@172\.16\.43\.1:22: sh -c .test -e /sbin/init' "$OUT/dry-run.txt" || say fail "the dry run's ssh check does not start with sh -c 'test -e /sbin/init (one word for ssh: a bare && reaches test as an argument, run 2026-11-30)"
 CHECK=$(grep -E '^over ssh to root@172\.16\.43\.1:22: ' "$OUT/dry-run.txt" | head -1 | tr -d "'" | sed 's/ (tried every second for [0-9]* s)$//')   # the dry run quotes each word for display; ssh gets them joined by spaces
 case "$CHECK" in *"rc-status -a"*) ;; *) say fail "the ssh check does not run rc-status -a" ;; esac
 # the services the captured run shows not started: the default runlevel's lines ending [ failed ] or [  stopped  ]

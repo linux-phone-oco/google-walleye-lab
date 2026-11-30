@@ -1,0 +1,106 @@
+---rc-status
+Runlevel: sysinit
+ udev                                                              [  started  ]
+ udev-trigger                                                      [  started  ]
+ udev-settle                                                       [  started  ]
+Runlevel: shutdown
+Runlevel: nonetwork
+Runlevel: default
+ udev-postmount                                                    [  started  ]
+ tqftpserv                                                            [ failed ]
+ dbus                                                              [  stopped  ]
+ dnsmasq                                                           [  started  ]
+ sshd                                                              [  started  ]
+ rmtfs                                                 [  started 00:00:29 (0) ]
+ modemmanager                                                      [  stopped  ]
+Runlevel: boot
+ networking                                                        [  started  ]
+Dynamic Runlevel: hotplugged
+Dynamic Runlevel: needed/wanted
+ sysfs                                                             [  started  ]
+ devfs                                                             [  started  ]
+ fsck                                                              [  started  ]
+ root                                                              [  started  ]
+ localmount                                                        [  started  ]
+ hostname                                                          [  started  ]
+Dynamic Runlevel: manual
+ tqftpserv                                                            [ failed ]
+---rc-service
+ * status: started
+ * status: stopped
+ * status: stopped
+ * status: stopped
+---init-scripts
+#!/sbin/openrc-run
+supervisor=supervise-daemon
+name="RMTFS"
+description="Qualcomm remote file system service"
+command="/usr/bin/rmtfs"
+if [ -z "$command_args" ]; then
+	# -s: enable sync for the mss rproc instance
+	# Basically: start/stop modem remoteproc together with rmtfs
+	command_args="-s"
+	if [ -z "$rmtfs_files_path" ]; then
+		command_args="$command_args -P"
+	else
+		command_args="$command_args -o $rmtfs_files_path"
+	fi
+	if [ "$rmtfs_avoid_writing" = "true" ]; then
+		command_args="$command_args -r"
+	fi
+fi
+# https://github.com/andersson/rmtfs/commit/dfb8f3ed1c8fbde621cd08aaf9e7724a4c55cbd1
+respawn_delay=1
+depend() {
+	before networkmanager ofono modemmanager
+	after udev-settle
+	use qrtr-ns
+}
+#!/sbin/openrc-run
+supervisor=supervise-daemon
+name="tqftpserv"
+description="Qualcomm Trivial File Transfer Protocol Server"
+command="/usr/bin/tqftpserv"
+depend() {
+	before rmtfs
+	use qrtr-ns
+}
+#!/sbin/openrc-run
+name="System Message Bus"
+description="D-Bus System Message Bus"
+extra_started_commands="reload"
+command="/usr/bin/dbus-daemon"
+command_args="--system --nofork --nopidfile --syslog-only ${command_args:-}"
+command_background="yes"
+pidfile="/run/$RC_SVCNAME.pid"
+depend() {
+	need localmount
+	after bootmisc
+}
+start_pre() {
+	checkpath -d -m755 -o "${command_user:-root:messagebus}" /run/dbus || return 1
+	/usr/bin/dbus-uuidgen --ensure="${machine_id:-/etc/machine-id}"
+}
+stop_post() {
+	[ ! -S /run/dbus/system_bus_socket ] || rm -f /run/dbus/system_bus_socket
+}
+reload() {
+	ebegin "Reloading $name configuration"
+	/usr/bin/dbus-send --print-reply --system --type=method_call \
+			--dest=org.freedesktop.DBus \
+			/ org.freedesktop.DBus.ReloadConfig > /dev/null
+	eend $?
+}
+#!/sbin/openrc-run
+supervisor=supervise-daemon
+command=/usr/sbin/ModemManager
+command_args="${modemmanager_opts}"
+description="ModemManager Daemon"
+depend() {
+   need dbus
+   need polkit
+}
+---logs
+total 0
+---nodes
+---dmesg

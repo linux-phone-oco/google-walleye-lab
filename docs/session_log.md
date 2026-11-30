@@ -12157,3 +12157,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-0450-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run (services): osfact 0.9.0 switch_root run twice from fastboot: run 1 check refused (quoted &&), run 2 with sh -c passed and read rc-status, init scripts, nodes; one more read over ssh through lpoco lab phone root. Way back by sysrq b over ssh: Android, slot b, nothing flashed, adb device. Item walleye-alpine-profile-enables-services stays in progress; no go was open; no step claim made (chain query is docs').
+
+Considered
+: next: walleye-root-messagebus-user, walleye-root-syslog-and-qrtr-order (builder); lab-tools: osfact-pack-declares-after so the run returns by itself, and word quoting of a check (a && needs sh -c)
+
+About
+: walleye-bootimage
