@@ -12,3 +12,5 @@ Built 2026-11-30 by walleye-builder, on the lab machine, osfact 0.7.2 built from
 | pack-twice-equal.txt | two packs equal (boot.img, root.tar.gz), the UFS-off gate |
 
 Not measured: that the phone's PID 1 hands over, that the root's sshd answers, and that the petter survives the switch (NOT KNOWN YET).
+
+Review fixes (programmer, same day): PID 1 never exits (stay); the shim resolves a link inside the root and wants an executable; the banner writer and the serial command loop are stopped (pids in /tmp/handover.kill); the test runs the recorded x86 busybox's ash, quotes its asks, and holds the failed-move case. The by-hand plan's check is `test -e /sbin/init`: after the switch, /mm is `/` - a check derived from the root's path (`/mm/sbin/init`, osfact 0.7.2 pack) would fail over ssh; for lab-tools.

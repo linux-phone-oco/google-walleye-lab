@@ -75,6 +75,7 @@ $1
     sleep 2
   done
 ) &
+echo $! >> /tmp/handover.kill   # the banner writer, stopped by the hand-over
 say "banner writer started"
 /bin/display-load &   # osfact-display: the 13 display modules at 5 s, as b-a5 loaded them (display-load); the shell and the telnet below never wait for it
 mkdir -p $G/configs/c.1/strings/0x409
@@ -141,6 +142,7 @@ if [ -z "$UDC" ]; then say "NO UDC after ${n}s"; else say "about to bind $UDC (w
     fi
   done
 ) &
+echo $! >> /tmp/handover.kill   # the console loop: a root shell on the gadget's serial port, stopped by the hand-over
 # the loop of PID 1: a hand-over is asked by /tmp/handover.req (walleye-switch-root); PID 1 then becomes walleye-handover, then the root's init
 while :; do
   if [ -s /tmp/handover.req ] && [ -x /bin/walleye-handover ]; then

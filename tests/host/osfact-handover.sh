@@ -11,33 +11,44 @@ HERE=$(cd "$(dirname "$0")/../.." && pwd)
 D=$HERE/build/initramfs-osfact-display
 say() { echo "$1 walleye-osfact-handover host $2"; [ "$1" = pass ]; exit $?; }
 for f in init walleye-switch-root walleye-handover spec; do [ -f "$D/$f" ] || say fail "$D/$f is missing"; done
+BB=${BUSYBOX_X86_64:-$HOME/Projects/walleye-build/busybox-x86_64}   # the recorded busybox's sh (ash), as the ramdisk's, built for this host; plain sh when it is not there
+[ -x "$BB" ] && SH="$BB sh" || SH=sh
 umask 077; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir "$T/bin" "$T/root" "$T/tmp"
-# stand-ins: each writes its name and arguments to $T/calls (order kept); mountpoint says yes for the folder the test made
-for c in killall busybox mount; do printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n' "$c" "$T" > "$T/bin/$c"; done
+# stand-ins: each writes its name and arguments to $T/calls (order kept); `busybox sh` is the real one (the handover's stay); mountpoint says yes for the folder the test made; mount fails when $T/mount-fails exists
+for c in killall busybox; do printf '#!/bin/sh\n[ "$1" = sh ] && [ "%s" = busybox ] && exec %s "$@"\necho "%s $*" >> "%s/calls"\n' "$c" "${BB:-/bin/busybox}" "$c" "$T" > "$T/bin/$c"; done
+printf '#!/bin/sh\n[ ! -e "%s/mount-fails" ] || exit 1\necho "mount $*" >> "%s/calls"\n' "$T" "$T" > "$T/bin/mount"
 printf '#!/bin/sh\n[ "$2" = "%s/root" ]\n' "$T" > "$T/bin/mountpoint"
 chmod 755 "$T/bin/"*
 # the scripts read /dev/kmsg and /tmp: run them on copies whose absolute paths point into $T (the same text, only the folder moved)
 sed "s|/tmp/|$T/tmp/|g; s|/dev/kmsg|$T/kmsg|g" "$D/walleye-switch-root" > "$T/shim"
-sed "s|/dev/kmsg|$T/kmsg|g" "$D/walleye-handover" > "$T/handover"
-mkdir -p "$T/root/sbin"; : > "$T/root/sbin/init"
+sed "s|/tmp/|$T/tmp/|g; s|/dev/kmsg|$T/kmsg|g" "$D/walleye-handover" > "$T/handover"
+mkdir -p "$T/root/sbin" "$T/root/bin"; : > "$T/root/sbin/init"; chmod 755 "$T/root/sbin/init"
 R=$T/root
-run_shim() { PATH="$T/bin:$PATH" sh "$T/shim" "$@" > /dev/null 2>&1; }
-run_shim "$R" /sbin/init || say fail "the shim refused a root that is a mount point and holds /sbin/init"
+run_shim() { PATH="$T/bin:$PATH" $SH "$T/shim" "$@" > /dev/null 2>&1; }
+run_shim "$R" /sbin/init || say fail "the shim refused a root that is a mount point and holds an executable /sbin/init"
 [ "$(cat "$T/tmp/handover.req")" = "$R /sbin/init" ] || say fail "the request is not exactly 'ROOT COMMAND': $(cat "$T/tmp/handover.req")"
 rm -f "$T/tmp/handover.req"
-ln -s /bin/busybox "$R/sbin/link"   # an Alpine /sbin/init is a link to a path of the root, dangling here: still there as far as the shim asks
-run_shim "$R" /sbin/link || say fail "the shim refused a command that is a link"
+# an Alpine /sbin/init is a link to /bin/busybox of the root: accepted when that is an executable of the root, refused while it dangles (switch_root would have emptied the old root before failing to exec)
+ln -s /bin/busybox "$R/sbin/link"
+run_shim "$R" /sbin/link; [ $? -eq 2 ] || say fail "the shim accepted a link that dangles inside the root"
+: > "$R/bin/busybox"; chmod 755 "$R/bin/busybox"
+run_shim "$R" /sbin/link || say fail "the shim refused a link to an executable of the root"
 rm -f "$T/tmp/handover.req"
-for bad in "$R/nope /sbin/init" "$R /sbin/missing" "root /sbin/init" "$R sbin/init" "$R /sbin/in it" "$R" "$R /sbin/init extra"; do
-  # shellcheck disable=SC2086
-  run_shim $bad && say fail "the shim accepted: $bad"
-  [ $? -ne 2 ] || true
-  [ ! -e "$T/tmp/handover.req" ] || say fail "a refused ask left a request: $bad"
-done
-run_shim "$R/nope" /sbin/init; [ $? -eq 2 ] || say fail "a refusal does not end 2"
+: > "$R/sbin/plain"   # there, not executable
+: > "$R/sbin/in it"; chmod 755 "$R/sbin/in it"   # there and executable: only the character check refuses it
+refused() { run_shim "$@"; [ $? -eq 2 ] || say fail "the shim did not refuse with 2: $*"; [ ! -e "$T/tmp/handover.req" ] || say fail "a refused ask left a request: $*"; }
+refused "$R/nope" /sbin/init
+refused "$R" /sbin/missing
+refused "$R" /sbin/plain
+refused root /sbin/init
+refused "$R" sbin/init
+refused "$R" "/sbin/in it"
+refused "$R"
+refused "$R" /sbin/init extra
 # the handover: stand-ins give the order
-PATH="$T/bin:$PATH" sh "$T/handover" "$R" /sbin/init
+printf '%s\n%s\n' 99999991 99999992 > "$T/tmp/handover.kill"   # pids of no process: kill says nothing and goes on
+PATH="$T/bin:$PATH" $SH "$T/handover" "$R" /sbin/init
 want="killall udhcpd
 killall telnetd
 mount --move /proc $R/proc
@@ -45,8 +56,15 @@ mount --move /sys $R/sys
 mount --move /dev $R/dev
 busybox switch_root $R /sbin/init"
 [ "$(cat "$T/calls")" = "$want" ] || say fail "the handover's calls are not 'killall udhcpd, killall telnetd, mount --move proc, sys, dev into ROOT, busybox switch_root ROOT COMMAND' in that order: $(tr '\n' ';' < "$T/calls")"
-n=$(grep -n '^exec ' "$D/walleye-handover" | cut -d: -f1); last=$(grep -c '' "$D/walleye-handover")
-[ "$n" = "$last" ] || say fail "walleye-handover has a line after its exec"
+# PID 1 never exits: a failed move leaves the handover running (timeout ends it: status 124), and switch_root is not reached
+: > "$T/calls"; : > "$T/mount-fails"
+PATH="$T/bin:$PATH" timeout 3 $SH "$T/handover" "$R" /sbin/init; [ $? -eq 124 ] || say fail "a failed mount --move ended the handover (PID 1 would exit)"
+grep -q switch_root "$T/calls" && say fail "switch_root ran after a failed move"
+rm -f "$T/mount-fails"
+: > "$T/calls"
+PATH="$T/bin:$PATH" timeout 3 $SH "$T/handover"; [ $? -eq 124 ] || say fail "a handover without arguments ended (PID 1 would exit)"
+n=$(grep -n "^exec busybox switch_root" "$D/walleye-handover" | cut -d: -f1); last=$(grep -c "" "$D/walleye-handover")
+[ "$((n + 1))" = "$last" ] && tail -n1 "$D/walleye-handover" | grep -q "^stay " || say fail "walleye-handover has more after its exec than the stay that keeps PID 1 alive"
 # the init
 i=$(grep -n '^/bin/busybox --install -s /bin$' "$D/init" | cut -d: -f1); l=$(grep -n '^ln -sf walleye-switch-root /bin/switch_root' "$D/init" | cut -d: -f1)
 [ -n "$i" ] && [ -n "$l" ] && [ "$l" -gt "$i" ] || say fail "the init does not link /bin/switch_root to the shim after busybox's links"

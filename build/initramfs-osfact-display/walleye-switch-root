@@ -11,6 +11,10 @@ case $root in /?*) ;; *) say "ROOT $root is not an absolute folder"; exit 2 ;; e
 case $cmd in /?*) ;; *) say "COMMAND $cmd is not an absolute path"; exit 2 ;; esac
 case "$root$cmd" in *[!A-Za-z0-9/._-]*) say "ROOT and COMMAND may hold only letters, digits and / . _ -"; exit 2 ;; esac
 mountpoint -q "$root" || { say "$root is not a mount point (the push unpacks into a tmpfs)"; exit 2; }
-{ [ -e "$root$cmd" ] || [ -L "$root$cmd" ]; } || { say "$root$cmd is not there"; exit 2; }
+t=$root$cmd
+if [ -L "$t" ]; then
+  l=$(readlink "$t"); case $l in /*) t=$root$l ;; *) t=${t%/*}/$l ;; esac   # one level: Alpine's /sbin/init is a link to /bin/busybox, resolved in the root, not on this ramdisk
+fi
+[ -x "$t" ] || { say "$root$cmd is not an executable of the root ($t)"; exit 2; }
 echo "$root $cmd" > /tmp/handover.req.new && mv /tmp/handover.req.new /tmp/handover.req || { say "cannot write /tmp/handover.req"; exit 2; }
 say "asked PID 1 to hand over to $root $cmd"

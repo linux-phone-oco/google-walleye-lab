@@ -563,7 +563,7 @@ cmdline = "clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walley
 [images.osfact-display-nfc]
 path = "images-osfact-display-nfc/boot-osfact-display-nfc.img"
 kernel_tag = "int/walleye/display-smmu-id/v7.3/1"
-sha256 = "ef955bcd6d60ad258781d605c30a67faec67a54dfa90af79e44f3065eb87961d"   # with the switch_root hand-over (item walleye-osfact-switch-root-handover; before it 5e294989, never booted); packed twice equal, UFS-off gate pass; NOT BOOTED: NOT KNOWN YET
+sha256 = "c96d34bb6af63eaa2d38e1cfa99ab692c7dceb7134fde720b77ec217ffe740c9"   # with the switch_root hand-over (item walleye-osfact-switch-root-handover; before it 5e294989, never booted); packed twice equal, UFS-off gate pass; NOT BOOTED: NOT KNOWN YET
 self_reboot_window = 180   # the init pets 90 times 2 s, then reboot -f (build/initramfs-osfact-display/init); settings.rs OSFACT_INIT_WINDOW_S counts the same
 boot_wait = 10   # the gadget answered at uptime 5 s in one run (research/osfact/2026-11-28-stack-whole/run3-uptimes.txt), so the boot waits 10 s, not [boot] device_wait 170 s; settings.rs OSFACT_BOOT_WAIT_S counts the same
 # The registers image B-q5 (item walleye-display-scanout-registers): B-d5 whose init also reads the DPU, interface, pingpong and DSI registers with devmem (read only) at 4, 10 and 30 s and says them to the kernel log

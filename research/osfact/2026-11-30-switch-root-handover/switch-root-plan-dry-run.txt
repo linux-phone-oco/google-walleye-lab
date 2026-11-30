@@ -8,7 +8,7 @@ on the device: gzip -dc /tmp/root.tar.gz | tar -x -C /mm
 on the device: rm -f /tmp/root.tar.gz
 on the device: setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
 wait for the root's sshd at root@172.16.43.1:22 (60 s)
-over ssh to root@172.16.43.1:22: test -e /mm/sbin/init (tried every second for 60 s)
+over ssh to root@172.16.43.1:22: test -e /sbin/init (tried every second for 60 s)
 way back: in the shell `sync; echo b > /proc/sysrq-trigger` (wait 240 s for google-walleye)
 way back once the root has taken over: over ssh to root@172.16.43.1:22 `sync; echo b > /proc/sysrq-trigger`
 way back confirmed by: adb -s {serial} get-state (until it ends with status 0, 240 s)

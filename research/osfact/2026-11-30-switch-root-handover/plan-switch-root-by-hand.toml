@@ -17,7 +17,7 @@ wait = 60
 [[install.image]]
 name = "boot"
 file = "/home/mll/.cache/agent-build/88a07e/handover/pack1/boot.img"
-sha256 = "ef955bcd6d60ad258781d605c30a67faec67a54dfa90af79e44f3065eb87961d"
+sha256 = "c96d34bb6af63eaa2d38e1cfa99ab692c7dceb7134fde720b77ec217ffe740c9"
 
 [[install.image]]
 name = "root"
@@ -47,7 +47,7 @@ how = "switch-root"
 root = "/mm"
 size_mib = 400
 command = "/sbin/init"
-check = "test -e /mm/sbin/init"
+check = "test -e /sbin/init"
 check_wait = 60
 
 [install.way_back]
