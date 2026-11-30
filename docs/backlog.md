@@ -16284,7 +16284,7 @@ Opened
 : 2026-11-29
 
 Needs
-: build
+: phone
 
 Proof
 : a walleye profile (not lab-tools' fixture) with the package set and [[enable]] links, packed twice byte-equal; then on the phone after switch_root, rc-status lists each enabled service started (kept as rc-status.txt); pd-mapper and neard marked not known yet until lab-tools packages them
