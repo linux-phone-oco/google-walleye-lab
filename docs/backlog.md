@@ -16053,7 +16053,7 @@ Proof
 : per part: the image from the tag (no dt/ file, no part fragment) passes that part's health check (display-boot-clean, nfc-present, modem-up, touch, ufs-sustained-read); the retired file is gone in the same change
 
 Rank
-: 12
+: 10
 
 
 <a id="walleye-carried-series-by-message-id"></a>
