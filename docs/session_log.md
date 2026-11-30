@@ -12433,3 +12433,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-walleye-display-xdtb-image"></a>
+### display-panel-series-xdtb image built
+
+Entry date
+: 2026-11-30
+
+Done
+: Added [images.display-panel-series-xdtb] (control display-panel-series, dtb c6d840a7) and its key to the test list; ensure and ensure --rebuild equal 05aeb536; four host gates pass; image copied to walleye-build/images-display-panel-series.
+
+Considered
+: Rebuilding the dtb from the tag (it is the other half of the crossover, not the point).
+
+Rejected
+: Another debug-flag variant (the decision's rejection).
+
+About
+: walleye-display-s6e3fa5
