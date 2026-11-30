@@ -16116,10 +16116,10 @@ Rank
 ### topic/walleye-board on v7.3: msm8998-google-walleye.dts as one upstream-form patch (UFS off, only what v7.3 supports), OURS(walleye-board), its upstream-item row (qcom tree, arm64-for)
 
 Status
-: in-progress
+: done
 
 Note
-: run 2026-11-29: the image boots from RAM (shell, gadget, no oops) - research walleye-board-image-first-boot-boots-shell-and-gadget; not done: charger/battery wait on tps61099 vbus GPIO (no power_supply), so the health comparison with dt/ is open. Next: say why the tps61099 vbus GPIO is not gettable on the board topic (its gpio/pinctrl node) and fix in the topic.
+: proven by the board images' boots from RAM: board (#1499: shell, gadget, no oops) and board-gpio with the wrapper fix (#1514: 10/10, 0 oops, pmi8998-charger USB online); dtbs_check clean on the topic (#1487). The parts dt/ carried beyond the board (touch, NFC, sensor hub, vibrator, fuel gauge, pmic-wdt enable) move into their own topics in walleye-parts-into-topics, by design (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list).
 
 Blocked by
 : walleye-board-tps61099-vbus-deferral,walleye-boot-named-image-procedure
@@ -16290,7 +16290,7 @@ Proof
 : a walleye profile (not lab-tools' fixture) with the package set and [[enable]] links, packed twice byte-equal; then on the phone after switch_root, rc-status lists each enabled service started (kept as rc-status.txt); pd-mapper and neard marked not known yet until lab-tools packages them
 
 Rank
-: 14
+: 11
 
 
 <a id="walleye-board-tps61099-wrapper-and-gpio-read"></a>
