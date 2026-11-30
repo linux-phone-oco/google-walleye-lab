@@ -16375,10 +16375,7 @@ Status
 : open
 
 Note
-: Not by hand in walleye's profile (the Top 2026-11-30, via orchestration). Until it lands, dbus and modemmanager stopped is known, not a walleye fault; this item closes when a run shows them started.
-
-Waits
-: lab-tools research osfact-install-scripts-under-qemu (rank 1): osfact builds the root without running the packages' install scripts, so dbus's pre-install adduser messagebus never ran (the same class as the missing /sbin/init links); the fix covers every package's users, groups and links at once
+: Not by hand in walleye's profile (the Top 2026-11-30, via orchestration). Until it lands, dbus and modemmanager stopped is known, not a walleye fault; this item closes when a run shows them started. | Coordinator 2026-11-30: the wait is met - osfact runs the packages' install scripts since 0.11.0 and #1627's packing (osfact 0.16.0, the shared distribution plus this lab's parts) holds the messagebus user. The run: the same osfact install with switch_root and the rc-status read as walleye-alpine-profile-enables-services' run (research walleye-osfact-services-run-reads-why), on the root #1627 packs. Outcomes: dbus started proves the messagebus user and machine-id reach the phone; dbus stopped with checkpath naming messagebus means the packed root differs from the host test's (read the image's passwd); modemmanager started proves dbus plus polkit suffice; modemmanager stopped with dbus started names its own cause in its log (polkit or the modem); tqftpserv is item walleye-root-syslog-and-qrtr-order's, read but not judged here. Way back as in that run.
 
 About
 : walleye-bootimage
@@ -16393,7 +16390,7 @@ Proof
 : a keeper run's rc-status shows dbus and modemmanager started on the root packed by tests/host/osfact-alpine-profile.sh
 
 Rank
-: 11
+: 8
 
 
 <a id="walleye-root-syslog-and-qrtr-order"></a>
@@ -17140,3 +17137,28 @@ Proof
 
 Rank
 : 30
+
+
+<a id="walleye-osfact-0-16-1-readme"></a>
+### osfact pinned to 0.16.1 and tests/host/osfact-pack-env.sh drops its copy-without-README step (lab-tools #613)
+
+Status
+: open
+
+Note
+: From orchestration via the Top 2026-11-30: osfact 0.16.1 skips a folder's README.md (lab-tools #613, item osfact-commons-readme-refused).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: bin/install-osfact.sh pins 0.16.1 (CI stand-ins updated); osfact-pack-env.sh packs straight from the lab-tools checkout at tag osfact-v0.16.1 with parts/README.md in place; the four osfact host tests pass; the packing stays equal to #1627's
+
+Rank
+: 12
