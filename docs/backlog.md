@@ -16458,6 +16458,9 @@ Status
 Note
 : Coordinator 2026-11-30: the one keeper session for walleye-display-dsi-crossover-bisect-images boots all five group images in sequence in this item's run; the bound/deferred line per image names the group. run 4 (research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): dsi defers silently, no dsi*.c/regulator line; msm DBG() needs drm.debug=0x2. Image ready (item walleye-display-dsi-defer-drm-debug-image): one keeper run of display-smmu-on with WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug (no device.toml edit); read the drm debug lines in dmesg for where msm_dsi_host_init returns -EPROBE_DEFER. Not a pass: proof stays image display-panel-series. | Images ready 2026-11-30 (research walleye-display-dsi-crossover-images-built): WALLEYE_BOOT_IMAGE=display-panel-series-xg1 .. xg5, one keeper boot each, in the likelihood order of research walleye-display-dsi-whole-tree-dtb-diff: xg2 (rpm constraints and rails), xg3 (touchscreen, wdt, fuel gauge with the rails), xg4 (reserved-memory layout), xg1 (panel pinctrl sleep), xg5 (google,wahoo); record c994000.dsi bound or deferred per image. The first that binds names the group; one halving of its dtsi names the node.
 
+Blocked by
+: walleye-display-dsi-reverse-bisect-images
+
 About
 : walleye-display-s6e3fa5
 
@@ -16725,3 +16728,28 @@ Proof
 
 Rank
 : 30
+
+
+<a id="walleye-display-dsi-reverse-bisect-images"></a>
+### Reverse bisect of the DSI defer: B-r5-smmu-id's working dtb with one piece taken from the panel-series dtb each - the five groups, plus the normaliser's two exemptions (null phandles, power-supplies)
+
+Status
+: open
+
+Note
+: From run 7 (PRs 1573, 1574): xg1..xg5 (panel-series dtb plus one working group each) all still defer, while xdtb (the whole working dtb) binds, so it is a combination or something outside the five groups; the normaliser's two typed exemptions (walleye-dtb-crossover-normaliser-native) were never compared. Coordinator 2026-11-30.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: build
+
+Proof
+: six images display-panel-series-xr1..xr6 on the panel-series kernel (as xdtb): xr1..xr5 = the working dtb with group N reverted to the panel-series value, xr6 = the working dtb with the null-phandle and power-supplies differences the normaliser exempted set to the panel-series values; each in device.toml [kernels] test, rebuilt equal, gates pass; then one keeper session boots all six, and the one that loses c994000.dsi's bind names a necessary piece
+
+Rank
+: 9
