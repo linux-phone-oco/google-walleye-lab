@@ -16035,7 +16035,7 @@ Status
 : in-progress
 
 Note
-: Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio (panel, board, identity already had them); list ufs-off-panel-series now joins mdss-reset and identity, tag int/walleye/ufs-off-panel-series/v7.3/2 assembled and pushed, dtb built, not booted. Next: per part, the topic gets its board node and defconfig change and the dt/ variant retires - display first (move the panel/MDSS nodes' remaining dt/ variants, a keeper boots v7.3/2 for display-boot-clean), then NFC, modem, touch, UFS.
+: Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity (tag v7.3/2). Display image from that tag built (3565f2d8, research walleye-display-image-from-tag), host checks pass; the keeper boot is item walleye-display-panel-series-boot. Next: on its pass retire the display dt/ variants, then NFC, modem, touch, UFS each the same way (a topic carrying the board node, an image from the tag, one keeper run).
 
 Blocked by
 : walleye-board-topic
@@ -16444,6 +16444,31 @@ Needs
 
 Proof
 : device.toml has after = "way-back" on the switch_root plan (not a boot-only plan, which 0.10.0 refuses); osfact pack writes it into install.toml; install now --dry-run lists the way back after the root check; then the next keeper run returns to Android with no hand step, confirmed by back_on
+
+Rank
+: 10
+
+
+<a id="walleye-display-panel-series-boot"></a>
+### Boot the display image of the panel series' tag once: display-boot-clean without any dt/ display file
+
+Status
+: open
+
+Note
+: Image 3565f2d8 built and checked on the host (research walleye-display-image-from-tag); the procedure's image is now display-panel-series, modules 12. On a pass: retire dt/msm8998-google-walleye-display.dts, display-splash.dts and build/walleye-display*.config in the same change as the claim; walleye-parts-into-topics moves to NFC next.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: phone
+
+Proof
+: procedures/display-smmu-on-on-the-pixel-2.rs passes on image display-panel-series (12 modules ok, no SMMU fault, DSI-1 connected, drm up, panel bound)
 
 Rank
 : 10

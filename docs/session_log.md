@@ -12217,3 +12217,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-walleye-builder-display-image-from-tag"></a>
+### walleye: display image built from the panel series' tag
+
+Entry date
+: 2026-11-30
+
+Done
+: Built the kernel, 12 display modules and dtb of int/walleye/ufs-off-panel-series/v7.3/2 with no dt/ input (wrapper plus generated stubs as the board image), ramdisk of b-r5-smmu-id's shape with the new modules, image 3565f2d8 twice equal; ufs-off gate, image check and the four dtb checks pass; ensure takes it from the seed; display-smmu-on procedure repointed to it (12 modules), dry run passes; queued one keeper run.
+
+Considered
+: A Nix kernel_builds row: not for the display set as modules (the old display images are seeds too). The osfact display-nfc ramdisk: it carries walleye-nfc-up and the nfc procedure steps, which fail before NFC moves into a topic.
+
+Rejected
+: Writing a new build script: the glue is a few ordered commands recorded in the research README; a Rust tool for building a part image from a tag is the follow-up when a second part needs it.
+
+About
+: walleye-bootimage
