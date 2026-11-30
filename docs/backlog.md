@@ -16035,10 +16035,10 @@ Status
 : open
 
 Note
-: Done 2026-11-30: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity. Display image from tag /3, host checks pass; display-panel-series-boot passed (run 9). Display retirement read 2026-11-30, NOT a host step: dt/msm8998-google-walleye-display.dts and build/walleye-display-late.config are still read by build-display-late.sh (the NFC ramdisk build, kernel/README.md) and the panel-series image's kernel config is walleye.config + walleye-display-late.config, not the tag's defconfig. Next: an 'arm64: defconfig: Enable' commit for the display set on the panel topic, a kernel and image from the tag with no fragment, one keeper run of display-boot-clean; then delete the two dt/ display files, both display configs and build-display-late.sh (and its users) in that change. Then NFC, modem, touch, UFS the same way.
+: Display part 2026-11-30: the defconfig line is a commit on topic/walleye-panel-s6e3fa5 (635fe258b944), tag ufs-off-panel-series/v7.3/4, image display-panel-series-defconfig (f954ffb3: kernel = defconfig + walleye.config only, 15 modules, no dt/ file, no display fragment; host checks pass; research walleye-display-defconfig-image-built). Waits on one keeper run (item walleye-display-defconfig-image-run); on pass the same change deletes dt/msm8998-google-walleye-display.dts, build/walleye-display.config, build/walleye-display-late.config, build-display-late.sh and its users. Earlier: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity. Then NFC, modem, touch, UFS the same way (build/walleye-nfc.config, walleye-modem.config, walleye-ufs-root.config are their fragments).
 
 Blocked by
-: walleye-display-panel-series-boot
+: walleye-display-defconfig-image-run
 
 About
 : walleye-bootimage
@@ -17065,3 +17065,28 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-display-defconfig-image-run"></a>
+### Boot the display image from the tag with no part fragment: one keeper run
+
+Status
+: open
+
+Note
+: Image f954ffb3 (tag ufs-off-panel-series/v7.3/4, research walleye-display-defconfig-image-built): run WALLEYE_BOOT_IMAGE=display-panel-series-defconfig. Not known yet that it boots. If c994000.dsi still defers as on the control, the cause is the one the xg bisect is reading, not this image; then read the result against the control's. On pass: the same change retires dt/msm8998-google-walleye-display.dts, build/walleye-display.config, build/walleye-display-late.config, build-display-late.sh and its users.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-11-30
+
+Needs
+: phone
+
+Proof
+: procedures/display-smmu-on-on-the-pixel-2.rs passes on image display-panel-series-defconfig (15 modules ok, no SMMU fault, DSI-1 connected, drm up, panel bound) = display-boot-clean
+
+Rank
+: 10

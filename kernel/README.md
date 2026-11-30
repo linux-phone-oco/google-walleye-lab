@@ -49,3 +49,8 @@ endpoint: its DSI is disabled and dtschema skips disabled nodes. List `ufs-off-p
 List `ufs-off-upstream-tries` (tag `int/walleye/ufs-off-upstream-tries/v7.3/1`, 7.3.0-00041-gaccb71eadac6): the panel series' set and four series of others', each a topic made by `b4 shazam -H [--merge-base v7.3] MSGID` with its commits tagged `FROMLIST(ITEM)` and its tree equal to the shazam's:
 `topic/icc-rpm-fixes-dybcio` (Dybcio, v1: the auxiliary QoS port field the interconnect driver sets), `topic/msm8998-icc-baryshkov` (v1), `topic/msm8998-clock-fixes-baryshkov` (v1) and `topic/q6afe-clk-vote-packett` ([RESEND,v2]); message-ids and the build that found the prerequisite in research `walleye-upstream-tries-image-built`.
 Images `upstream-tries` and `upstream-tries-noclkignore` (device.toml); `build/walleye-upstream-tries.config` is the one config fragment (INTERCONNECT_QCOM_MSM8998=y).
+
+## The display set in the defconfig (2026-11-30)
+
+`topic/walleye-panel-s6e3fa5` @ 635fe258b944 gains one commit, `arm64: defconfig: Enable the Samsung S6E3FA5 panel` (`CONFIG_DRM_PANEL_SAMSUNG_S6E3FA5=m`, the only display symbol arm64 defconfig lacked); list `ufs-off-panel-series` is tag `/4`.
+Image `display-panel-series-defconfig` builds its kernel from defconfig and `build/walleye.config` alone (no `walleye-display*.config`); research `walleye-display-defconfig-image-built`. `build/walleye-display-late.config`, `dt/msm8998-google-walleye-display.dts` and `build-display-late.sh` stay until that image's keeper run passes (item `walleye-display-defconfig-image-run`).

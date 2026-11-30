@@ -295,7 +295,7 @@ sha256 = "0347728b82e416fbdc4c90c7ef7abef3ad3216366fb45cd207560a7e4b7aa1ad"   # 
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -608,6 +608,21 @@ sha256 = "3abf8a3c3d02e4ebb7c247988b8dad1f742859602c92f565a610a7919c1ad801"
 [images.display-panel-series.recipe]
 control = "display-panel-series-unstubbed"
 dtb = "fb5ed14e49b2a7e85ac984a84c1d1c2a52162181f3be85463d5377f7cf2a0869"      # the panel series' dtb with mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
+
+# The display image from the tag with NO part fragment (item walleye-parts-into-topics, the display part; research walleye-display-defconfig-image-built): the tag int/walleye/ufs-off-panel-series/v7.3/4 is /3 plus one commit on the panel topic,
+# `arm64: defconfig: Enable the Samsung S6E3FA5 panel` (CONFIG_DRM_PANEL_SAMSUNG_S6E3FA5=m). Its kernel is arm64 defconfig + build/walleye.config only (build/walleye-display-late.config is not an input; the grep in
+# parts/display-defconfig/kernel.config: DRM, DRM_MSM and the panel are =m, QCOM_LLCC =m, MDT_LOADER =y from walleye.config), version 7.3.0-00013-g2fec0ce5d135. The dtb, header words and command line are display-panel-series' (the board topic is the same).
+# Ramdisk: display-panel-series' files (init, busybox, walleye-stripes, udhcpd.conf, display-delay, each equal to the control's) with the tag's 15 modules (backlight, ocmem and llcc-qcom are modules here, built in on /3) and depmod files.
+# Kernel and ramdisk are seeds (a rebuild of the kernel is not proved equal); swapped twice equal. NEVER BOOTED: NOT KNOWN YET (one keeper run of procedures.display-smmu-on-on-the-pixel-2 with WALLEYE_BOOT_IMAGE=display-panel-series-defconfig; pass = display-boot-clean).
+[images.display-panel-series-defconfig]
+path = "images-display-panel-series/boot-display-panel-series-defconfig.img"
+kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/4"
+sha256 = "f954ffb397604537d715d536547003586628c26d2ba1eb2639c34ab1483f91b0"
+
+[images.display-panel-series-defconfig.recipe]
+control = "display-panel-series"
+kernel = "a7a8c11b24cc439a12b4f0881c5b3a5dec515e9757771fbd92bf3d64f00e4411"   # Image.gz of the tag int/walleye/ufs-off-panel-series/v7.3/4: defconfig + build/walleye.config
+ramdisk = "6522e290c28c00817c9919db4f506dea31f10e6b26650e7a4b6e010ca5586b49"  # the control's files with the tag's 15 display modules and depmod files (xz, net 42)
 
 # The upstream tries image (item walleye-upstream-tries-image; research walleye-upstream-tries-image-built, material research/walleye-bootimage/2026-11-30-upstream-tries/): the display image's set (the board, the panel series, the MDSS reset, the identity topic)
 # and four series of others' carried by message-id: Dybcio's icc-rpm fixes (the aux_qos_port field), Baryshkov's MSM8998 interconnect provider, his clock stability fixes, Packett's q6afe clk vote fix. Kernel: Image.gz of the tag int/walleye/ufs-off-upstream-tries/v7.3/1 (7.3.0-00041-gaccb71eadac6),
