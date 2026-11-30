@@ -5,7 +5,7 @@
 # plan on osfact 0.7.2; the same lines, the shape osfact 0.8.0 reads); and root.tar.gz holds root/.ssh/authorized_keys mode 600 with exactly the profile's key line and no private key.
 # The key file itself (mode 600, outside git) is checked when it exists. Read-only on the lab; writes only under OUT.
 # Prints `pass|fail|skip walleye-osfact-switch-root-plan plan DETAIL`; exit 0 only on pass.
-# Environment: OSFACT (osfact 0.10.0 or later), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.16.0: the Alpine distribution and the commons parts), OUT (a new or empty folder); no defaults.
+# Environment: OSFACT (osfact 0.10.0 or later), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.17.0: the Alpine distribution and the commons parts), OUT (a new or empty folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-switch-root-plan plan $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder and OUT=folder: not known yet"
