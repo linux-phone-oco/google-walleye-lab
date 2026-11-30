@@ -306,8 +306,8 @@ checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 
 [[package]]
 name = "lpoco-attended"
-version = "0.46.30"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.46.30#49b3d5bb19f0e5fe159259cc715dd251d93762f8"
+version = "0.47.0"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.47.0#c1351a34cffc165567afc9d4efcb1a1d61cb7fe2"
 dependencies = [
  "argenv-resolve",
  "lpoco-manifest",
