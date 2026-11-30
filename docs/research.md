@@ -11128,3 +11128,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-messagebus-run-reads-empty-machine-id"></a>
+### walleye-messagebus-run-reads-empty-machine-id
+
+Date
+: 2026-11-30
+
+Brief
+: messagebus user now in the root; dbus still stopped: the packed /etc/machine-id is an empty file and dbus-uuidgen refuses it; tqftpserv/rmtfs start by hand
+
+Question
+: does the root packed with osfact 0.16.0 start dbus and modemmanager (item walleye-root-messagebus-user)
+
+Found
+: Two RAM boots + switch_root, way back each time (adb, slot b). id messagebus answers, /run/dbus root:messagebus, yet dbus stopped: 'UUID file /etc/machine-id should contain a hex string of length 32, not length 0' (empty file from the pack). polkit/modemmanager refuse because dbus will not start. tqftpserv failed at boot but rc-service start ok by hand (supervise-daemon: /var/run/supervise-*.pid missing); rmtfs stopped at boot (started in the 0.9.0 run), ok by hand. udev*, dnsmasq, sshd, networking started. Item not done: the proof wants dbus and modemmanager started. Fix belongs to osfact pack (machine-id absent or a real id), not a hand edit.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-30-messagebus-run/

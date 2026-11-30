@@ -12832,3 +12832,18 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-2200-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 13: osfact 0.16.0 root (messagebus user in) booted from RAM twice, nothing flashed; dbus still stopped (empty /etc/machine-id refused by dbus-uuidgen), modemmanager follows; tqftpserv fails at boot, ok by hand. Way back each time: Android slot b, adb device. Item walleye-root-messagebus-user stays open. Stock kept.
+
+Considered
+: next: osfact pack: machine-id absent or valid, then repeat the run; display-late-probe-poll-stripes-rc, fingerprint-spi-hwid; deep-sleep-baseline needs a meter
