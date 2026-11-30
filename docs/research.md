@@ -11109,3 +11109,22 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-alpine-root-from-the-shared-distribution-and-parts"></a>
+### walleye-alpine-root-from-the-shared-distribution-and-parts
+
+Date
+: 2026-11-30
+
+Brief
+: walleye's Alpine root packs with osfact 0.16.0 from lab-tools' one distribution file plus this lab's parts, twice equal; messagebus and /sbin/init come from the packages' own scripts
+
+Question
+: Does walleye's test root pack from the shared Alpine distribution and parts, with no hand script glue?
+
+Found
+: tests/host/osfact-alpine-profile.sh (written first, failed while rootfs/osfact-alpine.toml existed) passes on the lab host with osfact 0.16.0: parts core, modem, lab/usb-access plus commons qcom/modem-userland; built twice equal, two packs equal (root.tar.gz 4b4c594e); 11 services linked with init scripts, messagebus in etc/passwd. The other three osfact host tests (switch-root-plan, services-read, install-from-android) pass on the same packing. NOT KNOWN YET: that dbus and modemmanager start on the phone (a keeper run). Found: osfact 0.16.0 refuses lab-tools' own parts/README.md as a commons part, so the tests copy parts/ without it.
+
+About
+: walleye-bootimage

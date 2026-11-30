@@ -5,13 +5,14 @@
 # plan on osfact 0.7.2; the same lines, the shape osfact 0.8.0 reads); and root.tar.gz holds root/.ssh/authorized_keys mode 600 with exactly the profile's key line and no private key.
 # The key file itself (mode 600, outside git) is checked when it exists. Read-only on the lab; writes only under OUT.
 # Prints `pass|fail|skip walleye-osfact-switch-root-plan plan DETAIL`; exit 0 only on pass.
-# Environment: OSFACT (osfact 0.10.0 or later), PARTS (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
+# Environment: OSFACT (osfact 0.10.0 or later), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.16.0: the Alpine distribution and the commons parts), OUT (a new or empty folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-switch-root-plan plan $2"; [ "$1" = pass ]; exit $?; }
-[ -x "${OSFACT:-}" ] && [ -d "${PARTS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, PARTS=folder and OUT=folder: not known yet"
+[ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder and OUT=folder: not known yet"
 CAP="$HERE/research/osfact/2026-11-30-after-way-back/dry-run.txt"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
-"$OSFACT" pack now --device "$HERE/device.toml" --distro "$HERE/rootfs/osfact-alpine.toml" --parts "$PARTS" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
+. "$HERE/tests/host/osfact-pack-env.sh"; osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
+"$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
 "$OSFACT" install now --plan "$OUT/pack/install.toml" --dry-run > "$OUT/dry-run.txt" 2>&1 || say fail "the dry run stopped: see $OUT/dry-run.txt"
 sed -n '/^enter root:/,$p' "$OUT/dry-run.txt" > "$OUT/got"
 sed -n '/^enter root:/,$p' "$CAP" > "$OUT/want"
@@ -24,7 +25,7 @@ if tar -tzf "$OUT/pack/root.tar.gz" | grep -E -q 'id_(ed25519|rsa|ecdsa)$|walley
 mkdir "$OUT/x" && tar -xzf "$OUT/pack/root.tar.gz" -C "$OUT/x" ./root/.ssh/authorized_keys 2>/dev/null || say fail "authorized_keys not extractable"
 if grep -a -q "PRIVATE KEY" "$OUT/x/root/.ssh/authorized_keys"; then say fail "authorized_keys holds private key text"; fi
 [ "$(wc -l < "$OUT/x/root/.ssh/authorized_keys")" -eq 1 ] && grep -q '^ssh-ed25519 ' "$OUT/x/root/.ssh/authorized_keys" || say fail "authorized_keys is not one ssh-ed25519 line"
-grep -qF "$(cat "$OUT/x/root/.ssh/authorized_keys")" "$HERE/rootfs/osfact-alpine.toml" || say fail "the key line is not the profile's"
+grep -qF "$(cat "$OUT/x/root/.ssh/authorized_keys")" "$HERE/parts/lab/usb-access.toml" || say fail "the key line is not the lab part's"
 KEY=$(awk '/^\[install.root_connection\]/{e=1;next} /^\[/{e=0} e&&$1=="key"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")
 [ -n "$KEY" ] || say fail "device.toml names no root_connection key"
 k=""

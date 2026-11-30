@@ -5,14 +5,15 @@
 # research/osfact/2026-11-30-install-from-android/install.toml, and (3) `osfact install now --dry-run` on that plan prints exactly the captured dry run's lines, the
 # first of which brings the phone to fastboot before the plan's first step. Read-only; writes only under OUT.
 # Prints `pass|fail|skip walleye-osfact-install-from-android plan DETAIL`; exit 0 only on pass.
-# Environment: OSFACT (exactly osfact 0.12.0: the dry run is compared to its wording), PARTS (kernel, ramdisk, qcom/msm8998-google-walleye.dtb; only their names are read), OUT (a new or empty folder); no defaults.
+# Environment: OSFACT (osfact 0.16.0: the dry run is compared to the wording captured with 0.12.0, which 0.16.0 keeps), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb; only their names are read), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.16.0), OUT (a new or empty folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-install-from-android plan $2"; [ "$1" = pass ]; exit $?; }
-[ -x "${OSFACT:-}" ] && [ -d "${PARTS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, PARTS=folder and OUT=folder: not known yet"
+[ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder and OUT=folder: not known yet"
 CAP="$HERE/research/osfact/2026-11-30-install-from-android"
-[ "$("$OSFACT" --version)" = "osfact 0.12.0" ] || say fail "OSFACT is not osfact 0.12.0"
+[ "$("$OSFACT" --version)" = "osfact 0.16.0" ] || say fail "OSFACT is not osfact 0.16.0"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
-"$OSFACT" check --device "$HERE/device.toml" --distro "$HERE/rootfs/osfact-alpine.toml" --parts "$PARTS" > "$OUT/check.log" 2>&1 || say fail "osfact check stopped: see $OUT/check.log"
+. "$HERE/tests/host/osfact-pack-env.sh"; osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
+"$OSFACT" check --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --built "$BUILT" > "$OUT/check.log" 2>&1 || say fail "osfact check stopped: see $OUT/check.log"
 table() { awk -v h="$2" '/^\[/{s=$0; next} s==h && $0!~/^[ \t]*(#|$)/{sub(/[ \t]+#.*$/,""); print}' "$1"; }
 table "$HERE/device.toml" "[install.from_android]" > "$OUT/declared"
 table "$CAP/install.toml" "[install.from_android]" > "$OUT/captured"

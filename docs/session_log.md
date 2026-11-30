@@ -12811,3 +12811,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-walleye-builder-profile-drops-script-glue"></a>
+### walleye's Alpine root moves to the shared distribution and parts (osfact 0.16.0)
+
+Entry date
+: 2026-11-30
+
+Done
+: Wrote the proof first (failed: the old profile existed), retired rootfs/osfact-alpine.toml, added parts/core, modem, lab/usb-access (copied from osfact's google-walleye fixture at osfact-v0.16.0), pinned osfact 0.16.0, moved the four osfact host tests to --distro/--commons/--with/--built via tests/host/osfact-pack-env.sh; all pass on the lab host.
+
+Considered
+: Vendoring qcom/modem-userland and the distribution file into this lab: rejected, they are lab-tools' one Alpine and shared part. The display and NFC parts: not made, display's fragments are retired and neard is unpackaged (osfact refuses it).
+
+Rejected
+: A lab-owned commons: a copy of lab-tools' parts/ without README.md is made per test run instead, because osfact 0.16.0 refuses README.md in a parts/ folder (for lab-tools: item osfact-commons-readme-refused).
+
+About
+: walleye-bootimage

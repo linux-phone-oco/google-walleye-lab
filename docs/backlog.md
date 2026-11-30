@@ -16387,10 +16387,10 @@ Opened
 : 2026-11-30
 
 Needs
-: build
+: phone
 
 Proof
-: tests/host/osfact-alpine-profile.sh passes (packed twice equal) with messagebus in the root's passwd and group; then a keeper run's rc-status shows dbus started
+: a keeper run's rc-status shows dbus and modemmanager started on the root packed by tests/host/osfact-alpine-profile.sh
 
 Rank
 : 11
@@ -16756,10 +16756,10 @@ Rank
 ### walleye's Alpine profile drops its hand script glue now that osfact runs the packages' own install scripts (messagebus, dnsmasq, klogd, shadow, setuid helpers, /sbin/init)
 
 Status
-: open
+: done
 
 Note
-: The Top and orchestration 2026-11-30: osfact 0.11.0 (lab-tools #579) runs install scripts under qemu-user in a user namespace; build and test on the lab host (CI runners: lab-tools osfact-scripts-on-ci-and-older-hosts). After the reverse bisect. | Orchestration 2026-11-30 (lab-tools #594): walleye's root built from parts measured equal to today's profile root (2044 entries, same listing and content sums); parts do not prove the emulator and per_machine glue yet, both from alpine.toml, so this item still carries it. | Orchestration 2026-11-30 (lab-tools #601, osfact 0.14.1): osfact/distributions/alpine/distribution.toml is the one Alpine for every device; check, pack and compose refuse a [[file]], [[enable]] or base package a part wants. This item retires rootfs/osfact-alpine.toml and packs walleye with that distribution file plus its parts (osfact pin to 0.14.1); the builder's dry run packs walleye with it. | The Top 2026-11-30: adopt osfact 0.13-0.16 in walleye's base in this item - parts (0.13, --parts is --built), the one Alpine distribution file (0.14.1), services by init system and neutral package names (0.15.0, lab-tools #607), the ramdisk built from parts (0.16.0, lab-tools #609) - pin bin/install-osfact.sh to 0.16.0; the osfact rows wait on it.
+: Done 2026-11-30 on the lab host: rootfs/osfact-alpine.toml retired; walleye packs with lab-tools' osfact/distributions/alpine/distribution.toml (osfact 0.16.0, pinned in bin/install-osfact.sh) plus parts/ core, modem, lab/usb-access and commons qcom/modem-userland; tests/host/osfact-alpine-profile.sh passes (research walleye-alpine-root-from-the-shared-distribution-and-parts). The phone half - the next services run shows dbus and modemmanager started - is item walleye-root-messagebus-user, queued for the keeper.
 
 Blocked by
 : walleye-display-dsi-reverse-bisect-images
