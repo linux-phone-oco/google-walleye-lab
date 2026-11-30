@@ -418,7 +418,7 @@ Waits
 : the author sends it (~/kernel-send/replies, docs upstream/SENDING.md 'Replies'); prepared and dry-run by the Top 2026-11-30, not sent
 
 Note
-: Prepared, not sent: ~/kernel-send/replies/icc-rpm-fixes-dybcio.eml (In-Reply-To the cover letter). Exercised only as the prerequisite of the MSM8998 interconnect series' boot; the reply says so. Sent by the author's own command; no agent sends mail.
+: A private copy reached Konrad Dybcio 2026-11-30 17:59 +0100 (Message-ID <20261130165946.3774451-1-grenudi@gmail.com>), not on the lists: a self-test with --to=self --suppress-cc=all still added the file's To: header (the Top's command; docs upstream/SENDING.md now strips To:/Cc: first). The list reply is still to be sent by the author.
 
 Last update
 : 2026-11-30
