@@ -16962,7 +16962,7 @@ Rank
 
 
 <a id="walleye-upstream-tries-phone-run"></a>
-### One keeper run of the upstream-tries image: clock, interconnect and q6afe series each pass or fail by its written outcome
+### One keeper run of the upstream-tries images: interconnect and clock series each pass or fail by its written outcome (q6afe: not exercised)
 
 Status
 : open
@@ -16980,7 +16980,7 @@ Needs
 : phone
 
 Proof
-: the keeper run's report names per series pass or fail by the outcomes written in walleye-upstream-tries-image, with dmesg and the health report kept under ~/lab-material/walleye
+: the keeper run's report names per series pass or fail by the outcomes written in research walleye-upstream-tries-image-built (interconnect: image upstream-tries; clock: upstream-tries-noclkignore; q6afe: not exercised, said so), the by-hand reads (interconnect_summary, clk_summary) written into it, with dmesg and the health report kept under ~/lab-material/walleye
 
 Rank
 : 7
@@ -17023,8 +17023,8 @@ Status
 Note
 : From walleye-upstream-tries-image: the fix is in the kernel (q6afe.ko built) but the board file has no audio nodes and the ramdisk only the display modules, so the upstream-tries image cannot exercise it. Needs topic/walleye-audio-adsp-q6 in a list with the fix and a boot that loads q6afe with the ADSP up.
 
-Blocked by
-: walleye-upstream-tries-image
+Waits
+: the audio topic (topic/walleye-audio-adsp-q6) in a list with the fix
 
 About
 : walleye-bootimage

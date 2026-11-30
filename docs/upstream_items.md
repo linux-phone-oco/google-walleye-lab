@@ -157,7 +157,7 @@ Last update
 
 
 <a id="msm8998-icc-baryshkov"></a>
-### MSM8998 interconnect provider: binding, driver, icc-rpm changes and dts (Dmitry Baryshkov and Konrad Dybcio, v1, 8 patches), carried as topic/walleye-msm8998-icc
+### MSM8998 interconnect provider: binding, driver, icc-rpm changes and dts (Dmitry Baryshkov and Konrad Dybcio, v1, 8 patches), carried as topic/msm8998-icc-baryshkov
 
 Upstream
 : linux-pm
@@ -196,14 +196,14 @@ Waits
 : needs icc-rpm-fixes-dybcio (aux_qos_port, in struct qcom_icc_qos) merged before it
 
 Note
-: Not ours: Baryshkov and Dybcio. b4 shazam -H 20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com on v7.3 applies all 8 (base-commit 2efb7a11f1aa not in our clone, guessed v7.3); topic tree equal to the shazam, read 2026-11-30. Commits tagged FROMLIST with an (am from) line. v1 only on patchwork 2026-11-30. What it proves on the phone: the ipa node gets real interconnect paths (walleye-msm8998-interconnect-provider).
+: Not ours: Baryshkov and Dybcio. b4 shazam -H 20261019-msm8998-icc-v1-0-c2da3934b6c8@oss.qualcomm.com on v7.3 applies all 8 and builds only with icc-rpm-fixes-dybcio; topic tree equal to the shazam, read 2026-11-30. Commits tagged FROMLIST. On the phone it shows the providers probing and the MDSS and USB paths resolving (dtb has interconnects on mdss, usb3, gpu, sdhc, ufs, venus; none on ipa).
 
 Last update
 : 2026-11-30
 
 
 <a id="q6afe-clk-vote-packett"></a>
-### ASoC qdsp6 q6afe: fix clk vote response type mismatch (Val Packett, [RESEND,v2], 1 patch), carried as topic/walleye-q6afe-clk-vote
+### ASoC qdsp6 q6afe: fix clk vote response type mismatch (Val Packett, [RESEND,v2], 1 patch), carried as topic/q6afe-clk-vote-packett
 
 Upstream
 : linux-sound
@@ -246,7 +246,7 @@ Last update
 
 
 <a id="msm8998-clock-fixes-baryshkov"></a>
-### Clock fixes for stability on MSM8996/98 (Dmitry Baryshkov, v1, 10 patches), carried as topic/walleye-msm8998-clocks
+### Clock fixes for stability on MSM8996/98 (Dmitry Baryshkov, v1, 10 patches), carried as topic/msm8998-clock-fixes-baryshkov
 
 Upstream
 : linux-clk

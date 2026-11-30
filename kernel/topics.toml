@@ -142,7 +142,7 @@ branch = "topic/iommu-arm-smmu-qcom-msm8998-mdss-identity"
 for = "qcom,msm8998-mdss on arm-smmu-qcom's identity clients: the display's default domain does not translate while the bootloader scan-out is live"
 state = "trying"
 
-# The upstream tries (item walleye-upstream-tries-image): the panel series' proven set (the board, the panel series, the MDSS reset, the identity topic; booted, run 9) and on it three series of others', each carried by message-id (b4 shazam on v7.3, tree equal):
+# The upstream tries (item walleye-upstream-tries-image): the panel series' proven set (the board, the panel series, the MDSS reset, the identity topic; booted, run 9) and on it four series of others', each carried by message-id (b4 shazam on v7.3, tree equal):
 # Baryshkov's MSM8998 interconnect provider (v1, linux-pm), his clock stability fixes (v1, linux-clk) and Packett's q6afe clk vote fix (v2, linux-sound). Each series' outcome on the phone is written per series (what each proves). UFS off.
 [lists.ufs-off-upstream-tries]
 base = "v7.3"
