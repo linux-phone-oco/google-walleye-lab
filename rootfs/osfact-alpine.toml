@@ -131,3 +131,13 @@ content = """
 user="root"
 group="root"
 """
+
+# root's way in over the usb network (decision 2026-11-30-walleye-test-images-get-their-own-ssh-key): the public half of the lab's TEST-IMAGE key (a new ed25519 pair of its own,
+# private half ~/lab-material/walleye/walleye-test-image-ed25519, mode 600, never in git or an image). Replace it at any time: make a new pair, change this line, pack again.
+# sshd allows it by key alone (rootfs/overlay/etc/ssh/sshd_config.d/10-lab.conf).
+[[file]]
+path = "root/.ssh/authorized_keys"
+mode = 0o600
+content = """
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIABDgtKBSUKzdJhommQadLse8FP4c6WT9ZsAoRAch5CD walleye-test-image-key (replaceable)
+"""

@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.55.5/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.55.10/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema, CI reads the file with that release.
 # This phone's manifest - the only file a new phone's lab needs to say. Every tool reads it:
 # lpoco lab (linux-phone-oco/lab-tools) finds it like cargo finds Cargo.toml, or by --device.
@@ -168,13 +168,26 @@ wait = 60                          # PROPOSED, assumes the compressed size (not 
 path = "/mm"                       # the folder the root is unpacked into (a tmpfs; rootfs-recv's MM_ROOT)
 size_mib = 400                     # rootfs-recv's MM_SIZE
 command = "/sbin/init"             # PROPOSED for the Alpine image (mm-up starts dbus, udevd and ModemManager under /env/bin instead)
-check = "test -e /mm/sbin/init"    # PROPOSED, with command
+check = "test -e /sbin/init"        # after switch_root the root is /
 check_wait = 60                    # PROPOSED: a bound for the gunzip of /tmp/root.tar.gz into the 400 MiB tmpfs (osfact's default 10 s stopped run 2, PR 1381); run 3's install.log measures it
-binds = ["proc", "sys", "dev", "dev-pts", "run"]   # the kernel filesystems entered into the root before the chroot (osfact 0.4.0): /dev carries tty1, the glass the getty runs on
+# The root is entered by switch_root (osfact 0.8.0), not a chroot: no binds (osfact refuses them on a switch-root plan; the ramdisk's walleye-handover moves proc, sys and dev
+# into the root, tests/host/osfact-handover.sh). The telnet shell ends at the handover, so the check below and the way back go over ssh ([install.root_connection]); after
+# the switch the root is `/`, so the check names /sbin/init, not /mm/sbin/init (research osfact/2026-11-30-switch-root-handover). Not run on the phone yet: NOT KNOWN YET.
+how = "switch-root"
 
-# NOT YET (item walleye-osfact-switch-root-handover): `[install.root_connection]` (ssh: address, port, user, key = the path of a mode-600 file on the lab, outside git), `how = "switch-root"` on [install.root] without `binds`, and `root_command` here are not read by osfact 0.7.2 (research osfact/2026-11-30-switch-root-handover: the declaration is refused); they wait on a lab-tools item. The image's ramdisk already hands over (build/initramfs-osfact-display/walleye-handover).
+# The root's own sshd once its init runs (decision 2026-11-30-walleye-test-images-get-their-own-ssh-key): the key is the test-image key, a new ed25519 pair of its own,
+# the private half a mode-600 file on the lab outside git (never printed, never in an image), the public half in rootfs/osfact-alpine.toml's root/.ssh/authorized_keys.
+# osfact wants the key's absolute path. sshd listens on 172.16.43.1 only (rootfs/overlay/etc/ssh/sshd_config.d/10-lab.conf).
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+wait = 60                          # seconds sshd may take to answer after the handover (not measured: NOT KNOWN YET; the first keeper run reads it)
+
 [install.way_back]
 command = "sync; echo b > /proc/sysrq-trigger"   # the first half of build/initramfs-modem/window-end (it then sleeps 5 and reboot -f)
+root_command = "sync; echo b > /proc/sysrq-trigger"   # the same, told to the root over ssh once it has taken over (the telnet shell is gone)
 back_on = ["adb", "-s", "{serial}", "get-state"]  # the known good is stock Android, which answers adb (lab-tools #492: pack refuses a way back without it; osfact's walleye fixture has this line)
 
 [tools]

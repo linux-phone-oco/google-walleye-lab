@@ -12097,3 +12097,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-walleye-builder-switch-root-declared"></a>
+### walleye: switch_root and the ssh root connection declared; test key made
+
+Entry date
+: 2026-11-30
+
+Done
+: Made the test-image ed25519 key (decision 2026-11-30-walleye-test-images-get-their-own-ssh-key; private mode 600 under ~/lab-material/walleye, never printed), its public half as root/.ssh/authorized_keys (mode 600) in rootfs/osfact-alpine.toml; device.toml: how = switch-root without binds, check test -e /sbin/init, [install.root_connection], way_back.root_command; schema pin lpoco-lab-v0.55.10 (0.55.6-0.55.9 refuse the keys, shown); installed osfact 0.8.0; tests/host/osfact-switch-root-plan.sh (pack, dry run equal to the captured lines, key checks; seen failing on a wrong check); research walleye-osfact-switch-root-handover-declared. Not run on the phone: the keeper run is left.
+
+Considered
+: root_command the same text as the shell's way back: it is the first half of window-end, the ssh form has nothing else to add.
+
+Rejected
+: The lab's existing key (decision); the old overlay's sshd config in the osfact profile: not asked, and whether Alpine's default lets the key in is read by the keeper run.
+
+About
+: walleye-bootimage

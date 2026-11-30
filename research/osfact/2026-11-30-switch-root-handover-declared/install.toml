@@ -1,0 +1,59 @@
+[install]
+device = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+
+[install.connection]
+address = "172.16.43.1"
+shell_port = 23
+wait = 60
+
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+wait = 60
+
+[[install.image]]
+name = "boot"
+file = "$AGENT_BUILD/handover2/pack1/boot.img"
+sha256 = "c96d34bb6af63eaa2d38e1cfa99ab692c7dceb7134fde720b77ec217ffe740c9"
+
+[[install.image]]
+name = "root"
+file = "$AGENT_BUILD/handover2/pack1/root.tar.gz"
+sha256 = "53d27aeff08eeaa1f71f48c51e961c83db73df83008d093905c62ee458f4b5c0"
+compression = "gzip"
+
+[[install.step]]
+do = "boot-from-ram"
+write = "boot"
+via = "fastboot"
+
+[[install.step]]
+do = "push"
+write = "root"
+via = "network"
+port = 9001
+receive = "nc -l -p 9001"
+to = "/tmp/root.tar.gz"
+wait = 60
+
+[[install.step]]
+do = "enter"
+write = "root"
+via = "shell"
+how = "switch-root"
+root = "/mm"
+size_mib = 400
+command = "/sbin/init"
+check = "test -e /sbin/init"
+check_wait = 60
+
+[install.way_back]
+via = "shell"
+do = "reboot"
+wait = 240
+command = "sync; echo b > /proc/sysrq-trigger"
+root_command = "sync; echo b > /proc/sysrq-trigger"
+back_on = ["adb", "-s", "{serial}", "get-state"]
