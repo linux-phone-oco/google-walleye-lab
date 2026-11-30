@@ -265,10 +265,14 @@ impl Settings {
 
     /// The SMMU-on display try's settings, read from the device's `device.toml` (call after `procedure(...)`).
     pub fn for_display_smmu(image: Option<String>) -> Settings {
-        Settings::read_linked(Try::DisplaySmmu, &|k| dev(k).to_string(), &|k| match (k, &image) {
-            ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
-            _ => proc(k).to_string(),
-        })
+        Settings::read_linked(
+            Try::DisplaySmmu,
+            &|k| dev(k).to_string(),
+            &|k| match (k, &image) {
+                ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
+                _ => proc(k).to_string(),
+            },
+        )
     }
 
     /// The osfact display-and-NFC boot's settings (one image, both parts read in one boot): the keys of the SMMU-on display try (image, delay, modules) from its own procedure table; the NFC half
