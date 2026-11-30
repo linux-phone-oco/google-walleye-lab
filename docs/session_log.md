@@ -12295,3 +12295,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-walleye-builder-dsi-defer-kernel-diff"></a>
+### walleye: the DSI host's silent defer read in the kernel diff
+
+Entry date
+: 2026-11-30
+
+Done
+: Diffed the two tags: msm, soc/qcom and drivers/base are identical; the panel driver and two bindings are the whole difference. Read the DSI probe path: the only silent -EPROBE_DEFER is the regulator get in msm_dsi_host_init. Cause not known yet.
+
+Considered
+: Adding vdd-supply to the board dts now; reading the known-good dtb's vdd target first.
+
+Rejected
+: Adding vdd-supply on a guess: the known-good target is not read yet, and run 2's dmesg has no dummy-regulator warning, so the regulator get may not be where it stops.
+
+About
+: walleye-display-s6e3fa5
