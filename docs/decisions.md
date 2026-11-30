@@ -5357,3 +5357,28 @@ Scope
 
 Tracked by
 : walleye-display-modules-want-per-image
+
+
+<a id="2026-12-01-walleye-nfc-node-is-its-own-topic-on-the-board"></a>
+### 2026-12-01-walleye-nfc-node-is-its-own-topic-on-the-board
+
+Date
+: 2026-12-01
+
+Brief
+: The Pixel 2's NFC node is a topic of its own on the board topic, not part of the board file and not a dt/ overlay
+
+Decision
+: topic/walleye-nfc is one commit on topic/walleye-board (the PN553 node and its pin states); list ufs-off-nfc assembles the board, the watchdog and it; the image's kernel is defconfig + build/walleye.config, the NFC drivers as modules loaded from /modules.list
+
+Why
+: The board topic is the upstream-clean file that leaves each part to its own topic (its note says so); arm64 defconfig already builds the NFC drivers as modules, so the part needs no defconfig commit and no fragment; one topic per part lets the proven list name it and a patch go upstream alone
+
+Rejected
+: the node inside topic/walleye-board (it would carry a part nobody proved on the tag, and the board patch goes upstream first); a dt/ overlay file kept in the lab (a second copy of the node, the thing the item retires); build/walleye-nfc.config with =y (defconfig's =m with a module list in the ramdisk is what an upstream-built kernel does)
+
+About
+: walleye-bootimage
+
+Research
+: walleye-nfc-defconfig-image-built

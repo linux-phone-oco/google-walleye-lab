@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * The Pixel 2 board file of int/walleye/ufs-off-nfc/v7.3/1 (the board, the watchdog and the NFC node), unchanged,
+ * plus what an image of ours needs and an upstream board file has no use for (as research/walleye-board-image-from-tag/2026-11-29/ and
+ * decisions 2026-11-19-walleye-overlay-collisions-as-a-class):
+ *  - the two nodes of msm8998.dtsi the phone's dtbo overlay would overwrite by name are deleted (the PCIe host and the QUP i2c controller; the board enables neither);
+ *  - the overlay's tps61099 node has no driver, so it is disabled (the charger would wait on it for ever);
+ *  - the ramoops node laid out as stock Android lays it (stock dtbo entry 3: record 0x20000, console 0x100000, pmsg 0x80000, no ecc), as the display images
+ *    since B-r5-smmu have it, so the stock system reads our kernel's log back after a warm reset.
+ */
+#include "msm8998-google-walleye.dts"
+
+/delete-node/ &pcie0;
+/delete-node/ &blsp1_i2c5;
+
+&soc {
+	tps61099 {
+		status = "disabled";
+	};
+};
+
+&{/reserved-memory/ramoops@a1100000} {
+	record-size = <0x20000>;
+	console-size = <0x100000>;
+	pmsg-size = <0x80000>;
+};

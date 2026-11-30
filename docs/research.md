@@ -11191,3 +11191,25 @@ About
 
 Material
 : research/osfact/2026-11-30-machine-id-absent-run/
+
+
+<a id="walleye-nfc-defconfig-image-built"></a>
+### walleye-nfc-defconfig-image-built
+
+Date
+: 2026-12-01
+
+Brief
+: NFC image from tag ufs-off-nfc/1 (the board's NFC node as a topic, no part fragment): built, swapped twice equal 673a4ca3, host checks pass; never booted
+
+Question
+: What does the NFC part still need from build/ fragments and dt/ once the kernel and the node come from a tag?
+
+Found
+: Nothing in the kernel: arm64 defconfig already has the NFC drivers as modules, so one OURS commit on topic/walleye-nfc (the PN553 node on the board topic) is the whole change; tag int/walleye/ufs-off-nfc/v7.3/1, kernel from defconfig + walleye.config alone, five modules in the ramdisk, mdss_dsi0 laid on a stub; image nfc-defconfig equals its recipe; dtbs_check not run (no dtschema); not booted: not known yet
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-01-nfc-defconfig-image/
