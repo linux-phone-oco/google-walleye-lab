@@ -12136,3 +12136,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-walleye-builder-services-read"></a>
+### walleye: the services run reads why rmtfs, tqftpserv and dbus did not start
+
+Entry date
+: 2026-11-30
+
+Done
+: device.toml's root ssh check reads rc-status -a, each not-started service's status and init script, logs, nodes, kernel lines after a 20 s settle, ending in true; tests/host/osfact-services-read.sh (seen failing first, then passing on osfact 0.9.0); the plan test now reads a fresh 0.9.0 capture; item queued for the keeper (needs phone)
+
+Considered
+: A script file in the root for the reads; the reads as extra osfact steps (osfact has none); enabling syslog for /var/log/messages (busybox-openrc's script is not in the captured package lists: NOT KNOWN YET)
+
+Rejected
+: [install] after = way-back in device.toml: osfact 0.9.0's declaration reader refuses it (unknown field) and pack writes stay; asked of lab-tools (osfact-pack-declares-after), not worked around; bumping bin/install-osfact.sh by hand: a pin is its mover's
+
+About
+: walleye-bootimage

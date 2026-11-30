@@ -463,3 +463,6 @@ source = "research:walleye-osfact-switch-root-handover-built"
 
 [scripts."osfact-switch-root-plan.sh"]
 source = "research:walleye-osfact-switch-root-handover-declared"
+
+[scripts."osfact-services-read.sh"]
+source = "research:walleye-osfact-switch-root-handover-run-passes"

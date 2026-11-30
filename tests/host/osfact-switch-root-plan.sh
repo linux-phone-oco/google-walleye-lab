@@ -1,7 +1,7 @@
 #!/bin/sh
 # walleye-osfact-switch-root-plan, run on the lab host: does device.toml, packed by osfact 0.8.0, give the switch_root plan (item walleye-osfact-switch-root-handover)?
 # Passes only when `osfact pack now` takes device.toml's [install.root_connection], how = "switch-root" and way_back.root_command, and `osfact install now --dry-run` on the plan
-# prints, from "enter root:" to its end, exactly the lines of the captured dry run research/osfact/2026-11-30-switch-root-handover/switch-root-plan-dry-run.txt (a hand-edited
+# prints, from "enter root:" to its end, exactly the lines of the captured dry run research/osfact/2026-11-30-services-read/dry-run.txt (a hand-edited
 # plan on osfact 0.7.2; the same lines, the shape osfact 0.8.0 reads); and root.tar.gz holds root/.ssh/authorized_keys mode 600 with exactly the profile's key line and no private key.
 # The key file itself (mode 600, outside git) is checked when it exists. Read-only on the lab; writes only under OUT.
 # Prints `pass|fail|skip walleye-osfact-switch-root-plan plan DETAIL`; exit 0 only on pass.
@@ -9,7 +9,7 @@
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-switch-root-plan plan $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -d "${PARTS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, PARTS=folder and OUT=folder: not known yet"
-CAP="$HERE/research/osfact/2026-11-30-switch-root-handover/switch-root-plan-dry-run.txt"
+CAP="$HERE/research/osfact/2026-11-30-services-read/dry-run.txt"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 "$OSFACT" pack now --device "$HERE/device.toml" --distro "$HERE/rootfs/osfact-alpine.toml" --parts "$PARTS" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
 "$OSFACT" install now --plan "$OUT/pack/install.toml" --dry-run > "$OUT/dry-run.txt" 2>&1 || say fail "the dry run stopped: see $OUT/dry-run.txt"

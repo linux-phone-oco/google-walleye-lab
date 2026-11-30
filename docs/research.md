@@ -10532,3 +10532,25 @@ About
 
 Material
 : research/osfact/2026-11-30-switch-root-handover-run/
+
+
+<a id="walleye-osfact-services-read-planned"></a>
+### walleye-osfact-services-read-planned
+
+Date
+: 2026-11-30
+
+Brief
+: device.toml's root ssh check reads rc-status, the not-started services' status and init scripts, logs and nodes (ends in true); osfact 0.9.0 cannot carry [install] after yet
+
+Question
+: How does the next switch_root run read why rmtfs, tqftpserv and dbus did not start, and return to Android by itself?
+
+Found
+: The reads ride in device.toml's [install.root] check after test -e /sbin/init, ending in true, after a 20 s settle wait; tests/host/osfact-services-read.sh passes on osfact 0.9.0's dry run (seen failing first). osfact 0.9.0's pack refuses [install] after (declaration reader: unknown field) and writes after=stay: the way back stays by hand until lab-tools' osfact-pack-declares-after. Not measured: the output on the phone, 20 s enough, any syslog.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-11-30-services-read/
