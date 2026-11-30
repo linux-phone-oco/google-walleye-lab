@@ -1,11 +1,11 @@
 #!/bin/sh
-# walleye-osfact-services-read, run on the lab host: does device.toml, packed by osfact 0.9.0, give a switch_root run that reads, over ssh once the root has taken
+# walleye-osfact-services-read, run on the lab host: does device.toml, packed by osfact 0.10.0, give a switch_root run that reads, over ssh once the root has taken
 # over, why its services did not start (item walleye-alpine-profile-enables-services)?
 # Passes only when `osfact pack now` takes device.toml and `osfact install now --dry-run` on the plan prints (1) the ssh check starting with the old check,
 # `test -e /sbin/init`, (2) in that same command `rc-status -a`, and for EACH service the captured run shows not started (read from
 # research/osfact/2026-11-30-switch-root-handover-run/phone-after-handover.txt: a default-runlevel line that is `[ failed ]` or `[  stopped  ]`) its
 # `rc-service NAME status` and `cat /etc/init.d/NAME`, (3) the check ending in `true` (a read that prints nothing or fails is not a failed check).
-# (`after` is not asked: the declaration cannot carry it yet, see device.toml). Read-only on the lab; writes only under OUT.
+# (`after` is not asked here: tests/host/osfact-switch-root-plan.sh asks it). Read-only on the lab; writes only under OUT.
 # Prints `pass|fail|skip walleye-osfact-services-read plan DETAIL`; exit 0 only on pass.
 # Environment: OSFACT (osfact 0.9.0 or later), PARTS (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)

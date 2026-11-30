@@ -12175,3 +12175,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-device-toml-declares-after-way-back-pin-moved-to"></a>
+### device.toml declares after = way-back; pin moved to osfact 0.10.0
+
+Entry date
+: 2026-11-30
+
+Done
+: bin/install-osfact.sh 0.9.0 -> 0.10.0 by hand (the coordinator's word, the one pin); device.toml [install] after = "way-back"; tests/host/osfact-switch-root-plan.sh passes on 0.10.0 against a new captured dry run and checks the plan's after line and the dry run's way-back line; tests/ci/install-osfact.sh ok.
+
+Considered
+: Keeping the old capture: 0.10.0 prints the ssh check differently, so it cannot be equal.
+
+Rejected
+: Waiting for rhizoid to move the pin: the coordinator said not to hold the lab idle.
+
+About
+: walleye-bootimage
