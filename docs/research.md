@@ -10639,3 +10639,22 @@ About
 
 Material
 : research/walleye-display-image-from-tag/2026-11-30/
+
+
+<a id="walleye-display-panel-series-run-1-msm-silent"></a>
+### walleye-display-panel-series-run-1-msm-silent
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series from RAM (used by run 1): 12 of 12 modules ok, SMMU on, signs 0, but no drm card0 and no msm probe line at all; way back Android b
+
+Question
+: Does the display image built from the panel series' tag bring the display up (display-boot-clean)?
+
+Found
+: Booted once from fastboot, nothing flashed (readings ~/lab-material/walleye/display-smmu-on-20261130-073645). passthrough no, smmu_faults 0, rcg 0, dsi_110 0, modules 12 of 12 ok (msm.ko and panel-samsung-s6e3fa5 inserted). Stopped at check 10: /sys/class/drm lists only version, drm not initialized, no card0-crtc0 thread. dmesg holds no msm, dpu, dsi or panel probe line and no deferral after the modules; dtb has mdss, dpu, dsi okay. Cause not in the logs. pstore empty after way back. Phone back on Android slot b, adb device.
+
+About
+: walleye-display-s6e3fa5

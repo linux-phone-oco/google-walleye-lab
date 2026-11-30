@@ -12238,3 +12238,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-0900-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run: display-panel-series booted once from fastboot (nothing flashed), stopped at check 10 (no drm card); way back Android slot b, adb device; pstore empty; stock kept z21
+
+Considered
+: next: coordinator decides how to read why msm does not probe (drm.debug/ dev_info on a try, fw_devlink, compare with b-r5-smmu-id's dts)
+
+About
+: walleye-display-s6e3fa5
