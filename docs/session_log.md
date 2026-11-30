@@ -12394,3 +12394,24 @@ Considered
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-walleye-builder-drmdebug-image"></a>
+### walleye: display-panel-series-drmdebug image, and the display procedure takes its image by key
+
+Entry date
+: 2026-11-30
+
+Done
+: Made image display-panel-series-drmdebug (ba3e0afe) as a recipe of display-panel-series with cmdline 'clk_ignore_unused panic=5 androidboot.hardware=walleye androidboot.dtbo_idx=3 log_buf_len=1M drm.debug=0x2' (100 chars, under the 160 budget); ensure found the nix hash, header-equals-recipe, image-recipe and UFS-off gate pass; added to [kernels] test. The display-smmu procedure now reads an optional WALLEYE_BOOT_IMAGE (argenv, boot_image::choice::optional_from_env, a unit test), so the keeper runs the variant with no hand edit; a dry run walks the variant.
+
+Considered
+: A second procedure table for the variant; a per-image key in the procedure's own device.toml section.
+
+Rejected
+: Editing the procedure's image key by hand (the keeper had to revert it, run 4): one env var is the switch, and the other item (boot-image-procedure-takes-recipe-images) already uses the same variable. dyndbg words kept: they printed nothing in run 4; ignore_loglevel not restored, the dmesg read over the gadget does not need it.
+
+About
+: walleye-display-s6e3fa5

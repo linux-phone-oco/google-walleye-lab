@@ -286,7 +286,7 @@ sha256 = "0347728b82e416fbdc4c90c7ef7abef3ad3216366fb45cd207560a7e4b7aa1ad"   # 
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-dyndbg", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -600,6 +600,18 @@ sha256 = "3a0c8b9f544ae80dd4c09e77acd9927c4c30a8b3f90e4c70b1ee0c3037864f07"
 [images.display-panel-series-dyndbg.recipe]
 control = "display-panel-series"
 cmdline = 'clk_ignore_unused panic=5 androidboot.hardware=walleye androidboot.dtbo_idx=3 log_buf_len=1M dyndbg="file dsi*.c +p;file *regulator/core.c +p;file dd.c +p"'
+
+# The same control with drm.debug=0x2 in place of the dyndbg words (item walleye-display-dsi-defer-drm-debug-image; research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): run 4 booted the dyndbg image and c994000.dsi
+# deferred at 6.2 s with no dsi*.c, regulator or dd.c line, because msm's DBG() is DRM_DEBUG_DRIVER, which only drm.debug turns on. 0x2 is that category. log_buf_len=1M stays (the debug lines are many); the kernel, dtb and ramdisk are the control's.
+# Run it by its key: WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug procedures/display-smmu-on-on-the-pixel-2.rs (the procedure's own image stays display-panel-series). NEVER BOOTED: NOT KNOWN YET.
+[images.display-panel-series-drmdebug]
+path = "images-display-panel-series/boot-display-panel-series-drmdebug.img"
+kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
+sha256 = "ba3e0afed36cdb72607837de1145e8edbf65e7a3d7f9dc9593cc0e73c1aa6b5e"
+
+[images.display-panel-series-drmdebug.recipe]
+control = "display-panel-series"
+cmdline = 'clk_ignore_unused panic=5 androidboot.hardware=walleye androidboot.dtbo_idx=3 log_buf_len=1M drm.debug=0x2'
 
 # The osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run): one boot.img from `osfact pack now` (osfact 0.4.1; parts in ~/Projects/walleye-build/osfact-display-nfc, SHA256SUMS there), built twice equal.
 # Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh of lab commit e121ca26 with build/walleye-nfc.config added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,

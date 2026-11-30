@@ -7,6 +7,7 @@
 //! then the way back to Android, and the previous boot's console read from its pstore (kept as pstore-console.txt, judged: does it hold our kernel's lines?). NO person step: the glass is not looked at. The readings are kept in ~/lab-material/walleye/display-smmu-on-DAY/.
 //! A failed step or a panic ends with the way back to Android (the phone_ready group's own), then the console read from the pstore (the owed group's); a signal runs the owed way backs too.
 //!   procedures/display-smmu-on-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml, keys listed in procedures/steps/src/settings.rs)
+//!   WALLEYE_BOOT_IMAGE=NAME procedures/display-smmu-on-on-the-pixel-2.rs   (a variant of the declared image, e.g. display-panel-series-drmdebug: no hand edit of device.toml)
 //!
 //! ```cargo
 //! [dependencies]
@@ -16,13 +17,14 @@
 
 use walleye_tries::lpoco_attended::{prelude::*, steps};
 use walleye_tries::{
-    display_smmu::DisplaySmmu,
+    boot_image, display_smmu::DisplaySmmu,
     settings::{Settings, DISPLAY_SMMU_PROCEDURE},
 };
 
 fn main() {
     let _run = procedure(DISPLAY_SMMU_PROCEDURE, "google-walleye");
-    let smmu = DisplaySmmu::new(Settings::for_display_smmu());
+    let image = boot_image::override_from_process_env("display-panel-series").unwrap_or_else(|e| panic!("{e}"));
+    let smmu = DisplaySmmu::new(Settings::for_display_smmu(image));
 
     check_from("the battery is good enough", "research:walleye-display-reset-smmu-on-image-built", smmu.battery_is_good());
     check_from("the image is the declared one (sha256, ensured from its recipe)", "research:walleye-display-reset-smmu-on-image-built", smmu.the_image_is_the_declared_one());
