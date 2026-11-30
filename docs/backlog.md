@@ -17071,10 +17071,10 @@ Rank
 ### The SMMU-on display procedure takes its module count from the image, not one procedure value
 
 Status
-: open
+: done
 
 Note
-: From the defconfig image run 1: 15 modules ok against modules = 12 stopped check 10 though every sign was clean. Fix is code (programmer): an optional modules key on [images.NAME], read by Settings::for_display_smmu, default the procedure's. Then the keeper reruns walleye-display-defconfig-image-run.
+: Landed as modules_of_IMAGE in the procedure table (decision 2026-11-30-walleye-display-modules-per-image-flat-key); dry run passes for both images; keeper may rerun walleye-display-defconfig-image-run.
 
 About
 : walleye-display-s6e3fa5

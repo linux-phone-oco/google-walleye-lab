@@ -12754,3 +12754,24 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-per-image-module-count-for-the-smmu-on-display"></a>
+### Per-image module count for the SMMU-on display try
+
+Entry date
+: 2026-11-30
+
+Done
+: Built modules_of_IMAGE reading (settings.rs modules_for), device.toml key for the defconfig image (15), tests, programmer review fixed (fmt, wiring test, typo guard).
+
+Considered
+: modules key in [images.NAME]
+
+Rejected
+: schema refuses it; nested table refused too
+
+About
+: walleye-display-s6e3fa5
