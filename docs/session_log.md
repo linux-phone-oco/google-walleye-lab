@@ -12886,3 +12886,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-nfc-part-built"></a>
+### The NFC part of parts-into-topics: a topic, a tag, an image from the tag
+
+Entry date
+: 2026-12-01
+
+Done
+: topic/walleye-nfc (one commit on the board topic) pushed; upstream item walleye-nfc (docs 1106); list ufs-off-nfc, tag /1 published; kernel from defconfig + walleye.config, dtb under the wrapper with stubs and the dsi symbol stub, ramdisk with five modules; image nfc-defconfig equal to its recipe, 12 image checks and six host checks pass. Records: research walleye-nfc-defconfig-image-built, decision 2026-12-01-walleye-nfc-node-is-its-own-topic-on-the-board, two backlog items (the procedure's image key, the keeper run).
+
+Considered
+: making the NFC procedure take an image key in this change (its own Rust change with tests and a review: made an item, ranked 9); running dtbs_check (no dtschema on the lab machine: not known yet)
+
+Rejected
+: retiring build/walleye-nfc.config and dt/msm8998-google-walleye-nfc.dtso now (the image never booted: nfc-present is the proof)
+
+About
+: walleye-bootimage

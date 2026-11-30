@@ -16035,7 +16035,7 @@ Status
 : open
 
 Note
-: Display part DONE 2026-11-30 (proof: run 2 display-boot-clean, research walleye-display-defconfig-image-run-2-display-boot-clean): the same change deleted dt/msm8998-google-walleye-display.dts and its splash variant, build/walleye-display.config, build/walleye-display-late.config, build/build-display-late.sh and the two scripts that only consumed its output (build-osfact-display-nfc-ramdisk.sh, build-display-any-order-images.sh). Left for the next part: the NFC, modem, touch and UFS parts the same way (fragments build/walleye-nfc.config, walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs, nfc.dtso); tests/host/osfact-display-nfc-ramdisk.sh stays (it reads built bytes) until the NFC part retires the combined image's rows. Earlier: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity.
+: Display part DONE 2026-11-30 (run 2 display-boot-clean): its dts, fragments and scripts retired. NFC part, built 2026-12-01 and NOT retired: topic/walleye-nfc @6a1c4ab66a4c (one commit on the board topic; arm64 defconfig has NFC =m), list ufs-off-nfc, tag int/walleye/ufs-off-nfc/v7.3/1, image nfc-defconfig 673a4ca3 equal to its recipe, host checks pass (research walleye-nfc-defconfig-image-built, decision 2026-12-01-walleye-nfc-node-is-its-own-topic-on-the-board). Next: item walleye-nfc-procedure-takes-an-image-key, then the keeper run walleye-nfc-defconfig-image-run; on its pass build/walleye-nfc.config and dt/msm8998-google-walleye-nfc.dtso go in the same change. Left after NFC: modem, touch and UFS the same way (fragments build/walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs). tests/host/osfact-display-nfc-ramdisk.sh stays (it reads built bytes) until the NFC part retires the combined image's rows. Earlier: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity.
 
 About
 : walleye-bootimage
@@ -17165,3 +17165,56 @@ Proof
 
 Rank
 : 7
+
+
+<a id="walleye-nfc-procedure-takes-an-image-key"></a>
+### The NFC boot procedure takes its image by WALLEYE_BOOT_IMAGE, as the display procedure does
+
+Status
+: open
+
+Note
+: NfcBoot boots the constant KERNEL = nfc (procedures/steps/src/nfc_boot.rs) and the_image_is_the_declared_ufs_off_image reads SHA256SUMS; the display procedure's boot_image::override_from_process_env and for_display_smmu(image) are the pattern. Written from the NFC defconfig image (research walleye-nfc-defconfig-image-built), which no procedure can boot until this is done. Overlaps walleye-boot-image-procedure-takes-recipe-images (the sha256 check): do both in one change.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: WALLEYE_BOOT_IMAGE=nfc-defconfig procedures/nfc-boot-on-the-pixel-2.rs --dry-run walks every step on [images.nfc-defconfig] (its sha256 from device.toml, not a SHA256SUMS line, for a recipe image); with the variable unset it walks [images.nfc]; the steps tests pass and fail a typo'd name
+
+Rank
+: 9
+
+
+<a id="walleye-nfc-defconfig-image-run"></a>
+### One keeper run: the nfc-defconfig image, nfc-present
+
+Status
+: open
+
+Note
+: Image nfc-defconfig (sha256 673a4ca3f6e5da3e943b2e75cdca70525687f777d464f821ed155e48b086eaf2, tag int/walleye/ufs-off-nfc/v7.3/1), built and host-checked, never booted: NOT KNOWN YET. A pass retires build/walleye-nfc.config and dt/msm8998-google-walleye-nfc.dtso (item walleye-parts-into-topics, the NFC part).
+
+Blocked by
+: walleye-nfc-procedure-takes-an-image-key
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: WALLEYE_BOOT_IMAGE=nfc-defconfig procedures/nfc-boot-on-the-pixel-2.rs: the five modules load, nxp-nci probes on 0-0028, nfc-present passes; the run's folder (read.txt, dmesg.txt, verdict.txt) is the research row
+
+Rank
+: 9

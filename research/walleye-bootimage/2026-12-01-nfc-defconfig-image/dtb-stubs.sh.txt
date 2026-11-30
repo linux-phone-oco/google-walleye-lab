@@ -1,0 +1,17 @@
+#!/bin/sh
+# The NFC image's dtb steps 1-2: split dtbo entry 3 out of the control's dtbo.img, then generate the stub nodes from the wrapper's dtb.
+set -eu
+TREE=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-nfc-v7.3-1
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/nfc-part
+D=$LAB/research/walleye-bootimage/2026-12-01-nfc-defconfig-image
+O=/home/mll/.cache/agent-build/63c09b/nfc-dtb
+DTBO=/home/mll/Projects/walleye-build/control/dtbo.img
+IDX=3
+mkdir -p "$O"
+e=$(xxd -s $((32+32*IDX)) -l 8 -p "$DTBO")
+size=$((0x$(echo "$e" | cut -c1-8)))
+off=$((0x$(echo "$e" | cut -c9-16)))
+dd if="$DTBO" of="$O/ov3.dtb" bs=1 skip="$off" count="$size" 2>/dev/null
+sha256sum "$DTBO" "$O/ov3.dtb"
+sh "$LAB/build/gen-overlay-stubs.sh" "$O/ov3.dtb" "$TREE/arch/arm64/boot/dts/qcom/msm8998-google-walleye-nfc-base.dtb" "$D/msm8998-google-walleye-nfc-stubs.dtsi"
+head -8 "$D/msm8998-google-walleye-nfc-stubs.dtsi" | cut -c1-220

@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd /home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-nfc-v7.3-1
+make ARCH=arm64 LLVM=1 defconfig
+scripts/kconfig/merge_config.sh -m .config /home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/nfc-part/build/walleye.config
+make ARCH=arm64 LLVM=1 olddefconfig
+grep -E '^CONFIG_(NFC|NFC_NCI|NFC_NXP_NCI|NFC_NXP_NCI_I2C|QCOM_MDT_LOADER|RFKILL)=' .config
+make ARCH=arm64 LLVM=1 -j12 DTC_FLAGS=-@ Image.gz modules qcom/msm8998-google-walleye.dtb
+echo BUILD-DONE

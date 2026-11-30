@@ -295,7 +295,7 @@ sha256 = "0347728b82e416fbdc4c90c7ef7abef3ad3216366fb45cd207560a7e4b7aa1ad"   # 
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -354,6 +354,22 @@ control = "slpi"
 kernel = "78dbbff60f21ad372947d05c7c375632bb79a4dc2aeac1da4142f170ca117607"
 dtb = "86550c1e194000fcf89538951b30832d5cede49293d39a7385d99e6c3fea805c"
 ramdisk = "f4b6c1d750e15cc180c76bd031489830b2fa256dc47969f253c81b5681e2d02b"
+
+# The NFC image from the tag with NO part fragment (item walleye-parts-into-topics, the NFC part; research walleye-nfc-defconfig-image-built): the tag int/walleye/ufs-off-nfc/v7.3/1 is the board, the watchdog and topic/walleye-nfc (the PN553 node, one commit on the board topic;
+# arm64 defconfig already has NFC_NXP_NCI_I2C=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config only (build/walleye-nfc.config is not an input; the grep of the built .config: RFKILL, NFC, NFC_NCI, NFC_NXP_NCI, NFC_NXP_NCI_I2C =m, QCOM_MDT_LOADER =y), version 7.3.0-00012-g551243abf00a.
+# Dtb: the tag's board file under the wrapper (research/walleye-bootimage/2026-12-01-nfc-defconfig-image/: the two collision deletions, tps61099 off, ramoops as stock lays it), 126 generated stubs, clock_gcc real and mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi, laid with tools/walleye-dtb-crossover); no dt/ file is an input.
+# Ramdisk: the nfc image's files (init, busybox, walleye-nfc-up, udhcpd.conf, each equal to the control's) with the tag's five NFC modules (rfkill, nfc, nci, nxp-nci, nxp-nci_i2c), depmod files and /modules.list, which the roof's init insmods in order before the gadget (xz, net 43). Header, command line, size and AVB footer are the nfc image's.
+# Kernel, dtb and ramdisk are seeds (a rebuild of the kernel is not proved equal); swapped twice equal. NEVER BOOTED: NOT KNOWN YET (one keeper run of procedures.nfc-boot-on-the-pixel-2 with this image; pass = nfc-present).
+[images.nfc-defconfig]
+path = "images-nfc-defconfig/boot-nfc-defconfig.img"
+kernel_tag = "int/walleye/ufs-off-nfc/v7.3/1"
+sha256 = "673a4ca3f6e5da3e943b2e75cdca70525687f777d464f821ed155e48b086eaf2"
+
+[images.nfc-defconfig.recipe]
+control = "nfc"
+kernel = "3a81a3b6b7232d63bc1914ef161546372dbad7ca8ec718f35bc70086524287c0"   # Image.gz of the tag int/walleye/ufs-off-nfc/v7.3/1: defconfig + build/walleye.config
+dtb = "05299974897e224f46bee584e49936c787048c26f530f051315c3214cfd7fc24"      # the tag's board file under the wrapper, 126 stubs, clock_gcc real, mdss_dsi0 a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
+ramdisk = "89644aee00c707aee4fff84b399ba7724257d7b3ad16dac01ac6e4c4642d85e9"  # the nfc image's files with the tag's five NFC modules, depmod files and modules.list (xz, net 43)
 
 # The modem image (item walleye-modem-mss-image): UFS OFF; remoteproc_mss okay on the phone's own firmware names; nothing starts at boot. The slpi image's header, size (32 MiB) and AVB footer, with the kernel of [kernel_builds.walleye-ufs-off-modem],
 # the dtb of dt/msm8998-google-walleye-modem.dts (clock_gcc named real, as every image since z3) and the ramdisk of build/build-modem-ramdisk.sh: the slpi init and busybox, static rmtfs, qrtr-ns, qrtr-lookup, tqftpserv and qmicli (build/modem-tools.nix),

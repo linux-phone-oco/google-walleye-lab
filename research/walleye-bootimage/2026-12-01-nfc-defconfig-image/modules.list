@@ -1,0 +1,5 @@
+/lib/modules/7.3.0-00012-g551243abf00a/kernel/net/rfkill/rfkill.ko
+/lib/modules/7.3.0-00012-g551243abf00a/kernel/net/nfc/nfc.ko
+/lib/modules/7.3.0-00012-g551243abf00a/kernel/net/nfc/nci/nci.ko
+/lib/modules/7.3.0-00012-g551243abf00a/kernel/drivers/nfc/nxp-nci/nxp-nci.ko
+/lib/modules/7.3.0-00012-g551243abf00a/kernel/drivers/nfc/nxp-nci/nxp-nci_i2c.ko
