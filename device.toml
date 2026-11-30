@@ -141,6 +141,8 @@ rndis = false
 #     the USB gadget address 172.16.43.1 on telnet port 23; decisions 2026-11-27-walleye-mm-runs-in-a-pushed-alpine-rootfs and
 #     2026-11-28-walleye-modem-push-the-rootfs-compressed), the way back its init's window end (build/initramfs-modem/window-end: sync; sysrq b).
 # Nothing here writes anything by itself: osfact prints the install command; the run is under the coordinator's go.
+# NOT KNOWN YET how a run returns to Android by itself: osfact 0.9.0 reads `after = "way-back"` in a plan (lab-tools #570) but its declaration reader refuses `[install] after`
+# ("unknown field `after`", read 2026-11-30) and pack writes `after = "stay"`; backlog item osfact-pack-declares-after (lab-tools) asks for it. Until then the way back below runs by hand.
 [[install.step]]
 write = "rootfs"
 to = "system_{other}"
@@ -168,7 +170,10 @@ wait = 60                          # PROPOSED, assumes the compressed size (not 
 path = "/mm"                       # the folder the root is unpacked into (a tmpfs; rootfs-recv's MM_ROOT)
 size_mib = 400                     # rootfs-recv's MM_SIZE
 command = "/sbin/init"             # PROPOSED for the Alpine image (mm-up starts dbus, udevd and ModemManager under /env/bin instead)
-check = "test -e /sbin/init"        # after switch_root the root is /
+# The check is still `test -e /sbin/init`; what follows it only READS (item walleye-alpine-profile-enables-services; research osfact/2026-11-30-switch-root-handover-run: rmtfs and
+# tqftpserv failed, dbus and modemmanager stayed stopped, no log read): rc-status of every runlevel, each not-started service's status and init script (what it runs and needs),
+# the logs there are, the qrtr and rmtfs nodes, the kernel's lines about them. It waits 20 s first (sshd answers at about 41 s, while the other services still start; 20 s is NOT KNOWN YET to be enough: rc-status shows a service still starting as such). The run's install.log keeps the output; it ends in `true`, so a read cannot decide the check.
+check = "test -e /sbin/init && { sleep 20; echo ---rc-status; rc-status -a; echo ---rc-service; rc-service rmtfs status; rc-service tqftpserv status; rc-service dbus status; rc-service modemmanager status; echo ---init-scripts; cat /etc/init.d/rmtfs /etc/init.d/tqftpserv /etc/init.d/dbus /etc/init.d/modemmanager; echo ---logs; ls -l /var/log; cat /var/log/messages; echo ---nodes; ls -l /dev | grep -i -E 'qrtr|rmtfs|qcom'; echo ---dmesg; dmesg | grep -i -E 'qrtr|rmtfs|tqftp|dbus|remoteproc'; echo ---ps; ps; true; }"   # after switch_root the root is /
 check_wait = 60                    # PROPOSED: a bound for the gunzip of /tmp/root.tar.gz into the 400 MiB tmpfs (osfact's default 10 s stopped run 2, PR 1381); run 3's install.log measures it
 # The root is entered by switch_root (osfact 0.8.0), not a chroot: no binds (osfact refuses them on a switch-root plan; the ramdisk's walleye-handover moves proc, sys and dev
 # into the root, tests/host/osfact-handover.sh). The telnet shell ends at the handover, so the check below and the way back go over ssh ([install.root_connection]); after

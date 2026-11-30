@@ -1,0 +1,15 @@
+fastboot -s $WALLEYE_SERIAL boot /home/mll/.cache/agent-build/3bdfcc/svc-4/pack/boot.img
+wait for the connection 172.16.43.1:23 (60 s)
+push root.tar.gz to 172.16.43.1:9001 as /tmp/root.tar.gz, sha256 53d27aeff08eeaa1f71f48c51e961c83db73df83008d093905c62ee458f4b5c0 checked on the device (receiver: nc -l -p 9001)
+enter root: switch-root /mm /sbin/init (unpacked into a 400 MiB tmpfs)
+on the device: mkdir -p /mm
+on the device: mount -t tmpfs -o size=400m tmpfs /mm
+on the device: gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+on the device: rm -f /tmp/root.tar.gz
+on the device: setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+wait for the root's sshd at root@172.16.43.1:22 (60 s)
+over ssh to root@172.16.43.1:22: test -e /sbin/init '&&' '{' sleep '20;' echo '---rc-status;' rc-status '-a;' echo '---rc-service;' rc-service rmtfs 'status;' rc-service tqftpserv 'status;' rc-service dbus 'status;' rc-service modemmanager 'status;' echo '---init-scripts;' cat /etc/init.d/rmtfs /etc/init.d/tqftpserv /etc/init.d/dbus '/etc/init.d/modemmanager;' echo '---logs;' ls -l '/var/log;' cat '/var/log/messages;' echo '---nodes;' ls -l /dev '|' grep -i -E 'qrtr|rmtfs|qcom;' echo '---dmesg;' dmesg '|' grep -i -E 'qrtr|rmtfs|tqftp|dbus|remoteproc;' echo '---ps;' 'ps;' 'true;' '}' (tried every second for 60 s)
+after the last step: the device stays in the root (after = "stay")
+way back: in the shell `sync; echo b > /proc/sysrq-trigger` (wait 240 s for google-walleye)
+way back once the root has taken over: over ssh to root@172.16.43.1:22 `sync; echo b > /proc/sysrq-trigger`
+way back confirmed by: adb -s {serial} get-state (until it ends with status 0, 240 s)

@@ -16269,10 +16269,10 @@ Rank
 ### walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started
 
 Status
-: open
+: in-progress
 
 Note
-: Also (orchestration 2026-11-30, osfact 0.9.0, lab-tools #570, #571): set device.toml's [install] after = "way-back" once bin/install-osfact.sh is at 0.9.0 (rhizoid's bump, or OSFACT_VERSION=0.9.0 meanwhile), so the run returns to Android by itself, confirmed by back_on. | From the handover run (PR 1528, research walleye-osfact-switch-root-handover-run-passes): in the switched root udev, sshd, dnsmasq and networking started; rmtfs and tqftpserv failed and dbus stayed stopped, cause not known yet (their logs were not read). Next: the procedure reads, over ssh after switch_root, rc-status, each failed service's rc-service status and its log (/var/log/messages or the service's own), and keeps them; then one keeper run reads why. | Also the usb0 network (lab-tools #555): [[file]] /etc/network/interfaces (usb0 172.16.43.1/24, walleye's net 43) and [[enable]] networking in boot and dnsmasq leasing 172.16.43.2 (no router, no DNS), as lab-tools' Alpine fixture; the keeper's on-phone ssh-over-USB proof closes lab-tools' alpine-test-root-usb0-network. | Orchestration 2026-11-29: lab-tools #553 (alpine-test-root-runs-its-services part 1). Still lab-tools': alpine-pd-mapper-packaged, alpine-neard-packaged, alpine-test-root-usb0-network. The modem by root services (walleye-modem-by-root-services) builds on this.
+: Built 2026-11-30 (walleye-builder, research walleye-osfact-services-read-planned): device.toml's ssh check now reads, after a 20 s settle, rc-status -a, rc-service status and the init scripts of rmtfs, tqftpserv, dbus and modemmanager, /var/log, the qrtr and rmtfs nodes, the kernel's lines, ps - ending in true; tests/host/osfact-services-read.sh passes on osfact 0.9.0 (install.log of the keeper's run keeps the output; keep it as rc-status.txt and read why). NOT possible yet: device.toml cannot say after = way-back (osfact 0.9.0's declaration reader refuses [install] after, pack writes stay): lab-tools' osfact-pack-declares-after; the way back stays by hand (lpoco lab phone root). | Also (orchestration 2026-11-30, osfact 0.9.0, lab-tools #570, #571): set device.toml's [install] after = "way-back" once bin/install-osfact.sh is at 0.9.0 (rhizoid's bump, or OSFACT_VERSION=0.9.0 meanwhile), so the run returns to Android by itself, confirmed by back_on. | From the handover run (PR 1528, research walleye-osfact-switch-root-handover-run-passes): in the switched root udev, sshd, dnsmasq and networking started; rmtfs and tqftpserv failed and dbus stayed stopped, cause not known yet (their logs were not read). Next: the procedure reads, over ssh after switch_root, rc-status, each failed service's rc-service status and its log (/var/log/messages or the service's own), and keeps them; then one keeper run reads why. | Also the usb0 network (lab-tools #555): [[file]] /etc/network/interfaces (usb0 172.16.43.1/24, walleye's net 43) and [[enable]] networking in boot and dnsmasq leasing 172.16.43.2 (no router, no DNS), as lab-tools' Alpine fixture; the keeper's on-phone ssh-over-USB proof closes lab-tools' alpine-test-root-usb0-network. | Orchestration 2026-11-29: lab-tools #553 (alpine-test-root-runs-its-services part 1). Still lab-tools': alpine-pd-mapper-packaged, alpine-neard-packaged, alpine-test-root-usb0-network. The modem by root services (walleye-modem-by-root-services) builds on this.
 
 About
 : walleye-bootimage
@@ -16281,10 +16281,10 @@ Opened
 : 2026-11-29
 
 Needs
-: build
+: phone
 
 Proof
-: a walleye profile (not lab-tools' fixture) with the package set and [[enable]] links, packed twice byte-equal; then on the phone after switch_root, rc-status lists each enabled service started (kept as rc-status.txt); pd-mapper and neard marked not known yet until lab-tools packages them
+: tests/host/osfact-services-read.sh passes (done); then on the phone after switch_root the run's install.log holds rc-status -a and each not-started service's status, init script and logs, kept as rc-status.txt; rc-status lists each enabled service started, or the log names why not; pd-mapper and neard not known yet until lab-tools packages them
 
 Rank
 : 11
