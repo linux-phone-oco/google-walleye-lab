@@ -572,7 +572,7 @@ cmdline = "clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walley
 
 # The identity-client image B-r5-smmu-id (item walleye-display-identity-client-list-image; decision 2026-11-28-walleye-display-identity-client-list-first; upstream item iommu-arm-smmu-qcom-msm8998-mdss-identity):
 # B-r5-smmu with a kernel of the list display-smmu-id (kernel/topics.toml; tag int/walleye/display-smmu-id/v7.3/1 = the tree of the display images' kernel, 7430c717a94c, plus one line adding qcom,msm8998-mdss to arm-smmu-qcom's identity clients;
-# `git diff --stat 7430c717a94c TAG` shows that one file). The kernel is build/build-display-late.sh of lab commit e121ca26 (walleye.config and walleye-display-late.config of the day the old kernel was built: today's walleye.config
+# `git diff --stat 7430c717a94c TAG` shows that one file). The kernel is build/build-display-late.sh (retired 2026-11-30, in git history) of lab commit e121ca26 (walleye.config and walleye-display-late.config of the day the old kernel was built: today's walleye.config
 # has QRTR, PAS and SYSMON built in, which the old one did not) on the tag's tree: its .config equals the old out-display-late/.config (diff of both files, comments included, exit 0). Its 13 display modules carry the new kernel's version in the ramdisk
 # (modules are checked against it), the rest of the ramdisk, the dtb (ramoops as stock Android lays it), header words and command line (no iommu.passthrough) are B-r5-smmu's. The image is rebuilt from these parts twice equal (ensure, ensure --rebuild); the kernel and the ramdisk are seeds, not proved by a rebuild. Never booted.
 [images.b-r5-smmu-id]
@@ -587,7 +587,7 @@ ramdisk = "29eb65035843aec333eb5f0dd93028172353076f771525bd94976b413115053a"   #
 cmdline = "clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3"   # the control's: no iommu.passthrough
 
 # The display image from the panel series' tag (item walleye-parts-into-topics, the display part; research walleye-display-image-from-tag): NO dt/ file and NO build/ fragment but the config pair every display kernel since the late probe has (build/walleye.config
-# and build/walleye-display-late.config). Kernel: Image.gz of the tag int/walleye/ufs-off-panel-series/v7.3/2 (commit 73131617b: topic/walleye-board, the panel series, the MDSS reset, the identity topic), version 7.3.0-00012-g73131617b63e, built with clang on a detached worktree of the tag
+# and build/walleye-display-late.config (retired 2026-11-30, in git history)). Kernel: Image.gz of the tag int/walleye/ufs-off-panel-series/v7.3/2 (commit 73131617b: topic/walleye-board, the panel series, the MDSS reset, the identity topic), version 7.3.0-00012-g73131617b63e, built with clang on a detached worktree of the tag
 # (`make ARCH=arm64 LLVM=1 Image.gz modules`), a seed (not a Nix kernel_builds row: it has the display set as modules; two builds are not proved equal). Dtb: the tag's board file unedited under the image's wrapper (research/walleye-display-image-from-tag/2026-11-30/: pcie0 and blsp1_i2c5 deleted,
 # tps61099 disabled, ramoops laid out as stock Android lays it) and 126 generated stubs, clock_gcc named real; the four dtb checks and the UFS-off gate pass. Ramdisk: b-r5-smmu-id's (its init, busybox, walleye-stripes, delay 5) with the tag's display modules (12: mdt_loader is built in on this tree) and depmod files.
 # Header words and command line are b-r5-smmu-id's (no iommu.passthrough). Swapped twice equal. Parts in ~/Projects/walleye-build/display-panel-series (SHA256SUMS there). NEVER BOOTED: NOT KNOWN YET (one keeper run of procedures.display-smmu-on-on-the-pixel-2).
@@ -626,7 +626,7 @@ ramdisk = "6522e290c28c00817c9919db4f506dea31f10e6b26650e7a4b6e010ca5586b49"  # 
 
 # The upstream tries image (item walleye-upstream-tries-image; research walleye-upstream-tries-image-built, material research/walleye-bootimage/2026-11-30-upstream-tries/): the display image's set (the board, the panel series, the MDSS reset, the identity topic)
 # and four series of others' carried by message-id: Dybcio's icc-rpm fixes (the aux_qos_port field), Baryshkov's MSM8998 interconnect provider, his clock stability fixes, Packett's q6afe clk vote fix. Kernel: Image.gz of the tag int/walleye/ufs-off-upstream-tries/v7.3/1 (7.3.0-00041-gaccb71eadac6),
-# built with clang on a detached worktree of the tag with build/walleye.config, build/walleye-display-late.config and build/walleye-upstream-tries.config (INTERCONNECT_QCOM_MSM8998=y checked in the built .config); a seed (two builds not proved equal).
+# built with clang on a detached worktree of the tag with build/walleye.config, build/walleye-display-late.config (retired 2026-11-30, in git history) and build/walleye-upstream-tries.config (INTERCONNECT_QCOM_MSM8998=y checked in the built .config); a seed (two builds not proved equal).
 # Dtb: the tag's board file under the image's wrapper (as display-panel-series) with 126 generated stubs, clock_gcc named real and mdss_dsi0 naming a stub; the host checks pass it (ufs-off-image, dtbo-overlay-merges, overlay-collisions, overlay-clock-gcc, dtb-overlay-targets-stubbed).
 # Ramdisk: display-panel-series' (init, busybox, stripes, delay 5, each byte for byte) with the tag's 12 display modules and depmod files. Header words and command line are display-panel-series'. Swapped twice equal. Parts in ~/Projects/walleye-build/upstream-tries (kernel.config there).
 # NEVER BOOTED: NOT KNOWN YET (one keeper run, item walleye-upstream-tries-phone-run).
@@ -823,9 +823,9 @@ control = "display-panel-series"
 dtb = "fb5ed14e49b2a7e85ac984a84c1d1c2a52162181f3be85463d5377f7cf2a0869"      # the panel series' dtb with mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
 
 # The osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run): one boot.img from `osfact pack now` (osfact 0.4.1; parts in ~/Projects/walleye-build/osfact-display-nfc, SHA256SUMS there), built twice equal.
-# Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh of lab commit e121ca26 with build/walleye-nfc.config added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,
+# Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh (retired 2026-11-30, in git history) of lab commit e121ca26 with build/walleye-nfc.config added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,
 # NFC_NXP_NCI and NFC_NXP_NCI_I2C (m to y); the 13 display modules are that build's (version 7.3.0-00011-gb24d9bc68235-dirty). Dtb: B-r5-smmu's (c6d840a7: mdss reset, ramoops as stock Android lays it) with dt/msm8998-google-walleye-nfc.dtso applied (build/osfact-display-nfc-dtb.sh).
-# Ramdisk: slpi's init plus the display-load line, the modules, /bin/walleye-nfc-up of the proven NFC ramdisk (build/build-osfact-display-nfc-ramdisk.sh; tests/host/osfact-display-nfc-ramdisk.sh). Command line: [boot]'s, no iommu.passthrough. Never booted: NOT KNOWN YET.
+# Ramdisk: slpi's init plus the display-load line, the modules, /bin/walleye-nfc-up of the proven NFC ramdisk (build/build-osfact-display-nfc-ramdisk.sh (retired 2026-11-30, in git history); tests/host/osfact-display-nfc-ramdisk.sh). Command line: [boot]'s, no iommu.passthrough. Never booted: NOT KNOWN YET.
 [images.osfact-display-nfc]
 path = "images-osfact-display-nfc/boot-osfact-display-nfc.img"
 kernel_tag = "int/walleye/display-smmu-id/v7.3/1"
@@ -1200,7 +1200,7 @@ identity = "~/lab-material/walleye/walleye-lab-ed25519"   # the lab-only ssh key
 ssh_user = "root"
 ssh_port = 22
 
-# The any-order images (item walleye-display-dts-any-order; build/build-display-any-order-images.sh): B-r5's kernel, command line, header words, size and modules, on a dtb built from the kernel tree with kernel/display-mdss-reset
+# The any-order images (item walleye-display-dts-any-order; build/build-display-any-order-images.sh (retired 2026-11-30, in git history)): B-r5's kernel, command line, header words, size and modules, on a dtb built from the kernel tree with kernel/display-mdss-reset
 # (the mdss reset as the kernel's own msm8998.dtsi has it; the lab levers the display dtbs carry are added as before) and the modules loaded at 2 s of uptime. B-r2 keeps B-r5's module order; B-rp2 loads the panel module BEFORE msm.
 # Run with delays = "2" and image_prefix = "b-r" (B-r2) or "b-rp" (B-rp2), as the delay bisect runs B-r5.
 [images.b-r2]
@@ -1210,7 +1210,7 @@ sha256 = "c05ae4ec273b8c1245eb5c98197832a8c2fe9b6282e486ac706a4b5ca8ac779b"
 [images.b-r2.recipe]
 control = "b-r5"
 dtb = "1c3b57f01c9fac97c75ce9373cd8be8f9fd7b3780e15aa6b78bfb98e0b1f346a"       # the any-order dtb (research walleye-image-recipes-any-order-rebuilt-equal; SHA256SUMS-display-any-order)
-ramdisk = "b6ff834eacda259dbd303b60e5acfd0d7418bc3ed85686faa59f1149d55d933b"   # the 2 s delay ramdisk (build-display-any-order-images.sh); the rest is b-r5s
+ramdisk = "b6ff834eacda259dbd303b60e5acfd0d7418bc3ed85686faa59f1149d55d933b"   # the 2 s delay ramdisk (build-display-any-order-images.sh (retired 2026-11-30, in git history)); the rest is b-r5s
 
 [images.b-rp2]
 path = "images-display-any-order/boot-b-rp2.img"

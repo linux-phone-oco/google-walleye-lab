@@ -12790,3 +12790,24 @@ Done
 
 Considered
 : next: display-late-probe-poll-stripes-rc, fingerprint-spi-hwid; deep-sleep-baseline needs a meter; panel_bound and crtc_active still print not known yet (no captured text to judge them: a capture of panel-driver.txt/drm-state.txt as fixtures would settle it)
+
+---
+
+
+<a id="2026-11-30-builder-display-part-retired"></a>
+### Display part retired from the lab
+
+Entry date
+: 2026-11-30
+
+Done
+: After display run 2 passed display-boot-clean, deleted dt/msm8998-google-walleye-display.dts and -splash.dts, build/walleye-display.config, walleye-display-late.config, build-display-late.sh, build-osfact-display-nfc-ramdisk.sh and build-display-any-order-images.sh; kernel/README.md and build/README.md say so; upstream-tries.config header and the ipa selftest no longer name the retired fragments. kernel-modem-ipa-selftest passes, make check clean.
+
+Considered
+: Keeping the NFC ramdisk build and any-order script (they take a LATE_DIR, not the retired files): both only consumed build-display-late.sh's output, which no source can make now.
+
+Rejected
+: Retiring the NFC, modem, touch and UFS fragments in the same change: no run proves their parts from the tag yet.
+
+About
+: walleye-bootimage

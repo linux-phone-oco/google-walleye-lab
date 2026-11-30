@@ -26,7 +26,7 @@ lab's dts or the board file's change has a topic of its own. The series' `README
 
 The kernel of image U-d5 (item walleye-install-ufs-root-display-image) is the branch `wip/walleye/ufs-root-display` of the fork (pushed 2026-11-23, ac7eefecb;
 a worktree of the clone builds it): `topic/ufs-match-android` plus the commits of `topic/walleye-mdss-reset` and `topic/walleye-panel-s6e3fa5`. It is built by
-`build/build-display-late.sh` with `EXTRA_CONFIG="build/walleye-diag.config build/walleye-ufs-root.config"` and made into the image by `build/build-ufs-root-display-image.sh` (retired 2026-11-25: [images.ufs-root-display.recipe] in device.toml rebuilds it, `lpoco bringup image ensure ufs-root-display`).
+`build/build-display-late.sh` (retired 2026-11-30, in git history) with `EXTRA_CONFIG="build/walleye-diag.config build/walleye-ufs-root.config"` and made into the image by `build/build-ufs-root-display-image.sh` (retired 2026-11-25: [images.ufs-root-display.recipe] in device.toml rebuilds it, `lpoco bringup image ensure ufs-root-display`).
 
 ## The display kernel with the identity client (2026-11-28)
 
@@ -40,7 +40,7 @@ List `display-smmu-id` of `topics.toml` (tag `int/walleye/display-smmu-id/v7.3/1
 (`samsung,s6e3fa5.yaml`, with the MAINTAINERS entry), the HDMI children of `qcom,msm8998-mdss.yaml` (the SoC dtsi has them, the binding did not),
 the driver (the old tip, its long lines wrapped and its Kconfig help completed), and the board's MDSS, DSI and panel nodes with the graph endpoint
 the v4 DSI binding requires (lore `20261114-display-msm-of-graph-v4-0-b8de044c6c1b@oss.qualcomm.com`). The old driver-only tip is kept at
-`archive/walleye-panel-s6e3fa5-db21bdf17`, which `build/build-display-late.sh` reads (it pins the driver's sha256). The board topic itself needs no
+`archive/walleye-panel-s6e3fa5-db21bdf17`, which `build/build-display-late.sh` (retired 2026-11-30, in git history) read (it pins the driver's sha256). The board topic itself needs no
 endpoint: its DSI is disabled and dtschema skips disabled nodes. List `ufs-off-panel-series` assembles the two; it is not to boot (no
 `topic/walleye-mdss-reset`, no identity topic). The checks are in research/walleye-display-s6e3fa5/2026-11-29-dsi-graph/.
 
@@ -53,4 +53,4 @@ Images `upstream-tries` and `upstream-tries-noclkignore` (device.toml); `build/w
 ## The display set in the defconfig (2026-11-30)
 
 `topic/walleye-panel-s6e3fa5` @ 635fe258b944 gains one commit, `arm64: defconfig: Enable the Samsung S6E3FA5 panel` (`CONFIG_DRM_PANEL_SAMSUNG_S6E3FA5=m`, the only display symbol arm64 defconfig lacked); list `ufs-off-panel-series` is tag `/4`.
-Image `display-panel-series-defconfig` builds its kernel from defconfig and `build/walleye.config` alone (no `walleye-display*.config`); research `walleye-display-defconfig-image-built`. `build/walleye-display-late.config`, `dt/msm8998-google-walleye-display.dts` and `build-display-late.sh` stay until that image's keeper run passes (item `walleye-display-defconfig-image-run`).
+Image `display-panel-series-defconfig` builds its kernel from defconfig and `build/walleye.config` alone (no `walleye-display*.config`); research `walleye-display-defconfig-image-built`. The run passed display-boot-clean (research `walleye-display-defconfig-image-run-2-display-boot-clean`), so the display part retired in one change (2026-11-30): `build/walleye-display.config`, `build/walleye-display-late.config`, `build/build-display-late.sh`, `dt/msm8998-google-walleye-display.dts` and its splash variant, and the two scripts that only consumed its output (`build-osfact-display-nfc-ramdisk.sh`, `build-display-any-order-images.sh`) are in git history; the recorded images stay as device.toml rows. NFC, modem, touch and UFS follow (item `walleye-parts-into-topics`).

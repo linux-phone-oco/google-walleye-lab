@@ -13,6 +13,7 @@ tags (docs decision 2026-11-23-structure-kernel-topics-and-integration), one ima
 **Retired 2026-11-27 (batch 4):** 4 scripts: build-z11, build-z12, build-z13 (the UFS-on test images, superseded by the matched image of walleye-try-ufs-match; their tries are done, dropped or "not to be tried") and build-banner (y2 with a banner init, done). No image row, procedure or open item names them; init-banner stays as data. Each one's last commit is in research/walleye-retire-build-scripts/2026-11-26/retired-scripts-batch-4.txt. Sections below that describe them are history.
 
 **Retired 2026-11-27 (batch 5):** build-display-image.sh (the first display try image, z21 with the display kernel and dtb; no image row, procedure, test or open item names it, and its dtb lever lives on in build-display-any-order-images.sh). Its last commit is in research/walleye-retire-build-scripts/2026-11-26/retired-scripts-batch-5.txt. Kept after judging: build-upstream-dts-image.sh (item walleye-upstream-board-dts-next needs one boot of the exact dtb, which is what it makes). Sections below that describe the display image are history.
+**Retired 2026-11-30 (display part, item walleye-parts-into-topics):** build-display-late.sh, walleye-display.config, walleye-display-late.config, build-osfact-display-nfc-ramdisk.sh and build-display-any-order-images.sh: the display image now builds from the tag with defconfig and walleye.config alone (research walleye-display-defconfig-image-run-2-display-boot-clean). Older sections below that name them describe how those images were built; their last commit is the one before this change.
 
 ## Building the first walleye image
 
@@ -279,7 +280,7 @@ z21's boot.img with the display kernel (`d0`), then the display dtb in stages: `
 `lpoco-bringup image bisect build/series/display-bisect.toml --out images-display-bisect` packs the three, `build/check-display-bisect.sh IMAGES Z21 PARTS BOOT_DISPLAY_IMG` counts each against z21 (and the parts against the display image)'s (ramdisk, header, size, footer, UFS-off gate) and writes `SHA256SUMS`.
 Built only; the try is walleye-try-display-bisect.
 
-## The display late probe (item walleye-display-late-probe-image)
+## The display late probe (item walleye-display-late-probe-image) (retired 2026-11-30, in git history)
 
 d1 (the display nodes on, the driver built in) loses the shell and no log survives, so the display path is built as modules and loaded by hand from the shell, with the kernel log already going to the host.
 `build/build-display-late.sh ~/.local/share/agent-worktrees/linux/wt-k-fg OUT` builds the kernel (`build/walleye-display-late.config`: DRM, DRM_MSM and the panel driver `=m`, NETCONSOLE and NETCONSOLE_DYNAMIC `=y`, DYNAMIC_DEBUG) and the display dtb, stages `msm.ko`, the panel driver and every module they need under `OUT/modroot` with depmod run, and writes `OUT/display-modules.list` (insmod lines, dependency order).

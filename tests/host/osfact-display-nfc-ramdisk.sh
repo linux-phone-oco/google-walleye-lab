@@ -2,7 +2,7 @@
 # walleye-osfact-display-nfc-ramdisk, run on the lab host: is the ramdisk of the osfact display-and-NFC image what the item says (item walleye-osfact-image-display-and-nfc)?
 # equal to the file beside it; /bin/walleye-nfc-up byte for byte the one of the proven NFC ramdisk (NFC_RAMDISK, the part device.toml's [images.nfc.recipe] names: the opener that acked DEV_UP);
 # /display-delay equal to the one of the identity-list image's ramdisk (ID_RAMDISK, the part [images.b-r5-smmu-id.recipe] names); busybox with the sha256 of build/initramfs-modem/tools.sha256 (arm64);
-# /display-modules.list and each of its modules byte for byte the build's (LATE_DIR, build-display-late.sh's output for the kernel of the image), 13 of them, all under ONE kernel version;
+# /display-modules.list and each of its modules byte for byte the build's (LATE_DIR, build-display-late.sh's output (retired 2026-11-30, in git history) for the kernel of the image), 13 of them, all under ONE kernel version;
 # and NO userland.tar and NO firmware (the root comes by the osfact push; NFC needs none). Read-only; extracts to a temp folder (mode 700) that it removes.
 # Prints `pass|fail|skip walleye-osfact-display-nfc-ramdisk display+nfc DETAIL`; exit 0 only on pass. Environment: RAMDISK, NFC_RAMDISK, ID_RAMDISK (files), LATE_DIR (folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)

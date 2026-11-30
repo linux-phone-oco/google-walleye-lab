@@ -16035,10 +16035,7 @@ Status
 : open
 
 Note
-: Display part 2026-11-30: the defconfig line is a commit on topic/walleye-panel-s6e3fa5 (635fe258b944), tag ufs-off-panel-series/v7.3/4, image display-panel-series-defconfig (f954ffb3: kernel = defconfig + walleye.config only, 15 modules, no dt/ file, no display fragment; host checks pass; research walleye-display-defconfig-image-built). Waits on one keeper run (item walleye-display-defconfig-image-run); on pass the same change deletes dt/msm8998-google-walleye-display.dts, build/walleye-display.config, build/walleye-display-late.config, build-display-late.sh and its users. Earlier: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity. Then NFC, modem, touch, UFS the same way (build/walleye-nfc.config, walleye-modem.config, walleye-ufs-root.config are their fragments).
-
-Blocked by
-: walleye-display-defconfig-image-run
+: Display part DONE 2026-11-30 (proof: run 2 display-boot-clean, research walleye-display-defconfig-image-run-2-display-boot-clean): the same change deleted dt/msm8998-google-walleye-display.dts and its splash variant, build/walleye-display.config, build/walleye-display-late.config, build/build-display-late.sh and the two scripts that only consumed its output (build-osfact-display-nfc-ramdisk.sh, build-display-any-order-images.sh). Left for the next part: the NFC, modem, touch and UFS parts the same way (fragments build/walleye-nfc.config, walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs, nfc.dtso); tests/host/osfact-display-nfc-ramdisk.sh stays (it reads built bytes) until the NFC part retires the combined image's rows. Earlier: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity.
 
 About
 : walleye-bootimage
