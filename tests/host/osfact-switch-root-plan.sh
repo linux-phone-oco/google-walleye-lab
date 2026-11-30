@@ -17,7 +17,7 @@ sed -n '/^enter root:/,$p' "$OUT/dry-run.txt" > "$OUT/got"
 sed -n '/^enter root:/,$p' "$CAP" > "$OUT/want"
 [ -s "$OUT/want" ] || say fail "the captured dry run has no enter line"
 cmp -s "$OUT/got" "$OUT/want" || say fail "the dry run's enter..end lines differ from the captured ones: diff $OUT/got $OUT/want"
-awk '/^\[/{exit} $0=="after = \"way-back\""{f=1} END{exit !f}' "$OUT/pack/install.toml" || say fail "pack did not write after = \"way-back\" into the plan"
+awk '/^\[/{s=$0} $0=="after = \"way-back\"" && s=="[install]"{f=1} END{exit !f}' "$OUT/pack/install.toml" || say fail "pack did not write after = \"way-back\" into the plan"
 grep -qxF 'after the last step: the way back below is run (after = "way-back")' "$OUT/dry-run.txt" || say fail "the dry run does not list the way back after the root check"
 tar -tvzf "$OUT/pack/root.tar.gz" | grep -E ' \./root/\.ssh/authorized_keys$' | grep -q '^-rw------- ' || say fail "root/.ssh/authorized_keys is not in root.tar.gz with mode 600"
 if tar -tzf "$OUT/pack/root.tar.gz" | grep -E -q 'id_(ed25519|rsa|ecdsa)$|walleye-test-image-ed25519$'; then say fail "root.tar.gz holds a private key's file name"; fi
