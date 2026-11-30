@@ -16012,9 +16012,6 @@ Status
 Note
 : Orchestration 2026-11-29: switch_root needs PID 1, so walleye's ramdisk init must do it; the lab-tools fixture's key path is a stand-in.
 
-Blocked by
-: walleye-alpine-profile-enables-services
-
 About
 : walleye-bootimage
 
@@ -16276,6 +16273,9 @@ Status
 
 Note
 : Also the usb0 network (lab-tools #555): [[file]] /etc/network/interfaces (usb0 172.16.43.1/24, walleye's net 43) and [[enable]] networking in boot and dnsmasq leasing 172.16.43.2 (no router, no DNS), as lab-tools' Alpine fixture; the keeper's on-phone ssh-over-USB proof closes lab-tools' alpine-test-root-usb0-network. | Orchestration 2026-11-29: lab-tools #553 (alpine-test-root-runs-its-services part 1). Still lab-tools': alpine-pd-mapper-packaged, alpine-neard-packaged, alpine-test-root-usb0-network. The modem by root services (walleye-modem-by-root-services) builds on this.
+
+Blocked by
+: walleye-osfact-switch-root-handover
 
 About
 : walleye-bootimage
