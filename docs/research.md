@@ -11052,3 +11052,22 @@ About
 
 Material
 : research/walleye-display-s6e3fa5/2026-11-30-defconfig-image/
+
+
+<a id="walleye-display-defconfig-image-run-1-clean-count-stop"></a>
+### walleye-display-defconfig-image-run-1-clean-count-stop
+
+Date
+: 2026-11-30
+
+Brief
+: display-panel-series-defconfig (f954ffb3, no part fragment) run 1, 20261130-185648: boots, DSI bound, panel bound, drm up, SMMU on, signs 0; check 10 stopped on module count 15 vs 12
+
+Question
+: Does the tag /4 display image with no part fragment boot display-boot-clean?
+
+Found
+: From RAM, nothing flashed: left fastboot 15 s, shell answered. passthrough no, smmu_faults 0, rcg_warnings 0, dsi_110 0, connector connected, drm card0 + DSI-1 up, crtc thread yes; devices-deferred.txt holds no deferred device (c994000.dsi bound to msm_dsi, mipi-dsi c994000.dsi.0 bound to panel-samsung-s6e3fa5). The procedure stopped at check 10 only because modules_ok was 15 and [procedures.display-smmu-on-on-the-pixel-2] modules = 12 (the image carries the tag's 15 modules; the item's own proof says 15). The check was not loosened: the want is per procedure, not per image. Way back Android slot b, adb device. pstore console unreadable (no console-ramoops after the way back): not known yet. Used by run 1 of this item. Readings in ~/lab-material/walleye/display-smmu-on-20261130-185648.
+
+About
+: walleye-display-s6e3fa5

@@ -12733,3 +12733,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-11-30-1900-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 11: display-panel-series-defconfig booted from RAM (nothing flashed), every sign clean, stopped only at the module count 15 vs 12; way back Android slot b, adb device; stock kept z21; item walleye-display-defconfig-image-run open, blocked on walleye-display-modules-want-per-image (build)
+
+Considered
+: next: after the count fix rerun walleye-display-defconfig-image-run; then display-late-probe-poll-stripes-rc and fingerprint-spi-hwid; deep-sleep-baseline needs a meter
+
+Rejected
+: setting modules to 15 for the whole procedure: it would fail display-panel-series (12); a hand edit by the keeper: code goes to the builder
+
+About
+: walleye-display-s6e3fa5
