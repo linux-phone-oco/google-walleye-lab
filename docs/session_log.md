@@ -12553,3 +12553,21 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-11-30-1300-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-11-30
+
+Done
+: walleye-keeper run 8: display-smmu-on with display-panel-series-xstub: c994000.dsi BOUND, drm up, connector connected, panel-samsung-s6e3fa5 bound, 12/12 modules, SMMU on, signs 0; nothing flashed; way back Android slot b, adb device; stock kept z21
+
+Considered
+: next: the symbol mdss_dsi0 is the cause, not the groups; builder fixes the board topic / wrapper stub generation and rebuilds the panel series image; xr1..xr6 not needed; dsi pinctrl-names still unread; crtc_active not judged
+
+About
+: walleye-display-s6e3fa5
