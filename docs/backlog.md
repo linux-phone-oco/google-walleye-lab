@@ -16456,10 +16456,7 @@ Status
 : in-progress
 
 Note
-: run 1 stopped at check 10: msm.ko inserted but no drm card0 and no probe line; cause not in the logs; to coordinator
-
-Blocked by
-: walleye-display-panel-series-dtb-diff
+: Ready for one keeper rerun: the procedure now also keeps devices-deferred.txt (debugfs devices_deferred and the driver links of c900000/c901000/c994000/c994400), which says why msm does not probe; read it from the readings, then fix the topic (builder). From run 1: stopped at check 10, no drm card0, no probe line.
 
 About
 : walleye-display-s6e3fa5
@@ -16481,10 +16478,10 @@ Rank
 ### Diff the panel-series display dtb against B-r5-smmu-id's known-good one, and the msm module's OF matches, to name why msm does not probe
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first; then walleye-display-panel-series-boot reruns once.
+: Done 2026-11-30: research walleye-display-panel-series-dtb-diff - the display subtrees and msm.ko's OF aliases match, the dtb is not the cause (not known yet); candidate: a silent -EPROBE_DEFER (ubwc config / smem). display-smmu-on now keeps devices_deferred and the display nodes' driver links as devices-deferred.txt; the rerun is item walleye-display-panel-series-boot.
 
 About
 : walleye-display-s6e3fa5

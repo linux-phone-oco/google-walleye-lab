@@ -36,6 +36,9 @@ const CRTC_THREAD: &str = "card0-crtc0";
 /// What the kernel says of each DSI peripheral (the panel): the driver it is bound to and its devicetree compatible, kept as panel-driver.txt and not judged yet
 /// (no captured text of it; item walleye-display-panel-sign-judge-from-capture writes the judge from the first run's).
 pub const PANEL_DRIVER_COMMAND: &str = "for d in /sys/bus/mipi-dsi/devices/*; do echo \"== $d\"; ls -l \"$d/driver\" 2>&1; cat \"$d/of_node/compatible\" 2>&1 | tr '\\0' ' '; echo; done 2>&1";
+/// Why a driver did not probe: a deferred probe prints nothing in dmesg, the kernel lists it in debugfs `devices_deferred`; with the driver link of the display's nodes.
+/// Kept as devices-deferred.txt and not judged (no captured text of it yet; research walleye-display-panel-series-dtb-diff).
+pub const DEFERRED_COMMAND: &str = "mount -t debugfs none /sys/kernel/debug 2>/dev/null; echo '== devices_deferred'; cat /sys/kernel/debug/devices_deferred 2>&1; for d in c900000.display-subsystem c901000.display-controller c994000.dsi c994400.phy; do echo \"== $d\"; ls -l /sys/bus/platform/devices/$d/driver 2>&1; done";
 /// The phone's own state of the DRM device, saved for the next reading and not judged yet (no captured text of it).
 pub const DRM_STATE_COMMAND: &str =
     "mount -t debugfs none /sys/kernel/debug 2>/dev/null; cat /sys/kernel/debug/dri/0/state 2>&1";
@@ -346,6 +349,8 @@ impl DisplaySmmu {
             d.lab.save("drm-state.txt", &redact(&state))?;
             let panel = sh.run(PANEL_DRIVER_COMMAND, Duration::from_secs(10))?;
             d.lab.save("panel-driver.txt", &redact(&panel))?;
+            let deferred = sh.run(DEFERRED_COMMAND, Duration::from_secs(10))?;
+            d.lab.save("devices-deferred.txt", &redact(&deferred))?;
             let signs = Signs {
                 row,
                 passthrough: command_line_has_passthrough(&dmesg),
@@ -647,6 +652,16 @@ mod tests {
             .map(|l| format!("{l}\n"))
             .collect();
         assert_eq!(panel_sign(&no_bind), Some(false));
+    }
+
+    #[test]
+    fn the_procedure_reads_why_a_probe_was_deferred_and_keeps_it() {
+        // source: research walleye-display-panel-series-dtb-diff (a deferred probe prints nothing in dmesg; the kernel lists it in debugfs devices_deferred)
+        assert!(DEFERRED_COMMAND.starts_with("mount -t debugfs none /sys/kernel/debug"));
+        assert!(DEFERRED_COMMAND.contains("/sys/kernel/debug/devices_deferred"));
+        assert!(DEFERRED_COMMAND.contains("c900000.display-subsystem"));
+        let own = source("src/display_smmu.rs");
+        assert!(own.contains("d.lab.save(\"devices-deferred.txt\""));
     }
 
     #[test]
