@@ -17245,4 +17245,4 @@ Proof
 : bin/install-osfact.sh pins 0.18.1 (CI stand-ins updated); parts/nfc wants neard (and nfctool) and enables neard; osfact check passes on it; the root packs twice equal and holds neard, nfctool and the neard service link; the four osfact host tests pass
 
 Rank
-: 10
+: 9
