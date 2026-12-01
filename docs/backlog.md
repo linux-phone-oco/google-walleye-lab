@@ -18785,10 +18785,10 @@ Rank
 ### The proven/1 kernel built from [lists.proven] (tag int/walleye/proven/v7.3/1, LOCALVERSION -proven-1) and its osfact image (the composed root), declared with its recipe
 
 Status
-: open
+: done
 
 Note
-: walleye-proven-list (keeper) has no image to boot: no proven tag or image exists in device.toml (coordinator 2026-12-02). proven/1 is the six topics of the composed touch tag (#1739), so this is the touch-composed composition re-tagged as the proven list with its LOCALVERSION; the root is touch-composed's osfact root. NFC is not on proven/1 (it joins by kernel propose).
+: Done 2026-12-02: tag int/walleye/proven/v7.3/1 (tree equal to ufs-off-display-touch/1), release 7.3.0-proven-1-00023-g20c66a9f6063 (the mark is before the commit: setlocalversion), [images.proven-1] boot.img 77976778 (kernel 879ea94f, dtb 5d1d1d01, ramdisk 2f037c1e, root equal to touch-composed's), packed twice equal; tests/host/proven-1-image.sh passes. NEVER BOOTED: the keeper's walleye-proven-list run is next; the tag is published when it passes. Research walleye-proven-1-image-built.
 
 About
 : walleye-bootimage

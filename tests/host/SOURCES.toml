@@ -187,6 +187,9 @@ unsourced = "made-up dtbs stand for the vendor overlay"
 [scripts."overlay-collisions.sh"]
 source = "research:walleye-dtbo-overlay-merge-why-how-it-stands"
 
+[scripts."proven-1-image.sh"]
+source = "research:walleye-proven-1-image-built"
+
 [scripts."part-compare-selftest.sh"]
 unsourced = "its gpio, regulator, dt and dmesg captures are typed: no Android and our-kernel pair of part reads (tests/host/part-compare.d/touch.list) was printed yet (not known yet; a keeper capture is asked in item walleye-phone-text-captures)"
 
