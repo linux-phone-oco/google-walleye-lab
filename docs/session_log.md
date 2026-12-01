@@ -13222,3 +13222,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-research-bringup-on-the-composed-base"></a>
+### Research: bring-up on the composed base, walleye's half
+
+Entry date
+: 2026-12-01
+
+Done
+: The composed-base research (docs decision 2026-12-01-bringup-on-the-composed-base) lands its walleye half: the failing check tests/health/base/composed-base.sh (the image is the last proven composition plus at most one part brought up, read from the composition file osfact will write; fails on every image today) with tests/host/composed-base-selftest.sh (7 cases, in CI); backlog walleye-composed-base-root-login, walleye-composed-base-health-in-root, walleye-composed-base-watch-run, walleye-modem-on-composed-base; walleye-proven-list re-ranked 14 -> 9 and blocked by the touch composed run (its list becomes proven/1). Touch stays first (the decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen is the first case); the modem's isolated run stays as its first light, its proof moves to the base.
+
+Considered
+: Putting the generic check in lab-tools' suite now: lab-tools lands only through its builder, so the lift is lab-tools row health-composed-base-check-lifted.
+
+Rejected
+: Re-ordering the modem before touch: touch is the author's own ask and already built toward the base; the modem's isolated run needs no person and can run while builders work.
+
+About
+: walleye-bootimage

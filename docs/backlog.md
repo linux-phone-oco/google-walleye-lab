@@ -16094,10 +16094,10 @@ Status
 : open
 
 Note
-: Lab-tools #547 (kernel-proven-list-gate, out with the next lpoco-bringup release via install-bringup.sh): the keeper's fastboot boot of the candidate tag writes the health csv (check,result,run,tag), then lpoco-bringup kernel propose --health moves [lists.proven] to N+1 only if every check passes; a refusal leaves it at N. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 2; every later topic change goes through lab-tools' kernel-proven-list-gate (docs) and is refused on a conflict, a build failure or a failing proven check. The phone run is the keeper's: fastboot boot only, never flash.
+: Lab-tools #547 (kernel-proven-list-gate, out with the next lpoco-bringup release via install-bringup.sh): the keeper's fastboot boot of the candidate tag writes the health csv (check,result,run,tag), then lpoco-bringup kernel propose --health moves [lists.proven] to N+1 only if every check passes; a refusal leaves it at N. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 2; every later topic change goes through lab-tools' kernel-proven-list-gate (docs) and is refused on a conflict, a build failure or a failing proven check. The phone run is the keeper's: fastboot boot only, never flash. | 2026-12-01 research bringup-on-the-composed-base (docs decision 2026-12-01-bringup-on-the-composed-base): rank 14 -> 9, blocked by walleye-touch-composed-guided-run instead of the whole of walleye-parts-into-topics. The touch composed image (board + display + touch topics) is the first composed base: when its guided run passes, its list becomes [lists.proven] N=1 and every later part enters by kernel propose; NFC (nfc-defconfig run 2 passed) joins next, the modem after its first light; UFS stays in parts-into-topics.
 
 Blocked by
-: walleye-parts-into-topics
+: walleye-touch-composed-guided-run
 
 About
 : walleye-bootimage
@@ -16112,7 +16112,7 @@ Proof
 : tests/health/base/kernel-from-proven-list.sh passes on the phone together with display-boot-clean, nfc-present, modem-up and ufs-sustained-read in one boot
 
 Rank
-: 14
+: 9
 
 
 <a id="walleye-board-topic"></a>
@@ -17570,3 +17570,109 @@ Rank
 
 Witness
 : person
+
+
+<a id="walleye-composed-base-root-login"></a>
+### The osfact root is a named connection with a login (ssh, the test-image key), so lpoco lab suite, health and watch read the composed base
+
+Status
+: open
+
+Note
+: docs decision 2026-12-01-bringup-on-the-composed-base (point 3). Today [connection] says transport telnet, login none (decision walleye-declare-transport-login), so lpoco lab suite and watch say 'not applicable' on every image; the osfact root already answers ssh as root with the test-image key ([install.root_connection], decision 2026-11-30-walleye-test-images-get-their-own-ssh-key). Declare it as [connections.root] (decision 2026-11-26-a-phone-that-boots-more-than-one-system-declares) with transport ssh and the key's login, moving the lpoco-lab pin if the release that reads a key login is newer; ask lab-tools by a docs row if no release reads a key login. The ramdisk images keep telnet, login none.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: bin/check-device-toml.sh passes; lpoco lab manifest check reads [connections.root]; a dry run of lpoco lab suite latest on that connection no longer says 'not applicable' (the run itself is walleye-composed-base-watch-run)
+
+Rank
+: 9
+
+
+<a id="walleye-composed-base-health-in-root"></a>
+### The osfact root carries lpoco-health and walleye's own checks (a lab part: the package from our apk repository, tests/health, health.env from device.toml), so the root runs the suite after every boot
+
+Status
+: open
+
+Note
+: docs decision 2026-12-01-bringup-on-the-composed-base (point 3). lpoco-health is an Alpine package of the conveyor (decision 2026-11-17-health-ships-as-a-package) and osfact's shared Alpine takes our repository (docs log 2026-12-01-distribution-takes-our-repository), so the root gets it as a package named by a lab part (parts/lab/health.toml), not as a rootless static build (item walleye-install-rootfs-health-binary is that older way; it can close once this lands). OpenRC has no systemd timer: the part names an OpenRC service or local.d script that runs lpoco-health once after boot (lab-tools row health-openrc-after-boot if the package has none). The part's checks include tests/health/base/composed-base.sh and kernel-from-proven-list.sh.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: tests/host/osfact-alpine-profile.sh (or a new host test) passes: the packed root holds /usr/bin/lpoco-health, its lib, walleye's base checks and an enabled after-boot service; the image equals its recipe
+
+Rank
+: 9
+
+
+<a id="walleye-composed-base-watch-run"></a>
+### One keeper run of the composed base under lpoco lab watch: every proven part's check and composed-base pass, the watch says nothing; the report gathered
+
+Status
+: open
+
+Note
+: docs decision 2026-12-01-bringup-on-the-composed-base (points 1-3). The composed base: osfact's image of [lists.proven] (tag int/walleye/proven/v7.3/N) with the root of the proven parts; the keeper boots it from RAM by osfact's one command, nothing flashed, lpoco lab watch running on the lab. A well boot prints nothing; then the keeper takes one part's check away (lpoco-health off TEST --reason) or boots a known-bad image to see the watch say one line and its ntfy message (lab-tools row health-watch-notifies-a-change), and back to well. Unattended (no witness).
+
+Blocked by
+: walleye-composed-base-root-login,walleye-composed-base-health-in-root,walleye-proven-list
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: tests/health/base/composed-base.sh and kernel-from-proven-list.sh pass on the phone with every proven part's check in the same report; lpoco lab watch printed nothing for that boot and one line for the changed one; the way back ends in Android
+
+Rank
+: 10
+
+
+<a id="walleye-modem-on-composed-base"></a>
+### The modem joins the composed base: [lists.proven] + topic/walleye-modem, the root with the modem part's services; modem-up passes with every proven part's check, then kernel propose takes it to proven N+1
+
+Status
+: open
+
+Note
+: docs decision 2026-12-01-bringup-on-the-composed-base (point 4: the modem's isolated run walleye-modem-image-run stays as its first light, needing no person; its proof as a part is on the base). The composition: the proven list plus the modem topic, osfact's image with parts/modem.toml (needs qcom/modem-userland). On a pass: lpoco bringup kernel propose --health with this run's csv tags proven N+1 (lab-tools kernel-proven-list-gate).
+
+Blocked by
+: walleye-modem-image-run,walleye-composed-base-watch-run
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: on the composed base plus the modem: tests/health/base/modem-up.sh and composed-base.sh (modem the one unproven part) pass, every proven part's check passes in the same report, ModemManager runs, the way back ends in Android; then [lists.proven] names topic/walleye-modem known-good with this run
+
+Rank
+: 11

@@ -58,6 +58,9 @@ source = "file:tests/fixtures/phone-text/power-supply-facts-ufs-root-20261125-04
 [scripts."charger-typed-selftest.sh"]
 unsourced = "a cable-out reading, a charger of another type and each probe fault were never printed by our phone: typed text, not known yet from a phone"
 
+[scripts."composed-base-selftest.sh"]
+unsourced = "the composition file's shape is proposed by docs decision 2026-12-01-bringup-on-the-composed-base (lab-tools backlog osfact-image-says-its-composition): no osfact build and no phone has written one yet, so its roots are made-up, not known yet from a phone"
+
 [scripts."display-at-boot-init.sh"]
 source = "research:walleye-display-at-boot-b1-built"
 
