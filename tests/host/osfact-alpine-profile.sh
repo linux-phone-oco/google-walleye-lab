@@ -1,6 +1,6 @@
 #!/bin/sh
 # walleye-profile-drops-script-glue, run on the lab host: does walleye's Alpine root pack, since osfact 0.18.1, from the ONE Alpine distribution file of lab-tools plus
-# this lab's parts (core, modem, nfc, lab/usb-access) and the commons' qcom/modem-userland, with no hand script glue (no profile of its own, no [[file]] of a distribution, no
+# this lab's parts (core, modem, nfc, lab/usb-access, lab/console-font) and the commons' qcom/modem-userland, with no hand script glue (no profile of its own, no [[file]] of a distribution, no
 # [[link_list]], no user entry)? Passes only when (1) rootfs/osfact-alpine.toml is gone and no file of rootfs/ is a distro profile, (2) `osfact pack now` built its root twice equal
 # (its own line "built twice: equal") and two packs agree on every sha256 (rootfs.img, boot.img, root.tar.gz), (3) root.tar.gz holds /sbin/init, no /etc/machine-id (absent for OpenRC since osfact 0.18.1, lab-tools #617), the messagebus user in
 # etc/passwd (made by dbus's own install script under the emulator, never typed), and - for each service a part names (modemmanager, rmtfs, tqftpserv, neard, dnsmasq) and each base
@@ -45,6 +45,8 @@ for p in lab/usb-access; do
   awk '/^\[\[file\]\]/{e=1;next} /^\[/{e=0} e&&$1=="path"{gsub(/"/,"",$3);print $3}' "$HERE/parts/$p.toml"
 done > "$OUT/files"
 for b in ./usr/libexec/nfc/neard ./usr/bin/nfctool; do grep -qxF "$b" "$OUT/root.list" || say fail "the nfc part's $b is not in root.tar.gz (neard 0.20 built --enable-tools: lab-tools packaging/neard/APKBUILD)"; done
+# the console font part: kbd's setfont and Terminus 16x32 (Alpine index of 2026-12-01: kbd holds usr/sbin/setfont, font-terminus holds usr/share/consolefonts/ter-v32n.psf.gz), which the guided touch test sets on tty1
+for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz; do grep -qE "^$b( -> .*)?\$" "$OUT/root.list" || say fail "the console font part's $b is not in root.tar.gz (parts/lab/console-font.toml: kbd, font-terminus)"; done
 [ -s "$OUT/files" ] || say fail "no [[file]] read from the lab's parts"
 while read -r path; do
   grep -qxF "./$path" "$OUT/root.list" || say fail "file $path is not in root.tar.gz"

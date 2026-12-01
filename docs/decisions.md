@@ -5438,3 +5438,37 @@ Scope
 
 Tracked by
 : walleye-touch-composed-guided-run
+
+
+<a id="2026-12-01-walleye-guided-test-starts-on-a-touch-and-reads-at-arms-length"></a>
+### 2026-12-01-walleye-guided-test-starts-on-a-touch-and-reads-at-arms-length
+
+Date
+: 2026-12-01
+
+Brief
+: The guided touch test sets Terminus 16x32 on tty1, starts on a touch anywhere, shows few words and a drawn target, and calls him by ntfy first
+
+Decision
+: The test is paced by the author, not by a clock he cannot see: (1) the root carries kbd and font-terminus (parts/lab/console-font.toml) and the procedure sets ter-v32n on tty1 before the first screen, a failure stopping the run; (2) the first screen says TOUCH ANYWHERE TO START and nothing is asked before that touch (45 s; none means no step was run); (3) each ask is at most four words with its corner drawn as a block of # (or an arrow line for the swipe), no seconds on the glass, 25 s from its showing; (4) each verdict is PASS or FAIL with two or three words for why, held 3 s, and a touch made while it shows is discarded, not taken as the next answer; (5) before the reader starts, the attended library's prompt (ntfy to his phone, answered ok) says the test is coming about 20 s later and what comes first.
+
+Why
+: The author, 2026-12-01, during run 20: 'i saw the test on the screen but could not read what it says in time and touched the screen randomly'. The asks showed and the touch reached the host, so the screen and the touch worked; the console font, the wording and the 20 s clock did not fit a person.
+
+Rejected
+: A countdown on the glass: adds words and pressure, and the clock is generous now. Pushing a font file from the host over the shell: needs setfont on the phone anyway and a binary push through a telnet line. A font in the ramdisk: every image would be rebuilt for one test. A hold-time rule for strays (ignore touches inside N ms of the verdict): the touch node's lines are stamped on arrival, so the discard is exact. A one-way ntfy: the library has only prompts, and his ok also says the phone is in his hand.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-console-font-in-alpine
+
+Amends
+: 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen
+
+Scope
+: walleye guided touch test; the touch-composed image's root
+
+Tracked by
+: walleye-touch-guided-test-readable-his-pace

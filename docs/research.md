@@ -11515,3 +11515,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-console-font-in-alpine"></a>
+### walleye-console-font-in-alpine
+
+Date
+: 2026-12-01
+
+Brief
+: Alpine's kbd holds usr/sbin/setfont and font-terminus holds ter-v32n.psf.gz (Terminus 16x32); our busybox and the host have no setfont or terminus
+
+Question
+: Does the osfact Alpine root carry a large console font and the tool to set it, for the guided touch test on tty1?
+
+Found
+: Read from the Alpine edge aarch64 index and the two packages themselves (2026-12-01): kbd 2.10.0-r0 (main) lists usr/sbin/setfont; font-terminus 4.49.1-r4 (main) lists usr/share/consolefonts/ter-132n, ter-v32n and the bold psf.gz files (v32 is 16x32: about 67 columns by 60 rows on the 1080x1920 glass). Our static busybox-arm64 (walleye-build) lists no setfont or loadfont applet, and the lab host has no terminus. So the root needs a part naming kbd and font-terminus: parts/lab/console-font.toml, now in the pack's WITH list. NOT KNOWN YET: that setfont changes the font on the phone's tty1 (the framebuffer console on the DRM fbdev); the next keeper run reads it.
+
+About
+: walleye-bootimage

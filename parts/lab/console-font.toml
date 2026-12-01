@@ -1,0 +1,6 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/main/osfact/schema/part.schema.json
+# Source: the Alpine package index of 2026-12-01 (dl-cdn.alpinelinux.org/alpine/edge, aarch64): kbd 2.10.0-r0 holds usr/sbin/setfont; font-terminus 4.49.1-r4 holds
+# usr/share/consolefonts/ter-v32n.psf.gz (Terminus 16x32). The guided touch test (procedures/touch-guided-on-the-pixel-2.rs, [procedures.touch-guided-on-the-pixel-2] font)
+# sets it on tty1 before its first screen, so the asks are readable from arm's length (item walleye-touch-guided-test-readable-his-pace).
+for = "the lab's readable console: a large console font the guided touch test sets on tty1 (kbd's setfont, Terminus 16x32)"
+packages = ["kbd", "font-terminus"]

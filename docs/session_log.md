@@ -13321,3 +13321,24 @@ Done
 
 Considered
 : next: walleye-touch-composed-guided-run with the author at the glass; modem-image-run (ready, no witness); tqftpserv at boot; fingerprint-spi-hwid. Class: an image added to [images] must also be in [kernels] test and have its SHA256SUMS line - the check-device-toml did not catch either.
+
+---
+
+
+<a id="2026-12-01-builder-guided-touch-readable"></a>
+### The guided touch test readable at his pace
+
+Entry date
+: 2026-12-01
+
+Done
+: The guided test now sets Terminus 16x32 on tty1, starts on a touch anywhere (45 s, nothing asked before it), shows at most four words per ask with its corner drawn, starts each ask's 25 s clock when its text is up, shows PASS/FAIL and two or three words for 3 s and discards touches made meanwhile, and is announced by a prompt to his phone (answered ok) about 20 s before the first screen. Part lab/console-font (kbd, font-terminus) joins the pack's WITH and the root check. 643 crate tests pass; the procedure's dry run lists the call before the reader.
+
+Considered
+: Where the font could come from (Alpine's two packages, found by reading the index and packages); how to tell a stray touch (arrival stamps).
+
+Rejected
+: A countdown on the glass; a pushed font; a ramdisk font; draining by a hold-time rule (see the decision).
+
+About
+: walleye-bootimage
