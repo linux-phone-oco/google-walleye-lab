@@ -17196,10 +17196,10 @@ Rank
 ### One keeper run: the nfc-defconfig image, nfc-present
 
 Status
-: open
+: done
 
 Note
-: Image nfc-defconfig (sha256 673a4ca3f6e5da3e943b2e75cdca70525687f777d464f821ed155e48b086eaf2, tag int/walleye/ufs-off-nfc/v7.3/1), built and host-checked, never booted: NOT KNOWN YET. A pass retires build/walleye-nfc.config and dt/msm8998-google-walleye-nfc.dtso (item walleye-parts-into-topics, the NFC part).
+: run 1 2026-12-01: image boots, proof nfc-present FAILED (insmods fail, errno unseen); see research walleye-nfc-defconfig-image-run-insmod-fails
 
 Blocked by
 : walleye-nfc-procedure-takes-an-image-key
@@ -17243,3 +17243,28 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-nfc-init-insmod-errno"></a>
+### Walleye init prints insmod's errno; then rerun the nfc-defconfig image
+
+Status
+: open
+
+Note
+: From run 1 (research walleye-nfc-defconfig-image-run-insmod-fails): five silent insmod failures, errno unseen.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: host test: the init's failure line carries the errno; one rerun of nfc-boot with WALLEYE_BOOT_IMAGE=nfc-defconfig names why insmod fails
+
+Rank
+: 5

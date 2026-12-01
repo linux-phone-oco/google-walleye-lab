@@ -1,0 +1,30 @@
+---gpio-before
+ gpio12  : in  high func0 2mA pull down
+ gpio92  : in  low  func0 2mA pull down
+ gpio93  : in  low  func0 2mA pull down
+ gpio116 : in  low  func0 2mA pull down
+---open
+walleye-nfc-up: the kernel has no family "nfc": errno 2 (No such file or directory (os error 2))
+rc=1
+---gpio-after
+ gpio12  : in  high func0 2mA pull down
+ gpio92  : in  low  func0 2mA pull down
+ gpio93  : in  low  func0 2mA pull down
+ gpio116 : in  low  func0 2mA pull down
+---i2c
+i2cdetect: warning: can't use SMBus quick write command, will skip some addresses
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:                                                 
+10:                                                 
+20:                                                 
+30: -- -- -- -- -- -- -- --                         
+40:                                                 
+50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+60:                                                 
+70:                                                 
+---clock
+    ln_bb_clk3_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+---end
