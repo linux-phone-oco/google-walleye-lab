@@ -11408,3 +11408,22 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-01-modem-image/
+
+
+<a id="walleye-touch-image-run-author-touched-witness"></a>
+### walleye-touch-image-run-author-touched-witness
+
+Date
+: 2026-12-01
+
+Brief
+: touch-defconfig run 19: the author says he swiped and tapped the glass (witness: TOUCHED); the reader's own count was not taken, so the item is not proven
+
+Question
+: Did the touch-defconfig image's reader see the author's swipe and taps?
+
+Found
+: Run 19 (two tries, 2026-12-01 13:24 and 13:29) booted touch-defconfig from RAM; the touch controller was listed and EVENTS-READY shown. The run's ask went unanswered, so it stopped before 'a touch made events' counted the reader's files and went the way back. The author later said, in the Top's chat: 'TOUCHED' - he swiped and tapped during the run (relayed by the Top). That is his witness, not the reader's count: events counted not known yet. A re-run answered in time, or reading the saved reader files if kept, settles it.
+
+About
+: walleye-bootimage
