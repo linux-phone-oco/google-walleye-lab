@@ -11534,3 +11534,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-touch-guided-rehearsal-run-passes-font-unread"></a>
+### walleye-touch-guided-rehearsal-run-passes-font-unread
+
+Date
+: 2026-12-01
+
+Brief
+: Run 21: touch-composed guided test ran 17/17 with nobody asked; 5 guide steps passed on 351 EV_ABS events; the font was not read; the start step did not time out
+
+Question
+: Does setfont take on tty1 and does the guided test time out unattended (item walleye-touch-guided-rehearsal-unattended)?
+
+Found
+: bin/attended run touch-guided-on-the-pixel-2 (WALLEYE_BOOT_IMAGE=touch-composed, notify pinned to nowhere, --answer-limit 300). Run A stopped at ask 11 because my answer text was not a plain ok (keeper error); way back worked. Run B, plain ok written by the keeper: EVENTS-READY, all 5 guide steps pass, 436 reader lines, 351 EV_ABS events, way back to Android. Contrary to the item's expectation (start times out with nobody touching) the steps passed: someone may have touched the glass, or the reader counts noise as touches - not known yet. The run's log does not show setfont's exit or the fbcon font, so the 16x32 clause is not known yet; the ask on tty1 was not seen by eye. Needs a read of the font from the phone (setfont -v or /sys/class/graphics/fbcon) added to the procedure, and a check that untouched glass gives no pass.
+
+About
+: walleye-bootimage

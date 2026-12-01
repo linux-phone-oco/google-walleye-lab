@@ -13363,3 +13363,18 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-2000-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-01
+
+Done
+: walleye-keeper run 21, item walleye-touch-guided-rehearsal-unattended (partial): touch-composed ran 17/17 from RAM, way back worked; phone on Android slot b by adb, stock kept, nothing flashed. Keeper error: first run stopped at ask 11 on a non-plain answer; rerun ok. Open: passes without a witnessed touch; font not read.
+
+Considered
+: next: add a font read (setfont -v / fbcon) and a no-touch control to the guided procedure; then walleye-touch-composed-guided-run with the author; modem-image-run (ready).
