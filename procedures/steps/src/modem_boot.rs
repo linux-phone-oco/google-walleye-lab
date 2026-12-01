@@ -434,6 +434,11 @@ impl ModemBoot {
         }
     }
 
+    /// The test image the run boots (its `[images.NAME]`): the procedure table's, or the one WALLEYE_BOOT_IMAGE names.
+    pub fn kernel(&self) -> String {
+        self.s.image_name.clone()
+    }
+
     pub fn shared(&self) -> &RootfsBoot {
         self.base.shared()
     }
@@ -1297,8 +1302,10 @@ mod tests {
             assert!(text.contains("the_firmware_is_the_declared_tar"));
             assert!(text.contains("the_rootfs_is_the_declared_tar"));
         }
-        assert!(real.contains("Settings::for_modem_boot()"));
-        assert!(rehearsal.contains("Settings::for_rehearse_modem_boot()"));
+        assert!(real.contains("boot_image::override_from_process_env(\"modem\")"));
+        assert!(rehearsal.contains("boot_image::override_from_process_env(\"modem\")"));
+        assert!(real.contains("Settings::for_modem_boot(image)"));
+        assert!(rehearsal.contains("Settings::for_rehearse_modem_boot(image)"));
     }
 }
 
@@ -1434,5 +1441,46 @@ mod mmcli_tests {
             !kept.contains("356938035643809") && kept.contains("<id masked>"),
             "{kept}"
         );
+    }
+}
+
+#[cfg(test)]
+mod image_key_tests {
+    use crate::boot_image::the_name_is_a_declared_test_image;
+
+    fn device_toml() -> String {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml");
+        std::fs::read_to_string(path).unwrap()
+    }
+
+    /// The names the entry accepts from WALLEYE_BOOT_IMAGE are read from the lab's own device.toml: the declared modem image, the modem-defconfig image, and not a misspelling.
+    #[test]
+    fn the_modem_boot_accepts_each_declared_modem_image_and_refuses_a_typo() {
+        let toml = device_toml();
+        for name in ["modem", "modem-defconfig"] {
+            assert_eq!(
+                the_name_is_a_declared_test_image(name, &toml),
+                Ok(()),
+                "{name}"
+            );
+        }
+        let refused = the_name_is_a_declared_test_image("modem-defconfg", &toml).unwrap_err();
+        assert!(
+            refused.contains("is not a test image of this lab"),
+            "{refused}"
+        );
+    }
+
+    /// The tables' declared image is the known-good one, so an unset WALLEYE_BOOT_IMAGE walks `modem` as before.
+    #[test]
+    fn both_procedure_tables_keep_modem_as_the_default() {
+        let raw: toml::Value = device_toml().parse().unwrap();
+        for table in [
+            "modem-boot-on-the-pixel-2",
+            "rehearse-modem-boot-on-the-pixel-2",
+        ] {
+            let image = raw["procedures"][table]["image"].as_str();
+            assert_eq!(image, Some("modem"), "{table}");
+        }
     }
 }

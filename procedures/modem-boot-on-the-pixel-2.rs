@@ -6,6 +6,7 @@
 //! run's folder (push.txt, modem-up.txt, read.txt, dmesg.txt, daemon-logs.txt, verdict.txt) for the research row. Then the way back is the shared one (`reboot -f` on the image's shell, `fastboot reboot`); the card,
 //! the boot chain and the slots' flags are read before and after and must be equal.
 //!   procedures/modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.modem-boot-on-the-pixel-2], [images.modem])
+//!   WALLEYE_BOOT_IMAGE=modem-defconfig procedures/modem-boot-on-the-pixel-2.rs   (another declared test image: no hand edit of device.toml; the firmware and rootfs tars are the same)
 //!
 //! ```cargo
 //! [dependencies]
@@ -15,12 +16,13 @@
 
 use walleye_tries::lpoco_attended::prelude::*;
 use walleye_tries::modem_boot::ModemBoot;
-use walleye_tries::{settings::{Settings, MODEM_BOOT_PROCEDURE}, watch};
+use walleye_tries::{boot_image, settings::{Settings, MODEM_BOOT_PROCEDURE}, watch};
 
 
 fn main() {
     let _run = procedure(MODEM_BOOT_PROCEDURE, "google-walleye");
-    let b = ModemBoot::new(Settings::for_modem_boot()); // every key from device.toml, read here
+    let image = boot_image::override_from_process_env("modem").unwrap_or_else(|e| panic!("{e}")); // WALLEYE_BOOT_IMAGE names another declared test image, e.g. modem-defconfig
+    let b = ModemBoot::new(Settings::for_modem_boot(image)); // every key from device.toml, read here
     let root = b.shared();
     let args: Vec<String> = std::env::args().skip(1).collect();
     if watch::watches(&args) {
@@ -38,7 +40,7 @@ fn main() {
     check_from("the card is read from Android: its partition tables and the root partition", "research:walleye-stop-stage1-check-17-three-answers", root.the_card_is_read_before());
     step("take the phone to fastboot", root.phone_is_in_fastboot());
     check_from("the slots' flags are read", "research:walleye-rootfs-boots-run-5-passed", root.the_slot_flags_are_read());
-    step("boot the modem image from memory, nothing flashed", b.boot_the_image());
+    step(&format!("boot {} once from memory, nothing flashed", b.kernel()), b.boot_the_image());
     check_from("the gadget is up and the shell answers", "research:walleye-modem-image-built", b.the_gadget_is_up());
     check_from("the firmware tar is pushed and the phone unpacked it", "research:walleye-modem-image-built", b.the_firmware_is_pushed());
     check_from("modem-up checks the set and starts qrtr-ns, tqftpserv and rmtfs", "research:walleye-modem-image-built", b.the_modem_is_started());

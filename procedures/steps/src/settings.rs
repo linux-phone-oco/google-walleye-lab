@@ -405,16 +405,21 @@ impl Settings {
         s
     }
 
-    /// The modem boot's settings (item walleye-modem-firmware-push-procedure), read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_modem_boot() -> Settings {
-        Settings::read_linked(Try::ModemBoot, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
+    /// The modem boot's settings (item walleye-modem-firmware-push-procedure), read from the device's `device.toml` (call after `procedure(...)`); `image` is the choice the entry resolved (WALLEYE_BOOT_IMAGE).
+    pub fn for_modem_boot(image: Option<String>) -> Settings {
+        Settings::read_linked(
+            Try::ModemBoot,
+            &|k| dev(k).to_string(),
+            &|k| match (k, &image) {
+                ("image", Some(name)) => name.clone(), // in place of the declared image
+                _ => proc(k).to_string(),
+            },
+        )
     }
 
     /// The modem boot's rehearsal reads the boot's own keys and keeps its own folder (the real run's refuses a folder with files).
-    pub fn for_rehearse_modem_boot() -> Settings {
-        let mut s = Settings::for_modem_boot();
+    pub fn for_rehearse_modem_boot(image: Option<String>) -> Settings {
+        let mut s = Settings::for_modem_boot(image);
         s.out = s.out_dir("modem-boot-rehearsal");
         s
     }
