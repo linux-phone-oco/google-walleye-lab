@@ -17999,6 +17999,9 @@ Status
 Note
 : From keeper run 22 (PRs 1722, 1723): walleye-console-readable-read-today could not run - its root lacks modetest, and osfact is not installed on the keeper's side; the read item named this repack as a step before it, which is a builder's. docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot.
 
+Waits
+: lab-tools lpoco-console-scale-delivered (osfact 0.26.1's commons part console/readable, its apk not delivered yet; orchestration 2026-12-01): console/readable replaces parts/lab/console-font, so the repack takes it and modetest together, and names the part only after the apk lands
+
 About
 : walleye-bootimage
 
