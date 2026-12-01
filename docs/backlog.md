@@ -6534,6 +6534,9 @@ Status
 Note
 : From walleye-deep-sleep-way. Needs a meter and the author's hands for the baseline; after the PMIC watchdog proof. Rank 23 set 2026-11-19 by the coordinator, after the display and the attended tries. Its firmware (the phone's own) reaches the test ramdisk from ~/lab-material, never git; no UFS-on image (the gate stays).
 
+Waits
+: a current meter and the author's hands for Android's baseline; no one-command procedure yet (keeper 2026-12-01)
+
 Blocked by
 : walleye-ufs-readonly
 
@@ -6551,6 +6554,9 @@ Proof
 
 Rank
 : 23
+
+Witness
+: person
 
 
 <a id="walleye-fingerprint-identify"></a>
@@ -15935,7 +15941,7 @@ Note
 : Decision 2026-11-28-test-image-boots-its-root-by-a-real-init: neard is Alpine's (community 0.20); walleye-nfc-up is kept as the bring-up probe until neard is measured here. | Coordinator 2026-12-01: the wait on lab-tools alpine-test-root-runs-its-services is met for this run: its neard piece is packaged (osfact 0.18.1, lab-tools #623) and #1646's root holds neard, nfctool and the neard link; run 14 (PR 1638) showed the root's OpenRC services start on walleye. That item's pd-mapper and usb0 pieces do not bear on this run.
 
 Blocked by
-: walleye-root-nfc-part
+: walleye-nfc-neard-procedure
 
 About
 : nfc
@@ -17268,3 +17274,28 @@ Proof
 
 Rank
 : 5
+
+
+<a id="walleye-nfc-neard-procedure"></a>
+### A one-command procedure for the neard run: the osfact NFC image boots its root, neard starts, nfctool polls nfc0
+
+Status
+: open
+
+Note
+: From keeper 2026-12-01 (no run made): walleye-nfc-by-neard had no prepared program - neard appears in no procedure or device.toml. Model it on osfact-display-nfc-on-the-pixel-2 / the run-16 nfc-defconfig image procedure (#1654); the root from #1646 holds neard, nfctool and the neard link. RAM boot only, nothing flashed.
+
+About
+: nfc
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: the procedure's rehearse passes on the host (image sha256 in device.toml, the root holds neard and nfctool, the steps named: boot from RAM, nfc-present, rc-service neard status, nfctool -d nfc0 -p, way back)
+
+Rank
+: 9
