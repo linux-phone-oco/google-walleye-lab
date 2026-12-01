@@ -18603,10 +18603,10 @@ Rank
 ### Unattended keeper run of the readable guided test on touch-composed with the font root: setfont takes, the start ask shows large, nobody touches, the way back
 
 Status
-: open
+: in-progress
 
 Note
-: Attended only when one command (the lane's rule): the font root (#1710, rootfs cb61c5a8) has never booted and setfont on the phone is not known yet. This run proves it before the author is called for walleye-touch-composed-guided-run; it does not call him. If the procedure cannot run without its ntfy call, the keeper reads how to hold it (LPOCO_ATTENDED_NOTIFY pinned to nowhere for this run) before starting.
+: run 21: boots, reader, 5 steps pass (351 events, nobody asked to touch - source not known yet), way back ok; font 16x32/setfont not read; research walleye-touch-guided-rehearsal-run-passes-font-unread
 
 About
 : walleye-bootimage
