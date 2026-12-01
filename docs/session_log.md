@@ -13474,3 +13474,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-docs-0-21-0-pin-item-read-back-done"></a>
+### Docs 0.21.0 pin item read back done
+
+Entry date
+: 2026-12-01
+
+Done
+: Item walleye-device-layer-to-docs-0-21-0 was already carried out by #1731 (build: docs 0.21.0); read devicebase.toml, ikb help step and the tag v0.21.0 on main, marked the item done.
+
+Rejected
+: Running follow.sh again: the pin and generic files already equal 0.21.0, a second run could only restate them.
+
+About
+: walleye-bootimage
