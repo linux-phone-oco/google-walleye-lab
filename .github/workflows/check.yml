@@ -117,6 +117,17 @@ jobs:
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
+  dtb-rename:
+    name: the rename tool gives one node a new name, its children, label and symbol following (text proofs; the image is read on the lab host by tests/host/i2c-qup-after-merge.sh)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tests, fmt, clippy
+        run: |
+          cd tools/walleye-dtb-rename
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
   dtb-overlay-targets:
     name: the overlay-targets tool names the real DSI host in the panel series' dtb and passes the symbol image and the known-good dtb (text captured from the images)
     runs-on: ubuntu-latest

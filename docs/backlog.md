@@ -17308,10 +17308,10 @@ Rank
 ### The touch image from tag ufs-off-touch/1: the QUP node renamed so the overlay cannot overwrite it, the RMI4 modules in the ramdisk
 
 Status
-: open
+: done
 
 Note
-: From research walleye-touch-topic-built: renaming blsp1_i2c5 together with its touch child is the design point (a dtb text pass vs other). The tag is local, unpublished; its worktree ~/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-touch-v7.3-1 stays for the build. Then retire the RMI4 lines of build/walleye.config and dt/'s touch block as the NFC part did.
+: Done 2026-12-02: image touch-defconfig de62d24f from tag ufs-off-touch/1, no dt/ file and no part fragment, QUP renamed qup@c179000 with the touchscreen on it (tools/walleye-dtb-rename); equal to its recipe (ensure --seed, --rebuild); dtb-overlay-targets-stubbed (30 images), dtbo-overlay-merges, overlay-collisions, i2c-qup-after-merge pass (research walleye-touch-image-built). Next: walleye-touch-procedure-takes-an-image-key, then the keeper run walleye-touch-image-run (witness).
 
 About
 : walleye-bootimage
@@ -17327,3 +17327,59 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-touch-procedure-takes-an-image-key"></a>
+### The touch events procedure takes its image by WALLEYE_BOOT_IMAGE, as the NFC one does
+
+Status
+: open
+
+Note
+: From research walleye-touch-image-built: touch-events-on-z21.rs boots [images.z21] by a constant (steps::phone_ready(KERNEL)). Copy walleye-nfc-procedure-takes-an-image-key (boot_image::override_from_process_env). Then the keeper run walleye-touch-image-run.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: dry run of procedures/touch-events-on-z21.rs with WALLEYE_BOOT_IMAGE=touch-defconfig walks [images.touch-defconfig] and, unset, [images.z21]; a typo'd name is refused before any step
+
+Rank
+: 9
+
+
+<a id="walleye-touch-image-run"></a>
+### One keeper run: the touch-defconfig image reads touch events
+
+Status
+: open
+
+Note
+: Image de62d24f, research walleye-touch-image-built; the witness is a person's touch (his go: ikb backlog-go). On a pass: retire the three RMI4 lines of build/walleye.config and dt/msm8998-google-walleye.dts's touch block in the same change, as the NFC part did (walleye-parts-into-topics).
+
+Blocked by
+: walleye-touch-procedure-takes-an-image-key
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: procedures/touch-events-on-z21.rs with WALLEYE_BOOT_IMAGE=touch-defconfig: the reader lists the touch controller, a person's swipe and taps make events, the way back ends in Android
+
+Rank
+: 9
+
+Witness
+: person

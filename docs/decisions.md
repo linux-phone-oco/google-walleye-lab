@@ -5382,3 +5382,28 @@ About
 
 Research
 : walleye-nfc-defconfig-image-built
+
+
+<a id="2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass"></a>
+### 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass
+
+Date
+: 2026-12-01
+
+Brief
+: The touch image's QUP controller is renamed after dtc, by tools/walleye-dtb-rename
+
+Decision
+: The image's dtb names the QUP i2c controller qup@c179000 (the touchscreen still on it) by a text pass over the compiled dtb: decompile with labels, rename the node header and the symbol paths, compile again. The tag's board and touch topic stay as upstream would take them (i2c@c179000).
+
+Why
+: dtc cannot rename a node and a delete takes its children; the vendor overlay writes i2c@c179000 by name (decision 2026-11-19-walleye-overlay-collisions-as-a-class), so the controller must carry another name in the image; the pass is proved by the diff of the decompiled dtbs (header and symbols only) and by tests/host/i2c-qup-after-merge.sh
+
+Rejected
+: /delete-node/ &blsp1_i2c5 in the wrapper, as the NFC image does: the touchscreen is its child and goes with it; a new qup@c179000 node and a second touchscreen@20 in the wrapper, as the old dt/ file had it: the touch values typed twice, beside the tag instead of from it; renaming the node in topic/walleye-touch: upstream would refuse a node name the binding does not give; extending walleye-dtb-crossover: its groups retire with the display bisect.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-touch-image-built

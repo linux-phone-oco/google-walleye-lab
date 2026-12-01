@@ -1,0 +1,19 @@
+# The touch image with no part fragment (2026-12-02, item walleye-touch-image, the touch part of walleye-parts-into-topics)
+
+Built on the lab; no phone touched. Tag `int/walleye/ufs-off-touch/v7.3/1` (commit 68069613c5c7, 7.3.0-00013-g68069613c5c7), topic `topic/walleye-touch` @ 654b75d1c114 (research walleye-touch-topic-built).
+
+- kernel: `make defconfig`, `merge_config.sh -m` with `walleye-without-rmi4.config` (build/walleye.config minus its three `CONFIG_RMI4_*=y` lines, which would override the topic's defconfig commit: build/walleye.config stays whole for the old images until the part retires), `olddefconfig`, `make LLVM=1 DTC_FLAGS=-@ Image.gz modules` (build-kernel.sh.txt). The built .config: RMI4_CORE=m, RMI4_I2C=m, RFKILL=m, QCOM_MDT_LOADER=y. Image.gz b403d5eb.
+- dtb (dtb-stubs.sh.txt, then dtb-steps.sh.txt): `msm8998-google-walleye-touch-base.dts` is the NFC image's wrapper with one line gone - `/delete-node/ &blsp1_i2c5;` - because touch sits ON that node and the delete takes the touchscreen with it; 126 generated stubs (the same 126 as the NFC image's); `clock_gcc` pointed at the real gcc; then the new `tools/walleye-dtb-rename` gives `/soc@0/i2c@c179000` the name `qup@c179000` (decompile with labels, the node's header line and the symbol paths naming it change, compile again with `-@`), so the phone's overlay `i2c@c179000` no longer merges into it; then `build/dtb-crossover/s1-dsi-symbol-stub.dtsi` (mdss_dsi0 a stub). Result 5f3ac41b.
+  Read back: `__symbols__` blsp1_i2c5 = `/soc@0/qup@c179000`, the node there is `qcom,i2c-qup-v2.2.1`, status okay, with `touchscreen@20` `syna,rmi4-i2c`; no `i2c@c179000` is left. The diff of the decompiled step3 and step4 dtbs (before and after the rename) is the node's header, the symbols blsp1_i2c5 and rmi4_f12 and the node's place in the sorted listing, nothing else.
+- ramdisk (ramdisk.spec, modules.list): the nfc image's files (init, busybox, walleye-nfc-up, udhcpd.conf) with `rmi_core` and `rmi_i2c` (the order `modules.dep` gives: rmi_i2c needs rmi_core), depmod files from a pruned tree, `lpoco bringup initramfs build --codec xz --net 43`: 41d06f55. Parents before children in the spec (research walleye-nfc-ramdisk-spec-folder-order): the archive lists every directory before its files (read with `xz -dc | cpio -t`).
+- image `touch-defconfig`: `lpoco bringup image swap` on `nfc`, twice equal: de62d24f (`image check` 12 ok); `image ensure touch-defconfig --seed` then `--rebuild`: equal to the declared sha256. Parts in ~/Projects/walleye-build/touch-defconfig.
+- host checks (run on the lab): tests/host/dtb-overlay-targets-stubbed.sh 30 images pass (touch-defconfig: 64 of 64 targets name an empty stub, 10 real labels the allow list names); dtbo-overlay-merges pass; overlay-collisions pass (0 collisions); overlay-clock-gcc pass; adreno-smmu-disabled pass; ufs-off-image pass; i2c-qup-after-merge pass on the dtb (after the merge qup@c179000 keeps its compatible and clocks and the touchscreen, the overlay's own i2c@c179000 stands apart).
+- tests of the rename: `tools/walleye-dtb-rename` unit tests (header and children kept, symbols follow, a neighbour stays, no node / a slash in the name refused), written together with the code, not seen failing first.
+
+## Not known yet
+
+That it boots, that rmi_i2c probes and touch reports events (a person's touch is the witness). dtbs_check not run (no dtschema). One keeper run, which first needs the touch procedure to take an image key (touch-events-on-z21.rs boots `[images.z21]` by a constant; item walleye-touch-procedure-takes-an-image-key).
+
+## Retirement (not done, waits on the run)
+
+When this image's run reads touch events: delete the three RMI4 lines of build/walleye.config and dt/msm8998-google-walleye.dts's touch block in the same change, and the images that read them stay or go with their rows.
