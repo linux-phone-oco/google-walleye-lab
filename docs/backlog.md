@@ -17196,10 +17196,10 @@ Rank
 ### One keeper run: the nfc-defconfig image, nfc-present
 
 Status
-: done
+: open
 
 Note
-: run 1 2026-12-01: image boots, proof nfc-present FAILED (insmods fail, errno unseen); see research walleye-nfc-defconfig-image-run-insmod-fails
+: run 1 2026-12-01: image 673a4ca3 booted, nfc-present FAILED, no module existed (ramdisk spec order, research walleye-nfc-ramdisk-spec-folder-order). RERUN with the fixed image e2d2ec2b (WALLEYE_BOOT_IMAGE=nfc-defconfig; ensure it from ~/Projects/walleye-build/images-nfc-defconfig).
 
 Blocked by
 : walleye-nfc-procedure-takes-an-image-key
@@ -17217,7 +17217,7 @@ Proof
 : WALLEYE_BOOT_IMAGE=nfc-defconfig procedures/nfc-boot-on-the-pixel-2.rs: the five modules load, nxp-nci probes on 0-0028, nfc-present passes; the run's folder (read.txt, dmesg.txt, verdict.txt) is the research row
 
 Rank
-: 9
+: 1
 
 
 <a id="walleye-root-nfc-part"></a>
@@ -17249,10 +17249,10 @@ Rank
 ### Walleye init prints insmod's errno; then rerun the nfc-defconfig image
 
 Status
-: open
+: done
 
 Note
-: From run 1 (research walleye-nfc-defconfig-image-run-insmod-fails): five silent insmod failures, errno unseen. | Coordinator 2026-12-01, the stop read: even rfkill.ko (no dependencies) failed with no kernel line; the tag's defconfig has RFKILL, NFC, NFC_NCI, NFC_NXP_NCI(_I2C) all =m and no MODULE_SIG or MODULE_COMPRESS, so a refused signature or a missing driver would have printed. Silent means the syscall failed before the loader logged. Outcomes for the rerun: ENOENT - the file is not at the path init names (check the ramdisk listing: .ko.xz, another version folder); EEXIST - already built in or loaded; ENOEXEC or EINVAL - a bad or compressed ELF the loader rejects; any errno, also list the ramdisk's lib/modules on the host before the rerun, so the reading is checked on the host first.
+: Cause found and fixed on the host (research walleye-nfc-ramdisk-spec-folder-order); the rerun is walleye-nfc-defconfig-image-run (queued, phone).
 
 About
 : walleye-bootimage

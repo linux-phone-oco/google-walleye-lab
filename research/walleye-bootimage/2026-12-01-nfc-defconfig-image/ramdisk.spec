@@ -17,6 +17,7 @@ file /init init 755 0 0
 file /etc/udhcpd.conf etc/udhcpd.conf 644 0 0
 file /modules.list modules.list 644 0 0
 dir /lib 755 0 0
+dir /lib/modules 755 0 0
 dir /lib/modules/7.3.0-00012-g551243abf00a 755 0 0
 dir /lib/modules/7.3.0-00012-g551243abf00a/kernel 755 0 0
 dir /lib/modules/7.3.0-00012-g551243abf00a/kernel/drivers 755 0 0
@@ -26,7 +27,6 @@ dir /lib/modules/7.3.0-00012-g551243abf00a/kernel/net 755 0 0
 dir /lib/modules/7.3.0-00012-g551243abf00a/kernel/net/nfc 755 0 0
 dir /lib/modules/7.3.0-00012-g551243abf00a/kernel/net/nfc/nci 755 0 0
 dir /lib/modules/7.3.0-00012-g551243abf00a/kernel/net/rfkill 755 0 0
-dir /lib/modules 755 0 0
 file /lib/modules/7.3.0-00012-g551243abf00a/kernel/drivers/nfc/nxp-nci/nxp-nci_i2c.ko lib/modules/7.3.0-00012-g551243abf00a/kernel/drivers/nfc/nxp-nci/nxp-nci_i2c.ko 644 0 0
 file /lib/modules/7.3.0-00012-g551243abf00a/kernel/drivers/nfc/nxp-nci/nxp-nci.ko lib/modules/7.3.0-00012-g551243abf00a/kernel/drivers/nfc/nxp-nci/nxp-nci.ko 644 0 0
 file /lib/modules/7.3.0-00012-g551243abf00a/kernel/net/nfc/nci/nci.ko lib/modules/7.3.0-00012-g551243abf00a/kernel/net/nfc/nci/nci.ko 644 0 0
