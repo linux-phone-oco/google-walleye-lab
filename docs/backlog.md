@@ -17485,7 +17485,7 @@ Proof
 : a host test, failing first on de62d24f's tag: the touch image's kernel config has CONFIG_RMI4_F12=y (with RMI4_CORE/RMI4_I2C); the new image equals its recipe and the host checks pass; then walleye-touch-image-run with the author
 
 Rank
-: 8
+: 7
 
 
 <a id="walleye-touch-composed-image"></a>
@@ -17513,7 +17513,7 @@ Proof
 : a host test, failing first: the composed image's dtb holds the panel and the touchscreen on the renamed QUP, its config has the display and RMI4_CORE/I2C/F12, its root is the osfact root with getty on tty1; the image equals its recipe
 
 Rank
-: 8
+: 7
 
 
 <a id="walleye-touch-guided-test"></a>
