@@ -16044,7 +16044,7 @@ Status
 : open
 
 Note
-: Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). TOUCH part: topic/walleye-touch and list ufs-off-touch and tag ufs-off-touch/1 made 2026-12-01 (research walleye-touch-topic-built), the image is item walleye-touch-image. Left: the touch image and run, modem, UFS the same way (fragments build/walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs). The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes).
+: Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). TOUCH part: topic/walleye-touch and list ufs-off-touch and tag ufs-off-touch/1 made 2026-12-01 (research walleye-touch-topic-built), the image is item walleye-touch-image. Left: the touch image and run, modem, UFS the same way (fragments build/walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs). The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). MODEM part: topic/walleye-modem, list ufs-off-modem-part and tag ufs-off-modem-part/1 made 2026-12-01 (research walleye-modem-topic-built), the image is item walleye-modem-image. Left: UFS the same way.
 
 About
 : walleye-bootimage
@@ -17383,3 +17383,28 @@ Rank
 
 Witness
 : person
+
+
+<a id="walleye-modem-image"></a>
+### The modem image from tag ufs-off-modem-part/1: the modem drivers as modules in the ramdisk, no dt/ wrapper and no part fragment
+
+Status
+: open
+
+Note
+: From walleye-parts-into-topics, modem part (research walleye-modem-topic-built): topic/walleye-modem, list ufs-off-modem-part and tag int/walleye/ufs-off-modem-part/v7.3/1 exist; the dtb passes dtb-modem-mss.sh and dtb-modem-ipa.sh. Left: an image recipe from the tag (as touch-defconfig and nfc-defconfig) whose ramdisk carries qcom_q6v5_mss, ipa, rmtfs_mem and their dependencies as modules, loaded in the order the =y build had them, with build/walleye-modem.config and dt/msm8998-google-walleye-modem.dts retired in the same change; build/build-modem-image.sh's checks read the image's built bytes. Then one keeper run (modem-up).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: an image from int/walleye/ufs-off-modem-part/v7.3/1 with no dt/ file and no part fragment: dtb-modem-mss.sh and dtb-modem-ipa.sh pass on its dtb, the ramdisk holds the modem modules, image ensure --rebuild equal; then the keeper's run passes the modem-up check (witness not needed)
+
+Rank
+: 9

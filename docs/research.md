@@ -11386,3 +11386,22 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-touch-image/
+
+
+<a id="walleye-modem-topic-built"></a>
+### walleye-modem-topic-built
+
+Date
+: 2026-12-01
+
+Brief
+: The modem part as a topic: topic/walleye-modem, list ufs-off-modem-part, tag assembled; its dtb passes the mss and ipa checks; the image is not built
+
+Question
+: Can the modem part's nodes (remoteproc_mss, the IPA net port) live in topic/walleye-modem instead of dt/msm8998-google-walleye-modem.dts, and does the dtb of the assembled tag still pass the modem checks?
+
+Found
+: topic/walleye-modem (c272ef99a4ff, pushed to the fork and read back by ls-remote) adds to the board file the remoteproc_mss firmware names, the smp2p-mpss ipa entries and the ipa node, byte for byte the wrapper's nodes. The dtb of the topic's own tree and the dtb of tag int/walleye/ufs-off-modem-part/v7.3/1 (board + watchdog + modem, defconfig, DTC_FLAGS=-@) both pass tests/host/dtb-modem-mss.sh and tests/host/dtb-modem-ipa.sh. No defconfig commit: arm64 defconfig has QCOM_Q6V5_MSS=m and QCOM_IPA=m. NOT KNOWN YET: the image from the tag - the wrapper image builds these =y from build/walleye-modem.config because its ramdisk carries no modules, so the image must carry q6v5_mss, ipa and their dependencies as modules in the right order (as the touch and NFC images carry theirs) before dt/msm8998-google-walleye-modem.dts and the fragment can retire; dtbs_check not run (no dtschema on the lab machine), and it will name the ipa node's missing interconnects (item walleye-msm8998-interconnect-provider).
+
+About
+: walleye-bootimage

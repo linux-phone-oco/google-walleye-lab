@@ -107,6 +107,27 @@ branch = "topic/walleye-touch"
 for = "the touch panel: the Synaptics RMI4 on blsp1_i2c5 at 0x20, its interrupt and reset lines, its rails and the power regulator, and defconfig's RMI4 modules"
 state = "trying"
 
+# The Pixel 2 with its modem, UFS off (item walleye-parts-into-topics, the modem part): the board, the watchdog (as list ufs-off) and the board's modem nodes
+# (topic/walleye-modem: remoteproc_mss on the phone's firmware names, and the IPA net port with its smp2p entries; dtb-modem-mss.sh and dtb-modem-ipa.sh pass on the dtb of this tree).
+# No defconfig commit: arm64 defconfig has QCOM_Q6V5_MSS=m and QCOM_IPA=m; the image that boots it must carry them as modules in its ramdisk (or keep build/walleye-modem.config until it does).
+[lists.ufs-off-modem-part]
+base = "v7.3"
+
+[[lists.ufs-off-modem-part.entries]]
+branch = "topic/walleye-board"
+for = "the Pixel 2's board file and its binding compatible: first in every walleye list (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list)"
+state = "trying"
+
+[[lists.ufs-off-modem-part.entries]]
+branch = "topic/pmic-wdt-wake-in-suspend"
+for = "the PMIC watchdog that keeps running through suspend"
+state = "trying"
+
+[[lists.ufs-off-modem-part.entries]]
+branch = "topic/walleye-modem"
+for = "the modem: remoteproc_mss with the phone's firmware names, and the IPA node with its smp2p entries (the modem's net port)"
+state = "trying"
+
 # FROZEN lists: what the shipped images were built from (decision 2026-11-23-walleye-frozen-lists-reproduce-shipped-images).
 # They pin the watchdog topic at e123d3bff on an archive ref; the live lists above take the topic's tip and build the NEXT images.
 [lists.ufs-off-e123d3bff]
