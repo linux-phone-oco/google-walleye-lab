@@ -17551,7 +17551,7 @@ Note
 : Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. One command, rehearsed without him first; his go (ikb backlog-go) with outcomes before he is called. On a pass: the touch part retires its old config lines and dt/ block (walleye-parts-into-topics). It also answers run 19's display-off question: the screen is on.
 
 Blocked by
-: walleye-touch-composed-image,walleye-touch-guided-test
+: walleye-touch-composed-boot-unattended
 
 About
 : walleye-bootimage
@@ -17785,3 +17785,28 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-touch-composed-boot-unattended"></a>
+### Unattended keeper run of the guided touch test on touch-composed (ca7ad568), before the author is called: boot, screen, input axes, asks on the glass
+
+Status
+: open
+
+Note
+: Attended only when one command (the lane's rule): every safe part runs for real without the author first. The composed image has never booted; run 19 lacked F12 and the screen. This run proves the boot, the F12 axes and the asks on the screen, and measures the window the composed root leaves (the procedure's window 120 / min_window 100 came from z21's 180 s self-restart). The author is called for walleye-touch-composed-guided-run only after this passes.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: WALLEYE_BOOT_IMAGE=touch-composed bin/attended run touch-guided-on-the-pixel-2 with nobody at the glass: the image boots from RAM and comes back to Android; input-devices shows the Synaptics S3708AR with EV_ABS (ABS_MT_POSITION_X/Y), dmesg has an rmi4_f12 line; the panel lights and tty1 shows the first ask; every ask then times out (no one touches) - expected; whether the phone restarts by itself within the window is read off its uptime
+
+Rank
+: 7
