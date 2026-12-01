@@ -17333,10 +17333,10 @@ Rank
 ### The touch events procedure takes its image by WALLEYE_BOOT_IMAGE, as the NFC one does
 
 Status
-: open
+: done
 
 Note
-: From research walleye-touch-image-built: touch-events-on-z21.rs boots [images.z21] by a constant (steps::phone_ready(KERNEL)). Copy walleye-nfc-procedure-takes-an-image-key (boot_image::override_from_process_env). Then the keeper run walleye-touch-image-run.
+: Done 2026-12-01: procedures/touch-events-on-z21.rs takes WALLEYE_BOOT_IMAGE as the NFC one does (boot_image::override_from_process_env, Settings::for_touch(image), [procedures.touch-events-on-z21] image = z21, the declared-image check that also ensures a recipe image). Proof: dry run with touch-defconfig walks 'boot touch-defconfig once', unset walks z21, a typo'd name is refused before any step; 613 unit tests pass. Left for the keeper run: the reader window is still cut to z21's 180 s self-restart (touch::window_for), which the roof's init (no petter) does not have; a longer window for touch-defconfig is the run's to decide.
 
 About
 : walleye-bootimage

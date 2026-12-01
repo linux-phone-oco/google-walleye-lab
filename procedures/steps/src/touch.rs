@@ -123,10 +123,27 @@ impl Touch {
         move || lab.battery_is_good()
     }
 
-    /// The image is the one built: its sha256 is the one its SHA256SUMS line records.
-    pub fn image_is_the_built_one(&self) -> impl FnOnce() -> Done + 'static {
+    /// The test kernel the try boots (its `[images.NAME]` and `[kernels] test` entry): z21, or the image WALLEYE_BOOT_IMAGE names; steps::phone_ready names it.
+    pub fn kernel(&self) -> String {
+        self.s.image_name.clone()
+    }
+
+    /// The image is the declared one (a recipe image is ensured by its sha256 from device.toml; a seed also has its SHA256SUMS line).
+    pub fn image_is_the_declared_one(&self) -> impl FnOnce() -> Done + 'static {
         let t = self.clone();
-        move || host::image_is_the_built_one(&t.s.image)
+        move || {
+            println!(
+                "  {}",
+                host::the_image_is_declared(
+                    &t.s.bringup,
+                    &t.s.image_name,
+                    &t.s.device_toml(),
+                    &t.s.image,
+                    &t.s.image_sha256
+                )?
+            );
+            Ok(())
+        }
     }
 
     /// UFS is off in the image (the gate every image passes before a boot, decision 2026-11-19-walleye-ufs-off-by-a-gate).
@@ -319,6 +336,22 @@ mod walkthrough {
     //! steps in the entry file's order, with a synthetic touch - no phone, no author.
     use super::*;
     use crate::phone::fake;
+
+    /// Read from the entry file itself: the image is the declared one or the one WALLEYE_BOOT_IMAGE names, checked before any step, and the boot uses that name.
+    #[test]
+    fn the_entry_takes_an_image_key_and_boots_the_name_it_resolved() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../procedures/");
+        let real = std::fs::read_to_string(format!("{dir}touch-events-on-z21.rs")).unwrap();
+        for wanted in [
+            "boot_image::override_from_process_env(\"z21\")",
+            "Settings::for_touch(image)",
+            "steps::phone_ready(&kernel)",
+            "image_is_the_declared_one",
+        ] {
+            assert!(real.contains(wanted), "{wanted}");
+        }
+        assert!(!real.contains("phone_ready(KERNEL)"));
+    }
 
     fn event(kind: &str) -> String {
         let mut b = vec!["00"; 24];

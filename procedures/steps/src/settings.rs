@@ -236,10 +236,15 @@ pub struct Settings {
 
 impl Settings {
     /// The touch try's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_touch() -> Settings {
-        Settings::read_linked(Try::Touch, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
+    pub fn for_touch(image: Option<String>) -> Settings {
+        Settings::read_linked(
+            Try::Touch,
+            &|k| dev(k).to_string(),
+            &|k| match (k, &image) {
+                ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared z21
+                _ => proc(k).to_string(),
+            },
+        )
     }
 
     /// The display try's settings, read from the device's `device.toml` (call after `procedure(...)`).
@@ -575,7 +580,10 @@ impl Settings {
         };
         match which {
             Try::Touch => {
-                s.image = image(crate::touch::KERNEL);
+                let name = proc("image"); // z21 unless the entry resolved another declared test image
+                s.image = image(&name);
+                s.image_name = name.clone();
+                s.image_sha256 = dev(&format!("images.{name}.sha256"));
                 s.window = number("window", proc("window"));
                 s.min_window = number("min_window", proc("min_window"));
                 s.out = s.out_dir("touch");
@@ -931,6 +939,7 @@ impl Settings {
         let mut keys: std::collections::BTreeMap<&str, &str> = [
             ("images.dir", "images"),
             ("images.z21.path", "boot-z21.img"),
+            ("images.z21.sha256", "bdc0"),
             ("images.wdt1-a.path", "boot-wdt1-a.img"),
             ("boot.device_wait", "170"),
             ("boot.back_wait", "240"),
@@ -1130,9 +1139,24 @@ mod tests {
         );
     }
 
+    /// The touch try's image is the named one (its path, its sha256, its name for steps::phone_ready), z21 when none is named: the stand-in's `image` key is what the entry resolves.
+    #[test]
+    fn the_touch_try_takes_the_image_it_is_given() {
+        let named = Settings::stand_in_with(Try::Touch, &[("image", "b-a5")]);
+        assert_eq!(named.image_name, "b-a5");
+        assert_eq!(
+            named.image,
+            named.lab.join("images/images-display-ramroot/boot-b-a5.img")
+        );
+        assert_eq!(named.image_sha256, "a5a5");
+        let declared = Settings::stand_in_with(Try::Touch, &[("image", "z21")]);
+        assert_eq!(declared.image_name, "z21");
+        assert_eq!(declared.image_sha256, "bdc0");
+    }
+
     #[test]
     fn each_try_reads_its_own_values_and_images() {
-        let t = Settings::stand_in(Try::Touch);
+        let t = Settings::stand_in_with(Try::Touch, &[("image", "z21")]);
         assert_eq!((t.window, t.min_window, t.port), (120, 40, 23));
         assert_eq!(t.image, t.lab.join("images/boot-z21.img"));
         assert_eq!(t.stay, 0);
