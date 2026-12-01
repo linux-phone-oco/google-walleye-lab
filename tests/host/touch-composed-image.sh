@@ -6,7 +6,7 @@
 #   3. the dtb holds the panel (a panel@ node compatible samsung,s6e3fa5, not disabled) and the touchscreen: syna,rmi4-i2c at 0x20 on the controller at 0xc179000, which is named qup@c179000 (the vendor overlay's
 #      i2c@c179000 would merge into it by name: decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass), and no node i2c@c179000 is left;
 #   4. the kernel config has the display (DRM_MSM, DRM_PANEL_SAMSUNG_S6E3FA5 as m or y) and touch (RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y);
-#   5. the root is the osfact root: /sbin/init present, and /etc/inittab has a getty on tty1.
+#   5. the root is the osfact root: /sbin/init present, /etc/inittab has a getty on tty1, and usr/sbin/setfont and usr/share/consolefonts/ter-v32n.psf.gz are in it (the font the guided test sets; item walleye-touch-composed-root-with-console-font).
 # Sources: the item's proof (data/backlog.json walleye-touch-composed-image); research walleye-touch-run-19-no-f12 (F12); decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass (the rename);
 # research walleye-display-image-from-tag (the display's config and panel node); research walleye-bootimage 2026-11-25-b-a5 and Alpine's own /etc/inittab (getty on tty1, the glass).
 # Usage: touch-composed-image.sh [DIR]   Environment: WALLEYE_BUILD (default ~/Projects/walleye-build)
@@ -69,4 +69,7 @@ grep -qxF './sbin/init' "$T/root.list" || say fail "the root has no /sbin/init"
 mkdir "$T/x" && tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/inittab || say fail "root.tar.gz has no /etc/inittab"
 [ -f "$T/x/etc/inittab" ] && [ ! -L "$T/x/etc/inittab" ] || say fail "/etc/inittab is not a plain file"
 grep -qE '^tty1::respawn:.*getty.* tty1' "$T/x/etc/inittab" || say fail "/etc/inittab has no getty on tty1 (the glass)"
-say pass "boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init and getty on tty1"
+for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz; do
+	grep -qE "^$b( -> .*)?\$" "$T/root.list" || say fail "the root has no $b (parts/lab/console-font.toml: kbd, font-terminus; the guided touch test sets the font on tty1)"
+done
+say pass "boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init, getty on tty1, setfont and Terminus 16x32"

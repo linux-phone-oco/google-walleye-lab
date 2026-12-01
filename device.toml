@@ -394,12 +394,12 @@ ramdisk = "310fe2051a2e83dac3a54a781f674a184b1ca4d9c3038aa0f443814c0e80e095"  # 
 # without its three RMI4 =y lines (research/walleye-bootimage/2026-12-02-touch-image/walleye-without-rmi4.config); the grep of the built .config: DRM_MSM=m, DRM_PANEL_SAMSUNG_S6E3FA5=m, RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y, QCOM_MDT_LOADER=y.
 # Dtb: the tag's board file under the wrapper of research/walleye-bootimage/2026-12-02-touch-composed (the PCIe deletion, tps61099 off, ramoops as stock lays it), 126 generated stubs, clock_gcc real, the QUP controller RENAMED i2c@c179000 -> qup@c179000 with the touchscreen on it
 # (decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass), mdss_dsi0 naming a stub. Ramdisk: the osfact display-and-NFC ramdisk's files (init, busybox, display-load, the hand-over and switch-root, udhcpd.conf, display-delay; no walleye-nfc-up: no NFC node here) with this tag's
-# 15 display modules and the two RMI4 modules in /display-modules.list (the init's display-load inserts them in that order at 5 s) and pruned depmod files. The root is `osfact pack now` 0.18.1 of the lab's parts (core, modem, nfc, lab/usb-access): the boot.img, rootfs.img and root.tar.gz of two packs agree.
+# 15 display modules and the two RMI4 modules in /display-modules.list (the init's display-load inserts them in that order at 5 s) and pruned depmod files. The root is `osfact pack now` 0.18.1 of the lab's parts (core, modem, nfc, lab/usb-access, lab/console-font: kbd and font-terminus, so setfont and Terminus 16x32 are in it; item walleye-touch-composed-root-with-console-font): the boot.img, rootfs.img (cb61c5a8) and root.tar.gz (8300aa5f) of two packs agree; the boot.img is unchanged (the root is not in it); the pack before the font is kept beside it as pack-before-font.
 # Parts and packs in ~/Projects/walleye-build/touch-composed (SHA256SUMS, pack.log). NEVER BOOTED: NOT KNOWN YET (item walleye-touch-composed-guided-run needs the guided test first).
 [images.touch-composed]
 path = "images-touch-composed/boot-touch-composed.img"
 kernel_tag = "int/walleye/ufs-off-display-touch/v7.3/1"
-sha256 = "ca7ad568dc1a9030934cba04e65c68c7da40b915a05eeb27caea24773d64e0d5"   # osfact 0.18.1 pack of parts/{kernel becf6fb9, ramdisk d8215b0a, qcom/msm8998-google-walleye.dtb 5d1d1d01}; root.tar.gz 94ee8ff3, rootfs.img 846a49d8; packed twice equal
+sha256 = "ca7ad568dc1a9030934cba04e65c68c7da40b915a05eeb27caea24773d64e0d5"   # osfact 0.18.1 pack of parts/{kernel becf6fb9, ramdisk d8215b0a, qcom/msm8998-google-walleye.dtb 5d1d1d01}; root.tar.gz 8300aa5f, rootfs.img cb61c5a8 with lab/console-font; packed twice equal
 self_reboot_window = 180   # the init pets 90 times 2 s, then reboot -f (build/initramfs-osfact-display/init), as the osfact display-and-NFC image
 boot_wait = 10   # as the osfact display-and-NFC image (the gadget answered at uptime 5 s)
 
