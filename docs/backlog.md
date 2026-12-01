@@ -17996,6 +17996,9 @@ Status
 Note
 : docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot; the failing check is lab-tools' health check console-readable (a row of tty1 >= 2.2 mm). Before the run: add libdrm-tests (modetest) to parts/lab/console-font's packages and repack the root (a builder step). On the phone, from RAM, nothing written: the suite's console-readable line, or by hand modetest -c and stty -F /dev/tty1 size after the guided test's setfont. Expected: 62x110 mm and 60 rows (1.8 mm, the 16x32 applied) or 120 rows (0.9 mm, it did not). Either is a fail of the check; a skip means the reading is still missing.
 
+Blocked by
+: walleye-console-root-with-modetest
+
 About
 : walleye-bootimage
 
@@ -18035,3 +18038,28 @@ Needs
 
 Proof
 : console-readable passes on walleye's composed root: a row of tty1 2.7 mm (40 rows on 110 mm)
+
+
+<a id="walleye-console-root-with-modetest"></a>
+### parts/lab/console-font takes libdrm-tests (modetest), and touch-composed's root is repacked, so the console read can read the panel's mm
+
+Status
+: open
+
+Note
+: From keeper run 22 (PRs 1722, 1723): walleye-console-readable-read-today could not run - its root lacks modetest, and osfact is not installed on the keeper's side; the read item named this repack as a step before it, which is a builder's. docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: tests/host/touch-composed-image.sh (or osfact-alpine-profile.sh), failing first on today's pack: the root holds modetest; the new rootfs/root.tar.gz checksums are written where the run reads them; two packs equal
+
+Rank
+: 8
