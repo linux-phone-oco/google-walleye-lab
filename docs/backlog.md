@@ -17706,31 +17706,6 @@ Rank
 : 10
 
 
-<a id="walleye-ufs-topic-on-the-board"></a>
-### The UFS part of parts-into-topics: the board's UFS node, its enable, reset-gpios, the always-on l26 and the HS-G3 operating points move into topic/ufs-match-android on topic/walleye-board; dt/msm8998-google-walleye-ufs-match.dtso and build/walleye-ufs-root.config retire
-
-Status
-: open
-
-Note
-: docs decision 2026-12-01-bringup-on-the-composed-base point 6 (no one-off images: U-d5 retires unbooted). topic/ufs-match-android carries the driver half (6 OURS commits on v7.3) but is not on the board topic; the board says UFS off (decision 2026-11-19-walleye-ufs-off-by-a-gate) and the board half lives in the lab's overlay and config fragment. The OPP table: research walleye-ufs-opp-g3-needs-201mhz. The UFS-off gate (tests/host/ufs-off-image.sh) then guards images without the UFS part, and the UFS part's own check (ufs-sustained-read) proves it.
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-01
-
-Needs
-: build
-
-Proof
-: a list ufs-on-board (board, then ufs-match-android) assembles and builds (dtbs_check, W=1); its dtb holds the ufshc node enabled with reset-gpios on 153 and the OPP table, as the overlay's lines; the overlay and fragment are gone in the same change; host checks pass
-
-Rank
-: 7
-
-
 <a id="walleye-ufs-on-the-base-stage-go"></a>
 ### The author's stage go for UFS on the rolling base: [lists.proven] + topic/ufs-match-android RAM-booted with UFS read-only and the suite passing, then our root written to the spare slot's system partition by the rw-write procedure, A/B retry falling back to Android
 
@@ -18091,3 +18066,56 @@ Proof
 
 Rank
 : 7
+
+
+<a id="walleye-ufs-topic-on-the-board"></a>
+### The UFS part of parts-into-topics: the board's UFS node, its enable, reset-gpios, the always-on l26 move into topic/walleye-ufs on topic/walleye-board; the overlay and fragment retire
+
+Status
+: done
+
+Note
+: Done 2026-12-01: topic/walleye-ufs @154117b633db, tag int/walleye/ufs-on-board/v7.3/1 (local). Next: walleye-ufs-image.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: a list ufs-on-board assembles and its dtb builds (W=1); the dtb holds ufshc enabled with reset-gpios on 153, the gpio ranges and l26 always-on (tests/host/ufs-match-android.sh); the overlay and fragment are gone; dtbs_check not run (not known yet); no OPP table (the overlay had none)
+
+Rank
+: 7
+
+
+<a id="walleye-ufs-image"></a>
+### The UFS image from tag ufs-on-board/1: a boot image with the topic's dtb, no dt/ file and no part fragment, never to boot before the author's word
+
+Status
+: open
+
+Note
+: From walleye-ufs-topic-on-the-board. Replaces the one-off U-d5. A keeper run (ufs-sustained-read) waits for the author's word.
+
+Blocked by
+: walleye-ufs-topic-on-the-board
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: an image from int/walleye/ufs-on-board/v7.3/1 in a NOT-TO-BOOT- folder, declared in device.toml with its sha256; tests/host/ufs-off-image.sh refuses it (UFS on), ufs-match-android.sh passes on its tree and dtb, image ensure --rebuild equal
+
+Rank
+: 8

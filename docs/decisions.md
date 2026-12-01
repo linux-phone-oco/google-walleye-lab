@@ -5472,3 +5472,25 @@ Scope
 
 Tracked by
 : walleye-touch-guided-test-readable-his-pace
+
+
+<a id="2026-12-01-walleye-ufs-board-half-is-its-own-topic-on-the-board"></a>
+### 2026-12-01-walleye-ufs-board-half-is-its-own-topic-on-the-board
+
+Date
+: 2026-12-01
+
+Brief
+: The Pixel 2's UFS board half is topic/walleye-ufs on the board topic, next to topic/ufs-match-android (the driver half), as list ufs-on-board
+
+Decision
+: The board's UFS lines (ufshc and ufsphy on, reset-gpios on TLMM 153, gpio-ranges 154 with the sdc2 pads reserved, l26 always on) and defconfig's OVERLAY_FS=y are two commits of topic/walleye-ufs on topic/walleye-board; list ufs-on-board is board, the PMIC watchdog, ufs-match-android, walleye-ufs. dt/msm8998-google-walleye-ufs-match.dtso, build/walleye-ufs-root.config and build/build-ufs-match.sh (the overlay's only consumer) retire in the same change. No OPP table is carried: the overlay had none.
+
+Why
+: Decision 2026-12-01-walleye-nfc-node-is-its-own-topic-on-the-board and the touch and modem parts: a board node is a topic of its own on the board, and topic/ITEM is one series alone (MAP.md). topic/ufs-match-android is the driver series on v7.3, already pushed with its tip named by older lists; rebasing it onto the board file would move its tip and mix a board file into a driver series. The overlay's lines are the whole of the board half (research walleye-ufs-opp-g3-needs-201mhz: an OPP table of the msm8998's own clocks cannot hold HS-G3, and the overlay never carried one). OVERLAY_FS=y was the fragment's only line; the UFS root mounts a read-only system under a tmpfs overlay from an initramfs with no modules, so it moves into the topic's defconfig commit as touch's RMI4 did.
+
+Rejected
+: The dts commit on topic/ufs-match-android rebased on the board: moves a pushed series' tip and mixes board and driver; the item's own wording, set aside here. Keeping the fragment: the item says it retires, and a part fragment is what parts-into-topics removes. OVERLAY_FS=y in build/walleye.config: it would change the sha256 of every kernel build that merges it and so every image recipe. An OPP table in the topic: no value of the vendor's holds G3 (the research).
+
+About
+: walleye-bootimage

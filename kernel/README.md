@@ -26,7 +26,7 @@ lab's dts or the board file's change has a topic of its own. The series' `README
 
 The kernel of image U-d5 (item walleye-install-ufs-root-display-image) is the branch `wip/walleye/ufs-root-display` of the fork (pushed 2026-11-23, ac7eefecb;
 a worktree of the clone builds it): `topic/ufs-match-android` plus the commits of `topic/walleye-mdss-reset` and `topic/walleye-panel-s6e3fa5`. It is built by
-`build/build-display-late.sh` (retired 2026-11-30, in git history) with `EXTRA_CONFIG="build/walleye-diag.config build/walleye-ufs-root.config"` and made into the image by `build/build-ufs-root-display-image.sh` (retired 2026-11-25: [images.ufs-root-display.recipe] in device.toml rebuilds it, `lpoco bringup image ensure ufs-root-display`).
+`build/build-display-late.sh` (retired 2026-11-30, in git history) with `EXTRA_CONFIG="build/walleye-diag.config build/walleye-ufs-root.config" (the fragment retired 2026-12-01, in git history)` and made into the image by `build/build-ufs-root-display-image.sh` (retired 2026-11-25: [images.ufs-root-display.recipe] in device.toml rebuilds it, `lpoco bringup image ensure ufs-root-display`).
 
 ## The display kernel with the identity client (2026-11-28)
 
