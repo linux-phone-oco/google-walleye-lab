@@ -13078,3 +13078,24 @@ Done
 
 Considered
 : next: tqftpserv at boot (failed again), fingerprint-spi-hwid, late-probe real L6 run waits for an idle slot and a prepared command; the poll's exit 0 (own end or timeout) not known yet
+
+---
+
+
+<a id="2026-12-01-touch-part-topic"></a>
+### The touch part of parts-into-topics: a topic, a list and a tag; the image waits on the QUP rename
+
+Entry date
+: 2026-12-01
+
+Done
+: topic/walleye-touch (dts + defconfig RMI4, 2 commits on the board topic) pushed and read back; upstream item walleye-touch landed in docs #1125; list ufs-off-touch; assemble gave tag int/walleye/ufs-off-touch/v7.3/1 (local, unpublished). Records: research walleye-touch-topic-built, backlog walleye-touch-image.
+
+Considered
+: building the image in this run: the wrapper must rename blsp1_i2c5 with its child, a new mechanism that wants its own tests and a review
+
+Rejected
+: deleting the QUP node in the wrapper as NFC does (it drops the touchscreen); the touch block kept in dt/ (a second copy of the node)
+
+About
+: walleye-bootimage

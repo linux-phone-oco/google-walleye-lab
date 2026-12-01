@@ -16044,7 +16044,7 @@ Status
 : open
 
 Note
-: Display part DONE 2026-11-30 (run 2 display-boot-clean). NFC part DONE 2026-12-01: tag ufs-off-nfc/1, image nfc-defconfig e2d2ec2b passed nfc-present, nfc0 opens (run 2, research walleye-nfc-defconfig-image-run-nfc0-opens); build/walleye-nfc.config, dt/msm8998-google-walleye-nfc.dtso and build/osfact-display-nfc-dtb.sh retired in the same change. Left: modem, touch and UFS the same way (fragments build/walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs). The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). Earlier: OURS subjects on mdss-reset, drv2624, audio; list ufs-off-panel-series joins mdss-reset and identity.
+: Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). TOUCH part: topic/walleye-touch and list ufs-off-touch and tag ufs-off-touch/1 made 2026-12-01 (research walleye-touch-topic-built), the image is item walleye-touch-image. Left: the touch image and run, modem, UFS the same way (fragments build/walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs). The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes).
 
 About
 : walleye-bootimage
