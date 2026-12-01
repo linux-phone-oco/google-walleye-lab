@@ -9405,10 +9405,10 @@ Rank
 ### Boot image U-d5 (UFS root plus display) from RAM once: the Alpine login on the glass and ssh over usb-network, the author's look
 
 Status
-: open
+: dropped
 
 Note
-: Image: [images.ufs-root-display] (U-d5, item walleye-install-ufs-root-display-image, research walleye-ufs-root-display-image-u-d5-built). The one command is procedures/rootfs-boots-on-the-pixel-2.rs with its go_item pointed at THIS item and the image at [images.ufs-root-display]: the keeper edits those two settings of device.toml in the same change as the go. Never the bootloader partitions, the GPT written by our code, erase or purge. Not known yet: the SMMU with UFS on and the display reset together; on a failed display sign the keeper reads dmesg and stops (no second run without the coordinator).
+: Dropped 2026-12-01 on the author's word (relayed verbatim by the Top): 'we dont work with "one-offs" images, we have no need to, dont we ? ... all we care about is the speciffic kernel work ... with ability to compose it into a working rolling base'. U-d5 retires unbooted; UFS reaches the phone as topic work on the base: walleye-ufs-topic-on-the-board, then walleye-ufs-on-the-base-stage-go (docs decision 2026-12-01-bringup-on-the-composed-base point 6).
 
 Waits
 : the author's go naming sha256 a45588272b11fed90d7d13e9ed0c3a00d1c2208b9758d01ed968587978582747 (the coordinator records it with ikb backlog-go under decision 2026-11-22-walleye-author-go-per-stage-not-per-step), and system_a written with rootfs v4 (procedures/install-rootfs-on-the-pixel-2.rs naming [images.alpine-rootfs-v4]; system_a holds v2 with the getty on tty0)
@@ -17676,3 +17676,87 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-charger-fg-checks-on-the-base"></a>
+### On-phone checks for the charger and the fuel gauge (charger-online, battery-capacity in tests/health/base), and the fuel gauge's topic proposed onto [lists.proven]
+
+Status
+: open
+
+Note
+: docs decision 2026-12-01-bringup-on-the-composed-base point 6. The charger rides topic/walleye-board's dts (node, battery, TPS61099 boost pin), so it is on the base with the board; its proof walleye-charger-online and the fuel gauge's walleye-battery-capacity are today host scripts reading saved phone text (tests/host/charger-check.sh, fuel-gauge-check.sh). Make them suite checks on the phone; then lpoco bringup kernel propose topic/walleye-fuel-gauge-rfc onto [lists.proven] with the next composed run's health csv.
+
+Blocked by
+: walleye-proven-list
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: tests/health/base/charger-online.sh and battery-capacity.sh, failing first against made-up roots in their host selftests (in CI); the fuel gauge topic assembles onto [lists.proven] and builds (dtbs_check, W=1)
+
+Rank
+: 10
+
+
+<a id="walleye-ufs-topic-on-the-board"></a>
+### The UFS part of parts-into-topics: the board's UFS node, its enable, reset-gpios, the always-on l26 and the HS-G3 operating points move into topic/ufs-match-android on topic/walleye-board; dt/msm8998-google-walleye-ufs-match.dtso and build/walleye-ufs-root.config retire
+
+Status
+: open
+
+Note
+: docs decision 2026-12-01-bringup-on-the-composed-base point 6 (no one-off images: U-d5 retires unbooted). topic/ufs-match-android carries the driver half (6 OURS commits on v7.3) but is not on the board topic; the board says UFS off (decision 2026-11-19-walleye-ufs-off-by-a-gate) and the board half lives in the lab's overlay and config fragment. The OPP table: research walleye-ufs-opp-g3-needs-201mhz. The UFS-off gate (tests/host/ufs-off-image.sh) then guards images without the UFS part, and the UFS part's own check (ufs-sustained-read) proves it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: a list ufs-on-board (board, then ufs-match-android) assembles and builds (dtbs_check, W=1); its dtb holds the ufshc node enabled with reset-gpios on 153 and the OPP table, as the overlay's lines; the overlay and fragment are gone in the same change; host checks pass
+
+Rank
+: 11
+
+
+<a id="walleye-ufs-on-the-base-stage-go"></a>
+### The author's stage go for UFS on the rolling base: [lists.proven] + topic/ufs-match-android RAM-booted with UFS read-only and the suite passing, then our root written to the spare slot's system partition by the rw-write procedure, A/B retry falling back to Android
+
+Status
+: open
+
+Note
+: docs decision 2026-12-01-bringup-on-the-composed-base point 6. One go for the stage (per stage, not per step); never the bootloader partitions, a GPT written by our code, erase or purge. Two runs under it: (1) the composed base plus UFS from RAM, read-only: ufs-sustained-read, composed-base and every proven check pass, the bootchain read-back equal; (2) procedures/rw-write-on-the-pixel-2.rs writes our root to system_{other} and boot to boot_{other}, set_active tries it, the bootloader's retry count falls back to Android by itself. Marking the slot successful writes GPT attribute bits: a separate yes from the author, asked when (2) has booted.
+
+Blocked by
+: walleye-ufs-topic-on-the-board,walleye-composed-base-watch-run
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: run 1: the suite's report on the phone has ufs-sustained-read, composed-base and every proven part pass; run 2: the phone boots our root from the spare slot, ssh answers, the suite passes, and a failed boot returns to Android on the other slot
+
+Rank
+: 12
+
+Witness
+: person
