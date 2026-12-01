@@ -5407,3 +5407,34 @@ About
 
 Research
 : walleye-touch-image-built
+
+
+<a id="2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen"></a>
+### 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen
+
+Date
+: 2026-12-01
+
+Brief
+: Touch is tested on the composed base (display + touch topics, the osfact root with login and services) by a Rust test that guides the author on the screen, not on a topic's image alone
+
+Decision
+: 1. Compose touch onto the proven base: the board, display and touch topics (touch with RMI4 F12), booted into the osfact root that logs in with its services and shows the screen. A part that needs a person is tested on the composed image; a topic alone is proven by host checks and dmesg, not the glass. 2. The attended test drives the screen: on tty1 it asks one thing at a time (top-left corner, then the other corners, then a left-to-right swipe), waits for the matching evdev events in the right area with a timeout, and shows pass or fail per step on the screen; a Rust test in our procedure tooling, no Python. The author then needs only the glass, with the instructions in front of him. 3. It also tests run 19's display-off question; if the composed image shows no events, the Android-derived irq, reset and rails comparison comes before any re-run. The author is called only when it is one command away. Items: walleye-touch-topic-enables-rmi4-f12, walleye-touch-composed-image, walleye-touch-guided-test, walleye-touch-composed-guided-run.
+
+Why
+: The author, 2026-12-01 after run 19, verbatim (relayed by the Top): "dont we have a running base by now ? we have the thing booting, have login, services, screen. i mean, why havent they composed work for touch with those working topics, features, parts ? and why dont we display simple dialog in tty that asks to touch speciffic corner, make a gesture, and expects it ? and we even have our tooling for this and rust-script, procedures and so on ?" Run 19 showed the cost of the isolated way: two windows with no screen to guide him, and the reason (no RMI4 F12) was read only afterwards from saved files.
+
+Rejected
+: Touching an isolated topic image with no screen to guide him (walleye-touch-image-run, runs 19 and the z21 tries): it costs the author's time, gives him no instructions or per-step result, and leaves display-off as a cause it cannot tell apart.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-touch-run-19-no-f12
+
+Scope
+: walleye lane: coordinator, builders, keeper; every part that needs a person
+
+Tracked by
+: walleye-touch-composed-guided-run
