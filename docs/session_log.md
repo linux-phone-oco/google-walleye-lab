@@ -13141,3 +13141,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-modem-part-topic"></a>
+### The modem part of parts-into-topics: a topic, a list and a tag; the image is its own item
+
+Entry date
+: 2026-12-01
+
+Done
+: topic/walleye-modem (the wrapper's remoteproc_mss and IPA nodes, 1 commit on the board topic) pushed and read back; upstream item walleye-modem in docs #1130; list ufs-off-modem-part; assemble gave tag int/walleye/ufs-off-modem-part/v7.3/1 (local, unpublished); the dtb of the tag passes dtb-modem-mss.sh and dtb-modem-ipa.sh. Records: research walleye-modem-topic-built, backlog walleye-modem-image.
+
+Considered
+: building the image in this run: the ramdisk must carry the modem drivers as modules in their order, which wants its own tests
+
+Rejected
+: a defconfig commit making QCOM_IPA and QCOM_Q6V5_MSS =y (a kernel-wide change for one phone's ramdisk; the image loads modules as the touch and NFC images do); keeping the modem nodes in dt/ as a second copy
+
+About
+: walleye-bootimage
