@@ -17252,7 +17252,7 @@ Status
 : open
 
 Note
-: From run 1 (research walleye-nfc-defconfig-image-run-insmod-fails): five silent insmod failures, errno unseen.
+: From run 1 (research walleye-nfc-defconfig-image-run-insmod-fails): five silent insmod failures, errno unseen. | Coordinator 2026-12-01, the stop read: even rfkill.ko (no dependencies) failed with no kernel line; the tag's defconfig has RFKILL, NFC, NFC_NCI, NFC_NXP_NCI(_I2C) all =m and no MODULE_SIG or MODULE_COMPRESS, so a refused signature or a missing driver would have printed. Silent means the syscall failed before the loader logged. Outcomes for the rerun: ENOENT - the file is not at the path init names (check the ramdisk listing: .ko.xz, another version folder); EEXIST - already built in or loaded; ENOEXEC or EINVAL - a bad or compressed ELF the loader rejects; any errno, also list the ramdisk's lib/modules on the host before the rerun, so the reading is checked on the host first.
 
 About
 : walleye-bootimage
