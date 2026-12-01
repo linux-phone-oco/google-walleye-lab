@@ -193,6 +193,8 @@ jobs:
           sh tests/host/charger-typed-selftest.sh
           sh tests/host/fuel-gauge-typed-selftest.sh
           sh tests/host/phone-state-selftest.sh
+      - name: the composed-base check passes the composed base with one part brought up and fails every other image (docs decision 2026-12-01-bringup-on-the-composed-base)
+        run: sh tests/host/composed-base-selftest.sh
   licence-coverage:
     name: every tracked file is covered by a licence
     runs-on: ubuntu-latest
