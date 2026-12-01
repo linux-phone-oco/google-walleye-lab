@@ -16732,7 +16732,7 @@ Note
 Lab-tools #547 (kernel-proven-list-gate, out with the next lpoco-bringup release via install-bringup.sh): the keeper's fastboot boot of the candidate tag writes the health csv (check,result,run,tag), then lpoco-bringup kernel propose --health moves [lists.proven] to N+1 only if every check passes; a refusal leaves it at N. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 2; every later topic change goes through lab-tools' kernel-proven-list-gate (docs) and is refused on a conflict, a build failure or a failing proven check. The phone run is the keeper's: fastboot boot only, never flash. | 2026-12-01 research bringup-on-the-composed-base (docs decision 2026-12-01-bringup-on-the-composed-base): rank 14 -> 9, blocked by walleye-touch-composed-guided-run instead of the whole of walleye-parts-into-topics. The touch composed image (board + display + touch topics) is the first composed base: when its guided run passes, its list becomes [lists.proven] N=1 and every later part enters by kernel propose; NFC (nfc-defconfig run 2 passed) joins next, the modem after its first light; UFS stays in parts-into-topics. | Coordinator 2026-12-01: the proof asked for ufs-sustained-read and modem-up, which come after the UFS stage go - a cycle (stage go <- composed-base-watch-run <- this). Now the proven parts only; UFS and modem join when proven. Blocked by the re-judge, which writes [lists.proven].
 
 Blocked by
-: walleye-lists-proven-and-steps-rejudged
+: walleye-proven-1-image
 
 About
 : walleye-bootimage
@@ -16744,7 +16744,7 @@ Needs
 : phone
 
 Proof
-: tests/health/base/kernel-from-proven-list.sh passes on the phone together with display-boot-clean, nfc-present and the touch check in one boot (the parts proven so far); ufs-sustained-read and modem-up join the same report when their parts are proven on the base
+: tests/health/base/kernel-from-proven-list.sh passes on the phone together with display-boot-clean and the touch check in one boot of the proven/1 image (the parts on proven/1); nfc-present joins when NFC enters the list, ufs-sustained-read and modem-up when their parts are proven on the base
 
 Rank
 : 9
@@ -18776,6 +18776,31 @@ Needs
 
 Proof
 : devicebase.toml reads version = "0.21.0"; ikb help step lists --topic and --proven-on; make check / land's checks pass; follow.sh ended 0 (or its 3 is read: a generic file walleye changed)
+
+Rank
+: 8
+
+
+<a id="walleye-proven-1-image"></a>
+### The proven/1 kernel built from [lists.proven] (tag int/walleye/proven/v7.3/1, LOCALVERSION -proven-1) and its osfact image (the composed root), declared with its recipe
+
+Status
+: open
+
+Note
+: walleye-proven-list (keeper) has no image to boot: no proven tag or image exists in device.toml (coordinator 2026-12-02). proven/1 is the six topics of the composed touch tag (#1739), so this is the touch-composed composition re-tagged as the proven list with its LOCALVERSION; the root is touch-composed's osfact root. NFC is not on proven/1 (it joins by kernel propose).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: a host test, failing first: the image's kernel release ends in -proven-1 and its config/dtb hold every proven/1 topic (board, watchdog, panel, mdss-reset, identity, touch with RMI4 F12); the image equals its recipe (two packs equal); kernel-from-proven-list.sh's host half passes on it
 
 Rank
 : 8
