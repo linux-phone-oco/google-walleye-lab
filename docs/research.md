@@ -11594,3 +11594,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-modem-defconfig-image-run-ipa-bound-modem-crashes-at-40s"></a>
+### walleye-modem-defconfig-image-run-ipa-bound-modem-crashes-at-40s
+
+Date
+: 2026-12-01
+
+Brief
+: modem-defconfig image run (run 22): modules load, ipa binds, remoteproc_mss runs at 23 s, then DOG_HB crashes it at 40 s and 62 s; way back equal
+
+Question
+: Does the modem-defconfig image (tag ufs-off-modem-part/1, modules in the ramdisk) boot the modem and bind ipa?
+
+Found
+: Booted once from RAM (image 02508b7c, UFS off, nothing flashed; 26 of 26 steps passed, rehearsal 15 of 15 first). No insmod failed line; ipa probe -2 at 4.2 s (ipa_fws.mdt not yet pushed), bound at 19.8 s after the firmware push; MBA booted, modem running at 23 s; fatal error dog_hb.c:266 DOG_HB starvation at 39.8 s and again at 61.9 s (the same DOG_HB crash as run 7 of 2026-11-27), each restart ends running; qrtr-lookup lists 41 services; mmcli: no modems, QMI no card found/timed out; tqftpserv could not open mcfg.tmp and ota_firewall/ruleset. Card, boot chain and slot flags equal after; Android back in 31 s. lpoco lab watch was not run over it, so its ntfy count is not known yet. Kept in ~/lab-material/walleye/modem-boot-20261201-205923 (private: holds the modem ids).
+
+About
+: walleye-bootimage
