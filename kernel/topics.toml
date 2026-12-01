@@ -247,3 +247,39 @@ state = "trying"
 branch = "topic/q6afe-clk-vote-packett"
 for = "Packett's q6afe clk vote response fix (carried: others' patch, v2)"
 state = "trying"
+
+# The composed base's glass-and-touch composition, UFS off (item walleye-touch-composed-image; decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen):
+# the proven display topics (list ufs-off-panel-series: the panel series, the MDSS reset, the identity topic, and the panel's defconfig commit) and the touch topic (with RMI4 F12)
+# on the board and the watchdog, so one kernel shows the screen and reads the touch panel, and the attended test can guide the author on the glass.
+[lists.ufs-off-display-touch]
+base = "v7.3"
+
+[[lists.ufs-off-display-touch.entries]]
+branch = "topic/walleye-board"
+for = "the Pixel 2's board file and its binding compatible: first in every walleye list (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list)"
+state = "trying"
+
+[[lists.ufs-off-display-touch.entries]]
+branch = "topic/pmic-wdt-wake-in-suspend"
+for = "the PMIC watchdog that keeps running through suspend"
+state = "trying"
+
+[[lists.ufs-off-display-touch.entries]]
+branch = "topic/walleye-panel-s6e3fa5"
+for = "the panel: binding, driver, the board's MDSS, DSI and panel nodes with the DSI-to-panel graph endpoint, and defconfig's panel driver"
+state = "trying"
+
+[[lists.ufs-off-display-touch.entries]]
+branch = "topic/walleye-mdss-reset"
+for = "the MDSS reset: the block the bootloader left scanning out starts from a known state"
+state = "trying"
+
+[[lists.ufs-off-display-touch.entries]]
+branch = "topic/iommu-arm-smmu-qcom-msm8998-mdss-identity"
+for = "qcom,msm8998-mdss on arm-smmu-qcom's identity clients: the display's default domain does not translate while the bootloader scan-out is live"
+state = "trying"
+
+[[lists.ufs-off-display-touch.entries]]
+branch = "topic/walleye-touch"
+for = "the touch panel: the Synaptics RMI4 on blsp1_i2c5 at 0x20, its interrupt and reset lines, its rails and the power regulator, and defconfig's RMI4 modules with F12"
+state = "trying"

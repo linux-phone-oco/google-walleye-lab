@@ -11471,3 +11471,28 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-touch-f12/
+
+
+<a id="walleye-touch-composed-image-built"></a>
+### walleye-touch-composed-image-built
+
+Date
+: 2026-12-01
+
+Brief
+: Composed touch image from tag ufs-off-display-touch/1: panel and touch in one kernel, osfact root with getty on tty1; two packs equal; never booted
+
+Question
+: Can the touch part join the proven display part in one kernel and one osfact root, built on the lab, equal to its pack?
+
+Found
+: Yes on the host: list ufs-off-display-touch (board, watchdog, panel series, MDSS reset, identity, touch with F12) merged clean into tag /1 (7.3.0-00023-g8a39de51296d); config reads DRM_MSM, the panel, RMI4_CORE/I2C =m and F12=y; dtb has the panel and touchscreen@20 on qup@c179000 with no i2c@c179000; ramdisk d8215b0a holds the 15 display and 2 RMI4 modules in /display-modules.list (every depmod dependency inside); osfact 0.18.1 pack gives boot.img ca7ad568, rootfs.img 846a49d8, root.tar.gz 94ee8ff3, a second pack equal on all three. tests/host/touch-composed-image.sh failed first (no image declared), passes, and fails on a copy with F12 off and on a copy with a panel-less dtb. NOT KNOWN YET: that it boots, that the panel lights with the RMI4 modules loaded after it, that touch reports events, that tty1's getty reaches the glass on this kernel.
+
+Sources
+: walleye-touch-run-19-no-f12
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-touch-composed/
