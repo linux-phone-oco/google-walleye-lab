@@ -15937,6 +15937,9 @@ Note
 Waits
 : lab-tools alpine-test-root-runs-its-services
 
+Blocked by
+: walleye-root-nfc-part
+
 About
 : nfc
 
@@ -17218,3 +17221,28 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-root-nfc-part"></a>
+### osfact pinned to 0.18.1 and walleye's root carries an nfc part (neard and nfctool from the shared distribution's repository)
+
+Status
+: open
+
+Note
+: From lab-tools via the Top 2026-12-01: osfact 0.18.1 (lab-tools #623) - the shared Alpine distribution takes our repository, so the nfc part's neard installs (0.13.0 refused it unpackaged). Then the keeper's walleye-nfc-by-neard on the phone.
+
+About
+: nfc
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: bin/install-osfact.sh pins 0.18.1 (CI stand-ins updated); parts/nfc wants neard (and nfctool) and enables neard; osfact check passes on it; the root packs twice equal and holds neard, nfctool and the neard service link; the four osfact host tests pass
+
+Rank
+: 10
