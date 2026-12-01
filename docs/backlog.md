@@ -17358,10 +17358,10 @@ Rank
 ### One keeper run: the touch-defconfig image reads touch events
 
 Status
-: open
+: dropped
 
 Note
-: Run 19 (PR 1683, 1684), witnessed by the author: controller listed, reader open, zero events - because CONFIG_RMI4_F12 is not in the image (research walleye-touch-run-19-no-f12). Re-run with the author only on the rebuilt image from walleye-touch-topic-enables-rmi4-f12. On a pass: retire the three RMI4 lines of build/walleye.config and dt/msm8998-google-walleye.dts's touch block in the same change, as the NFC part did.
+: Dropped 2026-12-01 on the author's word (decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen): touch is tested on the composed base with a guided test on the screen (walleye-touch-composed-guided-run), not on the touch topic's image alone. Run 19 (PR 1683, 1684, 1686): controller listed, reader open, zero events - CONFIG_RMI4_F12 missing (research walleye-touch-run-19-no-f12).
 
 Blocked by
 : walleye-touch-topic-enables-rmi4-f12
@@ -17486,3 +17486,87 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-touch-composed-image"></a>
+### The touch image composed on the proven base: board + display + touch (with RMI4 F12) topics, booted into the osfact root that logs in with its services and shows the screen
+
+Status
+: open
+
+Note
+: Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. A part that needs a person is tested on the composed image; a topic alone is proven by host checks and dmesg. Compose a list from the proven topics (board, display, touch) as the NFC/osfact-display-nfc image composes display and NFC.
+
+Blocked by
+: walleye-touch-topic-enables-rmi4-f12
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: a host test, failing first: the composed image's dtb holds the panel and the touchscreen on the renamed QUP, its config has the display and RMI4_CORE/I2C/F12, its root is the osfact root with getty on tty1; the image equals its recipe
+
+Rank
+: 8
+
+
+<a id="walleye-touch-guided-test"></a>
+### A Rust attended test that guides the author on the phone's screen: one ask at a time on tty1 (each corner, then a left-to-right swipe), waits for matching evdev events in the right area, shows pass/fail per step
+
+Status
+: open
+
+Note
+: Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. In our procedure tooling (procedures/steps, rust-script), beside touch.rs and reader.rs: the asks are written to the phone's tty1 and the events read from its touch node over the lab connection, each step bounded by a timeout, the step's result shown on the glass and in the run's log. The author needs only the glass, with the instructions in front of him.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: its host tests, failing first: on recorded or fake evdev streams a touch in the asked corner passes, one in another corner or none within the timeout fails, a left-to-right swipe passes and a right-to-left one fails; the tty text per step is checked; no Python
+
+Rank
+: 8
+
+
+<a id="walleye-touch-composed-guided-run"></a>
+### One attended run: the composed touch image, the guided test on the screen; the author touches what it asks
+
+Status
+: open
+
+Note
+: Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. One command, rehearsed without him first; his go (ikb backlog-go) with outcomes before he is called. On a pass: the touch part retires its old config lines and dt/ block (walleye-parts-into-topics). It also answers run 19's display-off question: the screen is on.
+
+Blocked by
+: walleye-touch-composed-image,walleye-touch-guided-test
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: the guided test passes every step (four corners, the swipe) on the composed image, the way back ends in Android; on no events at all, the Android-derived irq, reset and rails comparison is queued before any re-run
+
+Rank
+: 8
+
+Witness
+: person
