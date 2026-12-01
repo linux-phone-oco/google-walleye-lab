@@ -17414,10 +17414,10 @@ Rank
 ### The modem boot procedure takes its image by WALLEYE_BOOT_IMAGE, as the NFC and touch ones do
 
 Status
-: open
+: done
 
 Note
-: From walleye-modem-image (2026-12-01): [procedures.modem-boot-on-the-pixel-2] image = modem names the =y image by a constant of the table; a keeper may set it to modem-defconfig by hand, but the other procedures (touch, NFC) take the override and keep the known-good image as the default. The firmware and rootfs tars are the same for both images.
+: Done 2026-12-01: modem-boot-on-the-pixel-2.rs and its rehearsal read WALLEYE_BOOT_IMAGE (boot_image::override_from_process_env, Settings::for_modem_boot(image), ModemBoot::kernel()); [kernels] test lists modem and modem-defconfig; the dry run walks 'boot modem-defconfig once', unset 'boot modem once', a typo'd name is refused before any step; 615 unit tests pass. Next: the keeper run walleye-modem-image-run with WALLEYE_BOOT_IMAGE=modem-defconfig.
 
 About
 : walleye-bootimage
@@ -17442,7 +17442,7 @@ Status
 : open
 
 Note
-: Image 02508b7c in ~/Projects/walleye-build/images-modem-defconfig (research walleye-modem-image-built). On a pass: delete build/walleye-modem.config, dt/msm8998-google-walleye-modem.dts, kernel_builds.walleye-ufs-off-modem and [images.modem] with what reads their bytes, in the same change.
+: Image 02508b7c in ~/Projects/walleye-build/images-modem-defconfig (research walleye-modem-image-built). Run: WALLEYE_BOOT_IMAGE=modem-defconfig bin/attended run modem-boot-on-the-pixel-2 (the key landed; no hand edit of device.toml). On a pass: delete build/walleye-modem.config, dt/msm8998-google-walleye-modem.dts, kernel_builds.walleye-ufs-off-modem and [images.modem] with what reads their bytes, in the same change.
 
 Blocked by
 : walleye-modem-procedure-takes-an-image-key

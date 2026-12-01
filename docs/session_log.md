@@ -13183,3 +13183,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-modem-procedure-takes-an-image-key"></a>
+### Modem procedure takes an image key
+
+Entry date
+: 2026-12-01
+
+Done
+: modem-boot-on-the-pixel-2.rs and its rehearsal read WALLEYE_BOOT_IMAGE like nfc-boot and touch: checked against [kernels] test before any step (modem and modem-defconfig added to the list), [procedures.modem-boot-on-the-pixel-2] image = modem stays the default, the step label names the image booted. Tests: the entries' wiring, the real device.toml accepts both modem images and refuses a typo, both tables keep modem as default; dry runs with modem-defconfig, unset and a typo as the proof says. The new tests were written with the change, not seen failing first (the list lacked the names, so a dry run with the key was refused before the edit by construction).
+
+Considered
+: keeping the rehearsal on the declared image only: it takes the same key so a rehearsal checks the image the run will boot
+
+Rejected
+: a flag --image (the runner refuses flags); a procedure file per image
+
+About
+: walleye-bootimage
