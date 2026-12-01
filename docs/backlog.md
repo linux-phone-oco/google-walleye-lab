@@ -17361,15 +17361,10 @@ Status
 : open
 
 Note
-: Image de62d24f, research walleye-touch-image-built; the witness is a person's touch (his go: ikb backlog-go). On a pass: retire the three RMI4 lines of build/walleye.config and dt/msm8998-google-walleye.dts's touch block in the same change, as the NFC part did (walleye-parts-into-topics).
-go until 2026-12-01T14:47:48+01:00, outcomes: if the reader lists the touch controller (RMI4) and his swipe and taps make events, then the touch topic's own image (tag ufs-off-touch/1, QUP renamed by walleye-dtb-rename) drives touch, and the RMI4 lines of build/walleye.config and dt/'s touch block retire
-if the controller is listed but his touches make no events, then the driver probes but input does not reach userspace (irq, pins or firmware), not the node rename
-if no touch controller is listed, then the renamed QUP node or its touch child does not probe on this image (the rename or the overlay), read dmesg before any fix
-if the image does not reach usb (no adb/telnet), then the boot itself fails on this image, and the way back to Android is the run's first check
-Author's go 2026-12-01 ~12:10 (relayed by the Top): 'im near the phone'. The keeper pings him (ntfy) when it is time to swipe and tap the glass.
+: Image de62d24f. Run 19 (PR 1683), witnessed by the author ('TOUCHED', via the Top): controller listed, reader open, zero events - research walleye-touch-run-19-witnessed-no-events. Not re-run on the same image; waits on walleye-touch-no-events-android-derived. On a pass: retire the three RMI4 lines of build/walleye.config and dt/msm8998-google-walleye.dts's touch block in the same change, as the NFC part did.
 
 Blocked by
-: walleye-touch-procedure-takes-an-image-key
+: walleye-touch-no-events-android-derived
 
 About
 : walleye-bootimage
@@ -17469,6 +17464,31 @@ Needs
 
 Proof
 : procedures/modem-boot-on-the-pixel-2.rs with the image modem-defconfig: the init loads rmtfs_mem, qcom_q6v5_mss and ipa (no 'insmod failed' line), modem-up runs, remoteproc_mss reaches running, ipa is bound, the way back is the shared one and the card and boot chain read equal (witness not needed)
+
+Rank
+: 9
+
+
+<a id="walleye-touch-no-events-android-derived"></a>
+### Touch gives no events though the controller is listed: compare irq, reset, rails, panel-on dependency and RMI4 F12 setup with stock Android
+
+Status
+: open
+
+Note
+: From research walleye-touch-run-19-witnessed-no-events (the Top, 2026-12-01, on the author's witness). Look wider, Android-derived, before any re-run: the touch IRQ GPIO and its trigger (edge/level, polarity), the reset GPIO and its timing, the vdd/vio rails and their enable order, whether stock Android powers or enables touch only with the panel on (touch-defconfig may leave the display off), and the RMI4 F12 report setup (Android's synaptics driver vs mainline rmi4). The author is not asked for a re-run until something here changes.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: research
+
+Proof
+: tests/host/touch-dts-matches-android.sh (to write, failing first): our touch-defconfig dtb's touchscreen node against stock Android's dtb/dts for the irq GPIO and its trigger, the reset GPIO, the vdd/vio supplies, and the panel-on dependency; then one witnessed run whose reader counts events
 
 Rank
 : 9

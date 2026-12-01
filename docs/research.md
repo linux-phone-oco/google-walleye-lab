@@ -11408,3 +11408,22 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-01-modem-image/
+
+
+<a id="walleye-touch-run-19-witnessed-no-events"></a>
+### walleye-touch-run-19-witnessed-no-events
+
+Date
+: 2026-12-01
+
+Brief
+: Run 19, witnessed: on touch-defconfig the controller is listed and the reader opens, the author swiped and tapped, and zero events came - a real negative
+
+Question
+: Does the touch topic's own image (de62d24f, QUP renamed) deliver touch events?
+
+Found
+: Keeper run 19 (PR 1683) booted touch-defconfig twice from RAM: checks passed, the RMI4 controller was listed, the reader showed EVENTS-READY, windows 120 s and 300 s, ntfy pinged. The keeper recorded the ask as unanswered. The author's word to the Top during run 19 was 'TOUCHED' (relayed 2026-12-01; queued to the keeper, may not have reached it): he was at the glass and swiped and tapped. So zero events is a measured negative, not a missed window. By the go's outcomes this is 'controller listed but no events: the driver probes but input does not reach userspace (irq, pins or firmware), not the node rename'. Not a reason to re-run the same image: it would cost his time for the same answer. Earlier z21 tries (2026-11-19, 11-26) never counted events either (windows missed or unanswered), so touch events have never been seen on any of our images.
+
+About
+: walleye-bootimage
