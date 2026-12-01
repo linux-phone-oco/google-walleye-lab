@@ -380,14 +380,14 @@ ramdisk = "6506c0a48ff054684ae9e963c5e7e9cbce02b3ad41f344e57c874b9d8858567b"  # 
 # Kernel, dtb and ramdisk are seeds (a rebuild of the kernel is not proved equal). NEVER BOOTED: NOT KNOWN YET (one keeper run reading touch events: a person's touch is the witness).
 [images.touch-defconfig]
 path = "images-touch-defconfig/boot-touch-defconfig.img"
-kernel_tag = "int/walleye/ufs-off-touch/v7.3/1"
-sha256 = "de62d24f1fb9532f85996437422953a890c7f7b9406bc62bf70e6f448446a3ec"
+kernel_tag = "int/walleye/ufs-off-touch/v7.3/2"
+sha256 = "4176b4eb00f646922b386dfbac478c40fb3ae358f56c90b231233977db7a7466"   # tag /2: topic/walleye-touch rewritten with CONFIG_RMI4_F12=y (research walleye-touch-run-19-no-f12); was de62d24f on tag /1, run 19 saw no touch events
 
 [images.touch-defconfig.recipe]
 control = "nfc"
-kernel = "b403d5eb285de3fb32cd4291df22e9fa122ccd3261ab582887715833a6254f8b"   # Image.gz of the tag int/walleye/ufs-off-touch/v7.3/1: defconfig + build/walleye.config without its RMI4 =y lines
+kernel = "98d64b867ec7702ccbae8d2bcf36560ed70b06da88c7f2f88fdaffb88a38b726"   # Image.gz of the tag int/walleye/ufs-off-touch/v7.3/2: defconfig (its RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y) + build/walleye.config without its RMI4 =y lines (was b403d5eb on tag /1)
 dtb = "5f3ac41b2d749e11585fc0724bbe33260568b272d379d950a70d5c54f45354b5"      # the tag's board file under the wrapper, 126 stubs, clock_gcc real, qup@c179000 renamed, mdss_dsi0 a stub
-ramdisk = "41d06f55d0f69bff955868cc31b8c2d67bdbaa8496e9607fd51430ba74cc8497"  # the nfc image's files with the tag's two RMI4 modules, depmod files and modules.list (xz, net 43)
+ramdisk = "310fe2051a2e83dac3a54a781f674a184b1ca4d9c3038aa0f443814c0e80e095"  # the nfc image's files with the tag's two RMI4 modules, depmod files and modules.list (xz, net 43)
 
 # The modem image (item walleye-modem-mss-image): UFS OFF; remoteproc_mss okay on the phone's own firmware names; nothing starts at boot. The slpi image's header, size (32 MiB) and AVB footer, with the kernel of [kernel_builds.walleye-ufs-off-modem],
 # the dtb of dt/msm8998-google-walleye-modem.dts (clock_gcc named real, as every image since z3) and the ramdisk of build/build-modem-ramdisk.sh: the slpi init and busybox, static rmtfs, qrtr-ns, qrtr-lookup, tqftpserv and qmicli (build/modem-tools.nix),

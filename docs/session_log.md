@@ -13243,3 +13243,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-touch-topic-enables-rmi4-f12"></a>
+### The touch topic enables RMI4 F12
+
+Entry date
+: 2026-12-01
+
+Done
+: Rewrote topic/walleye-touch's defconfig commit with CONFIG_RMI4_F12=y (old tip kept as wip/walleye/touch-before-f12), assembled and published tag ufs-off-touch/2, built kernel, ramdisk and the touch-defconfig image (4176b4eb, equal to its recipe); new host test kernel-touch-f12 failed first on /1.
+
+Considered
+: Rebuilding only the ramdisk: no, F12 is built into rmi_core, so the kernel changes.
+
+Rejected
+: A fragment line in build/walleye.config: the part moves into its topic, not back into a fragment.
+
+About
+: walleye-bootimage

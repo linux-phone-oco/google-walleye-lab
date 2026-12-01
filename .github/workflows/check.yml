@@ -148,6 +148,8 @@ jobs:
         run: sh tests/host/kernel-pd-mapper-selftest.sh
       - name: the check for the sensor hub's PAS driver passes this repository's fragments and fails each way they can lose it (no kernel tree, no phone)
         run: sh tests/host/kernel-slpi-pas-selftest.sh
+      - name: the check for the touch image's RMI4 function 12 fails on the captured config of tag /1 and passes with it set (no kernel tree, no phone)
+        run: sh tests/host/kernel-touch-f12-selftest.sh
       - name: the check for the modem image's config passes this repository's fragments and fails each way they can lose the modem driver or the rmtfs memory (no kernel tree, no phone)
         run: sh tests/host/kernel-modem-mss-selftest.sh
       - name: the check for the modem image's ipa driver passes this repository's fragments and fails each way they can lose it (no kernel tree, no phone)

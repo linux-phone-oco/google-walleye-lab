@@ -17467,10 +17467,10 @@ Rank
 ### topic/walleye-touch's defconfig commit enables CONFIG_RMI4_F12 (the 2D touch function), and the touch image is rebuilt
 
 Status
-: open
+: done
 
 Note
-: From research walleye-touch-run-19-no-f12: the tag's .config has '# CONFIG_RMI4_F12 is not set', so the S3708AR registered with EV=1 and no events could come. Rewrite the topic's defconfig commit (keep the old tip, show the range-diff), new tag ufs-off-touch/2, rebuild touch-defconfig, update [images.touch-defconfig]. Also check the other two RMI4 lines' neighbours mainline arm64 defconfig carries for touch (F03/F11/F30/F34/F54 not needed on S3708AR's PDT: read Android's synaptics config if in doubt).
+: Done 2026-12-02: topic rewritten (c326b2bc93ce), tag ufs-off-touch/2, image touch-defconfig 4176b4eb equals its recipe; tests/host/kernel-touch-f12.sh passes (research walleye-touch-f12-image-built). Boot and touch events: not known yet, on the composed base (walleye-touch-composed-guided-run).
 
 About
 : walleye-bootimage
