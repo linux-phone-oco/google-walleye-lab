@@ -131,30 +131,6 @@ Updated
 ### Row 7
 
 Step
-: dtbo-accepted
-
-Status
-: done
-
-Proof
-: tests/host/dtbo-overlay-merges.sh
-
-Run
-: walleye-s4-overlay-symbols-try
-
-Proven on
-: s4
-
-Notes
-: with the stock dtbo (entry 3); our own minimal dtbo is not tried (decision 2026-11-19-walleye-minimal-dtbo-try)
-
-Updated
-: 2026-11-18
-
-
-### Row 8
-
-Step
 : initramfs-gadget-emulated
 
 Status
@@ -170,7 +146,7 @@ Updated
 : 2026-11-18
 
 
-### Row 9
+### Row 8
 
 Step
 : stock-kernel-runs-our-init
@@ -191,7 +167,7 @@ Updated
 : 2026-11-18
 
 
-### Row 10
+### Row 9
 
 Step
 : crash-window
@@ -212,7 +188,7 @@ Updated
 : 2026-11-18
 
 
-### Row 11
+### Row 10
 
 Step
 : kernel-builds
@@ -230,7 +206,7 @@ Updated
 : 2026-11-18
 
 
-### Row 12
+### Row 11
 
 Step
 : reference-kernel-boots
@@ -251,28 +227,7 @@ Updated
 : 2026-11-18
 
 
-### Row 13
-
-Step
-: kernel-reaches-init
-
-Status
-: done
-
-Proof
-: kernel-alive
-
-Run
-: walleye-y-tried
-
-Proven on
-: y2
-
-Updated
-: 2026-11-18
-
-
-### Row 14
+### Row 12
 
 Step
 : first-dmesg-mapped
@@ -293,28 +248,7 @@ Updated
 : 2026-11-18
 
 
-### Row 15
-
-Step
-: dmesg-clean
-
-Status
-: done
-
-Proof
-: tests/host/dmesg-clean-check.sh
-
-Run
-: walleye-z7-tried
-
-Proven on
-: z7
-
-Updated
-: 2026-11-18
-
-
-### Row 16
+### Row 13
 
 Step
 : uart-console
@@ -329,28 +263,7 @@ Updated
 : 2026-11-18
 
 
-### Row 17
-
-Step
-: gadget-enumerates
-
-Status
-: done
-
-Proof
-: tests/host/mainline-light-up.sh
-
-Run
-: walleye-y-tried
-
-Proven on
-: y2
-
-Updated
-: 2026-11-18
-
-
-### Row 18
+### Row 14
 
 Step
 : banner-on-console
@@ -371,28 +284,7 @@ Updated
 : 2026-11-18
 
 
-### Row 19
-
-Step
-: shell-on-console
-
-Status
-: done
-
-Proof
-: tests/host/mainline-shell-read.sh
-
-Run
-: walleye-z6-tried
-
-Proven on
-: z6
-
-Updated
-: 2026-11-18
-
-
-### Row 20
+### Row 15
 
 Step
 : charger-online
@@ -416,7 +308,7 @@ Updated
 : 2026-11-18
 
 
-### Row 21
+### Row 16
 
 Step
 : firmware-reachable
@@ -428,7 +320,7 @@ Updated
 : 2026-11-18
 
 
-### Row 22
+### Row 17
 
 Step
 : pd-mapper-before-remoteproc
@@ -440,7 +332,7 @@ Updated
 : 2026-11-18
 
 
-### Row 23
+### Row 18
 
 Step
 : camera-bus-bound
@@ -452,7 +344,7 @@ Updated
 : 2026-11-18
 
 
-### Row 24
+### Row 19
 
 Step
 : gpu-renders
@@ -464,7 +356,7 @@ Updated
 : 2026-11-18
 
 
-### Row 25
+### Row 20
 
 Step
 : bt-controller-up
@@ -476,7 +368,7 @@ Updated
 : 2026-11-18
 
 
-### Row 26
+### Row 21
 
 Step
 : image-sensor-identified
@@ -488,7 +380,7 @@ Updated
 : 2026-11-18
 
 
-### Row 27
+### Row 22
 
 Step
 : lab-link-held-awake
@@ -500,7 +392,7 @@ Updated
 : 2026-11-18
 
 
-### Row 28
+### Row 23
 
 Step
 : audio-codec-attached
@@ -512,7 +404,7 @@ Updated
 : 2026-11-18
 
 
-### Row 29
+### Row 24
 
 Step
 : wifi-joins
@@ -524,7 +416,7 @@ Updated
 : 2026-11-18
 
 
-### Row 30
+### Row 25
 
 Step
 : raw-frame-captured
@@ -536,7 +428,7 @@ Updated
 : 2026-11-18
 
 
-### Row 31
+### Row 26
 
 Step
 : shell-autosleep-tamed
@@ -548,7 +440,7 @@ Updated
 : 2026-11-18
 
 
-### Row 32
+### Row 27
 
 Step
 : sound-card-registered
@@ -560,7 +452,7 @@ Updated
 : 2026-11-18
 
 
-### Row 33
+### Row 28
 
 Step
 : camera-stream-viewable
@@ -572,7 +464,7 @@ Updated
 : 2026-11-18
 
 
-### Row 34
+### Row 29
 
 Step
 : speaker-amps-fed
@@ -584,7 +476,7 @@ Updated
 : 2026-11-18
 
 
-### Row 35
+### Row 30
 
 Step
 : mic-captures
@@ -596,7 +488,7 @@ Updated
 : 2026-11-18
 
 
-### Row 36
+### Row 31
 
 Step
 : focus-and-flash
@@ -608,7 +500,7 @@ Updated
 : 2026-11-18
 
 
-### Row 37
+### Row 32
 
 Step
 : pon-reason-read
@@ -620,7 +512,7 @@ Updated
 : 2026-11-18
 
 
-### Row 38
+### Row 33
 
 Step
 : reset-types-right
@@ -632,7 +524,7 @@ Updated
 : 2026-11-18
 
 
-### Row 39
+### Row 34
 
 Step
 : reset-state-survives
@@ -644,7 +536,7 @@ Updated
 : 2026-11-18
 
 
-### Row 40
+### Row 35
 
 Step
 : key-reset-recovers
@@ -656,7 +548,7 @@ Updated
 : 2026-11-18
 
 
-### Row 41
+### Row 36
 
 Step
 : suspend-way-back
@@ -668,7 +560,7 @@ Updated
 : 2026-11-18
 
 
-### Row 42
+### Row 37
 
 Step
 : power-off-stays-off
@@ -680,7 +572,7 @@ Updated
 : 2026-11-18
 
 
-### Row 43
+### Row 38
 
 Step
 : thermal-zones-sane
@@ -692,7 +584,7 @@ Updated
 : 2026-11-18
 
 
-### Row 44
+### Row 39
 
 Step
 : health-suite-runs
@@ -704,7 +596,7 @@ Updated
 : 2026-11-18
 
 
-### Row 45
+### Row 40
 
 Step
 : fastrpc-helpers-stable
@@ -716,7 +608,7 @@ Updated
 : 2026-11-18
 
 
-### Row 46
+### Row 41
 
 Step
 : buttons-report
@@ -728,7 +620,7 @@ Updated
 : 2026-11-18
 
 
-### Row 47
+### Row 42
 
 Step
 : ucm-hifi-profile
@@ -740,7 +632,7 @@ Updated
 : 2026-11-18
 
 
-### Row 48
+### Row 43
 
 Step
 : modem-file-services
@@ -752,7 +644,7 @@ Updated
 : 2026-11-18
 
 
-### Row 49
+### Row 44
 
 Step
 : nfc-reads-tag
@@ -764,7 +656,7 @@ Updated
 : 2026-11-18
 
 
-### Row 50
+### Row 45
 
 Step
 : usb-host-works
@@ -776,7 +668,7 @@ Updated
 : 2026-11-18
 
 
-### Row 51
+### Row 46
 
 Step
 : s2idle-cycle-returns
@@ -788,7 +680,7 @@ Updated
 : 2026-11-18
 
 
-### Row 52
+### Row 47
 
 Step
 : charger-mode-entered
@@ -800,7 +692,7 @@ Updated
 : 2026-11-18
 
 
-### Row 53
+### Row 48
 
 Step
 : rtc-alarm-powers-on
@@ -812,7 +704,7 @@ Updated
 : 2026-11-18
 
 
-### Row 54
+### Row 49
 
 Step
 : speaker-heard
@@ -824,7 +716,7 @@ Updated
 : 2026-11-18
 
 
-### Row 55
+### Row 50
 
 Step
 : earpiece-plays
@@ -836,7 +728,7 @@ Updated
 : 2026-11-18
 
 
-### Row 56
+### Row 51
 
 Step
 : headset-jack
@@ -848,7 +740,7 @@ Updated
 : 2026-11-18
 
 
-### Row 57
+### Row 52
 
 Step
 : modem-seen
@@ -860,7 +752,7 @@ Updated
 : 2026-11-18
 
 
-### Row 58
+### Row 53
 
 Step
 : bt-pairs-carries-audio
@@ -872,7 +764,7 @@ Updated
 : 2026-11-18
 
 
-### Row 59
+### Row 54
 
 Step
 : sensor-hub-stable
@@ -884,7 +776,7 @@ Updated
 : 2026-11-18
 
 
-### Row 60
+### Row 55
 
 Step
 : suspend-wakes-quiet
@@ -896,7 +788,7 @@ Updated
 : 2026-11-18
 
 
-### Row 61
+### Row 56
 
 Step
 : radios-survive-suspend
@@ -908,7 +800,7 @@ Updated
 : 2026-11-18
 
 
-### Row 62
+### Row 57
 
 Step
 : shell-runs-with-hardware
@@ -920,7 +812,7 @@ Updated
 : 2026-11-18
 
 
-### Row 63
+### Row 58
 
 Step
 : update-applies
@@ -932,7 +824,7 @@ Updated
 : 2026-11-18
 
 
-### Row 64
+### Row 59
 
 Step
 : kernel-upgrade-keeps-steps
@@ -944,7 +836,7 @@ Updated
 : 2026-11-18
 
 
-### Row 65
+### Row 60
 
 Step
 : linux-runs
@@ -956,7 +848,7 @@ Updated
 : 2026-11-18
 
 
-### Row 66
+### Row 61
 
 Step
 : off-mode-charging
@@ -968,7 +860,7 @@ Updated
 : 2026-11-18
 
 
-### Row 67
+### Row 62
 
 Step
 : mic-hears-speaker
@@ -980,7 +872,7 @@ Updated
 : 2026-11-18
 
 
-### Row 68
+### Row 63
 
 Step
 : sim-ready
@@ -992,7 +884,7 @@ Updated
 : 2026-11-18
 
 
-### Row 69
+### Row 64
 
 Step
 : emergency-numbers-known
@@ -1004,7 +896,7 @@ Updated
 : 2026-11-18
 
 
-### Row 70
+### Row 65
 
 Step
 : sensors-exposed
@@ -1016,7 +908,7 @@ Updated
 : 2026-11-18
 
 
-### Row 71
+### Row 66
 
 Step
 : gnss-fix
@@ -1028,7 +920,7 @@ Updated
 : 2026-11-18
 
 
-### Row 72
+### Row 67
 
 Step
 : fingerprint-unlocks
@@ -1040,7 +932,7 @@ Updated
 : 2026-11-18
 
 
-### Row 73
+### Row 68
 
 Step
 : photo-taken
@@ -1052,7 +944,7 @@ Updated
 : 2026-11-18
 
 
-### Row 74
+### Row 69
 
 Step
 : soc-floor-reached
@@ -1064,7 +956,7 @@ Updated
 : 2026-11-18
 
 
-### Row 75
+### Row 70
 
 Step
 : on-screen-keyboard
@@ -1076,7 +968,7 @@ Updated
 : 2026-11-18
 
 
-### Row 76
+### Row 71
 
 Step
 : lock-and-unlock
@@ -1088,7 +980,7 @@ Updated
 : 2026-11-18
 
 
-### Row 77
+### Row 72
 
 Step
 : update-rolls-back
@@ -1100,7 +992,7 @@ Updated
 : 2026-11-18
 
 
-### Row 78
+### Row 73
 
 Step
 : modem-registered
@@ -1112,7 +1004,7 @@ Updated
 : 2026-11-18
 
 
-### Row 79
+### Row 74
 
 Step
 : proximity-reads
@@ -1124,7 +1016,7 @@ Updated
 : 2026-11-18
 
 
-### Row 80
+### Row 75
 
 Step
 : auto-rotate-follows
@@ -1136,7 +1028,7 @@ Updated
 : 2026-11-18
 
 
-### Row 81
+### Row 76
 
 Step
 : brightness-follows-light
@@ -1148,7 +1040,7 @@ Updated
 : 2026-11-18
 
 
-### Row 82
+### Row 77
 
 Step
 : video-recorded
@@ -1160,7 +1052,7 @@ Updated
 : 2026-11-18
 
 
-### Row 83
+### Row 78
 
 Step
 : sensors-across-suspend
@@ -1172,7 +1064,7 @@ Updated
 : 2026-11-18
 
 
-### Row 84
+### Row 79
 
 Step
 : sms-both-ways
@@ -1184,7 +1076,7 @@ Updated
 : 2026-11-18
 
 
-### Row 85
+### Row 80
 
 Step
 : mobile-data
@@ -1196,7 +1088,7 @@ Updated
 : 2026-11-18
 
 
-### Row 86
+### Row 81
 
 Step
 : call-audio-path
@@ -1208,7 +1100,7 @@ Updated
 : 2026-11-18
 
 
-### Row 87
+### Row 82
 
 Step
 : resume-without-stall
@@ -1220,7 +1112,7 @@ Updated
 : 2026-11-18
 
 
-### Row 88
+### Row 83
 
 Step
 : coprocessor-restart-recovers
@@ -1232,7 +1124,7 @@ Updated
 : 2026-11-18
 
 
-### Row 89
+### Row 84
 
 Step
 : mms-both-ways
@@ -1244,7 +1136,7 @@ Updated
 : 2026-11-18
 
 
-### Row 90
+### Row 85
 
 Step
 : voice-call-both-ways
@@ -1256,7 +1148,7 @@ Updated
 : 2026-11-18
 
 
-### Row 91
+### Row 86
 
 Step
 : hotspot-shares-data
@@ -1268,7 +1160,7 @@ Updated
 : 2026-11-18
 
 
-### Row 92
+### Row 87
 
 Step
 : real-suspend-under-shell
@@ -1280,7 +1172,7 @@ Updated
 : 2026-11-18
 
 
-### Row 93
+### Row 88
 
 Step
 : notifications-arrive
@@ -1292,7 +1184,7 @@ Updated
 : 2026-11-18
 
 
-### Row 94
+### Row 89
 
 Step
 : cycles-repeat-clean
@@ -1304,7 +1196,7 @@ Updated
 : 2026-11-18
 
 
-### Row 95
+### Row 90
 
 Step
 : proximity-blanks-in-call
@@ -1316,7 +1208,7 @@ Updated
 : 2026-11-18
 
 
-### Row 96
+### Row 91
 
 Step
 : volte-call
@@ -1328,7 +1220,7 @@ Updated
 : 2026-11-18
 
 
-### Row 97
+### Row 92
 
 Step
 : call-wakes-from-sleep
@@ -1340,7 +1232,7 @@ Updated
 : 2026-11-18
 
 
-### Row 98
+### Row 93
 
 Step
 : standby-current
@@ -1352,7 +1244,7 @@ Updated
 : 2026-11-18
 
 
-### Row 99
+### Row 94
 
 Step
 : alarm-wakes-from-sleep
@@ -1364,7 +1256,7 @@ Updated
 : 2026-11-18
 
 
-### Row 100
+### Row 95
 
 Step
 : all-day-battery
@@ -1376,7 +1268,7 @@ Updated
 : 2026-11-18
 
 
-### Row 101
+### Row 96
 
 Step
 : days-without-reboot
@@ -1388,7 +1280,7 @@ Updated
 : 2026-11-18
 
 
-### Row 102
+### Row 97
 
 Step
 : daily-usable-phone
@@ -1400,7 +1292,7 @@ Updated
 : 2026-11-18
 
 
-### Row 103
+### Row 98
 
 Step
 : complete-phone
@@ -1412,103 +1304,7 @@ Updated
 : 2026-11-18
 
 
-### Row 104
-
-Step
-: panel-lit
-
-Status
-: done
-
-Proof
-: procedures/display-stripes-on-the-pixel-2.rs
-
-Run
-: research walleye-display-l7-looks-seen (lab PR 592, 594, 595)
-
-Proven on
-: boot-l7.img sha256 643d1f83c6aea4ecb2d08e95aebc7fb2694d86c5c021e8463dc902eff5b9e711
-
-Notes
-: The author saw the kernel log and four held vertical stripes on the glass, 2026-11-19, 'they look perfect'. The modules are loaded by the procedure in a hand-picked order; the display at boot in any order is not done (B2: items walleye-display-b2-dsi-clock-warning, walleye-display-dts-any-order).
-
-Updated
-: 2026-11-19
-
-
-### Row 105
-
-Step
-: touch-input
-
-Status
-: done
-
-Proof
-: tests/attended/touch-try.rs
-
-Run
-: research walleye-z21-touch-events-pass (lab PR 485)
-
-Proven on
-: boot-z21.img sha256 bdc0a89179d2d7fdb75e729515fcaadb9a501d4c6fdb835dc1fc3cff4639c7ff
-
-Notes
-: Synaptics S3708AR probed; 3593 EV_ABS events read while the author swiped. No UI uses it yet.
-
-Updated
-: 2026-11-19
-
-
-### Row 106
-
-Step
-: usb-network
-
-Status
-: done
-
-Proof
-: tests/host/gadget-up.sh
-
-Run
-: research walleye-z14-tried
-
-Proven on
-: boot-z14.img sha256 c2e616f872328b1a28df9ff37903796579e078a7a7ea2f66195a928beee64238
-
-Notes
-: ECM usb0 172.16.43.1 pings and telnet answers, 18 s after fastboot; every try since (z21, upstream-dts, L-images, the UFS try) used it.
-
-Updated
-: 2026-11-19
-
-
-### Row 107
-
-Step
-: battery-gauge-reads
-
-Status
-: done
-
-Proof
-: tests/host/fuel-gauge-check.sh
-
-Run
-: research walleye-fg1-tried-capacity-matches
-
-Proven on
-: boot-fg1.img sha256 9f6a7033ae13e532b91874bb90e8a08803172ccfa552bbe6eb53d7f07086b99b
-
-Notes
-: pmi8998-fg probes; capacity 99 percent and 4374 mV equal fastboot's 4374 mV.
-
-Updated
-: 2026-11-19
-
-
-### Row 108
+### Row 99
 
 Step
 : haptics-buzz
@@ -1532,7 +1328,7 @@ Updated
 : 2026-11-19
 
 
-### Row 109
+### Row 100
 
 Step
 : watchdog-way-back
@@ -1556,31 +1352,7 @@ Updated
 : 2026-11-19
 
 
-### Row 110
-
-Step
-: pmic-bound
-
-Status
-: done
-
-Proof
-: pmic-bound
-
-Run
-: research walleye-pmic-wdt-v1-try-result
-
-Proven on
-: boot-wdt1-a.img (images-wdt1-sysfsless) sha256 9dfea09637a813fa677449780ac475a3b859e81135a056fadd8811dadc2f40b4
-
-Notes
-: The PMIC and its watchdog bind on mainline (pm8916-wdt gen2: pmic=watchdog1 soc=watchdog0), S2 type 0x7 read back, the stop on reboot leaves S2 off.
-
-Updated
-: 2026-11-19
-
-
-### Row 111
+### Row 101
 
 Step
 : display-any-order
@@ -1604,55 +1376,7 @@ Updated
 : 2026-11-23
 
 
-### Row 112
-
-Step
-: rootfs-boots
-
-Status
-: done
-
-Proof
-: procedures/rootfs-boots-on-the-pixel-2.rs
-
-Run
-: walleye-rootfs-boots-run-6-passed-bootloader-not-reached
-
-Proven on
-: c3373d7199d26a403a7ac9b10c8c95f4dd17f41d358eb59de095efd6bb6c7ba9
-
-Notes
-: run 6: 26 of 26; bootloader way back not reached (forced reboot ran)
-
-Updated
-: 2026-11-23
-
-
-### Row 113
-
-Step
-: storage-readonly
-
-Status
-: done
-
-Proof
-: ufs-matched-image-on-the-pixel-2
-
-Run
-: walleye-ufs-try-2-run-10-unpinned-ramp-passes-at-hs-gear3
-
-Proven on
-: ufs-match image sha256 461077869fb2
-
-Notes
-: Card read: UFS 3.1.0, 6 disks, GPT hashed equal before and after; unpinned ramp 64 to 2048 MiB read rc=0 at HS_GEAR3, shell answered every poll (run 10)
-
-Updated
-: 2026-11-24
-
-
-### Row 114
+### Row 102
 
 Step
 : storage-full-speed
@@ -1676,7 +1400,7 @@ Updated
 : 2026-11-24
 
 
-### Row 115
+### Row 103
 
 Step
 : test-layer-boots
@@ -1691,7 +1415,7 @@ Updated
 : 2026-11-26
 
 
-### Row 116
+### Row 104
 
 Step
 : display-boots-any-order
@@ -1712,7 +1436,7 @@ Updated
 : 2026-11-26
 
 
-### Row 117
+### Row 105
 
 Step
 : remoteprocs-running
@@ -1734,3 +1458,297 @@ Notes
 
 Updated
 : 2026-11-27
+
+
+### Row 106
+
+Step
+: touch-input
+
+Status
+: done
+
+Proof
+: touch-guided-on-the-pixel-2
+
+Run
+: research walleye-touch-guided-run-21-proven
+
+Topic
+: topic/walleye-touch
+
+Proven on
+: proven/1
+
+Notes
+: Run 21 on the composed touch image: five asks passed on the author's touches and a left-to-right swipe (events.txt, 436 EV lines).
+
+Updated
+: 2026-12-01
+
+
+### Row 107
+
+Step
+: panel-lit
+
+Status
+: done
+
+Proof
+: touch-guided-on-the-pixel-2
+
+Run
+: research walleye-touch-guided-run-21-proven
+
+Topic
+: topic/walleye-panel-s6e3fa5
+
+Proven on
+: proven/1
+
+Notes
+: The panel showed the guided test's asks and marks on the composed base (run 21); the author saw them and said the words are too small, a separate item.
+
+Updated
+: 2026-12-01
+
+
+### Row 108
+
+Step
+: battery-gauge-reads
+
+Status
+: unknown
+
+Proof
+: tests/host/fuel-gauge-check.sh
+
+Run
+: research walleye-fg1-tried-capacity-matches
+
+Topic
+: topic/walleye-fuel-gauge-rfc
+
+Notes
+: Earlier proof was on a one-off image; not run on the composed base (decision 2026-12-01-bringup-on-the-composed-base), so not known yet. Its topic is not on [lists.proven]; the checks are walleye-charger-fg-checks-on-the-base.
+
+Updated
+: 2026-12-01
+
+
+### Row 109
+
+Step
+: pmic-bound
+
+Status
+: unknown
+
+Proof
+: pmic-bound
+
+Run
+: research walleye-pmic-wdt-v1-try-result
+
+Topic
+: topic/pmic-wdt-wake-in-suspend
+
+Notes
+: Earlier proof was on a one-off image; not run on the composed base (decision 2026-12-01-bringup-on-the-composed-base), so not known yet. The topic is on proven/1 and in the composed boot, but no check there reads the PMIC or watchdog yet.
+
+Updated
+: 2026-12-01
+
+
+### Row 110
+
+Step
+: rootfs-boots
+
+Status
+: unknown
+
+Proof
+: procedures/rootfs-boots-on-the-pixel-2.rs
+
+Run
+: walleye-rootfs-boots-run-6-passed-bootloader-not-reached
+
+Notes
+: Earlier proof was on a one-off image; not run on the composed base (decision 2026-12-01-bringup-on-the-composed-base), so not known yet. Its proof ran on a one-off root image with UFS on; the base has UFS off until walleye-ufs-on-the-base-stage-go.
+
+Updated
+: 2026-12-01
+
+
+### Row 111
+
+Step
+: storage-readonly
+
+Status
+: unknown
+
+Proof
+: ufs-matched-image-on-the-pixel-2
+
+Run
+: walleye-ufs-try-2-run-10-unpinned-ramp-passes-at-hs-gear3
+
+Topic
+: topic/ufs-match-android
+
+Notes
+: Earlier proof was on a one-off image; not run on the composed base (decision 2026-12-01-bringup-on-the-composed-base), so not known yet. Proven on the ufs-match image (run 10); UFS is not on the proven list.
+
+Updated
+: 2026-12-01
+
+
+### Row 112
+
+Step
+: kernel-reaches-init
+
+Status
+: done
+
+Proof
+: touch-guided-on-the-pixel-2
+
+Run
+: research walleye-touch-guided-run-21-proven
+
+Topic
+: topic/walleye-board
+
+Proven on
+: proven/1
+
+Notes
+: Run 21: the composed kernel started the osfact init, which ran the guided test (17 of 17 steps).
+
+Updated
+: 2026-12-01
+
+
+### Row 113
+
+Step
+: gadget-enumerates
+
+Status
+: unknown
+
+Proof
+: tests/host/mainline-light-up.sh
+
+Run
+: walleye-y-tried
+
+Topic
+: topic/walleye-board
+
+Notes
+: Proven on a one-off image (see the earlier proof); the composed base has not read it yet (decision 2026-12-01-bringup-on-the-composed-base), so not known yet.
+
+Updated
+: 2026-12-01
+
+
+### Row 114
+
+Step
+: usb-network
+
+Status
+: unknown
+
+Proof
+: tests/host/gadget-up.sh
+
+Run
+: research walleye-z14-tried
+
+Topic
+: topic/walleye-board
+
+Notes
+: Proven on a one-off image (see the earlier proof); the composed base has not read it yet (decision 2026-12-01-bringup-on-the-composed-base), so not known yet.
+
+Updated
+: 2026-12-01
+
+
+### Row 115
+
+Step
+: shell-on-console
+
+Status
+: unknown
+
+Proof
+: tests/host/mainline-shell-read.sh
+
+Run
+: walleye-z6-tried
+
+Topic
+: topic/walleye-board
+
+Notes
+: Proven on a one-off image (see the earlier proof); the composed base has not read it yet (decision 2026-12-01-bringup-on-the-composed-base), so not known yet.
+
+Updated
+: 2026-12-01
+
+
+### Row 116
+
+Step
+: dmesg-clean
+
+Status
+: unknown
+
+Proof
+: tests/host/dmesg-clean-check.sh
+
+Run
+: walleye-z7-tried
+
+Topic
+: topic/walleye-board
+
+Notes
+: Proven on a one-off image (see the earlier proof); the composed base has not read it yet (decision 2026-12-01-bringup-on-the-composed-base), so not known yet.
+
+Updated
+: 2026-12-01
+
+
+### Row 117
+
+Step
+: dtbo-accepted
+
+Status
+: unknown
+
+Proof
+: tests/host/dtbo-overlay-merges.sh
+
+Run
+: walleye-s4-overlay-symbols-try
+
+Topic
+: topic/walleye-board
+
+Notes
+: Proven on a one-off image (see the earlier proof); the composed base has not read it yet (decision 2026-12-01-bringup-on-the-composed-base), so not known yet.
+
+Updated
+: 2026-12-01

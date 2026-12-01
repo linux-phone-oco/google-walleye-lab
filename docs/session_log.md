@@ -13492,3 +13492,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-builder-lists-proven-and-steps-rejudged"></a>
+### The proven list and the steps re-judged
+
+Entry date
+: 2026-12-01
+
+Done
+: Wrote [lists.proven] (proven/1: board, watchdog, panel, mdss-reset, identity, touch; each known-good with run 21 and the tip merged into int/walleye/ufs-off-display-touch/v7.3/1). Re-judged the steps with ikb step --topic/--proven-on: touch-input, panel-lit and kernel-reaches-init done on proven/1; nine one-off-image steps back to unknown. Saw ikb refuse a topic off the list and an image in --proven-on.
+
+Considered
+: NFC in proven/1: it ran on its own image (runs 16, 18), not the composed one; it enters by kernel propose. Keeping the one-off steps done because their images once passed.
+
+Rejected
+: NFC in proven/1 (not measured on the composed base); keeping one-off-image steps done (decision 2026-12-01-bringup-on-the-composed-base: no one-off images). banner-on-console left: no kernel topic carries it yet.
+
+About
+: walleye-bootimage
