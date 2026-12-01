@@ -1,0 +1,11 @@
+#!/bin/sh
+# The modem part image from its parts (build/build-modem-image.sh runs `lpoco-bringup image swap` twice and every check; the ramdisk holds the phone's modem storage, so it and the image stay in ~/Projects/walleye-build/images-modem-defconfig, never git).
+set -eu
+B=/home/mll/.cache/agent-build/db386c
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/modem-image
+TREE=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-modem-part-v7.3-1
+umask 077
+RMTFS=$B/out-rmtfs/bin/rmtfs QRTR_NS=$B/out-qrtr/bin/qrtr-ns QRTR_LOOKUP=$B/out-qrtr/bin/qrtr-lookup TQFTPSERV=$B/out-tqftpserv/bin/tqftpserv QMICLI=$B/out-qmicli/bin/qmicli \
+  MODROOT=$B/modem-mods/modroot sh $LAB/build/build-modem-ramdisk.sh $B/mw $B/modem-ramdisk.cpio.xz $B/modem-firmware.tar
+MODULES=1 STUBBED=1 DTB_TESTS="overlay-collisions dtbo-overlay-merges overlay-clock-gcc adreno-smmu-disabled" \
+  sh $LAB/build/build-modem-image.sh ~/Projects/walleye-build/images-slpi/boot-slpi.img $TREE/arch/arm64/boot/Image.gz $B/modem-dtb/modem.dtb $B/modem-ramdisk.cpio.xz $B/modem-out

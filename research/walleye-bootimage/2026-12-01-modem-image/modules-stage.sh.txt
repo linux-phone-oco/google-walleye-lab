@@ -1,0 +1,25 @@
+#!/bin/sh
+# The modem part image's modules (item walleye-modem-image): install the built tree's modules (stripped) to a stage, ask modprobe for the order the three drivers need
+# (rmtfs_mem, qcom_q6v5_mss, ipa and everything they depend on, in dependency order), copy only those into MODROOT with depmod run on that pruned tree, write modules.list.
+set -eu
+TREE=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-modem-part-v7.3-1
+O=/home/mll/.cache/agent-build/db386c/modem-mods
+rm -rf "$O"; mkdir -p "$O/stage" "$O/modroot"
+cd "$TREE"
+VER=$(make -s ARCH=arm64 LLVM=1 kernelrelease)
+make ARCH=arm64 LLVM=1 modules_install INSTALL_MOD_PATH="$O/stage" INSTALL_MOD_STRIP=1 > "$O/modules_install.log" 2>&1
+: > "$O/modules.list"
+for m in rmtfs_mem qcom_q6v5_mss ipa; do
+  modprobe -d "$O/stage" -S "$VER" --show-depends "$m" | sed -n 's/^insmod //p' >> "$O/all.txt"
+done
+# first appearance wins (a dependency already named stays where it was)
+awk '!seen[$0]++' "$O/all.txt" > "$O/order.txt"; rm "$O/all.txt"
+while read -r p; do
+  rel=${p#"$O/stage"}                                   # /lib/modules/VER/kernel/....ko
+  mkdir -p "$O/modroot$(dirname "$rel")"; cp "$p" "$O/modroot$rel"
+  echo "$rel" >> "$O/modroot/modules.list"
+done < "$O/order.txt"
+# the build's own lists of what is built in (depmod reads them for modules.builtin.bin and its aliases)
+for f in modules.order modules.builtin modules.builtin.modinfo; do cp "$O/stage/lib/modules/$VER/$f" "$O/modroot/lib/modules/$VER/$f"; done
+depmod -b "$O/modroot" "$VER"
+echo "version $VER"; cat "$O/modroot/modules.list"; ls "$O/modroot/lib/modules/$VER"

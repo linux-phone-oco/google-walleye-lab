@@ -16044,7 +16044,7 @@ Status
 : open
 
 Note
-: Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). TOUCH part: topic/walleye-touch and list ufs-off-touch and tag ufs-off-touch/1 made 2026-12-01 (research walleye-touch-topic-built), the image is item walleye-touch-image. Left: the touch image and run, modem, UFS the same way (fragments build/walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs). The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). MODEM part: topic/walleye-modem, list ufs-off-modem-part and tag ufs-off-modem-part/1 made 2026-12-01 (research walleye-modem-topic-built), the image is item walleye-modem-image. Left: UFS the same way.
+: Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). TOUCH part: topic/walleye-touch and list ufs-off-touch and tag ufs-off-touch/1 made 2026-12-01 (research walleye-touch-topic-built), the image is item walleye-touch-image. Left: the touch image and run, modem, UFS the same way (fragments build/walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs). The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). MODEM part: topic/walleye-modem, list ufs-off-modem-part and tag ufs-off-modem-part/1 made 2026-12-01 (research walleye-modem-topic-built), the image modem-defconfig 02508b7c is built (item walleye-modem-image, done 2026-12-01; research walleye-modem-image-built); its procedure key is walleye-modem-procedure-takes-an-image-key, then the run walleye-modem-image-run. Left: UFS the same way.
 
 About
 : walleye-bootimage
@@ -17389,10 +17389,10 @@ Witness
 ### The modem image from tag ufs-off-modem-part/1: the modem drivers as modules in the ramdisk, no dt/ wrapper and no part fragment
 
 Status
-: open
+: done
 
 Note
-: From walleye-parts-into-topics, modem part (research walleye-modem-topic-built): topic/walleye-modem, list ufs-off-modem-part and tag int/walleye/ufs-off-modem-part/v7.3/1 exist; the dtb passes dtb-modem-mss.sh and dtb-modem-ipa.sh. Left: an image recipe from the tag (as touch-defconfig and nfc-defconfig) whose ramdisk carries qcom_q6v5_mss, ipa, rmtfs_mem and their dependencies as modules, loaded in the order the =y build had them, with build/walleye-modem.config and dt/msm8998-google-walleye-modem.dts retired in the same change; build/build-modem-image.sh's checks read the image's built bytes. Then one keeper run (modem-up).
+: Done 2026-12-01: image modem-defconfig 02508b7c from tag ufs-off-modem-part/1, no dt/ file and no part fragment; rmtfs_mem, qcom_q6v5_mss and ipa as modules in the ramdisk (/modules.list, loaded by the init before the gadget); build-modem-image.sh 25 checks ok, dtb-modem-mss and dtb-modem-ipa pass, dtb-overlay-targets-stubbed 64 of 64, modem-ramdisk with MODULES=1 seen failing on the old ramdisk first (research walleye-modem-image-built). No image ensure --rebuild: no recipe, the ramdisk holds the phone's modem storage. Retirement of build/walleye-modem.config and dt/msm8998-google-walleye-modem.dts waits on the run. Next: walleye-modem-procedure-takes-an-image-key, then the keeper run walleye-modem-image-run.
 
 About
 : walleye-bootimage
@@ -17405,6 +17405,59 @@ Needs
 
 Proof
 : an image from int/walleye/ufs-off-modem-part/v7.3/1 with no dt/ file and no part fragment: dtb-modem-mss.sh and dtb-modem-ipa.sh pass on its dtb, the ramdisk holds the modem modules, image ensure --rebuild equal; then the keeper's run passes the modem-up check (witness not needed)
+
+Rank
+: 9
+
+
+<a id="walleye-modem-procedure-takes-an-image-key"></a>
+### The modem boot procedure takes its image by WALLEYE_BOOT_IMAGE, as the NFC and touch ones do
+
+Status
+: open
+
+Note
+: From walleye-modem-image (2026-12-01): [procedures.modem-boot-on-the-pixel-2] image = modem names the =y image by a constant of the table; a keeper may set it to modem-defconfig by hand, but the other procedures (touch, NFC) take the override and keep the known-good image as the default. The firmware and rootfs tars are the same for both images.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: dry run of procedures/modem-boot-on-the-pixel-2.rs with WALLEYE_BOOT_IMAGE=modem-defconfig walks 'boot modem-defconfig once', unset walks modem, a typo'd name is refused before any step; the unit tests pass
+
+Rank
+: 9
+
+
+<a id="walleye-modem-image-run"></a>
+### Boot the modem-defconfig image once: the modules load, the modem starts, ipa binds
+
+Status
+: open
+
+Note
+: Image 02508b7c in ~/Projects/walleye-build/images-modem-defconfig (research walleye-modem-image-built). On a pass: delete build/walleye-modem.config, dt/msm8998-google-walleye-modem.dts, kernel_builds.walleye-ufs-off-modem and [images.modem] with what reads their bytes, in the same change.
+
+Blocked by
+: walleye-modem-procedure-takes-an-image-key
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: procedures/modem-boot-on-the-pixel-2.rs with the image modem-defconfig: the init loads rmtfs_mem, qcom_q6v5_mss and ipa (no 'insmod failed' line), modem-up runs, remoteproc_mss reaches running, ipa is bound, the way back is the shared one and the card and boot chain read equal (witness not needed)
 
 Rank
 : 9
