@@ -13393,3 +13393,21 @@ Done
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-2115-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-01
+
+Done
+: walleye-keeper run 22, item walleye-modem-image-run (done): modem-defconfig booted once from RAM, 26/26 steps; ipa bound, modem running at 23 s then DOG_HB crash at 40 s (as run 7); phone on Android slot b by adb, stock kept, nothing flashed. Item walleye-console-readable-read-today not run: its root has no modetest and osfact is not installed here (builder step: libdrm-tests in parts/lab/console-font.toml, repack). The lpoco lab watch ntfy count was not taken.
+
+Considered
+: next: builder adds libdrm-tests to parts/lab/console-font and repacks touch-composed, then console-readable-read-today; builder deletes the old modem image config; research the DOG_HB modem crash (firmware or rmtfs/tqftpserv ota files missing: tqftpserv failed to open mcfg.tmp, ota_firewall/ruleset); walleye-proven-list waits on the guided run
+
+About
+: walleye-bootimage
