@@ -17760,3 +17760,28 @@ Rank
 
 Witness
 : person
+
+
+<a id="walleye-composed-base-check-from-lpoco-health"></a>
+### The composed-base check comes from lpoco-health (96-composed-base.sh): device.toml [health] gets composed_kernel_mark, and tests/health/base/composed-base.sh is dropped
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-01 (lab-tools #672, lpoco-health 0.59.6): the check skips on walleye until device.toml has composed_kernel_mark = "-proven-" under [health]. Read what the mark means in the check (the composed kernel's release suffix) and that walleye's composed kernel carries it, before setting it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: on lpoco-health >= 0.59.6 the suite's 96-composed-base.sh runs on walleye (no longer skips) and fails or passes as the local check did; tests/health/base/composed-base.sh is gone in the same change
+
+Rank
+: 10
