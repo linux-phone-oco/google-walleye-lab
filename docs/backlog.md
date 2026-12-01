@@ -15941,10 +15941,10 @@ Rank
 ### nfc0 brought up and polled by neard (nfctool) on the booted root, beside walleye-nfc-up's known answer
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-11-28-test-image-boots-its-root-by-a-real-init: neard is Alpine's (community 0.20); walleye-nfc-up is kept as the bring-up probe until neard is measured here. | Coordinator 2026-12-01: the wait on lab-tools alpine-test-root-runs-its-services is met for this run: its neard piece is packaged (osfact 0.18.1, lab-tools #623) and #1646's root holds neard, nfctool and the neard link; run 14 (PR 1638) showed the root's OpenRC services start on walleye. That item's pd-mapper and usb0 pieces do not bear on this run.
+: proven by run 18 (research walleye-nfc-by-neard-run): nfc-present passes, rc-service neard status started, nfctool -l lists nfc0, poll ends with no target; install.log in research/osfact/2026-12-01-neard-run
 
 About
 : nfc

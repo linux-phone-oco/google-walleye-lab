@@ -1,0 +1,366 @@
+[    0.0 s] > host once: fastboot -s {serial} getvar product (up to 5 s)
+[    5.0 s] < host once failed: fastboot did not end within 5 s
+[    5.0 s] > host once: adb -s {serial} get-state (up to 5 s)
+[    5.2 s] < host once ended with status 0
+[    5.2 s] > host once: adb -s {serial} reboot bootloader (up to 10 s)
+[   10.2 s] < host once ended with status 0
+[   10.2 s] > host: fastboot -s {serial} getvar product (up to 60 s)
+[   17.4 s] < host ended with status 0
+[   17.4 s] > fastboot boot /home/mll/.cache/agent-build/ffd916/neard-plan-1796112627/pack/boot.img
+[   18.4 s] < boot ended
+[   18.4 s] > connect (up to 60 s)
+[   35.9 s] < connect answered
+[   35.9 s] > rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   36.0 s] < (up to 5 s) shell status 0
+[   36.0 s] < ~ # rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   36.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   36.0 s] > ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </dev/null > /dev/null 2>&1 &
+[   36.0 s] < (up to 5 s) shell status 0
+[   36.0 s] < ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </de
+[   36.0 s] < v/null > /dev/null 2>&1 &
+[   36.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   36.0 s] > send /home/mll/.cache/agent-build/ffd916/neard-plan-1796112627/pack/root.tar.gz to port 9001 (up to 60 s)
+[   36.5 s] < send 16137728 bytes
+[   36.5 s] > cat /tmp/root.tar.gz.status
+[   36.5 s] < (up to 5 s) shell status 1
+[   36.5 s] < cat /tmp/root.tar.gz.status
+[   36.5 s] < cat: can't open '/tmp/root.tar.gz.status': No such file or directory
+[   36.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   37.5 s] > cat /tmp/root.tar.gz.status
+[   37.5 s] < (up to 5 s) shell status 0
+[   37.5 s] < [1]+  Done                       (nc -l -p 9001 1>/tmp/root.tar.gz; echo ${?} 1>/tmp/root.tar.gz.status)
+[   37.5 s] < ~ # cat /tmp/root.tar.gz.status
+[   37.5 s] < 0
+[   37.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   37.5 s] > sha256sum /tmp/root.tar.gz
+[   38.9 s] < (up to 60 s) shell status 0
+[   38.9 s] < ~ # sha256sum /tmp/root.tar.gz
+[   38.9 s] < cdaba486f9cc2a29c791822751131796a6aefdc07461867177848d095841880f  /tmp/root.tar.gz
+[   38.9 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   38.9 s] > mkdir -p /mm
+[   38.9 s] < (up to 60 s) shell status 0
+[   38.9 s] < ~ # mkdir -p /mm
+[   38.9 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   38.9 s] > mountpoint -q /mm
+[   39.0 s] < (up to 10 s) shell status 1
+[   39.0 s] < mountpoint -q /mm
+[   39.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   39.0 s] > mount -t tmpfs -o size=400m tmpfs /mm
+[   39.0 s] < (up to 60 s) shell status 0
+[   39.0 s] < mount -t tmpfs -o size=400m tmpfs /mm
+[   39.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   39.0 s] > gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   44.9 s] < (up to 60 s) shell status 0
+[   44.9 s] < gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   44.9 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   44.9 s] > rm -f /tmp/root.tar.gz
+[   44.9 s] < (up to 60 s) shell status 0
+[   44.9 s] < rm -f /tmp/root.tar.gz
+[   44.9 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   44.9 s] > setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   45.0 s] < (up to 60 s) shell status 0
+[   45.0 s] < setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   45.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   45.0 s] > connect to the root over ssh (up to 60 s)
+[   60.8 s] < connect root answered
+[   60.8 s] > ssh: sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; sleep 20; echo ---rc-status; rc-status -a; echo ---rc-service; rc-service rmtfs status; rc-service tqftpserv status; rc-service dbus status; rc-service modemmanager status; echo ---init-scripts; cat /etc/init.d/rmtfs /etc/init.d/tqftpserv /etc/init.d/dbus /etc/init.d/modemmanager; echo ---logs; ls -l /var/log; cat /var/log/messages; echo ---nodes; ls -l /dev | grep -i -e qrtr -e rmtfs -e qcom; echo ---dmesg; dmesg | grep -i -e qrtr -e rmtfs -e tqftp -e dbus -e remoteproc; echo ---ps; ps; echo ---nfc-present; ls -l /sys/class/nfc/nfc0; echo ---neard; rc-service neard status; echo ---nfctool-list; nfctool -l; echo ---nfctool-poll; timeout 15 nfctool -d nfc0 -p; echo poll-exit $?; true; }'
+[   97.0 s] < (up to 60 s) ssh status 0
+[   97.0 s] < ---rc-status
+[   97.0 s] < Runlevel: sysinit
+[   97.0 s] <  udev                                                              [  started  ]
+[   97.0 s] <  udev-trigger                                                      [  started  ]
+[   97.0 s] <  udev-settle                                                       [  started  ]
+[   97.0 s] < Runlevel: shutdown
+[   97.0 s] < Runlevel: nonetwork
+[   97.0 s] < Runlevel: default
+[   97.0 s] <  udev-postmount                                                    [  started  ]
+[   97.0 s] <  tqftpserv                                                            [ failed ]
+[   97.0 s] <  dbus                                                              [  started  ]
+[   97.0 s] <  dnsmasq                                                           [  started  ]
+[   97.0 s] <  sshd                                                              [  started  ]
+[   97.0 s] <  rmtfs                                                             [  stopped  ]
+[   97.0 s] <  neard                                                             [  started  ]
+[   97.0 s] <  modemmanager                                          [  started 00:00:30 (0) ]
+[   97.0 s] < Runlevel: boot
+[   97.0 s] <  networking                                                        [  started  ]
+[   97.0 s] < Dynamic Runlevel: hotplugged
+[   97.0 s] < Dynamic Runlevel: needed/wanted
+[   97.0 s] <  sysfs                                                             [  started  ]
+[   97.0 s] <  devfs                                                             [  started  ]
+[   97.0 s] <  fsck                                                              [  started  ]
+[   97.0 s] <  root                                                              [  started  ]
+[   97.0 s] <  localmount                                                        [  started  ]
+[   97.0 s] <  polkit                                                [  started 00:00:31 (0) ]
+[   97.0 s] <  hostname                                                          [  started  ]
+[   97.0 s] < Dynamic Runlevel: manual
+[   97.0 s] <  tqftpserv                                                            [ failed ]
+[   97.0 s] < ---rc-service
+[   97.0 s] <  * status: stopped
+[   97.0 s] <  * status: stopped
+[   97.0 s] <  * status: started
+[   97.0 s] <  * status: started
+[   97.0 s] < ---init-scripts
+[   97.0 s] < #!/sbin/openrc-run
+[   97.0 s] < supervisor=supervise-daemon
+[   97.0 s] < name="RMTFS"
+[   97.0 s] < description="Qualcomm remote file system service"
+[   97.0 s] < command="/usr/bin/rmtfs"
+[   97.0 s] < if [ -z "$command_args" ]; then
+[   97.0 s] < 	# -s: enable sync for the mss rproc instance
+[   97.0 s] < 	# Basically: start/stop modem remoteproc together with rmtfs
+[   97.0 s] < 	command_args="-s"
+[   97.0 s] < 	if [ -z "$rmtfs_files_path" ]; then
+[   97.0 s] < 		command_args="$command_args -P"
+[   97.0 s] < 	else
+[   97.0 s] < 		command_args="$command_args -o $rmtfs_files_path"
+[   97.0 s] < 	fi
+[   97.0 s] < 	if [ "$rmtfs_avoid_writing" = "true" ]; then
+[   97.0 s] < 		command_args="$command_args -r"
+[   97.0 s] < 	fi
+[   97.0 s] < fi
+[   97.0 s] < # https://github.com/andersson/rmtfs/commit/dfb8f3ed1c8fbde621cd08aaf9e7724a4c55cbd1
+[   97.0 s] < respawn_delay=1
+[   97.0 s] < depend() {
+[   97.0 s] < 	before networkmanager ofono modemmanager
+[   97.0 s] < 	after udev-settle
+[   97.0 s] < 	use qrtr-ns
+[   97.0 s] < }
+[   97.0 s] < #!/sbin/openrc-run
+[   97.0 s] < supervisor=supervise-daemon
+[   97.0 s] < name="tqftpserv"
+[   97.0 s] < description="Qualcomm Trivial File Transfer Protocol Server"
+[   97.0 s] < command="/usr/bin/tqftpserv"
+[   97.0 s] < depend() {
+[   97.0 s] < 	before rmtfs
+[   97.0 s] < 	use qrtr-ns
+[   97.0 s] < }
+[   97.0 s] < #!/sbin/openrc-run
+[   97.0 s] < name="System Message Bus"
+[   97.0 s] < description="D-Bus System Message Bus"
+[   97.0 s] < extra_started_commands="reload"
+[   97.0 s] < command="/usr/bin/dbus-daemon"
+[   97.0 s] < command_args="--system --nofork --nopidfile --syslog-only ${command_args:-}"
+[   97.0 s] < command_background="yes"
+[   97.0 s] < pidfile="/run/$RC_SVCNAME.pid"
+[   97.0 s] < depend() {
+[   97.0 s] < 	need localmount
+[   97.0 s] < 	after bootmisc
+[   97.0 s] < }
+[   97.0 s] < start_pre() {
+[   97.0 s] < 	checkpath -d -m755 -o "${command_user:-root:messagebus}" /run/dbus || return 1
+[   97.0 s] < 	/usr/bin/dbus-uuidgen --ensure="${machine_id:-/etc/machine-id}"
+[   97.0 s] < }
+[   97.0 s] < stop_post() {
+[   97.0 s] < 	[ ! -S /run/dbus/system_bus_socket ] || rm -f /run/dbus/system_bus_socket
+[   97.0 s] < }
+[   97.0 s] < reload() {
+[   97.0 s] < 	ebegin "Reloading $name configuration"
+[   97.0 s] < 	/usr/bin/dbus-send --print-reply --system --type=method_call \
+[   97.0 s] < 			--dest=org.freedesktop.DBus \
+[   97.0 s] < 			/ org.freedesktop.DBus.ReloadConfig > /dev/null
+[   97.0 s] < 	eend $?
+[   97.0 s] < }
+[   97.0 s] < #!/sbin/openrc-run
+[   97.0 s] < supervisor=supervise-daemon
+[   97.0 s] < command=/usr/sbin/ModemManager
+[   97.0 s] < command_args="${modemmanager_opts}"
+[   97.0 s] < description="ModemManager Daemon"
+[   97.0 s] < depend() {
+[   97.0 s] <    need dbus
+[   97.0 s] <    need polkit
+[   97.0 s] < }
+[   97.0 s] < ---logs
+[   97.0 s] < total 0
+[   97.0 s] < ---nodes
+[   97.0 s] < ---dmesg
+[   97.0 s] < ---ps
+[   97.0 s] < PID   USER     TIME  COMMAND
+[   97.0 s] <     1 root      0:01 /sbin/init
+[   97.0 s] <     2 root      0:00 [kthreadd]
+[   97.0 s] <     3 root      0:00 [pool_workqueue_]
+[   97.0 s] <     4 root      0:00 [kworker/R-rcu_g]
+[   97.0 s] <     5 root      0:00 [kworker/R-sync_]
+[   97.0 s] <     6 root      0:00 [kworker/R-kvfre]
+[   97.0 s] <     7 root      0:00 [kworker/R-slub_]
+[   97.0 s] <     8 root      0:00 [kworker/R-netns]
+[   97.0 s] <     9 root      0:00 [kworker/0:0-rcu]
+[   97.0 s] <    10 root      0:00 [kworker/0:1-eve]
+[   97.0 s] <    11 root      0:00 [kworker/0:0H]
+[   97.0 s] <    12 root      0:00 [kworker/u32:0-i]
+[   97.0 s] <    13 root      0:00 [kworker/R-mm_pe]
+[   97.0 s] <    14 root      0:00 [ksoftirqd/0]
+[   97.0 s] <    15 root      0:00 [rcu_preempt]
+[   97.0 s] <    16 root      0:00 [rcu_exp_par_gp_]
+[   97.0 s] <    17 root      0:00 [rcu_exp_gp_kthr]
+[   97.0 s] <    18 root      0:00 [migration/0]
+[   97.0 s] <    19 root      0:00 [cpuhp/0]
+[   97.0 s] <    20 root      0:00 [cpuhp/1]
+[   97.0 s] <    21 root      0:00 [migration/1]
+[   97.0 s] <    22 root      0:00 [ksoftirqd/1]
+[   97.0 s] <    23 root      0:00 [kworker/1:0-dev]
+[   97.0 s] <    24 root      0:00 [kworker/1:0H]
+[   97.0 s] <    25 root      0:00 [cpuhp/2]
+[   97.0 s] <    26 root      0:00 [migration/2]
+[   97.0 s] <    27 root      0:00 [ksoftirqd/2]
+[   97.0 s] <    28 root      0:00 [kworker/2:0-mm_]
+[   97.0 s] <    29 root      0:00 [kworker/2:0H]
+[   97.0 s] <    30 root      0:00 [cpuhp/3]
+[   97.0 s] <    31 root      0:00 [migration/3]
+[   97.0 s] <    32 root      0:00 [ksoftirqd/3]
+[   97.0 s] <    33 root      0:00 [kworker/3:0-mm_]
+[   97.0 s] <    34 root      0:00 [kworker/3:0H]
+[   97.0 s] <    35 root      0:00 [cpuhp/4]
+[   97.0 s] <    36 root      0:00 [migration/4]
+[   97.0 s] <    37 root      0:00 [ksoftirqd/4]
+[   97.0 s] <    38 root      0:00 [kworker/4:0-rcu]
+[   97.0 s] <    39 root      0:00 [kworker/4:0H]
+[   97.0 s] <    40 root      0:00 [cpuhp/5]
+[   97.0 s] <    41 root      0:00 [migration/5]
+[   97.0 s] <    42 root      0:00 [ksoftirqd/5]
+[   97.0 s] <    43 root      0:00 [kworker/5:0-rcu]
+[   97.0 s] <    44 root      0:00 [kworker/5:0H]
+[   97.0 s] <    45 root      0:00 [cpuhp/6]
+[   97.0 s] <    46 root      0:00 [migration/6]
+[   97.0 s] <    47 root      0:00 [ksoftirqd/6]
+[   97.0 s] <    48 root      0:00 [kworker/6:0-eve]
+[   97.0 s] <    49 root      0:00 [kworker/6:0H]
+[   97.0 s] <    50 root      0:00 [cpuhp/7]
+[   97.0 s] <    51 root      0:00 [migration/7]
+[   97.0 s] <    52 root      0:00 [ksoftirqd/7]
+[   97.0 s] <    53 root      0:00 [kworker/7:0-rcu]
+[   97.0 s] <    54 root      0:00 [kworker/7:0H]
+[   97.0 s] <    55 root      0:00 [kworker/u33:0-e]
+[   97.0 s] <    56 root      0:01 [kworker/u34:0-e]
+[   97.0 s] <    57 root      0:00 [kdevtmpfs]
+[   97.0 s] <    58 root      0:00 [kworker/R-inet_]
+[   97.0 s] <    59 root      0:00 [rcu_tasks_kthre]
+[   97.0 s] <    60 root      0:00 [kauditd]
+[   97.0 s] <    61 root      0:00 [kworker/u35:0]
+[   97.0 s] <    62 root      0:00 [oom_reaper]
+[   97.0 s] <    63 root      0:00 [kworker/R-write]
+[   97.0 s] <    64 root      0:00 [kcompactd0]
+[   97.0 s] <    65 root      0:00 [ksmd]
+[   97.0 s] <    66 root      0:00 [khugepaged]
+[   97.0 s] <    67 root      0:00 [kworker/R-bio_c]
+[   97.0 s] <    68 root      0:00 [kworker/R-kbloc]
+[   97.0 s] <    69 root      0:00 [kworker/R-blkcg]
+[   97.0 s] <    70 root      0:00 [kworker/R-kinte]
+[   97.0 s] <    71 root      0:00 [kworker/u34:1-a]
+[   97.0 s] <    72 root      0:00 [kworker/u34:2-p]
+[   97.0 s] <    73 root      0:00 [kworker/u34:3-e]
+[   97.0 s] <    74 root      0:00 [kworker/R-tpm_d]
+[   97.0 s] <    75 root      0:00 [kworker/R-ata_s]
+[   97.0 s] <    76 root      0:00 [kworker/R-edac-]
+[   97.0 s] <    77 root      0:00 [kworker/7:1+eve]
+[   97.0 s] <    78 root      0:00 [kworker/7:2-eve]
+[   97.0 s] <    79 root      0:00 [kworker/0:2-eve]
+[   97.0 s] <    80 root      0:00 [kworker/R-devfr]
+[   97.0 s] <    81 root      0:00 [kworker/4:1-eve]
+[   97.0 s] <    82 root      0:00 [watchdogd]
+[   97.0 s] <    83 root      0:00 [kworker/5:1-mm_]
+[   97.0 s] <    84 root      0:00 [kworker/R-quota]
+[   97.0 s] <    85 root      0:00 [kworker/u33:1-p]
+[   97.0 s] <    86 root      0:00 [kworker/u33:2-e]
+[   97.0 s] <    87 root      0:00 [kworker/R-rpcio]
+[   97.0 s] <    88 root      0:00 [kworker/R-xprti]
+[   97.0 s] <    89 root      0:00 [kswapd0]
+[   97.0 s] <    90 root      0:00 [kworker/R-nfsio]
+[   97.0 s] <    91 root      0:00 [kworker/R-acpi_]
+[   97.0 s] <    92 root      0:00 [kworker/5:2-eve]
+[   97.0 s] <    93 root      0:00 [kworker/R-vfio-]
+[   97.0 s] <    94 root      0:00 [irq/35-pm8941_p]
+[   97.0 s] <    95 root      0:00 [kworker/4:2-eve]
+[   97.0 s] <    96 root      0:00 [irq/36-10ab000.]
+[   97.0 s] <    97 root      0:00 [irq/37-10ab000.]
+[   97.0 s] <    98 root      0:00 [kworker/3:1-mm_]
+[   97.0 s] <    99 root      0:00 [irq/38-10ae000.]
+[   97.0 s] <   100 root      0:00 [irq/39-10ae000.]
+[   97.0 s] <   101 root      0:00 [kworker/R-mld]
+[   97.0 s] <   102 root      0:00 [kworker/R-ipv6_]
+[   97.0 s] <   103 root      0:00 [kworker/u32:1-m]
+[   97.0 s] <   104 root      0:00 [kworker/6:1-mm_]
+[   97.0 s] <   105 root      0:00 [kworker/1:1-eve]
+[   97.0 s] <   106 root      0:00 [kworker/2:1-eve]
+[   97.0 s] <   107 root      0:00 [irq/15-smp2p-lp]
+[   97.0 s] <   108 root      0:00 [irq/16-smp2p-mp]
+[   97.0 s] <   109 root      0:00 [irq/17-smp2p-sl]
+[   97.0 s] <   110 root      0:00 [irq/67-ss_phy_i]
+[   97.0 s] <   111 root      0:00 [irq/68-qusb2_ph]
+[   97.0 s] <   112 root      0:00 [kworker/u34:4-p]
+[   97.0 s] <   113 root      0:00 [kworker/R-nfc0_]
+[   97.0 s] <   114 root      0:00 [kworker/R-nfc0_]
+[   97.0 s] <   115 root      0:00 [kworker/R-nfc0_]
+[   97.0 s] <   116 root      0:00 [irq/71-nxp-nci_]
+[   97.0 s] <   117 root      0:00 [kworker/u34:5-p]
+[   97.0 s] <   118 root      0:00 [irq/73-rmi4_i2c]
+[   97.0 s] <   119 root      0:00 [irq/76-bat-ov]
+[   97.0 s] <   120 root      0:00 [kworker/4:3-eve]
+[   97.0 s] <   121 root      0:00 [irq/77-usb-plug]
+[   97.0 s] <   122 root      0:00 [irq/78-usbin-ic]
+[   97.0 s] <   123 root      0:00 [irq/79-wdog-bar]
+[   97.0 s] <   134 root      0:00 {init} /bin/busybox sh /init
+[   97.0 s] <   156 root      0:00 [irq/69-dwc3]
+[   97.0 s] <   194 root      0:00 [kworker/2:2-dev]
+[   97.0 s] <   205 root      0:00 [kworker/2:3-rcu]
+[   97.0 s] <   207 root      0:00 [kworker/1:2-rcu]
+[   97.0 s] <   208 root      0:00 [kworker/1:3-dev]
+[   97.0 s] <   209 root      0:00 [kworker/1:4-dev]
+[   97.0 s] <   210 root      0:00 [kworker/2:4]
+[   97.0 s] <   211 root      0:00 [kworker/1:5-rcu]
+[   97.0 s] <   212 root      0:00 [kworker/1:6]
+[   97.0 s] <   213 root      0:00 [disp_snapshot]
+[   97.0 s] <   214 root      0:00 [atomic-worker-0]
+[   97.0 s] <   215 root      0:00 [atomic-worker-1]
+[   97.0 s] <   216 root      0:00 [atomic-worker-2]
+[   97.0 s] <   217 root      0:00 [atomic-worker-3]
+[   97.0 s] <   218 root      0:00 [atomic-worker-4]
+[   97.0 s] <   219 root      0:00 [atomic-worker-5]
+[   97.0 s] <   220 root      0:00 [atomic-worker-6]
+[   97.0 s] <   221 root      0:00 [atomic-worker-7]
+[   97.0 s] <   222 root      0:00 [crtc_event:85]
+[   97.0 s] <   223 root      0:00 [card0-crtc0]
+[   97.0 s] <   251 root      0:00 [kworker/6:2-mm_]
+[   97.0 s] <   364 root      0:00 [kworker/3:2-eve]
+[   97.0 s] <   534 root      0:01 /sbin/udevd
+[   97.0 s] <   771 messageb  0:00 /usr/bin/dbus-daemon --system --nofork --nopidfile --syslog-only
+[   97.0 s] <   793 root      0:00 /usr/sbin/dnsmasq --keep-in-foreground --pid-file= --conf-file=/etc/dnsmasq.conf
+[   97.0 s] <   813 root      0:00 supervise-daemon polkit --start --respawn-delay 2 --respawn-max 5 --respawn-period 1800 /usr/lib/polkit-1/polkitd -- --no-debug
+[   97.0 s] <   814 polkitd   0:00 /usr/lib/polkit-1/polkitd --no-debug
+[   97.0 s] <   877 root      0:00 supervise-daemon modemmanager --start --respawn-delay 2 --respawn-max 5 --respawn-period 1800 /usr/sbin/ModemManager --
+[   97.0 s] <   878 root      0:00 /usr/sbin/ModemManager
+[   97.0 s] <   901 root      0:00 /usr/libexec/nfc/neard -n
+[   97.0 s] <   939 root      0:00 sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups
+[   97.0 s] <   965 root      0:00 /sbin/getty 38400 tty1
+[   97.0 s] <   966 root      0:00 /sbin/getty 38400 tty2
+[   97.0 s] <   969 root      0:00 /sbin/getty 38400 tty3
+[   97.0 s] <   971 root      0:00 /sbin/getty 38400 tty4
+[   97.0 s] <   973 root      0:00 /sbin/getty 38400 tty5
+[   97.0 s] <   974 root      0:00 /sbin/getty 38400 tty6
+[   97.0 s] <   980 root      0:00 sshd-session: root [priv]
+[   97.0 s] <   982 root      0:00 sshd-session: root@notty
+[   97.0 s] <   983 root      0:00 sh -c test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; sleep 20; echo ---rc-status; rc-status -a; echo ---rc-service; rc-service rmtfs status; rc-service tqftpserv status; rc-service dbus status; rc-service modemmanager status; echo ---init-scripts; cat /etc/init.d/rmtfs /etc/init.d/tqftpserv /etc/init.d/dbus /etc/init.d/modemmanager; echo ---logs; ls -l /var/log; cat /var/log/messages; echo ---nodes; ls -l /dev | grep -i -e qrtr -e rmtfs -e qcom; echo ---dmesg; dmesg | grep -i -e qrtr -e rmtfs -e tqftp -e dbus -e remoteproc; echo ---ps; ps; echo ---nfc-present; ls -l /sys/class/nfc/nfc0; echo ---neard; rc-service neard status; echo ---nfctool-list; nfctool -l; echo ---nfctool-poll; timeout 15 nfctool -d nfc0 -p; echo poll-exit $?; true; }
+[   97.0 s] <  1059 root      0:00 ps
+[   97.0 s] < ---nfc-present
+[   97.0 s] < lrwxrwxrwx    1 root     root             0 Jan  1 00:00 /sys/class/nfc/nfc0 -> ../../devices/platform/soc@0/c1b6000.i2c/i2c-0/0-0028/nfc/nfc0
+[   97.0 s] < ---neard
+[   97.0 s] <  * status: started
+[   97.0 s] < ---nfctool-list
+[   97.0 s] < nfc0:
+[   97.0 s] <           Tags: [ ]
+[   97.0 s] <           Devices: [ ]
+[   97.0 s] <           Protocols: [ Felica MIFARE Jewel ISO-DEP NFC-DEP ISO-15693 ]
+[   97.0 s] <           Powered: No
+[   97.0 s] <           RF Mode: None
+[   97.0 s] <           lto: 150
+[   97.0 s] <           rw: 15
+[   97.0 s] <           miux: 2047
+[   97.0 s] < ---nfctool-poll
+[   97.0 s] < Start polling on nfc0 as initiator
+[   97.0 s] < poll-exit 0
+[   97.0 s] < cat: can't open '/var/log/messages': No such file or directory
+[   97.0 s] > ssh: sync; echo b > /proc/sysrq-trigger
+[  102.9 s] < (up to 10 s) ssh status 255
+[  102.9 s] > way back
+[  102.9 s] < way back sent
+[  102.9 s] > back on: adb -s {serial} get-state (up to 240 s)
+[  118.5 s] < back on answered
