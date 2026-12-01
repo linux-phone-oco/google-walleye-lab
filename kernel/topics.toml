@@ -310,3 +310,52 @@ state = "trying"
 branch = "topic/walleye-ufs"
 for = "the board's UFS half: the host and PHY on, the card's reset line on TLMM 153, l26 always on, and defconfig's overlayfs built in"
 state = "trying"
+
+# The proven list (decision 2026-12-01-bringup-on-the-composed-base, point 1; item walleye-lists-proven-and-steps-rejudged): the kernel every part is proven on.
+# proven/1 is the composed touch tag int/walleye/ufs-off-display-touch/v7.3/1 (board, watchdog, display, touch), RAM-booted by keeper runs 20 and 21 with the guided test passing on the author's touches
+# (research walleye-touch-guided-run-21-proven). Each entry's tested_commit is the topic's tip merged into that tag. NFC (runs 16 and 18) was proven on its own image, not on this one: it enters by
+# `lpoco bringup kernel propose`, as do the modem, the charger, the fuel gauge and UFS. A step carried by a topic is done only for a topic listed here (ikb step --topic).
+[lists.proven]
+base = "v7.3"
+
+[[lists.proven.entries]]
+branch = "topic/walleye-board"
+for = "the Pixel 2's board file and its binding compatible: first in every walleye list (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list)"
+state = "known-good"
+test_run = "walleye-touch-guided-run-21-proven"
+tested_commit = "083057777db5"
+
+[[lists.proven.entries]]
+branch = "topic/pmic-wdt-wake-in-suspend"
+for = "the PMIC watchdog that keeps running through suspend"
+state = "known-good"
+test_run = "walleye-touch-guided-run-21-proven"
+tested_commit = "52c1efaecb69"
+
+[[lists.proven.entries]]
+branch = "topic/walleye-panel-s6e3fa5"
+for = "the panel: binding, driver, the board's MDSS, DSI and panel nodes with the DSI-to-panel graph endpoint, and defconfig's panel driver"
+state = "known-good"
+test_run = "walleye-touch-guided-run-21-proven"
+tested_commit = "635fe258b944"
+
+[[lists.proven.entries]]
+branch = "topic/walleye-mdss-reset"
+for = "the MDSS reset: the block the bootloader left scanning out starts from a known state"
+state = "known-good"
+test_run = "walleye-touch-guided-run-21-proven"
+tested_commit = "2f42eeda4cbd"
+
+[[lists.proven.entries]]
+branch = "topic/iommu-arm-smmu-qcom-msm8998-mdss-identity"
+for = "qcom,msm8998-mdss on arm-smmu-qcom's identity clients: the display's default domain does not translate while the bootloader scan-out is live"
+state = "known-good"
+test_run = "walleye-touch-guided-run-21-proven"
+tested_commit = "310884979b57"
+
+[[lists.proven.entries]]
+branch = "topic/walleye-touch"
+for = "the touch panel: the Synaptics RMI4 on blsp1_i2c5 at 0x20, its interrupt and reset lines, its rails and the power regulator, and defconfig's RMI4 modules with F12"
+state = "known-good"
+test_run = "walleye-touch-guided-run-21-proven"
+tested_commit = "c326b2bc93ce"

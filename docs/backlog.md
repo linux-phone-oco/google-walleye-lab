@@ -18679,10 +18679,10 @@ Rank
 ### kernel/topics.toml gets [lists.proven]; every done step is re-judged against the composed base with ikb step --topic and --proven-on proven/N
 
 Status
-: open
+: done
 
 Note
-: From orchestration 2026-12-01 (docs #1149, decision 2026-12-01-bringup-on-the-composed-base): ikb step takes --topic; a done claim of a topic needs --proven-on proven/N and the topic in [lists.proven]. Walleye has no [lists.proven] yet, so its claims without --topic are not held to the rule. Proven so far on a phone: display (run 2), NFC (runs 16, 18), touch controller and F12 events (run 20). Measured, not claimed: what a composed-base run has not shown stays not known yet. | The Top, 2026-12-01 (the author asked why modem work went ahead of UFS): storage-readonly and rootfs-boots were 'done' on one-off images (ufs-match, c3373d...), so the graph's order modem-seen -> modem-file-services -> rootfs-boots -> storage-readonly looked met while the base has UFS off. Re-judged, those two fall back to not on the base (not known yet, never broken), and the graph puts UFS before the modem. docs #1158 added the edge modem-file-services requires storage-readonly. | walleye-builder 2026-12-01: read first. ikb step here has no --topic (devicebase 0.18.0; docs v0.20.0 is the newest tag, the record landed in docs #1149 and waits in release PR #768). Without it the proof (a refusal) cannot be seen failing, and a re-judge by hand would claim what the record cannot hold. Ready again when the pin moves to the release with device-layer/records/step.sql's --topic.
+: Done 2026-12-01 (walleye-builder): [lists.proven] = proven/1 holds the six topics of the composed touch tag (run 21), each with test_run and tested_commit. Steps: touch-input, panel-lit, kernel-reaches-init done on proven/1; battery-gauge-reads, pmic-bound, rootfs-boots, storage-readonly, gadget-enumerates, usb-network, shell-on-console, dmesg-clean, dtbo-accepted back to unknown (not known yet). ikb step refuses a done claim of a topic off the list and one with an image in --proven-on (seen). Left as not topic-bound: banner-on-console (banner2, a one-off mainline image).
 
 Blocked by
 : walleye-device-layer-to-docs-0-21-0
