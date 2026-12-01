@@ -13513,3 +13513,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-builder-proven-1-image"></a>
+### The proven/1 image
+
+Entry date
+: 2026-12-01
+
+Done
+: Assembled int/walleye/proven/v7.3/1 from [lists.proven] (tree equal to the composed touch tag), built it with LOCALVERSION -proven-1, made dtb and ramdisk and packed twice equal with osfact 0.18.1, declared [images.proven-1], wrote tests/host/proven-1-image.sh (failing first).
+
+Considered
+: CONFIG_LOCALVERSION_AUTO off so the release ends in -proven-1: kept the commit in the release instead; the health glob reads the mark anywhere.
+
+Rejected
+: A recipe for the image: touch-composed has none, the osfact pack twice equal is its recipe. Re-running make without LOCALVERSION: it renamed the module folder (fixed in every step script).
+
+About
+: walleye-bootimage

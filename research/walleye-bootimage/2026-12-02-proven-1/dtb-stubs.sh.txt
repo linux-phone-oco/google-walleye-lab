@@ -1,0 +1,20 @@
+#!/bin/sh
+# The composed image's dtb steps 1-2: split dtbo entry 3 out of the control's dtbo.img, then generate the stub nodes from the wrapper's dtb.
+set -eu
+export LOCALVERSION=-proven-1   # every make in this tree names the release the kernel was built with (without it, make rewrites include/config/kernel.release and modules_install names the folder 7.3.0-00023-g...)
+TREE=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-proven-v7.3-1
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/walleye-proven-1-image
+D=$LAB/research/walleye-bootimage/2026-12-02-proven-1
+O=/home/mll/.cache/agent-build/ea3db1/composed-dtb
+DTBO=/home/mll/Projects/walleye-build/control/dtbo.img
+IDX=3
+mkdir -p "$O"
+e=$(xxd -s $((32+32*IDX)) -l 8 -p "$DTBO")
+size=$((0x$(echo "$e" | cut -c1-8)))
+off=$((0x$(echo "$e" | cut -c9-16)))
+dd if="$DTBO" of="$O/ov3.dtb" bs=1 skip="$off" count="$size" 2>/dev/null
+sha256sum "$DTBO" "$O/ov3.dtb"
+cp "$D/msm8998-google-walleye-composed-base.dts" "$TREE/arch/arm64/boot/dts/qcom/"
+(cd "$TREE" && make ARCH=arm64 LLVM=1 DTC_FLAGS=-@ qcom/msm8998-google-walleye-composed-base.dtb)
+sh "$LAB/build/gen-overlay-stubs.sh" "$O/ov3.dtb" "$TREE/arch/arm64/boot/dts/qcom/msm8998-google-walleye-composed-base.dtb" "$D/msm8998-google-walleye-composed-stubs.dtsi"
+head -8 "$D/msm8998-google-walleye-composed-stubs.dtsi" | cut -c1-220

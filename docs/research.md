@@ -11654,3 +11654,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-ufs-image/
+
+
+<a id="walleye-proven-1-image-built"></a>
+### walleye-proven-1-image-built
+
+Date
+: 2026-12-01
+
+Brief
+: proven/1 built: tag int/walleye/proven/v7.3/1, release 7.3.0-proven-1-00023-g20c66a9f6063, boot.img 77976778, root equal to touch-composed's; never booted
+
+Question
+: Can walleye's proven list be built into one kernel and osfact image, with a release that names it?
+
+Found
+: The tag equals the composed touch tree. LOCALVERSION -proven-1 puts the mark before the commit (setlocalversion), so the release carries it but does not end in it; every make in the tree must export it or modules_install renames the module folder. Packed twice equal; tests/host/proven-1-image.sh passes. Not booted.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-proven-1/
