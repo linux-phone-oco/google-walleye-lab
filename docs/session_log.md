@@ -13099,3 +13099,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-touch-image-built"></a>
+### The touch image from the tag
+
+Entry date
+: 2026-12-01
+
+Done
+: Built the kernel of ufs-off-touch/1 without the RMI4 =y lines, the dtb under the wrapper without its blsp1_i2c5 delete and with the QUP controller renamed qup@c179000 by the new tools/walleye-dtb-rename, a ramdisk with rmi_core and rmi_i2c, image touch-defconfig de62d24f equal to its recipe; host checks pass; queued the procedure's image key and the witnessed keeper run
+
+Considered
+: The rename in a dtb text pass, in the wrapper by a second node, in the topic
+
+Rejected
+: Editing build/walleye.config now: the old images read it; its RMI4 lines retire after the run
+
+About
+: walleye-bootimage

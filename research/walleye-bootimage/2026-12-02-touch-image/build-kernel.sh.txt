@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd /home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-touch-v7.3-1
+make ARCH=arm64 LLVM=1 defconfig
+scripts/kconfig/merge_config.sh -m .config /home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/touch-image/research/walleye-bootimage/2026-12-02-touch-image/walleye-without-rmi4.config
+make ARCH=arm64 LLVM=1 olddefconfig
+grep -E '^CONFIG_(RMI4_CORE|RMI4_I2C|RMI4_F12|RMI4_F01|QCOM_MDT_LOADER|RFKILL)=' .config
+make ARCH=arm64 LLVM=1 -j12 DTC_FLAGS=-@ Image.gz modules qcom/msm8998-google-walleye.dtb
+echo BUILD-DONE

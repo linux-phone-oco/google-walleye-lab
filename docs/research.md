@@ -11364,3 +11364,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-touch-image-built"></a>
+### walleye-touch-image-built
+
+Date
+: 2026-12-01
+
+Brief
+: Touch image from tag ufs-off-touch/1 built: QUP node renamed qup@c179000 with the touchscreen on it, RMI4 modules in the ramdisk; host checks pass; never booted
+
+Question
+: Can the touch part's image be made from the tag alone, with the QUP controller renamed so the overlay cannot overwrite it?
+
+Found
+: Yes on the host: a dtb text pass (tools/walleye-dtb-rename: decompile with labels, rename the node header and the symbol paths, compile again) names the controller qup@c179000 with touchscreen@20 on it; the kernel is defconfig + walleye.config without its RMI4 =y lines (RMI4_CORE=m, RMI4_I2C=m); the ramdisk is the nfc image's files with rmi_core and rmi_i2c; image touch-defconfig de62d24f equals its recipe (ensure --seed, --rebuild); overlay-targets (30 images), dtbo-overlay-merges, overlay-collisions, overlay-clock-gcc, adreno-smmu-disabled, ufs-off-image and i2c-qup-after-merge pass. NOT KNOWN YET: that it boots or reports touch events; dtbs_check not run.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-touch-image/

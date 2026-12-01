@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "walleye-dtb-rename"
+version = "0.1.0"
+edition = "2021"
+description = "Rename one node of a dtb, its children kept, its label and symbol following: the decompiled text with the name changed, compiled again (the touch image's QUP controller, which dtc cannot rename)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "walleye_dtb_rename"
+
+[[bin]]
+name = "walleye-dtb-rename"
+path = "src/main.rs"
+
+[dependencies]
+# the command line is declared once (argenv), not parsed by hand
+argenv-resolve = "0.4"
