@@ -1,7 +1,8 @@
 #!/bin/sh
 # The ramdisk of the modem image (item walleye-modem-mss-image) and the tar of the phone's own modem firmware that the host pushes to it: the ramdisk holds the slpi ramdisk's init (its window end replaced: modem-init.sh) and busybox, the static modem tools,
 # and read-only copies of its four modem storage partitions, packed with the roof's lpoco-bringup initramfs build (gen_init_cpio, xz crc32). Nothing here touches the phone.
-#   build-modem-ramdisk.sh WORK_DIR OUT_CPIO_XZ OUT_FIRMWARE_TAR
+#   [MODROOT=DIR] build-modem-ramdisk.sh WORK_DIR OUT_CPIO_XZ OUT_FIRMWARE_TAR
+# MODROOT (the modules image, item walleye-modem-image): a folder holding lib/modules/VERSION (the pruned tree of the modules, with its depmod files) and modules.list (one /lib/modules/... path per line, dependency order); the ramdisk carries them and the init loads them (build/initramfs-modem/modules-load); without it the drivers are =y in the kernel (the old image).
 # WORK_DIR is a folder of your own (mode 700) that this script fills and the cpio spec names; ENV: MATERIAL (default ~/lab-material/walleye/modem-2026-11-19, the phone's reads
 # with its sha256sums), BUSYBOX (default ~/Projects/walleye-build/busybox-arm64), RMTFS, QRTR_NS, QRTR_LOOKUP, TQFTPSERV, QMICLI (the nix outputs of build/modem-tools.nix:
 # `nix build -f build/modem-tools.nix NAME -o OUT-NAME` for NAME rmtfs, qrtr, tqftpserv and qmicli: the binaries are OUT-NAME/bin/rmtfs, qrtr-ns, qrtr-lookup, tqftpserv, qmicli). The partitions' contents stay in WORK_DIR and the ramdisk, never in git.
@@ -23,6 +24,7 @@ ck() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got '$2', wa
 want() { sed -n "s/^\([0-9a-f]\{64\}\)  $1\$/\1/p" "$TOOLS"; }
 sum() { sha256sum "$1" | cut -d' ' -f1; }
 mkdir -p "$W/firmware" "$W/storage"
+if [ -n "${MODROOT:-}" ]; then rm -rf "$W/modroot"; [ -s "$MODROOT/modules.list" ] && [ -d "$MODROOT/lib/modules" ] || { echo "build-modem-ramdisk: MODROOT has no modules.list or no lib/modules" >&2; exit 1; }; cp -r "$MODROOT" "$W/modroot"; fi
 for t in rmtfs qrtr-ns qrtr-lookup tqftpserv qmicli; do
   var=$(printf '%s' "$t" | tr 'a-z-' 'A-Z_'); eval "src=\${$var:?$var: set to the nix output binary}"
   ck "$t is the recorded static build (tools.sha256)" "$(sum "$src")" "$(want "$t")"
@@ -33,7 +35,8 @@ ck "busybox is the recorded arm64 build" "$(sum "$BUSYBOX")" "$(want busybox-arm
 cp "$BUSYBOX" "$W/busybox"; chmod 755 "$W/busybox"
 # The modem image's init is slpi's with ONE line replaced, the end of its 180 s window (build/initramfs-modem/window-end): sync and sysrq b first, because with ipa bound
 # 'reboot -f' runs device_shutdown -> ipa_remove and never ends (decision 2026-11-27-walleye-modem-image-ends-by-sysrq-b-with-ipa). slpi's own init is untouched.
-sh "$HERE/modem-init.sh" "$HERE/initramfs-slpi/init" "$HERE/initramfs-modem/window-end" > "$W/init"
+LOADARG=; [ -z "${MODROOT:-}" ] || LOADARG="$HERE/initramfs-modem/modules-load"
+sh "$HERE/modem-init.sh" "$HERE/initramfs-slpi/init" "$HERE/initramfs-modem/window-end" ${LOADARG:+"$LOADARG"} > "$W/init"
 cp "$HERE/initramfs-slpi/udhcpd.conf" "$HERE/initramfs-modem/modem-up" "$HERE/initramfs-modem/firmware-recv" "$HERE/initramfs-modem/rootfs-recv" "$HERE/initramfs-modem/mm-up" "$W/"
 chmod 755 "$W/init" "$W/modem-up" "$W/firmware-recv" "$W/rootfs-recv" "$W/mm-up"
 # the phone's reads: the material's own sha256sums name each one
@@ -80,6 +83,10 @@ rm -f "$TAR.again"
   for b in busybox rmtfs qrtr-ns qrtr-lookup tqftpserv qmicli modem-up firmware-recv rootfs-recv mm-up; do echo "file /bin/$b $b 755 0 0"; done
   echo "file /init init 755 0 0"; echo "file /etc/udhcpd.conf udhcpd.conf 644 0 0"
   for f in modem_fs1 modem_fs2 modem_fsg modem_fsc; do echo "file /rmtfs/$f storage/$f 444 0 0"; done
+  if [ -n "${MODROOT:-}" ]; then   # parents before children: the kernel unpacks an entry at a time with a plain mkdir (research walleye-nfc-ramdisk-spec-folder-order)
+    (cd "$W/modroot" && find lib -mindepth 1 -type d | LC_ALL=C sort | while read -r d; do echo "dir /$d 755 0 0"; done; find lib -type f | LC_ALL=C sort | while read -r p; do echo "file /$p modroot/$p 644 0 0"; done)
+    echo "file /modules.list modroot/modules.list 644 0 0"
+  fi
 } > "$W/spec"
 lpoco-bringup initramfs build --spec "$W/spec" --root "$W" --codec xz --out "$OUT"
 lpoco-bringup initramfs build --spec "$W/spec" --root "$W" --codec xz --out "$OUT.again"

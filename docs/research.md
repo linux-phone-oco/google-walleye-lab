@@ -9189,25 +9189,6 @@ About
 : walleye-modem-mss-proof
 
 
-<a id="walleye-modem-image-built"></a>
-### walleye-modem-image-built
-
-Date
-: 2026-11-27
-
-Brief
-: Image modem built (32 MiB, sha ae22f965): declared kernel, modem dtb, ramdisk with static tools and storage copies; firmware goes as a tar over USB
-
-Question
-: Can the modem test image be made in 32 MiB with the item's parts, and does every host check pass?
-
-Found
-: Kernel: [kernel_builds.walleye-ufs-off-modem], tag int/walleye/ufs-off-modem/v7.3/1 pushed and read back with ls-remote, sandbox build equal to its declared sha256 3651b543ba9d8fb3d71c7f0bddf2d9c5df1adb178f600a60d6aeb57024e8225a. Ramdisk 9721e71d6c64ef96cf432599b6303a3f670169729a8f9424856a1cf7c49b3d0f (5.5 MB xz, twice equal). Image ae22f9653f3af97869b1dad6c556e12f8b00c0676f898dbb20c6cefccf9c09cc, 32 MiB, swapped twice equal; AVB verifies, UFS-off gate passes, dtb-modem-mss, modem-ramdisk and the seven overlay tests pass. Firmware tar 95ca69619326e97decb4711b989a0b0b9105ed7c2df6c97764128cef777f1d31 (modem_b: mba.mbn, modem.mdt, b00-b27 less b15 and b19 which have file size 0 in the mdt, qdsp6m.qdb, modemr.jsn). It does not fit the image (decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed). rmtfs -r -s -o /rmtfs reads the four copies from RAM; nothing opens the phone's storage. Not run on the phone: that the modem boots, the rmtfs block address, and that the daemons survive the telnet session (setsid) are NOT KNOWN YET.
-
-About
-: walleye-modem-mss-proof
-
-
 <a id="walleye-modem-boot-procedure-sources"></a>
 ### walleye-modem-boot-procedure-sources
 
@@ -11405,3 +11386,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-modem-image-built"></a>
+### walleye-modem-image-built
+
+Date
+: 2026-12-01
+
+Brief
+: The modem image from tag ufs-off-modem-part/1: the three modem drivers as modules in the ramdisk, no dt/ file, no part fragment; host checks pass, never booted
+
+Question
+: Can the modem image be built from the tag int/walleye/ufs-off-modem-part/v7.3/1 with the modem drivers as modules (no build/walleye-modem.config, no dt/msm8998-google-walleye-modem.dts), and pass the same checks the =y image passes?
+
+Found
+: Image modem-defconfig 02508b7c (32 MiB, slpi's header and AVB footer, swapped twice equal; a full rerun of the script gives the same sha): kernel arm64 defconfig + build/walleye.config only (QCOM_Q6V5_MSS, QCOM_IPA, QCOM_RMTFS_MEM =m, Image.gz 2627fb91, 7.3.0-00012-gcfab9228e249); dtb 38b60632 = the tag's board file under the NFC image's wrapper, 126 stubs, clock_gcc real, DSI stub; ramdisk 9964aae5 = the old modem ramdisk plus rmtfs_mem, qcom_q6v5_mss, ipa (the order modprobe gives; each has empty depends: the rest is built in), depmod files, /modules.list, and the init's modules-load block before the gadget (build/modem-init.sh third argument, build/initramfs-modem/modules-load). build-modem-image.sh: 25 checks ok (UFS-off gate, dtb-modem-mss, dtb-modem-ipa, modem-ramdisk with MODULES=1, overlay-collisions, dtbo-overlay-merges, overlay-clock-gcc, adreno-smmu-disabled, dtb-overlay-targets-stubbed 64 of 64); lpoco bringup image check 12 ok. The touch checks (touch-gpio-single-claimant, i2c-qup-after-merge, touch-power-after-merge) fail on it as they should - the tag has no touch node - so the script takes its dtb test list from DTB_TESTS (the default is the old one). The test tests/host/modem-ramdisk.sh with MODULES=1 failed on the old ramdisk first, then passed on the new. NOT KNOWN YET: that it boots, that the modules load before the gadget and the modem starts as modules, that ipa binds; the dependency-order check has nothing to order on this list (no module needs another; its awk was run on a two-module stand-in); no image ensure --rebuild (no recipe: the ramdisk holds the phone's modem storage, as for image modem); dtbs_check not run. One keeper run of modem-boot-on-the-pixel-2 with image = modem-defconfig.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-01-modem-image/

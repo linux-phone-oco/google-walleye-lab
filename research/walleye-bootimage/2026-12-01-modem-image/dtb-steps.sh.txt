@@ -1,0 +1,19 @@
+#!/bin/sh
+# The modem part image's dtb (every step stops the script when it fails): the base wrapper compiled in the tag's tree, the stubs generated from it (dtb-stubs.sh.txt),
+# the wrapper with the stubs compiled, clock_gcc pointed at the real gcc, the DSI symbol stub laid with tools/walleye-dtb-crossover.
+set -eu
+W=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-modem-part-v7.3-1
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/modem-image
+D=$LAB/research/walleye-bootimage/2026-12-01-modem-image
+O=/home/mll/.cache/agent-build/db386c/modem-dtb
+mkdir -p "$O"
+Q=$W/arch/arm64/boot/dts/qcom
+cp $D/msm8998-google-walleye-modem-part-base.dts $Q/
+(cd $W && make ARCH=arm64 LLVM=1 DTC_FLAGS=-@ qcom/msm8998-google-walleye-modem-part-base.dtb)
+sh $D/dtb-stubs.sh.txt
+cp $D/msm8998-google-walleye-modem-part.dts $D/msm8998-google-walleye-modem-part-stubs.dtsi $Q/
+(cd $W && make ARCH=arm64 LLVM=1 DTC_FLAGS=-@ qcom/msm8998-google-walleye-modem-part.dtb)
+cp $Q/msm8998-google-walleye-modem-part.dtb $O/step3.dtb
+fdtput -t s $O/step3.dtb /__symbols__ clock_gcc /soc@0/clock-controller@100000
+cargo run --locked -q --manifest-path $LAB/tools/walleye-dtb-crossover/Cargo.toml -- --base $O/step3.dtb --group $LAB/build/dtb-crossover/s1-dsi-symbol-stub.dtsi --out $O/modem.dtb
+sha256sum $O/step3.dtb $O/modem.dtb

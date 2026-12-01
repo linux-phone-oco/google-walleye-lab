@@ -5,6 +5,8 @@
 # (as every image since z3: the bootloader's overlay merge needs it, tests/host/overlay-clock-gcc.sh). Writes OUT_DIR/boot-modem.img and OUT_DIR/SHA256SUMS-modem (mode 600, OUT_DIR 700): the image holds the phone's modem storage, never git, never the Nix store.
 # Every check stops the build (ok/FAIL, exit 1, nothing written): the swap twice equal, the AVB footer verifies, the UFS-off gate and the dtb tests pass, the size and header are the control's, the kernel is the one given, the ramdisk is the one given.
 # Environment: DTBO (the control's dtbo.img, as ufs-gate.sh), CMDLINE (default: the control's).
+# MODULES=1 (the modules image): the ramdisk test then requires the modules (tests/host/modem-ramdisk.sh).
+# DTB_TESTS (default: touch-gpio-single-claimant overlay-collisions dtbo-overlay-merges overlay-clock-gcc i2c-qup-after-merge touch-power-after-merge adreno-smmu-disabled): the dtb tests that judge the image's dtb; the image from a tag with no touch part (item walleye-modem-image) names the list without the three touch ones and sets STUBBED=1, which adds tests/host/dtb-overlay-targets-stubbed.sh on the dtb (every label the phone's overlay targets names an empty stub).
 set -eu
 CONTROL=${1:?usage: build-modem-image.sh IMAGE_CONTROL IMAGE_KERNEL MODEM_DTB_BUILT RAMDISK OUT_DIR}
 KERNEL=${2:?}; DTB0=${3:?}; RAMDISK=${4:?}; OUT=${5:?}
@@ -41,10 +43,11 @@ ck "the AVB footer verifies" "$(avbtool verify_image --image "$T/v/boot.img" >/d
 ck "the UFS-off gate (build/ufs-gate.sh) passes the image" "$(sh "$HERE/build/ufs-gate.sh" "$T/boot-modem.img" >/dev/null 2>&1 && echo pass || echo fail)" pass
 ck "tests/host/dtb-modem-mss.sh passes the dtb" "$(DTB="$T/modem.dtb" sh "$HERE/tests/host/dtb-modem-mss.sh" | cut -d' ' -f1)" pass
 ck "tests/host/dtb-modem-ipa.sh passes the dtb" "$(DTB="$T/modem.dtb" sh "$HERE/tests/host/dtb-modem-ipa.sh" | cut -d' ' -f1)" pass
-ck "tests/host/modem-ramdisk.sh passes the ramdisk" "$(RAMDISK="$RAMDISK" sh "$HERE/tests/host/modem-ramdisk.sh" | cut -d' ' -f1)" pass
-for t in touch-gpio-single-claimant overlay-collisions dtbo-overlay-merges overlay-clock-gcc i2c-qup-after-merge touch-power-after-merge adreno-smmu-disabled; do
+ck "tests/host/modem-ramdisk.sh passes the ramdisk" "$(MODULES=${MODULES:-} RAMDISK="$RAMDISK" sh "$HERE/tests/host/modem-ramdisk.sh" | cut -d' ' -f1)" pass
+for t in ${DTB_TESTS:-touch-gpio-single-claimant overlay-collisions dtbo-overlay-merges overlay-clock-gcc i2c-qup-after-merge touch-power-after-merge adreno-smmu-disabled}; do
   ck "tests/host/$t.sh on the dtb" "$(DTB="$T/modem.dtb" QUIET=1 sh "$HERE/tests/host/$t.sh" | tail -n1 | cut -d' ' -f1)" pass
 done
+[ -z "${STUBBED:-}" ] || ck "tests/host/dtb-overlay-targets-stubbed.sh passes the dtb" "$(sh "$HERE/tests/host/dtb-overlay-targets-stubbed.sh" "$T/modem.dtb" | tail -n1 | cut -d" " -f1)" pass
 [ $total -eq 0 ] || { echo "build-modem-image: $total checks failed, nothing written" >&2; exit 1; }
 mkdir -p "$OUT"; chmod 700 "$OUT"
 cp "$T/boot-modem.img" "$OUT/boot-modem.img"

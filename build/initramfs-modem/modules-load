@@ -1,0 +1,1 @@
+if [ -f /modules.list ]; then while read -r m; do insmod "$m" || say "insmod $m failed"; done < /modules.list; fi   # the modem part's drivers are modules (item walleye-modem-image): rmtfs_mem, q6v5_mss, ipa and what they need, in dependency order

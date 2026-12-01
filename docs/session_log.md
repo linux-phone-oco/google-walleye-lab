@@ -13162,3 +13162,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-walleye-modem-image"></a>
+### The modem image from the tag, modules in the ramdisk
+
+Entry date
+: 2026-12-01
+
+Done
+: Built kernel, modules, dtb and ramdisk for tag ufs-off-modem-part/1 and the image modem-defconfig 02508b7c (research walleye-modem-image-built); build/build-modem-ramdisk.sh takes MODROOT, build/modem-init.sh a modules-load block, build/build-modem-image.sh DTB_TESTS/STUBBED/MODULES, tests/host/modem-ramdisk.sh judges a modules ramdisk (seen failing on the old one first); [images.modem-defconfig] in device.toml.
+
+Considered
+: The init loading modules from modem-up (after the push) rather than at boot: the =y image probed ipa at boot, so the same order is kept. Retiring walleye-modem.config and dt/msm8998-google-walleye-modem.dts in this change, as the item's text says: image modem and kernel_builds.walleye-ufs-off-modem still read them.
+
+Rejected
+: Retiring the old files now: they go when the run passes, as the NFC part's retirement waits (research walleye-nfc-defconfig-image-built). Weakening the three touch checks for every modem image: the list is per image (DTB_TESTS) instead.
+
+About
+: walleye-bootimage
