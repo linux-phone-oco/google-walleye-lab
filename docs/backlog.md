@@ -17492,10 +17492,10 @@ Rank
 ### The touch image composed on the proven base: board + display + touch (with RMI4 F12) topics, booted into the osfact root that logs in with its services and shows the screen
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. A part that needs a person is tested on the composed image; a topic alone is proven by host checks and dmesg. Compose a list from the proven topics (board, display, touch) as the NFC/osfact-display-nfc image composes display and NFC.
+: Done 2026-12-02: tag int/walleye/ufs-off-display-touch/v7.3/1, image touch-composed ca7ad568 (two osfact packs equal), tests/host/touch-composed-image.sh passes (research walleye-touch-composed-image-built). Never booted: the guided test (walleye-touch-guided-test) comes first, then walleye-touch-composed-guided-run.
 
 Blocked by
 : walleye-touch-topic-enables-rmi4-f12

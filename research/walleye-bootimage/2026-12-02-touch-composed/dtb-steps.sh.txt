@@ -1,0 +1,15 @@
+#!/bin/sh
+# The composed image's dtb steps 3-6 (steps 1-2 are dtb-stubs.sh.txt): compile the wrapper, point clock_gcc at the real gcc, rename the QUP controller
+# (the touchscreen stays on it), lay the DSI symbol stub. Every step stops the script when it fails.
+set -eu
+W=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-display-touch-v7.3-1
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/walleye-touch-composed-image
+D=$LAB/research/walleye-bootimage/2026-12-02-touch-composed
+O=/home/mll/.cache/agent-build/3826b0/composed-dtb
+cp $D/msm8998-google-walleye-composed.dts $D/msm8998-google-walleye-composed-stubs.dtsi $W/arch/arm64/boot/dts/qcom/
+(cd $W && make ARCH=arm64 LLVM=1 DTC_FLAGS=-@ qcom/msm8998-google-walleye-composed.dtb)
+cp $W/arch/arm64/boot/dts/qcom/msm8998-google-walleye-composed.dtb $O/step3.dtb
+fdtput -t s $O/step3.dtb /__symbols__ clock_gcc /soc@0/clock-controller@100000
+cargo run --locked -q --manifest-path $LAB/tools/walleye-dtb-rename/Cargo.toml -- --base $O/step3.dtb --path /soc@0/i2c@c179000 --name qup@c179000 --out $O/step4.dtb
+cargo run --locked -q --manifest-path $LAB/tools/walleye-dtb-crossover/Cargo.toml -- --base $O/step4.dtb --group $LAB/build/dtb-crossover/s1-dsi-symbol-stub.dtsi --out $O/composed.dtb
+sha256sum $O/step3.dtb $O/step4.dtb $O/composed.dtb

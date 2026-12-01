@@ -13264,3 +13264,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-touch-composed-image"></a>
+### The touch image composed on the display base
+
+Entry date
+: 2026-12-01
+
+Done
+: Added list ufs-off-display-touch, assembled tag int/walleye/ufs-off-display-touch/v7.3/1, built the kernel, dtb (rename of the QUP node), ramdisk and the osfact pack on the lab; declared [images.touch-composed]; tests/host/touch-composed-image.sh seen failing, then passing, and failing on two broken copies. Research walleye-touch-composed-image-built.
+
+Considered
+: Loading the two RMI4 modules from a second list file than /display-modules.list: the init runs one list, so two lines appended there are the smaller change. Adding a [lists.proven] now: item walleye-proven-list is its own.
+
+Rejected
+: A recipe swap on the nfc control, as the isolated touch image has: this image's ramdisk is the osfact one (switch_root hand-over) and its boot.img comes from osfact pack, so it equals its pack (built twice equal), as osfact-display-nfc does.
+
+About
+: walleye-bootimage
