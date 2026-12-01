@@ -18760,10 +18760,10 @@ Rank
 ### walleye's device layer follows docs 0.21.0: ideal-knowledge-base's bin/follow.sh --source (a docs clone at v0.21.0) . 0.21.0 moves devicebase.toml's pin and lays records/step.sql and tables.toml's device part
 
 Status
-: open
+: done
 
 Note
-: The Top asked who moves the pin (2026-12-01). No job in google-walleye-lab moves it: the last move (0.17.0 -> 0.18.0, #286, Landed-by unknown) was a run of follow.sh, laid as 'build: docs 0.18.0'. It is a walleye builder step: run follow.sh from ~/Projects/grenudi/ideal-knowledge-base with --source a docs clone holding tag v0.21.0 (docs#768, read back by orchestration). Then walleye-lists-proven-and-steps-rejudged is ready.
+: Moved by #1731 (build: docs 0.21.0, main d21a205f): devicebase.toml reads version = "0.21.0"; ikb help step lists --topic and --proven-on; landed with its checks. Read back from main 2026-12-02 by walleye-builder. Next: walleye-lists-proven-and-steps-rejudged.
 
 About
 : walleye-bootimage
