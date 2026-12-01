@@ -13006,3 +13006,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-nfc-part-retired"></a>
+### The NFC part retires its fragment, overlay and dtb script
+
+Entry date
+: 2026-12-01
+
+Done
+: After the keeper's run 2 passed nfc-present on the image from the tag, deleted build/walleye-nfc.config, dt/msm8998-google-walleye-nfc.dtso and build/osfact-display-nfc-dtb.sh (the overlay's only consumer); device.toml comments and build/README.md say retired, in git history. check-device-toml and image-recipe-selftest pass; no file names the deleted ones outside history.
+
+Considered
+: Retiring the combined display-and-NFC image row, its procedure and test with it: they read built bytes and the procedure's steps tests name it, a separate change.
+
+Rejected
+: Keeping the dtso for the combined image's rebuild: the display part retired the same way and the image is in the lab's built parts.
+
+About
+: walleye-bootimage

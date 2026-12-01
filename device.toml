@@ -338,7 +338,7 @@ dtb = "782de8ee84dd18bfb45b51054c3aa6f277ee29df9d78fe7761628e6d5adb851f"
 ramdisk = "59d0cb601bab4ffa4b97ffb038e4e10408085dcdb1e4fce920253ae964ecc32c"
 cmdline = "clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3"
 
-# The NFC test image (item walleye-nfc-dts-node-image): the slpi image's kernel line (the list ufs-off, tag int/walleye/ufs-off/v7.3/1, UFS OFF) with NFC built in (build/walleye-nfc.config:
+# The NFC test image (item walleye-nfc-dts-node-image): the slpi image's kernel line (the list ufs-off, tag int/walleye/ufs-off/v7.3/1, UFS OFF) with NFC built in (build/walleye-nfc.config, retired 2026-12-01, in git history:
 # RFKILL, NFC, NFC_NCI, NFC_NXP_NCI, NFC_NXP_NCI_I2C =y, merged after walleye.config), the dtb of dt/ with the nfc@28 node on blsp2_i2c2 (c1b6000) and the ramdisk of `build/build-initramfs.sh phone`: the roof's init
 # (lpoco bringup initramfs init, gadget serial walleye-first-boot, net 43 as device.toml says: rebuilt 2026-11-26, decision 2026-11-26-walleye-ramdisk-on-net-43), so one boot proves the NFC node and walleye-init-from-roof. Header, size and AVB footer are slpi's. The kernel and the dtb
 # are hand-built (build-kernel.sh on a worktree of the tag; sha256 in ~/Projects/walleye-build/images-nfc/SHA256SUMS-nfc), not a [kernel_builds] row: they enter the store from the seed once.
@@ -839,8 +839,8 @@ control = "display-panel-series"
 dtb = "fb5ed14e49b2a7e85ac984a84c1d1c2a52162181f3be85463d5377f7cf2a0869"      # the panel series' dtb with mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
 
 # The osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run): one boot.img from `osfact pack now` (osfact 0.4.1; parts in ~/Projects/walleye-build/osfact-display-nfc, SHA256SUMS there), built twice equal.
-# Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh (retired 2026-11-30, in git history) of lab commit e121ca26 with build/walleye-nfc.config added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,
-# NFC_NXP_NCI and NFC_NXP_NCI_I2C (m to y); the 13 display modules are that build's (version 7.3.0-00011-gb24d9bc68235-dirty). Dtb: B-r5-smmu's (c6d840a7: mdss reset, ramoops as stock Android lays it) with dt/msm8998-google-walleye-nfc.dtso applied (build/osfact-display-nfc-dtb.sh).
+# Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh (retired 2026-11-30, in git history) of lab commit e121ca26 with build/walleye-nfc.config (retired 2026-12-01, in git history) added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,
+# NFC_NXP_NCI and NFC_NXP_NCI_I2C (m to y); the 13 display modules are that build's (version 7.3.0-00011-gb24d9bc68235-dirty). Dtb: B-r5-smmu's (c6d840a7: mdss reset, ramoops as stock Android lays it) with dt/msm8998-google-walleye-nfc.dtso applied (build/osfact-display-nfc-dtb.sh, retired 2026-12-01, in git history; dt/msm8998-google-walleye-nfc.dtso too).
 # Ramdisk: slpi's init plus the display-load line, the modules, /bin/walleye-nfc-up of the proven NFC ramdisk (build/build-osfact-display-nfc-ramdisk.sh (retired 2026-11-30, in git history); tests/host/osfact-display-nfc-ramdisk.sh). Command line: [boot]'s, no iommu.passthrough. Never booted: NOT KNOWN YET.
 [images.osfact-display-nfc]
 path = "images-osfact-display-nfc/boot-osfact-display-nfc.img"
