@@ -17791,10 +17791,10 @@ Rank
 ### Unattended keeper run of the guided touch test on touch-composed (ca7ad568), before the author is called: boot, screen, input axes, asks on the glass
 
 Status
-: open
+: done
 
 Note
-: Attended only when one command (the lane's rule): every safe part runs for real without the author first. The composed image has never booted; run 19 lacked F12 and the screen. This run proves the boot, the F12 axes and the asks on the screen, and measures the window the composed root leaves (the procedure's window 120 / min_window 100 came from z21's 180 s self-restart). The author is called for walleye-touch-composed-guided-run only after this passes.
+: proven by run 20 (research walleye-touch-composed-boot-unattended-run): boot, F12 touch events with coordinates, asks on tty1 answered, way back; 180 s self-restart not measured. Next: walleye-touch-composed-guided-run with the author at the glass.
 
 About
 : walleye-bootimage
