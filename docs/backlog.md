@@ -17937,31 +17937,6 @@ Rank
 : 7
 
 
-<a id="walleye-lists-proven-and-steps-rejudged"></a>
-### kernel/topics.toml gets [lists.proven]; every done step is re-judged against the composed base with ikb step --topic and --proven-on proven/N
-
-Status
-: open
-
-Note
-: From orchestration 2026-12-01 (docs #1149, decision 2026-12-01-bringup-on-the-composed-base): ikb step takes --topic; a done claim of a topic needs --proven-on proven/N and the topic in [lists.proven]. Walleye has no [lists.proven] yet, so its claims without --topic are not held to the rule. Proven so far on a phone: display (run 2), NFC (runs 16, 18), touch controller and F12 events (run 20). Measured, not claimed: what a composed-base run has not shown stays not known yet. | The Top, 2026-12-01 (the author asked why modem work went ahead of UFS): storage-readonly and rootfs-boots were 'done' on one-off images (ufs-match, c3373d...), so the graph's order modem-seen -> modem-file-services -> rootfs-boots -> storage-readonly looked met while the base has UFS off. Re-judged, those two fall back to not on the base (not known yet, never broken), and the graph puts UFS before the modem. docs #1158 added the edge modem-file-services requires storage-readonly.
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-01
-
-Needs
-: build
-
-Proof
-: ikb step refuses a done claim whose --topic is not in [lists.proven]; every walleye step claimed done names its topic and proven/N; a step not proven on the composed base goes back to not known yet, never to broken
-
-Rank
-: 7
-
-
 <a id="walleye-touch-guided-words-drawn-large"></a>
 ### The guided touch test draws its words on the framebuffer itself, large (8-10 mm tall glyphs, a few words per screen), as it draws its marks - not the tty font
 
@@ -18088,3 +18063,31 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-lists-proven-and-steps-rejudged"></a>
+### kernel/topics.toml gets [lists.proven]; every done step is re-judged against the composed base with ikb step --topic and --proven-on proven/N
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-01 (docs #1149, decision 2026-12-01-bringup-on-the-composed-base): ikb step takes --topic; a done claim of a topic needs --proven-on proven/N and the topic in [lists.proven]. Walleye has no [lists.proven] yet, so its claims without --topic are not held to the rule. Proven so far on a phone: display (run 2), NFC (runs 16, 18), touch controller and F12 events (run 20). Measured, not claimed: what a composed-base run has not shown stays not known yet. | The Top, 2026-12-01 (the author asked why modem work went ahead of UFS): storage-readonly and rootfs-boots were 'done' on one-off images (ufs-match, c3373d...), so the graph's order modem-seen -> modem-file-services -> rootfs-boots -> storage-readonly looked met while the base has UFS off. Re-judged, those two fall back to not on the base (not known yet, never broken), and the graph puts UFS before the modem. docs #1158 added the edge modem-file-services requires storage-readonly. | walleye-builder 2026-12-01: read first. ikb step here has no --topic (devicebase 0.18.0; docs v0.20.0 is the newest tag, the record landed in docs #1149 and waits in release PR #768). Without it the proof (a refusal) cannot be seen failing, and a re-judge by hand would claim what the record cannot hold. Ready again when the pin moves to the release with device-layer/records/step.sql's --topic.
+
+Waits
+: docs release 0.21.0 (release PR linux-phone-oco/docs#768, open): the device layer's step record with --topic is in docs main only; this base pins device layer 0.18.0 (devicebase.toml), moved by its mover, never by hand. Orchestration releases docs.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: ikb step refuses a done claim whose --topic is not in [lists.proven]; every walleye step claimed done names its topic and proven/N; a step not proven on the composed base goes back to not known yet, never to broken
+
+Rank
+: 7

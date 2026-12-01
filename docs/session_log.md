@@ -13411,3 +13411,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-builder-lists-proven-waits-on-the-docs-release"></a>
+### Lists-proven waits on docs 0.21.0
+
+Entry date
+: 2026-12-01
+
+Done
+: Read the item: the proof is a refusal by ikb step --topic, which this base's pinned device layer (0.18.0) lacks; the record is in docs main (#1149) and in open release PR #768. Item re-filed as waiting on that release; nothing else changed.
+
+Considered
+: Writing [lists.proven] and re-judging steps now; copying step.sql from docs main into the base.
+
+Rejected
+: Both: the first without the record cannot be seen refused, the second is a hand edit of a laid file whose pin its mover moves.
+
+About
+: walleye-bootimage
