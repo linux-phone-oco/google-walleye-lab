@@ -20,7 +20,7 @@ fn main() {
     let z21 = Touch::new(Settings::for_touch(image));
 
     check_from("the battery is good enough", "research:walleye-z21-built", z21.battery_is_good());
-    check_from("the image is the one built", "research:walleye-z21-built", z21.image_is_the_declared_one());
+    check_from("the image is the declared one", "research:walleye-z21-built", z21.image_is_the_declared_one());
     check_from("UFS is off in the image", "research:walleye-z21-built", z21.ufs_is_off());
     step("take the phone to fastboot", z21.phone_is_in_fastboot());
     let kernel = z21.kernel();

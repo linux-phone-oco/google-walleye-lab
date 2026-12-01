@@ -1146,7 +1146,9 @@ mod tests {
         assert_eq!(named.image_name, "b-a5");
         assert_eq!(
             named.image,
-            named.lab.join("images/images-display-ramroot/boot-b-a5.img")
+            named
+                .lab
+                .join("images/images-display-ramroot/boot-b-a5.img")
         );
         assert_eq!(named.image_sha256, "a5a5");
         let declared = Settings::stand_in_with(Try::Touch, &[("image", "z21")]);

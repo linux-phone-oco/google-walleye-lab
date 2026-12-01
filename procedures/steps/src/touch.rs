@@ -14,8 +14,6 @@ use std::time::{Duration, Instant};
 
 /// z21's init pets the SoC watchdog for 90 beats of 2 s and then restarts the phone; nothing keeps it up.
 pub const SELF_REBOOT_S: u64 = 180;
-/// The test kernel (its `[images.NAME]` and `[kernels] test` entry) the try boots: steps::phone_ready names it.
-pub const KERNEL: &str = "z21";
 /// What is left of the budget for the phone to be seen and the reader to be closed.
 const MARGIN_S: u64 = 8;
 
@@ -350,7 +348,6 @@ mod walkthrough {
         ] {
             assert!(real.contains(wanted), "{wanted}");
         }
-        assert!(!real.contains("phone_ready(KERNEL)"));
     }
 
     fn event(kind: &str) -> String {
