@@ -7,7 +7,7 @@
 # `rc-service NAME status` and `cat /etc/init.d/NAME`, (3) the check ending in `true` (a read that prints nothing or fails is not a failed check).
 # (`after` is not asked here: tests/host/osfact-switch-root-plan.sh asks it). Read-only on the lab; writes only under OUT.
 # Prints `pass|fail|skip walleye-osfact-services-read plan DETAIL`; exit 0 only on pass.
-# Environment: OSFACT (osfact 0.9.0 or later), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.17.0: the Alpine distribution and the commons parts), OUT (a new or empty folder); no defaults.
+# Environment: OSFACT (osfact 0.9.0 or later), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.18.1: the Alpine distribution and the commons parts), OUT (a new or empty folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-services-read plan $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder and OUT=folder: not known yet"

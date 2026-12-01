@@ -12928,3 +12928,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-builder-root-nfc-part"></a>
+### osfact 0.18.1 and the nfc part
+
+Entry date
+: 2026-12-01
+
+Done
+: bin/install-osfact.sh pins 0.18.1; parts/nfc.toml wants neard (nfctool comes in the same package, built --enable-tools), enables neard, health nfc-device, names no kernel config (the board topic has it). tests/host/osfact-pack-env.sh names nfc in WITH; osfact-alpine-profile.sh expects the neard service and /usr/libexec/nfc/neard, /usr/bin/nfctool in the root; version words in the four host tests read 0.18.1. On the lab with osfact 0.18.1 and lab-tools at osfact-v0.18.1: osfact check ok, packs equal (root.tar.gz 8ab351fd, 12 services), the four host tests pass.
+
+Considered
+: Putting the nfc kernel config and dtso in the part like design.md section 4: the NFC node is the board topic's now (walleye-parts-into-topics).
+
+Rejected
+: A [kernel] section in parts/nfc.toml: it would name a fragment and overlay that retire with the topic.
+
+About
+: nfc

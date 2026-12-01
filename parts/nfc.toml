@@ -1,0 +1,8 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/main/osfact/schema/part.schema.json
+# Source: osfact/docs/design.md section 4 (walleye's nfc part); neard (with nfctool, built --enable-tools) and its OpenRC script come from the shared Alpine distribution's [[repository]]
+# (lab-tools packaging/neard, osfact 0.18.1); the health id is lab-tools' health/suite/checks/base/85-components.sh. The kernel side (NFC, NCI, nxp-nci built as modules, the PN553 node) is
+# the board topic's (item walleye-parts-into-topics), so this part names no kernel config or overlay.
+for = "the Pixel 2's NFC controller (NXP PN553 over I2C): the neard daemon and nfctool on nfc0"
+packages = ["neard"]
+services = ["neard"]
+health = ["nfc-device"]

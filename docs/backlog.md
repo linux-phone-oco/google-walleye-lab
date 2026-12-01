@@ -17227,10 +17227,10 @@ Rank
 ### osfact pinned to 0.18.1 and walleye's root carries an nfc part (neard and nfctool from the shared distribution's repository)
 
 Status
-: open
+: done
 
 Note
-: From lab-tools via the Top 2026-12-01: osfact 0.18.1 (lab-tools #623) - the shared Alpine distribution takes our repository, so the nfc part's neard installs (0.13.0 refused it unpackaged). Then the keeper's walleye-nfc-by-neard on the phone.
+: Done 2026-12-01: osfact pinned 0.18.1; parts/nfc.toml (neard, service neard, health nfc-device; no kernel part: the board topic carries it). osfact check ok; the root packs twice equal (root.tar.gz 8ab351fd) and holds neard, nfctool and /etc/runlevels/default/neard; the four osfact host tests pass. Next: the keeper's walleye-nfc-by-neard.
 
 About
 : nfc
