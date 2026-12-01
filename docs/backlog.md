@@ -17660,7 +17660,7 @@ Note
 : docs decision 2026-12-01-bringup-on-the-composed-base (point 4: the modem's isolated run walleye-modem-image-run stays as its first light, needing no person; its proof as a part is on the base). The composition: the proven list plus the modem topic, osfact's image with parts/modem.toml (needs qcom/modem-userland). On a pass: lpoco bringup kernel propose --health with this run's csv tags proven N+1 (lab-tools kernel-proven-list-gate).
 
 Blocked by
-: walleye-modem-image-run,walleye-composed-base-watch-run
+: walleye-modem-image-run,walleye-composed-base-watch-run,walleye-ufs-on-the-base-stage-go
 
 About
 : walleye-bootimage
@@ -17728,7 +17728,7 @@ Proof
 : a list ufs-on-board (board, then ufs-match-android) assembles and builds (dtbs_check, W=1); its dtb holds the ufshc node enabled with reset-gpios on 153 and the OPP table, as the overlay's lines; the overlay and fragment are gone in the same change; host checks pass
 
 Rank
-: 11
+: 7
 
 
 <a id="walleye-ufs-on-the-base-stage-go"></a>
@@ -17756,7 +17756,7 @@ Proof
 : run 1: the suite's report on the phone has ufs-sustained-read, composed-base and every proven part pass; run 2: the phone boots our root from the spare slot, ssh answers, the suite passes, and a failed boot returns to Android on the other slot
 
 Rank
-: 12
+: 8
 
 Witness
 : person
@@ -17944,7 +17944,7 @@ Status
 : open
 
 Note
-: From orchestration 2026-12-01 (docs #1149, decision 2026-12-01-bringup-on-the-composed-base): ikb step takes --topic; a done claim of a topic needs --proven-on proven/N and the topic in [lists.proven]. Walleye has no [lists.proven] yet, so its claims without --topic are not held to the rule. Proven so far on a phone: display (run 2), NFC (runs 16, 18), touch controller and F12 events (run 20). Measured, not claimed: what a composed-base run has not shown stays not known yet.
+: From orchestration 2026-12-01 (docs #1149, decision 2026-12-01-bringup-on-the-composed-base): ikb step takes --topic; a done claim of a topic needs --proven-on proven/N and the topic in [lists.proven]. Walleye has no [lists.proven] yet, so its claims without --topic are not held to the rule. Proven so far on a phone: display (run 2), NFC (runs 16, 18), touch controller and F12 events (run 20). Measured, not claimed: what a composed-base run has not shown stays not known yet. | The Top, 2026-12-01 (the author asked why modem work went ahead of UFS): storage-readonly and rootfs-boots were 'done' on one-off images (ufs-match, c3373d...), so the graph's order modem-seen -> modem-file-services -> rootfs-boots -> storage-readonly looked met while the base has UFS off. Re-judged, those two fall back to not on the base (not known yet, never broken), and the graph puts UFS before the modem. docs #1158 added the edge modem-file-services requires storage-readonly.
 
 About
 : walleye-bootimage
@@ -17959,7 +17959,7 @@ Proof
 : ikb step refuses a done claim whose --topic is not in [lists.proven]; every walleye step claimed done names its topic and proven/N; a step not proven on the composed base goes back to not known yet, never to broken
 
 Rank
-: 9
+: 7
 
 
 <a id="walleye-touch-guided-words-drawn-large"></a>
@@ -18087,4 +18087,4 @@ Proof
 : a failing check first: the modem run's verdict fails while pd-mapper is not running or rmtfs rejects a partition the modem asks for; then a run on the composed base where pd-mapper starts before the remoteproc and rmtfs answers every partition Android's rmt_storage serves shows remoteproc running past 120 s with no DOG_HB
 
 Rank
-: 8
+: 9
