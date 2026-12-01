@@ -2,7 +2,7 @@
 
 # Index
 
-- [Backlog](backlog.md): 705
+- [Backlog](backlog.md): 706
 - [Decisions](decisions.md): 201
 - [Devices](devices.md): 0
 - [Hardware](hardware.md): 4
