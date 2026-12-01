@@ -204,6 +204,38 @@ pub fn the_image_is_ensured(
     ))
 }
 
+/// The image is the declared one: a recipe image (`[images.NAME.recipe]` in device.toml, no SHA256SUMS line) is taken from `image ensure` by the sha256 device.toml
+/// records; a seed image has that sha256 and its SHA256SUMS line beside it. The sentence says what was done.
+pub fn the_image_is_declared(
+    bringup: &str,
+    name: &str,
+    device_toml: &Path,
+    image: &Path,
+    want: &str,
+) -> Result<String, String> {
+    let text = std::fs::read_to_string(device_toml)
+        .map_err(|e| format!("{}: {e}", device_toml.display()))?;
+    let raw: toml::Value = text
+        .parse()
+        .map_err(|e| format!("device.toml does not parse: {e}"))?;
+    let recipe = raw
+        .get("images")
+        .and_then(|i| i.get(name))
+        .and_then(|i| i.get("recipe"))
+        .is_some();
+    if recipe {
+        if let Some(dir) = image.parent() {
+            std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        }
+        return the_image_is_ensured(bringup, name, device_toml, image, want);
+    }
+    image_has_sha256(image, want)?;
+    image_is_the_built_one(image)?;
+    Ok(format!(
+        "{name}: a seed image; its sha256 is device.toml's and its SHA256SUMS line's"
+    ))
+}
+
 /// The image's sha256 is the one the manifest records.
 pub fn image_has_sha256(image: &Path, want: &str) -> Result<(), String> {
     let name = image.file_name().and_then(|n| n.to_str()).unwrap_or("");
@@ -648,6 +680,42 @@ mod tests {
             .unwrap_err()
             .contains("no serial"));
         assert!(!d.join("adb.calls2").exists());
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    /// A recipe image needs no SHA256SUMS line (its sha256 is device.toml's); a seed image does, and the refusal names the line.
+    #[test]
+    fn a_recipe_image_needs_no_sums_line_and_a_seed_image_does() {
+        let d = std::env::temp_dir().join(format!("wt-declared-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let img = d.join("boot-x.img");
+        std::fs::write(&img, "abc").unwrap();
+        let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        let toml = d.join("device.toml");
+        std::fs::write(
+            &toml,
+            "[images.seed]\npath = \"x\"\n[images.made]\npath = \"x\"\n[images.made.recipe]\ncontrol = \"seed\"\n",
+        )
+        .unwrap();
+        // never run: the file is current, so nothing is ensured
+        let said = the_image_is_declared("false", "made", &toml, &img, abc).unwrap();
+        assert!(said.contains("nothing ensured"), "{said}");
+        // a missing build folder is made, then the ensure runs (here it fails, naming the ensure, not the folder)
+        let lost = d.join("images-made/boot-made.img");
+        let e = the_image_is_declared("false", "made", &toml, &lost, abc).unwrap_err();
+        assert!(
+            d.join("images-made").is_dir() && e.contains("image ensure"),
+            "{e}"
+        );
+        let e = the_image_is_declared("false", "seed", &toml, &img, abc).unwrap_err();
+        assert!(e.contains("no SHA256SUMS line for boot-x.img"), "{e}");
+        std::fs::write(d.join("SHA256SUMS"), format!("{abc}  boot-x.img\n")).unwrap();
+        assert!(the_image_is_declared("false", "seed", &toml, &img, abc)
+            .unwrap()
+            .contains("seed image"));
+        let e = the_image_is_declared("false", "seed", &toml, &img, "57ab").unwrap_err();
+        assert!(e.contains("57ab"), "{e}");
         std::fs::remove_dir_all(d).ok();
     }
 

@@ -16606,10 +16606,10 @@ Rank
 ### boot-image-on-the-pixel-2 boots recipe-built images (no SHA256SUMS line needed), and the display procedure takes its image by key without a hand edit
 
 Status
-: open
+: done
 
 Note
-: From run 4 (PR 1560): the keeper set the display procedure's image key by hand and reverted it, because boot-image-on-the-pixel-2 stops at check 2 for recipe images.
+: Done 2026-12-01 with walleye-nfc-procedure-takes-an-image-key: host::the_image_is_declared - a recipe image ([images.NAME.recipe]) is ensured by device.toml's sha256 with no SHA256SUMS line; a seed keeps its SHA256SUMS line; boot-image and nfc-boot use it (slpi, modem keep their seeds' check). WALLEYE_BOOT_IMAGE already selected the image in boot-image.
 
 About
 : walleye-bootimage
@@ -17174,10 +17174,10 @@ Rank
 ### The NFC boot procedure takes its image by WALLEYE_BOOT_IMAGE, as the display procedure does
 
 Status
-: open
+: done
 
 Note
-: NfcBoot boots the constant KERNEL = nfc (procedures/steps/src/nfc_boot.rs) and the_image_is_the_declared_ufs_off_image reads SHA256SUMS; the display procedure's boot_image::override_from_process_env and for_display_smmu(image) are the pattern. Written from the NFC defconfig image (research walleye-nfc-defconfig-image-built), which no procedure can boot until this is done. Overlaps walleye-boot-image-procedure-takes-recipe-images (the sha256 check): do both in one change.
+: Done 2026-12-01: nfc-boot-on-the-pixel-2.rs reads WALLEYE_BOOT_IMAGE (boot_image::override_from_process_env), Settings::for_nfc_boot(image), NfcBoot::kernel(); the dry run walks [images.nfc-defconfig] and, unset, [images.nfc]; a typo'd name is refused before any step. Next: the keeper run walleye-nfc-defconfig-image-run.
 
 About
 : walleye-bootimage

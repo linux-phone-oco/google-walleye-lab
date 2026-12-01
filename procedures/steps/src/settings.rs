@@ -382,10 +382,15 @@ impl Settings {
     }
 
     /// The NFC boot's settings (item walleye-nfc-boot-procedure), read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_nfc_boot() -> Settings {
-        Settings::read_linked(Try::NfcBoot, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
+    pub fn for_nfc_boot(image: Option<String>) -> Settings {
+        Settings::read_linked(
+            Try::NfcBoot,
+            &|k| dev(k).to_string(),
+            &|k| match (k, &image) {
+                ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
+                _ => proc(k).to_string(),
+            },
+        )
     }
 
     /// The SLPI boot's rehearsal reads the boot's own keys, from its own table, and keeps its own folder (the real run's refuses a folder with files).
@@ -754,11 +759,6 @@ impl Settings {
             Try::NfcBoot => {
                 // the NFC boot: the image named by its [images.NAME], booted from RAM by steps::phone_ready; no ssh, no go (nothing is flashed, the image is UFS-off by the gate)
                 let name = proc("image");
-                assert_eq!(
-                    name,
-                    crate::nfc_boot::KERNEL,
-                    "image in device.toml names the kernel steps::phone_ready boots"
-                );
                 s.image = image(&name);
                 s.image_name = name.clone();
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));

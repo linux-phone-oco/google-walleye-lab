@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The NFC boot (item walleye-nfc-boot-procedure; decision 2026-11-26-walleye-ramdisk-on-net-43; research walleye-nfc-image-built):
 //! the NFC image ([images.nfc]: the ufs-off kernel with NFC built in, the dtb with the nfc@28 node on blsp2_i2c2, the roof's init at walleye's net 43) is
-//! booted ONCE from memory by the library's group `steps::phone_ready("nfc")` (nothing flashed by this procedure), the gadget's serial is checked, and over
+//! booted ONCE from memory by the library's group `steps::phone_ready(kernel), the image `[procedures.nfc-boot-on-the-pixel-2] image` names or WALLEYE_BOOT_IMAGE` (nothing flashed by this procedure), the gadget's serial is checked, and over
 //! the image's telnet the lab runs the health check `tests/health/base/nfc-present.sh` and reads the kernel's lines on nxp-nci. The deferred devices and the clock lines are read too (said in the verdict when nxp-nci never
 //! probed), because the controller's clock (Android: BBCLK3, pm8998 gpio21 clkreq) is NOT KNOWN YET.
 //! Whatever the phone says is the answer, kept in the run's folder (read.txt, dmesg.txt, verdict.txt); the way back is the library's `steps::leave_known_good`.
@@ -21,8 +21,6 @@ use std::time::Duration;
 
 type Done = Result<(), String>;
 
-/// The test kernel (its `[images.NAME]` and `[kernels] test` entry) the try boots: steps::phone_ready names it.
-pub const KERNEL: &str = "nfc";
 /// The lab's health check this procedure runs on the phone, from the lab's own copy.
 pub const HEALTH_CHECK: &str = "tests/health/base/nfc-present.sh";
 /// The health line this check says: its test and component.
@@ -575,12 +573,25 @@ impl NfcBoot {
         }
     }
 
-    /// The image is the declared one (its sha256 is the manifest's, and the one its SHA256SUMS line records) and UFS is off in it.
+    /// The test kernel the try boots (its `[images.NAME]` and `[kernels] test` entry): steps::phone_ready names it.
+    pub fn kernel(&self) -> String {
+        self.s.image_name.clone()
+    }
+
+    /// The image is the declared one (a recipe image is ensured by its sha256 from device.toml; a seed also has its SHA256SUMS line) and UFS is off in it.
     pub fn the_image_is_the_declared_ufs_off_image(&self) -> impl FnOnce() -> Done + 'static {
         let n = self.clone();
         move || {
-            host::image_has_sha256(&n.s.image, &n.s.image_sha256)?;
-            host::image_is_the_built_one(&n.s.image)?;
+            println!(
+                "  {}",
+                host::the_image_is_declared(
+                    &n.s.bringup,
+                    &n.s.image_name,
+                    &n.s.device_toml(),
+                    &n.s.image,
+                    &n.s.image_sha256
+                )?
+            );
             n.lab.ufs_is_off(&n.s.image)
         }
     }
@@ -862,13 +873,14 @@ mod tests {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../procedures/");
         let real = std::fs::read_to_string(format!("{dir}nfc-boot-on-the-pixel-2.rs")).unwrap();
         assert!(
-            real.contains("steps::phone_ready(KERNEL)")
+            real.contains("steps::phone_ready(&kernel)")
                 && real.contains("the_nfc_is_read")
                 && real.contains("the_nfc0_is_opened_and_the_pins_read")
         );
         assert!(
             real.contains("the_image_is_the_declared_ufs_off_image")
-                && real.contains("Settings::for_nfc_boot()")
+                && real.contains("Settings::for_nfc_boot(image)")
+                && real.contains("boot_image::override_from_process_env(\"nfc\")")
         );
         for banned in ["author_has_said_go", "set_active", "the_guard_holds"] {
             assert!(!real.contains(banned), "{banned}");

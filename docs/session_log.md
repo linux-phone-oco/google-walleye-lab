@@ -12907,3 +12907,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-nfc-procedure-takes-an-image-key"></a>
+### NFC and boot-image procedures take recipe images
+
+Entry date
+: 2026-12-01
+
+Done
+: host::the_image_is_declared (recipe image: ensured by device.toml's sha256, no SHA256SUMS line; seed: sha256 and SHA256SUMS; the build folder is made first). nfc-boot takes WALLEYE_BOOT_IMAGE like the display procedure; boot-image uses the same check. Steps tests 608 pass (new: recipe needs no sums line, seed does, missing folder made); dry runs: nfc-defconfig walks 11 steps naming it, unset walks nfc, a typo is refused.
+
+Considered
+: Giving each of slpi and modem the same check (their images are seeds; left alone).
+
+Rejected
+: A second KERNEL constant for nfc-defconfig: the image name is the choice, as in display-smmu.
+
+About
+: walleye-bootimage
