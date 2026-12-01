@@ -13063,3 +13063,18 @@ Done
 
 Considered
 : next: tqftpserv at boot, walleye-nfc-by-neard (needs the osfact root), fingerprint-spi-hwid; late-probe real L6 run waits for an idle slot and a prepared command
+
+---
+
+
+<a id="2026-12-01-0900-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-01
+
+Done
+: walleye-keeper run 18: osfact install now on the neard plan passed (neard started, nfc0 listed, bounded poll ended no target); phone back on Android slot b by sysrq b, adb device, stock kept, nothing flashed.
+
+Considered
+: next: tqftpserv at boot (failed again), fingerprint-spi-hwid, late-probe real L6 run waits for an idle slot and a prepared command; the poll's exit 0 (own end or timeout) not known yet

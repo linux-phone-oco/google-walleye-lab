@@ -11323,3 +11323,25 @@ Found
 
 About
 : walleye-display-s6e3fa5
+
+
+<a id="walleye-nfc-by-neard-run"></a>
+### walleye-nfc-by-neard-run
+
+Date
+: 2026-12-01
+
+Brief
+: neard run on the osfact root (run 18): nfc0 present, neard started, nfctool lists nfc0 and its poll ran and ended exit 0 with no tag; phone back on Android
+
+Question
+: Does neard start on the booted Alpine root, and does nfctool poll nfc0 there?
+
+Found
+: osfact 0.18.1 install now, one run, 118 s: fastboot boot from RAM, root pushed and switch_rooted, sshd answered. nfc0 at /sys/class/nfc/nfc0 -> 0-0028 (present). rc-status: neard started (/usr/libexec/nfc/neard -n running). nfctool -l: nfc0 Powered No, protocols Felica MIFARE Jewel ISO-DEP NFC-DEP ISO-15693. nfctool poll printed 'Start polling on nfc0 as initiator' and poll-exit 0, no target (no tag in the lab). Whether exit 0 came from the poll's own end or from timeout's SIGTERM (nfctool_quit): NOT KNOWN YET. Same run: tqftpserv failed again at boot (known item). Way back by sysrq b: adb get-state answered at 118 s, slot b, nothing flashed. BUILT was walleye-build/osfact-display-nfc/parts (display-nfc kernel), not the tag image: nfc0 present there too.
+
+About
+: nfc
+
+Material
+: research/osfact/2026-12-01-neard-run/
