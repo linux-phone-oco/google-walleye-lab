@@ -17835,3 +17835,28 @@ Proof
 
 Rank
 : 7
+
+
+<a id="walleye-check-device-toml-new-image-complete"></a>
+### bin/check-device-toml.sh refuses a declared image missing from [kernels] test or from its folder's SHA256SUMS
+
+Status
+: open
+
+Note
+: From keeper run 20 (PR 1701): touch-composed was declared without its [kernels] test entry and its SHA256SUMS line, and the keeper had to add both at the run. The class: every new image can miss them; the check catches neither. Also read whether the procedure's dry run should refuse the same before a keeper is started.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: its self-test, failing first: a device.toml with an [images.X] not in [kernels] test is refused; an image whose SHA256SUMS lacks its line (or whose line differs from device.toml's sha256) is refused; main's device.toml passes
+
+Rank
+: 10
