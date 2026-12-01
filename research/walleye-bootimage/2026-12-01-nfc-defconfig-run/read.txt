@@ -1,0 +1,21 @@
+fail nfc-present nfc nfc0 from nxp-nci
+---dmesg
+[    1.281860] walleye-init: insmod /lib/modules/7.3.0-00012-g551243abf00a/kernel/net/nfc/nfc.ko failed
+[    1.287703] walleye-init: insmod /lib/modules/7.3.0-00012-g551243abf00a/kernel/net/nfc/nci/nci.ko failed
+[    1.294282] walleye-init: insmod /lib/modules/7.3.0-00012-g551243abf00a/kernel/drivers/nfc/nxp-nci/nxp-nci.ko failed
+[    1.300511] walleye-init: insmod /lib/modules/7.3.0-00012-g551243abf00a/kernel/drivers/nfc/nxp-nci/nxp-nci_i2c.ko failed
+---deferred
+---clock
+    ln_bb_clk2_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk2_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk2_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk2                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+---end

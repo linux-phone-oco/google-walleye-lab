@@ -11213,3 +11213,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-01-nfc-defconfig-image/
+
+
+<a id="walleye-nfc-defconfig-image-run-insmod-fails"></a>
+### walleye-nfc-defconfig-image-run-insmod-fails
+
+Date
+: 2026-12-01
+
+Brief
+: nfc-defconfig image booted once from RAM: up, gadget and shell answer, but all five NFC insmods fail silently; nfc-present FAILS, no nfc family
+
+Question
+: Does the nfc-defconfig image (tag ufs-off-nfc/1) bring up nxp-nci on 0-0028 and pass nfc-present?
+
+Found
+: Booted once from RAM (nothing flashed), way back to Android slot b worked. walleye-init's insmod of rfkill, nfc, nci, nxp-nci, nxp-nci_i2c each failed with no kernel message at all (init prints only 'failed', not the errno). The five .ko are in the ramdisk, vermagic equals the kernel's (7.3.0-00012-g551243abf00a SMP preempt mod_unload aarch64), modules.list paths exist. So nfc-present fails (nfc0 from nxp-nci), walleye-nfc-up: no family nfc, pins unmoved, 0x28 and the clock not known yet. Cause of the insmod failure NOT KNOWN YET: errno unseen; candidates: rfkill already built in (EEXIST) with nfc family still absent, or init_module refusal. Next: init should print insmod's errno, rerun.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-01-nfc-defconfig-run/

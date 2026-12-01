@@ -12949,3 +12949,21 @@ Rejected
 
 About
 : nfc
+
+---
+
+
+<a id="2026-12-01-0240-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-01
+
+Done
+: walleye-keeper run 15: nfc-defconfig image booted once from RAM, nothing flashed; five NFC insmods failed silently, nfc-present failed, no nfc family. Way back: Android slot b, adb device. Stock kept.
+
+Considered
+: next: init prints insmod errno (walleye-nfc-init-insmod-errno), rerun; then tqftpserv at boot, display-late-probe-poll-stripes-rc, fingerprint-spi-hwid
+
+About
+: walleye-bootimage
