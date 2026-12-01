@@ -11304,3 +11304,22 @@ About
 
 Material
 : research/osfact/2026-12-01-neard-run-plan/
+
+
+<a id="walleye-display-late-probe-poll-host-proof"></a>
+### walleye-display-late-probe-poll-host-proof
+
+Date
+: 2026-12-01
+
+Brief
+: display-late-probe poll fix (#532) is on main and its host selftest passes (poll after late rc, bounded on no rc, rc 1 fails); no real L6 run prepared, so none made
+
+Question
+: Is the stripes-rc poll fix proven, and can the real L6 run be done now?
+
+Found
+: tests/host/display-late-probe-selftest.sh passes on origin/main (all checks ok, 2026-12-01). The real L6 run needs an L6 image and a prepared one-command procedure; none is queued, and the coordinator ranked it for an idle slot after the display procedure. Item left open, phone untouched on Android slot b.
+
+About
+: walleye-display-s6e3fa5
