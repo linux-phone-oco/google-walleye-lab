@@ -15940,9 +15940,6 @@ Status
 Note
 : Decision 2026-11-28-test-image-boots-its-root-by-a-real-init: neard is Alpine's (community 0.20); walleye-nfc-up is kept as the bring-up probe until neard is measured here. | Coordinator 2026-12-01: the wait on lab-tools alpine-test-root-runs-its-services is met for this run: its neard piece is packaged (osfact 0.18.1, lab-tools #623) and #1646's root holds neard, nfctool and the neard link; run 14 (PR 1638) showed the root's OpenRC services start on walleye. That item's pd-mapper and usb0 pieces do not bear on this run.
 
-Blocked by
-: walleye-nfc-neard-procedure
-
 About
 : nfc
 
@@ -15953,7 +15950,7 @@ Needs
 : phone
 
 Proof
-: nfc-present passes and nfctool's poll ends with no target (the known case, walleye-nfc-poll-no-tag-run) on the osfact image
+: tests/host/osfact-neard-run.sh passes; then the keeper's osfact install now: nfc-present, rc-service neard status and nfctool's poll ending with no target in install.log
 
 Rank
 : 31
@@ -17280,10 +17277,10 @@ Rank
 ### A one-command procedure for the neard run: the osfact NFC image boots its root, neard starts, nfctool polls nfc0
 
 Status
-: open
+: done
 
 Note
-: From keeper 2026-12-01 (no run made): walleye-nfc-by-neard had no prepared program - neard appears in no procedure or device.toml. Model it on osfact-display-nfc-on-the-pixel-2 / the run-16 nfc-defconfig image procedure (#1654); the root from #1646 holds neard, nfctool and the neard link. RAM boot only, nothing flashed.
+: Done 2026-12-01: device.toml's install check reads nfc0, neard and a bounded nfctool poll; tests/host/osfact-neard-run.sh passes (research walleye-nfc-neard-run-plan). The run: osfact install now with the plan osfact pack now writes (BUILT = the osfact display-and-NFC build). Which image the keeper packs is the keeper's: NOT KNOWN YET that its kernel has nfc0.
 
 About
 : nfc

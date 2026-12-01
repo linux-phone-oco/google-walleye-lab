@@ -11282,3 +11282,25 @@ Material
 
 Supersedes
 : walleye-nfc-defconfig-image-run-insmod-fails
+
+
+<a id="walleye-nfc-neard-run-plan"></a>
+### walleye-nfc-neard-run-plan
+
+Date
+: 2026-12-01
+
+Brief
+: The neard run is osfact's one command: device.toml's ssh check reads nfc0, rc-service neard status and a bounded nfctool poll; plan packs and dry-runs on 0.18.1, no phone run
+
+Question
+: Can the osfact switch_root run, as one command, boot the image from RAM, read neard and poll nfc0, and return to Android?
+
+Found
+: As a plan, yes: osfact 0.18.1 packs a root holding neard, nfctool and the neard link; its dry run prints fastboot boot, the push, switch_root, the ssh check (services read, then nfc-present, rc-service neard status, nfctool -l, timeout 15 nfctool -d nfc0 -p, ending in true) and the way back. nfctool -p blocks until a target is found (neard tools/nfctool/main.c), so it is bounded; with no tag the known answer is no target. tests/host/osfact-neard-run.sh failed first, then passes. That neard starts on the phone is NOT KNOWN YET.
+
+About
+: nfc
+
+Material
+: research/osfact/2026-12-01-neard-run-plan/
