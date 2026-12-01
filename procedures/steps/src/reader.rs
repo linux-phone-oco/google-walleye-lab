@@ -38,6 +38,19 @@ pub fn is_event_line(l: &str) -> bool {
 impl Reader {
     /// Open the node `device` for `window` seconds, saving event lines to `events`.
     pub fn start(address: &str, port: u16, device: &str, window: u64, events: PathBuf) -> Reader {
+        Reader::start_tapped(address, port, device, window, events, None)
+    }
+
+    /// The same, and each event line is also sent to `tap` the moment it arrives, then `None` when the reader ends
+    /// (a guided test reads the touches live).
+    pub fn start_tapped(
+        address: &str,
+        port: u16,
+        device: &str,
+        window: u64,
+        events: PathBuf,
+        tap: Option<std::sync::mpsc::Sender<Option<String>>>,
+    ) -> Reader {
         let state = Arc::new((Mutex::new(State::default()), Condvar::new()));
         let st = state.clone();
         let (address, device) = (address.to_string(), device.to_string());
@@ -65,6 +78,9 @@ impl Reader {
                         } else if is_event_line(l) {
                             let _ = writeln!(file, "{}", l.trim());
                             let _ = file.flush();
+                            if let Some(t) = &tap {
+                                let _ = t.send(Some(l.trim().to_string()));
+                            }
                             set(&|s| s.lines += 1);
                         }
                     },
@@ -75,6 +91,9 @@ impl Reader {
                 s.done = true;
                 s.error = outcome.clone().err();
             });
+            if let Some(t) = &tap {
+                let _ = t.send(None); // the reader ended
+            }
         });
         Reader {
             state,

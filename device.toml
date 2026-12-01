@@ -530,6 +530,14 @@ image = "z21"                         # the test image it boots ([images.NAME], 
 window = 120                        # seconds the touch reader stays open at most (the phone restarts by itself at 180 s of uptime: cut to what is left)
 min_window = 40                     # the shortest window worth asking the author for
 
+[procedures.touch-guided-on-the-pixel-2]
+image = "z21"                         # the test image it boots; WALLEYE_BOOT_IMAGE names another declared one (the composed base image once it is declared)
+window = 120                        # seconds the touch reader stays open at most (the five asks must fit)
+min_window = 100                    # the shortest window worth asking the author for: five asks of step_timeout seconds
+step_timeout = 20                   # seconds the author has for each ask on the glass
+panel_max_x = 1079                  # the largest x the touch reports - the glass is 1080 wide (research walleye-android-touch-capture: "max x = 1079 max y = 1919")
+panel_max_y = 1919                  # the largest y the touch reports - the glass is 1920 high
+
 [procedures.pmic-watchdog-v1-on-the-pixel-2]
 stay = 180                          # seconds Android must stay up after the clean reboot with no restart (the test's PASS: three minutes)
 bite_wait = 150                     # seconds to see the phone restart by itself after the bite is armed (20 s timeout)

@@ -17520,10 +17520,10 @@ Rank
 ### A Rust attended test that guides the author on the phone's screen: one ask at a time on tty1 (each corner, then a left-to-right swipe), waits for matching evdev events in the right area, shows pass/fail per step
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. In our procedure tooling (procedures/steps, rust-script), beside touch.rs and reader.rs: the asks are written to the phone's tty1 and the events read from its touch node over the lab connection, each step bounded by a timeout, the step's result shown on the glass and in the run's log. The author needs only the glass, with the instructions in front of him.
+: Built 2026-12-01: procedures/touch-guided-on-the-pixel-2.rs (bin/attended run touch-guided-on-the-pixel-2; dry run passes, 16 steps). Pure logic and tests in procedures/steps/src/touch_guided.rs: the event layout and four corner taps are read from captured text (fixtures/touch-corners-run-20261119.txt, lines 928-1174 of the z21 touch run, research walleye-z21-touch-events-pass), a swipe from rewritten values of a captured line (no captured swipe yet: the first run's events.txt is the one to keep as a fixture). The asks go to tty1, each step bounded by step_timeout (device.toml [procedures.touch-guided-on-the-pixel-2]), pass/fail on the glass and in out/guided.txt. Next: walleye-touch-composed-guided-run, with WALLEYE_BOOT_IMAGE naming the composed image once declared.
 
 About
 : walleye-bootimage

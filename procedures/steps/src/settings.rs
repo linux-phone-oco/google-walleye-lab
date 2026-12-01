@@ -12,6 +12,7 @@
 //! | the battery floor | `[health] battery_floor_mv` (tests/host/battery-ok.sh reads it too) |
 //! | the images | `[images] dir`, `[images.z21]`, `[images.wdt1-a]` (`path`, `sha256`) |
 //! | the touch try's values | `[procedures.touch-events-on-z21] window`, `min_window` |
+//! | the guided touch test's values | `[procedures.touch-guided-on-the-pixel-2]` `image`, `window`, `min_window`, `step_timeout`, `panel_max_x`, `panel_max_y` |
 //! | the PMIC try's values | `[procedures.pmic-watchdog-v1-on-the-pixel-2] stay`, `bite_wait` |
 //! | the PON control read's values | `[procedures.pon-control-read-on-the-pixel-2] off_wait`, `hold_wait` (image `[images.pon-read]`) |
 //! | the named image boot's values | `[procedures.boot-image-on-the-pixel-2] read_wait`; the image is the environment variable `WALLEYE_BOOT_IMAGE`, one of `[kernels] test`, its `[images.NAME]` `path` and `sha256` |
@@ -30,6 +31,7 @@ use std::process::Command;
 
 /// The procedure names of the tries: the entry files and the `[procedures.NAME]` tables agree on them.
 pub const TOUCH_PROCEDURE: &str = "touch events on z21";
+pub const TOUCH_GUIDED_PROCEDURE: &str = "touch guided on the Pixel 2";
 pub const PMIC_PROCEDURE: &str = "PMIC watchdog v1 on the Pixel 2";
 pub const DISPLAY_PROCEDURE: &str = "display stripes on the Pixel 2";
 pub const DISPLAY_BOOT_PROCEDURE: &str = "display at boot on the Pixel 2";
@@ -111,6 +113,7 @@ pub const REBOOT_TOOL: &str = "walleye-reboot";
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Try {
     Touch,
+    TouchGuided,
     Pmic,
     Display,
     DisplayBoot,
@@ -155,6 +158,10 @@ pub struct Settings {
     pub out: PathBuf,
     pub window: u64,
     pub min_window: u64,
+    /// the guided touch test: seconds the author has for each ask, and the largest x and y the touch reports (the glass)
+    pub step_timeout: u64,
+    pub panel_max_x: i32,
+    pub panel_max_y: i32,
     pub device_wait: u64,
     pub back_wait: u64,
     /// how long stage 2 waits, sending the phone nothing, for Android to answer adb after the new slot gave no ssh: `fallback_wait` of the stage 2 procedure's table
@@ -242,6 +249,18 @@ impl Settings {
             &|k| dev(k).to_string(),
             &|k| match (k, &image) {
                 ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared z21
+                _ => proc(k).to_string(),
+            },
+        )
+    }
+
+    /// The guided touch test's settings: the touch try's, and the time for each ask and the glass (call after `procedure(...)`).
+    pub fn for_touch_guided(image: Option<String>) -> Settings {
+        Settings::read_linked(
+            Try::TouchGuided,
+            &|k| dev(k).to_string(),
+            &|k| match (k, &image) {
+                ("image", Some(name)) => name.clone(),
                 _ => proc(k).to_string(),
             },
         )
@@ -525,6 +544,9 @@ impl Settings {
             out: PathBuf::new(),
             window: 0,
             min_window: 0,
+            step_timeout: 0,
+            panel_max_x: 0,
+            panel_max_y: 0,
             device_wait: number("boot.device_wait", dev("boot.device_wait")),
             back_wait: number("boot.back_wait", dev("boot.back_wait")),
             battery_floor_mv: number("health.battery_floor_mv", dev("health.battery_floor_mv")),
@@ -584,14 +606,23 @@ impl Settings {
             day: today(),
         };
         match which {
-            Try::Touch => {
+            Try::Touch | Try::TouchGuided => {
                 let name = proc("image"); // z21 unless the entry resolved another declared test image
                 s.image = image(&name);
                 s.image_name = name.clone();
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));
                 s.window = number("window", proc("window"));
                 s.min_window = number("min_window", proc("min_window"));
-                s.out = s.out_dir("touch");
+                s.out = s.out_dir(if which == Try::Touch {
+                    "touch"
+                } else {
+                    "touch-guided"
+                });
+                if which == Try::TouchGuided {
+                    s.step_timeout = number("step_timeout", proc("step_timeout"));
+                    s.panel_max_x = number("panel_max_x", proc("panel_max_x")) as i32;
+                    s.panel_max_y = number("panel_max_y", proc("panel_max_y")) as i32;
+                }
             }
             Try::BootImage => {
                 s.read_wait = number("read_wait", proc("read_wait"));
@@ -955,6 +986,9 @@ impl Settings {
             ("tools.fastboot", "fastboot"),
             ("window", "120"),
             ("min_window", "40"),
+            ("step_timeout", "20"),
+            ("panel_max_x", "1079"),
+            ("panel_max_y", "1919"),
             ("stay", "180"),
             ("bite_wait", "150"),
             ("off_wait", "60"),
@@ -1254,6 +1288,7 @@ mod tests {
         };
         for (which, table) in [
             (Try::Touch, TOUCH_PROCEDURE),
+            (Try::TouchGuided, TOUCH_GUIDED_PROCEDURE),
             (Try::Pmic, PMIC_PROCEDURE),
             (Try::PonControl, PON_CONTROL_PROCEDURE),
             (Try::BootImage, BOOT_IMAGE_PROCEDURE),

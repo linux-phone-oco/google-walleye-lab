@@ -17,11 +17,40 @@ pub const SELF_REBOOT_S: u64 = 180;
 /// What is left of the budget for the phone to be seen and the reader to be closed.
 const MARGIN_S: u64 = 8;
 
+use crate::phone::Shell;
+use crate::touch_guided::{self as guided, Panel};
+
+/// The phone's tty1 as the glass the asks are written on.
+struct TtyGlass(Shell);
+
+impl guided::Glass for TtyGlass {
+    fn show(&mut self, text: &str) -> Done {
+        self.0
+            .run(&guided::tty_command(text)?, Duration::from_secs(10))
+            .map(|_| ())
+    }
+}
+
+/// The reader's live lines.
+struct Live(std::sync::mpsc::Receiver<Option<String>>);
+
+impl guided::Events for Live {
+    fn next(&mut self, wait: Duration) -> Option<Option<String>> {
+        match self.0.recv_timeout(wait) {
+            Ok(line) => Some(line),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => None,
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => Some(None),
+        }
+    }
+}
+
 /// What the try learned about the phone while it ran: the touch node and the window.
 #[derive(Default)]
 struct Facts {
     node: String,
     window: u64,
+    /// when the reader was started (the guided test ends before its window does)
+    started: Option<Instant>,
 }
 
 /// The try: its settings, what it learned, the reader while it runs. Cheap to clone: each step takes its own.
@@ -31,6 +60,8 @@ pub struct Touch {
     lab: Lab,
     facts: Rc<RefCell<Facts>>,
     reader: Rc<RefCell<Option<Reader>>>,
+    /// the guided test's live events: what the reader sends as it reads
+    taps: Rc<RefCell<Option<std::sync::mpsc::Receiver<Option<String>>>>>,
 }
 
 type Done = Result<(), String>;
@@ -107,6 +138,7 @@ impl Touch {
             s,
             facts: Rc::default(),
             reader: Rc::default(),
+            taps: Rc::default(),
         }
     }
 
@@ -240,6 +272,80 @@ impl Touch {
             );
             *t.reader.borrow_mut() = Some(r);
             Ok(())
+        }
+    }
+
+    /// The reader opens the touch node for the window, and sends each event line on as it reads it (the guided test judges the touches live).
+    pub fn guided_reader_is_started(&self) -> impl FnOnce() -> Done + 'static {
+        let t = self.clone();
+        move || {
+            let (tx, rx) = std::sync::mpsc::channel();
+            *t.taps.borrow_mut() = Some(rx);
+            let mut f = t.facts.borrow_mut();
+            f.started = Some(Instant::now());
+            let node = format!("/dev/input/{}", f.node);
+            let r = Reader::start_tapped(
+                &t.s.address,
+                t.s.port,
+                &node,
+                f.window,
+                t.s.out.join("events.txt"),
+                Some(tx),
+            );
+            *t.reader.borrow_mut() = Some(r);
+            Ok(())
+        }
+    }
+
+    /// The glass asks the author one touch at a time (each corner, then a left-to-right swipe) and the touch node's events answer; the
+    /// result of each step is shown on the glass and saved in guided.txt. A step that fails stops the run after all steps were asked.
+    pub fn author_is_guided_on_the_glass(&self) -> impl FnOnce() -> Done + 'static {
+        let t = self.clone();
+        move || {
+            let rx = t
+                .taps
+                .borrow_mut()
+                .take()
+                .ok_or("the guided reader was not started")?;
+            let (window, started) = {
+                let f = t.facts.borrow();
+                (f.window, f.started.ok_or("the reader was not started")?)
+            };
+            let mut glass = TtyGlass(t.lab.shell(10)?);
+            let mut events = Live(rx);
+            let panel = Panel {
+                max_x: t.s.panel_max_x,
+                max_y: t.s.panel_max_y,
+            };
+            // the reader's own window ends a little after the last ask: the margin keeps the last verdict on the glass
+            let deadline = started + Duration::from_secs(window.saturating_sub(2));
+            let mut steps = Vec::new();
+            let ran = guided::run_into(
+                &mut glass,
+                &mut events,
+                &panel,
+                Duration::from_secs(t.s.step_timeout),
+                deadline,
+                &mut steps,
+            );
+            let report = guided::report(&steps);
+            t.save("guided.txt", &report)?; // what was judged is kept even when the glass failed
+            ran?;
+            println!(
+                "{}",
+                report
+                    .lines()
+                    .map(|l| format!("  {l}"))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            );
+            if steps.iter().all(|s| s.verdict.is_ok()) {
+                Ok(())
+            } else {
+                Err(format!(
+                    "the author's touches did not all match what the glass asked:\n{report}"
+                ))
+            }
         }
     }
 
@@ -490,6 +596,143 @@ mod walkthrough {
         t.touch_device_is_listed()().unwrap();
         let e = t.window_is_long_enough()().unwrap_err();
         assert!(e.contains("the author is not asked"), "{e}");
+        std::fs::remove_dir_all(d).ok();
+    }
+}
+
+#[cfg(test)]
+mod guided_walkthrough {
+    //! The guided test against a stand-in phone: its tty1 takes the asks, its touch node streams strokes; the real touch-check reads the saved events.
+    use super::*;
+    use crate::phone::fake;
+    use crate::touch_guided::tests::stroke;
+
+    fn the_guided_try(name: &str, strokes: &[(i32, i32, i32, i32)]) -> (Touch, std::path::PathBuf) {
+        let d = std::env::temp_dir().join(format!("wt-guided-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(d.join("tests/host")).unwrap();
+        std::fs::write(
+            d.join("device.toml"),
+            "[connection]\naddresses = [\"127.0.0.1\"]\n",
+        )
+        .unwrap();
+        let events: Vec<String> = strokes
+            .iter()
+            .flat_map(|&(a, b, c, e)| stroke(a, b, c, e))
+            .collect();
+        let port = fake::phone(
+            vec![
+                (
+                    "input/devices",
+                    "N: Name=\"Synaptics S3708AR\"\nH: Handlers=event1\n",
+                ),
+                ("uptime", "20.0 5.0"),
+                ("dmesg", "rmi4_i2c 0-0020: found RMI device"),
+                ("/dev/tty1", ""),
+            ],
+            events,
+        );
+        let mut s = Settings::stand_in(crate::settings::Try::TouchGuided);
+        s.lab = d.clone();
+        s.out = d.join("out");
+        s.address = "127.0.0.1".into();
+        s.port = port;
+        s.window = 60;
+        s.min_window = 3;
+        s.device_wait = 5;
+        (Touch::new(s), d)
+    }
+
+    fn up_to_the_asks(t: &Touch) {
+        t.dmesg_is_saved()().unwrap();
+        t.touch_device_is_listed()().unwrap();
+        t.window_is_long_enough()().unwrap();
+        t.guided_reader_is_started()().unwrap();
+        t.reader_shows_events_ready()().unwrap();
+    }
+
+    const RIGHT: [(i32, i32, i32, i32); 5] = [
+        (30, 30, 30, 30),
+        (1050, 20, 1050, 20),
+        (30, 1880, 30, 1880),
+        (1050, 1880, 1050, 1880),
+        (40, 900, 1040, 920),
+    ];
+
+    /// Read from the entry file itself: the guided steps, in the order that asks only after EVENTS-READY, and the way back last.
+    #[test]
+    fn the_entry_asks_after_the_reader_is_ready_and_leaves_last() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../procedures/");
+        let real = std::fs::read_to_string(format!("{dir}touch-guided-on-the-pixel-2.rs")).unwrap();
+        let at = |w: &str| real.find(w).unwrap_or_else(|| panic!("{w}"));
+        let order = [
+            "guided_reader_is_started",
+            "reader_shows_events_ready",
+            "author_is_guided_on_the_glass",
+            "window_has_closed",
+            "events_are_counted",
+            "steps::leave_known_good()",
+        ];
+        for w in order.windows(2) {
+            assert!(at(w[0]) < at(w[1]), "{} before {}", w[0], w[1]);
+        }
+        assert!(
+            !real.contains("ask_author"),
+            "the glass asks, not the terminal"
+        );
+    }
+
+    #[test]
+    fn the_right_touches_pass_and_the_glass_was_written_to() {
+        let (t, d) = the_guided_try("pass", &RIGHT);
+        up_to_the_asks(&t);
+        t.author_is_guided_on_the_glass()().unwrap();
+        t.window_has_closed()().unwrap();
+        t.events_are_counted()().ok(); // the touch-check script is not in this stand-in lab; the saved files are what it reads
+        let report = std::fs::read_to_string(d.join("out/guided.txt")).unwrap();
+        assert_eq!(
+            report.lines().filter(|l| l.starts_with("pass ")).count(),
+            5,
+            "{report}"
+        );
+        let events = std::fs::read_to_string(d.join("out/events.txt")).unwrap();
+        assert_eq!(
+            events.lines().count(),
+            45,
+            "five strokes of nine lines each"
+        );
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn a_wrong_corner_stops_the_run_with_the_steps_said() {
+        let mut wrong = RIGHT;
+        wrong[1] = (30, 30, 30, 30);
+        let (t, d) = the_guided_try("wrong", &wrong);
+        up_to_the_asks(&t);
+        let e = t.author_is_guided_on_the_glass()().unwrap_err();
+        assert!(
+            e.contains("fail tap the TOP RIGHT corner")
+                && e.contains("pass tap the TOP LEFT corner"),
+            "{e}"
+        );
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    #[test]
+    fn nobody_touching_fails_every_step_within_its_timeout() {
+        let (t, d) = the_guided_try("nobody", &[]);
+        let t = {
+            let mut s = (*t.s).clone();
+            s.step_timeout = 1;
+            t.with(s)
+        };
+        up_to_the_asks(&t);
+        let e = t.author_is_guided_on_the_glass()().unwrap_err();
+        assert!(
+            e.contains("reader ended") || e.contains("no touch within"),
+            "{e}"
+        );
+        assert!(!e.contains("\npass "), "{e}");
         std::fs::remove_dir_all(d).ok();
     }
 }
