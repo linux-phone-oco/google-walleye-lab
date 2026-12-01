@@ -18606,7 +18606,7 @@ Status
 : in-progress
 
 Note
-: run 21: boots, reader, 5 steps pass (351 events, nobody asked to touch - source not known yet), way back ok; font 16x32/setfont not read; research walleye-touch-guided-rehearsal-run-passes-font-unread
+: run 21 + author's word: touches on the marks were his (witness of the guided steps: passes); flow good; font still too small, setfont/16x32 not met - next: read setfont and fbcon font, make it bigger
 
 About
 : walleye-bootimage

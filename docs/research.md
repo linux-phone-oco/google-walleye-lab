@@ -11553,3 +11553,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-touch-guided-rehearsal-author-witness"></a>
+### walleye-touch-guided-rehearsal-author-witness
+
+Date
+: 2026-12-01
+
+Brief
+: Run 21 witnessed by the author after the fact: he touched the marks; flow works, the text is still too small; the glass said all passed
+
+Question
+: Who touched during run 21, and how did the guided test read to him?
+
+Found
+: The author, 2026-12-01, via the Top coordinator, verbatim: 'beautiful test, like a calibration where you tap on marks ! though the font was still super small. beautiful test anyway' and 'currently it says all passed and nothing is going on'. So the 5 guide steps' passes (351 EV_ABS events, 436 reader lines) are from his touches on the marks - his witness of the guided steps, with the screen's own verdict and the event capture. The marks and flow work for him; the console font was still too small to read, so the 16x32 setfont clause is NOT met (not known why: setfont not read by the run). Supersedes the 'nobody touched' doubt in walleye-touch-guided-rehearsal-run-passes-font-unread.
+
+About
+: walleye-bootimage
+
+Supersedes
+: walleye-touch-guided-rehearsal-run-passes-font-unread
