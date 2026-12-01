@@ -18,13 +18,13 @@ tar -tzf "$OUT/pack/root.tar.gz" > "$OUT/root.list" 2>/dev/null || say fail "roo
 for f in usr/libexec/nfc/neard usr/bin/nfctool; do
   grep -q -E "^\.?/?$f\$" "$OUT/root.list" || say fail "the root has no /$f"
 done
-grep -q -E '^\.?/?etc/runlevels/[a-z]+/neard' "$OUT/root.list" || say fail "the root has no runlevel link for neard"
+grep -q -E '^\.?/?etc/runlevels/[a-z]+/neard$' "$OUT/root.list" || say fail "the root has no runlevel link for neard"
 "$OSFACT" install now --plan "$OUT/pack/install.toml" --dry-run > "$OUT/dry-run.txt" 2>&1 || say fail "the dry run stopped: see $OUT/dry-run.txt"
 grep -E -q '^over ssh to root@172\.16\.43\.1:22: sh -c .test -e /sbin/init' "$OUT/dry-run.txt" || say fail "the dry run's ssh check does not start with sh -c 'test -e /sbin/init"
 CHECK=$(grep -E '^over ssh to root@172\.16\.43\.1:22: ' "$OUT/dry-run.txt" | head -1 | tr -d "'" | sed 's/ (tried every second for [0-9]* s)$//')
 # each read, in this order: the position of its text in the check must rise
 last=0
-for want in "/sys/class/nfc/nfc0" "rc-service neard status" "timeout" "nfctool -d nfc0 -p"; do
+for want in "/sys/class/nfc/nfc0" "rc-service neard status" "nfctool -l" "timeout" "nfctool -d nfc0 -p"; do
   rest=${CHECK#*"$want"}
   [ "$rest" != "$CHECK" ] || say fail "the ssh check does not hold: $want"
   here=$((${#CHECK} - ${#rest}))
