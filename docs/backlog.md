@@ -18622,3 +18622,28 @@ Proof
 
 Rank
 : 7
+
+
+<a id="walleye-lists-proven-and-steps-rejudged"></a>
+### kernel/topics.toml gets [lists.proven]; every done step is re-judged against the composed base with ikb step --topic and --proven-on proven/N
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-01 (docs #1149, decision 2026-12-01-bringup-on-the-composed-base): ikb step takes --topic; a done claim of a topic needs --proven-on proven/N and the topic in [lists.proven]. Walleye has no [lists.proven] yet, so its claims without --topic are not held to the rule. Proven so far on a phone: display (run 2), NFC (runs 16, 18), touch controller and F12 events (run 20). Measured, not claimed: what a composed-base run has not shown stays not known yet.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: ikb step refuses a done claim whose --topic is not in [lists.proven]; every walleye step claimed done names its topic and proven/N; a step not proven on the composed base goes back to not known yet, never to broken
+
+Rank
+: 9
