@@ -13027,3 +13027,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-builder-nfc-neard-procedure"></a>
+### The neard run is osfact's plan, read over ssh
+
+Entry date
+: 2026-12-01
+
+Done
+: device.toml's [install] check gains the NFC reads after the services read; tests/host/osfact-neard-run.sh (failed first on the missing reads, then passes) checks the root holds neard and nfctool, the check's order, the poll's timeout bound, the ending true and the way back; tests/host/osfact-switch-root-plan.sh compares against the new capture research/osfact/2026-12-01-neard-run-plan; the services-read, install-from-android and alpine-profile tests still pass with osfact 0.18.1.
+
+Considered
+: A Rust procedure beside nfc-boot-on-the-pixel-2: the switch_root root is entered by osfact's own install, and a second push-and-enter written in the lab would repeat it.
+
+Rejected
+: An unbounded nfctool -p: it runs its main loop until a target is found, and the lab has no tag, so the run would hang. A new device.toml check key: osfact has one [install] check.
+
+About
+: nfc
