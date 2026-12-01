@@ -13453,3 +13453,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-ufs-image"></a>
+### The UFS image from the tag, built
+
+Entry date
+: 2026-12-01
+
+Done
+: Built the kernel (defconfig + walleye.config), dtb (wrapper, stubs, real gcc, DSI stub) and image ufs-on-board 7b401522 from tag ufs-on-board/1; declared with its recipe; ensure --rebuild equal; ufs-off-image refuses it, ufs-match-android passes.
+
+Considered
+: ufs-match as control: its header carries dyndbg words the manifest's command line lacks, so image check fails; nfc-defconfig as control gives the same bytes with the right command line.
+
+Rejected
+: Leaving the dyndbg command line: the recipe has no cmdline of its own, so it would differ from the manifest.
+
+About
+: walleye-bootimage

@@ -11632,3 +11632,25 @@ Found
 
 About
 : modem-calls
+
+
+<a id="walleye-ufs-image-built"></a>
+### walleye-ufs-image-built
+
+Date
+: 2026-12-01
+
+Brief
+: The UFS image from tag ufs-on-board/1 built with no part fragment and no dt/ file; ufs-off-image refuses it, ufs-match-android passes, rebuild equal
+
+Question
+: Can the UFS part's image be built from the topic's tag alone, and does it meet its proof?
+
+Found
+: Kernel (defconfig + walleye.config), dtb (wrapper, 126 stubs, real gcc, DSI stub) and the ufs-match ramdisk swapped into the nfc-defconfig control: 7b401522, twice equal, image check 12 ok, ensure --rebuild equal. tests/host/ufs-off-image.sh refuses it (UFS on) by design; ufs-match-android.sh all ok on tree and dtb. Never booted: not known yet.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-ufs-image/
