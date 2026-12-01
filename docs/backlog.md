@@ -17361,15 +17361,10 @@ Status
 : open
 
 Note
-: Image de62d24f, research walleye-touch-image-built; the witness is a person's touch (his go: ikb backlog-go). On a pass: retire the three RMI4 lines of build/walleye.config and dt/msm8998-google-walleye.dts's touch block in the same change, as the NFC part did (walleye-parts-into-topics).
-go until 2026-12-01T14:47:48+01:00, outcomes: if the reader lists the touch controller (RMI4) and his swipe and taps make events, then the touch topic's own image (tag ufs-off-touch/1, QUP renamed by walleye-dtb-rename) drives touch, and the RMI4 lines of build/walleye.config and dt/'s touch block retire
-if the controller is listed but his touches make no events, then the driver probes but input does not reach userspace (irq, pins or firmware), not the node rename
-if no touch controller is listed, then the renamed QUP node or its touch child does not probe on this image (the rename or the overlay), read dmesg before any fix
-if the image does not reach usb (no adb/telnet), then the boot itself fails on this image, and the way back to Android is the run's first check
-Author's go 2026-12-01 ~12:10 (relayed by the Top): 'im near the phone'. The keeper pings him (ntfy) when it is time to swipe and tap the glass.
+: Run 19 (PR 1683, 1684), witnessed by the author: controller listed, reader open, zero events - because CONFIG_RMI4_F12 is not in the image (research walleye-touch-run-19-no-f12). Re-run with the author only on the rebuilt image from walleye-touch-topic-enables-rmi4-f12. On a pass: retire the three RMI4 lines of build/walleye.config and dt/msm8998-google-walleye.dts's touch block in the same change, as the NFC part did.
 
 Blocked by
-: walleye-touch-procedure-takes-an-image-key
+: walleye-touch-topic-enables-rmi4-f12
 
 About
 : walleye-bootimage
@@ -17388,12 +17383,6 @@ Rank
 
 Witness
 : person
-
-Go until
-: 2026-12-01T14:47:48+01:00
-
-Image sha256
-: de62d24f1fb9532f85996437422953a890c7f7b9406bc62bf70e6f448446a3ec
 
 
 <a id="walleye-modem-image"></a>
@@ -17472,3 +17461,28 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-touch-topic-enables-rmi4-f12"></a>
+### topic/walleye-touch's defconfig commit enables CONFIG_RMI4_F12 (the 2D touch function), and the touch image is rebuilt
+
+Status
+: open
+
+Note
+: From research walleye-touch-run-19-no-f12: the tag's .config has '# CONFIG_RMI4_F12 is not set', so the S3708AR registered with EV=1 and no events could come. Rewrite the topic's defconfig commit (keep the old tip, show the range-diff), new tag ufs-off-touch/2, rebuild touch-defconfig, update [images.touch-defconfig]. Also check the other two RMI4 lines' neighbours mainline arm64 defconfig carries for touch (F03/F11/F30/F34/F54 not needed on S3708AR's PDT: read Android's synaptics config if in doubt).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: a host test, failing first on de62d24f's tag: the touch image's kernel config has CONFIG_RMI4_F12=y (with RMI4_CORE/RMI4_I2C); the new image equals its recipe and the host checks pass; then walleye-touch-image-run with the author
+
+Rank
+: 8
