@@ -13204,3 +13204,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-1330-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-01
+
+Done
+: walleye-keeper run 19, item walleye-touch-image-run (go open): touch-defconfig booted twice from RAM; battery/image/UFS-off checks passed, the touch controller was listed, the reader showed EVENTS-READY; both times the ask (swipe and tap) went unanswered (120 s, then 300 s, ntfy sent and prompt published), so no touch events counted and the item is NOT proven; way back worked both times, phone on Android slot b by adb, stock kept, nothing flashed. The go was not used up (no pass or fail of the touch itself).
+
+Considered
+: next: touch-defconfig run when the author is at the glass and replies (the reader window is only 120 s from EVENTS-READY, the boot takes ~40 s: ping him before launching); then modem-image-run (ready, no witness); tqftpserv at boot; fingerprint-spi-hwid
+
+About
+: walleye-bootimage
