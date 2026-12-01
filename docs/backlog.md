@@ -18238,7 +18238,7 @@ Note
 : Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. One command, rehearsed without him first; his go (ikb backlog-go) with outcomes before he is called. On a pass: the touch part retires its old config lines and dt/ block (walleye-parts-into-topics). It also answers run 19's display-off question: the screen is on.
 
 Blocked by
-: walleye-touch-guided-rehearsal-unattended
+: walleye-touch-guided-rehearsal-unattended,walleye-touch-guided-words-drawn-large
 
 About
 : walleye-bootimage
@@ -18647,3 +18647,28 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-touch-guided-words-drawn-large"></a>
+### The guided touch test draws its words on the framebuffer itself, large (8-10 mm tall glyphs, a few words per screen), as it draws its marks - not the tty font
+
+Status
+: open
+
+Note
+: The author, 2026-12-01, verbatim, after seeing the guided rehearsal (relayed by the Top): "beautiful test, like a calibration where you tap on marks ! though the font was still super small. beautiful test anyway". The marks work; the text does not. Why: the panel is 1080x1920 at about 440 ppi, so even a 32 px console font is 32/440 in = ~1.8 mm tall; a console font alone cannot fix it. Also read from the rehearsal whether setfont applied at all. The test already draws its marks on the framebuffer: draw the words the same way, scaled glyphs, in Rust (a built-in bitmap font scaled up is enough; no new dependency without a reason).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: host tests, failing first: each ask's words are rendered into the framebuffer image by the Rust test with glyphs at least 8 mm tall on the 1080x1920 ~440 ppi panel (>= ~140 px), a few words per screen, beside its mark; the rendered frames are checked on the host (glyph height, words in bounds, no overlap with the mark); no tty font is needed for the asks
+
+Rank
+: 7
