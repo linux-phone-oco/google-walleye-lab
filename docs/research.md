@@ -11446,3 +11446,28 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-touch-f12-image-built"></a>
+### walleye-touch-f12-image-built
+
+Date
+: 2026-12-01
+
+Brief
+: Touch image from tag ufs-off-touch/2 (topic rewritten with CONFIG_RMI4_F12=y) built: kernel config reads F12=y, image equals its recipe; never booted
+
+Question
+: Does the rewritten touch topic give an image whose config builds RMI4 F12, equal to its recipe?
+
+Found
+: Yes on the host: topic/walleye-touch's defconfig commit now also sets RMI4_F12=y (range-diff: one line), tag /2 assembled and published, kernel built (.config RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y), ramdisk 310fe205 with the rebuilt modules, image touch-defconfig 4176b4eb equal to its recipe (ensure --seed --rebuild). tests/host/kernel-touch-f12.sh failed first on /1's config and passes. NOT KNOWN YET: that it boots or reports touch events.
+
+Sources
+: walleye-touch-run-19-no-f12
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-touch-f12/

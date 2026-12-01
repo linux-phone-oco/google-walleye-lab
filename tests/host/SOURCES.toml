@@ -490,3 +490,9 @@ source = "research:walleye-osfact-install-from-android-declared"
 
 [scripts."osfact-neard-run.sh"]
 source = "file:research/osfact/2026-12-01-neard-run-plan/README.md"
+
+[scripts."kernel-touch-f12.sh"]
+source = "research:walleye-touch-run-19-no-f12"
+
+[scripts."kernel-touch-f12-selftest.sh"]
+source = "file:tests/fixtures/kernel-text/touch-defconfig-1-rmi4.txt"
