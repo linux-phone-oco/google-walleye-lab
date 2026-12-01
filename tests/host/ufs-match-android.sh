@@ -4,7 +4,7 @@
 # walleye-first-fastboot-boot/2026-11-18-ufs-android-way and walleye-ufs-regs-reader-verdict). It reads source and a dtb: it runs nothing on a phone.
 # Usage: ufs-match-android.sh KERNEL_TREE [DTB]
 #   KERNEL_TREE  the tree the image is built from (topic/ufs-match-android): the quirk table, the PHY tables, the host's version read, the pinctrl gpio count
-#   DTB          optional: the UFS-matched dtb (msm8998-google-walleye-ufs-match.dtb): the card reset gpio, the reserved sdc2 pads, l26 always on
+#   DTB          optional: the dtb of the tree of list ufs-on-board (msm8998-google-walleye.dtb): the card reset gpio, the reserved sdc2 pads, l26 always on
 # Every check prints `ok` or `FAIL`; the exit status is 1 when any failed (a check that only prints is not a check).
 set -u
 KT=${1:?usage: ufs-match-android.sh KERNEL_TREE [DTB]}
@@ -88,8 +88,10 @@ if [ -n "$DTB" ]; then
   ck "dtb: the card reset is <tlmm 153 active-low> (reset-gpios)" "$(fdtget -t u "$DTB" /soc@0/ufshc@1da4000 reset-gpios | tr ' ' '\n' | tr '\n' ' ')" "$TL 153 1 "
   ck "dtb: the tlmm gpio-ranges cover pin 153" "$(fdtget -t u "$DTB" /soc@0/pinctrl@3400000 gpio-ranges)" "$TL 0 0 154"
   ck "dtb: the secure gpios and the three sdc2 pads are reserved" "$(fdtget -t u "$DTB" /soc@0/pinctrl@3400000 gpio-reserved-ranges)" "0 4 81 4 150 3"
-  L26=$(fdtget "$DTB" /__symbols__ vreg_l26a_1p2 2>/dev/null || echo none)
-  ck "dtb: the host's l26 rail is always on (the vendor's vddp-ref-clk)" "$([ "$L26" != none ] && fdtget "$DTB" "$L26" regulator-always-on >/dev/null 2>&1 && echo yes || echo no)" yes
+  # the rail is the node the host's vccq-supply names; a board dtb has no __symbols__, so it is found by its phandle in the decompiled tree
+  L26PH=$(fdtget -t x "$DTB" /soc@0/ufshc@1da4000 vccq-supply)
+  L26ON=$(dtc -I dtb -O dts "$DTB" 2>/dev/null | awk -v ph="$(printf "phandle = <0x%02x>;" "0x$L26PH")" '/\{$/ { blk = "" } { blk = blk $0 "\n" } /^[ \t]*\};/ { if (index(blk, ph) && index(blk, "regulator-always-on")) yes = 1 } END { print yes ? "yes" : "no" }')
+  ck "dtb: the host's l26 rail is always on (the vendor's vddp-ref-clk)" "$L26ON" yes
   ck "dtb: the host keeps the loads of Android's rails (vcc 750000, vccq 560000, vccq2 750000 uA)" "$(for p in vcc vccq vccq2; do fdtget -t u "$DTB" /soc@0/ufshc@1da4000 "$p-max-microamp"; done | tr "\n" " ")" "750000 560000 750000 "
 fi
 [ "$total" -eq 0 ] || { echo "ufs-match-android: $total checks failed" >&2; exit 1; }

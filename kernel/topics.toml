@@ -283,3 +283,30 @@ state = "trying"
 branch = "topic/walleye-touch"
 for = "the touch panel: the Synaptics RMI4 on blsp1_i2c5 at 0x20, its interrupt and reset lines, its rails and the power regulator, and defconfig's RMI4 modules with F12"
 state = "trying"
+
+# The Pixel 2 with its UFS storage on, from the board (item walleye-ufs-topic-on-the-board, the UFS part of walleye-parts-into-topics): the board, the watchdog (as list ufs-off), the
+# driver half matched to Android's path to the card (topic/ufs-match-android: reset pad as gpio 153, PHY tables, the card's one quirk, the purge guard) and the board's half
+# (topic/walleye-ufs: ufshc and ufsphy on, the card's reset line, l26 always on, overlayfs built in). The image of this tag builds from arm64 defconfig and build/walleye.config alone, with no
+# build/walleye-ufs-root.config and no dt/ overlay. Never to boot before the author's word (decision 2026-11-18-walleye-ufs-wait); the gate tests/host/ufs-off-image.sh refuses the image.
+[lists.ufs-on-board]
+base = "v7.3"
+
+[[lists.ufs-on-board.entries]]
+branch = "topic/walleye-board"
+for = "the Pixel 2's board file and its binding compatible: first in every walleye list (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list)"
+state = "trying"
+
+[[lists.ufs-on-board.entries]]
+branch = "topic/pmic-wdt-wake-in-suspend"
+for = "the PMIC watchdog that keeps running through suspend"
+state = "trying"
+
+[[lists.ufs-on-board.entries]]
+branch = "topic/ufs-match-android"
+for = "UFS storage on the Pixel 2: reset pin, PHY tables, the card's one quirk, the purge guard"
+state = "trying"
+
+[[lists.ufs-on-board.entries]]
+branch = "topic/walleye-ufs"
+for = "the board's UFS half: the host and PHY on, the card's reset line on TLMM 153, l26 always on, and defconfig's overlayfs built in"
+state = "trying"

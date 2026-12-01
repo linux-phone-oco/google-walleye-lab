@@ -13432,3 +13432,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-builder-ufs-topic-on-the-board"></a>
+### The UFS part of parts-into-topics: topic/walleye-ufs, list ufs-on-board, overlay and fragment retired
+
+Entry date
+: 2026-12-01
+
+Done
+: topic/walleye-ufs @154117b633db (2 commits on the board topic: the UFS nodes on with reset-gpios 153, gpio-ranges 154, reserved 150-152, l26 always-on; defconfig OVERLAY_FS=y) pushed and read back with git ls-remote; upstream item walleye-ufs in docs (#1160); list ufs-on-board assembled as int/walleye/ufs-on-board/v7.3/1 (all four topics merged; local, no image names it yet); make qcom/msm8998-google-walleye.dtb with W=1 builds with only the board's own DSI warnings; tests/host/ufs-match-android.sh passes on the tag tree and its dtb (its l26 check read __symbols__, which a board dtb has none of: it failed first, now finds the rail by the host's vccq-supply phandle and fails on a dtb with always-on removed); ufs-off-image-selftest, image-recipe-selftest and check-device-toml pass. Deleted dt/msm8998-google-walleye-ufs-match.dtso, build/walleye-ufs-root.config, build/build-ufs-match.sh; device.toml, kernel/README.md and the gate selftest say retired. dtbs_check not run (no dt-validate on the lab machine): not known yet. Not booted.
+
+Considered
+: The dts commit in topic/ufs-match-android (decision 2026-12-01-walleye-ufs-board-half-is-its-own-topic-on-the-board).
+
+Rejected
+: An OPP table: the overlay had none and a table of the msm8998's clocks gives G1/G2, not G3.
+
+About
+: walleye-bootimage
