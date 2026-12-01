@@ -17302,3 +17302,28 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-touch-image"></a>
+### The touch image from tag ufs-off-touch/1: the QUP node renamed so the overlay cannot overwrite it, the RMI4 modules in the ramdisk
+
+Status
+: open
+
+Note
+: From research walleye-touch-topic-built: renaming blsp1_i2c5 together with its touch child is the design point (a dtb text pass vs other). The tag is local, unpublished; its worktree ~/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-touch-v7.3-1 stays for the build. Then retire the RMI4 lines of build/walleye.config and dt/'s touch block as the NFC part did.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: an image from int/walleye/ufs-off-touch/v7.3/1 with no dt/ file and no part fragment: dtb-overlay-targets-stubbed, overlay-collisions and dtbo-overlay-merges pass, image ensure --rebuild equal, the touch node reads back from the dtb under the name qup@c179000; then the keeper's run reads touch events (witness)
+
+Rank
+: 9
