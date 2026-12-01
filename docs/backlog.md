@@ -18672,3 +18672,53 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-console-readable-read-today"></a>
+### Read the console's row height on today's composed root: the panel's mm (modetest -c) and tty1's rows - and so whether run 21's setfont applied
+
+Status
+: open
+
+Note
+: docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot; the failing check is lab-tools' health check console-readable (a row of tty1 >= 2.2 mm). Before the run: add libdrm-tests (modetest) to parts/lab/console-font's packages and repack the root (a builder step). On the phone, from RAM, nothing written: the suite's console-readable line, or by hand modetest -c and stty -F /dev/tty1 size after the guided test's setfont. Expected: 62x110 mm and 60 rows (1.8 mm, the 16x32 applied) or 120 rows (0.9 mm, it did not). Either is a fail of the check; a skip means the reading is still missing.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: console-readable reports a reading (fail with 1.8 or 0.9 mm and 62x110 mm), not a skip
+
+
+<a id="walleye-console-readable-composed"></a>
+### Compose walleye's root with the commons part console/readable and retire parts/lab/console-font: the console readable from the panel's own size
+
+Status
+: open
+
+Note
+: docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot. walleye's panel reports 62x110 mm at 1080x1920 (443 dpi): phoc's rule gives scale 3, ter-v24n doubled, 24x48 cells, 40 rows of 45. The guided touch test then needs no setfont of its own (its font_command and [procedures.touch-guided-on-the-pixel-2] font retire with the lab part); its large asks stay walleye-touch-guided-words-drawn-large's.
+
+Waits
+: lab-tools console-scale-step and osfact-part-console-readable (docs backlog): the step and the commons part console/readable released
+
+Blocked by
+: walleye-console-readable-read-today
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: console-readable passes on walleye's composed root: a row of tty1 2.7 mm (40 rows on 110 mm)

@@ -13378,3 +13378,18 @@ Done
 
 Considered
 : next: add a font read (setfont -v / fbcon) and a no-touch control to the guided procedure; then walleye-touch-composed-guided-run with the author; modem-image-run (ready).
+
+---
+
+
+<a id="2026-12-01-research-console-readable-rows"></a>
+### Two rows for a readable console from the panel's own size
+
+Entry date
+: 2026-12-01
+
+Done
+: research-lead (console-readable-on-any-device): filed walleye-console-readable-read-today (needs phone: the check's first reading, and whether run 21's setfont applied) and walleye-console-readable-composed (needs phone, waits lab-tools' console-scale-step and osfact-part-console-readable), from docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot. Nothing changed on the phone.
+
+About
+: walleye-bootimage
