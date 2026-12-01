@@ -11427,3 +11427,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-touch-run-19-no-f12"></a>
+### walleye-touch-run-19-no-f12
+
+Date
+: 2026-12-01
+
+Brief
+: Run 19, witnessed (author: TOUCHED): zero events because touch-defconfig lacks CONFIG_RMI4_F12 - the device registered with EV=1 only, no F12 in dmesg
+
+Question
+: Why did touch-defconfig (de62d24f) give no events though the controller was listed and the author touched?
+
+Found
+: The reader's saved files (~/lab-material/walleye/touch-20261201-132400 and -132918): events.txt is 0 bytes in both windows, last written when the reader opened (13:24:40, 13:29:56), so nothing reached the host while the author swiped and tapped (his word 'TOUCHED' via the Top; the keeper's research walleye-touch-image-run-author-touched-witness). The reader's end state was not recorded. input-devices.txt: 'Synaptics S3708AR' input2/event2 with EV=1 and PROP=0 - no ABS axes, not a touchscreen. dmesg: rmi4_i2c 0-0020 registers, rmi4_f01 finds S3708AR fw 2520908, input2 created; no F12 (or F11) line. The tag's .config (int/walleye/ufs-off-touch/v7.3/1): CONFIG_RMI4_CORE=m, CONFIG_RMI4_I2C=m, '# CONFIG_RMI4_F12 is not set'. The old build/walleye.config line 41 had CONFIG_RMI4_F12=y (its comment: function 12 is the 2D touch), and build/build-kernel.sh checks RMI4_F12. So topic/walleye-touch's defconfig commit carried two of the three RMI4 lines: the 2D function is not built, and the device can report no touch. The node rename and the probe are proven good by this run.
+
+About
+: walleye-bootimage
