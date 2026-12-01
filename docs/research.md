@@ -11345,3 +11345,22 @@ About
 
 Material
 : research/osfact/2026-12-01-neard-run/
+
+
+<a id="walleye-touch-topic-built"></a>
+### walleye-touch-topic-built
+
+Date
+: 2026-12-01
+
+Brief
+: The touch part as a topic: topic/walleye-touch (2 commits on the board topic), list ufs-off-touch, tag int/walleye/ufs-off-touch/v7.3/1 assembled; the image waits on how the QUP node is renamed
+
+Question
+: What does the touch part need from build/ and dt/ once the kernel and the node come from a tag?
+
+Found
+: Kernel: the board topic has no touch rails, so topic/walleye-touch @654b75d1c114 carries two commits - the dts (l6 and l28 rails, ts_int/ts_reset pin states, a fixed regulator on pmi8998 gpio 2 as vdd, the RMI4 node at 0x20 on blsp1_i2c5; every value is dt/msm8998-google-walleye.dts's, which is the OnePlus 5's) and defconfig (RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y: defconfig had none of them, unlike NFC). The dtb builds (make qcom/msm8998-google-walleye.dtb, only the DSI warnings the board already has); dtbs_check not run (no dtschema): not known yet. Pushed and read back with git ls-remote. Upstream item walleye-touch landed in docs (#1125); list ufs-off-touch in kernel/topics.toml; assemble made the tag, merged for all three topics. The image is NOT built: the NFC wrapper deletes the mainline QUP node blsp1_i2c5 so the phone's dtbo overlay cannot overwrite it by name (decision 2026-11-19-walleye-overlay-collisions-as-a-class), but touch sits ON that node, so a /delete-node/ in the wrapper takes the touchscreen child with it, and dtc cannot rename a node. The old dt/ file renamed the node to qup@c179000 and put the child there in the same file. Candidates, none tried: a dtb text pass (dtc -I dtb -O dts, rename i2c@c179000 to qup@c179000 in node path and __symbols__, dtc back) as a step of tools/walleye-dtb-crossover or of the wrapper build, proved equal but for the name by dtc diff; the rename in the topic itself (upstream would refuse a node name that is not the binding's). Also needed: ramdisk with rmi_core and rmi_i2c in modules.list (order from modprobe --show-depends rmi_i2c), the touch-events procedure taking an image key. Not known yet: that it boots or reports events (a person's touch).
+
+About
+: walleye-bootimage

@@ -87,6 +87,26 @@ branch = "topic/walleye-nfc"
 for = "the NFC controller: the PN553 on blsp2_i2c2, its interrupt and enable lines and the two pin states"
 state = "trying"
 
+# The Pixel 2 with its touch panel, UFS off (item walleye-parts-into-topics, the touch part): the board, the watchdog (as list ufs-off) and the board's touch node
+# (topic/walleye-touch: the Synaptics RMI4 on blsp1_i2c5 at 0x20 with its rails and pin states, and arm64 defconfig's RMI4 modules). The image of this tag builds from arm64 defconfig and build/walleye.config alone, with no build/walleye-touch fragment.
+[lists.ufs-off-touch]
+base = "v7.3"
+
+[[lists.ufs-off-touch.entries]]
+branch = "topic/walleye-board"
+for = "the Pixel 2's board file and its binding compatible: first in every walleye list (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list)"
+state = "trying"
+
+[[lists.ufs-off-touch.entries]]
+branch = "topic/pmic-wdt-wake-in-suspend"
+for = "the PMIC watchdog that keeps running through suspend"
+state = "trying"
+
+[[lists.ufs-off-touch.entries]]
+branch = "topic/walleye-touch"
+for = "the touch panel: the Synaptics RMI4 on blsp1_i2c5 at 0x20, its interrupt and reset lines, its rails and the power regulator, and defconfig's RMI4 modules"
+state = "trying"
+
 # FROZEN lists: what the shipped images were built from (decision 2026-11-23-walleye-frozen-lists-reproduce-shipped-images).
 # They pin the watchdog topic at e123d3bff on an archive ref; the live lists above take the topic's tip and build the NEXT images.
 [lists.ufs-off-e123d3bff]
