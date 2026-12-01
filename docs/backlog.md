@@ -17362,6 +17362,11 @@ Status
 
 Note
 : Image de62d24f, research walleye-touch-image-built; the witness is a person's touch (his go: ikb backlog-go). On a pass: retire the three RMI4 lines of build/walleye.config and dt/msm8998-google-walleye.dts's touch block in the same change, as the NFC part did (walleye-parts-into-topics).
+go until 2026-12-01T14:47:48+01:00, outcomes: if the reader lists the touch controller (RMI4) and his swipe and taps make events, then the touch topic's own image (tag ufs-off-touch/1, QUP renamed by walleye-dtb-rename) drives touch, and the RMI4 lines of build/walleye.config and dt/'s touch block retire
+if the controller is listed but his touches make no events, then the driver probes but input does not reach userspace (irq, pins or firmware), not the node rename
+if no touch controller is listed, then the renamed QUP node or its touch child does not probe on this image (the rename or the overlay), read dmesg before any fix
+if the image does not reach usb (no adb/telnet), then the boot itself fails on this image, and the way back to Android is the run's first check
+Author's go 2026-12-01 ~12:10 (relayed by the Top): 'im near the phone'. The keeper pings him (ntfy) when it is time to swipe and tap the glass.
 
 Blocked by
 : walleye-touch-procedure-takes-an-image-key
@@ -17379,10 +17384,16 @@ Proof
 : procedures/touch-events-on-z21.rs with WALLEYE_BOOT_IMAGE=touch-defconfig: the reader lists the touch controller, a person's swipe and taps make events, the way back ends in Android
 
 Rank
-: 9
+: 8
 
 Witness
 : person
+
+Go until
+: 2026-12-01T14:47:48+01:00
+
+Image sha256
+: de62d24f1fb9532f85996437422953a890c7f7b9406bc62bf70e6f448446a3ec
 
 
 <a id="walleye-modem-image"></a>
