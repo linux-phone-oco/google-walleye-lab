@@ -6624,6 +6624,9 @@ Status
 Note
 : From walleye-fingerprint-identify-dtb. Host first: find which BLSP SPI the sensor wires to (try each BLSP SPI with a dts node, irq 86 / reset 128, vdd_io S4 on). One test-ramdisk try, no UFS-on image. Bounded: if every QUP faults or reads 0xff, record TZ-locked and stop.
 
+Waits
+: a test kernel with the SPI nodes and a one-command procedure (keeper 2026-12-01 found none)
+
 Blocked by
 : walleye-fingerprint-identify
 
@@ -7222,6 +7225,9 @@ Status
 
 Note
 : From the second L6 try: the drawer needs ~12 s after the settle to reach the hold and the fixed read came too early; the script said fail though the drawer exited 0. Rank 8 (2026-11-19): the display procedure polls the drawer itself; this fix is only for the shell script's own use. Rank 30 (2026-11-19 coordinator): the display procedure polls the drawer itself and does not use this script; a real L6 run of the script is wanted only when a phone slot is idle, after the display procedure's unattended run.
+
+Waits
+: a prepared one-command L6 procedure and image (keeper runs 2026-12-01 found none); a phone slot left idle
 
 About
 : walleye-display-s6e3fa5
