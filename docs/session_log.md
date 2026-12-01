@@ -13306,3 +13306,18 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-1800-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-01
+
+Done
+: walleye-keeper run 20, item walleye-touch-composed-boot-unattended: touch-composed booted from RAM, touch listed, F12 events with coordinates, way back worked; phone on Android slot b by adb, stock kept, nothing flashed. device.toml [kernels] test now lists touch-composed.
+
+Considered
+: next: walleye-touch-composed-guided-run with the author at the glass; modem-image-run (ready, no witness); tqftpserv at boot; fingerprint-spi-hwid. Class: an image added to [images] must also be in [kernels] test and have its SHA256SUMS line - the check-device-toml did not catch either.

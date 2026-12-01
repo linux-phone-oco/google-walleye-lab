@@ -11496,3 +11496,22 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-touch-composed/
+
+
+<a id="walleye-touch-composed-boot-unattended-run"></a>
+### walleye-touch-composed-boot-unattended-run
+
+Date
+: 2026-12-01
+
+Brief
+: touch-composed booted once from RAM (run 20): checks 1-12 passed, F12 touch events came with coordinates on 1080x1920; 1 of 5 asks matched; way back to Android
+
+Question
+: Does the composed image (panel + touch, osfact root) boot, list the touch controller, show EVENTS-READY, and come back, with nobody called?
+
+Found
+: Run 20, image ca7ad568 (tag ufs-off-display-touch/1): battery, declared image, UFS-off, boot, phone and shell answer, dmesg saved, touch controller listed, window 120 s, EVENTS-READY all passed. The glass asks ran and the reader counted touches with coordinates (24,35), (1041,26), (283,373)->(530,890), BOTTOM RIGHT passed; four asks failed on place or reach, one timed out; touches did arrive although the run was meant unattended, so someone touched the glass - the asks' pass or fail is NOT a touch-accuracy result. Not measured: whether the phone restarts by itself at 180 s (way back ran first). Phone back on Android slot b by adb, nothing flashed. Two stops read first: touch-composed was missing from [kernels] test (added), and images-touch-composed had no SHA256SUMS line (written from the file whose sha equals device.toml's ca7ad568).
+
+About
+: walleye-bootimage
