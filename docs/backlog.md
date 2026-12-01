@@ -17794,7 +17794,7 @@ Status
 : done
 
 Note
-: proven by run 20 (research walleye-touch-composed-boot-unattended-run): boot, F12 touch events with coordinates, asks on tty1 answered, way back; 180 s self-restart not measured. Next: walleye-touch-composed-guided-run with the author at the glass.
+: proven by run 20 (research walleye-touch-composed-boot-unattended-run): boot, touch listed, F12 events with coordinates, asks shown on tty1 (author saw them); his touches were random so no guided step is judged; 180 s self-restart not measured. Next: walleye-touch-composed-guided-run with the author at the glass, on #1700's readable test.
 
 About
 : walleye-bootimage
