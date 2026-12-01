@@ -18632,10 +18632,7 @@ Status
 : open
 
 Note
-: From keeper run 22 (PRs 1722, 1723): walleye-console-readable-read-today could not run - its root lacks modetest, and osfact is not installed on the keeper's side; the read item named this repack as a step before it, which is a builder's. docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot.
-
-Waits
-: lab-tools lpoco-console-scale-delivered (osfact 0.26.1's commons part console/readable, its apk not delivered yet; orchestration 2026-12-01): console/readable replaces parts/lab/console-font, so the repack takes it and modetest together, and names the part only after the apk lands
+: From keeper run 22 (PRs 1722, 1723): walleye-console-readable-read-today could not run - its root lacks modetest, and osfact is not installed on the keeper's side; the read item named this repack as a step before it, which is a builder's. docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot. | Delivered (orchestration 2026-12-01, lab-tools #695): lpoco-console-scale and lpoco-console-scale-openrc 0.59.13-r0 are in our signed index (alpine/v3.24/lab-tools/aarch64). The repack names osfact's commons part console/readable in place of parts/lab/console-font (retired in the same change), plus libdrm-tests (modetest); the console-readable health check is the proof on the phone.
 
 About
 : walleye-bootimage
@@ -18650,7 +18647,7 @@ Proof
 : tests/host/touch-composed-image.sh (or osfact-alpine-profile.sh), failing first on today's pack: the root holds modetest; the new rootfs/root.tar.gz checksums are written where the run reads them; two packs equal
 
 Rank
-: 8
+: 9
 
 
 <a id="walleye-modem-dog-hb-against-android"></a>
