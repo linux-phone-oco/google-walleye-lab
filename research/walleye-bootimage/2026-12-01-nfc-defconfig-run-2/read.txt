@@ -1,0 +1,19 @@
+pass nfc-present nfc nfc0 from nxp-nci
+---dmesg
+[    1.298859] nfc: nfc_init: NFC Core ver 0.1
+[    1.299125] NET: Registered PF_NFC protocol family
+---deferred
+---clock
+    ln_bb_clk2_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk2_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_a_pin                 0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk3_pin                   0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk2_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk2                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1_a                     0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+    ln_bb_clk1                       0       0        0        19200000    0          0     50000      Y      deviceless                      no_connection_id         
+---end
