@@ -17196,10 +17196,10 @@ Rank
 ### One keeper run: the nfc-defconfig image, nfc-present
 
 Status
-: open
+: done
 
 Note
-: run 1 2026-12-01: image 673a4ca3 booted, nfc-present FAILED, no module existed (ramdisk spec order, research walleye-nfc-ramdisk-spec-folder-order). RERUN with the fixed image e2d2ec2b (WALLEYE_BOOT_IMAGE=nfc-defconfig; ensure it from ~/Projects/walleye-build/images-nfc-defconfig).
+: run 2 2026-12-01 passed: nfc-present passes, nfc0 opens, NCI init acked (research walleye-nfc-defconfig-image-run-nfc0-opens)
 
 Blocked by
 : walleye-nfc-procedure-takes-an-image-key

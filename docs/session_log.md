@@ -12988,3 +12988,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-0400-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-01
+
+Done
+: walleye-keeper run 16: nfc-defconfig image e2d2ec2b booted once from RAM, nothing flashed; nfc-present passes, nfc0 opens, NCI init acked, poll no target. Way back: Android slot b, adb device. Stock kept.
+
+Considered
+: next: tqftpserv at boot, display-late-probe-poll-stripes-rc, fingerprint-spi-hwid; walleye-nfc-by-neard is ready too (needs the osfact root)
+
+About
+: walleye-bootimage

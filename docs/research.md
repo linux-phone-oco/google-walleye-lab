@@ -11257,3 +11257,28 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-01-nfc-defconfig-image/
+
+
+<a id="walleye-nfc-defconfig-image-run-nfc0-opens"></a>
+### walleye-nfc-defconfig-image-run-nfc0-opens
+
+Date
+: 2026-12-01
+
+Brief
+: nfc-defconfig image e2d2ec2b booted once from RAM: five modules load, nfc-present passes, nfc0 opens and the chip answers NCI init (DEV_UP acked); poll finds no target
+
+Question
+: Does the nfc-defconfig image with the fixed ramdisk load the NFC modules and bring up nfc0?
+
+Found
+: Run 2 (keeper run 16, 2026-12-01): modules load (NFC core 0.1, PF_NFC registered), nfc-present passes (nfc0 from nxp-nci), nfc0 opened: DEV_UP acked after CORE_RESET and CORE_INIT, gpio116 (VEN) moved high with the open; 10 s poll: no target (no tag held, the known case). Kernel dmesg never names nxp-nci. Way back to Android slot b. Nothing flashed.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-01-nfc-defconfig-run-2/
+
+Supersedes
+: walleye-nfc-defconfig-image-run-insmod-fails
