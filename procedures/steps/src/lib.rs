@@ -34,6 +34,7 @@ pub mod rw_write;
 pub mod settings;
 pub mod slpi_boot;
 pub mod touch;
+pub mod touch_guided;
 pub mod transport;
 pub mod ufs;
 pub mod uptime;

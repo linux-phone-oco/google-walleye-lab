@@ -13285,3 +13285,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-walleye-touch-guided-test-built"></a>
+### Guided touch test built
+
+Entry date
+: 2026-12-01
+
+Done
+: touch_guided.rs: events, contacts, judge (corner quarter, tap travel, swipe edges), glass text, run loop with a timeout per ask and a 2 s hold of each verdict; Reader::start_tapped sends live lines; Touch gained guided_reader_is_started and author_is_guided_on_the_glass; Try::TouchGuided with step_timeout, panel_max_x/y in device.toml; entry procedures/touch-guided-on-the-pixel-2.rs. Programmer review fixed: verdicts were cleared at once (now held), the tracker kept no x/y across contacts (the kernel sends only changed axes), a failing glass lost the report. 635 steps-crate tests pass, dry run passes.
+
+Considered
+: reading the corners from the contact's landing point (chosen) against its lift point. All asks always shown so a failed corner does not hide the later ones. Known limits, left: a stray touch between asks is judged against the next ask (no drain: the stand-in stream arrives at once); only the first finger (slot 0) is judged; min_window 100 and step_timeout 20 are two keys for one fact (five asks); the tty text sent is checked as a pure string, not on the fake phone; sequences of the strokes are typed (only the line layout and four taps are captured) until a real swipe is kept as a fixture.
+
+Rejected
+: a typed swipe stream as a captured fixture: none was captured; asking by the terminal (ask_author): the author has only the glass.
+
+About
+: walleye-bootimage
