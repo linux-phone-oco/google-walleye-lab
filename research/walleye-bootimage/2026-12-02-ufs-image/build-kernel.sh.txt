@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd /home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-on-board-v7.3-1
+make ARCH=arm64 LLVM=1 defconfig
+scripts/kconfig/merge_config.sh -m .config /home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/ufs-image/build/walleye.config
+make ARCH=arm64 LLVM=1 olddefconfig
+for c in CONFIG_SCSI_UFS_QCOM=y CONFIG_PHY_QCOM_QMP_UFS=y CONFIG_OVERLAY_FS=y; do grep -qx "$c" .config || { echo "missing $c" >&2; exit 1; }; done
+make ARCH=arm64 LLVM=1 -j10 DTC_FLAGS=-@ Image.gz modules qcom/msm8998-google-walleye.dtb
+echo BUILD-DONE

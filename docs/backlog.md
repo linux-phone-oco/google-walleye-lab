@@ -16044,7 +16044,7 @@ Status
 : open
 
 Note
-: Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). TOUCH part: topic/walleye-touch and list ufs-off-touch and tag ufs-off-touch/1 made 2026-12-01 (research walleye-touch-topic-built), the image is item walleye-touch-image. Left: the touch image and run, modem, UFS the same way (fragments build/walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs). The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). MODEM part: topic/walleye-modem, list ufs-off-modem-part and tag ufs-off-modem-part/1 made 2026-12-01 (research walleye-modem-topic-built), the image modem-defconfig 02508b7c is built (item walleye-modem-image, done 2026-12-01; research walleye-modem-image-built); its procedure key is walleye-modem-procedure-takes-an-image-key, then the run walleye-modem-image-run. Left: UFS the same way.
+: Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). TOUCH part: topic/walleye-touch and list ufs-off-touch and tag ufs-off-touch/1 made 2026-12-01 (research walleye-touch-topic-built), the image is item walleye-touch-image. Left: the touch image and run, modem, UFS the same way (fragments build/walleye-modem.config, walleye-ufs-root.config; dt/ variants modem, ufs). The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). MODEM part: topic/walleye-modem, list ufs-off-modem-part and tag ufs-off-modem-part/1 made 2026-12-01 (research walleye-modem-topic-built), the image modem-defconfig 02508b7c is built (item walleye-modem-image, done 2026-12-01; research walleye-modem-image-built); its procedure key is walleye-modem-procedure-takes-an-image-key, then the run walleye-modem-image-run. UFS part: image ufs-on-board 7b401522 built 2026-12-02 (research walleye-ufs-image-built), never to boot before the author's word; left: the UFS run, then the retirement of build/walleye-ufs-root.config and the dt/ UFS variant.
 
 About
 : walleye-bootimage
@@ -18100,10 +18100,10 @@ Rank
 ### The UFS image from tag ufs-on-board/1: a boot image with the topic's dtb, no dt/ file and no part fragment, never to boot before the author's word
 
 Status
-: open
+: done
 
 Note
-: From walleye-ufs-topic-on-the-board. Replaces the one-off U-d5. A keeper run (ufs-sustained-read) waits for the author's word.
+: Done 2026-12-02: image ufs-on-board 7b401522 in ~/Projects/walleye-build/NOT-TO-BOOT-ufs-on-images-ufs-on-board, declared with its recipe; research walleye-ufs-image-built. NEVER TO BOOT before the author's word; no keeper run queued.
 
 Blocked by
 : walleye-ufs-topic-on-the-board

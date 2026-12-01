@@ -557,6 +557,22 @@ path = "NOT-TO-BOOT-ufs-on-images-ufs-match2/NOT-TO-BOOT-ufs-on-ufs-match.img"
 kernel_tag = "int/walleye/ufs-on-3644090c7/v7.3/1"
 sha256 = "461077869fb275ab8803b8bb771050d4f19724ccfd62e197dc1f3fe3a6297df5"   # the matched UFS-ON image (PR 555): NOT to boot without the author's go; tests/host/ufs-off-image.sh refuses it by design
 
+# The UFS image from the tag with NO part fragment (item walleye-ufs-image, the UFS part of walleye-parts-into-topics; research walleye-ufs-image-built): the tag int/walleye/ufs-on-board/v7.3/1 is the board, the watchdog, topic/ufs-match-android and topic/walleye-ufs (ufshc and ufsphy on, the card's reset line, l26 always on, overlayfs built in).
+# Its kernel is arm64 defconfig + build/walleye.config only (build/walleye-ufs-root.config and dt/ are not inputs; walleye.config's SCSI_UFS_QCOM=y and PHY_QCOM_QMP_UFS=y redefine defconfig's =m), version 7.3.0 at 8d146d13d6c3.
+# Dtb: the tag's board file under the wrapper (research/walleye-bootimage/2026-12-02-ufs-image/: the PCIe and QUP deletions, tps61099 off, ramoops as stock lays it), 126 generated stubs, clock_gcc real, mdss_dsi0 naming a stub; no dt/ file is an input.
+# Ramdisk: the ufs-match image's, byte for byte; header, size and AVB footer are its; the command line is the manifest's (the dyndbg words of ufs-match left out).
+# NEVER TO BOOT before the author's word (decision 2026-11-18-walleye-ufs-wait): tests/host/ufs-off-image.sh refuses it by design, and it is in no [kernels] test list.
+[images.ufs-on-board]
+path = "NOT-TO-BOOT-ufs-on-images-ufs-on-board/NOT-TO-BOOT-ufs-on-ufs-on-board.img"
+kernel_tag = "int/walleye/ufs-on-board/v7.3/1"
+sha256 = "7b4015223c5a587a88d83450d1973c30dec842106ea5f0848981b1ea2aa9ba4f"
+
+[images.ufs-on-board.recipe]
+control = "nfc-defconfig"
+kernel = "450a6f4988796da5dc7e6ec1b3b4d0a122c1315a060c06544d7059fcf3852a81"   # Image.gz of the tag int/walleye/ufs-on-board/v7.3/1: defconfig + build/walleye.config
+dtb = "d8a4f8c5569c0d8dcddf61d430e8b718155d5c81638489af2f94ad86e0c1f652"      # the tag's board file under the wrapper, 126 stubs, clock_gcc real, mdss_dsi0 a stub
+ramdisk = "37e61b1b4e16ba7801d8cbb1ae6ed188e9671485bb5c770d1c558c3a664bc2d4"  # the ufs-match image's ramdisk
+
 [procedures.ufs-matched-image-on-the-pixel-2]
 dtb = "NOT-TO-BOOT-ufs-on-images-ufs-match2/msm8998-google-walleye-ufs-match.dtb"   # the dtb in that image (a path under [images] dir), for tests/host/ufs-match-android.sh
 kernel_tree = "~/.local/share/agent-worktrees/linux/wt-k-ufsm"   # the tree the image was built from (topic/ufs-match-android), for tests/host/ufs-match-android.sh
