@@ -18063,3 +18063,28 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-modem-dog-hb-against-android"></a>
+### The modem's DOG_HB at 40 s read against stock Android: what runs before the modem boots (pd-mapper/servreg, tftp, rmt_storage with fsg_oem), then the modem proven on the composed base with those services
+
+Status
+: open
+
+Note
+: From research walleye-modem-run-22-last-words and the Top's pointer (2026-12-01). Read stock Android first (its init rc for pd_mapper / tftp_server / rmt_storage, their start order against the modem's subsys, and which partitions rmt_storage maps for modem_fsg_oem_1/2 on walleye), before treating it as a kernel problem. Joins docs step pd-mapper-before-remoteproc and walleye-root-syslog-and-qrtr-order (tqftpserv at boot). Prove the modem on the composed base where the root's services run (decision 2026-12-01-bringup-on-the-composed-base).
+
+About
+: modem-calls
+
+Opened
+: 2026-12-01
+
+Needs
+: research
+
+Proof
+: a failing check first: the modem run's verdict fails while pd-mapper is not running or rmtfs rejects a partition the modem asks for; then a run on the composed base where pd-mapper starts before the remoteproc and rmtfs answers every partition Android's rmt_storage serves shows remoteproc running past 120 s with no DOG_HB
+
+Rank
+: 8
