@@ -13048,3 +13048,18 @@ Rejected
 
 About
 : nfc
+
+---
+
+
+<a id="2026-12-01-0700-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-01
+
+Done
+: walleye-keeper run 17: touched nothing on the phone; Android slot b, adb device, stock kept. Late-probe poll host selftest passes on main.
+
+Considered
+: next: tqftpserv at boot, walleye-nfc-by-neard (needs the osfact root), fingerprint-spi-hwid; late-probe real L6 run waits for an idle slot and a prepared command
