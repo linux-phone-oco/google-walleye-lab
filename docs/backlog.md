@@ -17551,7 +17551,7 @@ Note
 : Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. One command, rehearsed without him first; his go (ikb backlog-go) with outcomes before he is called. On a pass: the touch part retires its old config lines and dt/ block (walleye-parts-into-topics). It also answers run 19's display-off question: the screen is on.
 
 Blocked by
-: walleye-touch-composed-boot-unattended
+: walleye-touch-composed-boot-unattended,walleye-touch-guided-test-readable-his-pace
 
 About
 : walleye-bootimage
@@ -17807,6 +17807,31 @@ Needs
 
 Proof
 : WALLEYE_BOOT_IMAGE=touch-composed bin/attended run touch-guided-on-the-pixel-2 with nobody at the glass: the image boots from RAM and comes back to Android; input-devices shows the Synaptics S3708AR with EV_ABS (ABS_MT_POSITION_X/Y), dmesg has an rmi4_f12 line; the panel lights and tty1 shows the first ask; every ask then times out (no one touches) - expected; whether the phone restarts by itself within the window is read off its uptime
+
+Rank
+: 7
+
+
+<a id="walleye-touch-guided-test-readable-his-pace"></a>
+### The guided touch test readable from arm's length and at the author's pace: large tty1 font, few words, a target drawn, 'touch anywhere to start', each step waits for its touch, pass/fail shown before the next, an ntfy that says it is coming
+
+Status
+: open
+
+Note
+: The author, 2026-12-01, verbatim, during the unattended guided run (relayed by the Top): "i saw the test on the screen but could not read what it says in time and touched the screen randomly". So the screen and the touch reached him (the asks showed), but the default console font and the 20 s per-ask clock (min_window 100 / step_timeout 20 from z21's 180 s restart) did not fit a person. Font: Terminus is Alpine's terminus-font (consolefonts ter-v32n); check the root's parts carry it and kbd's setfont. Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: host tests, failing first: the procedure sets a large console font on tty1 from the root (e.g. Terminus 32, setfont) before the first ask; each ask is at most a few words with its target drawn where to touch if the console allows; the first step is 'touch anywhere to start' and the clock starts only after it; each step waits for its own touch with a generous timeout and the screen shows PASS/FAIL for it before the next; the ntfy that calls him says the test is coming and roughly when, before it appears; the asks' text and order are checked on fake event streams
 
 Rank
 : 7
