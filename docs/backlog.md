@@ -18238,7 +18238,7 @@ Note
 : Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. One command, rehearsed without him first; his go (ikb backlog-go) with outcomes before he is called. On a pass: the touch part retires its old config lines and dt/ block (walleye-parts-into-topics). It also answers run 19's display-off question: the screen is on.
 
 Blocked by
-: walleye-touch-composed-boot-unattended,walleye-touch-composed-root-with-console-font
+: walleye-touch-guided-rehearsal-unattended
 
 About
 : walleye-bootimage
@@ -18597,3 +18597,28 @@ Proof
 
 Rank
 : 12
+
+
+<a id="walleye-touch-guided-rehearsal-unattended"></a>
+### Unattended keeper run of the readable guided test on touch-composed with the font root: setfont takes, the start ask shows large, nobody touches, the way back
+
+Status
+: open
+
+Note
+: Attended only when one command (the lane's rule): the font root (#1710, rootfs cb61c5a8) has never booted and setfont on the phone is not known yet. This run proves it before the author is called for walleye-touch-composed-guided-run; it does not call him. If the procedure cannot run without its ntfy call, the keeper reads how to hold it (LPOCO_ATTENDED_NOTIFY pinned to nowhere for this run) before starting.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: phone
+
+Proof
+: WALLEYE_BOOT_IMAGE=touch-composed bin/attended run touch-guided-on-the-pixel-2 with nobody at the glass and no ntfy to the author (the call is the attended run's): the root's setfont on tty1 exits 0 and the console's font reads 16x32 (setfont -v or /sys/class/graphics/fbcon); the start ask is on tty1; the start step times out as nobody touches - expected; the way back ends in Android
+
+Rank
+: 7
