@@ -18232,10 +18232,10 @@ Rank
 ### One attended run: the composed touch image, the guided test on the screen; the author touches what it asks
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. One command, rehearsed without him first; his go (ikb backlog-go) with outcomes before he is called. On a pass: the touch part retires its old config lines and dt/ block (walleye-parts-into-topics). It also answers run 19's display-off question: the screen is on.
+: Done 2026-12-01 by run 21 (research walleye-touch-guided-run-21-proven): the author did the guided test during the run queued as the unattended rehearsal; five asks passed on his touches in the asked places; way back to Android. Not called back for the same test (the Top, 2026-12-01). Next: touch onto [lists.proven] (walleye-lists-proven-and-steps-rejudged); the touch part retires its old config lines and dt/ block (walleye-parts-into-topics).
 
 Blocked by
 : walleye-touch-guided-rehearsal-unattended,walleye-touch-guided-words-drawn-large
@@ -18603,10 +18603,10 @@ Rank
 ### Unattended keeper run of the readable guided test on touch-composed with the font root: setfont takes, the start ask shows large, nobody touches, the way back
 
 Status
-: in-progress
+: done
 
 Note
-: run 21: boots, reader, 5 steps pass (351 events, nobody asked to touch - source not known yet), way back ok; font 16x32/setfont not read; research walleye-touch-guided-rehearsal-run-passes-font-unread
+: Done 2026-12-01 by run 21: boot, asks on the screen, the way back - and the author did the test (research walleye-touch-guided-run-21-proven). The font clause is not proven (the run never reads setfont) and is superseded by walleye-touch-guided-words-drawn-large.
 
 About
 : walleye-bootimage
@@ -18656,7 +18656,7 @@ Status
 : open
 
 Note
-: The author, 2026-12-01, verbatim, after seeing the guided rehearsal (relayed by the Top): "beautiful test, like a calibration where you tap on marks ! though the font was still super small. beautiful test anyway". The marks work; the text does not. Why: the panel is 1080x1920 at about 440 ppi, so even a 32 px console font is 32/440 in = ~1.8 mm tall; a console font alone cannot fix it. Also read from the rehearsal whether setfont applied at all. The test already draws its marks on the framebuffer: draw the words the same way, scaled glyphs, in Rust (a built-in bitmap font scaled up is enough; no new dependency without a reason).
+: The author, 2026-12-01, verbatim, after seeing the guided rehearsal (relayed by the Top): "beautiful test, like a calibration where you tap on marks ! though the font was still super small. beautiful test anyway". The marks work; the text does not. Why: the panel is 1080x1920 at about 440 ppi, so even a 32 px console font is 32/440 in = ~1.8 mm tall; a console font alone cannot fix it. Also read from the rehearsal whether setfont applied at all. The test already draws its marks on the framebuffer: draw the words the same way, scaled glyphs, in Rust (a built-in bitmap font scaled up is enough; no new dependency without a reason). | For later attended tests (touch is proven by run 21). Keep run 21's events.txt (~/lab-material/walleye/touch-guided-20261201-195317) as the fixture of a real left-to-right swipe; add a no-touch control read.
 
 About
 : walleye-bootimage
@@ -18671,4 +18671,4 @@ Proof
 : host tests, failing first: each ask's words are rendered into the framebuffer image by the Rust test with glyphs at least 8 mm tall on the 1080x1920 ~440 ppi panel (>= ~140 px), a few words per screen, beside its mark; the rendered frames are checked on the host (glyph height, words in bounds, no overlap with the mark); no tty font is needed for the asks
 
 Rank
-: 7
+: 9

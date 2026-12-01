@@ -11553,3 +11553,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-touch-guided-run-21-proven"></a>
+### walleye-touch-guided-run-21-proven
+
+Date
+: 2026-12-01
+
+Brief
+: Run 21: the author did the guided test on touch-composed - five asks passed on his touches in the asked corners and a left-to-right swipe; touch is proven on the composed base
+
+Question
+: Is walleye-touch-composed-guided-run proven by run 21, though it was queued as an unattended rehearsal?
+
+Found
+: Run 21 (keeper, PRs 1714/1716), touch-composed ca7ad568 with the font root, 17/17 steps from RAM, way back to Android slot b, nothing flashed. guided.txt: pass on TOP LEFT, TOP RIGHT, BOTTOM LEFT, BOTTOM RIGHT, and the LEFT-to-RIGHT swipe. events.txt (~/lab-material/walleye/touch-guided-20261201-195317, 436 EV lines), decoded by tracking id: a start touch at (482,998); then (3,78) and (39,110) top left; (1066,19) top right; (0,1897) bottom left; (1068,1919) bottom right; a swipe from (0,145) to (1077,216); later stray touches mid-screen after the test. The order and places follow the asks, so these are a person's touches, not noise. The author's words, 2026-12-01 (relayed by the Top): "currently it says all passed and nothing is going on" - he tapped every mark and the screen said all passed; and, seeing it: "beautiful test, like a calibration where you tap on marks ! though the font was still super small. beautiful test anyway". So the guided run's proof is met on this run; he is not called back for the same test. Not proven: that setfont/16x32 applied (the run does not read it) - superseded by walleye-touch-guided-words-drawn-large, which draws the words on the framebuffer. The capture's swipe is the first real left-to-right swipe: keep events.txt as the test's fixture.
+
+About
+: walleye-bootimage
