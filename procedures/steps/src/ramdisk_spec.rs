@@ -47,13 +47,16 @@ mod tests {
     ];
 
     fn lab_file(path: &str) -> String {
-        let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(path);
+        let p = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .join(path);
         std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
     }
 
     #[test]
     fn a_file_before_its_folder_is_found_and_named() {
-        let spec = "dir /lib 755 0 0\nfile /lib/modules/a/x.ko x.ko 644 0 0\ndir /lib/modules 755 0 0\n";
+        let spec =
+            "dir /lib 755 0 0\nfile /lib/modules/a/x.ko x.ko 644 0 0\ndir /lib/modules 755 0 0\n";
         assert_eq!(
             first_entry_before_its_folder(spec),
             Some((2, "/lib/modules/a/x.ko".to_string()))
@@ -70,7 +73,11 @@ mod tests {
     #[test]
     fn every_ramdisk_spec_of_the_lab_makes_a_folder_before_what_is_in_it() {
         for spec in SPECS {
-            assert_eq!(first_entry_before_its_folder(&lab_file(spec)), None, "{spec}");
+            assert_eq!(
+                first_entry_before_its_folder(&lab_file(spec)),
+                None,
+                "{spec}"
+            );
         }
     }
 }
