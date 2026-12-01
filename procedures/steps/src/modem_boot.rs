@@ -1458,17 +1458,27 @@ mod image_key_tests {
     fn the_modem_boot_accepts_each_declared_modem_image_and_refuses_a_typo() {
         let toml = device_toml();
         for name in ["modem", "modem-defconfig"] {
-            assert_eq!(the_name_is_a_declared_test_image(name, &toml), Ok(()), "{name}");
+            assert_eq!(
+                the_name_is_a_declared_test_image(name, &toml),
+                Ok(()),
+                "{name}"
+            );
         }
         let refused = the_name_is_a_declared_test_image("modem-defconfg", &toml).unwrap_err();
-        assert!(refused.contains("is not a test image of this lab"), "{refused}");
+        assert!(
+            refused.contains("is not a test image of this lab"),
+            "{refused}"
+        );
     }
 
     /// The tables' declared image is the known-good one, so an unset WALLEYE_BOOT_IMAGE walks `modem` as before.
     #[test]
     fn both_procedure_tables_keep_modem_as_the_default() {
         let raw: toml::Value = device_toml().parse().unwrap();
-        for table in ["modem-boot-on-the-pixel-2", "rehearse-modem-boot-on-the-pixel-2"] {
+        for table in [
+            "modem-boot-on-the-pixel-2",
+            "rehearse-modem-boot-on-the-pixel-2",
+        ] {
             let image = raw["procedures"][table]["image"].as_str();
             assert_eq!(image, Some("modem"), "{table}");
         }
