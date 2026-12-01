@@ -11613,3 +11613,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-modem-run-22-last-words"></a>
+### walleye-modem-run-22-last-words
+
+Date
+: 2026-12-01
+
+Brief
+: Run 22's modem DOG_HB at 40 s: no pd-mapper ran, rmtfs refused modem_fsg_oem_1/2; the modem's task starves ~17 s after it is up, again after recovery
+
+Question
+: What did the modem ask for before its DOG_HB crash in run 22, and what answered?
+
+Found
+: From ~/lab-material/walleye/modem-boot-20261201-205923 (run 22, PRs 1722/1723). dmesg: remoteproc powers up at 21.89 s, MBA then mpss, 'now up' at 23.07 s; at 39.78 s 'fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0xba8c5970'; recovery, up again at 41.16 s, the same fault at 61.88 s (task 0x9cb8d00). ipa first failed -2 at 4.2 s (firmware not yet pushed), bound at 19.8 s. modem-up says 'qrtr-ns, tqftpserv and rmtfs run' - no pd-mapper anywhere (no log, not started), though modemr.jsn (pd-mapper's json) is in the firmware folder. qrtr-ns: 'nameserver already running, going dormant' (the kernel's ns). rmtfs: opens /boot/modem_fs1, modem_fs2, modem_fsg, modem_fsc; REJECTS '/boot/modem_fsg_oem_1' and '/boot/modem_fsg_oem_2' (unknown partition) - Google's OEM fsg copies; it reads and writes 4 KiB to fs1 (the storage the image's ramdisk holds, per the modem image's build - not the phone's partition: to confirm). qrtr lookup lists 37-41 services; ModemManager finds QMI on qrtr0 but 'Couldn't get primary port'. Candidates, none proven: (1) pd-mapper absent - the modem's servreg/PDR lookups wait (docs step pd-mapper-before-remoteproc open); (2) the fsg_oem partitions unanswered; (3) tqftpserv's answers (its log not read here; it failed at boot in run 14). The Top's pointer (2026-12-01): on msm8998 a modem up then killed by its watchdog ~20 s later is commonly a modem that asked for its files and got no answer.
+
+About
+: modem-calls
