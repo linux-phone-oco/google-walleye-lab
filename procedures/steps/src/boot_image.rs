@@ -309,12 +309,20 @@ impl BootImage {
         move || lab.battery_is_good()
     }
 
-    /// The image is the declared one (its sha256 is the manifest's, and the one its SHA256SUMS line records) and UFS is off in it.
+    /// The image is the declared one (a recipe image is ensured by its sha256 from device.toml; a seed also has its SHA256SUMS line) and UFS is off in it.
     pub fn the_image_is_the_declared_ufs_off_image(&self) -> impl FnOnce() -> Done + 'static {
         let b = self.clone();
         move || {
-            host::image_has_sha256(&b.s.image, &b.s.image_sha256)?;
-            host::image_is_the_built_one(&b.s.image)?;
+            println!(
+                "  {}",
+                host::the_image_is_declared(
+                    &b.s.bringup,
+                    &b.name,
+                    &b.s.device_toml(),
+                    &b.s.image,
+                    &b.s.image_sha256
+                )?
+            );
             b.lab.ufs_is_off(&b.s.image)
         }
     }
