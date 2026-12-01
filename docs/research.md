@@ -11235,3 +11235,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-01-nfc-defconfig-run/
+
+
+<a id="walleye-nfc-ramdisk-spec-folder-order"></a>
+### walleye-nfc-ramdisk-spec-folder-order
+
+Date
+: 2026-12-01
+
+Brief
+: Run 1's five silent insmod failures: the ramdisk spec made /lib/modules after its children, the kernel skips such entries, so no .ko existed (ENOENT); fixed, image e2d2ec2b
+
+Question
+: Why did all five insmods fail with no kernel line, even rfkill.ko with no dependencies (research walleye-nfc-defconfig-image-run-insmod-fails)?
+
+Found
+: On the host, from the built image 673a4ca3: xz -dc ramdisk | cpio -t lists lib/modules/7.3.0-00012-g551243abf00a and every .ko BEFORE lib/modules. The kernel unpacks entry by entry with a plain mkdir (init/initramfs.c do_name), never parents, so those entries are skipped: no file at the path /modules.list names, insmod gets ENOENT, busybox prints it to the console only. lpoco bringup initramfs build packs a spec in its written order and does not check it. Fix: dir /lib/modules before its children; ramdisk 6506c0a4, image e2d2ec2b; the old spec through the same command gives 89644aee again and the swap with the old ramdisk 673a4ca3 again (method proved); ensure --seed and --rebuild equal. Host check procedures/steps ramdisk_spec fails on the old spec, passes on every lab ramdisk spec. NOT KNOWN YET: that the modules load now (one keeper run). For lab-tools: initramfs build should refuse an entry before its folder; the generated init could say insmod's error into /dev/kmsg.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-01-nfc-defconfig-image/

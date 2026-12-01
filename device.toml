@@ -359,17 +359,17 @@ ramdisk = "f4b6c1d750e15cc180c76bd031489830b2fa256dc47969f253c81b5681e2d02b"
 # arm64 defconfig already has NFC_NXP_NCI_I2C=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config only (build/walleye-nfc.config is not an input; the grep of the built .config: RFKILL, NFC, NFC_NCI, NFC_NXP_NCI, NFC_NXP_NCI_I2C =m, QCOM_MDT_LOADER =y), version 7.3.0-00012-g551243abf00a.
 # Dtb: the tag's board file under the wrapper (research/walleye-bootimage/2026-12-01-nfc-defconfig-image/: the two collision deletions, tps61099 off, ramoops as stock lays it), 126 generated stubs, clock_gcc real and mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi, laid with tools/walleye-dtb-crossover); no dt/ file is an input.
 # Ramdisk: the nfc image's files (init, busybox, walleye-nfc-up, udhcpd.conf, each equal to the control's) with the tag's five NFC modules (rfkill, nfc, nci, nxp-nci, nxp-nci_i2c), depmod files and /modules.list, which the roof's init insmods in order before the gadget (xz, net 43). Header, command line, size and AVB footer are the nfc image's.
-# Kernel, dtb and ramdisk are seeds (a rebuild of the kernel is not proved equal); swapped twice equal. NEVER BOOTED: NOT KNOWN YET (one keeper run of procedures.nfc-boot-on-the-pixel-2 with this image; pass = nfc-present).
+# Kernel, dtb and ramdisk are seeds (a rebuild of the kernel is not proved equal); swapped twice equal. 2026-12-01: the first ramdisk (89644aee, image 673a4ca3) had no module files in the booted tree - its spec made /lib/modules after its children and the kernel skips such entries - so run 1 loaded nothing; the spec is fixed (research dir README, "Correction"). NEVER BOOTED: NOT KNOWN YET (one keeper run of procedures.nfc-boot-on-the-pixel-2 with this image; pass = nfc-present).
 [images.nfc-defconfig]
 path = "images-nfc-defconfig/boot-nfc-defconfig.img"
 kernel_tag = "int/walleye/ufs-off-nfc/v7.3/1"
-sha256 = "673a4ca3f6e5da3e943b2e75cdca70525687f777d464f821ed155e48b086eaf2"
+sha256 = "e2d2ec2beb3ed17886dc723002194fe340738a4b81abe881e73310664f332b59"
 
 [images.nfc-defconfig.recipe]
 control = "nfc"
 kernel = "3a81a3b6b7232d63bc1914ef161546372dbad7ca8ec718f35bc70086524287c0"   # Image.gz of the tag int/walleye/ufs-off-nfc/v7.3/1: defconfig + build/walleye.config
 dtb = "05299974897e224f46bee584e49936c787048c26f530f051315c3214cfd7fc24"      # the tag's board file under the wrapper, 126 stubs, clock_gcc real, mdss_dsi0 a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
-ramdisk = "89644aee00c707aee4fff84b399ba7724257d7b3ad16dac01ac6e4c4642d85e9"  # the nfc image's files with the tag's five NFC modules, depmod files and modules.list (xz, net 43)
+ramdisk = "6506c0a48ff054684ae9e963c5e7e9cbce02b3ad41f344e57c874b9d8858567b"  # the nfc image's files with the tag's five NFC modules, depmod files and modules.list (xz, net 43)
 
 # The modem image (item walleye-modem-mss-image): UFS OFF; remoteproc_mss okay on the phone's own firmware names; nothing starts at boot. The slpi image's header, size (32 MiB) and AVB footer, with the kernel of [kernel_builds.walleye-ufs-off-modem],
 # the dtb of dt/msm8998-google-walleye-modem.dts (clock_gcc named real, as every image since z3) and the ramdisk of build/build-modem-ramdisk.sh: the slpi init and busybox, static rmtfs, qrtr-ns, qrtr-lookup, tqftpserv and qmicli (build/modem-tools.nix),
