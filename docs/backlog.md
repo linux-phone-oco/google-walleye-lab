@@ -18052,8 +18052,8 @@ Status
 Note
 : From orchestration 2026-12-01 (docs #1149, decision 2026-12-01-bringup-on-the-composed-base): ikb step takes --topic; a done claim of a topic needs --proven-on proven/N and the topic in [lists.proven]. Walleye has no [lists.proven] yet, so its claims without --topic are not held to the rule. Proven so far on a phone: display (run 2), NFC (runs 16, 18), touch controller and F12 events (run 20). Measured, not claimed: what a composed-base run has not shown stays not known yet. | The Top, 2026-12-01 (the author asked why modem work went ahead of UFS): storage-readonly and rootfs-boots were 'done' on one-off images (ufs-match, c3373d...), so the graph's order modem-seen -> modem-file-services -> rootfs-boots -> storage-readonly looked met while the base has UFS off. Re-judged, those two fall back to not on the base (not known yet, never broken), and the graph puts UFS before the modem. docs #1158 added the edge modem-file-services requires storage-readonly. | walleye-builder 2026-12-01: read first. ikb step here has no --topic (devicebase 0.18.0; docs v0.20.0 is the newest tag, the record landed in docs #1149 and waits in release PR #768). Without it the proof (a refusal) cannot be seen failing, and a re-judge by hand would claim what the record cannot hold. Ready again when the pin moves to the release with device-layer/records/step.sql's --topic.
 
-Waits
-: the mover's bump of devicebase.toml to docs 0.21.0 (released 2026-12-01, docs#768, tag v0.21.0 read back by orchestration); the pin is moved by bin/follow.sh's job, never by hand
+Blocked by
+: walleye-device-layer-to-docs-0-21-0
 
 About
 : walleye-bootimage
@@ -18122,3 +18122,28 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-device-layer-to-docs-0-21-0"></a>
+### walleye's device layer follows docs 0.21.0: ideal-knowledge-base's bin/follow.sh --source (a docs clone at v0.21.0) . 0.21.0 moves devicebase.toml's pin and lays records/step.sql and tables.toml's device part
+
+Status
+: open
+
+Note
+: The Top asked who moves the pin (2026-12-01). No job in google-walleye-lab moves it: the last move (0.17.0 -> 0.18.0, #286, Landed-by unknown) was a run of follow.sh, laid as 'build: docs 0.18.0'. It is a walleye builder step: run follow.sh from ~/Projects/grenudi/ideal-knowledge-base with --source a docs clone holding tag v0.21.0 (docs#768, read back by orchestration). Then walleye-lists-proven-and-steps-rejudged is ready.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: devicebase.toml reads version = "0.21.0"; ikb help step lists --topic and --proven-on; make check / land's checks pass; follow.sh ended 0 (or its 3 is read: a generic file walleye changed)
+
+Rank
+: 9
