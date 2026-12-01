@@ -18238,7 +18238,7 @@ Note
 : Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen. One command, rehearsed without him first; his go (ikb backlog-go) with outcomes before he is called. On a pass: the touch part retires its old config lines and dt/ block (walleye-parts-into-topics). It also answers run 19's display-off question: the screen is on.
 
 Blocked by
-: walleye-touch-composed-boot-unattended,walleye-touch-guided-test-readable-his-pace
+: walleye-touch-composed-boot-unattended,walleye-touch-composed-root-with-console-font
 
 About
 : walleye-bootimage
@@ -18503,10 +18503,10 @@ Rank
 ### The guided touch test readable from arm's length and at the author's pace: large tty1 font, few words, a target drawn, 'touch anywhere to start', each step waits for its touch, pass/fail shown before the next, an ntfy that says it is coming
 
 Status
-: open
+: done
 
 Note
-: The author, 2026-12-01, verbatim, during the unattended guided run (relayed by the Top): "i saw the test on the screen but could not read what it says in time and touched the screen randomly". So the screen and the touch reached him (the asks showed), but the default console font and the 20 s per-ask clock (min_window 100 / step_timeout 20 from z21's 180 s restart) did not fit a person. Font: Terminus is Alpine's terminus-font (consolefonts ter-v32n); check the root's parts carry it and kbd's setfont. Decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen.
+: Built 2026-12-01 (cargo test in procedures/steps: 645 pass; the dry run lists the call before the reader). Review fixes: the window is cut again after the wait for his ok; asks after a closed window are not drawn. Known limits: item walleye-guided-start-touch-strays. NOT KNOWN YET until a keeper run: that setfont takes effect on tty1, and the root carrying kbd and font-terminus (item walleye-touch-composed-root-with-console-font).
 
 About
 : walleye-bootimage
@@ -18547,3 +18547,53 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-touch-composed-root-with-console-font"></a>
+### The touch-composed image's root repacked with kbd and font-terminus (lab/console-font), declared with its new sha256
+
+Status
+: open
+
+Note
+: Item walleye-touch-guided-test-readable-his-pace made the guided test set Terminus 16x32 on tty1 with setfont; the root of touch-composed (never booted with it) lacks kbd and font-terminus. Pack again: osfact pack now --with core,modem,nfc,lab/usb-access,lab/console-font (tests/host/osfact-pack-env.sh), twice equal, the same kernel parts; then device.toml's [images.touch-composed] sha256, SHA256SUMS, pack.log and the host checks. Needs the osfact binary and a lab-tools checkout at its release tag (not built on the lab today).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: tests/host/osfact-alpine-profile.sh passes (the root holds usr/sbin/setfont and ter-v32n.psf.gz) and tests/host/touch-composed-image.sh passes on the new pack, its sha256 in device.toml
+
+Rank
+: 8
+
+
+<a id="walleye-guided-start-touch-strays"></a>
+### The guided test's start touch: a tap made before the start screen, or a double tap, is taken as the start/ask 1 answer
+
+Status
+: open
+
+Note
+: From the programmer review of builder/touch-guided-readable: touches queued while the reader waits for EVENTS-READY and the font count as the start touch, and a second tap right after it can answer ask 1. The stand-in phone streams all events at once, so the fix needs a paced stand-in (or a short settle after the start touch).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-01
+
+Needs
+: build
+
+Proof
+: a host test: a tap queued before the start screen is shown does not start the test; a double tap at the start does not answer ask 1
+
+Rank
+: 12

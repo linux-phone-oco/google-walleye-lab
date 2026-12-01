@@ -20,27 +20,73 @@ const MARGIN_S: u64 = 8;
 use crate::phone::Shell;
 use crate::touch_guided::{self as guided, Panel};
 
-/// The phone's tty1 as the glass the asks are written on.
-struct TtyGlass(Shell);
+/// The phone's tty1 as the glass the asks are written on, its console font set first.
+struct TtyGlass {
+    shell: Shell,
+    font: String,
+}
 
 impl guided::Glass for TtyGlass {
+    fn prepare(&mut self) -> Done {
+        let command = guided::font_command(&self.font)?;
+        self.shell
+            .run(&command, Duration::from_secs(10))
+            .map(|_| ())
+            .map_err(|e| {
+                format!(
+                    "the console font {} was not set on tty1 (setfont is kbd's, the font is font-terminus's: parts/lab/console-font.toml): {e}",
+                    self.font
+                )
+            })
+    }
     fn show(&mut self, text: &str) -> Done {
-        self.0
+        self.shell
             .run(&guided::tty_command(text)?, Duration::from_secs(10))
             .map(|_| ())
     }
 }
 
-/// The reader's live lines.
-struct Live(std::sync::mpsc::Receiver<Option<String>>);
+/// The reader's live lines, each stamped when it arrived (a thread of its own stamps them, so a touch made while the test was busy
+/// with the glass keeps its time).
+struct Live {
+    lines: std::sync::mpsc::Receiver<(Instant, Option<String>)>,
+    kept: std::collections::VecDeque<(Instant, Option<String>)>,
+}
+
+impl Live {
+    fn new(reader: std::sync::mpsc::Receiver<Option<String>>) -> Live {
+        let (tx, lines) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for line in reader {
+                if tx.send((Instant::now(), line)).is_err() {
+                    break;
+                }
+            }
+        });
+        Live {
+            lines,
+            kept: Default::default(),
+        }
+    }
+}
 
 impl guided::Events for Live {
     fn next(&mut self, wait: Duration) -> Option<Option<String>> {
-        match self.0.recv_timeout(wait) {
-            Ok(line) => Some(line),
+        if let Some((_, line)) = self.kept.pop_front() {
+            return Some(line);
+        }
+        match self.lines.recv_timeout(wait) {
+            Ok((_, line)) => Some(line),
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => None,
             Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => Some(None),
         }
+    }
+    fn discard_since(&mut self, t: Instant) {
+        while let Ok(item) = self.lines.try_recv() {
+            self.kept.push_back(item);
+        }
+        self.kept
+            .retain(|(arrived, line)| *arrived < t || line.is_none());
     }
 }
 
@@ -51,6 +97,8 @@ struct Facts {
     window: u64,
     /// when the reader was started (the guided test ends before its window does)
     started: Option<Instant>,
+    /// the phone's uptime when it was read, and when: the window is cut again after the call to the author has waited
+    uptime_read: Option<(u64, Instant)>,
 }
 
 /// The try: its settings, what it learned, the reader while it runs. Cheap to clone: each step takes its own.
@@ -224,6 +272,7 @@ impl Touch {
                     let mut f = t.facts.borrow_mut();
                     f.node = node;
                     f.window = window_for(uptime, t.s.window);
+                    f.uptime_read = Some((uptime, Instant::now()));
                     return Ok(());
                 }
                 if Instant::now() >= until {
@@ -275,6 +324,12 @@ impl Touch {
         }
     }
 
+    /// What the call to the author's phone says before the reader starts: the test is coming, about when, and what comes first on the
+    /// glass (the attended library's prompt, answered `ok` when the phone is in his hand).
+    pub fn coming_text(&self) -> String {
+        guided::coming_text(guided::ASKS.len(), self.s.step_timeout)
+    }
+
     /// The reader opens the touch node for the window, and sends each event line on as it reads it (the guided test judges the touches live).
     pub fn guided_reader_is_started(&self) -> impl FnOnce() -> Done + 'static {
         let t = self.clone();
@@ -283,6 +338,16 @@ impl Touch {
             *t.taps.borrow_mut() = Some(rx);
             let mut f = t.facts.borrow_mut();
             f.started = Some(Instant::now());
+            // the author may have taken a while to answer the call: the phone restarts at its own time, so the window is cut again
+            if let Some((uptime, at)) = f.uptime_read {
+                f.window = window_for(uptime + at.elapsed().as_secs(), t.s.window);
+                if f.window < t.s.min_window {
+                    return Err(format!(
+                        "after the wait for the author the window is {} s (less than {} s): the phone restarts by itself at {} s of uptime",
+                        f.window, t.s.min_window, SELF_REBOOT_S
+                    ));
+                }
+            }
             let node = format!("/dev/input/{}", f.node);
             let r = Reader::start_tapped(
                 &t.s.address,
@@ -311,8 +376,11 @@ impl Touch {
                 let f = t.facts.borrow();
                 (f.window, f.started.ok_or("the reader was not started")?)
             };
-            let mut glass = TtyGlass(t.lab.shell(10)?);
-            let mut events = Live(rx);
+            let mut glass = TtyGlass {
+                shell: t.lab.shell(10)?,
+                font: t.s.font.clone(),
+            };
+            let mut events = Live::new(rx);
             let panel = Panel {
                 max_x: t.s.panel_max_x,
                 max_y: t.s.panel_max_y,
@@ -324,7 +392,10 @@ impl Touch {
                 &mut glass,
                 &mut events,
                 &panel,
-                Duration::from_secs(t.s.step_timeout),
+                guided::Timing {
+                    start_wait: Duration::from_secs(t.s.start_timeout),
+                    step_timeout: Duration::from_secs(t.s.step_timeout),
+                },
                 deadline,
                 &mut steps,
             );
@@ -615,8 +686,10 @@ mod guided_walkthrough {
             "[connection]\naddresses = [\"127.0.0.1\"]\n",
         )
         .unwrap();
-        let events: Vec<String> = strokes
+        let start = [(540, 960, 540, 960)]; // the first touch, anywhere: the glass asks for it before the asks
+        let events: Vec<String> = start
             .iter()
+            .chain(strokes)
             .flat_map(|&(a, b, c, e)| stroke(a, b, c, e))
             .collect();
         let port = fake::phone(
@@ -665,6 +738,7 @@ mod guided_walkthrough {
         let real = std::fs::read_to_string(format!("{dir}touch-guided-on-the-pixel-2.rs")).unwrap();
         let at = |w: &str| real.find(w).unwrap_or_else(|| panic!("{w}"));
         let order = [
+            "coming_text",
             "guided_reader_is_started",
             "reader_shows_events_ready",
             "author_is_guided_on_the_glass",
@@ -697,8 +771,8 @@ mod guided_walkthrough {
         let events = std::fs::read_to_string(d.join("out/events.txt")).unwrap();
         assert_eq!(
             events.lines().count(),
-            45,
-            "five strokes of nine lines each"
+            54,
+            "the start touch and five strokes of nine lines each"
         );
         std::fs::remove_dir_all(d).ok();
     }
@@ -734,5 +808,51 @@ mod guided_walkthrough {
         );
         assert!(!e.contains("\npass "), "{e}");
         std::fs::remove_dir_all(d).ok();
+    }
+}
+
+#[cfg(test)]
+mod live_events {
+    //! The reader's live lines as the guided test reads them: stamped on arrival, so a touch made while a verdict shows can be dropped.
+    use super::*;
+    use crate::touch_guided::Events;
+
+    fn line(s: &str) -> Option<Option<String>> {
+        Some(Some(s.to_string()))
+    }
+
+    #[test]
+    fn a_line_that_came_after_the_mark_is_dropped_and_an_older_one_kept() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let mut live = Live::new(rx);
+        tx.send(Some("old".to_string())).unwrap();
+        std::thread::sleep(Duration::from_millis(100));
+        let mark = Instant::now();
+        std::thread::sleep(Duration::from_millis(50));
+        tx.send(Some("stray".to_string())).unwrap();
+        std::thread::sleep(Duration::from_millis(100));
+        live.discard_since(mark);
+        assert_eq!(live.next(Duration::from_millis(200)), line("old"));
+        assert_eq!(
+            live.next(Duration::from_millis(50)),
+            None,
+            "the stray is gone"
+        );
+    }
+
+    #[test]
+    fn the_readers_end_survives_a_discard_and_a_dropped_sender_is_an_end() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let mut live = Live::new(rx);
+        let mark = Instant::now();
+        std::thread::sleep(Duration::from_millis(20));
+        tx.send(None).unwrap();
+        std::thread::sleep(Duration::from_millis(100));
+        live.discard_since(mark);
+        assert_eq!(live.next(Duration::from_millis(200)), Some(None));
+        let (tx2, rx2) = std::sync::mpsc::channel::<Option<String>>();
+        let mut gone = Live::new(rx2);
+        drop(tx2);
+        assert_eq!(gone.next(Duration::from_millis(500)), Some(None));
     }
 }

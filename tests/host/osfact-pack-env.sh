@@ -1,11 +1,11 @@
 # Sourced by the osfact host tests: what `osfact pack now` / `osfact check` take for walleye's Alpine root since osfact 0.14.1.
 # One Alpine for every device (lab-tools osfact/distributions/alpine/distribution.toml) and the shared parts (lab-tools parts/),
 # both read from a lab-tools checkout at the osfact release tag: LAB_TOOLS (no default). The lab's own parts are ./parts (core,
-# modem, nfc, lab/usb-access); they are unproven, so each is named in WITH. Sets DISTRO, COMMONS and WITH; COMMONS is the checkout itself:
+# modem, nfc, lab/usb-access, lab/console-font); they are unproven, so each is named in WITH. Sets DISTRO, COMMONS and WITH; COMMONS is the checkout itself:
 # since osfact 0.16.1 a parts/ folder's README.md is skipped (lab-tools #613), so no copy without it is made.
 osfact_pack_env() {
 	[ -d "${LAB_TOOLS:-}/parts" ] && [ -f "$LAB_TOOLS/osfact/distributions/alpine/distribution.toml" ] || return 1
 	DISTRO="$LAB_TOOLS/osfact/distributions/alpine/distribution.toml"
 	COMMONS="$LAB_TOOLS"
-	WITH="core,modem,nfc,lab/usb-access"
+	WITH="core,modem,nfc,lab/usb-access,lab/console-font"
 }

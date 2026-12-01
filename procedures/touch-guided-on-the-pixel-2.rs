@@ -1,6 +1,6 @@
 #!/usr/bin/env rust-script
 //! The guided touch test (item walleye-touch-guided-test; decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen).
-//! One command: the gate, the boot, the reader open and showing EVENTS-READY, THEN the phone's own screen (tty1) asks the author
+//! One command: the gate, the boot, the call to the author's phone (the test is coming), the reader open and showing EVENTS-READY, THEN the phone's own screen (tty1, in a large console font) asks the author
 //! for one touch at a time - each corner, then a left-to-right swipe - and the touch node's events say whether he did it; each
 //! step's pass or fail is shown on the glass and saved. The author needs only the glass. Then the count and the way back.
 //!   procedures/touch-guided-on-the-pixel-2.rs [--dry-run] [--log FILE]      (its values: device.toml [procedures.touch-guided-on-the-pixel-2], keys listed in procedures/steps/src/settings.rs)
@@ -29,6 +29,7 @@ fn main() {
     check_from("the phone's dmesg is saved", "research:walleye-z21-built", guided.dmesg_is_saved());
     check_from("the touch controller is listed", "research:walleye-z21-touch-events-pass", guided.touch_device_is_listed());
     check_from("the reader's window is long enough", "research:walleye-z21-touch-events-window-missed", guided.window_is_long_enough());
+    confirm(&guided.coming_text()); // the author is called on his phone: the test is coming, about when, what comes first on the glass
     step("start the touch reader", guided.guided_reader_is_started());
     check_from("the reader shows EVENTS-READY", "research:walleye-z21-touch-events-pass", guided.reader_shows_events_ready());
     check_from("the glass asks and the touches answer", "research:walleye-z21-touch-events-pass", guided.author_is_guided_on_the_glass());
