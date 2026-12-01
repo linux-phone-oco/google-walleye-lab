@@ -499,6 +499,7 @@ ramdisk = "b252dda6b66d8b15fa5ca23e28297eea3d8026eb143a64dfcb89a0de9a4b32c4"
 
 # The values only one procedure uses (the procedure's name in lowercase words joined by -).
 [procedures.touch-events-on-z21]
+image = "z21"                         # the test image it boots ([images.NAME], listed in [kernels] test); WALLEYE_BOOT_IMAGE names another
 window = 120                        # seconds the touch reader stays open at most (the phone restarts by itself at 180 s of uptime: cut to what is left)
 min_window = 40                     # the shortest window worth asking the author for
 

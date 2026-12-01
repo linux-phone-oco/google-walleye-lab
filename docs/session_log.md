@@ -13120,3 +13120,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-touch-procedure-takes-an-image-key"></a>
+### Touch procedure takes an image key
+
+Entry date
+: 2026-12-01
+
+Done
+: touch-events-on-z21.rs reads WALLEYE_BOOT_IMAGE like nfc-boot: the choice is checked against [kernels] test before any step, device.toml [procedures.touch-events-on-z21] image = z21 is the declared one, the image check ensures a recipe image (touch-defconfig is one) instead of needing a SHA256SUMS line. Tests: settings (named image gives its path, sha256, name), entry wiring, and the real dry run with touch-defconfig, unset and a typo.
+
+Considered
+: A separate touch-image key beside image: the shared 'image' key is what nfc and slpi already use.
+
+Rejected
+: Editing the window cap (180 s z21 restart) in this change: it is the keeper run's finding, not this item's.
+
+About
+: walleye-bootimage
