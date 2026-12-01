@@ -13342,3 +13342,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-01-builder-touch-composed-console-font"></a>
+### Touch-composed root carries the console font
+
+Entry date
+: 2026-12-01
+
+Done
+: Packed the touch-composed root again with lab/console-font (kbd, font-terminus) by osfact 0.18.1 built from its release tag; two packs equal; root now holds usr/sbin/setfont and ter-v32n.psf.gz. boot.img sha256 unchanged, so device.toml's sha256 stays; its comment names the new rootfs and root.tar.gz. touch-composed-image.sh gained the font check (failed on the old pack first).
+
+Considered
+: Newest osfact (0.25.0): the same kernel parts and 0.18.1 give a boot.img equal to the declared one; a newer packer could change the root in other ways than the font.
+
+Rejected
+: A bump of osfact in the same change: it would mix two causes in one root; not asked.
+
+About
+: walleye-bootimage

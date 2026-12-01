@@ -18553,10 +18553,10 @@ Rank
 ### The touch-composed image's root repacked with kbd and font-terminus (lab/console-font), declared with its new sha256
 
 Status
-: open
+: done
 
 Note
-: Item walleye-touch-guided-test-readable-his-pace made the guided test set Terminus 16x32 on tty1 with setfont; the root of touch-composed (never booted with it) lacks kbd and font-terminus. Pack again: osfact pack now --with core,modem,nfc,lab/usb-access,lab/console-font (tests/host/osfact-pack-env.sh), twice equal, the same kernel parts; then device.toml's [images.touch-composed] sha256, SHA256SUMS, pack.log and the host checks. Needs the osfact binary and a lab-tools checkout at its release tag (not built on the lab today).
+: Done 2026-12-01: osfact 0.18.1 (built from lab-tools tag osfact-v0.18.1 in $AGENT_BUILD) packed the root twice equal with core,modem,nfc,lab/usb-access,lab/console-font; same kernel parts, boot.img unchanged (ca7ad568), rootfs.img cb61c5a8, root.tar.gz 8300aa5f. tests/host/osfact-alpine-profile.sh passes; tests/host/touch-composed-image.sh now checks setfont and ter-v32n.psf.gz, failed first on the old pack, passes on the new. New pack in ~/Projects/walleye-build/touch-composed/pack (old kept as pack-before-font). Never booted: NOT KNOWN YET.
 
 About
 : walleye-bootimage
