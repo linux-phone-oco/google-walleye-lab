@@ -18700,7 +18700,7 @@ Note
 : Found by run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): kernel 7.3.0-proven-1 runs, the root's mark names topic/pmic-wdt-wake-in-suspend. Read where the root's mark comes from (health.env / composed_kernel_mark) and make the pack take it from the proven list. Also from that run: lpoco-awake is not in the root (awake-* fail), rmtfs failed and neard crashed at boot.
 
 Blocked by
-: walleye-root-carries-lpoco-awake
+: walleye-proven-2-release-mark-and-wakelocks
 
 About
 : walleye-bootimage
@@ -18723,6 +18723,9 @@ Status
 
 Note
 : Keeper run 27: root carries lpoco-awake; awake-service-active passes on the phone. awake-wakelock-held still fails: /sys/power/wake_lock absent (kernel lacks CONFIG_PM_WAKELOCKS) - needs a kernel config change (builder/coordinator) or the check reading another wake source. Not done.
+
+Blocked by
+: walleye-proven-2-release-mark-and-wakelocks
 
 About
 : walleye-bootimage
@@ -18816,3 +18819,28 @@ Proof
 
 Rank
 : 23
+
+
+<a id="walleye-proven-2-release-mark-and-wakelocks"></a>
+### proven/2: the kernel release ends exactly in -proven-2 (no scm suffix) and CONFIG_PM_WAKELOCKS is on, by a defconfig topic commit; image built, kernel propose with health
+
+Status
+: open
+
+Note
+: From research walleye-run-27-composed-base-reads-the-scm-suffix. Release: build with LOCALVERSION_AUTO off and no scm suffix (setlocalversion's own way), so 96-composed-base.sh's N is the list's number. Wakelocks: one 'arm64: defconfig: enable PM_WAKELOCKS' commit on the board topic (or its own topic), old tips kept, range-diff shown; then [lists.proven] proven/2 through lpoco-bringup kernel propose --health. [layer.kernel] tag moves to /2 in the same change (layer-kernel-tag-is-proven.sh).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: host tests, failing first on proven/1: the image's osrelease ends in -proven-2 with nothing after it; its config has CONFIG_PM_WAKELOCKS=y; the root's composition names int/walleye/proven/v7.3/2; then the keeper's root run shows composed-base and awake-wakelock-held pass
+
+Rank
+: 8
