@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT OR Apache-2.0`read_wait`, `check_wait`, `root_poll`, `root_slack` |
 //! What a try reads about its phone: every fact is a key of this lab's `device.toml`, in the table that owns it
 //! (decisions 2026-11-19-attended-keys-in-the-manifest, 2026-11-19-procedure-values-from-the-named-device).
 //! The entry file reads them once, at the top of `main`, through the runner's named-key reads (`dev`, `proc`), so
@@ -195,6 +195,8 @@ pub struct Settings {
     pub read_wait: u64,
     /// the proven health run: seconds the image restarts itself after (`[images.NAME] self_reboot_window`), how often the root's own suite is read (`root_poll`) and how many seconds before the window's end the last read is made (`root_slack`)
     pub self_reboot_window: u64,
+    /// the proven health run: seconds each of the checks' commands may take (`check_wait`), each sent alone
+    pub check_wait: u64,
     pub root_poll: u64,
     pub root_slack: u64,
     /// the display try: seconds the drawer holds the stripes, seconds between two module loads
@@ -590,6 +592,7 @@ impl Settings {
             hold_wait: 0,
             read_wait: 0,
             self_reboot_window: 0,
+            check_wait: 0,
             root_poll: 0,
             root_slack: 0,
             hold: 0,
@@ -667,6 +670,7 @@ impl Settings {
                     dev(&format!("images.{name}.self_reboot_window")),
                 );
                 s.read_wait = number("read_wait", proc("read_wait"));
+                s.check_wait = number("check_wait", proc("check_wait"));
                 s.root_poll = number("root_poll", proc("root_poll"));
                 s.root_slack = number("root_slack", proc("root_slack"));
                 s.out = s.out_dir("proven-health");
@@ -1040,6 +1044,7 @@ impl Settings {
             ("off_wait", "60"),
             ("hold_wait", "120"),
             ("read_wait", "30"),
+            ("check_wait", "20"),
             ("root_poll", "10"),
             ("root_slack", "30"),
             ("images.b-a5.self_reboot_window", "180"),
