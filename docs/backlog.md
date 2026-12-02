@@ -18082,10 +18082,10 @@ Witness
 ### The composed-base check comes from lpoco-health (96-composed-base.sh): device.toml [health] gets composed_kernel_mark, and tests/health/base/composed-base.sh is dropped
 
 Status
-: open
+: dropped
 
 Note
-: From orchestration 2026-12-01 (lab-tools #672, lpoco-health 0.59.6): the check skips on walleye until device.toml has composed_kernel_mark = "-proven-" under [health]. Read what the mark means in the check (the composed kernel's release suffix) and that walleye's composed kernel carries it, before setting it.
+: Taken into walleye-proven-2-repack-awake-and-mark (coordinator 2026-12-02, after run 28).
 
 About
 : walleye-bootimage
@@ -18830,6 +18830,9 @@ Status
 Note
 : Run 28 on proven-2: release exact, wake_lock file exists; left for the builder: repack with health/awake in --with (proven-2/pack.sh lacks it) and declare [health] composed_kernel_mark = -proven- in device.toml, then one more keeper root run (research walleye-proven-2-root-run-28-wakelock-file-exists-awake-not-in-pack)
 
+Blocked by
+: walleye-proven-2-repack-awake-and-mark
+
 About
 : walleye-bootimage
 
@@ -18841,6 +18844,31 @@ Needs
 
 Proof
 : keeper's root run on image proven-2 (WALLEYE_BOOT_IMAGE=proven-2): composed-base and awake-wakelock-held pass; then topic/walleye-pm-wakelocks becomes known-good with that run
+
+Rank
+: 8
+
+
+<a id="walleye-proven-2-repack-awake-and-mark"></a>
+### proven/2 repacked with health/awake, and device.toml [health] composed_kernel_mark = "-proven-" (lpoco-health's 96-composed-base.sh, walleye's own copy dropped); one parts list for every proven image
+
+Status
+: open
+
+Note
+: From run 28 (PR 1778): proven/2's pack.sh --with lacked health/awake (it was added to proven/1's pack only, #1772), and composed-base skipped with no composed_kernel_mark. Takes in walleye-composed-base-check-from-lpoco-health (the mark and the local copy's drop). The class: each proven image's parts were typed per image and drifted; one list (in device.toml or osfact's plan, Rust or one osfact call per ideal-agent 0.3.75, not a shell script) ends it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: host tests, failing first on the run-28 pack: the proven-2 root holds lpoco-awake linked into the default runlevel; the root's health.env has COMPOSED_KERNEL_MARK=-proven-; tests/health/base/composed-base.sh is gone (lpoco-health's check runs); proven-N images take their parts from one list (a test refuses a proven image whose parts differ from it); then the keeper's root run shows composed-base, awake-wakelock-held and awake-service-active pass
 
 Rank
 : 8
