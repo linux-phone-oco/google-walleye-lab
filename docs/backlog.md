@@ -18887,7 +18887,7 @@ Note
 : Builder 2026-12-02: the composition's RUN is the part file's own proven key. walleye's parts can carry it; the commons' health/suite, health/awake, console/readable cannot from walleye (no device-side record; a device never shadows a commons part). Not bent around: the whole change (run 26/29 on every part, nfc/modem/qcom leave the list, one repack) waits for that osfact way. Decision text unchanged.
 
 Waits
-: lab-tools: an osfact way for a device to record the run that proved a commons part (research walleye-osfact-cannot-name-a-commons-parts-run)
+: lab-tools: osfact-device-proven-composition (docs #1212, rank 10): the device's declaration names each image's parts with their proving runs, commons parts included
 
 About
 : walleye-bootimage
