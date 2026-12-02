@@ -18260,10 +18260,10 @@ Rank
 ### The guided touch test draws its words on the framebuffer itself, large (8-10 mm tall glyphs, a few words per screen), as it draws its marks - not the tty font
 
 Status
-: open
+: in-progress
 
 Note
-: The author, 2026-12-01, verbatim, after seeing the guided rehearsal (relayed by the Top): "beautiful test, like a calibration where you tap on marks ! though the font was still super small. beautiful test anyway". The marks work; the text does not. Why: the panel is 1080x1920 at about 440 ppi, so even a 32 px console font is 32/440 in = ~1.8 mm tall; a console font alone cannot fix it. Also read from the rehearsal whether setfont applied at all. The test already draws its marks on the framebuffer: draw the words the same way, scaled glyphs, in Rust (a built-in bitmap font scaled up is enough; no new dependency without a reason). | For later attended tests (touch is proven by run 21). Keep run 21's events.txt (~/lab-material/walleye/touch-guided-20261201-195317) as the fixture of a real left-to-right swipe; add a no-touch control read.
+: The author, 2026-12-01, verbatim, after seeing the guided rehearsal (relayed by the Top): "beautiful test, like a calibration where you tap on marks ! though the font was still super small. beautiful test anyway". The marks work; the text does not. Why: the panel is 1080x1920 at about 440 ppi, so even a 32 px console font is 32/440 in = ~1.8 mm tall; a console font alone cannot fix it. Also read from the rehearsal whether setfont applied at all. The test already draws its marks on the framebuffer: draw the words the same way, scaled glyphs, in Rust (a built-in bitmap font scaled up is enough; no new dependency without a reason). | For later attended tests (touch is proven by run 21). Keep run 21's events.txt (~/lab-material/walleye/touch-guided-20261201-195317) as the fixture of a real left-to-right swipe; add a no-touch control read. | 2026-12-02 16:10: the builder stopped without a report (the lanes paused for the research 'toward one'). Its work is one commit, NOT pushed: eb057d5a 'Guided touch test: draw the asks on the framebuffer, 8 mm capitals beside their marks' on branch builder/touch-words-large (worktree ~/.local/share/agent-worktrees/google-walleye-lab/builder/touch-words-large, clean). Next builder: read it, run its tests, push and land - do not redo it.
 
 About
 : walleye-bootimage
@@ -18890,13 +18890,7 @@ Status
 : in-progress
 
 Note
-: Builder 2026-12-02: the composition's RUN is the part file's own proven key. walleye's parts can carry it; the commons' health/suite, health/awake, console/readable cannot from walleye (no device-side record; a device never shadows a commons part). Not bent around: the whole change (run 26/29 on every part, nfc/modem/qcom leave the list, one repack) waits for that osfact way. Decision text unchanged. | Unblocked (orchestration 2026-12-02, lab-tools #727): osfact 0.31.0 takes [[composition]] distribution with [[composition.part]] name, run in device.toml, commons parts included. First bump bin/install-osfact.sh to 0.31.0. A misspelled distribution is dropped silently until osfact-composition-unknown-distribution-refused lands: the host test checks the packed composition names the distribution and every part's run. | lpoco-bringup 0.59.28 is on main (#1799, orchestration 2026-12-02): rebase builder/proven-parts-runs on main and land it (keep the osfact pin as rhizoid moves it: no hand bump past what main has).
-
-Waits
-: rhizoid's osfact bump to 0.31.0 on main, after walleye-osfact-version-one-place lands (#1801 only queued that row; the copies are still in the tests). Then rebase builder/proven-parts-runs (e2834968) and land.
-
-Blocked by
-: walleye-osfact-version-one-place
+: Builder 2026-12-02: the composition's RUN is the part file's own proven key. walleye's parts can carry it; the commons' health/suite, health/awake, console/readable cannot from walleye (no device-side record; a device never shadows a commons part). Not bent around: the whole change (run 26/29 on every part, nfc/modem/qcom leave the list, one repack) waits for that osfact way. Decision text unchanged. | Unblocked (orchestration 2026-12-02, lab-tools #727): osfact 0.31.0 takes [[composition]] distribution with [[composition.part]] name, run in device.toml, commons parts included. First bump bin/install-osfact.sh to 0.31.0. A misspelled distribution is dropped silently until osfact-composition-unknown-distribution-refused lands: the host test checks the packed composition names the distribution and every part's run. | lpoco-bringup 0.59.28 is on main (#1799, orchestration 2026-12-02): rebase builder/proven-parts-runs on main and land it (keep the osfact pin as rhizoid moves it: no hand bump past what main has). | rhizoid moved osfact to 0.31.0 (#1808, 2026-12-02): rebase builder/proven-parts-runs (e2834968) on main and land.
 
 About
 : walleye-bootimage
