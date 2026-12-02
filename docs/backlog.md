@@ -16729,10 +16729,10 @@ Note
 
 
 
-Lab-tools #547 (kernel-proven-list-gate, out with the next lpoco-bringup release via install-bringup.sh): the keeper's fastboot boot of the candidate tag writes the health csv (check,result,run,tag), then lpoco-bringup kernel propose --health moves [lists.proven] to N+1 only if every check passes; a refusal leaves it at N. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 2; every later topic change goes through lab-tools' kernel-proven-list-gate (docs) and is refused on a conflict, a build failure or a failing proven check. The phone run is the keeper's: fastboot boot only, never flash. | 2026-12-01 research bringup-on-the-composed-base (docs decision 2026-12-01-bringup-on-the-composed-base): rank 14 -> 9, blocked by walleye-touch-composed-guided-run instead of the whole of walleye-parts-into-topics. The touch composed image (board + display + touch topics) is the first composed base: when its guided run passes, its list becomes [lists.proven] N=1 and every later part enters by kernel propose; NFC (nfc-defconfig run 2 passed) joins next, the modem after its first light; UFS stays in parts-into-topics. | Coordinator 2026-12-01: the proof asked for ufs-sustained-read and modem-up, which come after the UFS stage go - a cycle (stage go <- composed-base-watch-run <- this). Now the proven parts only; UFS and modem join when proven. Blocked by the re-judge, which writes [lists.proven].
+Lab-tools #547 (kernel-proven-list-gate, out with the next lpoco-bringup release via install-bringup.sh): the keeper's fastboot boot of the candidate tag writes the health csv (check,result,run,tag), then lpoco-bringup kernel propose --health moves [lists.proven] to N+1 only if every check passes; a refusal leaves it at N. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 2; every later topic change goes through lab-tools' kernel-proven-list-gate (docs) and is refused on a conflict, a build failure or a failing proven check. The phone run is the keeper's: fastboot boot only, never flash. | 2026-12-01 research bringup-on-the-composed-base (docs decision 2026-12-01-bringup-on-the-composed-base): rank 14 -> 9, blocked by walleye-touch-composed-guided-run instead of the whole of walleye-parts-into-topics. The touch composed image (board + display + touch topics) is the first composed base: when its guided run passes, its list becomes [lists.proven] N=1 and every later part enters by kernel propose; NFC (nfc-defconfig run 2 passed) joins next, the modem after its first light; UFS stays in parts-into-topics. | Coordinator 2026-12-01: the proof asked for ufs-sustained-read and modem-up, which come after the UFS stage go - a cycle (stage go <- composed-base-watch-run <- this). Now the proven parts only; UFS and modem join when proven. Blocked by the re-judge, which writes [lists.proven]. | Run 23 (PR 1742): proven/1 booted (release 7.3.0-proven-1-00023, drm msm up, S3708AR bound, 0 oops) by the boot-image procedure, which only reads dmesg; the three checks did not run on the phone. Coordinator 2026-12-02: the checks run from the root itself - walleye-composed-base-health-in-root puts lpoco-health and walleye's checks in the root, with the OpenRC after-boot service - so this run waits on it, then re-runs proven/1 (repacked with that root) and reads the suite's report.
 
 Blocked by
-: walleye-proven-1-image
+: walleye-composed-base-health-in-root
 
 About
 : walleye-bootimage
@@ -18254,7 +18254,7 @@ Proof
 : tests/host/osfact-alpine-profile.sh (or a new host test) passes: the packed root holds /usr/bin/lpoco-health, its lib, walleye's base checks and an enabled after-boot service; the image equals its recipe
 
 Rank
-: 9
+: 8
 
 
 <a id="walleye-composed-base-watch-run"></a>
