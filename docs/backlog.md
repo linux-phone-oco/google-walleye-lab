@@ -18937,10 +18937,13 @@ Rank
 ### The drawn guided-touch screens are seen on the phone: the picture arrives, stays, and the author reads it
 
 Status
-: open
+: in-progress
 
 Note
-: Open points from the programmer review: (1) the shell's line editor keeps 1023 bytes, chunks are 800 chars - confirm on the real port-23 shell; (2) fbcon and getty on tty1 can draw over or redraw the picture (ignore_loglevel is on, getty respawns): if a run shows it, unbind fbcon (/sys/class/vtconsole/vtconN/bind) after the clear; (3) tests/host/proven-2-image.sh and touch-composed-image.sh still demand setfont and ter-v32n, unused now - drop with the console/readable part when the root next changes; (4) run 21's real swipe fixture ~/lab-material/walleye/touch-guided-20261201-195317/events.txt is still to be added as a test fixture, with a no-touch control.
+: Run 31 (2026-12-02 18:49, the author at the phone): every screen drawn with GLASS-OK, guided.txt passes all 5, 293 EV_ABS events (research walleye-touch-guided-run-31-words-drawn-five-asks-pass); the author read the words, the glass said all 5 passed, nothing warped, corner marks in the corners, no line wrap (research walleye-touch-guided-run-31-author-witness-words-read-all-five-passed). Left: (a) the picture after a kernel line is written to /dev/kmsg is not measured - the procedure has no such step; (b) a strip of about six small console lines shares the FIRST screen only and is gone within the first asks (his word and photo): review point (2) in a mild form - why it stays on the first frame is not known yet. Run 30 (18:25): his ok came 166 s after the ask, the window was gone. Other open points from the programmer review: (1) 800-char chunks on the real port-23 shell - holds in run 31; (3) tests/host/proven-2-image.sh and touch-composed-image.sh still demand setfont and ter-v32n, unused now - drop with the console/readable part when the root next changes; (4) run 21's real swipe fixture ~/lab-material/walleye/touch-guided-20261201-195317/events.txt is still to be added as a test fixture, with a no-touch control (run 31's events.txt is a second one). go used by run 31 (walleye-touch-guided-run-31-words-drawn-five-asks-pass).
+
+Waits
+: the walleye coordinator's word on what is left of the proof: the kmsg part no step measures, and whether the author's witness (console strip on the first screen only, gone within the first asks) covers the picture owning the glass
 
 About
 : walleye-bootimage
@@ -18956,3 +18959,9 @@ Proof
 
 Rank
 : 9
+
+Witness
+: person
+
+Go until
+: 2026-12-02T18:53:49+01:00

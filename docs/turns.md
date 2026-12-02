@@ -1,3 +1,82 @@
 <!-- Generated from data/ by tad. Do not edit by hand. -->
 
 # Turns
+
+<a id="2026-12-02-182829"></a>
+### 2026-12-02-182829
+
+At
+: 2026-12-02T18:28:29+01:00
+
+By
+: author
+
+Text
+: walleye waits for my ok, the phone is in my hand, ok
+
+About
+: walleye-touch-guided-words-on-the-glass
+
+
+<a id="2026-12-02-182900"></a>
+### 2026-12-02-182900
+
+At
+: 2026-12-02T18:29:00+01:00
+
+By
+: author
+
+Text
+: i havent seen the test, here is what was on the screen
+
+About
+: walleye-touch-guided-words-on-the-glass
+
+
+<a id="2026-12-02-184900"></a>
+### 2026-12-02-184900
+
+At
+: 2026-12-02T18:49:00+01:00
+
+By
+: author
+
+Text
+: Yes, start now
+
+About
+: walleye-touch-guided-words-on-the-glass
+
+
+<a id="2026-12-02-185239"></a>
+### 2026-12-02-185239
+
+At
+: 2026-12-02T18:52:39+01:00
+
+By
+: author
+
+Text
+: wow. well now i see it for sure xD. beautiful work ! says all 5 passed
+
+About
+: walleye-touch-guided-words-on-the-glass
+
+
+<a id="2026-12-02-185647"></a>
+### 2026-12-02-185647
+
+At
+: 2026-12-02T18:56:47+01:00
+
+By
+: author
+
+Text
+: it was there only at the start, and on some of the first promts it disappeared. yes, overall looks good, nothing warped, corner boxes vere in corners, no line wrap or anything
+
+About
+: walleye-touch-guided-words-on-the-glass

@@ -14011,3 +14011,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-1830-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-02
+
+Done
+: walleye-keeper runs 30 and 31, guided touch on proven-2 (item walleye-touch-guided-words-on-the-glass). Run 30 (18:25, no go open): boots, shell and Synaptics listed; the author's ok came by ntfy 166 s after the ask, the window was gone, the glass never drawn; his photo shows the kernel log only. Run 31 (18:49, his go via the Top, his ok written into the answer file as author, via Top): all 17 steps pass, every screen drawn (GLASS-OK), five asks pass on his touches, 293 EV_ABS events; the go is used by run 31. images-proven-2 lacked its SHA256SUMS line; written from the file (equal to device.toml and the builder's pack record). Item marked witness person, in-progress. Phone on Android slot b, stock kept, nothing flashed, adb device, idle-android passes, battery 4373 mV. Suite not read: no login.
+
+Considered
+: next: the author's words on run 31 (read the words? picture clean?) recorded as his witness; the coordinator decides the kmsg part of the proof (a procedure step, or his witness); walleye-check-device-toml-new-image-complete met its class a second time; for the next attended ask: the ok must arrive within about 60 s - the relay through the Top is too slow, the answer file written at the ask's opening worked
+
+Rejected
+: Skipping the ask or drawing the glass with nobody there: the proof is the author reading it. Calling the item done on the five passes: the kmsg part is not measured.
+
+About
+: walleye-bootimage
