@@ -18338,7 +18338,10 @@ Status
 : open
 
 Note
-: From keeper run 22 (PRs 1722, 1723): walleye-console-readable-read-today could not run - its root lacks modetest, and osfact is not installed on the keeper's side; the read item named this repack as a step before it, which is a builder's. docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot. | Delivered (orchestration 2026-12-01, lab-tools #695): lpoco-console-scale and lpoco-console-scale-openrc 0.59.13-r0 are in our signed index (alpine/v3.24/lab-tools/aarch64). The repack names osfact's commons part console/readable in place of parts/lab/console-font (retired in the same change), plus libdrm-tests (modetest); the console-readable health check is the proof on the phone.
+: From keeper run 22 (PRs 1722, 1723): walleye-console-readable-read-today could not run - its root lacks modetest, and osfact is not installed on the keeper's side; the read item named this repack as a step before it, which is a builder's. docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot. | Delivered (orchestration 2026-12-01, lab-tools #695): lpoco-console-scale and lpoco-console-scale-openrc 0.59.13-r0 are in our signed index (alpine/v3.24/lab-tools/aarch64). The repack names osfact's commons part console/readable in place of parts/lab/console-font (retired in the same change), plus libdrm-tests (modetest); the console-readable health check is the proof on the phone. | Coordinator 2026-12-02: console/readable itself goes in with walleye-proven-2-repack-awake-and-mark (the one parts list); this row keeps libdrm-tests (modetest) for the console read.
+
+Blocked by
+: walleye-proven-2-repack-awake-and-mark
 
 About
 : walleye-bootimage
@@ -18856,7 +18859,7 @@ Status
 : open
 
 Note
-: From run 28 (PR 1778): proven/2's pack.sh --with lacked health/awake (it was added to proven/1's pack only, #1772), and composed-base skipped with no composed_kernel_mark. Takes in walleye-composed-base-check-from-lpoco-health (the mark and the local copy's drop). The class: each proven image's parts were typed per image and drifted; one list (in device.toml or osfact's plan, Rust or one osfact call per ideal-agent 0.3.75, not a shell script) ends it.
+: From run 28 (PR 1778): proven/2's pack.sh --with lacked health/awake (it was added to proven/1's pack only, #1772), and composed-base skipped with no composed_kernel_mark. Takes in walleye-composed-base-check-from-lpoco-health (the mark and the local copy's drop). The class: each proven image's parts were typed per image and drifted; one list (in device.toml or osfact's plan, Rust or one osfact call per ideal-agent 0.3.75, not a shell script) ends it. | The Top 2026-12-02, on run 28's font finding (#1780): the console font is NOT fixed by linking consolefont=ter-v32n into OpenRC's boot runlevel. The parts list takes the commons part console/readable (lpoco-console-scale: Terminus size from the panel's own mm at boot; decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot) in place of lab/console-font, its service enabled by name through osfact's init adapter, not an OpenRC-only runlevel link (decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure; practice 46: ask osfact's model/record first, tad q tools --project lab-tools). If console/readable cannot be composed into walleye's root as it stands, that is a gap for the Top, not a workaround here.
 
 About
 : walleye-bootimage
