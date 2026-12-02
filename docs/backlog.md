@@ -18719,10 +18719,10 @@ Proof
 ### The composed root carries lpoco-awake (its package and OpenRC service), so awake-wakelock-held and awake-service-active can pass
 
 Status
-: open
+: in-progress
 
 Note
-: Builder 2026-12-02: no commons part or OpenRC form of lpoco-awake exists (research walleye-root-awake-has-no-openrc-form); a lab init script would build beside the commons and could pass only the wake-lock check, since awake-service-active asks systemctl. Waits for lab-tools; then ONE repack with #1766's [layer.kernel] tag. The tag alone can be repacked now if the coordinator prefers two runs. | Delivered (orchestration 2026-12-02, lab-tools #715, lpoco-health 0.59.24): lpoco-awake.initd under supervise-daemon, carried by the osfact part health/awake; 93-awake.sh asks rc-service when systemctl is absent. Name health/awake in walleye's profile; check the apk index has lpoco-health-openrc 0.59.24 before packing. The root already names the proven tag (#1770): this repack adds only health/awake.
+: Builder 2026-12-02: built. Test asks the root for lpoco-awake linked in default; proven-1 repacked with health/awake (rootfs.img 22d30833, root.tar.gz a029f043, boot.img unchanged, ~/Projects/walleye-build/proven-1/pack, pack script kept in build dir). Left: the keeper's next root-health run must show awake-wakelock-held and awake-service-active pass (osfact install of this root).
 
 About
 : walleye-bootimage
@@ -18731,7 +18731,7 @@ Opened
 : 2026-12-02
 
 Needs
-: build
+: phone
 
 Proof
 : tests/host/osfact-health-in-root.sh (or a new host test), failing first on today's pack: the root holds lpoco-awake and its service linked into the default runlevel; then the next root-health run's report has both awake checks pass

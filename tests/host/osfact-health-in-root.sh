@@ -23,7 +23,7 @@ mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or ne
 osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
 [ -f "$LAB_TOOLS/parts/health/suite.toml" ] || say fail "LAB_TOOLS has no parts/health/suite.toml: a checkout older than osfact-v0.26.4"
 [ -f "$HERE/parts/lab/health.toml" ] || say fail "the lab has no parts/lab/health.toml (walleye's checks and health.env)"
-WITH="$WITH,health/suite,lab/health"
+WITH="$WITH,health/suite,health/awake,lab/health"
 for n in 1 2; do
   "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --out "$OUT/pack$n" > "$OUT/pack$n.log" 2>&1 || say fail "pack $n stopped: see $OUT/pack$n.log"
   grep -q '^built twice: equal$' "$OUT/pack$n.log" || say fail "pack $n did not build its root twice equal"
@@ -36,6 +36,8 @@ for f in usr/bin/lpoco-health usr/lib/lpoco-health/lib.sh etc/init.d/lpoco-healt
   [ -e "$OUT/x/$f" ] || say fail "the root has no /$f"
 done
 [ -L "$OUT/x/etc/runlevels/default/lpoco-health" ] && [ "$(readlink "$OUT/x/etc/runlevels/default/lpoco-health")" = /etc/init.d/lpoco-health ] || say fail "lpoco-health is not linked into the default runlevel"
+[ -e "$OUT/x/etc/init.d/lpoco-awake" ] || say fail "the root has no /etc/init.d/lpoco-awake (commons part health/awake: the keep-awake service of lpoco-health-openrc)"
+[ -L "$OUT/x/etc/runlevels/default/lpoco-awake" ] && [ "$(readlink "$OUT/x/etc/runlevels/default/lpoco-awake")" = /etc/init.d/lpoco-awake ] || say fail "lpoco-awake is not linked into the default runlevel"
 for c in composed-base kernel-from-proven-list touch-axes; do
   [ -f "$OUT/x/usr/lib/lpoco-health/device/base/$c.sh" ] || say fail "the root has no device check $c.sh under usr/lib/lpoco-health/device/base/"
   cmp -s "$HERE/tests/health/base/$c.sh" "$OUT/x/usr/lib/lpoco-health/device/base/$c.sh" || say fail "the root's $c.sh is not tests/health/base/$c.sh byte for byte"
