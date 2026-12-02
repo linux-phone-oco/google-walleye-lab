@@ -86,7 +86,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "topic/pmic-wdt-wake-in-suspend"   # kernel.org v7.3 plus this topic (our dts needs its &pm8998_wdt); a branch until a release is tagged
+tag = "int/walleye/proven/v7.3/1"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "build/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 

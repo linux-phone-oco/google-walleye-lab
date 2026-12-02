@@ -13729,3 +13729,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-the-root-s-composition-names-the"></a>
+### walleye-builder: the root's composition names the proven tag
+
+Entry date
+: 2026-12-02
+
+Done
+: Read where the root's kernel line comes from: osfact (lab-tools pack.rs add_composition) writes device.toml's [layer.kernel] tag into /usr/share/osfact/composition, and walleye's was topic/pmic-wdt-wake-in-suspend, so composed-base.sh (wants the tag to end in the running release's N) failed on proven/1 in run 26. Failing test first: tests/host/layer-kernel-tag-is-proven.sh (the tag must be the newest [images.proven-N] kernel_tag; in CI). The change: [layer.kernel] tag = int/walleye/proven/v7.3/1; lpoco-lab 0.59.21 reads device.toml. Item queued for a keeper run of the repacked root (needs phone). Not done by this change: lpoco-awake in the root, rmtfs and neard at boot (their own items).
+
+Considered
+: osfact taking the tag from the image's own kernel_tag (no change in walleye; a lab-tools row if the tag should move by itself with each proven tag - today the tag is bumped with the proven image, and the test refuses a stale one)
+
+Rejected
+: Loosening composed-base.sh to accept a topic tag: it would let a root name a kernel it does not run.
+
+About
+: walleye-bootimage
