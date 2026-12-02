@@ -16432,10 +16432,10 @@ Rank
 ### walleye's one kernel: [lists.proven] (board, then every proven part's topic, each known-good with its run), tag int/walleye/proven/v7.3/1 built with LOCALVERSION -proven-1, osfact's image of it booted with every proven part's check passing
 
 Status
-: open
+: in-progress
 
 Note
-: Run 24 (2026-12-02): kernel-from-proven-list and display-boot-clean pass on proven/1 (research walleye-proven-1-health-run-two-checks-pass). Left: a phone-side touch check (none exists; touch was proven by run 21's guided test), the root's own suite report (needs a read after ~150 s, the window is 180 s), then done. Go: none was open on the item.
+: Run 25: kernel-from-proven-list, display-boot-clean, touch-axes pass in one proven/1 boot. Left: the root's own suite never reported (rc-status absent, no /var/lib/lpoco-health: is the health service in the root?); nfc, ufs-sustained-read, modem-up when proven
 
 Blocked by
 : walleye-touch-axes-health-check
