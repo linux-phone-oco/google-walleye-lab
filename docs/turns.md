@@ -64,3 +64,19 @@ Text
 
 About
 : walleye-touch-guided-words-on-the-glass
+
+
+<a id="2026-12-02-185647"></a>
+### 2026-12-02-185647
+
+At
+: 2026-12-02T18:56:47+01:00
+
+By
+: author
+
+Text
+: it was there only at the start, and on some of the first promts it disappeared. yes, overall looks good, nothing warped, corner boxes vere in corners, no line wrap or anything
+
+About
+: walleye-touch-guided-words-on-the-glass
