@@ -18699,6 +18699,9 @@ Status
 Note
 : Found by run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): kernel 7.3.0-proven-1 runs, the root's mark names topic/pmic-wdt-wake-in-suspend. Read where the root's mark comes from (health.env / composed_kernel_mark) and make the pack take it from the proven list. Also from that run: lpoco-awake is not in the root (awake-* fail), rmtfs failed and neard crashed at boot.
 
+Blocked by
+: walleye-root-carries-lpoco-awake
+
 About
 : walleye-bootimage
 
@@ -18719,7 +18722,7 @@ Status
 : open
 
 Note
-: From run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): awake-wakelock-held and awake-service-active fail - no lpoco-awake in the root. Name the commons osfact part if lab-tools has one (as health/suite), else ask orchestration for it.
+: From run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): awake-wakelock-held and awake-service-active fail - no lpoco-awake in the root. Name the commons osfact part if lab-tools has one (as health/suite), else ask orchestration for it. | Coordinator 2026-12-02: this repack also takes #1766's [layer.kernel] tag = int/walleye/proven/v7.3/1 (the root's composition was packed before it), so one repack of ~/Projects/walleye-build/proven-1/pack and one keeper run settle both: composed-base and the awake checks pass.
 
 About
 : walleye-bootimage
@@ -18734,4 +18737,4 @@ Proof
 : tests/host/osfact-health-in-root.sh (or a new host test), failing first on today's pack: the root holds lpoco-awake and its service linked into the default runlevel; then the next root-health run's report has both awake checks pass
 
 Rank
-: 9
+: 8
