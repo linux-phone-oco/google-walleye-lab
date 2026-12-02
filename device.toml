@@ -569,7 +569,6 @@ window = 165                        # seconds the touch reader stays open at mos
 min_window = 100                    # the shortest window worth asking the author for: five asks of step_timeout seconds
 start_timeout = 45                  # seconds the author has to touch the glass anywhere to start (the asks' clocks start after it)
 step_timeout = 25                   # seconds the author has for each ask on the glass, from its showing (the author, 2026-12-01: 20 s were too few to read and answer)
-font = "ter-v32n"                   # the console font of tty1 while the test runs: Terminus 16x32 (font-terminus's /usr/share/consolefonts/ter-v32n.psf.gz, set by kbd's setfont), about 67 columns and 60 rows on the glass
 panel_max_x = 1079                  # the largest x the touch reports - the glass is 1080 wide (research walleye-android-touch-capture: "max x = 1079 max y = 1919")
 panel_max_y = 1919                  # the largest y the touch reports - the glass is 1920 high
 

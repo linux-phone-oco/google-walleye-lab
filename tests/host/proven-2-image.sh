@@ -77,8 +77,8 @@ grep -qxF './sbin/init' "$T/root.list" || say fail "the root has no /sbin/init"
 mkdir "$T/x" && tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/inittab || say fail "root.tar.gz has no /etc/inittab"
 [ -f "$T/x/etc/inittab" ] && [ ! -L "$T/x/etc/inittab" ] || say fail "/etc/inittab is not a plain file"
 grep -qE '^tty1::respawn:.*getty.* tty1' "$T/x/etc/inittab" || say fail "/etc/inittab has no getty on tty1 (the glass)"
-for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz; do
-	grep -qE "^$b( -> .*)?\$" "$T/root.list" || say fail "the root has no $b (the commons part console/readable: kbd, font-terminus; the guided touch test sets the font on tty1)"
+for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz ./bin/base64 ./bin/gunzip; do
+	grep -qE "^$b( -> .*)?\$" "$T/root.list" || say fail "the root has no $b (the commons part console/readable: kbd, font-terminus; busybox's base64 and gunzip are what the guided touch test draws its screens with)"
 done
 for b in ./usr/bin/lpoco-health ./usr/lib/lpoco-health/lib.sh ./etc/init.d/lpoco-health ./usr/share/osfact/composition ./etc/lpoco-health/health.env; do
 	grep -qxF "$b" "$T/root.list" || say fail "the root has no $b (osfact 0.26.4's commons part health/suite and lab/health: item walleye-proven-2-root-with-health)"

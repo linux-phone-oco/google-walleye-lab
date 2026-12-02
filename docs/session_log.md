@@ -13990,3 +13990,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-touch-words-drawn-large"></a>
+### Guided touch test words drawn on the framebuffer
+
+Entry date
+: 2026-12-02
+
+Done
+: Built touch_words.rs (font, layout, frame, gzip/base64 commands), screens became Screen{text,mark}, FbGlass replaces TtyGlass, font setting removed; host tests measure the picture. Programmer review fixed: 800-char chunks (ash line limit seen at 1000), GLASS-OK check on every command, width must equal the panel.
+
+Considered
+: Streaming raw 8 MB over the line shell; a phone-side drawer binary in the ramdisk; flate2 vs own deflate.
+
+Rejected
+: Bigger console font (1.8 mm at best); raw frame (too big); phone-side drawer (an image change for a text job).
+
+About
+: walleye-bootimage

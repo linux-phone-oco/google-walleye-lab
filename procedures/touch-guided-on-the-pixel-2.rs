@@ -1,6 +1,6 @@
 #!/usr/bin/env rust-script
 //! The guided touch test (item walleye-touch-guided-test; decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen).
-//! One command: the gate, the boot, the call to the author's phone (the test is coming), the reader open and showing EVENTS-READY, THEN the phone's own screen (tty1, in a large console font) asks the author
+//! One command: the gate, the boot, the call to the author's phone (the test is coming), the reader open and showing EVENTS-READY, THEN the phone's own screen (drawn on its framebuffer, capitals 8 mm tall, touch_words) asks the author
 //! for one touch at a time - each corner, then a left-to-right swipe - and the touch node's events say whether he did it; each
 //! step's pass or fail is shown on the glass and saved. The author needs only the glass. Then the count and the way back.
 //!   procedures/touch-guided-on-the-pixel-2.rs [--dry-run] [--log FILE]      (its values: device.toml [procedures.touch-guided-on-the-pixel-2], keys listed in procedures/steps/src/settings.rs)

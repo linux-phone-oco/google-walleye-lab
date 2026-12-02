@@ -12,7 +12,7 @@
 //! | the battery floor | `[health] battery_floor_mv` (tests/host/battery-ok.sh reads it too) |
 //! | the images | `[images] dir`, `[images.z21]`, `[images.wdt1-a]` (`path`, `sha256`) |
 //! | the touch try's values | `[procedures.touch-events-on-z21] window`, `min_window` |
-//! | the guided touch test's values | `[procedures.touch-guided-on-the-pixel-2]` `image`, `window`, `min_window`, `start_timeout`, `step_timeout`, `font`, `panel_max_x`, `panel_max_y` |
+//! | the guided touch test's values | `[procedures.touch-guided-on-the-pixel-2]` `image`, `window`, `min_window`, `start_timeout`, `step_timeout`, `panel_max_x`, `panel_max_y` |
 //! | the PMIC try's values | `[procedures.pmic-watchdog-v1-on-the-pixel-2] stay`, `bite_wait` |
 //! | the PON control read's values | `[procedures.pon-control-read-on-the-pixel-2] off_wait`, `hold_wait` (image `[images.pon-read]`) |
 //! | the named image boot's values | `[procedures.boot-image-on-the-pixel-2] read_wait`; the image is the environment variable `WALLEYE_BOOT_IMAGE`, one of `[kernels] test`, its `[images.NAME]` `path` and `sha256` |
@@ -164,8 +164,6 @@ pub struct Settings {
     /// the guided touch test: seconds the author has to touch to start and then for each ask, and the largest x and y the touch reports (the glass)
     pub start_timeout: u64,
     pub step_timeout: u64,
-    /// the guided test's console font on the phone's tty1 (a name in /usr/share/consolefonts, set with kbd's setfont)
-    pub font: String,
     pub panel_max_x: i32,
     pub panel_max_y: i32,
     pub device_wait: u64,
@@ -570,7 +568,6 @@ impl Settings {
             min_window: 0,
             start_timeout: 0,
             step_timeout: 0,
-            font: String::new(),
             panel_max_x: 0,
             panel_max_y: 0,
             device_wait: number("boot.device_wait", dev("boot.device_wait")),
@@ -651,7 +648,6 @@ impl Settings {
                 if which == Try::TouchGuided {
                     s.start_timeout = number("start_timeout", proc("start_timeout"));
                     s.step_timeout = number("step_timeout", proc("step_timeout"));
-                    s.font = proc("font").trim().to_string();
                     s.panel_max_x = number("panel_max_x", proc("panel_max_x")) as i32;
                     s.panel_max_y = number("panel_max_y", proc("panel_max_y")) as i32;
                 }
@@ -1036,7 +1032,6 @@ impl Settings {
             ("min_window", "40"),
             ("start_timeout", "45"),
             ("step_timeout", "25"),
-            ("font", "ter-v32n"),
             ("panel_max_x", "1079"),
             ("panel_max_y", "1919"),
             ("stay", "180"),

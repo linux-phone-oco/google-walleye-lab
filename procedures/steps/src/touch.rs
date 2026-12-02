@@ -19,30 +19,49 @@ const MARGIN_S: u64 = 8;
 
 use crate::phone::Shell;
 use crate::touch_guided::{self as guided, Panel};
+use crate::touch_words;
 
-/// The phone's tty1 as the glass the asks are written on, its console font set first.
-struct TtyGlass {
+/// The phone's framebuffer as the glass the asks are drawn on: the words and marks are rendered here (touch_words, 8 mm capitals,
+/// white on black) and sent as a compressed frame, not typed on the console, whose font is 1.8 mm tall on this panel.
+struct FbGlass {
     shell: Shell,
-    font: String,
+    /// the visible panel in pixels
+    panel: (usize, usize),
+    geometry: Option<touch_words::Geometry>,
 }
 
-impl guided::Glass for TtyGlass {
-    fn prepare(&mut self) -> Done {
-        let command = guided::font_command(&self.font)?;
-        self.shell
-            .run(&command, Duration::from_secs(10))
-            .map(|_| ())
-            .map_err(|e| {
-                format!(
-                    "the console font {} was not set on tty1 (setfont is kbd's, the font is font-terminus's: the commons part console/readable): {e}",
-                    self.font
-                )
-            })
+impl FbGlass {
+    fn say(&mut self, command: &str, wait: u64) -> Result<String, String> {
+        self.shell.run(command, Duration::from_secs(wait))
     }
-    fn show(&mut self, text: &str) -> Done {
-        self.shell
-            .run(&guided::tty_command(text)?, Duration::from_secs(10))
-            .map(|_| ())
+}
+
+impl guided::Glass for FbGlass {
+    fn prepare(&mut self) -> Done {
+        let printed = self
+            .say(touch_words::GEOMETRY_COMMAND, 10)
+            .map_err(|e| format!("the framebuffer was not read (/sys/class/graphics/fb0): {e}"))?;
+        self.geometry = Some(touch_words::read_geometry(&printed)?);
+        self.say(touch_words::CONSOLE_QUIET_COMMAND, 10).map(|_| ())
+    }
+    fn show(&mut self, screen: &guided::Screen) -> Done {
+        let g = self.geometry.ok_or("the glass was not made ready")?;
+        let (canvas, _) = touch_words::draw(screen, self.panel.0, self.panel.1)?;
+        let frame = touch_words::frame(&canvas, &g)?;
+        let commands = touch_words::commands(&touch_words::packed(&frame)?);
+        let last = commands.len() - 1;
+        for (i, command) in commands.iter().enumerate() {
+            let said = self.say(command, 10)?;
+            let want = if i == last { touch_words::GLASS_OK } else { "" };
+            if said.trim() != want {
+                return Err(format!(
+                    "the glass was not drawn: step {} of {} said {said:?}, expected {want:?}",
+                    i + 1,
+                    commands.len()
+                ));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -376,9 +395,10 @@ impl Touch {
                 let f = t.facts.borrow();
                 (f.window, f.started.ok_or("the reader was not started")?)
             };
-            let mut glass = TtyGlass {
+            let mut glass = FbGlass {
                 shell: t.lab.shell(10)?,
-                font: t.s.font.clone(),
+                panel: (t.s.panel_max_x as usize + 1, t.s.panel_max_y as usize + 1),
+                geometry: None,
             };
             let mut events = Live::new(rx);
             let panel = Panel {
@@ -700,7 +720,10 @@ mod guided_walkthrough {
                 ),
                 ("uptime", "20.0 5.0"),
                 ("dmesg", "rmi4_i2c 0-0020: found RMI device"),
+                ("/sys/class/graphics/fb0", "32\n4320\n1080,1920"),
                 ("/dev/tty1", ""),
+                ("gunzip -c", "GLASS-OK"),
+                ("glass.b64", ""),
             ],
             events,
         );

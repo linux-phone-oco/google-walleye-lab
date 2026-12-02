@@ -69,7 +69,7 @@ grep -qxF './sbin/init' "$T/root.list" || say fail "the root has no /sbin/init"
 mkdir "$T/x" && tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/inittab || say fail "root.tar.gz has no /etc/inittab"
 [ -f "$T/x/etc/inittab" ] && [ ! -L "$T/x/etc/inittab" ] || say fail "/etc/inittab is not a plain file"
 grep -qE '^tty1::respawn:.*getty.* tty1' "$T/x/etc/inittab" || say fail "/etc/inittab has no getty on tty1 (the glass)"
-for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz; do
-	grep -qE "^$b( -> .*)?\$" "$T/root.list" || say fail "the root has no $b (the commons part console/readable: kbd, font-terminus; the guided touch test sets the font on tty1)"
+for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz ./bin/base64 ./bin/gunzip; do
+	grep -qE "^$b( -> .*)?\$" "$T/root.list" || say fail "the root has no $b (the commons part console/readable: kbd, font-terminus; busybox's base64 and gunzip are what the guided touch test draws its screens with)"
 done
 say pass "boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init, getty on tty1, setfont and Terminus 16x32"
