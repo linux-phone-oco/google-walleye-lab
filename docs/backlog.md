@@ -18706,10 +18706,10 @@ Opened
 : 2026-12-02
 
 Needs
-: build
+: phone
 
 Proof
-: composed-base.sh passes in the root's own suite on the proven/1 (or next) pack
+: tests/host/layer-kernel-tag-is-proven.sh passes (in CI); then one keeper run of the proven/1 pack (osfact pack, install): the root's own suite has composed-base pass
 
 
 <a id="walleye-root-carries-lpoco-awake"></a>
