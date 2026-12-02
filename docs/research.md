@@ -11742,3 +11742,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-proven-1-health-run/
+
+
+<a id="walleye-touch-axes-no-f12-line-axes-are-the-sign"></a>
+### walleye-touch-axes-no-f12-line-axes-are-the-sign
+
+Date
+: 2026-12-02
+
+Brief
+: run 21's dmesg has no rmi4 F12 line; the touch check reads the axes F12 makes (EV_ABS, ABS_MT_POSITION_X/Y) in the input list
+
+Question
+: What shows F12 bound on the Pixel 2's touchscreen, unattended, from text a phone printed?
+
+Found
+: Run 19 (no F12): input-devices EV=1, no ABS. Run 21 (F12): EV=b, ABS=6f3800001000003 (bits 53,54 = ABS_MT_POSITION_X/Y), 351 events. Neither dmesg has an F12 line (mainline prints none); so tests/health/base/touch-axes.sh judges the input list, selftest on both captures.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-touch-axes/

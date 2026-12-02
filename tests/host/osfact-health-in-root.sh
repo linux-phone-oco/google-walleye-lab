@@ -4,7 +4,7 @@
 # and root.tar.gz of two packs agree on every sha256) and root.tar.gz holds
 #  (1) the runner /usr/bin/lpoco-health and its library /usr/lib/lpoco-health/lib.sh (the package lpoco-health of our signed repository),
 #  (2) the after-boot service: /etc/init.d/lpoco-health (the lpoco-health-openrc subpackage) linked into the default runlevel,
-#  (3) walleye's own checks, tests/health/base/composed-base.sh and kernel-from-proven-list.sh, under /usr/lib/lpoco-health/device/base/, each byte for byte
+#  (3) walleye's own checks, tests/health/base/composed-base.sh, kernel-from-proven-list.sh and touch-axes.sh, under /usr/lib/lpoco-health/device/base/, each byte for byte
 #      the file of this lab (the part carries a copy: osfact has no way yet to take a lab's check folder),
 #  (4) /etc/lpoco-health/health.env with the lines the manifest's [health] declares (DEVICE, ABSENT, GAPS, SOUND_CARDS), and
 #  (5) /usr/share/osfact/composition, the file composed-base.sh reads (osfact writes it).
@@ -36,7 +36,7 @@ for f in usr/bin/lpoco-health usr/lib/lpoco-health/lib.sh etc/init.d/lpoco-healt
   [ -e "$OUT/x/$f" ] || say fail "the root has no /$f"
 done
 [ -L "$OUT/x/etc/runlevels/default/lpoco-health" ] && [ "$(readlink "$OUT/x/etc/runlevels/default/lpoco-health")" = /etc/init.d/lpoco-health ] || say fail "lpoco-health is not linked into the default runlevel"
-for c in composed-base kernel-from-proven-list; do
+for c in composed-base kernel-from-proven-list touch-axes; do
   [ -f "$OUT/x/usr/lib/lpoco-health/device/base/$c.sh" ] || say fail "the root has no device check $c.sh under usr/lib/lpoco-health/device/base/"
   cmp -s "$HERE/tests/health/base/$c.sh" "$OUT/x/usr/lib/lpoco-health/device/base/$c.sh" || say fail "the root's $c.sh is not tests/health/base/$c.sh byte for byte"
 done
@@ -50,4 +50,4 @@ cards=$(words sound_cards | tr ' ' ';')
 for want in "DEVICE='$codename'" "ABSENT='$absent'" "GAPS='$gaps'" "SOUND_CARDS='$cards'"; do
   grep -qxF "$want" "$OUT/x/etc/lpoco-health/health.env" || say fail "health.env lacks the line $want (from device.toml)"
 done
-say pass "lpoco-health, its lib, the after-boot service in default, 2 device checks equal to tests/health/base, health.env (DEVICE $codename, ABSENT $absent), composition present; two packs equal (root.tar.gz $(sha256sum < "$OUT/pack1/root.tar.gz" | cut -c1-8))"
+say pass "lpoco-health, its lib, the after-boot service in default, 3 device checks equal to tests/health/base, health.env (DEVICE $codename, ABSENT $absent), composition present; two packs equal (root.tar.gz $(sha256sum < "$OUT/pack1/root.tar.gz" | cut -c1-8))"

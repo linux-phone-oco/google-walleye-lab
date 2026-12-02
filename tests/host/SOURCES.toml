@@ -508,3 +508,6 @@ source = "file:tests/fixtures/kernel-text/touch-defconfig-1-rmi4.txt"
 
 [scripts."touch-composed-image.sh"]
 source = "research:walleye-touch-composed-image-built"
+
+[scripts."touch-axes-selftest.sh"]
+source = "file:tests/fixtures/phone-text/touch-axes-run21-input-devices.cap"

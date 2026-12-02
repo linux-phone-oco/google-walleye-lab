@@ -11,7 +11,7 @@
 //!    the test names: the two check files themselves, which this procedure runs from the lab's own copy;
 //!  - the root's report: lab-tools health/src/main.rs (one `RUN.jsonl` per run, a line per test with `"outcome"`, `latest.jsonl` linking the newest) and health/suite/lpoco-health.initd (`after-boot` waits 120 s, then runs once);
 //!  - NOT KNOWN YET: that the checks print these lines on the phone (no run has read them there), what the root's report holds at the end of the window.
-//!    The touch check does not exist as a health check (tests/health has none; tests/host/touch-check.sh judges a host folder and needs a person's touch): said in every verdict, never passed by guess.
+//!    touch: tests/health/base/touch-axes.sh (decision 2026-12-02-walleye-proven-touch-is-an-unattended-axes-check), read on run 19's and run 21's input-devices text by tests/host/touch-axes-selftest.sh; a person's guided test stays for a touch change.
 
 use crate::host;
 use crate::lab::Lab;
@@ -27,8 +27,8 @@ pub struct Check {
     pub script: &'static str,
 }
 
-/// The checks run on the phone, in order: the proven list's kernel, and the display's clean boot.
-pub const CHECKS: [Check; 2] = [
+/// The checks run on the phone, in order: the proven list's kernel, the display's clean boot, and the touchscreen bound with its axes (decision 2026-12-02-walleye-proven-touch-is-an-unattended-axes-check).
+pub const CHECKS: [Check; 3] = [
     Check {
         test: "kernel-from-proven-list",
         script: "tests/health/base/kernel-from-proven-list.sh",
@@ -37,10 +37,11 @@ pub const CHECKS: [Check; 2] = [
         test: "display-boot-clean",
         script: "tests/health/base/display-boot-clean.sh",
     },
+    Check {
+        test: "touch-axes",
+        script: "tests/health/base/touch-axes.sh",
+    },
 ];
-
-/// What the item's proof names that has no health check yet: said in the verdict, not run, not passed.
-pub const NO_CHECK_YET: [&str; 1] = ["touch"];
 
 /// The files of the run's folder; an earlier run of the day's are forgotten at the start (a stale answer is never this run's).
 pub const STALE: [&str; 6] = [
@@ -204,7 +205,7 @@ pub fn judge(expected: &[&str], text: &str) -> Judged {
 }
 
 impl Judged {
-    /// The verdict file's text: the word first, then one line per test, then what has no check yet.
+    /// The verdict file's text: the word first, then one line per test.
     pub fn said(&self) -> String {
         let word = match self.verdict {
             Verdict::Pass => "pass: every check run said pass",
@@ -222,10 +223,6 @@ impl Judged {
                 Found::Missing => format!("no line {t}: not measured (not known yet)"),
             });
         }
-        said.push(format!(
-            "no health check exists yet for: {} (not run, not passed)",
-            NO_CHECK_YET.join(", ")
-        ));
         said.join("\n")
     }
 
@@ -331,7 +328,7 @@ impl RootRead {
 /// What the author is told before the run.
 pub fn expect(window: u64) -> String {
     format!(
-        "The proven health run, about 5 minutes: the image of the list proven is booted once from memory (UFS off by the gate, nothing flashed), the lab's own checks (kernel-from-proven-list, display-boot-clean) are run over its shell in one line and their lines kept, then the root's own suite (rc-status, /var/lib/lpoco-health) is read until its report is there or the image's {window} s window is nearly over. The verdict is pass only when every check run said pass; there is no touch health check yet, said in the verdict. No act of yours."
+        "The proven health run, about 5 minutes: the image of the list proven is booted once from memory (UFS off by the gate, nothing flashed), the lab's own checks (kernel-from-proven-list, display-boot-clean, touch-axes) are run over its shell in one line and their lines kept, then the root's own suite (rc-status, /var/lib/lpoco-health) is read until its report is there or the image's {window} s window is nearly over. The verdict is pass only when every check run said pass; touch is the unattended axes check (decision 2026-12-02-walleye-proven-touch-is-an-unattended-axes-check). No act of yours."
     )
 }
 
@@ -577,12 +574,13 @@ mod tests {
 
     const KERNEL: &str = include_str!("../../../tests/health/base/kernel-from-proven-list.sh");
     const DISPLAY: &str = include_str!("../../../tests/health/base/display-boot-clean.sh");
+    const TOUCH: &str = include_str!("../../../tests/health/base/touch-axes.sh");
     /// A real kernel log of our image (UFS root boot, 2026-11-25) with none of the display's faults.
     const CLEAN_LOG: &str =
         include_str!("../../../tests/fixtures/phone-text/dmesg-ufs-root-20261125-043720.cap");
 
     /// The lines the checks print (their own words, typed from the checks' `check` calls: NOT printed by a phone yet).
-    const ALL_PASS: &str = "pass kernel-from-proven-list kernel release 7.3.0-proven-1-00023-g20c66a9f6063 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)\npass display-boot-clean display smmu faults 0, pixel rcg warnings 0, dsi dma timeouts 0, autorefresh failures 0";
+    const ALL_PASS: &str = "pass kernel-from-proven-list kernel release 7.3.0-proven-1-00023-g20c66a9f6063 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)\npass display-boot-clean display smmu faults 0, pixel rcg warnings 0, dsi dma timeouts 0, autorefresh failures 0\npass touch-axes touch EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)";
 
     fn with(first: &str, second: &str) -> String {
         format!("{first}\n{second}")
@@ -614,9 +612,12 @@ mod tests {
 
     #[test]
     fn a_skip_is_not_known_yet_never_a_pass() {
-        let text = with(
-            "pass kernel-from-proven-list kernel release 7.3.0-proven-1-x",
+        let text = format!(
+            "{}\npass touch-axes touch EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)",
+            with(
+                "pass kernel-from-proven-list kernel release 7.3.0-proven-1-x",
             "skip display-boot-clean display no kernel log to read (not known yet)",
+        )
         );
         let j = judge(&ProvenHealth::tests(), &text);
         assert_eq!(j.verdict, Verdict::NotKnownYet);
@@ -654,13 +655,18 @@ mod tests {
     }
 
     #[test]
-    fn the_verdict_says_what_has_no_check_yet() {
+    fn the_verdict_names_touch_among_the_checks_and_says_no_check_is_missing() {
         let said = judge(&ProvenHealth::tests(), ALL_PASS).said();
-        assert!(
-            said.contains("no health check exists yet for: touch (not run, not passed)"),
-            "{said}"
+        assert!(said.contains("pass touch-axes: EV=b"), "{said}");
+        assert!(!said.contains("no health check exists yet"), "{said}");
+        let no_touch = ALL_PASS.lines().take(2).collect::<Vec<_>>().join("\n");
+        let j = judge(&ProvenHealth::tests(), &no_touch);
+        assert_eq!(
+            j.verdict,
+            Verdict::NotKnownYet,
+            "a touch line never printed is not known yet"
         );
-        assert!(CHECKS.iter().all(|c| !NO_CHECK_YET.contains(&c.test)));
+        assert!(j.said().contains("no line touch-axes"));
     }
 
     #[test]
@@ -675,7 +681,11 @@ mod tests {
         }
         assert_eq!(
             ProvenHealth::tests(),
-            ["kernel-from-proven-list", "display-boot-clean"]
+            [
+                "kernel-from-proven-list",
+                "display-boot-clean",
+                "touch-axes"
+            ]
         );
     }
 
@@ -683,8 +693,8 @@ mod tests {
     /// by default (CONFIG_FEATURE_EDITING_MAX_LEN; NOT KNOWN YET on this image: its config is not read), and no command any procedure sent before was longer than about 700. So each command is short: the lib once, then each check.
     #[test]
     fn each_command_is_short_one_line_and_the_shell_parses_it() {
-        let cmds = health_commands(&[KERNEL, DISPLAY]).unwrap();
-        assert_eq!(cmds.len(), 3, "the lib, then each check");
+        let cmds = health_commands(&[KERNEL, DISPLAY, TOUCH]).unwrap();
+        assert_eq!(cmds.len(), 4, "the lib, then each check");
         assert!(cmds[0].starts_with("say() {") && cmds[0].contains("klog() { dmesg; }"));
         assert!(
             cmds[1].contains("kernel-from-proven-list") && cmds[2].contains("display-boot-clean")
@@ -929,6 +939,7 @@ mod walkthrough {
                 ("klog()", ""),
                 ("kernel-from-proven-list", kernel),
                 ("display-boot-clean", display),
+                ("touch-axes", TOUCH_PASS),
                 ("dmesg", "[    0.0] Linux version 7.3.0-proven-1"),
                 ("echo up-", "up-42"),
             ],
@@ -939,6 +950,8 @@ mod walkthrough {
     const KERNEL_PASS: &str =
         "pass kernel-from-proven-list kernel release 7.3.0-proven-1-00023-g20c66a9f6063";
     const DISPLAY_PASS: &str = "pass display-boot-clean display smmu faults 0, pixel rcg warnings 0, dsi dma timeouts 0, autorefresh failures 0";
+    const TOUCH_PASS: &str =
+        "pass touch-axes touch EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)";
     const DISPLAY_FAIL: &str = "fail display-boot-clean display smmu faults 3, pixel rcg warnings 0, dsi dma timeouts 0, autorefresh failures 0";
 
     #[test]
@@ -998,7 +1011,7 @@ mod walkthrough {
         let checks = std::fs::read_to_string(out.join("checks.txt")).unwrap();
         assert_eq!(
             checks.lines().collect::<Vec<_>>(),
-            [KERNEL_PASS, DISPLAY_PASS]
+            [KERNEL_PASS, DISPLAY_PASS, TOUCH_PASS]
         );
         assert!(!out.join("partial.txt").exists(), "everything answered");
     }
@@ -1019,7 +1032,7 @@ mod walkthrough {
         );
         let partial = std::fs::read_to_string(out.join("partial.txt")).unwrap();
         assert!(
-            partial.contains("command 3 of 3")
+            partial.contains("command 3 of 4")
                 && partial.contains("was not answered within 1 s")
                 && partial.contains("1 line(s) came"),
             "{partial}"
@@ -1047,7 +1060,7 @@ mod walkthrough {
         h.the_health_checks_are_run()().unwrap();
         let partial = std::fs::read_to_string(out.join("partial.txt")).unwrap();
         assert!(
-            partial.contains("command 1 of 3") && partial.contains("not answered"),
+            partial.contains("command 1 of 4") && partial.contains("not answered"),
             "{partial}"
         );
         assert!(out.join("checks.txt").exists() && out.join("verdict.txt").exists());

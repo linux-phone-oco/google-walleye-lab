@@ -18225,10 +18225,10 @@ Rank
 ### tests/health/base/touch-axes.sh: the touchscreen is bound with EV_ABS, ABS_MT_POSITION_X/Y and its rmi4 F12 line; and the proven-1 procedure reads the root's own lpoco-health report after ~150 s
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-12-02-walleye-proven-touch-is-an-unattended-axes-check. From run 24 (#1749-#1751). Fixtures: ~/lab-material/walleye/touch-20261201-132400 (run 19) and touch-guided-20261201-195317 (run 21) - copy only input-devices.txt and the rmi4 dmesg lines into tests, no IMEI or other private data.
+: Built: tests/health/base/touch-axes.sh (selftest of 12 cases from run 19's and run 21's input lists, mutants killed), in the root (parts/lab/health, proven-1 root repacked 1affda71), third check of the proven-1-health procedure. Phone capture next: walleye-proven-1-health-run-touch-axes.
 
 About
 : walleye-bootimage
@@ -18241,6 +18241,31 @@ Needs
 
 Proof
 : the check's selftest, failing first: run 19's saved input-devices.txt/dmesg.txt (EV=1, no F12) fails it, run 21's (EV=b, ABS bits, F12) passes it; the root carries it (lab/health part); procedures/proven-1-health-on-the-pixel-2 also reads /var/lib/lpoco-health's report after the after-boot service's 120 s settle (within the 180 s window) and rc-status
+
+Rank
+: 8
+
+
+<a id="walleye-proven-1-health-run-touch-axes"></a>
+### One keeper run of proven-1-health with the touch-axes check: its three lines are kept and the verdict is pass
+
+Status
+: open
+
+Note
+: From walleye-touch-axes-health-check. The touch line is the first capture of the check on the phone's busybox shell (not known yet until then); save it as a fixture if it differs from the selftest's wording.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: phone
+
+Proof
+: bin/attended run proven-1-health-on-the-pixel-2: checks.txt holds pass for kernel-from-proven-list, display-boot-clean and touch-axes; verdict.txt says pass; root.txt holds the root's report after ~150 s; way back equal
 
 Rank
 : 8
