@@ -12070,3 +12070,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-touch-guided-run-31-words-drawn-five-asks-pass"></a>
+### walleye-touch-guided-run-31-words-drawn-five-asks-pass
+
+Date
+: 2026-12-02
+
+Brief
+: Run 31 (guided touch on proven-2, the author at the phone): every screen drawn (GLASS-OK), all five asks pass on his touches, 293 EV_ABS events; all 17 steps pass; way back to Android
+
+Question
+: Do the drawn guided-touch screens arrive on the glass of the proven image and guide the author through the five asks?
+
+Found
+: Yes for the drawing and the touches; his reading of the words and the picture's staying are his witness, asked through the Top. walleye-keeper run 31, 2026-12-02 18:49-18:53, WALLEYE_BOOT_IMAGE=proven-2 procedures/touch-guided-on-the-pixel-2.rs, under the author's go relayed by the Top ('Yes, start now'; the Top's word: start, and write his ok into the answer file the moment the ask opens, recorded as author, via Top). All 17 steps passed: battery 4373 mV, image eae9e94c declared, UFS off, booted once from RAM (slot b before: successful, retry 0), shell answers, dmesg saved, Synaptics S3708AR listed, window 165 s. Ask 11 answered 40 s after the start (log: by: file, written by author, via Top). Check 14: every screen's draw commands went through the real port-23 shell in 800-char chunks and the last answered GLASS-OK (the step fails otherwise) - the review's open point (1) holds on the real shell. guided.txt: pass tap the TOP LEFT corner, TOP RIGHT, BOTTOM LEFT, BOTTOM RIGHT, pass swipe from the LEFT edge to the RIGHT edge. The reader saw 378 event lines; walleye-touch-events passes with 293 EV_ABS events. Way back passed; phone-state android, adb device; idle-android passes. Not measured: the picture after a kernel line is written to /dev/kmsg - the procedure has no such step (not known yet); whether fbcon or getty drew over the picture (open point 2) is the author's to say. Suite not read: no login. Material: ~/lab-material/walleye/touch-guided-20261202-184951/ (guided.txt, events.txt, dmesg.txt, input-devices.txt, run31.log).
+
+About
+: walleye-bootimage

@@ -18937,13 +18937,13 @@ Rank
 ### The drawn guided-touch screens are seen on the phone: the picture arrives, stays, and the author reads it
 
 Status
-: open
+: in-progress
 
 Note
-: Run 30 (2026-12-02 18:25, unattended, no go was open): proven-2 boots, shell and touch listed, the ask got no answer, the glass was never drawn - nothing of the proof is shown yet. Open points from the programmer review: (1) the shell's line editor keeps 1023 bytes, chunks are 800 chars - confirm on the real port-23 shell; (2) fbcon and getty on tty1 can draw over or redraw the picture (ignore_loglevel is on, getty respawns): if a run shows it, unbind fbcon (/sys/class/vtconsole/vtconN/bind) after the clear; (3) tests/host/proven-2-image.sh and touch-composed-image.sh still demand setfont and ter-v32n, unused now - drop with the console/readable part when the root next changes; (4) run 21's real swipe fixture ~/lab-material/walleye/touch-guided-20261201-195317/events.txt is still to be added as a test fixture, with a no-touch control.
+: Run 31 (2026-12-02 18:49, the author at the phone, his ok written by the keeper as author, via Top): every screen drawn with GLASS-OK, guided.txt passes all 5, 293 EV_ABS events (research walleye-touch-guided-run-31-words-drawn-five-asks-pass). Still to show: the author reads the words (his witness asked); the picture is still there after a kernel line is written to /dev/kmsg (not measured: the procedure has no such step - add one, or let his witness stand for it). Run 30 (18:25): his ok came 166 s after the ask, the window was gone. Open points from the programmer review: (1) 800-char chunks on the real port-23 shell - holds in run 31; (2) fbcon and getty on tty1 can draw over or redraw the picture: the author's witness says; if it shows, unbind fbcon (/sys/class/vtconsole/vtconN/bind) after the clear; (3) tests/host/proven-2-image.sh and touch-composed-image.sh still demand setfont and ter-v32n, unused now - drop with the console/readable part when the root next changes; (4) run 21's real swipe fixture ~/lab-material/walleye/touch-guided-20261201-195317/events.txt is still to be added as a test fixture, with a no-touch control (run 31's events.txt is a second one). go used by run 31 (walleye-touch-guided-run-31-words-drawn-five-asks-pass).
 
 Waits
-: the author at the phone: the procedure's ask (ntfy) must be answered within about 60 s of the boot or the 180 s window is gone (run 30: no answer in 166 s, research walleye-touch-guided-run-30-no-answer-glass-not-drawn)
+: the author's words on run 31 (asked through the Top: could he read the big words, did each picture stay clean); and the coordinator's word on the kmsg part of the proof, which no step of the procedure measures
 
 About
 : walleye-bootimage
@@ -18962,3 +18962,6 @@ Rank
 
 Witness
 : person
+
+Go until
+: 2026-12-02T18:53:49+01:00

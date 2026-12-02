@@ -1463,33 +1463,6 @@ Updated
 ### Row 106
 
 Step
-: touch-input
-
-Status
-: done
-
-Proof
-: touch-guided-on-the-pixel-2
-
-Run
-: research walleye-touch-guided-run-21-proven
-
-Topic
-: topic/walleye-touch
-
-Proven on
-: proven/1
-
-Notes
-: Run 21 on the composed touch image: five asks passed on the author's touches and a left-to-right swipe (events.txt, 436 EV lines).
-
-Updated
-: 2026-12-01
-
-
-### Row 107
-
-Step
 : panel-lit
 
 Status
@@ -1514,7 +1487,7 @@ Updated
 : 2026-12-01
 
 
-### Row 108
+### Row 107
 
 Step
 : battery-gauge-reads
@@ -1538,7 +1511,7 @@ Updated
 : 2026-12-01
 
 
-### Row 109
+### Row 108
 
 Step
 : pmic-bound
@@ -1562,7 +1535,7 @@ Updated
 : 2026-12-01
 
 
-### Row 110
+### Row 109
 
 Step
 : rootfs-boots
@@ -1583,7 +1556,7 @@ Updated
 : 2026-12-01
 
 
-### Row 111
+### Row 110
 
 Step
 : storage-readonly
@@ -1607,7 +1580,7 @@ Updated
 : 2026-12-01
 
 
-### Row 112
+### Row 111
 
 Step
 : kernel-reaches-init
@@ -1634,7 +1607,7 @@ Updated
 : 2026-12-01
 
 
-### Row 113
+### Row 112
 
 Step
 : gadget-enumerates
@@ -1658,7 +1631,7 @@ Updated
 : 2026-12-01
 
 
-### Row 114
+### Row 113
 
 Step
 : usb-network
@@ -1682,7 +1655,7 @@ Updated
 : 2026-12-01
 
 
-### Row 115
+### Row 114
 
 Step
 : shell-on-console
@@ -1706,7 +1679,7 @@ Updated
 : 2026-12-01
 
 
-### Row 116
+### Row 115
 
 Step
 : dmesg-clean
@@ -1730,7 +1703,7 @@ Updated
 : 2026-12-01
 
 
-### Row 117
+### Row 116
 
 Step
 : dtbo-accepted
@@ -1752,3 +1725,27 @@ Notes
 
 Updated
 : 2026-12-01
+
+
+### Row 117
+
+Step
+: touch-input
+
+Status
+: done
+
+Proof
+: touch-guided-on-the-pixel-2
+
+Run
+: research walleye-touch-guided-run-31-words-drawn-five-asks-pass
+
+Proven on
+: proven/2
+
+Notes
+: guided test with drawn words, five asks pass on the author's touches (run 31); run 21 proved it on proven/1's base
+
+Updated
+: 2026-12-02
