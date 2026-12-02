@@ -1,3 +1,34 @@
 <!-- Generated from data/ by tad. Do not edit by hand. -->
 
 # Turns
+
+<a id="2026-12-02-182829"></a>
+### 2026-12-02-182829
+
+At
+: 2026-12-02T18:28:29+01:00
+
+By
+: author
+
+Text
+: walleye waits for my ok, the phone is in my hand, ok
+
+About
+: walleye-touch-guided-words-on-the-glass
+
+
+<a id="2026-12-02-182900"></a>
+### 2026-12-02-182900
+
+At
+: 2026-12-02T18:29:00+01:00
+
+By
+: author
+
+Text
+: i havent seen the test, here is what was on the screen
+
+About
+: walleye-touch-guided-words-on-the-glass

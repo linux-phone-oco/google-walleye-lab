@@ -12041,13 +12041,32 @@ Date
 : 2026-12-02
 
 Brief
-: Run 30 (guided touch on proven-2, unattended): boots, shell and Synaptics S3708AR listed; the ntfy ask got no answer in 166 s, the glass was never drawn; way back passed
+: Run 30 (guided touch on proven-2): boots, shell and Synaptics listed; the author's ok came by ntfy 166 s after the ask, the window was gone, the glass was never drawn; way back passed
 
 Question
 : Do the drawn guided-touch screens arrive and stay on the glass of the proven image, and does the author read them?
 
 Found
-: Not known yet: the run never reached the glass. walleye-keeper run 30, 2026-12-02 18:25, WALLEYE_BOOT_IMAGE=proven-2 procedures/touch-guided-on-the-pixel-2.rs. First start stopped at check 2: no SHA256SUMS line for boot-proven-2.img in images-proven-2 (the proven-2 build left the file out; the image's sha256 eae9e94c equals device.toml's and the builder's proven-2/SHA256SUMS pack/boot.img line, so the line was written with sha256sum in the folder, as run 20 did for touch-composed - the class of open item walleye-check-device-toml-new-image-complete, now seen twice). Second start: checks 1-10 pass - battery 4372 mV, image declared, UFS off, booted once from RAM (slot b before: successful, retry 0), release 7.3.0-proven-2, telnet shell answers, dmesg saved (382 lines), Synaptics S3708AR listed with EV=b, window 165 s. Ask 11 went to the author by ntfy at uptime about 20 s and no answer came for 166 s; the log then marks the ask ok at the very second the window ran out (whether that ok is an answer or the wait's end is not known yet), and step 12 refused: window 0 s, less than 100 s. No screen was drawn, no GLASS-OK, no guided.txt, no events. Way back passed in 46 s; phone-state: android, adb device; idle-android passes. Suite not read: no login. Material: ~/lab-material/walleye/touch-guided-20261202-182503/ (dmesg.txt, input-devices.txt).
+: Not known yet: the run never reached the glass. walleye-keeper run 30, 2026-12-02 18:25, WALLEYE_BOOT_IMAGE=proven-2 procedures/touch-guided-on-the-pixel-2.rs, started with no go open (the item had no witness mark). First start stopped at check 2: no SHA256SUMS line for boot-proven-2.img in images-proven-2 (the proven-2 build left the file out; the image's sha256 eae9e94c equals device.toml's and the builder's proven-2/SHA256SUMS pack/boot.img line, so the line was written with sha256sum in the folder, as run 20 did for touch-composed - the class of open item walleye-check-device-toml-new-image-complete, now seen twice). Second start: checks 1-10 pass - battery 4372 mV, image declared, UFS off, booted once from RAM (slot b before: successful, retry 0), release 7.3.0-proven-2, telnet shell answers, dmesg saved (382 lines), Synaptics S3708AR listed with EV=b, window 165 s. Ask 11 went to the author by ntfy about 25 s after boot; his ok came by ntfy 166 s later (through the Top he said: walleye waits for my ok, the phone is in my hand, ok), and step 12 refused: window 0 s, less than 100 s - the phone restarts itself at 180 s of uptime. No screen was drawn, no GLASS-OK, no guided.txt, no events. Way back passed in 46 s; phone-state: android, adb device; idle-android passes. Suite not read: no login. What it shows for the next run: the ok must reach the run within about 60 s of the ask. Material: ~/lab-material/walleye/touch-guided-20261202-182503/ (dmesg.txt, input-devices.txt, run30.log).
+
+About
+: walleye-bootimage
+
+
+<a id="walleye-touch-guided-run-30-author-witness-kernel-log-only"></a>
+### walleye-touch-guided-run-30-author-witness-kernel-log-only
+
+Date
+: 2026-12-02
+
+Brief
+: Run 30 witnessed by the author (one photo, via Top): only the kernel log in the small font, last line crng init done at 29.22 s; no guided-test words - he had not seen the test
+
+Question
+: What was on the glass during run 30?
+
+Found
+: The author, 2026-12-02 about 18:29, relayed by the Top with one photo: 'i havent seen the test, here is what was on the screen'. The photo shows the fbcon kernel log, small font, upper-middle of the panel: walleye-display insmods under /lib/modules/7.3.0-proven-2 (ubwc_config, llcc-qcom, msm, panel-samsung-s6e3fa5, rmi_core, rmi_i2c) each ok; msm_dpu bound dsi; no GPU device was found; Synaptics S3708AR as input2; walleye-display: modules done; Console: switching to colour frame buffer device 135x120; fb0 msmdrmfb; four gcc-msm8998 sync_state pending lines at 16.35 s; last line random: crng init done at 29.22 s. No guided-test words, no OpenRC, no login. Read against the run: the lines equal the saved dmesg (same release, same order); the boot did not hang - the shell answered and the ask was open; this procedure boots the ramdisk only and never enters the root, so no OpenRC or login is expected; the words are drawn only after the ask is answered, and his ok came after the window (research walleye-touch-guided-run-30-no-answer-glass-not-drawn). The screen stopping at 29 s is the kernel having nothing more to say, not a stop of the phone. Photo: ~/lab-material/walleye/touch-guided-20261202-182503/author-photo-screen-at-29s.jpg (mode 600, never in git).
 
 About
 : walleye-bootimage
