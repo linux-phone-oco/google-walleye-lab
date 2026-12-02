@@ -18700,7 +18700,7 @@ Note
 : Found by run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): kernel 7.3.0-proven-1 runs, the root's mark names topic/pmic-wdt-wake-in-suspend. Read where the root's mark comes from (health.env / composed_kernel_mark) and make the pack take it from the proven list. Also from that run: lpoco-awake is not in the root (awake-* fail), rmtfs failed and neard crashed at boot.
 
 Blocked by
-: walleye-root-carries-lpoco-awake
+: walleye-proven-1-root-repacked-with-proven-tag
 
 About
 : walleye-bootimage
@@ -18738,6 +18738,31 @@ Needs
 
 Proof
 : tests/host/osfact-health-in-root.sh (or a new host test), failing first on today's pack: the root holds lpoco-awake and its service linked into the default runlevel; then the next root-health run's report has both awake checks pass
+
+Rank
+: 8
+
+
+<a id="walleye-proven-1-root-repacked-with-proven-tag"></a>
+### proven/1's pack rebuilt with #1766's [layer.kernel] tag, so the root's composition names int/walleye/proven/v7.3/1
+
+Status
+: open
+
+Note
+: Coordinator 2026-12-02: lpoco-awake has no OpenRC form yet (research walleye-root-awake-has-no-openrc-form, #1768), so the tag repack goes alone; a second repack takes lpoco-awake when lab-tools delivers it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: tests/host/layer-kernel-tag-is-proven.sh and osfact-health-in-root.sh pass on the new pack, two packs equal; the packed root's composition file names int/walleye/proven/v7.3/1; [images.proven-1]'s root sha256s updated
 
 Rank
 : 8
