@@ -3,7 +3,7 @@
 # checks and the manifest's [health] as health.env, so the root runs the suite after every boot (item walleye-composed-base-health-in-root; docs decision
 # 2026-12-01-bringup-on-the-composed-base, point 3). Name it with health/suite: --with health/suite,lab/health.
 # Sources: the folder and the words of the files are lab-tools devlab/src/suite.rs (device_checks: usr/lib/lpoco-health/device/LAYER/NAME.sh; `suite put`'s health.env) and
-# manifest/src/lib.rs Health::env (single-quoted words, the keys below, [hear]'s defaults -40 dBFS and 25%). The three checks are copies of tests/health/base/composed-base.sh,
+# manifest/src/lib.rs Health::env (single-quoted words, the keys below, [hear]'s defaults -40 dBFS and 25%). The two checks are copies of tests/health/base/ (composed-base is lpoco-health's own 96-composed-base.sh, which reads COMPOSED_KERNEL_MARK below),
 # kernel-from-proven-list.sh and touch-axes.sh, kept equal by tests/host/osfact-health-in-root.sh (osfact has no way yet to take a lab's check folder: a lab-tools row asks for it). health.env is
 # device.toml's [health] and [device] codename; the test reads them from device.toml and refuses a line that differs.
 for = "the lab's part of the phone's health: walleye's own checks and the manifest's [health], beside the commons suite"
@@ -28,63 +28,11 @@ SUSPEND_STOP=''
 SUSPEND_TRACE_DYNDBG=''
 SUSPEND_TRACE_IRQ=''
 AWAKE_GATES=''
-COMPOSED_KERNEL_MARK=''
+COMPOSED_KERNEL_MARK='-proven-'
 TEST_TONE_DBFS='-40'
 TEST_VOLUME='25%'
-PIECE_FILES='/usr/lib/lpoco-health/device/base/composed-base.sh /usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh /usr/lib/lpoco-health/device/base/touch-axes.sh'
+PIECE_FILES='/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh /usr/lib/lpoco-health/device/base/touch-axes.sh'
 """
-
-[[file]]
-path = "usr/lib/lpoco-health/device/base/composed-base.sh"
-content = '''
-#!/bin/sh
-# walleye's own check: the running image is the composed base - the last proven composition plus what this boot adds
-# (docs decision 2026-12-01-bringup-on-the-composed-base). It passes when (1) the kernel is walleye's one kernel, built
-# from int/walleye/proven/v7.3/N (its release ends in -proven-N), (2) the root says what it composes, in the file osfact
-# writes into it (lab-tools backlog osfact-image-says-its-composition): a line "kernel TAG" and one line
-# "part NAME RUN" per part, RUN the run that proved it or "unproven", and (3) the kernel line names the same N.
-# A part that is unproven is the one this boot brings up: named in the detail, it does not fail the check (one part
-# at a time is how the base grows); two or more unproven parts fail it (a bring-up adds one part to the last proven
-# composition). That every proven part still works is the parts' own checks and the lab's watch, not this one.
-# Fails on every image until osfact writes the file and walleye boots its proven list (items walleye-proven-list,
-# walleye-composed-base-health-in-root): the failing test of the composed-base research.
-. "${LPOCO_HEALTH_LIB:-/usr/lib/devlab/health/lib.sh}"
-root="${LPOCO_HEALTH_ROOT:-}"
-file="$root/usr/share/osfact/composition"
-rel=$(cat "$root/proc/sys/kernel/osrelease" 2>/dev/null)
-if [ -z "$rel" ]; then
-	say composed-base kernel skip "no /proc/sys/kernel/osrelease to read (not known yet)"
-	exit 0
-fi
-if [ ! -r "$file" ]; then
-	say composed-base kernel fail "the root says no composition (no /usr/share/osfact/composition): not the composed base; release $rel"
-	exit 0
-fi
-n=
-case "$rel" in
-*-proven-[0-9]*) n=${rel##*-proven-} ;;
-esac
-if [ -z "$n" ]; then
-	say composed-base kernel fail "release $rel is not walleye's one kernel (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)"
-	exit 0
-fi
-tag=$(grep '^kernel ' "$file" | cut -d' ' -f2)
-case "$tag" in
-*/"$n") ;;
-*)
-	say composed-base kernel fail "release $rel runs, but the root says it composes kernel ${tag:-none}"
-	exit 0
-	;;
-esac
-parts=$(grep '^part ' "$file" | cut -d' ' -f2 | tr '\n' ' ')
-new=$(grep '^part [^ ]* unproven$' "$file" | cut -d' ' -f2 | tr '\n' ' ')
-count=$(grep -c '^part [^ ]* unproven$' "$file")
-if [ "$count" -gt 1 ]; then
-	say composed-base kernel fail "more than one unproven part on the base: ${new% } (one part at a time; parts: ${parts% })"
-	exit 0
-fi
-say composed-base kernel pass "kernel $tag; parts: ${parts% }${new:+; brought up now: ${new% }}"
-'''
 
 [[file]]
 path = "usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh"

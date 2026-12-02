@@ -1,7 +1,7 @@
 #!/bin/sh
 # walleye-debian-root-deb-parts, run on the lab host: the Debian twin of osfact-alpine-profile.sh (decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure, docs).
 # Does walleye's root pack, from lab-tools' ONE Debian distribution file (osfact/distributions/debian/distribution.toml) plus the same parts the Alpine root
-# is packed from (core, modem, nfc, lab/usb-access, lab/console-font, lab/health, and the commons' qcom/modem-userland and health/suite), with walleye's
+# is packed from (core, modem, nfc, lab/usb-access, console/readable, lab/health, and the commons' qcom/modem-userland and health/suite), with walleye's
 # kernel, device layer and our own packages (lpoco-health, lpoco-console-scale, neard: none is in Debian trixie) given as .deb parts in BUILT?
 # Passes only when (1) no part composed here writes a file only OpenRC reads (etc/conf.d/, etc/init.d/, etc/runlevels/): a part is base-neutral,
 # (2) `osfact pack now` built its root twice equal (its line "built twice: equal") and two packs agree on rootfs.img, boot.img and root.tar.gz,
@@ -16,7 +16,7 @@
 # Environment: OSFACT (an osfact binary), LAB_TOOLS (a lab-tools checkout), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb and the .deb parts), OUT (a new or empty folder).
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-debian-root-deb-parts root $2"; [ "$1" = pass ]; exit $?; }
-set -- "$HERE"/parts/core.toml "$HERE"/parts/modem.toml "$HERE"/parts/nfc.toml "$HERE"/parts/lab/usb-access.toml "$HERE"/parts/lab/console-font.toml "$HERE"/parts/lab/health.toml
+set -- "$HERE"/parts/core.toml "$HERE"/parts/modem.toml "$HERE"/parts/nfc.toml "$HERE"/parts/lab/usb-access.toml "$HERE"/parts/lab/health.toml
 # (1) needs only this lab's parts: it is decided before any build
 OPENRC_ONLY=$(grep -HE '^path *= *"etc/(conf\.d|init\.d|runlevels)/' "$@")
 [ -z "$OPENRC_ONLY" ] || say fail "a part writes a file only OpenRC reads: $OPENRC_ONLY"
@@ -25,7 +25,7 @@ DISTRO="$LAB_TOOLS/osfact/distributions/debian/distribution.toml"
 [ -f "$DISTRO" ] && [ -d "$LAB_TOOLS/parts" ] || say fail "LAB_TOOLS has no osfact/distributions/debian/distribution.toml and parts/"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 for n in 1 2; do
-  "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$LAB_TOOLS" --with core,modem,nfc,lab/usb-access,lab/console-font,lab/health --built "$BUILT" --out "$OUT/pack$n" > "$OUT/pack$n.log" 2>&1 || say fail "pack $n stopped: see $OUT/pack$n.log"
+  "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$LAB_TOOLS" --with core,modem,nfc,lab/usb-access,console/readable,lab/health --built "$BUILT" --out "$OUT/pack$n" > "$OUT/pack$n.log" 2>&1 || say fail "pack $n stopped: see $OUT/pack$n.log"
   grep -q '^built twice: equal$' "$OUT/pack$n.log" || say fail "pack $n did not build its root twice equal"
 done
 for f in rootfs.img boot.img root.tar.gz; do

@@ -25,7 +25,7 @@ conveyor. Start with `AGENTS.md`; ask the base with `tad q phone-stands` and `ta
 | `kernel/` | what the kernel is made of; becomes `topics.toml`, the list the test kernel is assembled from |
 | `dt/` | device-tree sources; moving to kernel branches |
 | `rootfs/` | the Alpine root filesystem: packages, pins, runlevels, overlay |
-| `parts/` | osfact parts of this phone (`core`, `modem`, `nfc`, `lab/usb-access`, `lab/console-font`): what one piece of an image needs, named by path; `osfact pack now --with` names them |
+| `parts/` | osfact parts of this phone (`core`, `modem`, `nfc`, `lab/usb-access`, `lab/health`; the console font is the commons part `console/readable`): what one piece of an image needs, named by path; `osfact pack now --with` names them |
 | `provision/` | what a freshly flashed phone is given |
 | `tests/` | checks by where they run: CI, the lab machine, the phone; and the phone's reports |
 | `research/` | the material behind research rows, `research/ABOUT/DATE/` |

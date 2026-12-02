@@ -13888,3 +13888,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-proven-2-repack"></a>
+### walleye: proven/2 repacked from one parts list, with awake, console/readable and the mark
+
+Entry date
+: 2026-12-02
+
+Done
+: Test first: tests/host/proven-parts-one-list.sh failed on the run-28 pack (lab/console-font, no health/awake). Then osfact_proven_with in tests/host/osfact-pack-env.sh, device.toml composed_kernel_mark (schema pin lpoco-lab-v0.59.25), parts/lab/health.toml without composed-base and with COMPOSED_KERNEL_MARK, composed-base.sh and its selftest removed, parts/lab/console-font.toml retired, proven-2/pack.sh sourcing the list; osfact 0.26.4 on lab-tools tag osfact-v0.30.2 packed twice equal (rootfs.img 12cb9b40, root.tar.gz 3cf1265f). Passing: proven-parts-one-list, proven-2-image, osfact-health-in-root, osfact-alpine-profile, osfact-root-health-read, osfact-switch-root-plan, layer-kernel-tag-is-proven. osfact-debian-profile still fails its step 1 (usb-access writes etc/conf.d/dnsmasq: its own item walleye-usb-access-base-neutral).
+
+Considered
+: A [proven] table in device.toml (lpoco-lab 0.59.25 refuses it); the lab-tools part rename bump (walleye-lab-tools-part-rename) is not needed for this schema pin move.
+
+Rejected
+: Keeping the list typed in pack.sh; a Python or Rust tool for a list of eight words.
+
+About
+: walleye-bootimage

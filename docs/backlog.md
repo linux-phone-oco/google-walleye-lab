@@ -18831,7 +18831,7 @@ Status
 : in-progress
 
 Note
-: Run 28 on proven-2: release exact, wake_lock file exists; left for the builder: repack with health/awake in --with (proven-2/pack.sh lacks it) and declare [health] composed_kernel_mark = -proven- in device.toml, then one more keeper root run (research walleye-proven-2-root-run-28-wakelock-file-exists-awake-not-in-pack)
+: Run 28 on proven-2: release exact, wake_lock file exists. Repacked 2026-12-02 (item walleye-proven-2-repack-awake-and-mark, done): root.tar.gz 3cf1265f has health/awake, console/readable and health.env COMPOSED_KERNEL_MARK=-proven-; device.toml declares composed_kernel_mark. Left: one keeper root run on proven-2 (WALLEYE_BOOT_IMAGE=proven-2); composed-base (lpoco-health's), awake-wakelock-held, awake-service-active and console-readable should pass.
 
 Blocked by
 : walleye-proven-2-repack-awake-and-mark
@@ -18856,10 +18856,10 @@ Rank
 ### proven/2 repacked with health/awake, and device.toml [health] composed_kernel_mark = "-proven-" (lpoco-health's 96-composed-base.sh, walleye's own copy dropped); one parts list for every proven image
 
 Status
-: open
+: done
 
 Note
-: From run 28 (PR 1778): proven/2's pack.sh --with lacked health/awake (it was added to proven/1's pack only, #1772), and composed-base skipped with no composed_kernel_mark. Takes in walleye-composed-base-check-from-lpoco-health (the mark and the local copy's drop). The class: each proven image's parts were typed per image and drifted; one list (in device.toml or osfact's plan, Rust or one osfact call per ideal-agent 0.3.75, not a shell script) ends it. | The Top 2026-12-02, on run 28's font finding (#1780): the console font is NOT fixed by linking consolefont=ter-v32n into OpenRC's boot runlevel. The parts list takes the commons part console/readable (lpoco-console-scale: Terminus size from the panel's own mm at boot; decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot) in place of lab/console-font, its service enabled by name through osfact's init adapter, not an OpenRC-only runlevel link (decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure; practice 46: ask osfact's model/record first, tad q tools --project lab-tools). If console/readable cannot be composed into walleye's root as it stands, that is a gap for the Top, not a workaround here.
+: Done 2026-12-02: proven/2's root repacked (rootfs.img 12cb9b40, root.tar.gz 3cf1265f, boot.img unchanged) from the one proven list (decision 2026-12-02-walleye-one-proven-parts-list-in-the-pack-env): console/readable in place of lab/console-font, health/awake in; [health] composed_kernel_mark = -proven- (lpoco-lab-v0.59.25 schema); walleye's composed-base.sh and its selftest dropped. Proof: tests/host/proven-parts-one-list.sh failed first on the run-28 pack, now passes; osfact-health-in-root, alpine-profile, root-health-read, switch-root-plan, proven-2-image pass. Open for lab-tools: osfact cannot name an image's parts (the list stays in a shell file). Next: the keeper's root run (walleye-proven-2-release-mark-and-wakelocks).
 
 About
 : walleye-bootimage

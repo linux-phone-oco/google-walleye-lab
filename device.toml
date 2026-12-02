@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.55.16/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.59.25/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema, CI reads the file with that release.
 # This phone's manifest - the only file a new phone's lab needs to say. Every tool reads it:
 # lpoco lab (linux-phone-oco/lab-tools) finds it like cargo finds Cargo.toml, or by --device.
@@ -52,7 +52,8 @@ battery_floor_mv = 3700            # no try starts below this battery voltage (t
 battery_source = "fastboot-getvar" # how it is read; battery-ok.sh reads adb dumpsys first while Android runs, the same voltage
 sound_cards = []                   # names as /proc/asound/cards shows them, e.g. ["POCO X3"]
 checks = "tests/health"            # this phone's own checks, beside the generic ones
-absent = ["jack"]                   # the Pixel 2 has no headphone jack; the rest is not measured yet
+composed_kernel_mark = "-proven-"  # the release of walleye's one kernel ends in this mark and the number N of its proven tag: lpoco-health's 96-composed-base.sh reads it (research walleye-run-27-composed-base-reads-the-scm-suffix)
+absent = ["jack"]                 # the Pixel 2 has no headphone jack; the rest is not measured yet
                                    #   camera, jack, display, touchscreen, haptics, sensors, usb-otg
 gaps = []                          # components never working yet (docs component ids): measured, not ill health
 known_failed_units = []            # units known to fail here, each with its reason beside it
@@ -86,7 +87,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/walleye/proven/v7.3/2"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
+tag = "int/walleye/proven/v7.3/2"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "build/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
@@ -416,8 +417,8 @@ boot_wait = 10   # as touch-composed
 
 # The proven/2 image (item walleye-proven-2-release-mark-and-wakelocks; research walleye-run-27-composed-base-reads-the-scm-suffix): proven/1's kernel with two changes, the tag int/walleye/proven/v7.3/2 of the list proven (the six proven topics and topic/walleye-pm-wakelocks, one defconfig commit, CONFIG_PM_WAKELOCKS=y; trying until a root run passes awake-wakelock-held).
 # The release is exactly 7.3.0-proven-2: CONFIG_LOCALVERSION="-proven-2" and LOCALVERSION_AUTO off in the config (research/walleye-bootimage/2026-12-02-proven-2/release.config), and every make in the tree runs with LOCALVERSION set and empty (else setlocalversion adds a "+"), so lpoco-health 96-composed-base.sh reads N=2.
-# Image.gz b46580b1, dtb 5d1d1d01 (proven/1's: the tree's dts are equal, only defconfig changed), ramdisk cf56dd15 (17 modules under /lib/modules/7.3.0-proven-2; research/.../2026-12-02-proven-2/ramdisk-steps.sh.txt, the files of proven/1's ramdisk). Root: `osfact pack now` 0.26.4 as proven/1's last (health/awake included, parts at tag osfact-v0.30.1) with the composition naming the tag /2: rootfs.img 757df8d2 and root.tar.gz 947a838d, two packs equal. Parts and packs in ~/Projects/walleye-build/proven-2 (SHA256SUMS, pack.sh).
-# NEVER BOOTED: NOT KNOWN YET (one keeper root run: composed-base and awake-wakelock-held pass).
+# Image.gz b46580b1, dtb 5d1d1d01 (proven/1's: the tree's dts are equal, only defconfig changed), ramdisk cf56dd15 (17 modules under /lib/modules/7.3.0-proven-2; research/.../2026-12-02-proven-2/ramdisk-steps.sh.txt, the files of proven/1's ramdisk). Root: `osfact pack now` 0.26.4 as proven/1's last (health/awake included, parts at tag osfact-v0.30.1) with the composition naming the tag /2: rootfs.img 757df8d2 and root.tar.gz 947a838d, two packs equal; repacked (item walleye-proven-2-repack-awake-and-mark; run 28 found health/awake missing and the font unset) from the lab's one proven list (tests/host/osfact-pack-env.sh osfact_proven_with: console/readable in place of lab/console-font, health/awake in; parts at tag osfact-v0.30.2): rootfs.img 12cb9b40 and root.tar.gz 3cf1265f, boot.img unchanged, two packs equal, composed_kernel_mark -proven- in its health.env. Parts and packs in ~/Projects/walleye-build/proven-2 (SHA256SUMS, pack.sh).
+# The repacked root is NOT BOOTED yet: NOT KNOWN YET (one keeper root run: composed-base, awake-wakelock-held, awake-service-active and console-readable pass).
 [images.proven-2]
 path = "images-proven-2/boot-proven-2.img"
 kernel_tag = "int/walleye/proven/v7.3/2"
