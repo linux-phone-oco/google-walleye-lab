@@ -18887,10 +18887,7 @@ Status
 : open
 
 Note
-: Builder 2026-12-02: the composition's RUN is the part file's own proven key. walleye's parts can carry it; the commons' health/suite, health/awake, console/readable cannot from walleye (no device-side record; a device never shadows a commons part). Not bent around: the whole change (run 26/29 on every part, nfc/modem/qcom leave the list, one repack) waits for that osfact way. Decision text unchanged.
-
-Waits
-: lab-tools: osfact-device-proven-composition (docs #1212, rank 10): the device's declaration names each image's parts with their proving runs, commons parts included
+: Builder 2026-12-02: the composition's RUN is the part file's own proven key. walleye's parts can carry it; the commons' health/suite, health/awake, console/readable cannot from walleye (no device-side record; a device never shadows a commons part). Not bent around: the whole change (run 26/29 on every part, nfc/modem/qcom leave the list, one repack) waits for that osfact way. Decision text unchanged. | Unblocked (orchestration 2026-12-02, lab-tools #727): osfact 0.31.0 takes [[composition]] distribution with [[composition.part]] name, run in device.toml, commons parts included. First bump bin/install-osfact.sh to 0.31.0. A misspelled distribution is dropped silently until osfact-composition-unknown-distribution-refused lands: the host test checks the packed composition names the distribution and every part's run.
 
 About
 : walleye-bootimage
