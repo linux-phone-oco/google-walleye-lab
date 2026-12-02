@@ -24,5 +24,5 @@ done
 printf '%s\n' "$out" | grep -E '^ *(step|check) [0-9]+:' | tail -n1 | grep -q "come back to the known good" || say fail "the way back is not the last step of the dry run"
 t=$(cargo test --locked --manifest-path procedures/steps/Cargo.toml proven_health 2>&1) || say fail "the steps crate's proven_health tests fail: $(echo "$t" | grep -E 'FAILED|panicked|error' | head -n3 | tr '\n' '|')"
 n=$(printf '%s\n' "$t" | sed -n 's/^test result: ok\. \([0-9][0-9]*\) passed.*/\1/p' | head -n1)
-[ "${n:-0}" -ge 10 ] || say fail "the proven_health tests ran ${n:-0} tests, want at least 10 (the verdict, the one line, the walkthrough)"
-say pass "the dry run walks the steps in order with the way back last; $n proven_health tests pass (the verdict, the one-line checks, the walkthrough on a stand-in shell)"
+[ "${n:-0}" -ge 20 ] || say fail "the proven_health tests ran ${n:-0} tests, want at least 20 (the verdict, the short commands, the walkthroughs, a command not answered)"
+say pass "the dry run walks the steps in order with the way back last; $n proven_health tests pass (the verdict, the short commands, the walkthroughs on a stand-in shell, a command not answered kept)"

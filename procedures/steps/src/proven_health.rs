@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The proven/1 health run (item walleye-proven-list; decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list; research walleye-proven-1-image-built):
 //! the image of the list proven ([images.proven-1], UFS off by the gate) is booted ONCE from memory by the library's group `steps::phone_ready(kernel)` (nothing flashed), and over its telnet the lab runs
-//! its own health checks from the lab's copies - tests/health/base/kernel-from-proven-list.sh and display-boot-clean.sh - as ONE line (the image restarts itself after its window, device.toml
-//! `self_reboot_window`, so the reads are few and early). Each `pass|fail|skip TEST COMPONENT detail` line is kept (checks.txt). The root's own suite output (rc-status, /var/lib/lpoco-health) is read after them and kept
+//! its own health checks from the lab's copies - tests/health/base/kernel-from-proven-list.sh and display-boot-clean.sh - each as its OWN short command, the lib once before them (the image restarts itself after its window, device.toml
+//! `self_reboot_window`, so the reads are few and early; one line of 1.3 kB was not answered: [`MAX_COMMAND`]). Each `pass|fail|skip TEST COMPONENT detail` line is kept (checks.txt). The root's own suite output (rc-status, /var/lib/lpoco-health) is read after them and kept
 //! (root.txt): the root's report is written once the service has settled, so it is read at the end of the window, and what it does not say is not known yet.
 //! The verdict is [`judge`]: pass only when every check run said pass; a skip or a missing line is not known yet, never a pass. The way back is the library's `steps::leave_known_good`, last.
 //!
@@ -43,8 +43,9 @@ pub const CHECKS: [Check; 2] = [
 pub const NO_CHECK_YET: [&str; 1] = ["touch"];
 
 /// The files of the run's folder; an earlier run of the day's are forgotten at the start (a stale answer is never this run's).
-pub const STALE: [&str; 5] = [
+pub const STALE: [&str; 6] = [
     "checks.txt",
+    "partial.txt",
     "dmesg.txt",
     "root.txt",
     "verdict.txt",
@@ -86,17 +87,29 @@ pub fn one_line(script: &str) -> Result<String, String> {
     Ok(out)
 }
 
-/// The one command that runs the checks: [`lib`], then each check's lines in a subshell of its own (an `exit 0` of a check ends it, never the telnet shell).
-/// A check with no line left to run is an error: nothing would be measured.
-pub fn health_command(scripts: &[&str]) -> Result<String, String> {
+/// The longest command (characters) sent to the image's shell in one line. The first real run sent the lib and both checks as one line of 1.3 kB and nothing was answered within 30 s; the shell is busybox ash with line
+/// editing, whose line is 1024 characters by default (NOT KNOWN YET on this image), and no command any procedure sent before was longer than about 700 (nfc_boot's open read). The line the lab sends adds about 40 more.
+pub const MAX_COMMAND: usize = 700;
+
+/// The commands that run the checks, each its own line: [`lib`] first (defined once in the shell), then each check's lines in a subshell of its own (an `exit 0` of a check ends it, never the telnet shell).
+/// A check with no line left to run is an error: nothing would be measured; so is a command over [`MAX_COMMAND`]: it would not be sent.
+pub fn health_commands(scripts: &[&str]) -> Result<Vec<String>, String> {
     if scripts.is_empty() {
         return Err("no check to run".into());
     }
-    let mut command = lib();
+    let mut commands = vec![lib()];
     for s in scripts {
-        command.push_str(&format!("; ({})", one_line(s)?));
+        commands.push(format!("({})", one_line(s)?));
     }
-    Ok(command)
+    for c in &commands {
+        if c.len() > MAX_COMMAND {
+            return Err(format!(
+                "a command of {} characters is over the {MAX_COMMAND} the image's shell is sent: {c}",
+                c.len()
+            ));
+        }
+    }
+    Ok(commands)
 }
 
 /// What one health line said.
@@ -424,17 +437,83 @@ impl ProvenHealth {
                         .map_err(|e| format!("{}: {e}", path.display()))?,
                 );
             }
-            let command = health_command(&scripts.iter().map(String::as_str).collect::<Vec<_>>())?;
-            let wait = Duration::from_secs(n.s.read_wait);
-            let mut sh = n.lab.shell_when_up()?;
-            let text = sh.run(&command, wait)?;
-            n.lab.save("checks.txt", &crate::touch::redact(&text))?;
-            let judged = judge(&Self::tests(), &text);
-            n.lab.save("verdict.txt", &judged.said())?;
-            println!("  {}", judged.said().replace('\n', "\n  "));
-            let dmesg = n.lab.read_dmesg(&mut sh, wait)?;
+            let commands =
+                health_commands(&scripts.iter().map(String::as_str).collect::<Vec<_>>())?;
+            let wait = Duration::from_secs(n.s.check_wait);
+            let mut sh = match n.lab.shell_when_up() {
+                Ok(sh) => sh,
+                Err(e) => {
+                    n.lab.save("partial.txt", &format!("no shell: {e}"))?;
+                    return Err(e);
+                }
+            };
+            let mut text = String::new();
+            let mut unanswered: Vec<String> = Vec::new();
+            for (i, command) in commands.iter().enumerate() {
+                let (lines, ended) = sh.run_partial(command, wait)?;
+                for l in &lines {
+                    text.push_str(l);
+                    text.push('\n');
+                }
+                n.lab.save("checks.txt", &crate::touch::redact(&text))?; // kept as it comes: a later command that hangs loses nothing
+                if ended {
+                    continue;
+                }
+                unanswered.push(format!(
+                    "command {} of {} ({} characters) was not answered within {} s; {} line(s) came (kept in checks.txt)",
+                    i + 1,
+                    commands.len(),
+                    command.len(),
+                    wait.as_secs(),
+                    lines.len()
+                ));
+                // the shell may hold a half line: the rest goes on a new connection, the lib sent again there
+                match n.lab.shell_that_answers().and_then(|mut f| {
+                    f.run(&commands[0], wait)?;
+                    Ok(f)
+                }) {
+                    Ok(f) => sh = f,
+                    Err(e) => {
+                        unanswered.push(format!(
+                            "no new connection takes the lib: {e}; the rest of the checks were not run"
+                        ));
+                        break;
+                    }
+                }
+            }
+            let mut said = judge(&Self::tests(), &text).said();
+            let mut dmesg = None;
+            if !unanswered.is_empty() {
+                let probe = match n
+                    .lab
+                    .shell_that_answers()
+                    .and_then(|mut f| f.run("cat /proc/uptime", wait))
+                {
+                    Ok(up) => format!("a new connection answers; uptime {}", up.trim()),
+                    Err(e) => format!("no new connection answers: {e}"),
+                };
+                unanswered.push(probe);
+                n.lab.save("partial.txt", &unanswered.join("\n"))?;
+                said = format!(
+                    "verdict not known yet: a command was not answered (never a pass)\n{}\n{}",
+                    unanswered.join("\n"),
+                    said.lines().skip(1).collect::<Vec<_>>().join("\n")
+                );
+                dmesg = n.lab.read_dmesg(&mut sh, wait).ok();
+            }
+            n.lab.save("verdict.txt", &said)?;
+            println!("  {}", said.replace('\n', "\n  "));
+            let dmesg = match dmesg {
+                Some(d) => d,
+                None if unanswered.is_empty() => n.lab.read_dmesg(&mut sh, wait)?,
+                None => String::new(),
+            };
             if dmesg.trim().is_empty() {
-                return Err("the shell answered, but dmesg is empty".into());
+                return if unanswered.is_empty() {
+                    Err("the shell answered, but dmesg is empty".into())
+                } else {
+                    Ok(()) // the account is kept in partial.txt; the verdict step stops the run
+                };
             }
             n.lab.save("dmesg.txt", &crate::touch::redact(&dmesg))
         }
@@ -475,6 +554,12 @@ impl ProvenHealth {
     pub fn the_verdict_is_pass(&self) -> impl FnOnce() -> Done + 'static {
         let n = self.clone();
         move || {
+            if let Ok(why) = std::fs::read_to_string(n.s.out.join("partial.txt")) {
+                return Err(format!(
+                    "not known yet: a command of the checks was not answered; {}",
+                    why.lines().next().unwrap_or("see partial.txt")
+                ));
+            }
             let path = n.s.out.join("checks.txt");
             let text = std::fs::read_to_string(&path)
                 .map_err(|e| format!("{}: {e}: the checks were not run", path.display()))?;
@@ -594,29 +679,45 @@ mod tests {
         );
     }
 
+    /// The first real run (2026-12-02): the lib and both checks in ONE line of 1.3 kB were not answered within 30 s and nothing came back. The image's shell is busybox ash with line editing, whose line is 1024 characters
+    /// by default (CONFIG_FEATURE_EDITING_MAX_LEN; NOT KNOWN YET on this image: its config is not read), and no command any procedure sent before was longer than about 700. So each command is short: the lib once, then each check.
     #[test]
-    fn a_check_is_one_line_the_shell_parses_and_ends_only_its_own_subshell() {
-        for (name, script) in [("kernel", KERNEL), ("display", DISPLAY)] {
-            let c = health_command(&[script]).unwrap();
-            assert!(!c.contains('\n') && !c.contains("lib.sh"), "{name}: {c}");
-            assert!(
-                c.starts_with("say() {") && c.contains("klog() { dmesg; }"),
-                "{c}"
-            );
+    fn each_command_is_short_one_line_and_the_shell_parses_it() {
+        let cmds = health_commands(&[KERNEL, DISPLAY]).unwrap();
+        assert_eq!(cmds.len(), 3, "the lib, then each check");
+        assert!(cmds[0].starts_with("say() {") && cmds[0].contains("klog() { dmesg; }"));
+        assert!(
+            cmds[1].contains("kernel-from-proven-list") && cmds[2].contains("display-boot-clean")
+        );
+        for c in &cmds {
+            assert!(c.len() <= MAX_COMMAND, "{} characters: {c}", c.len());
+            assert!(!c.contains('\n') && !c.contains("lib.sh"), "{c}");
             let parsed = std::process::Command::new("sh")
                 .arg("-n")
                 .arg("-c")
-                .arg(&c)
+                .arg(c)
                 .output()
                 .unwrap();
             assert!(
                 parsed.status.success(),
-                "{name}: {}",
+                "{c}: {}",
                 String::from_utf8_lossy(&parsed.stderr)
             );
         }
-        assert!(health_command(&[]).is_err());
-        assert!(health_command(&["# only a comment\n. /x/lib.sh\n"]).is_err());
+        assert!(
+            !cmds[1].contains("say() {") && !cmds[2].contains("say() {"),
+            "the lib is sent once"
+        );
+        assert!(
+            cmds.join("; ").len() > MAX_COMMAND,
+            "joined, they would be over the limit again"
+        );
+        assert!(health_commands(&[]).is_err());
+        assert!(health_commands(&["# only a comment\n. /x/lib.sh\n"]).is_err());
+        let long = format!("echo {}", "x".repeat(MAX_COMMAND));
+        assert!(health_commands(&[&long])
+            .unwrap_err()
+            .contains("characters"));
         assert!(one_line("echo a # why").is_err());
         assert!(one_line("cat <<EOF").is_err());
     }
@@ -630,7 +731,7 @@ mod tests {
             &dir.join("dmesg"),
             &format!("#!/bin/sh\ncat <<'EOF'\n{dmesg}\nEOF\n"),
         );
-        let command = health_command(&[KERNEL, DISPLAY]).unwrap();
+        let command = health_commands(&[KERNEL, DISPLAY]).unwrap().join("; ");
         let out = std::process::Command::new("sh")
             .arg("-c")
             .arg(&command)
@@ -808,6 +909,7 @@ mod walkthrough {
         s.out_given = Some(out.clone());
         s.out = out.clone();
         s.read_wait = 5;
+        s.check_wait = 1;
         s.device_wait = 3;
         s.root_poll = 1;
         s.self_reboot_window = 180;
@@ -816,15 +918,17 @@ mod walkthrough {
         (ProvenHealth::new(s), out)
     }
 
-    const PASS: &str = "pass kernel-from-proven-list kernel release 7.3.0-proven-1-00023-g20c66a9f6063\npass display-boot-clean display smmu faults 0, pixel rcg warnings 0, dsi dma timeouts 0, autorefresh failures 0";
-    const FAIL: &str = "pass kernel-from-proven-list kernel release 7.3.0-proven-1-00023-g20c66a9f6063\nfail display-boot-clean display smmu faults 3, pixel rcg warnings 0, dsi dma timeouts 0, autorefresh failures 0";
     const ROOT_LATE: &str = "---uptime\n152.40 300.00\n---rc-status\nRunlevel: default\n---files\ntotal 0\n---latest\ncat: can't open '/var/lib/lpoco-health/latest.jsonl': No such file or directory\n---boot-log\n---end";
 
-    fn phone(checks: &'static str) -> u16 {
+    /// A stand-in shell: the lib command answers nothing, each check its own text, the root read and the uptime theirs.
+    fn phone_of(kernel: &'static str, display: &'static str) -> u16 {
         fake::phone(
             vec![
                 ("---uptime", ROOT_LATE),
-                ("klog()", checks),
+                ("cat /proc/uptime", "152.40 300.00"),
+                ("klog()", ""),
+                ("kernel-from-proven-list", kernel),
+                ("display-boot-clean", display),
                 ("dmesg", "[    0.0] Linux version 7.3.0-proven-1"),
                 ("echo up-", "up-42"),
             ],
@@ -832,9 +936,14 @@ mod walkthrough {
         )
     }
 
+    const KERNEL_PASS: &str =
+        "pass kernel-from-proven-list kernel release 7.3.0-proven-1-00023-g20c66a9f6063";
+    const DISPLAY_PASS: &str = "pass display-boot-clean display smmu faults 0, pixel rcg warnings 0, dsi dma timeouts 0, autorefresh failures 0";
+    const DISPLAY_FAIL: &str = "fail display-boot-clean display smmu faults 3, pixel rcg warnings 0, dsi dma timeouts 0, autorefresh failures 0";
+
     #[test]
     fn all_pass_is_kept_and_the_verdict_step_passes() {
-        let (h, out) = health("pass", phone(PASS));
+        let (h, out) = health("pass", phone_of(KERNEL_PASS, DISPLAY_PASS));
         h.the_health_checks_are_run()().unwrap();
         h.the_roots_own_suite_is_read()().unwrap();
         h.the_verdict_is_pass()().unwrap();
@@ -855,7 +964,7 @@ mod walkthrough {
 
     #[test]
     fn a_fail_is_kept_whole_and_stops_the_run_at_the_verdict_after_the_roots_read() {
-        let (h, out) = health("fail", phone(FAIL));
+        let (h, out) = health("fail", phone_of(KERNEL_PASS, DISPLAY_FAIL));
         h.the_health_checks_are_run()().unwrap();
         h.the_roots_own_suite_is_read()().unwrap();
         let e = h.the_verdict_is_pass()().unwrap_err();
@@ -867,7 +976,7 @@ mod walkthrough {
 
     #[test]
     fn a_shell_that_printed_no_line_is_not_known_yet() {
-        let (h, _) = health("none", phone("sh: say: not found"));
+        let (h, _) = health("none", phone_of("sh: say: not found", "sh: say: not found"));
         h.the_health_checks_are_run()().unwrap();
         let e = h.the_verdict_is_pass()().unwrap_err();
         assert!(e.contains("not known yet"), "{e}");
@@ -879,5 +988,82 @@ mod walkthrough {
         assert!(h.the_verdict_is_pass()()
             .unwrap_err()
             .contains("the checks were not run"));
+    }
+
+    /// Each command is sent alone and bounded by `check_wait`: the checks are sent one after the other, the lib before them.
+    #[test]
+    fn each_check_is_its_own_command_and_the_lib_is_sent_once() {
+        let (h, out) = health("each", phone_of(KERNEL_PASS, DISPLAY_PASS));
+        h.the_health_checks_are_run()().unwrap();
+        let checks = std::fs::read_to_string(out.join("checks.txt")).unwrap();
+        assert_eq!(
+            checks.lines().collect::<Vec<_>>(),
+            [KERNEL_PASS, DISPLAY_PASS]
+        );
+        assert!(!out.join("partial.txt").exists(), "everything answered");
+    }
+
+    /// A check that prints something and then does not end (the stand-in's `?partial=`): what it printed is kept, the unanswered command is said with its length and bound, the shell is asked on a new connection
+    /// (its uptime kept), the lib is sent again there and the next check runs. The run goes on to its own verdict step, which stops: not known yet, never a pass.
+    #[test]
+    fn a_command_not_answered_keeps_what_came_and_what_the_shell_says_then() {
+        let (h, out) = health(
+            "partial",
+            phone_of(KERNEL_PASS, "?partial=sh: a half answer, then silence"),
+        );
+        h.the_health_checks_are_run()().unwrap();
+        let checks = std::fs::read_to_string(out.join("checks.txt")).unwrap();
+        assert!(
+            checks.contains(KERNEL_PASS) && checks.contains("sh: a half answer, then silence"),
+            "{checks}"
+        );
+        let partial = std::fs::read_to_string(out.join("partial.txt")).unwrap();
+        assert!(
+            partial.contains("command 3 of 3")
+                && partial.contains("was not answered within 1 s")
+                && partial.contains("1 line(s) came"),
+            "{partial}"
+        );
+        assert!(
+            partial.contains("uptime 152.40"),
+            "the shell asked on a new connection: {partial}"
+        );
+        assert!(
+            out.join("dmesg.txt").exists(),
+            "the log is kept when the shell still answers"
+        );
+        let verdict = std::fs::read_to_string(out.join("verdict.txt")).unwrap();
+        assert!(verdict.starts_with("verdict not known yet"), "{verdict}");
+        assert!(h.the_verdict_is_pass()()
+            .unwrap_err()
+            .contains("not known yet"));
+    }
+
+    /// Nothing answers a command (the first real run's case): the run folder is not left empty, it says which command and why, and the run stops at its verdict, not here.
+    #[test]
+    fn a_shell_that_answers_no_command_still_leaves_the_run_folder_its_account() {
+        let lib_hangs = fake::phone(vec![("klog()", "?"), ("echo up-", "up-42")], vec![]);
+        let (h, out) = health("silent", lib_hangs);
+        h.the_health_checks_are_run()().unwrap();
+        let partial = std::fs::read_to_string(out.join("partial.txt")).unwrap();
+        assert!(
+            partial.contains("command 1 of 3") && partial.contains("not answered"),
+            "{partial}"
+        );
+        assert!(out.join("checks.txt").exists() && out.join("verdict.txt").exists());
+        assert!(h.the_verdict_is_pass()()
+            .unwrap_err()
+            .contains("not known yet"));
+    }
+
+    /// No shell at all: the error is the step's, and the run folder says so first.
+    #[test]
+    fn no_shell_is_kept_in_the_run_folder_before_the_step_fails() {
+        let (h, out) = health("noshell", fake::closed());
+        let e = h.the_health_checks_are_run()().unwrap_err();
+        assert!(e.contains("no shell"), "{e}");
+        assert!(std::fs::read_to_string(out.join("partial.txt"))
+            .unwrap()
+            .contains("no shell"));
     }
 }
