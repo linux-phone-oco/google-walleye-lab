@@ -18660,3 +18660,31 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-debian-root-deb-parts"></a>
+### walleye packed with osfact's distributions/debian: its device layer and kernel as .deb parts, so osfact 0.28.0 builds walleye's Debian aarch64 root the same bytes twice
+
+Status
+: open
+
+Note
+: Orchestration 2026-12-02 (lab-tools #707, osfact 0.28.0): osfact builds a foreign-arch Debian root reproducibly on CI; walleye's declaration waits on walleye's side: device layer and kernel as .deb parts. Ranked after the UFS stage and the modem on the base (the graph's order), as a second distribution of the same proven base.
+
+Blocked by
+: walleye-install-rootfs-debian-min
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: a host test, failing first: osfact pack now with distributions/debian and walleye's parts builds twice equal, the root holds the proven/1 kernel and walleye's device files from their .deb parts (not copied files); the first boot then shows sshd-keygen making the host keys (walleye-install-rootfs-debian-min's note)
+
+Rank
+: 15
