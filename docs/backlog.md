@@ -18644,7 +18644,7 @@ Status
 : open
 
 Note
-: From run 25's root.txt (PRs 1755-1757): rc-status 'not found', /var/lib/lpoco-health and lpoco-health-boot.log absent at 150 s. The host test osfact-health-in-root.sh passed on the pack, so first suspect the place the shell reads (telnet in the ramdisk before the handover, or the image's boot not switching into the root at all), then the service. Read before any fix.
+: READ DONE 2026-12-02 (research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered): run 25's shell is the ramdisk's telnet; proven-1's boot.img has no root and the health procedure never pushes root.tar.gz or switch-roots, so the root's OpenRC never ran - nothing wrong with the pack (osfact-health-in-root.sh passes). NEXT (a builder step, then a keeper run): enter the root the way the osfact install plan does (push to nc 9001, walleye-handover, ssh by [install.root_connection]) in the health run, and read rc-status and /var/lib/lpoco-health/latest.jsonl over ssh once sshd answers (~41 s); proof stays: keeper run where root.txt holds rc-status with lpoco-health and the suite's report. Open design choice: extend procedures/proven-1-health-on-the-pixel-2.rs with the push and handover steps, or run the suite through osfact's [install] check with the proven-1 image.
 
 About
 : walleye-bootimage

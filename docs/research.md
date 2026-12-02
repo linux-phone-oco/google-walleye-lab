@@ -11786,3 +11786,28 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-proven-1-health-run-touch/
+
+
+<a id="walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered"></a>
+### walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered
+
+Date
+: 2026-12-02
+
+Brief
+: proven/1 health run: the procedure's shell is the ramdisk's telnet; the root (root.tar.gz) is never pushed or switch-rooted, so no OpenRC and no lpoco-health can exist there
+
+Question
+: Is the shell of the proven-1 health run the ramdisk's or the root's, and could the root's OpenRC have started the after-boot service?
+
+Found
+: Read from sources, not run: [images.proven-1] is a boot.img of kernel, dtb and ramdisk only; the root is rootfs.img/root.tar.gz, entered only by osfact's switch-root install plan ([install.root] pushes it to nc 9001 into a tmpfs, then walleye-handover asks PID 1 to switch_root, then ssh per [install.root_connection]). procedures/proven-1-health-on-the-pixel-2.rs and steps::phone_ready boot the image and read its telnet shell (172.16.43.1:23); nothing in proven_health.rs pushes root.tar.gz. So run 25's 'rc-status: not found' and the absent /var/lib/lpoco-health are the ramdisk busybox's answer, as expected: the root never ran. The host test osfact-health-in-root.sh (root holds the suite and the linked service) still stands. Whether the suite reports once the root is entered is not known yet.
+
+Sources
+: walleye-proven-1-health-run-three-checks-pass
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-proven-1-health-run-touch/
