@@ -13573,3 +13573,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-builder-proven-1-root-with-health"></a>
+### proven/1 carries the health root
+
+Entry date
+: 2026-12-02
+
+Done
+: tests/host/proven-1-image.sh extended (root holds lpoco-health, lib, service in default, composition, health.env; install-osfact pins 0.26.4; device.toml names the root sha), seen failing on the old pack, then proven-1 repacked on osfact 0.26.4 with health/suite and lab/health in ~/Projects/walleye-build/proven-1 (pack.sh), two packs equal; root.tar.gz 7b3ceda2, rootfs.img 7c3150d2, boot.img unchanged. The pin moved by hand in bin/install-osfact.sh (no mover ran).
+
+Considered
+: other tests naming 0.18.1 take OSFACT from the environment, so the pin default does not touch them
+
+Rejected
+: Packing a second image key for the health root: boot.img is byte-equal (the root is in rootfs/root.tar.gz), so proven-1 stays one image
+
+About
+: walleye-bootimage
