@@ -7,7 +7,7 @@
 - [Devices](devices.md): 0
 - [Hardware](hardware.md): 4
 - [Parts](parts.md): 22
-- [Research](research.md): 551
+- [Research](research.md): 552
 - [Session Log](session_log.md): 704
 - [Sources](sources.md): 170
 - [Steps](steps.md): 117
