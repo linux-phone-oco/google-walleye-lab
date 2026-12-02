@@ -18700,7 +18700,7 @@ Note
 : Found by run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): kernel 7.3.0-proven-1 runs, the root's mark names topic/pmic-wdt-wake-in-suspend. Read where the root's mark comes from (health.env / composed_kernel_mark) and make the pack take it from the proven list. Also from that run: lpoco-awake is not in the root (awake-* fail), rmtfs failed and neard crashed at boot.
 
 Blocked by
-: walleye-proven-1-root-repacked-with-proven-tag
+: walleye-root-carries-lpoco-awake
 
 About
 : walleye-bootimage
@@ -18722,10 +18722,7 @@ Status
 : open
 
 Note
-: Builder 2026-12-02: no commons part or OpenRC form of lpoco-awake exists (research walleye-root-awake-has-no-openrc-form); a lab init script would build beside the commons and could pass only the wake-lock check, since awake-service-active asks systemctl. Waits for lab-tools; then ONE repack with #1766's [layer.kernel] tag. The tag alone can be repacked now if the coordinator prefers two runs.
-
-Waits
-: lab-tools: an OpenRC lpoco-awake and 93-awake.sh reading rc-service (docs row asked of orchestration; research walleye-root-awake-has-no-openrc-form)
+: Builder 2026-12-02: no commons part or OpenRC form of lpoco-awake exists (research walleye-root-awake-has-no-openrc-form); a lab init script would build beside the commons and could pass only the wake-lock check, since awake-service-active asks systemctl. Waits for lab-tools; then ONE repack with #1766's [layer.kernel] tag. The tag alone can be repacked now if the coordinator prefers two runs. | Delivered (orchestration 2026-12-02, lab-tools #715, lpoco-health 0.59.24): lpoco-awake.initd under supervise-daemon, carried by the osfact part health/awake; 93-awake.sh asks rc-service when systemctl is absent. Name health/awake in walleye's profile; check the apk index has lpoco-health-openrc 0.59.24 before packing. The root already names the proven tag (#1770): this repack adds only health/awake.
 
 About
 : walleye-bootimage
