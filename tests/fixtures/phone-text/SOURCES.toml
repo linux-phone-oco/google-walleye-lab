@@ -105,3 +105,10 @@ source = "file:research/walleye-display-s6e3fa5/2026-11-28-smmu-on-captures/b-r5
 # The lab machine's own /proc/uptime (a Linux kernel's text, the format the phone's busybox `cat /proc/uptime` prints; the phone's own first reading will be a run's uptimes.txt).
 [scripts."proc-uptime-lab-host-2026-11-28.cap"]
 source = "file:research/walleye-bootimage/2026-11-28-uptime-format/proc-uptime.txt"
+
+# /proc/bus/input/devices of the phone, copied whole from the runs' own input-devices.txt (~/lab-material/walleye/touch-20261201-132400 and touch-guided-20261201-195317).
+[scripts."touch-axes-run19-input-devices.cap"]
+source = "research:walleye-touch-image-run-author-touched-witness"
+
+[scripts."touch-axes-run21-input-devices.cap"]
+source = "research:walleye-touch-guided-rehearsal-run-passes-font-unread"
