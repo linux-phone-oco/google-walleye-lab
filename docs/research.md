@@ -11676,3 +11676,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-proven-1/
+
+
+<a id="walleye-proven-1-image-run-boots-clean"></a>
+### walleye-proven-1-image-run-boots-clean
+
+Date
+: 2026-12-02
+
+Brief
+: proven/1 booted once from RAM (run 23): release 7.3.0-proven-1, drm msm initialized, Synaptics S3708AR bound, 0 oops; way back equal
+
+Question
+: Does proven/1 boot on the phone with display and touch up?
+
+Found
+: boot-image procedure, 10 of 10 steps passed. Release 7.3.0-proven-1-00023-g20c66a9f6063 (the -proven-N the check wants), up 9 s, oops/panic/BUG 0, [drm] Initialized msm, rmi4 F01 found Synaptics S3708AR and its input registered, charger Full. The shell checks kernel-from-proven-list, display-boot-clean and the touch check were NOT run on the phone (this procedure reads dmesg only): not known yet, so walleye-proven-list stays open. Phone back on Android slot b by adb, nothing flashed.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-proven-1-run/
