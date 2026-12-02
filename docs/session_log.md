@@ -13969,3 +13969,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-osfact-version-in-one-place"></a>
+### osfact version in one place
+
+Entry date
+: 2026-12-02
+
+Done
+: Tag name removed from tests/host/osfact-health-in-root.sh, osfact-root-health-read.sh and the root-health-plan research README (they name the pin's file); proven-1/2-image.sh accept a pin of 0.26.4 or later instead of exactly it.
+
+Considered
+: Reading the version into the tests from install-osfact.sh (not needed: they only name it in comments and the lower bound).
+
+Rejected
+: Leaving the exact-equals checks: they would fail the moment rhizoid bumps to 0.31.0.
+
+About
+: walleye-bootimage

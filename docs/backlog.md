@@ -18915,10 +18915,10 @@ Rank
 ### osfact's version is written in one place (bin/install-osfact.sh): the host tests and the research README read it, so rhizoid's bump moves the pin
 
 Status
-: open
+: done
 
 Note
-: From orchestration 2026-12-02: walleye's osfact pin is stuck at 0.26.4 (latest 0.31.0) because rhizoid refuses the bump: the tag name is also in tests/host/osfact-health-in-root.sh:17,24, tests/host/osfact-root-health-read.sh:14 and research/osfact/2026-12-02-root-health-plan/README.md:3.
+: Done 2026-12-02 (builder): git grep finds the tag name osfact-v0.26.4 only in docs records (history); tests and the research README say 'the tag bin/install-osfact.sh pins'. proven-1-image.sh and proven-2-image.sh asserted the pin was exactly 0.26.4 - they now require 0.26.4 or later (sort -V), the true need (health/suite arrived there), so rhizoid's bump no longer fails them. Host run of the two tests needs OSFACT and built parts: not run here, NOT KNOWN YET on a pack; syntax and the version comparison were checked (0.26.4, 0.31.0 pass; 0.9.0 refused).
 
 About
 : walleye-bootimage
