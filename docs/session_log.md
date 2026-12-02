@@ -13711,3 +13711,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-0700-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-02
+
+Done
+: walleye-keeper run 26, item walleye-root-health-suite-reports-on-the-phone done: osfact install now with the proven/1 pack; the root's own lpoco-health suite reported (UNHEALTHY, 14 of 41 failing: unproven parts, plus composed-base naming another kernel topic); rc-status read. Phone on Android slot b, stock kept, nothing flashed, adb device. No go was open on the item, none to close
+
+Considered
+: next: walleye-proven-1-root-names-the-wrong-kernel-topic (builder); walleye-proven-list waits on that and the nfc/ufs/modem parts
+
+About
+: walleye-bootimage

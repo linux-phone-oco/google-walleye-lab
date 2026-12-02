@@ -11833,3 +11833,25 @@ About
 
 Material
 : research/osfact/2026-12-02-root-health-plan/
+
+
+<a id="walleye-proven-1-root-suite-reports-unhealthy-14-of-41"></a>
+### walleye-proven-1-root-suite-reports-unhealthy-14-of-41
+
+Date
+: 2026-12-02
+
+Brief
+: proven/1 root run 26: the root's own lpoco-health suite reports on the phone (UNHEALTHY, 14 fail of 41); composed-base fails: the root names another kernel topic
+
+Question
+: Does the proven/1 root, entered through osfact install, run its own OpenRC lpoco-health and write latest.jsonl, and what does it say?
+
+Found
+: Yes. osfact 0.26.4 install now (plan = proven-1 pack + device.toml's new check): RAM boot, root pushed (sha ok), switch_root, sshd at 56.7 s; latest.jsonl existed after 68 s of waits; boot log: UNHEALTHY, 14 failing of 41. rc-status: started udev*, tqftpserv, dbus, dnsmasq, sshd, networking, modemmanager, polkit; rmtfs failed, neard crashed, lpoco-health crashed (a one-shot; its report exists). Pass: kernel-from-proven-list, touch-axes, touch-device, panel-connected, backlog, no-oops, piece files, package lpoco-health 0.59.18. Fail: root-has-room (/ % empty, tmpfs root not measured), wifi, modem-seen, bt-controller, vibrator, nfc-device, usb-role, both image-sensors, motion-and-light, proximity-reads, awake-wakelock-held and awake-service-active (no lpoco-awake in the root), composed-base (release 7.3.0-proven-1 runs but the root says it composes topic/pmic-wdt-wake-in-suspend: a root/kernel mismatch, to read). Phone back on Android slot b by sysrq b, adb device, nothing flashed, stock kept.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-root-health-suite-run/
