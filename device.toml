@@ -405,12 +405,12 @@ boot_wait = 10   # as the osfact display-and-NFC image (the gadget answered at u
 
 # The proven/1 image (item walleye-proven-1-image; decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list): walleye's one kernel, the tag int/walleye/proven/v7.3/1 of the list [lists.proven] in kernel/topics.toml (board, watchdog, panel, MDSS reset, identity, touch with RMI4 F12; its tree equals int/walleye/ufs-off-display-touch/v7.3/1), built with LOCALVERSION -proven-1.
 # Release 7.3.0-proven-1-00023-g20c66a9f6063: scripts/setlocalversion puts the commit after LOCALVERSION, so the release carries -proven-1 and does not end in it; the health check kernel-from-proven-list.sh reads `*-proven-[0-9]*`. Kernel: arm64 defconfig + build/walleye.config without its three RMI4 =y lines, as touch-composed (research/walleye-bootimage/2026-12-02-proven-1/build-kernel.sh.txt); Image.gz 879ea94f.
-# Dtb 5d1d1d01 and ramdisk 2f037c1e (17 modules under /lib/modules/7.3.0-proven-1-...): the steps of touch-composed with this release (research/walleye-bootimage/2026-12-02-proven-1: dtb-stubs, dtb-steps, ramdisk-steps - each exports LOCALVERSION, or make renames the module folder). The root is `osfact pack now` 0.18.1 of the lab's parts as touch-composed's: rootfs.img cb61c5a8 and root.tar.gz 8300aa5f equal to its; two packs equal (pack.log "built twice: equal").
+# Dtb 5d1d1d01 and ramdisk 2f037c1e (17 modules under /lib/modules/7.3.0-proven-1-...): the steps of touch-composed with this release (research/walleye-bootimage/2026-12-02-proven-1: dtb-stubs, dtb-steps, ramdisk-steps - each exports LOCALVERSION, or make renames the module folder). The root is `osfact pack now` 0.26.4 of the lab's parts as touch-composed's plus health/suite and lab/health (item walleye-proven-1-root-with-health; was 0.18.1 without them: rootfs.img cb61c5a8, root.tar.gz 8300aa5f): rootfs.img 7c3150d2 and root.tar.gz 7b3ceda2, boot.img unchanged; two packs equal (pack.log "built twice: equal").
 # No [recipe], as [images.touch-composed]; the tag is not published (the keeper's run is first). Parts and packs in ~/Projects/walleye-build/proven-1 (SHA256SUMS, pack.log, pack.sh). NEVER BOOTED: NOT KNOWN YET (the keeper's walleye-proven-list run reads kernel-from-proven-list on the phone).
 [images.proven-1]
 path = "images-proven-1/boot-proven-1.img"
 kernel_tag = "int/walleye/proven/v7.3/1"
-sha256 = "77976778343f04dee0018f6f841b8408c50030ffd971e9eea05c16fcfc4c8647"   # osfact 0.18.1 pack of parts/{kernel 879ea94f, ramdisk 2f037c1e, qcom/msm8998-google-walleye.dtb 5d1d1d01}; packed twice equal
+sha256 = "77976778343f04dee0018f6f841b8408c50030ffd971e9eea05c16fcfc4c8647"   # osfact pack (0.18.1 and 0.26.4 give this same boot.img) of parts/{kernel 879ea94f, ramdisk 2f037c1e, qcom/msm8998-google-walleye.dtb 5d1d1d01}; packed twice equal
 self_reboot_window = 180   # as touch-composed
 boot_wait = 10   # as touch-composed
 

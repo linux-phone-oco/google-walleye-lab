@@ -18810,10 +18810,10 @@ Rank
 ### proven/1's image repacked with the root that carries the health suite (#1746), declared with its new rootfs/root.tar.gz sha256, on the osfact pin that has health/suite
 
 Status
-: open
+: done
 
 Note
-: After #1746 (coordinator 2026-12-02): no image declares the health root yet, so walleye-proven-list cannot read the suite's report. The #1746 builder packed on osfact 0.26.4 while bin/install-osfact.sh still pins 0.18.1. Then walleye-proven-list runs: the keeper reads rc-status and /var/lib/lpoco-health (the after-boot service may show crashed once its one-shot ends).
+: Done 2026-12-02 (builder): proven/1 repacked with osfact 0.26.4 plus health/suite and lab/health, two packs equal; root.tar.gz 7b3ceda2, rootfs.img 7c3150d2, boot.img unchanged 77976778; bin/install-osfact.sh pins 0.26.4. tests/host/proven-1-image.sh (failing first: no /usr/bin/lpoco-health) and osfact-health-in-root.sh pass. Never booted: NOT KNOWN YET; next walleye-proven-list (keeper reads rc-status and /var/lib/lpoco-health).
 
 About
 : walleye-bootimage
