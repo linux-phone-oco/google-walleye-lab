@@ -18828,7 +18828,7 @@ Status
 : in-progress
 
 Note
-: Host side done (research walleye-proven-2-image-built, tests/host/proven-2-image.sh passes): left is the keeper's root run of image proven-2
+: Run 28 on proven-2: release exact, wake_lock file exists; left for the builder: repack with health/awake in --with (proven-2/pack.sh lacks it) and declare [health] composed_kernel_mark = -proven- in device.toml, then one more keeper root run (research walleye-proven-2-root-run-28-wakelock-file-exists-awake-not-in-pack)
 
 About
 : walleye-bootimage
