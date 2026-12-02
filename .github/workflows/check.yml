@@ -197,8 +197,6 @@ jobs:
           sh tests/host/phone-state-selftest.sh
       - name: the root's kernel tag is the newest proven image's (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41)
         run: sh tests/host/layer-kernel-tag-is-proven.sh
-      - name: the composed-base check passes the composed base with one part brought up and fails every other image (docs decision 2026-12-01-bringup-on-the-composed-base)
-        run: sh tests/host/composed-base-selftest.sh
       - name: the touch-axes check passes run 21's input list (EV_ABS, ABS_MT_POSITION_X/Y) and fails run 19's (EV=1, no axes), as each phone printed them (docs decision 2026-12-02-walleye-proven-touch-is-an-unattended-axes-check)
         run: sh tests/host/touch-axes-selftest.sh
   licence-coverage:

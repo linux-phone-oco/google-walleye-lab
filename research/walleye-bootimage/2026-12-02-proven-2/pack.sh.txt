@@ -1,0 +1,17 @@
+#!/bin/sh
+# proven/2 pack: osfact 0.26.4 on parts/, twice (pack, pack2). The parts are the lab's one proven list (item walleye-proven-2-repack-awake-and-mark):
+# osfact_proven_with of tests/host/osfact-pack-env.sh, not a list typed here. The commons are lab-tools at tag osfact-v0.30.2.
+set -eu
+HERE=/home/mll/.local/share/agent-worktrees/google-walleye-lab/read-1796212134
+B=/home/mll/Projects/walleye-build/proven-2
+LT=/home/mll/.local/share/agent-worktrees/lab-tools/read-1796212212
+OS=$(sh $HERE/bin/install-osfact.sh)
+. "$HERE/tests/host/osfact-pack-env.sh"
+rm -rf "$B/pack" "$B/pack2"
+for n in pack pack2; do
+  "$OS" pack now --device "$HERE/device.toml" --distro "$LT/osfact/distributions/alpine/distribution.toml" --commons "$LT" --with "$(osfact_proven_with)" --built "$B/parts" --out "$B/$n" > "$B/$n.log" 2>&1
+  grep -qx 'built twice: equal' "$B/$n.log"
+done
+for f in rootfs.img boot.img root.tar.gz; do cmp "$B/pack/$f" "$B/pack2/$f"; done
+(cd $B && sha256sum kernel.config parts/kernel parts/ramdisk parts/qcom/msm8998-google-walleye.dtb pack/boot.img pack/rootfs.img pack/root.tar.gz > SHA256SUMS)
+echo PACK-DONE; cat $B/SHA256SUMS

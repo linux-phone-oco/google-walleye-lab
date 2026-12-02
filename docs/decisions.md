@@ -5556,3 +5556,28 @@ Scope
 
 Tracked by
 : walleye-root-health-suite-reports-on-the-phone
+
+
+<a id="2026-12-02-walleye-one-proven-parts-list-in-the-pack-env"></a>
+### 2026-12-02-walleye-one-proven-parts-list-in-the-pack-env
+
+Date
+: 2026-12-02
+
+Brief
+: Every proven image's parts are one list, osfact_proven_with in tests/host/osfact-pack-env.sh, until osfact or the manifest can name an image's parts
+
+Decision
+: The parts of every proven image are named once, in osfact_proven_with of tests/host/osfact-pack-env.sh: core, modem, nfc, lab/usb-access, console/readable, health/suite, health/awake, lab/health. A proven image's pack.sh sources it (no typed --with); every host test packs that list; tests/host/proven-parts-one-list.sh refuses the newest proven image (the N of [layer.kernel] tag) whose pack.log or root composition differs from the list's dry run. The console font is the commons part console/readable (service lpoco-console-scale, enabled by osfact's init adapter); parts/lab/console-font.toml is retired. device.toml [health] composed_kernel_mark = -proven- (the schema pin moves to lpoco-lab-v0.59.25, which reads it) and walleye's own composed-base.sh and its selftest are dropped for lpoco-health's 96-composed-base.sh.
+
+Why
+: Run 28: proven/2's pack.sh typed its own --with and lacked health/awake (it was added to proven/1's only). The test that failed first said so: proven/2's pack.log named lab/console-font and no health/awake; after the repack it passes (research walleye-run-27-composed-base-reads-the-scm-suffix, run 28 findings).
+
+Rejected
+: A [proven] table in device.toml: lpoco-lab 0.59.25 refuses an unknown table (checked with bin/check-device-toml.sh). A list in each pack.sh: that is the drift. A list in a shell test file is itself a stopgap: osfact's command line has no variant or parts key and the manifest has no field for an image's parts, so the gap goes to lab-tools (an osfact way to name an image's parts, read from device.toml or its plan).
+
+About
+: walleye-bootimage
+
+Tracked by
+: walleye-proven-2-repack-awake-and-mark

@@ -34,7 +34,7 @@ impl guided::Glass for TtyGlass {
             .map(|_| ())
             .map_err(|e| {
                 format!(
-                    "the console font {} was not set on tty1 (setfont is kbd's, the font is font-terminus's: parts/lab/console-font.toml): {e}",
+                    "the console font {} was not set on tty1 (setfont is kbd's, the font is font-terminus's: the commons part console/readable): {e}",
                     self.font
                 )
             })
