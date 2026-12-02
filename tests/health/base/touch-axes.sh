@@ -11,7 +11,7 @@ if [ ! -r "$list" ]; then
 	say touch-axes touch skip "no input list to read (not known yet)"
 	exit 0
 fi
-blk=$(sed -n '/^N: Name="Synaptics/,/^$/p' "$list")
+blk=$(sed -n '/^N: Name="Synaptics/,/^$/{p;/^$/q}' "$list")
 if [ -z "$blk" ]; then
 	say touch-axes touch fail "no Synaptics touchscreen bound"
 	exit 0

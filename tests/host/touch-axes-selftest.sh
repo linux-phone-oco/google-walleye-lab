@@ -41,4 +41,16 @@ mkdir -p "$t/e"
 out=$(LPOCO_HEALTH_ROOT="$t/e" sh "$check")
 case "$out" in "skip touch-axes touch "*"not known yet"*) ;; *) echo "FAIL 5: $out"; exit 1 ;; esac
 
-echo "touch-axes-selftest: 5 of 5 pass"
+# 6. derived from run 21's text, each breaks one thing the check reads
+f21="$fx/touch-axes-run21-input-devices.cap"
+variant() { sed "s/^B: $1=.*/B: $1=$2/" "$f21" > "$t/$3.cap"; root "$3" "$t/$3.cap"; LPOCO_HEALTH_ROOT="$t/$3" sh "$check"; }
+out=$(variant ABS 20000001000003 xonly);  case "$out" in "fail touch-axes"*) ;; *) echo "FAIL 6a: $out"; exit 1 ;; esac
+out=$(variant ABS 40000001000003 yonly);  case "$out" in "fail touch-axes"*) ;; *) echo "FAIL 6b: $out"; exit 1 ;; esac
+out=$(variant ABS 90000001000003 wrongbits); case "$out" in "fail touch-axes"*) ;; *) echo "FAIL 6c: $out"; exit 1 ;; esac
+out=$(variant EV 3 noabsev);  case "$out" in "fail touch-axes"*) ;; *) echo "FAIL 6d: $out"; exit 1 ;; esac
+out=$(variant ABS "0 6f3800001000003" twowords); case "$out" in "pass touch-axes"*) ;; *) echo "FAIL 6e: $out"; exit 1 ;; esac
+out=$(variant ABS 60000001000003 exact); case "$out" in "pass touch-axes"*) ;; *) echo "FAIL 6g: $out"; exit 1 ;; esac
+cat "$f21" "$f21" > "$t/twice.cap"; root twice "$t/twice.cap"
+out=$(LPOCO_HEALTH_ROOT="$t/twice" sh "$check"); case "$out" in "pass touch-axes"*) ;; *) echo "FAIL 6f: $out"; exit 1 ;; esac
+
+echo "touch-axes-selftest: 12 of 12 pass"

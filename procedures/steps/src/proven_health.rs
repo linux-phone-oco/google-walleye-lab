@@ -205,7 +205,7 @@ pub fn judge(expected: &[&str], text: &str) -> Judged {
 }
 
 impl Judged {
-    /// The verdict file's text: the word first, then one line per test, then what has no check yet.
+    /// The verdict file's text: the word first, then one line per test.
     pub fn said(&self) -> String {
         let word = match self.verdict {
             Verdict::Pass => "pass: every check run said pass",
@@ -612,9 +612,12 @@ mod tests {
 
     #[test]
     fn a_skip_is_not_known_yet_never_a_pass() {
-        let text = with(
-            "pass kernel-from-proven-list kernel release 7.3.0-proven-1-x",
+        let text = format!(
+            "{}\npass touch-axes touch EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)",
+            with(
+                "pass kernel-from-proven-list kernel release 7.3.0-proven-1-x",
             "skip display-boot-clean display no kernel log to read (not known yet)",
+        )
         );
         let j = judge(&ProvenHealth::tests(), &text);
         assert_eq!(j.verdict, Verdict::NotKnownYet);

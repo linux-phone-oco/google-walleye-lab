@@ -8,6 +8,6 @@
   reads what F12 makes - EV_ABS and ABS_MT_POSITION_X/Y - which run 19 (no F12) lacked. A dmesg line is not asked for what no phone printed.
 - ABS bits 53 and 54 are ABS_MT_POSITION_X and _Y (linux/input-event-codes.h); 0x06f3800001000003 has both. EV bit 3 is EV_ABS.
 - the root carries it: parts/lab/health.toml; tests/host/osfact-health-in-root.sh passes on osfact 0.26.4 (3 device checks equal to tests/health/base). proven-1's root repacked: boot.img unchanged
-  77976778, rootfs.img 0cfa806e, root.tar.gz 6adeeb31 (two packs equal), tests/host/proven-1-image.sh passes.
+  77976778, rootfs.img b0af7853, root.tar.gz 1affda71 (two packs equal), tests/host/proven-1-image.sh passes.
 - the procedure runs it as the third check (CHECKS in procedures/steps/src/proven_health.rs); "no check yet for touch" is gone from the verdict. The root's own report was already read until 150 s (root_slack 30 of the 180 s window).
 - NOT KNOWN YET: that the check prints its line on the phone's busybox shell - the next keeper run is the capture.

@@ -18228,7 +18228,7 @@ Status
 : done
 
 Note
-: Built: tests/health/base/touch-axes.sh (selftest on run 19's and run 21's input lists), in the root (parts/lab/health, proven-1 root repacked 6adeeb31), third check of the proven-1-health procedure. Phone capture next: walleye-proven-1-health-run-touch-axes.
+: Built: tests/health/base/touch-axes.sh (selftest of 12 cases from run 19's and run 21's input lists, mutants killed), in the root (parts/lab/health, proven-1 root repacked 1affda71), third check of the proven-1-health procedure. Phone capture next: walleye-proven-1-health-run-touch-axes.
 
 About
 : walleye-bootimage
