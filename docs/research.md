@@ -11698,3 +11698,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-proven-1-run/
+
+
+<a id="walleye-proven-1-run-author-saw-console-then-reboot"></a>
+### walleye-proven-1-run-author-saw-console-then-reboot
+
+Date
+: 2026-12-02
+
+Brief
+: Run 23 witness: the author saw console text on the panel, the phone then rebooted; the reboot is the procedure's way back at ~10 s, no crash in the logs
+
+Question
+: The author watched the proven/1 RAM boot: what did he see, and why did it reboot?
+
+Found
+: Author's words (2026-12-02, via the Top Coordinator): 'i've seen screen and seen some output on it, could not take a picture in time it rebooted'. Logs: dmesg ends at 6.4 s (fb0 msmdrmfb frame buffer up, console switched to 135x120), read.txt taken at uptime 9.40 s, 0 oops/panic/BUG; the boot-image procedure then runs its way back (reboot, fastboot reboot) at once, so the glass showed text for about 10 s. No crash seen. Pstore (/sys/fs/pstore) is empty on Android afterwards (Android's own boot consumed it) and the serial capture holds only the shell's dmesg, so a kernel-side reboot cause is not measured; none is indicated. A longer hold for a picture needs a procedure that stays up (the image's own window is 180 s).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-proven-1-run/
