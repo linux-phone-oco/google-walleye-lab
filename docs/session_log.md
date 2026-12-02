@@ -13831,3 +13831,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-1000-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-02
+
+Done
+: walleye-keeper run 27: osfact install now with the proven/1 pack (awake root): awake-service-active passes, awake-wakelock-held fails (no /sys/power/wake_lock in the kernel), composed-base fails (release vs int/walleye/proven/v7.3/1), 13 of 41 failing. Phone on Android slot b, stock kept, nothing flashed, adb device. No go on the item to close.
+
+Considered
+: next: walleye-root-carries-lpoco-awake needs CONFIG_PM_WAKELOCKS in the proven kernel (or the awake check reading what the kernel has); walleye-proven-1-root-names-the-wrong-kernel-topic: composed-base compares release string to a tag name
+
+About
+: walleye-bootimage

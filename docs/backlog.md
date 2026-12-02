@@ -18722,7 +18722,7 @@ Status
 : in-progress
 
 Note
-: Builder 2026-12-02: built. Test asks the root for lpoco-awake linked in default; proven-1 repacked with health/awake (rootfs.img 22d30833, root.tar.gz a029f043, boot.img unchanged, ~/Projects/walleye-build/proven-1/pack, pack script kept in build dir). Left: the keeper's next root-health run must show awake-wakelock-held and awake-service-active pass (osfact install of this root). | Coordinator 2026-12-02: the same keeper run (osfact install now, the #1772 pack) also judges composed-base for walleye-proven-1-root-names-the-wrong-kernel-topic - close both from its report.
+: Keeper run 27: root carries lpoco-awake; awake-service-active passes on the phone. awake-wakelock-held still fails: /sys/power/wake_lock absent (kernel lacks CONFIG_PM_WAKELOCKS) - needs a kernel config change (builder/coordinator) or the check reading another wake source. Not done.
 
 About
 : walleye-bootimage
