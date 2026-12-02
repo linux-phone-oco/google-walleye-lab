@@ -18591,10 +18591,10 @@ Rank
 ### One keeper run of proven-1-health with the touch-axes check: its three lines are kept and the verdict is pass
 
 Status
-: open
+: done
 
 Note
-: From walleye-touch-axes-health-check. The touch line is the first capture of the check on the phone's busybox shell (not known yet until then); save it as a fixture if it differs from the selftest's wording.
+: proven by run 25: checks.txt pass x3, verdict pass, root.txt kept (no report: not known yet), way back equal; research walleye-proven-1-health-run-three-checks-pass
 
 About
 : walleye-bootimage

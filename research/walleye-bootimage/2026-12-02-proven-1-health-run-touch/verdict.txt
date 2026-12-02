@@ -1,0 +1,5 @@
+verdict pass: every check run said pass
+pass kernel-from-proven-list: release 7.3.0-proven-1-00023-g20c66a9f6063 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)
+pass display-boot-clean: smmu faults 0, pixel rcg warnings 0, dsi dma timeouts 0, autorefresh failures 0
+pass touch-axes: EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)
+the root's own suite has no report at uptime 150 s: not known yet (rc-status and the folder are kept in root.txt)
