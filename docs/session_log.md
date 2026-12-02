@@ -13701,7 +13701,7 @@ Entry date
 : 2026-12-02
 
 Done
-: device.toml [install] check: after test -e /sbin/init it waits up to 240 s for /var/lib/lpoco-health/latest.jsonl, prints rc-status -a, rc-service lpoco-health status, lpoco-health-boot.log and the report, ends in the report's existence test; check_wait 300. New test tests/host/osfact-root-health-read.sh (failing first, then pass); osfact-switch-root-plan.sh on the new capture; osfact-services-read.sh and osfact-neard-run.sh retired (they pinned the replaced check). Queued for the keeper: osfact install now with the proven/1 pack.
+: device.toml [install] check: after test -e /sbin/init it waits up to 40 s per try for /var/lib/lpoco-health/latest.jsonl, prints rc-status -a, rc-service lpoco-health status, lpoco-health-boot.log and the report, ends in the report's existence test; check_wait 300. New test tests/host/osfact-root-health-read.sh (failing first, then pass); osfact-switch-root-plan.sh on the new capture; osfact-services-read.sh and osfact-neard-run.sh retired (they pinned the replaced check). Queued for the keeper: osfact install now with the proven/1 pack.
 
 Considered
 : Waiting by osfact's retry alone (check = test -s report && print): a root that never reports would leave no diagnostics in install.log.

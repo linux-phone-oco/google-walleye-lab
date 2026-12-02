@@ -11820,7 +11820,7 @@ Date
 : 2026-12-02
 
 Brief
-: The root-health run's plan reads the root's own suite: ssh check waits up to 240 s for latest.jsonl, prints rc-status, the service, its boot log and the report, fails without it
+: The root-health run's plan reads the root's own suite: ssh check waits up to 40 s per try for latest.jsonl, prints rc-status, the service, its boot log and the report, fails without it
 
 Question
 : Does device.toml, packed by osfact 0.26.4 with the proven/1 parts, give an install run whose ssh check reads the root's lpoco-health report?
