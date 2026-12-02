@@ -14011,3 +14011,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-1830-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-02
+
+Done
+: walleye-keeper run 30: guided touch on proven-2 (item walleye-touch-guided-words-on-the-glass). proven-2 booted once from RAM, shell and Synaptics listed; the ntfy ask to the author got no answer in 166 s, so the glass was never drawn and the proof is not known yet. images-proven-2 lacked its SHA256SUMS line; written from the file (equal to device.toml and the builder's pack record). Item marked witness person: its proof needs the author's eyes and touches. Phone on Android slot b, stock kept, nothing flashed, adb device, idle-android passes, battery 4372 mV. Suite not read: no login.
+
+Considered
+: next: a person's go on the item (ikb backlog-go) when the author is at the phone, then the same one command; coordinator: the new-image completeness check (walleye-check-device-toml-new-image-complete) met its class a second time; lab-tools: an unanswered ntfy ask is logged ok at the window's end
+
+Rejected
+: Skipping the ask or drawing the glass with nobody there: the proof is the author reading it.
+
+About
+: walleye-bootimage

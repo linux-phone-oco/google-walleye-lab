@@ -18940,7 +18940,10 @@ Status
 : open
 
 Note
-: Open points from the programmer review: (1) the shell's line editor keeps 1023 bytes, chunks are 800 chars - confirm on the real port-23 shell; (2) fbcon and getty on tty1 can draw over or redraw the picture (ignore_loglevel is on, getty respawns): if a run shows it, unbind fbcon (/sys/class/vtconsole/vtconN/bind) after the clear; (3) tests/host/proven-2-image.sh and touch-composed-image.sh still demand setfont and ter-v32n, unused now - drop with the console/readable part when the root next changes; (4) run 21's real swipe fixture ~/lab-material/walleye/touch-guided-20261201-195317/events.txt is still to be added as a test fixture, with a no-touch control.
+: Run 30 (2026-12-02 18:25, unattended, no go was open): proven-2 boots, shell and touch listed, the ask got no answer, the glass was never drawn - nothing of the proof is shown yet. Open points from the programmer review: (1) the shell's line editor keeps 1023 bytes, chunks are 800 chars - confirm on the real port-23 shell; (2) fbcon and getty on tty1 can draw over or redraw the picture (ignore_loglevel is on, getty respawns): if a run shows it, unbind fbcon (/sys/class/vtconsole/vtconN/bind) after the clear; (3) tests/host/proven-2-image.sh and touch-composed-image.sh still demand setfont and ter-v32n, unused now - drop with the console/readable part when the root next changes; (4) run 21's real swipe fixture ~/lab-material/walleye/touch-guided-20261201-195317/events.txt is still to be added as a test fixture, with a no-touch control.
+
+Waits
+: the author at the phone: the procedure's ask (ntfy) must be answered within about 60 s of the boot or the 180 s window is gone (run 30: no answer in 166 s, research walleye-touch-guided-run-30-no-answer-glass-not-drawn)
 
 About
 : walleye-bootimage
@@ -18956,3 +18959,6 @@ Proof
 
 Rank
 : 9
+
+Witness
+: person

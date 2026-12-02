@@ -12032,3 +12032,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-touch-guided-run-30-no-answer-glass-not-drawn"></a>
+### walleye-touch-guided-run-30-no-answer-glass-not-drawn
+
+Date
+: 2026-12-02
+
+Brief
+: Run 30 (guided touch on proven-2, unattended): boots, shell and Synaptics S3708AR listed; the ntfy ask got no answer in 166 s, the glass was never drawn; way back passed
+
+Question
+: Do the drawn guided-touch screens arrive and stay on the glass of the proven image, and does the author read them?
+
+Found
+: Not known yet: the run never reached the glass. walleye-keeper run 30, 2026-12-02 18:25, WALLEYE_BOOT_IMAGE=proven-2 procedures/touch-guided-on-the-pixel-2.rs. First start stopped at check 2: no SHA256SUMS line for boot-proven-2.img in images-proven-2 (the proven-2 build left the file out; the image's sha256 eae9e94c equals device.toml's and the builder's proven-2/SHA256SUMS pack/boot.img line, so the line was written with sha256sum in the folder, as run 20 did for touch-composed - the class of open item walleye-check-device-toml-new-image-complete, now seen twice). Second start: checks 1-10 pass - battery 4372 mV, image declared, UFS off, booted once from RAM (slot b before: successful, retry 0), release 7.3.0-proven-2, telnet shell answers, dmesg saved (382 lines), Synaptics S3708AR listed with EV=b, window 165 s. Ask 11 went to the author by ntfy at uptime about 20 s and no answer came for 166 s; the log then marks the ask ok at the very second the window ran out (whether that ok is an answer or the wait's end is not known yet), and step 12 refused: window 0 s, less than 100 s. No screen was drawn, no GLASS-OK, no guided.txt, no events. Way back passed in 46 s; phone-state: android, adb device; idle-android passes. Suite not read: no login. Material: ~/lab-material/walleye/touch-guided-20261202-182503/ (dmesg.txt, input-devices.txt).
+
+About
+: walleye-bootimage
