@@ -13870,3 +13870,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-1200-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-02
+
+Done
+: walleye-keeper run 28: osfact install now with the proven/2 pack: release 7.3.0-proven-2 passes kernel-from-proven-list, /sys/power/wake_lock exists, but the pack has no lpoco-awake (awake-wakelock-held, awake-service-active fail) and composed-base skips (no composed_kernel_mark in [health]); 14 of 41 failing. Phone on Android slot b, stock kept, nothing flashed, adb device. No go open on the item to close.
+
+Considered
+: next: builder repacks proven-2 with health/awake in --with and declares [health] composed_kernel_mark; then one keeper root run
+
+About
+: walleye-bootimage

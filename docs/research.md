@@ -11934,3 +11934,22 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-proven-2/
+
+
+<a id="walleye-proven-2-root-run-28-wakelock-file-exists-awake-not-in-pack"></a>
+### walleye-proven-2-root-run-28-wakelock-file-exists-awake-not-in-pack
+
+Date
+: 2026-12-02
+
+Brief
+: proven/2 root run 28: release 7.3.0-proven-2 passes kernel-from-proven-list; /sys/power/wake_lock exists but the proven-2 root lacks lpoco-awake; composed-base skips (no mark)
+
+Question
+: With the proven/2 image and root, do composed-base and awake-wakelock-held pass?
+
+Found
+: osfact 0.26.4 install now, proven/2 pack, from RAM, way back adb device. Root lpoco-health UNHEALTHY 14 of 41. Release 7.3.0-proven-2: kernel-from-proven-list PASS. awake-wakelock-held FAIL with detail 'wake lock lpoco-awake in /sys/power/wake_lock:' - the file now exists (PM_WAKELOCKS works) but nothing holds the lock: rc-status lists no lpoco-awake, awake-service-active FAIL 'stopped'. Cause: proven-2/pack.sh --with lacks health/awake (as proven-1/pack.sh; the awake root was a later hand pack), so the pack has no awake service. composed-base: one row SKIP 'this phone declares no composed base ([health] composed_kernel_mark in its device.toml)' - device.toml [health] has no composed_kernel_mark; the other row FAIL 'more than one unproven part' (unproven parts, expected). Not known yet: composed-base and wakelock pass with health/awake in the pack and the mark declared. Log: ~/Projects/walleye-build/proven-2/pack/install.log, run text AGENT_BUILD/run28.txt
+
+About
+: walleye-bootimage
