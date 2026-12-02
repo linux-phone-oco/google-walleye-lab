@@ -13813,3 +13813,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-research-lead-debian-beside-alpine"></a>
+### Research lead: Debian beside Alpine for walleye
+
+Entry date
+: 2026-12-02
+
+Done
+: Docs row debian-as-walleye-base (decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure in docs). Here: the failing test tests/host/osfact-debian-profile.sh (the Debian twin of osfact-alpine-profile.sh; fails today at step 1: parts/lab/usb-access.toml writes etc/conf.d/dnsmasq, a file only OpenRC reads); walleye-debian-root-deb-parts unblocked of the dropped walleye-install-rootfs-debian-min and re-ranked 15 -> 14 behind the new walleye-usb-access-base-neutral (13); walleye-debian-root-boots-and-reports queued for the keeper after it. The phone was not touched.
+
+Rejected
+: Putting the Debian items after the UFS stage and the modem (the graph's order): they are build-lane work that does not hold the phone, and the OpenRC-only forms we keep adding cost more each week they wait.
+
+About
+: walleye-bootimage
