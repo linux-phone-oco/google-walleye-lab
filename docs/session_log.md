@@ -13948,3 +13948,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-root-connection-declared"></a>
+### walleye: the osfact root is a named connection, suite cannot name it yet
+
+Entry date
+: 2026-12-02
+
+Done
+: Declared [connections.root] in device.toml (ssh, key login, the test-image key, root, 172.16.43.1); lpoco lab manifest check and bin/check-device-toml.sh read it (v0.59.25 pinned, v0.59.27 newest).
+
+Considered
+: Reading how suite/health/watch choose a connection: devlab's --connection exists on 'phone' only.
+
+Rejected
+: Switching the default [connection] to ssh+key: the ramdisk images answer telnet there. Landing the item as done: its third proof part (no 'not applicable') cannot be met without lab-tools.
+
+About
+: walleye-bootimage

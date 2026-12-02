@@ -27,6 +27,16 @@ addresses = []                     # adb needs no address (lab-tools: addresses 
 transport = "adb"
 user = "root"
 
+# The osfact root once its init runs (decisions 2026-12-01-bringup-on-the-composed-base point 3, 2026-11-30-walleye-test-images-get-their-own-ssh-key): ssh as root by the test-image key, the same
+# address, user and key as [install.root_connection]. The ramdisk images keep [connection] (telnet, login none). `lpoco lab phone --connection root` reads it; lpoco lab suite, health and watch
+# take no connection name yet (only `phone` does: lab-tools devlab/src/cli.rs CONNECTION), so they still read [connection] and say "not applicable": NOT KNOWN YET to change until lab-tools lets them name one.
+[connections.root]
+addresses = ["172.16.43.1"]
+transport = "ssh"
+login = "key"
+identity = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+user = "root"
+
 [provision]
 packages = "provision/packages.txt"   # installed on a freshly flashed phone: lpoco lab provision now
 
