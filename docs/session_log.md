@@ -13594,3 +13594,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-0400-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-02
+
+Done
+: walleye-keeper run 24, item walleye-proven-list (open, partial): proven/1 booted once from RAM, kernel-from-proven-list and display-boot-clean pass in it; phone on Android slot b, stock kept, nothing flashed. Procedure proven-1-health-on-the-pixel-2 landed (#1749, #1750).
+
+Considered
+: next: a touch check that runs on the phone (or the item's proof narrowed by the coordinator to the checks that exist); the root suite's report read after 150 s; console-readable-read-today still waits on libdrm-tests
+
+About
+: walleye-bootimage

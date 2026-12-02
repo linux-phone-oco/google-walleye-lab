@@ -11720,3 +11720,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-proven-1-run/
+
+
+<a id="walleye-proven-1-health-run-two-checks-pass"></a>
+### walleye-proven-1-health-run-two-checks-pass
+
+Date
+: 2026-12-02
+
+Brief
+: proven/1 health run (run 24): kernel-from-proven-list and display-boot-clean pass on the phone; touch has no shell check; the root's own suite had no report by 150 s
+
+Question
+: Do the proven list's checks pass on the phone in one boot of proven/1?
+
+Found
+: bin/attended run proven-1-health-on-the-pixel-2, booted once from RAM, nothing flashed, way back to Android slot b. kernel-from-proven-list pass (release 7.3.0-proven-1-00023-g20c66a9f6063), display-boot-clean pass (0 smmu faults, 0 rcg, 0 dsi, 0 autorefresh). No touch health check exists (tests/host/touch-check.sh needs a person): not run, not passed. The root's own lpoco-health suite had no report at uptime 150 s (it waits 120 s after boot, then runs): not known yet. The first try (one 1.3 kB telnet line) was not answered in 30 s; the same checks as short commands (<=700 chars) answered, so line length is the likely cause, not proven (PR 1749, 1750).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-proven-1-health-run/
