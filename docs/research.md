@@ -11855,3 +11855,22 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-root-health-suite-run/
+
+
+<a id="walleye-root-awake-has-no-openrc-form"></a>
+### walleye-root-awake-has-no-openrc-form
+
+Date
+: 2026-12-02
+
+Brief
+: lpoco-awake exists only as a systemd unit and 93-awake.sh asks systemctl: on walleye's OpenRC root neither awake check can pass until lab-tools ships an OpenRC form
+
+Question
+: Can walleye's root carry lpoco-awake from a commons part, so awake-wakelock-held and awake-service-active pass?
+
+Found
+: No commons part names it: lab-tools origin/main parts/ holds console/readable, health/suite, qcom/modem-userland only. lpoco-health (0.59.22 tag; the root has 0.59.18) installs health/suite/lpoco-awake.service (systemd) and /etc/init.d/lpoco-health only; the subcommand 'lpoco-health awake' holds the wake lock. There is no OpenRC lpoco-awake script and no lpoco-awake package. checks/base/93-awake.sh reads 'systemctl is-active lpoco-awake.service', so awake-service-active cannot pass on OpenRC even if a lab part wrote an init script (only the wake-lock check could). A lab-owned init script would build beside the commons (practice 13) and half-fix the proof. Needed from lab-tools (by a docs row, orchestration): an OpenRC script lpoco-awake in the lpoco-health-openrc subpackage (start-stop-daemon on 'lpoco-health awake', like lpoco-health.initd), 93-awake.sh asking rc-service when systemctl is absent, a commons part (e.g. health/awake or inside health/suite) with services=[lpoco-awake]. Then the one repack with #1766's proven tag.
+
+About
+: walleye-bootimage

@@ -18722,7 +18722,10 @@ Status
 : open
 
 Note
-: From run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): awake-wakelock-held and awake-service-active fail - no lpoco-awake in the root. Name the commons osfact part if lab-tools has one (as health/suite), else ask orchestration for it. | Coordinator 2026-12-02: this repack also takes #1766's [layer.kernel] tag = int/walleye/proven/v7.3/1 (the root's composition was packed before it), so one repack of ~/Projects/walleye-build/proven-1/pack and one keeper run settle both: composed-base and the awake checks pass.
+: Builder 2026-12-02: no commons part or OpenRC form of lpoco-awake exists (research walleye-root-awake-has-no-openrc-form); a lab init script would build beside the commons and could pass only the wake-lock check, since awake-service-active asks systemctl. Waits for lab-tools; then ONE repack with #1766's [layer.kernel] tag. The tag alone can be repacked now if the coordinator prefers two runs.
+
+Waits
+: lab-tools: an OpenRC lpoco-awake and 93-awake.sh reading rc-service (docs row asked of orchestration; research walleye-root-awake-has-no-openrc-form)
 
 About
 : walleye-bootimage
