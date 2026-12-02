@@ -18260,10 +18260,10 @@ Rank
 ### The guided touch test draws its words on the framebuffer itself, large (8-10 mm tall glyphs, a few words per screen), as it draws its marks - not the tty font
 
 Status
-: in-progress
+: done
 
 Note
-: The author, 2026-12-01, verbatim, after seeing the guided rehearsal (relayed by the Top): "beautiful test, like a calibration where you tap on marks ! though the font was still super small. beautiful test anyway". The marks work; the text does not. Why: the panel is 1080x1920 at about 440 ppi, so even a 32 px console font is 32/440 in = ~1.8 mm tall; a console font alone cannot fix it. Also read from the rehearsal whether setfont applied at all. The test already draws its marks on the framebuffer: draw the words the same way, scaled glyphs, in Rust (a built-in bitmap font scaled up is enough; no new dependency without a reason). | For later attended tests (touch is proven by run 21). Keep run 21's events.txt (~/lab-material/walleye/touch-guided-20261201-195317) as the fixture of a real left-to-right swipe; add a no-touch control read. | 2026-12-02 16:10: the builder stopped without a report (the lanes paused for the research 'toward one'). Its work is one commit, NOT pushed: eb057d5a 'Guided touch test: draw the asks on the framebuffer, 8 mm capitals beside their marks' on branch builder/touch-words-large (worktree ~/.local/share/agent-worktrees/google-walleye-lab/builder/touch-words-large, clean). Next builder: read it, run its tests, push and land - do not redo it.
+: Done 2026-12-02 (builder/touch-words-large, the paused builder's commit finished): the asks are drawn on the framebuffer by procedures/steps/src/touch_words.rs - 5x7 font scaled 20 (capitals 140 px = 8.1 mm), white on black, beside a corner block or a swipe line; host tests measure glyph height, bounds and no overlap with the mark on every screen. Sent as gzip+base64 lines of 800 chars, decoded by the root's busybox into /dev/fb0, each command's answer checked (GLASS-OK). The font setting is gone. Not yet seen on the phone: see walleye-touch-guided-words-on-the-glass.
 
 About
 : walleye-bootimage
@@ -18931,3 +18931,28 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-touch-guided-words-on-the-glass"></a>
+### The drawn guided-touch screens are seen on the phone: the picture arrives, stays, and the author reads it
+
+Status
+: open
+
+Note
+: Open points from the programmer review: (1) the shell's line editor keeps 1023 bytes, chunks are 800 chars - confirm on the real port-23 shell; (2) fbcon and getty on tty1 can draw over or redraw the picture (ignore_loglevel is on, getty respawns): if a run shows it, unbind fbcon (/sys/class/vtconsole/vtconN/bind) after the clear; (3) tests/host/proven-2-image.sh and touch-composed-image.sh still demand setfont and ter-v32n, unused now - drop with the console/readable part when the root next changes; (4) run 21's real swipe fixture ~/lab-material/walleye/touch-guided-20261201-195317/events.txt is still to be added as a test fixture, with a no-touch control.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: phone
+
+Proof
+: a guided touch run (touch-guided-on-the-pixel-2) on the proven image: GLASS-OK for every screen, the author reads the words, the picture is still there after a kernel line is written to /dev/kmsg; guided.txt passes all 5
+
+Rank
+: 9

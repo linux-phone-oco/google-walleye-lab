@@ -116,7 +116,7 @@ pub struct Timing {
 }
 
 /// About how long after the author answers the call on his phone the first screen is up: the reader opens and says EVENTS-READY
-/// (at most 15 s, touch.rs), then the font is set and the screen drawn. The call says it, rounded up.
+/// (at most 15 s, touch.rs), then the framebuffer is read and the screen drawn. The call says it, rounded up.
 pub const SCREEN_UP_AFTER_S: u64 = 20;
 
 /// What the author is asked for.
@@ -156,7 +156,7 @@ impl Ask {
         }
     }
 
-    /// The few words the glass shows for it, in capitals the size of the console font.
+    /// The few words the glass shows for it, in capitals, drawn 8 mm tall (touch_words).
     pub fn words(self) -> &'static str {
         match self {
             Ask::TopLeft => "TAP TOP LEFT",
@@ -224,64 +224,44 @@ pub fn judge(ask: Ask, c: &Contact, p: &Panel) -> Result<(), String> {
     Ok(())
 }
 
-const ESC: char = '\x1b';
+pub use crate::touch_words::{Mark, Screen};
 
-/// The console's cursor to a row and column (counted from 1; the console clamps a number past its edge to the edge).
-fn at(row: u32, col: u32) -> String {
-    format!("{ESC}[{row};{col}H")
+fn screen(text: String, mark: Mark) -> Screen {
+    Screen { text, mark }
 }
 
-/// How far from the edge the text starts, so the corner marks have the rows above it.
-const TEXT_ROW: u32 = 6;
-/// A corner mark: this many rows of this many `#`.
-const MARK_ROWS: u32 = 3;
-const MARK_COLS: u32 = 6;
-/// A row of the console's last column: `at(.., EDGE)` clamps to it.
-const EDGE: u32 = 999;
-
-/// The block that marks where to touch, drawn in the corner the ask names (the console clamps `EDGE`, so no size is assumed).
-fn corner_mark(ask: Ask) -> String {
-    let (bottom, right) = match ask {
-        Ask::TopLeft => (false, false),
-        Ask::TopRight => (false, true),
-        Ask::BottomLeft => (true, false),
-        Ask::BottomRight => (true, true),
-        Ask::SwipeRight => return String::new(),
-    };
-    let mut s = String::new();
-    for k in (0..MARK_ROWS).rev() {
-        s += &at(
-            if bottom { EDGE } else { MARK_ROWS - k },
-            if right { EDGE } else { 1 },
-        );
-        if right {
-            s += &format!("{ESC}[{}D", MARK_COLS - 1);
-        }
-        if bottom && k > 0 {
-            s += &format!("{ESC}[{k}A");
-        }
-        s += &"#".repeat(MARK_COLS as usize);
+/// The mark of an ask: a block in the corner it names, a line across the glass for the swipe. Drawn on the framebuffer
+/// (touch_words), as the words are: the console's font is far too small for the glass (item walleye-touch-guided-words-drawn-large).
+fn mark_of(ask: Ask) -> Mark {
+    match ask {
+        Ask::TopLeft => Mark::Corner {
+            bottom: false,
+            right: false,
+        },
+        Ask::TopRight => Mark::Corner {
+            bottom: false,
+            right: true,
+        },
+        Ask::BottomLeft => Mark::Corner {
+            bottom: true,
+            right: false,
+        },
+        Ask::BottomRight => Mark::Corner {
+            bottom: true,
+            right: true,
+        },
+        Ask::SwipeRight => Mark::Swipe,
     }
-    s
-}
-
-/// The swipe's target: a line of arrows from the left edge to the right.
-fn swipe_line() -> String {
-    format!("#{}", ">".repeat(58))
 }
 
 /// What the glass shows before anything is asked: the clock has not started.
-pub fn start_screen() -> String {
-    format!("{}TOUCH TEST\n\nTOUCH ANYWHERE\nTO START", at(TEXT_ROW, 1))
+pub fn start_screen() -> Screen {
+    screen("TOUCH TEST\n\nTOUCH ANYWHERE\nTO START".into(), Mark::None)
 }
 
 /// What the glass shows while the author is asked: the step, a few words, the target drawn. No clock is shown.
-pub fn ask_screen(n: usize, total: usize, ask: Ask) -> String {
-    let mut s = format!("{}{n} OF {total}\n\n{}\n", at(TEXT_ROW, 1), ask.words());
-    if ask == Ask::SwipeRight {
-        s += &format!("\n{}", swipe_line());
-    }
-    s + &corner_mark(ask)
+pub fn ask_screen(n: usize, total: usize, ask: Ask) -> Screen {
+    screen(format!("{n} OF {total}\n\n{}", ask.words()), mark_of(ask))
 }
 
 /// The two or three words that say why a step failed, for a person at arm's length; the long reason stays in the log.
@@ -306,69 +286,27 @@ pub fn short_why(why: &str) -> &'static str {
 }
 
 /// What the glass shows once the step is judged.
-pub fn result_screen(n: usize, total: usize, verdict: &Result<(), String>) -> String {
-    let head = format!("{}{n} OF {total}\n\n", at(TEXT_ROW, 1));
+pub fn result_screen(n: usize, total: usize, verdict: &Result<(), String>) -> Screen {
+    let head = format!("{n} OF {total}\n\n");
     match verdict {
-        Ok(()) => format!("{head}PASS"),
-        Err(why) => format!("{head}FAIL\n{}", short_why(why)),
+        Ok(()) => screen(format!("{head}PASS"), Mark::None),
+        Err(why) => screen(format!("{head}FAIL\n{}", short_why(why)), Mark::None),
     }
 }
 
 /// What the glass shows when the author did not touch to start: nothing was asked.
-pub fn not_started_screen() -> String {
-    format!("{}NO TOUCH\nTEST NOT RUN", at(TEXT_ROW, 1))
+pub fn not_started_screen() -> Screen {
+    screen("NO TOUCH\nTEST NOT RUN".into(), Mark::None)
 }
 
 /// What the glass shows at the end.
-pub fn final_screen(steps: &[Step]) -> String {
+pub fn final_screen(steps: &[Step]) -> Screen {
     let failed = steps.iter().filter(|s| s.verdict.is_err()).count();
-    let head = at(TEXT_ROW, 1);
     if failed == 0 {
-        format!("{head}ALL {} PASSED", steps.len())
+        screen(format!("ALL {} PASSED", steps.len()), Mark::None)
     } else {
-        format!("{head}{failed} OF {} FAILED", steps.len())
+        screen(format!("{failed} OF {} FAILED", steps.len()), Mark::None)
     }
-}
-
-/// The shell command that clears the glass and writes `screen` on it (tty1): the escape and the line break become their `printf`
-/// spelling; any other control character, a quote, a backslash or a percent sign is refused (it would end or change the command).
-pub fn tty_command(screen: &str) -> Result<String, String> {
-    let mut text = String::new();
-    for c in screen.chars() {
-        match c {
-            ESC => text += "\\033",
-            '\n' => text += "\\n",
-            '\'' | '\\' | '%' => {
-                return Err(format!(
-                    "the glass text has a quote, a backslash or a percent sign: {screen:?}"
-                ))
-            }
-            c if c.is_control() => {
-                return Err(format!(
-                    "the glass text has a control character: {screen:?}"
-                ))
-            }
-            c => text.push(c),
-        }
-    }
-    Ok(format!("printf '\\033[2J\\033[H{text}' > /dev/tty1"))
-}
-
-/// The shell command that sets the console font of tty1 (kbd's setfont; the font files of Alpine's font-terminus are in
-/// /usr/share/consolefonts). `PATH` names /usr/sbin, where kbd puts it.
-pub fn font_command(font: &str) -> Result<String, String> {
-    if font.is_empty()
-        || !font
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
-    {
-        return Err(format!(
-            "the console font's name is not a plain name: {font:?}"
-        ));
-    }
-    Ok(format!(
-        "PATH=/usr/sbin:/usr/bin:/sbin:/bin setfont -C /dev/tty1 {font}"
-    ))
 }
 
 /// What the call to the author's phone says, before the test is on the glass: that it is coming, about when, what will be on the
@@ -381,13 +319,13 @@ pub fn coming_text(asks: usize, step_timeout_s: u64) -> String {
     )
 }
 
-/// Where the asks are shown: the phone's tty1, or a recording in a test.
+/// Where the asks are shown: the phone's framebuffer, or a recording in a test.
 pub trait Glass {
-    /// Make the glass readable (the console font) before the first screen.
+    /// Make the glass ready before the first screen (the framebuffer read, the console quiet).
     fn prepare(&mut self) -> Result<(), String> {
         Ok(())
     }
-    fn show(&mut self, text: &str) -> Result<(), String>;
+    fn show(&mut self, screen: &Screen) -> Result<(), String>;
     /// Keep the text on the glass long enough to read (the next ask clears it).
     fn hold(&mut self) {
         std::thread::sleep(VERDICT_HOLD);
@@ -616,8 +554,9 @@ pub(crate) mod tests {
             self.0.borrow_mut().shown.push("<prepare>".into());
             Ok(())
         }
-        fn show(&mut self, text: &str) -> Result<(), String> {
+        fn show(&mut self, screen: &Screen) -> Result<(), String> {
             let mut r = self.0.borrow_mut();
+            let text = screen.text.as_str();
             if r.dead_glass {
                 return Err("the phone's shell is gone".into());
             }
@@ -700,20 +639,9 @@ pub(crate) mod tests {
         Instant::now() + Duration::from_secs(60)
     }
 
-    /// The words a person reads on a screen: its escape sequences and the marks drawn removed.
+    /// The words a person reads on a screen (the marks are drawn, not typed: touch_words checks them on the picture).
     fn visible(screen: &str) -> String {
-        let mut out = String::new();
-        let mut chars = screen.chars().peekable();
-        while let Some(c) = chars.next() {
-            if c == ESC {
-                chars.next(); // [
-                while chars.next_if(|c| !c.is_ascii_alphabetic()).is_some() {}
-                chars.next(); // the letter that ends it
-            } else if c != '#' && c != '>' {
-                out.push(c);
-            }
-        }
-        out
+        screen.to_string()
     }
 
     #[test]
@@ -860,28 +788,100 @@ pub(crate) mod tests {
     fn each_ask_is_a_few_words_with_its_target_drawn_in_its_corner() {
         for ask in ASKS {
             let screen = ask_screen(2, 5, ask);
-            let words = visible(&screen).split_whitespace().count();
+            let words = visible(&screen.text).split_whitespace().count();
             assert!(
                 words <= 7 && ask.words().split_whitespace().count() <= 4,
                 "{ask:?}: {words} words on the glass: {screen:?}"
             );
-            assert!(!visible(&screen).contains("corner"), "{screen:?}");
+            assert!(!visible(&screen.text).contains("corner"), "{screen:?}");
         }
-        let at_the = |ask| ask_screen(1, 5, ask);
-        assert!(at_the(Ask::TopLeft).contains("\x1b[1;1H######\x1b[2;1H######\x1b[3;1H######"));
-        assert!(at_the(Ask::TopRight).contains("\x1b[1;999H\x1b[5D######"));
-        assert!(at_the(Ask::BottomLeft)
-            .contains("\x1b[999;1H\x1b[2A######\x1b[999;1H\x1b[1A######\x1b[999;1H######"));
-        assert!(at_the(Ask::BottomRight).ends_with("\x1b[999;999H\x1b[5D######"));
-        let swipe = at_the(Ask::SwipeRight);
-        assert!(swipe.contains("SWIPE LEFT TO RIGHT") && swipe.contains("#>>>>>>>>"));
-        assert!(!swipe.contains("\x1b[999"), "a swipe has no corner mark");
-        assert!(ask_screen(3, 5, Ask::TopLeft).starts_with("\x1b[6;1H3 OF 5"));
+        let at_the = |ask| ask_screen(1, 5, ask).mark;
+        assert_eq!(
+            at_the(Ask::TopLeft),
+            Mark::Corner {
+                bottom: false,
+                right: false
+            }
+        );
+        assert_eq!(
+            at_the(Ask::TopRight),
+            Mark::Corner {
+                bottom: false,
+                right: true
+            }
+        );
+        assert_eq!(
+            at_the(Ask::BottomLeft),
+            Mark::Corner {
+                bottom: true,
+                right: false
+            }
+        );
+        assert_eq!(
+            at_the(Ask::BottomRight),
+            Mark::Corner {
+                bottom: true,
+                right: true
+            }
+        );
+        assert_eq!(at_the(Ask::SwipeRight), Mark::Swipe);
+        assert!(ask_screen(1, 5, Ask::SwipeRight)
+            .text
+            .contains("SWIPE LEFT TO RIGHT"));
+        assert!(ask_screen(3, 5, Ask::TopLeft).text.starts_with("3 OF 5"));
+        assert_eq!(start_screen().mark, Mark::None);
+    }
+
+    /// The mark is drawn where the judge wants the touch: the corner block lies inside the quarter a tap is judged in, and the
+    /// swipe's blocks at the two edges it is judged from, on the panel's own size.
+    #[test]
+    fn each_mark_lies_where_its_touch_is_judged() {
+        use crate::touch_words::draw;
+        let (w, h) = (PANEL.max_x as usize + 1, PANEL.max_y as usize + 1);
+        let centre =
+            |r: &crate::touch_words::Rect| ((r.x + r.w / 2) as i32, (r.y + r.h / 2) as i32);
+        for ask in [
+            Ask::TopLeft,
+            Ask::TopRight,
+            Ask::BottomLeft,
+            Ask::BottomRight,
+        ] {
+            let (_, l) = draw(&ask_screen(1, 5, ask), w, h).unwrap();
+            let (x, y) = centre(&l.mark[0]);
+            let tap = Contact {
+                start: (x, y),
+                end: (x, y),
+            };
+            assert_eq!(judge(ask, &tap, &PANEL), Ok(()), "{ask:?} at {x},{y}");
+            for other in [
+                Ask::TopLeft,
+                Ask::TopRight,
+                Ask::BottomLeft,
+                Ask::BottomRight,
+            ] {
+                if other != ask {
+                    assert!(judge(other, &tap, &PANEL).is_err(), "{other:?} at {x},{y}");
+                }
+            }
+        }
+        let (_, l) = draw(&ask_screen(1, 5, Ask::SwipeRight), w, h).unwrap();
+        let ((sx, sy), (ex, ey)) = (centre(&l.mark[0]), centre(&l.mark[2]));
+        assert_eq!(
+            judge(
+                Ask::SwipeRight,
+                &Contact {
+                    start: (sx, sy),
+                    end: (ex, ey)
+                },
+                &PANEL
+            ),
+            Ok(())
+        );
     }
 
     #[test]
     fn the_first_screen_asks_for_a_touch_anywhere_and_names_no_clock() {
-        let s = visible(&start_screen());
+        let s = visible(&start_screen().text);
         assert!(
             s.contains("TOUCH ANYWHERE") && s.contains("TO START"),
             "{s:?}"
@@ -890,7 +890,7 @@ pub(crate) mod tests {
         for text in std::iter::once(start_screen()).chain(ASKS.iter().map(|&a| ask_screen(1, 5, a)))
         {
             assert!(
-                !visible(&text).contains(" s)"),
+                !visible(&text.text).contains(" s)"),
                 "no seconds on the glass: {text:?}"
             );
         }
@@ -899,7 +899,7 @@ pub(crate) mod tests {
     #[test]
     fn a_verdict_is_a_word_and_a_reason_of_two_or_three_words() {
         assert_eq!(
-            visible(&result_screen(2, 5, &Ok(()))).trim(),
+            visible(&result_screen(2, 5, &Ok(())).text).trim(),
             "2 OF 5\n\nPASS"
         );
         let touches = [
@@ -957,60 +957,9 @@ pub(crate) mod tests {
         );
         let fail = result_screen(4, 5, &Err("no touch within 25 s".into()));
         assert!(
-            visible(&fail).contains("FAIL") && visible(&fail).contains("TOO LATE"),
+            visible(&fail.text).contains("FAIL") && visible(&fail.text).contains("TOO LATE"),
             "{fail:?}"
         );
-    }
-
-    #[test]
-    fn the_glass_command_writes_the_screen_and_refuses_what_would_change_the_command() {
-        assert_eq!(
-            tty_command(&format!("{ESC}[6;1HA\nB")).unwrap(),
-            "printf '\\033[2J\\033[H\\033[6;1HA\\nB' > /dev/tty1"
-        );
-        for bad in ["it's", "50%", "a\\b", "a\tb", "a\rb"] {
-            assert!(tty_command(bad).is_err(), "{bad:?}");
-        }
-        assert_eq!(
-            font_command("ter-v32n").unwrap(),
-            "PATH=/usr/sbin:/usr/bin:/sbin:/bin setfont -C /dev/tty1 ter-v32n"
-        );
-        for bad in ["", "ter v32n", "ter;reboot", "a'b", "$(x)"] {
-            assert!(font_command(bad).is_err(), "{bad:?}");
-        }
-    }
-
-    /// Every screen the test can show goes through the tty command (a quote in a reason would stop the run at the glass).
-    #[test]
-    fn every_screen_the_glass_shows_can_be_written() {
-        let mut screens = vec![start_screen(), not_started_screen()];
-        for (i, ask) in ASKS.into_iter().enumerate() {
-            screens.push(ask_screen(i + 1, 5, ask));
-            for why in [
-                "no touch within 25 s",
-                "the reader ended before a touch came",
-                "the reader window had closed",
-                "the touch landed outside the asked corner: from (1,1) to (1,1) on a 1080x1920 glass",
-            ] {
-                screens.push(result_screen(i + 1, 5, &Err(why.into())));
-            }
-            screens.push(result_screen(i + 1, 5, &Ok(())));
-        }
-        let steps: Vec<Step> = ASKS
-            .iter()
-            .map(|&ask| Step {
-                ask,
-                verdict: Ok(()),
-            })
-            .collect();
-        screens.push(final_screen(&steps));
-        screens.push(final_screen(&[Step {
-            ask: Ask::TopLeft,
-            verdict: Err("x".into()),
-        }]));
-        for s in screens {
-            assert!(tty_command(&s).is_ok(), "{s:?}");
-        }
     }
 
     #[test]
@@ -1027,7 +976,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_font_is_set_before_the_first_screen_and_each_ask_follows_its_verdict() {
+    fn the_glass_is_made_ready_before_the_first_screen_and_each_ask_follows_its_verdict() {
         let bench = Bench::new(right_author());
         let steps = run(
             &mut bench.clone(),
@@ -1324,18 +1273,18 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_font_that_cannot_be_set_stops_the_test_before_any_screen() {
-        struct NoFont(Vec<String>);
-        impl Glass for NoFont {
+    fn a_glass_that_cannot_be_made_ready_stops_the_test_before_any_screen() {
+        struct NotReady(Vec<String>);
+        impl Glass for NotReady {
             fn prepare(&mut self) -> Result<(), String> {
-                Err("setfont: not found (the root has no kbd)".into())
+                Err("the framebuffer has no virtual_size".into())
             }
-            fn show(&mut self, text: &str) -> Result<(), String> {
-                self.0.push(text.into());
+            fn show(&mut self, screen: &Screen) -> Result<(), String> {
+                self.0.push(screen.text.clone());
                 Ok(())
             }
         }
-        let mut glass = NoFont(Vec::new());
+        let mut glass = NotReady(Vec::new());
         let bench = Bench::new(right_author());
         let e = run(
             &mut glass,
@@ -1345,7 +1294,7 @@ pub(crate) mod tests {
             in_a_minute(),
         )
         .unwrap_err();
-        assert!(e.contains("no kbd"), "{e}");
+        assert!(e.contains("no virtual_size"), "{e}");
         assert!(glass.0.is_empty());
     }
 }
