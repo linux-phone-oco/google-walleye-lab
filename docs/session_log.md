@@ -13552,3 +13552,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-builder-health-in-root"></a>
+### walleye: the health suite in the osfact root
+
+Entry date
+: 2026-12-02
+
+Done
+: parts/lab/health.toml (walleye's composed-base and kernel-from-proven-list checks, health.env from [health]) with commons health/suite (osfact 0.26.4, lab-tools #701); tests/host/osfact-health-in-root.sh failing first, then passing, two packs equal; lpoco-health, lib, device checks, the service linked in default, composition file in the root.
+
+Considered
+: osfact 0.26.4 against the lab's pack: the old alpine-profile test still passes on it and boot.img stays ca7ad568.
+
+Rejected
+: A rootless static lpoco-health in the root (item walleye-install-rootfs-health-binary): the package from our repository is the decision's way. Inline copies of all 13 base checks: only the two the item names, until osfact takes a lab's check folder.
+
+About
+: walleye-bootimage

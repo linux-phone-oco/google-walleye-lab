@@ -8631,10 +8631,10 @@ Rank
 ### lpoco-health for the Alpine image: an aarch64 static (musl) build without root and without installing a system Rust target
 
 Status
-: open
+: done
 
 Note
-: From the Alpine builder's look-around (PR 664): the host has an x86_64 Rust std only. The author's yes (decision 2026-11-20-walleye-install-stage-1-go) covers Alpine's build tools, not a Rust target on the system: so a rootless way first, a root command for his hands only if that fails. Not needed for stage 1 if the suite runs from the lab over ssh. 2026-11-21 (coordinator): rank 40: the research walleye-alpine-rootfs-v1-hardened answers that the step rootfs-boots needs ssh from the lab, not lpoco-health on the phone. Due when a step needs the binary on the phone.
+: Superseded 2026-12-02 by walleye-composed-base-health-in-root: the root gets lpoco-health as the package from our repository (commons part health/suite), not a rootless static build.
 
 About
 : walleye-display-s6e3fa5
@@ -18236,10 +18236,10 @@ Rank
 ### The osfact root carries lpoco-health and walleye's own checks (a lab part: the package from our apk repository, tests/health, health.env from device.toml), so the root runs the suite after every boot
 
 Status
-: open
+: done
 
 Note
-: docs decision 2026-12-01-bringup-on-the-composed-base (point 3). lpoco-health is an Alpine package of the conveyor (decision 2026-11-17-health-ships-as-a-package) and osfact's shared Alpine takes our repository (docs log 2026-12-01-distribution-takes-our-repository), so the root gets it as a package named by a lab part (parts/lab/health.toml), not as a rootless static build (item walleye-install-rootfs-health-binary is that older way; it can close once this lands). OpenRC has no systemd timer: the part names an OpenRC service or local.d script that runs lpoco-health once after boot (lab-tools row health-openrc-after-boot if the package has none). The part's checks include tests/health/base/composed-base.sh and kernel-from-proven-list.sh. | Orchestration 2026-12-01 (lpoco-health 0.59.7, lab-tools #676): lpoco-health after-boot runs once after boot under OpenRC (waits LPOCO_HEALTH_SETTLE, 120 s), packaged as the lpoco-health-openrc subpackage - the part names that subpackage and enables its service. Not yet run on a real OpenRC root: the first keeper run reads rc-status after it (it may show crashed once the one-shot ends). | Orchestration 2026-12-02 (lab-tools #701): the commons osfact part health/suite (parts/health/suite.toml) names lpoco-health and lpoco-health-openrc 0.59.16 from our signed index. Name it in walleye's profile (in place of a part of walleye's own); walleye's own checks (tests/health) and health.env still come from this base.
+: Done 2026-12-02: parts/lab/health.toml (walleye's two base checks and health.env, beside the commons part health/suite of osfact 0.26.4: lpoco-health, its lib, lpoco-health-openrc, the service in default); tests/host/osfact-health-in-root.sh, seen failing first (no part), passes: two packs equal (root.tar.gz 7b3ceda2), the checks byte-equal to tests/health/base, health.env read against device.toml. NOT KNOWN YET: that the suite runs on the phone (the keeper's rc-status and /var/lib/lpoco-health). Left: no image declares this root yet (a new boot.img/rootfs sha256 in device.toml is the next image row); the other 11 base checks and a lab-tools way to take a lab's check folder and health.env from device.toml instead of copies; osfact pin 0.18.1 -> 0.26.4 by its mover.
 
 About
 : walleye-bootimage
