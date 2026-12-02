@@ -11991,3 +11991,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-proven-2-root-run-29-author-witness-console-font-large"></a>
+### walleye-proven-2-root-run-29-author-witness-console-font-large
+
+Date
+: 2026-12-02
+
+Brief
+: Run 29 witnessed by the author (one photo, via Top): tty1 in a large Terminus font, ~45 columns, boots to login; his word: the font is beautiful now
+
+Question
+: Is the proven/2 console readable to the author's eye, beside the check's row height (2.7 mm)?
+
+Found
+: Author's witness 2026-12-02, relayed by Top Coordinator; photo kept private on the lab (mode 600), not in git. tty1 shows a large Terminus font, about 45 columns: polkit, tqftpserv, RMTFS, modemmanager each [ ok ]; ModemManager 1.25.95 says it could not check support for device a8f8800.usb/a800000.usb (not supported by any plugin); neard starting; sshd [ ok ]; 'Scheduling lpoco-health after boot' [ ok ]; 'Welcome to Alpine Linux 3.24, Kernel 7.3.0-proven-2 on aarch64 (/dev/tty1)', 'localhost login:'. His words: 'also the font is beautiful now'. Agrees with the check's own reading (console-readable pass, a row 2.7 mm tall, at least 2.2 wanted); supersedes the run-28 witness of a tiny font.
+
+About
+: walleye-bootimage
+
+Supersedes
+: walleye-proven-2-root-run-28-author-witness-console-font-not-activated
