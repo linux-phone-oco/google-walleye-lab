@@ -11912,3 +11912,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-proven-2-image-built"></a>
+### walleye-proven-2-image-built
+
+Date
+: 2026-12-02
+
+Brief
+: proven/2 built: release exactly 7.3.0-proven-2 (config mark, LOCALVERSION set empty), CONFIG_PM_WAKELOCKS=y; tag published; image eae9e94c, root names tag /2; never booted
+
+Question
+: Can proven/1's kernel carry an exact release mark and wakelocks, so composed-base and awake-wakelock-held can pass?
+
+Found
+: topic/walleye-pm-wakelocks (4785a68ed620, one defconfig commit on v7.3) entered [lists.proven] as trying; assemble gave int/walleye/proven/v7.3/2 (tag 3bfb73ac, commit 34ea9c19e982), published and read back by ls-remote. Release: CONFIG_LOCALVERSION=-proven-2 and LOCALVERSION_AUTO off drop the commit suffix; make still adds a '+' when LOCALVERSION is unset (setlocalversion), so every make runs with LOCALVERSION set and empty. Release read from Image.gz: 7.3.0-proven-2. Image.gz b46580b1, dtb 5d1d1d01 (proven/1's; same dts trees), ramdisk cf56dd15 (17 modules), boot.img eae9e94c, rootfs.img 757df8d2, root.tar.gz 947a838d, two packs equal. tests/host/proven-2-image.sh failed first (no image declared), passes now. Not known yet: that it boots and the two checks pass on the phone.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-proven-2/

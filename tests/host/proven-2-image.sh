@@ -1,0 +1,114 @@
+#!/bin/sh
+# walleye-proven-2-release-mark-and-wakelocks, run on the lab host: is the proven/2 image the proven/1 kernel with an exact release and CONFIG_PM_WAKELOCKS - the list proven re-tagged int/walleye/proven/v7.3/2, CONFIG_LOCALVERSION -proven-2 and no scm suffix, in the osfact root?
+# Passes only when, read from the built folder DIR (default WALLEYE_BUILD/proven-2: kernel.config, SHA256SUMS, parts/{kernel,ramdisk,qcom/msm8998-google-walleye.dtb}, pack/boot.img and pack/root.tar.gz of `osfact pack now`, pack.log):
+#   1. device.toml declares [images.proven-2] with a kernel_tag of the list proven (a number after it) and the sha256 of pack/boot.img; SHA256SUMS holds; pack.log says `built twice: equal`;
+#   2. pack/boot.img holds the parts: its ramdisk and appended dtb are the files, its kernel starts with parts/kernel; the ramdisk holds 17 modules and a /display-modules.list of 17 insmod lines ending rmi_core, rmi_i2c;
+#   3. the dtb holds the panel (a panel@ node compatible samsung,s6e3fa5, not disabled) and the touchscreen: syna,rmi4-i2c at 0x20 on the controller at 0xc179000, which is named qup@c179000 (the vendor overlay's
+#      i2c@c179000 would merge into it by name: decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass), and no node i2c@c179000 is left;
+#   4. the kernel config has the display (DRM_MSM, DRM_PANEL_SAMSUNG_S6E3FA5 as m or y) and touch (RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y);
+#   5. the root is the osfact root: /sbin/init present, /etc/inittab has a getty on tty1, and usr/sbin/setfont and usr/share/consolefonts/ter-v32n.psf.gz are in it (the font the guided test sets; item walleye-touch-composed-root-with-console-font).
+#   5b. the root carries the health suite (osfact 0.26.4, commons health/suite + parts/lab/health): /usr/bin/lpoco-health, its lib.sh, /etc/init.d/lpoco-health linked into the default runlevel, the composition file and health.env;
+#       bin/install-osfact.sh pins 0.26.4; device.toml's [images.proven-2] comment names this pack's root.tar.gz sha256 (first 8 hex). Source: research 2026-12-02-builder-health-in-root, tests/host/osfact-health-in-root.sh.
+#   6. the kernel release is exactly 7.3.0-proven-2 (Image.gz holds `Linux version 7.3.0-proven-2 ` with nothing after the mark: CONFIG_LOCALVERSION="-proven-2", CONFIG_LOCALVERSION_AUTO off), so lpoco-health 96-composed-base.sh reads N=2 (its header: the release ENDS in the mark and a number N; research walleye-run-27-composed-base-reads-the-scm-suffix);
+#   6b. the config holds CONFIG_PM_WAKELOCKS=y (the /sys/power/wake_lock lpoco-awake's wakelock check reads; research walleye-run-27-composed-base-reads-the-scm-suffix), and the root's usr/share/osfact/composition says `kernel int/walleye/proven/v7.3/2`;
+#   7. every entry of [lists.proven] in kernel/topics.toml has its tested_commit in the history of the tag int/walleye/proven/v7.3/2 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux).
+# Sources: the item's proof (data/backlog.json walleye-proven-2-release-mark-and-wakelocks); research walleye-touch-run-19-no-f12 (F12); decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass (the rename);
+# research walleye-display-image-from-tag (the display's config and panel node); research walleye-bootimage 2026-11-25-b-a5 and Alpine's own /etc/inittab (getty on tty1, the glass).
+# Usage: proven-2-image.sh [DIR]   Environment: WALLEYE_BUILD (default ~/Projects/walleye-build)
+# Prints `pass|fail|skip walleye-proven-2-image host DETAIL`; exit 0 on pass, 2 on skip, 1 on fail. Writes only a temp folder.
+HERE=$(cd "$(dirname "$0")/../.." && pwd)
+D=${1:-${WALLEYE_BUILD:-$HOME/Projects/walleye-build}/proven-2}
+say() {
+	echo "$1 walleye-proven-2-image host $2"
+	[ "$1" = pass ] && exit 0
+	[ "$1" = skip ] && exit 2
+	exit 1
+}
+awk '/^\[images\.proven-2\]/{e=1;next} /^\[/{e=0} e&&$1=="kernel_tag"{print $3}' "$HERE/device.toml" | grep -qx '"int/walleye/proven/v7.3/[0-9][0-9]*"' || say fail "device.toml has no [images.proven-2] with a kernel_tag of the list proven"
+sha=$(awk '/^\[images\.proven-2\]/{e=1;next} /^\[/{e=0} e&&$1=="sha256"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")
+[ -n "$sha" ] || say fail "[images.proven-2] declares no sha256"
+[ -d "$D" ] || say skip "no $D (the composed parts are not on this machine): not known yet"
+for t in dtc fdtget xz cpio lpoco-bringup strings git; do command -v "$t" >/dev/null || say skip "$t is not installed: not known yet"; done
+DTB=$D/parts/qcom/msm8998-google-walleye.dtb
+for f in kernel.config SHA256SUMS parts/kernel parts/ramdisk parts/qcom/msm8998-google-walleye.dtb pack/root.tar.gz pack/boot.img pack.log; do [ -r "$D/$f" ] || say fail "$D/$f is not there"; done
+[ "$(sha256sum < "$D/pack/boot.img" | cut -d" " -f1)" = "$sha" ] || say fail "pack/boot.img is not the sha256 [images.proven-2] declares"
+(cd "$D" && sha256sum -c SHA256SUMS >/dev/null 2>&1) || say fail "SHA256SUMS of $D does not hold"
+grep -qx "built twice: equal" "$D/pack.log" || say fail "pack.log does not say the root was built twice equal"
+T=$(mktemp -d) || say skip "no temp dir"
+trap 'rm -rf "$T"' EXIT
+lpoco-bringup image unpack "$D/pack/boot.img" --device "$HERE/device.toml" --out "$T/u" >/dev/null 2>&1 || say fail "lpoco-bringup cannot unpack pack/boot.img"
+cmp -s "$T/u/ramdisk" "$D/parts/ramdisk" || say fail "the boot.img's ramdisk is not parts/ramdisk"
+cmp -s "$T/u/appended.dtb" "$DTB" || say fail "the boot.img's dtb is not parts/qcom/msm8998-google-walleye.dtb"
+cmp -s -n "$(wc -c < "$D/parts/kernel")" "$T/u/kernel" "$D/parts/kernel" || say fail "the boot.img's kernel does not start with parts/kernel"
+xz -dc "$D/parts/ramdisk" | cpio -t 2>/dev/null > "$T/rd.list" || say fail "parts/ramdisk is not an xz cpio"
+n=$(grep -c '\.ko$' "$T/rd.list")
+[ "$n" = 17 ] || say fail "the ramdisk holds $n modules, want 17 (15 display, rmi_core, rmi_i2c)"
+mkdir "$T/rd" && (cd "$T/rd" && xz -dc "$D/parts/ramdisk" | cpio -id display-modules.list >/dev/null 2>&1) || say fail "no /display-modules.list in the ramdisk"
+[ "$(grep -c '^insmod ' "$T/rd/display-modules.list")" = 17 ] || say fail "/display-modules.list is not 17 insmod lines"
+[ "$(tail -n2 "$T/rd/display-modules.list" | sed 's#.*/##' | tr '\n' ' ')" = "rmi_core.ko rmi_i2c.ko " ] || say fail "the module list does not end with rmi_core.ko, rmi_i2c.ko"
+C=$D/kernel.config
+for l in CONFIG_DRM_MSM CONFIG_DRM_PANEL_SAMSUNG_S6E3FA5; do
+	grep -qE "^$l=(m|y)$" "$C" || say fail "$C does not read $l=m or =y"
+done
+for l in CONFIG_RMI4_CORE=m CONFIG_RMI4_I2C=m CONFIG_RMI4_F12=y; do
+	grep -qx "$l" "$C" || say fail "$C does not read $l"
+done
+grep -qx CONFIG_PM_WAKELOCKS=y "$C" || say fail "$C does not read CONFIG_PM_WAKELOCKS=y (no /sys/power/wake_lock without it)"
+grep -qx CONFIG_LOCALVERSION=\"-proven-2\" "$C" || say fail "$C does not read CONFIG_LOCALVERSION=\"-proven-2\""
+! grep -qx CONFIG_LOCALVERSION_AUTO=y "$C" || say fail "$C reads CONFIG_LOCALVERSION_AUTO=y: setlocalversion would add the commit after the mark"
+dtc -I dtb -O dts -o "$T/dtb.dts" "$DTB" 2>/dev/null || say fail "dtc cannot read the dtb"
+sym=$(fdtget "$DTB" /__symbols__ blsp1_i2c5 2>/dev/null) || say fail "the dtb has no symbol blsp1_i2c5"
+[ "$sym" = /soc@0/qup@c179000 ] || say fail "blsp1_i2c5 is $sym, want /soc@0/qup@c179000 (the controller carrying the touchscreen is renamed)"
+fdtget -l "$DTB" /soc@0 2>/dev/null | grep -qx 'i2c@c179000' && say fail "a node /soc@0/i2c@c179000 is left: the overlay would merge into it by name"
+[ "$(fdtget -t x "$DTB" "$sym" reg 2>/dev/null | cut -d' ' -f1)" = c179000 ] || say fail "$sym is not at 0xc179000"
+[ "$(fdtget "$DTB" "$sym" compatible 2>/dev/null)" = qcom,i2c-qup-v2.2.1 ] || say fail "$sym is not qcom,i2c-qup-v2.2.1"
+[ "$(fdtget "$DTB" "$sym/touchscreen@20" compatible 2>/dev/null)" = syna,rmi4-i2c ] || say fail "$sym has no touchscreen@20 syna,rmi4-i2c"
+[ "$(fdtget -t x "$DTB" "$sym/touchscreen@20" reg 2>/dev/null)" = 20 ] || say fail "touchscreen@20 has no reg 0x20"
+st=$(fdtget "$DTB" "$sym" status 2>/dev/null)
+[ -z "$st" ] || [ "$st" = okay ] || say fail "$sym status is '$st'"
+# the panel block of the decompiled dts: from its `panel@N {` line to the `};` at the same depth, so a child node's end does not close it
+awk '/^\t+panel@[0-9a-f]+ \{$/ && !e { e=1; t=$0; sub(/panel@.*/, "", t); end=t "};"; next }
+e && $0 == end { e=0 }
+e && /^\t+compatible = "samsung,s6e3fa5/ { f=1 }
+e && /^\t+status = "disabled"/ { bad=1 }
+END { exit !(f && !bad) }' "$T/dtb.dts" || say fail "the dtb has no enabled panel@ node compatible samsung,s6e3fa5"
+tar -tzf "$D/pack/root.tar.gz" > "$T/root.list" || say fail "root.tar.gz is not readable"
+grep -qxF './sbin/init' "$T/root.list" || say fail "the root has no /sbin/init"
+mkdir "$T/x" && tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/inittab || say fail "root.tar.gz has no /etc/inittab"
+[ -f "$T/x/etc/inittab" ] && [ ! -L "$T/x/etc/inittab" ] || say fail "/etc/inittab is not a plain file"
+grep -qE '^tty1::respawn:.*getty.* tty1' "$T/x/etc/inittab" || say fail "/etc/inittab has no getty on tty1 (the glass)"
+for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz; do
+	grep -qE "^$b( -> .*)?\$" "$T/root.list" || say fail "the root has no $b (parts/lab/console-font.toml: kbd, font-terminus; the guided touch test sets the font on tty1)"
+done
+for b in ./usr/bin/lpoco-health ./usr/lib/lpoco-health/lib.sh ./etc/init.d/lpoco-health ./usr/share/osfact/composition ./etc/lpoco-health/health.env; do
+	grep -qxF "$b" "$T/root.list" || say fail "the root has no $b (osfact 0.26.4's commons part health/suite and lab/health: item walleye-proven-2-root-with-health)"
+done
+tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/runlevels/default/lpoco-health 2>/dev/null
+[ "$(readlink "$T/x/etc/runlevels/default/lpoco-health")" = /etc/init.d/lpoco-health ] || say fail "lpoco-health is not linked into the default runlevel of the root"
+tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./usr/share/osfact/composition 2>/dev/null
+grep -qx 'kernel int/walleye/proven/v7.3/2' "$T/x/usr/share/osfact/composition" || say fail "the root's composition does not say 'kernel int/walleye/proven/v7.3/2' (item walleye-proven-2-release-mark-and-wakelocks)"
+[ "$(sed -n 's/^version="\${OSFACT_VERSION:-\(.*\)}"$/\1/p' "$HERE/bin/install-osfact.sh")" = 0.26.4 ] || say fail "bin/install-osfact.sh does not pin osfact 0.26.4 (the release with health/suite)"
+rt=$(sha256sum < "$D/pack/root.tar.gz" | cut -c1-8); rf=$(sha256sum < "$D/pack/rootfs.img" | cut -c1-8)
+[ -n "$(grep -F "rootfs.img $rf and root.tar.gz $rt" "$HERE/device.toml")" ] || say fail "device.toml does not name this pack's rootfs.img $rf and root.tar.gz $rt (the comment above [images.proven-2])"
+rel=$(gzip -dc "$D/parts/kernel" 2>/dev/null | strings | grep -m1 '^Linux version ' | cut -d" " -f3)
+case "$rel" in 7.3.0-proven-2) ;; *) say fail "parts/kernel says release '$rel', want exactly 7.3.0-proven-2 (CONFIG_LOCALVERSION -proven-2, no scm suffix after it)" ;; esac
+gzip -dc "$D/parts/kernel" 2>/dev/null | strings | grep -q wake_lock || say fail "parts/kernel holds no wake_lock string: it was not built with CONFIG_PM_WAKELOCKS (proven/1's holds none)"
+K=${KERNEL_REPO:-$HOME/Projects/linux-phone-oco/linux}
+[ -d "$K" ] || say skip "no kernel clone $K: not known yet"
+tag=$(awk '/^\[images\.proven-2\]/{e=1;next} /^\[/{e=0} e&&$1=="kernel_tag"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")
+n=${tag##*/}
+sha12=$(git -C "$K" rev-parse -q --verify "refs/tags/$tag^{commit}" | cut -c1-12)
+[ -n "$sha12" ] || say fail "the tag $tag is not in the kernel clone $K"
+[ "$rel" = "7.3.0-proven-$n" ] || say fail "release '$rel' is not the tag's number: want 7.3.0-proven-$n exactly"
+[ "$(grep -c '^lib/modules/[^/]*$' "$T/rd.list")" = 1 ] && grep -qx "lib/modules/$rel" "$T/rd.list" || say fail "the ramdisk's module folder is not lib/modules/$rel"
+[ "$(grep -vc "^insmod /lib/modules/$rel/" "$T/rd/display-modules.list")" = 0 ] || say fail "a line of /display-modules.list is not under /lib/modules/$rel/"
+cmp -s "$HOME/Projects/walleye-build/$(awk '/^\[images\.proven-2\]/{e=1;next} /^\[/{e=0} e&&$1=="path"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")" "$D/pack/boot.img" || say fail "the declared image path is not pack/boot.img"
+n=0
+for c in $(awk '/^\[\[lists\.proven\.entries\]\]/{e=1;next} /^\[/{e=0} e&&$1=="tested_commit"{gsub(/"/,"",$3);print $3}' "$HERE/kernel/topics.toml"); do
+	git -C "$K" merge-base --is-ancestor "$c" "$tag" 2>/dev/null || say fail "tested_commit $c of [lists.proven] is not in the history of $tag"
+	n=$((n + 1))
+done
+[ "$n" = 6 ] || say fail "[lists.proven] names $n tested commits, want 6 (board, watchdog, panel, mdss-reset, identity, touch; the wakelocks entry is trying until the phone runs it)"
+git -C "$K" merge-base --is-ancestor topic/walleye-pm-wakelocks "$tag" 2>/dev/null || say fail "topic/walleye-pm-wakelocks is not in the history of $tag"
+[ "$(git -C "$K" show "$tag:arch/arm64/configs/defconfig" | grep -cx CONFIG_PM_WAKELOCKS=y)" = 1 ] || say fail "the defconfig of $tag does not enable CONFIG_PM_WAKELOCKS"
+say pass "kernel release exactly 7.3.0-proven-2, CONFIG_PM_WAKELOCKS=y, the root names the tag /2, the six proven topics and the wakelocks topic in the tag; boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init, getty on tty1, setfont and Terminus 16x32"

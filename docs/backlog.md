@@ -18825,10 +18825,10 @@ Rank
 ### proven/2: the kernel release ends exactly in -proven-2 (no scm suffix) and CONFIG_PM_WAKELOCKS is on, by a defconfig topic commit; image built, kernel propose with health
 
 Status
-: open
+: in-progress
 
 Note
-: From research walleye-run-27-composed-base-reads-the-scm-suffix. Release: build with LOCALVERSION_AUTO off and no scm suffix (setlocalversion's own way), so 96-composed-base.sh's N is the list's number. Wakelocks: one 'arm64: defconfig: enable PM_WAKELOCKS' commit on the board topic (or its own topic), old tips kept, range-diff shown; then [lists.proven] proven/2 through lpoco-bringup kernel propose --health. [layer.kernel] tag moves to /2 in the same change (layer-kernel-tag-is-proven.sh).
+: Host side done (research walleye-proven-2-image-built, tests/host/proven-2-image.sh passes): left is the keeper's root run of image proven-2
 
 About
 : walleye-bootimage
@@ -18837,10 +18837,10 @@ Opened
 : 2026-12-02
 
 Needs
-: build
+: phone
 
 Proof
-: host tests, failing first on proven/1: the image's osrelease ends in -proven-2 with nothing after it; its config has CONFIG_PM_WAKELOCKS=y; the root's composition names int/walleye/proven/v7.3/2; then the keeper's root run shows composed-base and awake-wakelock-held pass
+: keeper's root run on image proven-2 (WALLEYE_BOOT_IMAGE=proven-2): composed-base and awake-wakelock-held pass; then topic/walleye-pm-wakelocks becomes known-good with that run
 
 Rank
 : 8

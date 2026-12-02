@@ -359,3 +359,10 @@ for = "the touch panel: the Synaptics RMI4 on blsp1_i2c5 at 0x20, its interrupt 
 state = "known-good"
 test_run = "walleye-touch-guided-run-21-proven, walleye-proven-1-health-run-three-checks-pass"
 tested_commit = "c326b2bc93ce"
+
+# proven/2 (item walleye-proven-2-release-mark-and-wakelocks): the proven/1 list and one defconfig commit, CONFIG_PM_WAKELOCKS, so /sys/power/wake_lock exists for lpoco-awake's wakelock check
+# (research walleye-run-27-composed-base-reads-the-scm-suffix). It is `trying` until a keeper's root run shows awake-wakelock-held pass; its tip is not a tested_commit before that.
+[[lists.proven.entries]]
+branch = "topic/walleye-pm-wakelocks"
+for = "the user space wakeup sources interface (CONFIG_PM_WAKELOCKS): /sys/power/wake_lock, which the root's awake service takes its lock through"
+state = "trying"

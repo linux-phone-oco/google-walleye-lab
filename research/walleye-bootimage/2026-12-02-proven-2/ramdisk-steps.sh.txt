@@ -1,0 +1,37 @@
+#!/bin/sh
+# The composed image's ramdisk steps: install the tag's modules (stripped), keep the 15 display modules and the two RMI4 modules in a pruned tree, make depmod files for it,
+# take the osfact display-and-NFC ramdisk's files, put the module lines in /display-modules.list (the display's 15, then rmi_core and rmi_i2c) and pack it.
+# Every step stops the script when it fails.
+set -eu
+export LOCALVERSION=   # set and empty: make adds no "+"; the release is the config's CONFIG_LOCALVERSION (-proven-2)
+W=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-proven-v7.3-2
+O=/home/mll/.cache/agent-build/eab442/p2/composed
+OLD=/home/mll/.cache/agent-build/eab442/p2/old   # proven/1 ramdisk unpacked: its init, busybox, display-load, hand-over and switch-root are the files this one takes (the build cache they came from is gone)
+D=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/walleye-proven-2/research/walleye-bootimage/2026-12-02-proven-2
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/walleye-proven-2
+REL=$(cat $W/include/config/kernel.release)
+rm -rf "$O/stage" "$O/prune" "$O/rd"
+mkdir -p "$O/stage" "$O/prune/lib/modules/$REL" "$O/rd"
+(cd "$W" && make ARCH=arm64 LLVM=1 INSTALL_MOD_PATH="$O/stage" INSTALL_MOD_STRIP=1 modules_install)
+# the module lines: the control's 15 display lines with this release, then the two touch modules
+{ cat "$D/display-modules.list"; } | sed "s#@REL@#$REL#" > "$O/display-modules.list"
+sed -n 's/^insmod //p' "$O/display-modules.list" | while read -r m; do
+	p=${m#/lib/modules/$REL/}
+	mkdir -p "$O/prune/lib/modules/$REL/$(dirname "$p")"
+	cp "$O/stage/lib/modules/$REL/$p" "$O/prune/lib/modules/$REL/$p"
+done
+depmod -b "$O/prune" "$REL"
+# the ramdisk's root folder: the control's files (init, busybox, display-load, the hand-over and switch-root, udhcpd.conf, display-delay), each equal to the osfact display-and-NFC ramdisk's;
+# walleye-nfc-up stays out (no NFC node in this kernel's dtb); the module lines and the pruned module tree are ours
+cp "$OLD/init" "$OLD/display-delay" "$O/rd/"
+cp "$OLD/etc/udhcpd.conf" "$O/rd/udhcpd.conf"
+for f in busybox display-load walleye-handover walleye-switch-root; do cp "$OLD/bin/$f" "$O/rd/$f"; done
+cp "$O/display-modules.list" "$O/rd/display-modules.list"
+rm -rf "$O/rd/lib" && mkdir -p "$O/rd/lib" && cp -a "$O/prune/lib/modules" "$O/rd/lib/modules"
+# the spec: the control's lines (build/initramfs-osfact-display-nfc/spec) without walleye-nfc-up and its own /lib/modules, then the tree of ours, parents before children
+{ grep -v -e 'walleye-nfc-up' -e '^dir /lib/modules' "$LAB/build/initramfs-osfact-display-nfc/spec"
+  (cd "$O/rd" && find lib/modules -type d | sort | while read -r d; do echo "dir /$d 755 0 0"; done)
+  (cd "$O/rd" && find lib/modules -type f | sort | while read -r f; do echo "file /$f $f 644 0 0"; done)
+} > "$D/ramdisk.spec"
+cd "$D" && lpoco-bringup initramfs build --spec "$D/ramdisk.spec" --root "$O/rd" --codec xz --net 43 --out "$O/ramdisk"
+sha256sum "$O/display-modules.list" "$O/ramdisk"
