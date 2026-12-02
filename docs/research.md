@@ -11893,3 +11893,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-run-27-composed-base-reads-the-scm-suffix"></a>
+### walleye-run-27-composed-base-reads-the-scm-suffix
+
+Date
+: 2026-12-02
+
+Brief
+: Run 27: composed-base fails as the kernel release carries setlocalversion's commit suffix after -proven-1 (check's N = '1-00023-g20c66a9f6063'); awake-wakelock-held needs CONFIG_PM_WAKELOCKS
+
+Question
+: Why do composed-base and awake-wakelock-held fail on run 27 though the root names int/walleye/proven/v7.3/1 and carries lpoco-awake?
+
+Found
+: Run 27 (PR 1775): 13 of 41 failing; awake-service-active passes. lpoco-health's checks/base/96-composed-base.sh (read 2026-12-02): n=${rel##*"$mark"} on release 7.3.0-proven-1-00023-g20c66a9f6063 with mark -proven- gives n='1-00023-g20c66a9f6063'; the root's kernel line int/walleye/proven/v7.3/1 does not end in /$n, so 'release ... runs, but the root says it composes kernel ...'. The check's contract (its header): the release ENDS in the mark and a number N. The #1741 builder noted setlocalversion puts the commit after -proven-1 (CONFIG_LOCALVERSION_AUTO / scm version) and accepted it; walleye-proven-1-image's proof had asked for a release ending in -proven-1. awake-wakelock-held: the kernel has no /sys/power/wake_lock, which exists only with CONFIG_PM_WAKELOCKS (kernel/power/wakelock.c).
+
+About
+: walleye-bootimage
