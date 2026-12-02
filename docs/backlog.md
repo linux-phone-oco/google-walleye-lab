@@ -18641,10 +18641,10 @@ Rank
 ### The root's own health suite reports on the phone: run 25's shell found no rc-status, no /var/lib/lpoco-health and no lpoco-health-boot.log at 150 s - read whether the procedure's shell is the ramdisk's (before switch_root) or the root's, and whether the root's OpenRC started the after-boot service
 
 Status
-: open
+: done
 
 Note
-: READ DONE 2026-12-02 (research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered): run 25's shell is the ramdisk's telnet; proven-1's boot.img has no root and the health procedure never pushes root.tar.gz or switch-roots, so the root's OpenRC never ran - nothing wrong with the pack (osfact-health-in-root.sh passes). NEXT (a builder step, then a keeper run): enter the root the way the osfact install plan does (push to nc 9001, walleye-handover, ssh by [install.root_connection]) in the health run, and read rc-status and /var/lib/lpoco-health/latest.jsonl over ssh once sshd answers (~41 s); proof stays: keeper run where root.txt holds rc-status with lpoco-health and the suite's report. Open design choice: extend procedures/proven-1-health-on-the-pixel-2.rs with the push and handover steps, or run the suite through osfact's [install] check with the proven-1 image. | Chosen 2026-12-02 (decision 2026-12-02-walleye-root-suite-read-through-osfact-install): through osfact's install plan and its [install] check with the proven/1 pack. | BUILDER STEP DONE 2026-12-02 (research walleye-root-health-plan-read): device.toml's [install] check now waits up to 40 s per try for /var/lib/lpoco-health/latest.jsonl, prints rc-status -a, the lpoco-health service, its boot log and the report, and fails without the report; check_wait 300; tests/host/osfact-root-health-read.sh passes. KEEPER: osfact install now with the proven/1 pack (~/Projects/walleye-build/proven-1/pack, install.toml; boot.img, root.tar.gz as in SHA256SUMS) under the usual go; install.log is root.txt; the proof is root.txt holding rc-status with lpoco-health and the suite's report.
+: proven by keeper run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): root.txt holds rc-status with lpoco-health and the suite's report (latest.jsonl, 41 rows)
 
 About
 : walleye-bootimage
@@ -18688,3 +18688,25 @@ Proof
 
 Rank
 : 15
+
+
+<a id="walleye-proven-1-root-names-the-wrong-kernel-topic"></a>
+### proven/1's root composes kernel topic/pmic-wdt-wake-in-suspend, not the proven list's: composed-base fails
+
+Status
+: open
+
+Note
+: Found by run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): kernel 7.3.0-proven-1 runs, the root's mark names topic/pmic-wdt-wake-in-suspend. Read where the root's mark comes from (health.env / composed_kernel_mark) and make the pack take it from the proven list. Also from that run: lpoco-awake is not in the root (awake-* fail), rmtfs failed and neard crashed at boot.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: composed-base.sh passes in the root's own suite on the proven/1 (or next) pack

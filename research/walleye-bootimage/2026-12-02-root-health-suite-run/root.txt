@@ -1,0 +1,284 @@
+bring the phone to fastboot: if `adb -s {serial} get-state` ends with status 0 (in Android) run `adb -s {serial} reboot bootloader`, then wait for `fastboot -s {serial} getvar product` (until status 0, 60 s); a phone already in fastboot is left
+fastboot -s $WALLEYE_SERIAL boot /home/mll/Projects/walleye-build/proven-1/pack/boot.img
+wait for the connection 172.16.43.1:23 (60 s)
+push root.tar.gz to 172.16.43.1:9001 as /tmp/root.tar.gz, sha256 1affda71cf17169da4d8bf9f9658204ecd7e6856c15e799690714a49718e5b55 checked on the device (receiver: nc -l -p 9001)
+enter root: switch-root /mm /sbin/init (unpacked into a 400 MiB tmpfs)
+on the device: mkdir -p /mm
+on the device: mount -t tmpfs -o size=400m tmpfs /mm
+on the device: gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+on the device: rm -f /tmp/root.tar.gz
+on the device: setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+wait for the root's sshd at root@172.16.43.1:22 (60 s)
+over ssh to root@172.16.43.1:22: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"'" (tried every second for 300 s)
+after the last step: the way back below is run (after = "way-back")
+way back: in the shell `sync; echo b > /proc/sysrq-trigger` (wait 240 s for google-walleye)
+way back once the root has taken over: over ssh to root@172.16.43.1:22 `sync; echo b > /proc/sysrq-trigger`
+way back confirmed by: adb -s {serial} get-state (until it ends with status 0, 240 s)
+the run's log: /tmp/claude-1000/-home-mll/a7bb67e7-9a10-45cb-a769-9c1494628fa5/scratchpad/install.log
+bring the phone to fastboot
+step 1 (boot boot)
+step 2 (push root)
+step 3 (enter root)
+the run is done: taking the device back (after = "way-back")
+the way back was run; the way back was sent, and `adb -s {serial} get-state` answered: the device is back
+nded with status 0
+[    5.2 s] > host once: adb -s {serial} reboot bootloader (up to 10 s)
+[   11.2 s] < host once ended with status 0
+[   11.2 s] > host: fastboot -s {serial} getvar product (up to 60 s)
+[   18.4 s] < host ended with status 0
+[   18.4 s] > fastboot boot /home/mll/Projects/walleye-build/proven-1/pack/boot.img
+[   19.4 s] < boot ended
+[   19.4 s] > connect (up to 60 s)
+[   36.9 s] < connect answered
+[   36.9 s] > rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   37.0 s] < (up to 5 s) shell status 0
+[   37.0 s] < ~ # rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   37.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   37.0 s] > ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </dev/null > /dev/null 2>&1 &
+[   37.0 s] < (up to 5 s) shell status 0
+[   37.0 s] < ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </de
+[   37.0 s] < v/null > /dev/null 2>&1 &
+[   37.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   37.0 s] > send /home/mll/Projects/walleye-build/proven-1/pack/root.tar.gz to port 9001 (up to 60 s)
+[   37.7 s] < send 20437762 bytes
+[   37.7 s] > cat /tmp/root.tar.gz.status
+[   37.7 s] < (up to 5 s) shell status 1
+[   37.7 s] < cat /tmp/root.tar.gz.status
+[   37.7 s] < cat: can't open '/tmp/root.tar.gz.status': No such file or directory
+[   37.7 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   38.7 s] > cat /tmp/root.tar.gz.status
+[   38.7 s] < (up to 5 s) shell status 0
+[   38.7 s] < [1]+  Done                       (nc -l -p 9001 1>/tmp/root.tar.gz; echo ${?} 1>/tmp/root.tar.gz.status)
+[   38.7 s] < ~ # cat /tmp/root.tar.gz.status
+[   38.7 s] < 0
+[   38.7 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   38.7 s] > sha256sum /tmp/root.tar.gz
+[   40.4 s] < (up to 60 s) shell status 0
+[   40.4 s] < sha256sum /tmp/root.tar.gz
+[   40.4 s] < 1affda71cf17169da4d8bf9f9658204ecd7e6856c15e799690714a49718e5b55  /tmp/root.tar.gz
+[   40.4 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   40.4 s] > mkdir -p /mm
+[   40.5 s] < (up to 60 s) shell status 0
+[   40.5 s] < mkdir -p /mm
+[   40.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   40.5 s] > mountpoint -q /mm
+[   40.5 s] < (up to 10 s) shell status 1
+[   40.5 s] < mountpoint -q /mm
+[   40.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   40.5 s] > mount -t tmpfs -o size=400m tmpfs /mm
+[   40.6 s] < (up to 60 s) shell status 0
+[   40.6 s] < mount -t tmpfs -o size=400m tmpfs /mm
+[   40.6 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   40.6 s] > gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   47.4 s] < (up to 60 s) shell status 0
+[   47.4 s] < gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   47.4 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   47.4 s] > rm -f /tmp/root.tar.gz
+[   47.5 s] < (up to 60 s) shell status 0
+[   47.5 s] < ~ # rm -f /tmp/root.tar.gz
+[   47.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   47.5 s] > setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   47.5 s] < (up to 60 s) shell status 0
+[   47.5 s] < setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   47.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   47.5 s] > connect to the root over ssh (up to 60 s)
+[   56.7 s] < connect root answered
+[   56.7 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[   97.5 s] < (up to 60 s) ssh status 1
+[   97.5 s] < ---waited 40 s
+[   97.5 s] < ---rc-status
+[   97.5 s] < Runlevel: sysinit
+[   97.5 s] <  udev                                                              [  started  ]
+[   97.5 s] <  udev-trigger                                                      [  started  ]
+[   97.5 s] <  udev-settle                                                       [  started  ]
+[   97.5 s] < Runlevel: shutdown
+[   97.5 s] < Runlevel: nonetwork
+[   97.5 s] < Runlevel: default
+[   97.5 s] <  udev-postmount                                                    [  started  ]
+[   97.5 s] <  tqftpserv                                             [  started 00:00:45 (0) ]
+[   97.5 s] <  dbus                                                              [  started  ]
+[   97.5 s] <  dnsmasq                                                           [  started  ]
+[   97.5 s] <  sshd                                                              [  started  ]
+[   97.5 s] <  rmtfs                                                                [ failed ]
+[   97.5 s] <  neard                                                             [  crashed  ]
+[   97.5 s] <  modemmanager                                          [  started 00:00:44 (0) ]
+[   97.5 s] <  lpoco-health                                                      [  started  ]
+[   97.5 s] < Runlevel: boot
+[   97.5 s] <  networking                                                        [  started  ]
+[   97.5 s] < Dynamic Runlevel: hotplugged
+[   97.5 s] < Dynamic Runlevel: needed/wanted
+[   97.5 s] <  sysfs                                                             [  started  ]
+[   97.5 s] <  devfs                                                             [  started  ]
+[   97.5 s] <  fsck                                                              [  started  ]
+[   97.5 s] <  root                                                              [  started  ]
+[   97.5 s] <  localmount                                                        [  started  ]
+[   97.5 s] <  polkit                                                [  started 00:00:45 (0) ]
+[   97.5 s] <  hostname                                                          [  started  ]
+[   97.5 s] < Dynamic Runlevel: manual
+[   97.5 s] <  rmtfs                                                                [ failed ]
+[   97.5 s] < ---lpoco-health
+[   97.5 s] <  * status: started
+[   97.5 s] < ---boot-log
+[   97.5 s] < ---latest
+[   97.5 s] < cat: can't open '/var/lib/lpoco-health/latest.jsonl': No such file or directory
+[   98.5 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[  139.3 s] < (up to 60 s) ssh status 1
+[  139.3 s] < ---waited 40 s
+[  139.3 s] < ---rc-status
+[  139.3 s] < Runlevel: sysinit
+[  139.3 s] <  udev                                                              [  started  ]
+[  139.3 s] <  udev-trigger                                                      [  started  ]
+[  139.3 s] <  udev-settle                                                       [  started  ]
+[  139.3 s] < Runlevel: shutdown
+[  139.3 s] < Runlevel: nonetwork
+[  139.3 s] < Runlevel: default
+[  139.3 s] <  udev-postmount                                                    [  started  ]
+[  139.3 s] <  tqftpserv                                             [  started 00:01:26 (0) ]
+[  139.3 s] <  dbus                                                              [  started  ]
+[  139.3 s] <  dnsmasq                                                           [  started  ]
+[  139.3 s] <  sshd                                                              [  started  ]
+[  139.3 s] <  rmtfs                                                                [ failed ]
+[  139.3 s] <  neard                                                             [  crashed  ]
+[  139.3 s] <  modemmanager                                          [  started 00:01:25 (0) ]
+[  139.3 s] <  lpoco-health                                                      [  started  ]
+[  139.3 s] < Runlevel: boot
+[  139.3 s] <  networking                                                        [  started  ]
+[  139.3 s] < Dynamic Runlevel: hotplugged
+[  139.3 s] < Dynamic Runlevel: needed/wanted
+[  139.3 s] <  sysfs                                                             [  started  ]
+[  139.3 s] <  devfs                                                             [  started  ]
+[  139.3 s] <  fsck                                                              [  started  ]
+[  139.3 s] <  root                                                              [  started  ]
+[  139.3 s] <  localmount                                                        [  started  ]
+[  139.3 s] <  polkit                                                [  started 00:01:27 (0) ]
+[  139.3 s] <  hostname                                                          [  started  ]
+[  139.3 s] < Dynamic Runlevel: manual
+[  139.3 s] <  rmtfs                                                                [ failed ]
+[  139.3 s] < ---lpoco-health
+[  139.3 s] <  * status: started
+[  139.3 s] < ---boot-log
+[  139.3 s] < ---latest
+[  139.3 s] < cat: can't open '/var/lib/lpoco-health/latest.jsonl': No such file or directory
+[  140.3 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[  181.1 s] < (up to 60 s) ssh status 1
+[  181.1 s] < ---waited 40 s
+[  181.1 s] < ---rc-status
+[  181.1 s] < Runlevel: sysinit
+[  181.1 s] <  udev                                                              [  started  ]
+[  181.1 s] <  udev-trigger                                                      [  started  ]
+[  181.1 s] <  udev-settle                                                       [  started  ]
+[  181.1 s] < Runlevel: shutdown
+[  181.1 s] < Runlevel: nonetwork
+[  181.1 s] < Runlevel: default
+[  181.1 s] <  udev-postmount                                                    [  started  ]
+[  181.1 s] <  tqftpserv                                             [  started 00:02:08 (0) ]
+[  181.1 s] <  dbus                                                              [  started  ]
+[  181.1 s] <  dnsmasq                                                           [  started  ]
+[  181.1 s] <  sshd                                                              [  started  ]
+[  181.1 s] <  rmtfs                                                                [ failed ]
+[  181.1 s] <  neard                                                             [  crashed  ]
+[  181.1 s] <  modemmanager                                          [  started 00:02:07 (0) ]
+[  181.1 s] <  lpoco-health                                                      [  started  ]
+[  181.1 s] < Runlevel: boot
+[  181.1 s] <  networking                                                        [  started  ]
+[  181.1 s] < Dynamic Runlevel: hotplugged
+[  181.1 s] < Dynamic Runlevel: needed/wanted
+[  181.1 s] <  sysfs                                                             [  started  ]
+[  181.1 s] <  devfs                                                             [  started  ]
+[  181.1 s] <  fsck                                                              [  started  ]
+[  181.1 s] <  root                                                              [  started  ]
+[  181.1 s] <  localmount                                                        [  started  ]
+[  181.1 s] <  polkit                                                [  started 00:02:08 (0) ]
+[  181.1 s] <  hostname                                                          [  started  ]
+[  181.1 s] < Dynamic Runlevel: manual
+[  181.1 s] <  rmtfs                                                                [ failed ]
+[  181.1 s] < ---lpoco-health
+[  181.1 s] <  * status: started
+[  181.1 s] < ---boot-log
+[  181.1 s] < ---latest
+[  181.1 s] < cat: can't open '/var/lib/lpoco-health/latest.jsonl': No such file or directory
+[  182.1 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[  210.8 s] < (up to 60 s) ssh status 0
+[  210.8 s] < ---waited 28 s
+[  210.8 s] < ---rc-status
+[  210.8 s] < Runlevel: sysinit
+[  210.8 s] <  udev                                                              [  started  ]
+[  210.8 s] <  udev-trigger                                                      [  started  ]
+[  210.8 s] <  udev-settle                                                       [  started  ]
+[  210.8 s] < Runlevel: shutdown
+[  210.8 s] < Runlevel: nonetwork
+[  210.8 s] < Runlevel: default
+[  210.8 s] <  udev-postmount                                                    [  started  ]
+[  210.8 s] <  tqftpserv                                             [  started 00:02:38 (0) ]
+[  210.8 s] <  dbus                                                              [  started  ]
+[  210.8 s] <  dnsmasq                                                           [  started  ]
+[  210.8 s] <  sshd                                                              [  started  ]
+[  210.8 s] <  rmtfs                                                                [ failed ]
+[  210.8 s] <  neard                                                             [  crashed  ]
+[  210.8 s] <  modemmanager                                          [  started 00:02:37 (0) ]
+[  210.8 s] <  lpoco-health                                                      [  crashed  ]
+[  210.8 s] < Runlevel: boot
+[  210.8 s] <  networking                                                        [  started  ]
+[  210.8 s] < Dynamic Runlevel: hotplugged
+[  210.8 s] < Dynamic Runlevel: needed/wanted
+[  210.8 s] <  sysfs                                                             [  started  ]
+[  210.8 s] <  devfs                                                             [  started  ]
+[  210.8 s] <  fsck                                                              [  started  ]
+[  210.8 s] <  root                                                              [  started  ]
+[  210.8 s] <  localmount                                                        [  started  ]
+[  210.8 s] <  polkit                                                [  started 00:02:38 (0) ]
+[  210.8 s] <  hostname                                                          [  started  ]
+[  210.8 s] < Dynamic Runlevel: manual
+[  210.8 s] <  rmtfs                                                                [ failed ]
+[  210.8 s] < ---lpoco-health
+[  210.8 s] < ---boot-log
+[  210.8 s] < lpoco-health 19700101-000224: UNHEALTHY: 14 failing of 41 - kernel/root-has-room (/ is % full); wifi/wifi-interface (interface none); modem-data/modem-seen (ModemManager: no modem after 30 s); bluetooth/bt-controller (); haptics/vibrator (no force-feedback input device); nfc/nfc-device (no NFC device); usb-otg/usb-role (no USB role switch); camera-rear/image-sensor (image sensors bound: 0); camera-front/image-sensor (image sensors bound: 0); sensors/motion-and-light (IIO sensors: 0 (voltage meters not counted); through iio-sensor-proxy: none); sensors/proximity-reads (no proximity sensor exposed (iio-sensor-proxy has none)); deep-sleep/awake-wakelock-held (wake lock lpoco-awake in /sys/power/wake_lock: cat: can't open '/sys/power/wake_lock': No such file or directory); deep-sleep/awake-service-active (lpoco-awake.service: unknown); kernel/composed-base (release 7.3.0-proven-1-00023-g20c66a9f6063 runs, but the root says it composes kernel topic/pmic-wdt-wake-in-suspend); evidence in /var/lib/lpoco-health/19700101-000224.evidence [conditions: no-modem, no-network]
+[  210.8 s] < ---latest
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"the partition under / () could not be measured","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"root-fills-its-partition"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"/ is % full","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"root-has-room"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"writing a file under /var","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"root-writable"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"0 oops, BUG or panic lines this boot","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"no-oops"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"0 warnings, all known","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"boot-warnings"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"no signal processor crashed this boot","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"no-processor-crashes"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"no unit failed but the known: none","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"no-failed-units"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"the manifest names no signal processors","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"remoteprocs"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"audio-speaker","detail":"the manifest names no sound card","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"sound-card"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"wifi","detail":"interface none","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"wifi-interface"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"modem-data","detail":"ModemManager: no modem after 30 s","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"modem-seen"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"bluetooth","detail":"","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"bt-controller"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"bluetooth","detail":"no bluetoothctl","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"bt-powered"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"display-panel","detail":"panel: connected","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"panel-connected"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"display-panel","detail":"brightness 255","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"backlight"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"touchscreen","detail":"\"Synaptics S3708AR\"","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"touch-device"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"haptics","detail":"no force-feedback input device","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"vibrator"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"display-panel","detail":"no modetest (libdrm-tests) to read the panel's physical size: not known yet","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"console-readable"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"nfc","detail":"no NFC device","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"nfc-device"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"usb-otg","detail":"no USB role switch","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"usb-role"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"audio-headphone","detail":"the manifest says this phone has no jack","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"jack-detector"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"fingerprint","detail":"fingerprint reader devices: 1","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"reader-exposed"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"camera-rear","detail":"image sensors bound: 0","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"image-sensor"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"camera-front","detail":"image sensors bound: 0","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"image-sensor"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"sensors","detail":"IIO sensors: 0 (voltage meters not counted); through iio-sensor-proxy: none","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"motion-and-light"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"sensors","detail":"no proximity sensor exposed (iio-sensor-proxy has none)","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"proximity-reads"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"deep-sleep","detail":"the SoC's own sleep counters cannot be read (no qcom_stats cxsd or aosd); suspends this boot: 0","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"soc-sleeps"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"deep-sleep","detail":"not measured: no threshold in the manifest ([health] suspend_irq_max), and none is guessed","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"suspend-irq-quiet"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"deep-sleep","detail":"wake lock lpoco-awake in /sys/power/wake_lock: cat: can't open '/sys/power/wake_lock': No such file or directory","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"awake-wakelock-held"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"deep-sleep","detail":"lpoco-awake.service: unknown","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"awake-service-active"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"lab-pieces","detail":"/usr/lib/lpoco-health/device/base/composed-base.sh 5e2ba16864112f2a726be9a0cf3ca9fdd7a8a61d","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"piece-file:/usr/lib/lpoco-health/device/base/composed-base.sh"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"lab-pieces","detail":"/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh 126f046d363d46737bc4dd7cb1c5be9a2a273d70","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"piece-file:/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"lab-pieces","detail":"/usr/lib/lpoco-health/device/base/touch-axes.sh 1949f8ad1baf324880624cbd49566cdcbb1a0e48","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"piece-file:/usr/lib/lpoco-health/device/base/touch-axes.sh"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"lab-pieces","detail":"lpoco-health 0.59.18-r0","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"piece-package-lpoco-health"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"test-layer","detail":"which layer the phone booted is not known yet (running: no shell seen)","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"test-layer-quiet"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"this phone declares no composed base ([health] composed_kernel_mark in its device.toml)","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"skip","run":"19700101-000224","shell":"none","test":"composed-base"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"release 7.3.0-proven-1-00023-g20c66a9f6063 runs, but the root says it composes kernel topic/pmic-wdt-wake-in-suspend","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"fail","run":"19700101-000224","shell":"none","test":"composed-base"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"kernel","detail":"release 7.3.0-proven-1-00023-g20c66a9f6063 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"kernel-from-proven-list"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"touch","detail":"EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"base","outcome":"pass","run":"19700101-000224","shell":"none","test":"touch-axes"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"audio-speaker","detail":"no graphical session: the base alone","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"shell","outcome":"skip","run":"19700101-000224","shell":"none","test":"default-output"}
+[  210.8 s] < {"at":"1970-01-01T00:02:24Z","boot":"a93a9282-8dcf-483b-8caf-920e719c111d","booted":"unknown","component":"modem-data","detail":"no modem seen by ModemManager","device":"google-walleye","kernel":"7.3.0-proven-1-00023-g20c66a9f6063","layer":"telephony","outcome":"skip","run":"19700101-000224","shell":"none","test":"mobile-data"}
+[  210.8 s] <  * status: crashed
+[  210.8 s] > ssh: sync; echo b > /proc/sysrq-trigger
+[  216.3 s] < (up to 10 s) ssh status 255
+[  216.3 s] > way back
+[  216.3 s] < way back sent
+[  216.3 s] > back on: adb -s {serial} get-state (up to 240 s)
+[  231.9 s] < back on answered
