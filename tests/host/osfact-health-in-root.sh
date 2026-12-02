@@ -1,0 +1,53 @@
+#!/bin/sh
+# walleye-composed-base-health-in-root, run on the lab host: does walleye's Alpine root carry the health suite and run it after every boot?
+# Passes only when `osfact pack now` (0.26.4: the commons part health/suite) built the root twice equal (its own line "built twice: equal"; rootfs.img, boot.img
+# and root.tar.gz of two packs agree on every sha256) and root.tar.gz holds
+#  (1) the runner /usr/bin/lpoco-health and its library /usr/lib/lpoco-health/lib.sh (the package lpoco-health of our signed repository),
+#  (2) the after-boot service: /etc/init.d/lpoco-health (the lpoco-health-openrc subpackage) linked into the default runlevel,
+#  (3) walleye's own checks, tests/health/base/composed-base.sh and kernel-from-proven-list.sh, under /usr/lib/lpoco-health/device/base/, each byte for byte
+#      the file of this lab (the part carries a copy: osfact has no way yet to take a lab's check folder),
+#  (4) /etc/lpoco-health/health.env with the lines the manifest's [health] declares (DEVICE, ABSENT, GAPS, SOUND_CARDS), and
+#  (5) /usr/share/osfact/composition, the file composed-base.sh reads (osfact writes it).
+# What it does not say: that the suite runs on the phone and what it finds (the keeper's run reads rc-status and /var/lib/lpoco-health: NOT KNOWN YET until it is kept).
+# Read-only on the lab; writes only under OUT. Prints `pass|fail|skip walleye-composed-base-health-in-root root DETAIL`; exit 0 only on pass.
+# Sources of what is expected: the item's proof (data/backlog.json walleye-composed-base-health-in-root); the package's files from lab-tools packaging/alpine/APKBUILD
+# (usr/bin/lpoco-health, usr/lib/lpoco-health/lib.sh, etc/init.d/lpoco-health in the -openrc subpackage); the device checks' folder from lab-tools devlab/src/suite.rs
+# device_checks (usr/lib/lpoco-health/device/LAYER/NAME.sh); the health.env lines from lab-tools manifest/src/lib.rs Health::env (single-quoted words: DEVICE from
+# [device] codename, ABSENT, GAPS joined by a space, SOUND_CARDS by a semicolon); the composition path from osfact/src/pack.rs COMPOSITION_PATH.
+# Environment: OSFACT (osfact 0.26.4), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.26.4), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
+HERE=$(cd "$(dirname "$0")/../.." && pwd)
+say() { echo "$1 walleye-composed-base-health-in-root root $2"; [ "$1" = pass ]; exit $?; }
+[ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, LAB_TOOLS=folder, BUILT=folder and OUT=folder: not known yet"
+. "$HERE/tests/host/osfact-pack-env.sh"
+mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
+osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
+[ -f "$LAB_TOOLS/parts/health/suite.toml" ] || say fail "LAB_TOOLS has no parts/health/suite.toml: a checkout older than osfact-v0.26.4"
+[ -f "$HERE/parts/lab/health.toml" ] || say fail "the lab has no parts/lab/health.toml (walleye's checks and health.env)"
+WITH="$WITH,health/suite,lab/health"
+for n in 1 2; do
+  "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --out "$OUT/pack$n" > "$OUT/pack$n.log" 2>&1 || say fail "pack $n stopped: see $OUT/pack$n.log"
+  grep -q '^built twice: equal$' "$OUT/pack$n.log" || say fail "pack $n did not build its root twice equal"
+done
+for f in rootfs.img boot.img root.tar.gz; do
+  [ "$(sha256sum < "$OUT/pack1/$f")" = "$(sha256sum < "$OUT/pack2/$f")" ] || say fail "$f differs between the two packs"
+done
+mkdir "$OUT/x" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" || say fail "root.tar.gz not extractable"
+for f in usr/bin/lpoco-health usr/lib/lpoco-health/lib.sh etc/init.d/lpoco-health usr/share/osfact/composition etc/lpoco-health/health.env; do
+  [ -e "$OUT/x/$f" ] || say fail "the root has no /$f"
+done
+[ -L "$OUT/x/etc/runlevels/default/lpoco-health" ] && [ "$(readlink "$OUT/x/etc/runlevels/default/lpoco-health")" = /etc/init.d/lpoco-health ] || say fail "lpoco-health is not linked into the default runlevel"
+for c in composed-base kernel-from-proven-list; do
+  [ -f "$OUT/x/usr/lib/lpoco-health/device/base/$c.sh" ] || say fail "the root has no device check $c.sh under usr/lib/lpoco-health/device/base/"
+  cmp -s "$HERE/tests/health/base/$c.sh" "$OUT/x/usr/lib/lpoco-health/device/base/$c.sh" || say fail "the root's $c.sh is not tests/health/base/$c.sh byte for byte"
+done
+# the [health] values of the manifest, as Health::env words them
+words() { awk -v key="$1" '/^\[/{h=($0=="[health]")} h&&$1==key&&$2=="="{s=$0;sub(/^[^[]*\[/,"",s);sub(/\].*$/,"",s);gsub(/[",]/,"",s);gsub(/^ +| +$/,"",s);print s}' "$HERE/device.toml"; }
+codename=$(awk '/^\[/{d=($0=="[device]")} d&&$1=="codename"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")
+absent=$(words absent)
+gaps=$(words gaps)
+cards=$(words sound_cards | tr ' ' ';')
+[ -n "$codename" ] && [ -n "$absent" ] || say fail "device.toml gives no codename or no [health] absent to expect"
+for want in "DEVICE='$codename'" "ABSENT='$absent'" "GAPS='$gaps'" "SOUND_CARDS='$cards'"; do
+  grep -qxF "$want" "$OUT/x/etc/lpoco-health/health.env" || say fail "health.env lacks the line $want (from device.toml)"
+done
+say pass "lpoco-health, its lib, the after-boot service in default, 2 device checks equal to tests/health/base, health.env (DEVICE $codename, ABSENT $absent), composition present; two packs equal (root.tar.gz $(sha256sum < "$OUT/pack1/root.tar.gz" | cut -c1-8))"
