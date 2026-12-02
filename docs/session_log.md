@@ -13849,3 +13849,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-proven-2-image"></a>
+### walleye: proven/2 image built and its tag published
+
+Entry date
+: 2026-12-02
+
+Done
+: tests/host/proven-2-image.sh first; topic/walleye-pm-wakelocks and the upstream-item row (docs #1201); proven/2 assembled, built, packed twice equal, declared as [images.proven-2], [layer.kernel] tag moved to /2, tag published.
+
+Considered
+: the wakelocks commit on its own topic on v7.3 rather than on the board topic, so the proven entries' tested commits stay valid; the release mark in the config rather than an exported LOCALVERSION
+
+Rejected
+: moving the board topic's tip (invalidates six tested commits); reading the scm suffix in the check (the check's contract is a release ending in the mark)
+
+About
+: walleye-bootimage

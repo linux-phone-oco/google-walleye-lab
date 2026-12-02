@@ -86,7 +86,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/walleye/proven/v7.3/1"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
+tag = "int/walleye/proven/v7.3/2"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "build/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
@@ -295,7 +295,7 @@ sha256 = "0347728b82e416fbdc4c90c7ef7abef3ad3216366fb45cd207560a7e4b7aa1ad"   # 
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "modem", "modem-defconfig", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "modem", "modem-defconfig", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -413,6 +413,17 @@ kernel_tag = "int/walleye/proven/v7.3/1"
 sha256 = "77976778343f04dee0018f6f841b8408c50030ffd971e9eea05c16fcfc4c8647"   # osfact pack (0.18.1 and 0.26.4 give this same boot.img) of parts/{kernel 879ea94f, ramdisk 2f037c1e, qcom/msm8998-google-walleye.dtb 5d1d1d01}; packed twice equal
 self_reboot_window = 180   # as touch-composed
 boot_wait = 10   # as touch-composed
+
+# The proven/2 image (item walleye-proven-2-release-mark-and-wakelocks; research walleye-run-27-composed-base-reads-the-scm-suffix): proven/1's kernel with two changes, the tag int/walleye/proven/v7.3/2 of the list proven (the six proven topics and topic/walleye-pm-wakelocks, one defconfig commit, CONFIG_PM_WAKELOCKS=y; trying until a root run passes awake-wakelock-held).
+# The release is exactly 7.3.0-proven-2: CONFIG_LOCALVERSION="-proven-2" and LOCALVERSION_AUTO off in the config (research/walleye-bootimage/2026-12-02-proven-2/release.config), and every make in the tree runs with LOCALVERSION set and empty (else setlocalversion adds a "+"), so lpoco-health 96-composed-base.sh reads N=2.
+# Image.gz b46580b1, dtb 5d1d1d01 (proven/1's: the tree's dts are equal, only defconfig changed), ramdisk cf56dd15 (17 modules under /lib/modules/7.3.0-proven-2; research/.../2026-12-02-proven-2/ramdisk-steps.sh.txt, the files of proven/1's ramdisk). Root: `osfact pack now` 0.26.4 as proven/1's last (health/awake included, parts at tag osfact-v0.30.1) with the composition naming the tag /2: rootfs.img 757df8d2 and root.tar.gz 947a838d, two packs equal. Parts and packs in ~/Projects/walleye-build/proven-2 (SHA256SUMS, pack.sh).
+# NEVER BOOTED: NOT KNOWN YET (one keeper root run: composed-base and awake-wakelock-held pass).
+[images.proven-2]
+path = "images-proven-2/boot-proven-2.img"
+kernel_tag = "int/walleye/proven/v7.3/2"
+sha256 = "eae9e94cc5210f2523173c593c8f8e1fed298e7c4f036cabac79a090ae35bfc6"   # osfact pack of parts/{kernel b46580b1, ramdisk cf56dd15, dtb 5d1d1d01}; packed twice equal
+self_reboot_window = 180   # as proven-1
+boot_wait = 10   # as proven-1
 
 # The modem image (item walleye-modem-mss-image): UFS OFF; remoteproc_mss okay on the phone's own firmware names; nothing starts at boot. The slpi image's header, size (32 MiB) and AVB footer, with the kernel of [kernel_builds.walleye-ufs-off-modem],
 # the dtb of dt/msm8998-google-walleye-modem.dts (clock_gcc named real, as every image since z3) and the ramdisk of build/build-modem-ramdisk.sh: the slpi init and busybox, static rmtfs, qrtr-ns, qrtr-lookup, tqftpserv and qmicli (build/modem-tools.nix),
