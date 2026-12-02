@@ -14,14 +14,14 @@
 # (usr/bin/lpoco-health, usr/lib/lpoco-health/lib.sh, etc/init.d/lpoco-health in the -openrc subpackage); the device checks' folder from lab-tools devlab/src/suite.rs
 # device_checks (usr/lib/lpoco-health/device/LAYER/NAME.sh); the health.env lines from lab-tools manifest/src/lib.rs Health::env (single-quoted words: DEVICE from
 # [device] codename, ABSENT, GAPS joined by a space, SOUND_CARDS by a semicolon); the composition path from osfact/src/pack.rs COMPOSITION_PATH.
-# Environment: OSFACT (osfact 0.26.4), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.26.4), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
+# Environment: OSFACT (osfact 0.26.4), LAB_TOOLS (a lab-tools checkout at the tag bin/install-osfact.sh pins: osfact-vVERSION), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-composed-base-health-in-root root $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, LAB_TOOLS=folder, BUILT=folder and OUT=folder: not known yet"
 . "$HERE/tests/host/osfact-pack-env.sh"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
-[ -f "$LAB_TOOLS/parts/health/suite.toml" ] || say fail "LAB_TOOLS has no parts/health/suite.toml: a checkout older than osfact-v0.26.4"
+[ -f "$LAB_TOOLS/parts/health/suite.toml" ] || say fail "LAB_TOOLS has no parts/health/suite.toml: a checkout older than the tag bin/install-osfact.sh pins"
 [ -f "$HERE/parts/lab/health.toml" ] || say fail "the lab has no parts/lab/health.toml (walleye's checks and health.env)"
 for n in 1 2; do
   "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --out "$OUT/pack$n" > "$OUT/pack$n.log" 2>&1 || say fail "pack $n stopped: see $OUT/pack$n.log"

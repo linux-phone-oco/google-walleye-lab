@@ -8,7 +8,7 @@
 #   4. the kernel config has the display (DRM_MSM, DRM_PANEL_SAMSUNG_S6E3FA5 as m or y) and touch (RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y);
 #   5. the root is the osfact root: /sbin/init present, /etc/inittab has a getty on tty1, and usr/sbin/setfont and usr/share/consolefonts/ter-v32n.psf.gz are in it (the font the guided test sets; item walleye-touch-composed-root-with-console-font).
 #   5b. the root carries the health suite (osfact 0.26.4, commons health/suite + parts/lab/health): /usr/bin/lpoco-health, its lib.sh, /etc/init.d/lpoco-health linked into the default runlevel, the composition file and health.env;
-#       bin/install-osfact.sh pins 0.26.4; device.toml's [images.proven-2] comment names this pack's root.tar.gz sha256 (first 8 hex). Source: research 2026-12-02-builder-health-in-root, tests/host/osfact-health-in-root.sh.
+#       bin/install-osfact.sh pins 0.26.4 or later (the first release with health/suite); device.toml's [images.proven-2] comment names this pack's root.tar.gz sha256 (first 8 hex). Source: research 2026-12-02-builder-health-in-root, tests/host/osfact-health-in-root.sh.
 #   6. the kernel release is exactly 7.3.0-proven-2 (Image.gz holds `Linux version 7.3.0-proven-2 ` with nothing after the mark: CONFIG_LOCALVERSION="-proven-2", CONFIG_LOCALVERSION_AUTO off), so lpoco-health 96-composed-base.sh reads N=2 (its header: the release ENDS in the mark and a number N; research walleye-run-27-composed-base-reads-the-scm-suffix);
 #   6b. the config holds CONFIG_PM_WAKELOCKS=y (the /sys/power/wake_lock lpoco-awake's wakelock check reads; research walleye-run-27-composed-base-reads-the-scm-suffix), and the root's usr/share/osfact/composition says `kernel int/walleye/proven/v7.3/2`;
 #   7. every entry of [lists.proven] in kernel/topics.toml has its tested_commit in the history of the tag int/walleye/proven/v7.3/2 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux).
@@ -87,7 +87,8 @@ tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/runlevels/default/lpoco-health 2>
 [ "$(readlink "$T/x/etc/runlevels/default/lpoco-health")" = /etc/init.d/lpoco-health ] || say fail "lpoco-health is not linked into the default runlevel of the root"
 tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./usr/share/osfact/composition 2>/dev/null
 grep -qx 'kernel int/walleye/proven/v7.3/2' "$T/x/usr/share/osfact/composition" || say fail "the root's composition does not say 'kernel int/walleye/proven/v7.3/2' (item walleye-proven-2-release-mark-and-wakelocks)"
-[ "$(sed -n 's/^version="\${OSFACT_VERSION:-\(.*\)}"$/\1/p' "$HERE/bin/install-osfact.sh")" = 0.26.4 ] || say fail "bin/install-osfact.sh does not pin osfact 0.26.4 (the release with health/suite)"
+pinned=$(sed -n 's/^version="\${OSFACT_VERSION:-\(.*\)}"$/\1/p' "$HERE/bin/install-osfact.sh")
+[ -n "$pinned" ] && [ "$(printf "%s\n0.26.4\n" "$pinned" | sort -V | head -n1)" = 0.26.4 ] || say fail "bin/install-osfact.sh pins osfact '$pinned', older than 0.26.4 (the first release with health/suite)"
 rt=$(sha256sum < "$D/pack/root.tar.gz" | cut -c1-8); rf=$(sha256sum < "$D/pack/rootfs.img" | cut -c1-8)
 [ -n "$(grep -F "rootfs.img $rf and root.tar.gz $rt" "$HERE/device.toml")" ] || say fail "device.toml does not name this pack's rootfs.img $rf and root.tar.gz $rt (the comment above [images.proven-2])"
 rel=$(gzip -dc "$D/parts/kernel" 2>/dev/null | strings | grep -m1 '^Linux version ' | cut -d" " -f3)

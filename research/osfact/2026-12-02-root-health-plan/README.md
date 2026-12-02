@@ -1,6 +1,6 @@
 # The root health run's plan: osfact 0.26.4's dry run from device.toml, whose ssh check reads the root's own health suite (item walleye-root-health-suite-reports-on-the-phone)
 
-Made 2026-12-02 by walleye-builder with osfact 0.26.4 (lab-tools osfact-v0.26.4), parts of proven/1 (only the plan is read; no phone was touched, nothing run on one).
+Made 2026-12-02 by walleye-builder with osfact 0.26.4 (lab-tools tag osfact-vVERSION, VERSION as bin/install-osfact.sh pinned it that day), parts of proven/1 (only the plan is read; no phone was touched, nothing run on one).
 
 | File | What it shows |
 |---|---|
