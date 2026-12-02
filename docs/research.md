@@ -11764,3 +11764,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-touch-axes/
+
+
+<a id="walleye-proven-1-health-run-three-checks-pass"></a>
+### walleye-proven-1-health-run-three-checks-pass
+
+Date
+: 2026-12-02
+
+Brief
+: proven/1 health run 25: the three lab checks pass in one boot, verdict pass; the root has no rc-status or /var/lib/lpoco-health, its own suite not known yet
+
+Question
+: Do the three lab checks pass on proven/1 in one boot, and does the root's own suite report by 150 s?
+
+Found
+: Run 25 (ready was the go): kernel-from-proven-list, display-boot-clean, touch-axes pass (touch EV=b, EV_ABS and ABS_MT_POSITION_X/Y), verdict pass, way back equal, Android slot b, nothing flashed. root.txt at 150 s: rc-status not found, /var/lib/lpoco-health and lpoco-health-boot.log absent - the root is not OpenRC or the health service is not in it; whether it reports later is not known yet
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-proven-1-health-run-touch/
