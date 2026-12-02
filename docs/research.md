@@ -12089,3 +12089,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-touch-guided-run-31-author-witness-words-read-all-five-passed"></a>
+### walleye-touch-guided-run-31-author-witness-words-read-all-five-passed
+
+Date
+: 2026-12-02
+
+Brief
+: Run 31 witnessed by the author (one photo, via Top): he read the large words - TOUCH TEST / TOUCH ANYWHERE TO START - and the glass said all 5 passed; a strip of small kernel log stays beside them
+
+Question
+: Did the author read the drawn guided-touch words on the glass in run 31, and did the picture stay clean?
+
+Found
+: The author, 2026-12-02, relayed by the Top with one photo: 'wow. well now i see it for sure xD. beautiful work ! says all 5 passed'. The photo shows the first screen, TOUCH TEST and TOUCH ANYWHERE TO START in large white capitals across the panel, readable at a glance from a photo taken at arm's length. Beside the words, at the panel's top, a strip of about six lines of the small fbcon kernel log is still lit (the last boot lines, the gcc-msm8998 sync_state lines among them): the drawn frame did not replace that part, or the console drew it again - which of the two is not known yet; it did not hinder his reading. His word 'says all 5 passed' agrees with the keeper's own reading of the run: guided.txt holds five pass lines (four corner taps, the left-to-right swipe) and each screen's draw answered GLASS-OK (research walleye-touch-guided-run-31-words-drawn-five-asks-pass). What it shows: the words arrive and are read by the author on the proven image; the review's open point (2) shows in a mild form - console text shares the glass with the picture. Not measured still: the picture after a kernel line is written to /dev/kmsg. Photo: ~/lab-material/walleye/touch-guided-20261202-184951/author-photo-touch-anywhere-to-start.jpg (mode 600, never in git).
+
+About
+: walleye-bootimage
