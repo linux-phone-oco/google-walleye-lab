@@ -1,11 +1,10 @@
 #!/usr/bin/env rust-script
 //! The proven/1 health run as ONE command (item walleye-proven-list; decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list; research walleye-proven-1-image-built, walleye-proven-1-image-run-boots-clean):
 //! from Android the phone is taken to its bootloader and the image of the list proven ([images.proven-1]: UFS off by the gate, the osfact root with the health suite) is booted ONCE from memory -
-//! nothing flashed by this procedure (steps::phone_ready(proven-1), `fastboot boot`). Over the image's shell the lab runs its own health checks from the lab's copies, tests/health/base/kernel-from-proven-list.sh and
-//! display-boot-clean.sh, each as its OWN short command, the lib once before them (one line of 1.3 kB was not answered in the first run; the image restarts itself after its window), and keeps each `pass|fail|skip TEST COMPONENT detail` line in the run's folder (checks.txt, dmesg.txt). Then the root's own
+//! nothing flashed by this procedure (steps::phone_ready(proven-1), `fastboot boot`). Over the image's shell the lab runs its own health checks from the lab's copies, tests/health/base/kernel-from-proven-list.sh,
+//! display-boot-clean.sh and touch-axes.sh, each as its OWN short command, the lib once before them (one line of 1.3 kB was not answered in the first run; the image restarts itself after its window), and keeps each `pass|fail|skip TEST COMPONENT detail` line in the run's folder (checks.txt, dmesg.txt). Then the root's own
 //! suite is read - rc-status and /var/lib/lpoco-health, until its report is there or the window is nearly over - and kept (root.txt); it is not judged here, and what it does not say is not known yet.
-//! The verdict is pass only when every check run said pass; a skip or a missing line is not known yet, never a pass. There is no touch health check yet (tests/health has none): the verdict says so.
-//! Then steps::leave_known_good, last. A run whose verdict is not a pass stops at the verdict step, the evidence kept; the watching parent then runs the way back.
+//! The verdict is pass only when every check run said pass; a skip or a missing line is not known yet, never a pass. //! Then steps::leave_known_good, last. A run whose verdict is not a pass stops at the verdict step, the evidence kept; the watching parent then runs the way back.
 //!   procedures/proven-1-health-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.proven-1-health-on-the-pixel-2], [images.proven-1])
 //!   (or: bin/attended run proven-1-health-on-the-pixel-2 [--dry-run])
 //!   WALLEYE_BOOT_IMAGE=proven-2 bin/attended run proven-1-health-on-the-pixel-2   (a later list's image, declared in device.toml: no hand edit)

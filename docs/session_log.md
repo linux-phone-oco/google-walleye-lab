@@ -13612,3 +13612,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-builder-touch-axes-health-check"></a>
+### walleye: the touch axes are a health check
+
+Entry date
+: 2026-12-02
+
+Done
+: tests/health/base/touch-axes.sh written after its selftest failed (run 19's and run 21's input lists as fixtures); carried by parts/lab/health (osfact-health-in-root passes), proven-1's root repacked, third check of the proven-1-health procedure; the keeper's run is queued.
+
+Considered
+: Reading dmesg for the F12 line the decision names.
+
+Rejected
+: A dmesg F12 line: run 21's log has none, so no check could pass on it (research walleye-touch-axes-no-f12-line-axes-are-the-sign).
+
+About
+: walleye-bootimage
