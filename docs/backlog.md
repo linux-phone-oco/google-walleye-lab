@@ -16432,10 +16432,10 @@ Rank
 ### walleye's one kernel: [lists.proven] (board, then every proven part's topic, each known-good with its run), tag int/walleye/proven/v7.3/1 built with LOCALVERSION -proven-1, osfact's image of it booted with every proven part's check passing
 
 Status
-: in-progress
+: done
 
 Note
-: Run 25: kernel-from-proven-list, display-boot-clean, touch-axes pass in one proven/1 boot. Left: the root's own suite never reported (rc-status absent, no /var/lib/lpoco-health: is the health service in the root?); nfc, ufs-sustained-read, modem-up when proven
+: Done 2026-12-02 by run 25 (PRs 1755-1757): proven/1 in one boot from RAM - kernel-from-proven-list, display-boot-clean and touch-axes pass, verdict pass, way back equal. Its proof (the parts on proven/1 in one boot) is met. The root's own suite not reporting is item walleye-root-health-suite-reports-on-the-phone (the phone half of walleye-composed-base-health-in-root), not this item's. Next: publish tag int/walleye/proven/v7.3/1 (walleye-proven-1-tag-published).
 
 Blocked by
 : walleye-touch-axes-health-check
@@ -18607,6 +18607,56 @@ Needs
 
 Proof
 : bin/attended run proven-1-health-on-the-pixel-2: checks.txt holds pass for kernel-from-proven-list, display-boot-clean and touch-axes; verdict.txt says pass; root.txt holds the root's report after ~150 s; way back equal
+
+Rank
+: 8
+
+
+<a id="walleye-proven-1-tag-published"></a>
+### Tag int/walleye/proven/v7.3/1 published, now that run 25 passed proven/1's checks in one boot
+
+Status
+: open
+
+Note
+: From run 25 (coordinator 2026-12-02). The #1741 builder left the tag unpublished until the run passed.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: git ls-remote of linux-phone-oco/linux lists int/walleye/proven/v7.3/1 at the commit [lists.proven] proven/1 names; kernel/topics.toml's proven/1 entries carry run 25 beside run 21
+
+Rank
+: 8
+
+
+<a id="walleye-root-health-suite-reports-on-the-phone"></a>
+### The root's own health suite reports on the phone: run 25's shell found no rc-status, no /var/lib/lpoco-health and no lpoco-health-boot.log at 150 s - read whether the procedure's shell is the ramdisk's (before switch_root) or the root's, and whether the root's OpenRC started the after-boot service
+
+Status
+: open
+
+Note
+: From run 25's root.txt (PRs 1755-1757): rc-status 'not found', /var/lib/lpoco-health and lpoco-health-boot.log absent at 150 s. The host test osfact-health-in-root.sh passed on the pack, so first suspect the place the shell reads (telnet in the ramdisk before the handover, or the image's boot not switching into the root at all), then the service. Read before any fix.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: a host check of proven-1's packed root (OpenRC present, /etc/runlevels/default/lpoco-health linked) and of the procedure's shell (which root it reads); then a keeper run where root.txt holds rc-status with lpoco-health and the suite's report
 
 Rank
 : 8
