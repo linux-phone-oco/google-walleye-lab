@@ -5525,3 +5525,34 @@ Scope
 
 Tracked by
 : walleye-touch-axes-health-check
+
+
+<a id="2026-12-02-walleye-root-suite-read-through-osfact-install"></a>
+### 2026-12-02-walleye-root-suite-read-through-osfact-install
+
+Date
+: 2026-12-02
+
+Brief
+: The root's health suite is read through osfact's install plan (push, handover, ssh, its [install] check) with the proven/1 pack, not by adding those steps to the proven-1 procedure
+
+Decision
+: Run osfact install now with the proven/1 pack; device.toml's [install] check (over ssh, after switch_root) waits for the after-boot service's settle, then prints rc-status, the lpoco-health service's status and /var/lib/lpoco-health/latest.jsonl; the keeper keeps install.log as root.txt. The proven-1 health procedure stays the ramdisk-shell check of the three kernel-side checks.
+
+Why
+: osfact's install plan already does the push to nc 9001, walleye-handover and ssh by [install.root_connection]; runs 14, 18 and 22 used it on the phone. Research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered: run 25's shell was the ramdisk's and the root was never entered.
+
+Rejected
+: Extending procedures/proven-1-health-on-the-pixel-2.rs with push and handover steps: a second copy of a path osfact owns and has proven; two places to keep in step.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered
+
+Scope
+: walleye lane: the root-health run and later root runs
+
+Tracked by
+: walleye-root-health-suite-reports-on-the-phone
