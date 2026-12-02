@@ -11972,3 +11972,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-proven-2-root-run-29-awake-passes-composed-base-fails-too-many-parts"></a>
+### walleye-proven-2-root-run-29-awake-passes-composed-base-fails-too-many-parts
+
+Date
+: 2026-12-02
+
+Brief
+: proven/2 root run 29 (repacked): awake and console-readable pass; composed-base FAILS: the root carries 9 unproven parts, the check allows one; 12 of 39 failing
+
+Question
+: With health/awake in the pack and the mark declared, do composed-base and awake-wakelock-held pass on proven-2?
+
+Found
+: osfact 0.26.4 install now, proven/2 pack (root 3cf1265f), from RAM, way back adb device, nothing flashed. Root lpoco-health UNHEALTHY 12 of 39, kernel 7.3.0-proven-2. PASS: awake-wakelock-held, awake-service-active, console-readable (row 2.7 mm), touch-device, panel. composed-base now reads the mark and FAILS by its own rule: 'more than one unproven part on the base: console/readable core health/awake health/suite lab/health lab/usb-access nfc qcom/modem-userland modem (one part at a time)'. So the mark gap is closed; what is left is that the proven list names 9 parts the base treats as unproven. Also root-has-room FAILS 'the partition under / () could not be measured' - / is a tmpfs (switch-root /mm), the check cannot size it: a gap for lab-tools. Others unchanged (unproven parts). Not decided by keeper: whether parts get proven one by one, or composed-base learns the proven list - to coordinator. Log: ~/Projects/walleye-build/proven-2/pack/install.log, AGENT_BUILD/run29.txt
+
+About
+: walleye-bootimage

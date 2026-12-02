@@ -13909,3 +13909,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-1300-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-02
+
+Done
+: walleye-keeper run 29: osfact install now with the repacked proven/2 pack: awake-wakelock-held, awake-service-active, console-readable pass; composed-base fails (9 parts the base counts unproven, one allowed); root-has-room cannot size the tmpfs root; 12 of 39 failing. Phone on Android slot b, stock kept, nothing flashed, adb device. Item left in-progress: its proof half met (wakelock), composed-base not.
+
+Considered
+: next: coordinator decides how composed-base meets the proven list (prove parts one by one, or the check reads the list); root-has-room on a tmpfs root is a lab-tools gap
+
+About
+: walleye-bootimage
