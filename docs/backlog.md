@@ -17920,7 +17920,10 @@ Status
 : open
 
 Note
-: docs decision 2026-12-01-bringup-on-the-composed-base (point 3). Today [connection] says transport telnet, login none (decision walleye-declare-transport-login), so lpoco lab suite and watch say 'not applicable' on every image; the osfact root already answers ssh as root with the test-image key ([install.root_connection], decision 2026-11-30-walleye-test-images-get-their-own-ssh-key). Declare it as [connections.root] (decision 2026-11-26-a-phone-that-boots-more-than-one-system-declares) with transport ssh and the key's login, moving the lpoco-lab pin if the release that reads a key login is newer; ask lab-tools by a docs row if no release reads a key login. The ramdisk images keep telnet, login none.
+: 2026-12-02 builder: [connections.root] declared in device.toml (ssh, login key, identity = the test-image key, user root, 172.16.43.1); bin/check-device-toml.sh passes against v0.59.25 (pinned) and v0.59.27; lpoco lab manifest check reads it. LEFT, a gap in lab-tools: only 'lpoco lab phone' takes --connection NAME (devlab/src/cli.rs CONNECTION, subcommands Phone); suite, health and watch read the default [connection] and say 'not applicable' while it is telnet, login none. So the proof's third part (suite latest no longer 'not applicable') waits on lab-tools letting suite, health and watch name a connection (a docs row for lab-tools, asked by the coordinator). Rejected: making [connection] itself ssh+key (the ramdisk images answer telnet there) and a device-side wrapper.
+
+Waits
+: lab-tools: suite, health and watch take a connection name
 
 About
 : walleye-bootimage
