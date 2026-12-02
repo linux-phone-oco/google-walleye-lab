@@ -18884,10 +18884,13 @@ Rank
 ### The proven root's parts name the run that proved each (core, lab/usb-access, health/suite, lab/health: run 26; health/awake, console/readable: run 29), and the parts not yet proven on the base (nfc, modem, qcom/modem-userland) leave the proven pack until each comes in one at a time
 
 Status
-: open
+: in-progress
 
 Note
 : Builder 2026-12-02: the composition's RUN is the part file's own proven key. walleye's parts can carry it; the commons' health/suite, health/awake, console/readable cannot from walleye (no device-side record; a device never shadows a commons part). Not bent around: the whole change (run 26/29 on every part, nfc/modem/qcom leave the list, one repack) waits for that osfact way. Decision text unchanged. | Unblocked (orchestration 2026-12-02, lab-tools #727): osfact 0.31.0 takes [[composition]] distribution with [[composition.part]] name, run in device.toml, commons parts included. First bump bin/install-osfact.sh to 0.31.0. A misspelled distribution is dropped silently until osfact-composition-unknown-distribution-refused lands: the host test checks the packed composition names the distribution and every part's run.
+
+Waits
+: lpoco-bringup 0.59.28 pinned here (the mover's chore(deps) bump; 0.59.27 refuses [[composition]] at land-check). The work is built on branch builder/proven-parts-runs (2 commits, proven/2 root repacked: rootfs e2cf1974, root.tar.gz a5b24525): after the bump, rebase it and land, then the keeper's root run.
 
 About
 : walleye-bootimage
