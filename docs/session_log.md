@@ -13669,3 +13669,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-root-health-read"></a>
+### walleye: why the root's health suite did not report in run 25
+
+Entry date
+: 2026-12-02
+
+Done
+: Read the proven-1 health procedure, device.toml's [images.proven-1], [install.root], [install.root_connection] and run 25's root.txt: the shell is the ramdisk's, the root is never pushed or entered. Recorded research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered; the item keeps its proof and now names the next step.
+
+Considered
+: Fixing the service first (candidates: OpenRC not started, health service not linked): the host test shows the root holds the service linked in default, so the service is not the suspect.
+
+Rejected
+: Editing the procedure unattended in this run: the choice between pushing the root in the health run and using osfact's install check is the item's design and needs its own failing-first test.
+
+About
+: walleye-bootimage
