@@ -16732,7 +16732,7 @@ Note
 Lab-tools #547 (kernel-proven-list-gate, out with the next lpoco-bringup release via install-bringup.sh): the keeper's fastboot boot of the candidate tag writes the health csv (check,result,run,tag), then lpoco-bringup kernel propose --health moves [lists.proven] to N+1 only if every check passes; a refusal leaves it at N. | docs decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list point 2; every later topic change goes through lab-tools' kernel-proven-list-gate (docs) and is refused on a conflict, a build failure or a failing proven check. The phone run is the keeper's: fastboot boot only, never flash. | 2026-12-01 research bringup-on-the-composed-base (docs decision 2026-12-01-bringup-on-the-composed-base): rank 14 -> 9, blocked by walleye-touch-composed-guided-run instead of the whole of walleye-parts-into-topics. The touch composed image (board + display + touch topics) is the first composed base: when its guided run passes, its list becomes [lists.proven] N=1 and every later part enters by kernel propose; NFC (nfc-defconfig run 2 passed) joins next, the modem after its first light; UFS stays in parts-into-topics. | Coordinator 2026-12-01: the proof asked for ufs-sustained-read and modem-up, which come after the UFS stage go - a cycle (stage go <- composed-base-watch-run <- this). Now the proven parts only; UFS and modem join when proven. Blocked by the re-judge, which writes [lists.proven]. | Run 23 (PR 1742): proven/1 booted (release 7.3.0-proven-1-00023, drm msm up, S3708AR bound, 0 oops) by the boot-image procedure, which only reads dmesg; the three checks did not run on the phone. Coordinator 2026-12-02: the checks run from the root itself - walleye-composed-base-health-in-root puts lpoco-health and walleye's checks in the root, with the OpenRC after-boot service - so this run waits on it, then re-runs proven/1 (repacked with that root) and reads the suite's report.
 
 Blocked by
-: walleye-composed-base-health-in-root
+: walleye-proven-1-root-with-health
 
 About
 : walleye-bootimage
@@ -18804,3 +18804,53 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-proven-1-root-with-health"></a>
+### proven/1's image repacked with the root that carries the health suite (#1746), declared with its new rootfs/root.tar.gz sha256, on the osfact pin that has health/suite
+
+Status
+: open
+
+Note
+: After #1746 (coordinator 2026-12-02): no image declares the health root yet, so walleye-proven-list cannot read the suite's report. The #1746 builder packed on osfact 0.26.4 while bin/install-osfact.sh still pins 0.18.1. Then walleye-proven-list runs: the keeper reads rc-status and /var/lib/lpoco-health (the after-boot service may show crashed once its one-shot ends).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: tests/host/proven-1-image.sh and osfact-health-in-root.sh pass on the new pack (two packs equal); [images.proven-1]'s root sha256s are the new ones; bin/install-osfact.sh pins the osfact that packs health/suite (0.26.4 per the #1746 builder; moved by its mover if one runs, else here with its check)
+
+Rank
+: 8
+
+
+<a id="walleye-usb-access-drops-dnsmasq-user-root"></a>
+### parts/lab/usb-access drops dnsmasq's user=root (and any [[link_list]] glue) now that package scripts run under qemu-user
+
+Status
+: open
+
+Note
+: Orchestration 2026-12-02 (docs #1173): docs' rows walleye-profile-drops-script-glue and osfact-way-back-fastboot-and-walleye-back-on wait on walleye. back_on = [adb, -s, {serial}, get-state] is already in device.toml's [install.way_back] (line 199). Left: parts/lab/usb-access.toml line 27 'user=root', glue for package scripts that did not run; with qemu-user they do.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: tests/host/osfact-alpine-profile.sh passes with no user=root in the packed dnsmasq.conf and no [[link_list]] in walleye's parts; dnsmasq's own package script made its user (the pack's root has the dnsmasq user); the next keeper run's usb0 lease still answers
+
+Rank
+: 9
