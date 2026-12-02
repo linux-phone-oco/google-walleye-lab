@@ -11811,3 +11811,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-proven-1-health-run-touch/
+
+
+<a id="walleye-root-health-plan-read"></a>
+### walleye-root-health-plan-read
+
+Date
+: 2026-12-02
+
+Brief
+: The root-health run's plan reads the root's own suite: ssh check waits up to 240 s for latest.jsonl, prints rc-status, the service, its boot log and the report, fails without it
+
+Question
+: Does device.toml, packed by osfact 0.26.4 with the proven/1 parts, give an install run whose ssh check reads the root's lpoco-health report?
+
+Found
+: Yes, as a plan (host only, no phone): tests/host/osfact-root-health-read.sh passes (seen failing on the old check first); the check's loop was run on the host both ways (report absent: exit 1 after the wait; present: exit 0). The pack of proven/1's root is unchanged (the check is in the plan, not the root). The old services-read and neard checks are replaced: tests osfact-services-read.sh and osfact-neard-run.sh retired, osfact-switch-root-plan.sh reads the new capture research/osfact/2026-12-02-root-health-plan (it already failed on 0.26.4's quoting against the neard capture). Whether the suite reports on the phone is NOT KNOWN YET: the keeper run.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-12-02-root-health-plan/
