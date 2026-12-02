@@ -13792,3 +13792,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-root-carries-awake"></a>
+### walleye: the root carries lpoco-awake
+
+Entry date
+: 2026-12-02
+
+Done
+: tests/host/osfact-health-in-root.sh asks the root for /etc/init.d/lpoco-awake linked into the default runlevel; failing first on today's pack (service file there, not linked), then passing with the commons part health/awake in WITH (osfact 0.26.4 reads the part from lab-tools at tag osfact-v0.30.1; apk index has lpoco-health(-openrc) 0.59.24-r0). proven-1 repacked twice equal: boot.img unchanged, rootfs.img 22d30833, root.tar.gz a029f043 (device.toml comment). proven-1-image.sh and check-device-toml.sh pass.
+
+Considered
+: pinning osfact 0.30.1: a pin is the mover's to bump, and 0.26.4 reads the part, so not needed
+
+Rejected
+: a lab init script for lpoco-awake: would build beside the commons part
+
+About
+: walleye-bootimage
