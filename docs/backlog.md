@@ -18710,3 +18710,28 @@ Needs
 
 Proof
 : composed-base.sh passes in the root's own suite on the proven/1 (or next) pack
+
+
+<a id="walleye-root-carries-lpoco-awake"></a>
+### The composed root carries lpoco-awake (its package and OpenRC service), so awake-wakelock-held and awake-service-active can pass
+
+Status
+: open
+
+Note
+: From run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): awake-wakelock-held and awake-service-active fail - no lpoco-awake in the root. Name the commons osfact part if lab-tools has one (as health/suite), else ask orchestration for it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: tests/host/osfact-health-in-root.sh (or a new host test), failing first on today's pack: the root holds lpoco-awake and its service linked into the default runlevel; then the next root-health run's report has both awake checks pass
+
+Rank
+: 9
