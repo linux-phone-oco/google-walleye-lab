@@ -18884,7 +18884,10 @@ Status
 : open
 
 Note
-: Decision 2026-12-02-walleye-proven-parts-name-their-runs. Run 29 (PR 1785): composed-base read 'more than one unproven part on the base: console/readable core health/awake health/suite lab/health lab/usb-access nfc qcom/modem-userland modem'. Find first where osfact takes each part's RUN for the composition (ask tad q tools --project lab-tools); if osfact has no way to record a part's proving run, that is a gap for the Top (with the parts-list gap), not a workaround.
+: Builder 2026-12-02: the composition's RUN is the part file's own proven key. walleye's parts can carry it; the commons' health/suite, health/awake, console/readable cannot from walleye (no device-side record; a device never shadows a commons part). Not bent around: the whole change (run 26/29 on every part, nfc/modem/qcom leave the list, one repack) waits for that osfact way. Decision text unchanged.
+
+Waits
+: lab-tools: an osfact way for a device to record the run that proved a commons part (research walleye-osfact-cannot-name-a-commons-parts-run)
 
 About
 : walleye-bootimage
