@@ -410,7 +410,7 @@ boot_wait = 10   # as the osfact display-and-NFC image (the gadget answered at u
 [images.proven-1]
 path = "images-proven-1/boot-proven-1.img"
 kernel_tag = "int/walleye/proven/v7.3/1"
-sha256 = "77976778343f04dee0018f6f841b8408c50030ffd971e9eea05c16fcfc4c8647"   # osfact 0.18.1 pack of parts/{kernel 879ea94f, ramdisk 2f037c1e, qcom/msm8998-google-walleye.dtb 5d1d1d01}; packed twice equal
+sha256 = "77976778343f04dee0018f6f841b8408c50030ffd971e9eea05c16fcfc4c8647"   # osfact pack (0.18.1 and 0.26.4 give this same boot.img) of parts/{kernel 879ea94f, ramdisk 2f037c1e, qcom/msm8998-google-walleye.dtb 5d1d1d01}; packed twice equal
 self_reboot_window = 180   # as touch-composed
 boot_wait = 10   # as touch-composed
 

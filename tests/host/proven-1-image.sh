@@ -82,8 +82,8 @@ done
 tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/runlevels/default/lpoco-health 2>/dev/null
 [ "$(readlink "$T/x/etc/runlevels/default/lpoco-health")" = /etc/init.d/lpoco-health ] || say fail "lpoco-health is not linked into the default runlevel of the root"
 [ "$(sed -n 's/^version="\${OSFACT_VERSION:-\(.*\)}"$/\1/p' "$HERE/bin/install-osfact.sh")" = 0.26.4 ] || say fail "bin/install-osfact.sh does not pin osfact 0.26.4 (the release with health/suite)"
-rt=$(sha256sum < "$D/pack/root.tar.gz" | cut -c1-8)
-grep -q "root.tar.gz $rt" "$HERE/device.toml" || say fail "device.toml's [images.proven-1] comment does not name this root's root.tar.gz $rt"
+rt=$(sha256sum < "$D/pack/root.tar.gz" | cut -c1-8); rf=$(sha256sum < "$D/pack/rootfs.img" | cut -c1-8)
+[ -n "$(grep -F "rootfs.img $rf and root.tar.gz $rt" "$HERE/device.toml")" ] || say fail "device.toml does not name this pack's rootfs.img $rf and root.tar.gz $rt (the comment above [images.proven-1])"
 rel=$(gzip -dc "$D/parts/kernel" 2>/dev/null | strings | grep -m1 '^Linux version ' | cut -d" " -f3)
 case "$rel" in 7.3.0-proven-1-*) ;; *) say fail "parts/kernel says release '$rel', want 7.3.0-proven-1-... (LOCALVERSION -proven-1)" ;; esac
 K=${KERNEL_REPO:-$HOME/Projects/linux-phone-oco/linux}
