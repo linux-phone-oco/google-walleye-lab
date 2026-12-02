@@ -13750,3 +13750,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-awake-has-no-openrc-form"></a>
+### walleye: lpoco-awake has no OpenRC form to carry
+
+Entry date
+: 2026-12-02
+
+Done
+: Read lab-tools main: no commons part, no OpenRC script, check asks systemctl. Recorded research walleye-root-awake-has-no-openrc-form, item waits on lab-tools. Nothing repacked.
+
+Considered
+: A lab part lab/awake writing /etc/init.d/lpoco-awake (passes the wake-lock check only).
+
+Rejected
+: That lab part: builds beside the commons, leaves awake-service-active failing, and would have to be retired when lab-tools ships its own.
+
+About
+: walleye-bootimage
