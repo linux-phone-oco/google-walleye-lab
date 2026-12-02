@@ -13927,3 +13927,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-proven-parts-runs-gap"></a>
+### walleye: no way for a device to name a commons part's run
+
+Entry date
+: 2026-12-02
+
+Done
+: Read where osfact takes a part's RUN (the part's own proven key); recorded that three of the five proven parts are lab-tools' commons parts that walleye cannot give a run; stopped the item at that gap.
+
+Considered
+: Naming run 26 on walleye's own parts and dropping nfc/modem now: the root would still count three unproven (over one), so a repack would change image bytes and still fail composed-base.
+
+Rejected
+: A walleye copy of the commons parts to carry proven (osfact refuses a part in two trees); a [proven] table in device.toml (refused by lpoco-lab).
+
+About
+: walleye-bootimage

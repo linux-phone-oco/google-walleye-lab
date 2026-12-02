@@ -12013,3 +12013,22 @@ About
 
 Supersedes
 : walleye-proven-2-root-run-28-author-witness-console-font-not-activated
+
+
+<a id="walleye-osfact-cannot-name-a-commons-parts-run"></a>
+### walleye-osfact-cannot-name-a-commons-parts-run
+
+Date
+: 2026-12-02
+
+Brief
+: osfact has no way for a device to name the run that proved a commons part: health/suite, health/awake and console/readable cannot carry walleye's run 26/29
+
+Question
+: Where does osfact take each part's RUN for the root's composition, so the proven pack can name run 26 and 29 for each part (item walleye-proven-parts-name-their-runs)?
+
+Found
+: The composition's RUN is the part file's own proven key (lab-tools osfact/src/pack.rs composition_text, compose.rs add_part: l.part.proven). walleye's own parts (core, modem, nfc, lab/usb-access, lab/health) can carry it. The commons' parts (health/suite, health/awake, console/readable) are lab-tools' files with no proven, and a run id is one device's: tree.rs refuses a device part of the same name ('a device never shadows the commons silently'), the device declaration schema has no per-part table, and device.toml refuses an unknown table (decision 2026-12-02-walleye-one-proven-parts-list-in-the-pack-env). So three of the five proven parts cannot name a run from walleye: composed-base would still count them unproven (3, over its one). A gap for lab-tools, not bent around here: an osfact way for a device to record a part's proving run (e.g. a declared [parts.NAME] proven in the device's declaration, which lpoco-lab's manifest would read too), together with the image's parts list gap already sent. Not done yet: dropping nfc/modem from the list and naming run 26 on core, lab/usb-access, lab/health wait for that, so the repack is one change.
+
+About
+: walleye-bootimage
