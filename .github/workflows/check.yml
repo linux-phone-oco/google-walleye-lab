@@ -244,7 +244,11 @@ jobs:
           : > build/images/images-display-panel-series/boot-display-panel-series.img
           mkdir -p build/images/images-osfact-display-nfc
           : > build/images/images-osfact-display-nfc/boot-osfact-display-nfc.img
+          mkdir -p build/images/images-proven-1
+          : > build/images/images-proven-1/boot-proven-1.img
           bin/attended check
+      - name: the proven/1 health procedure walks its steps in order with the way back last, and its verdict is pass only when every check run said pass (tests/host/proven-health-selftest.sh)
+        run: sh tests/host/proven-health-selftest.sh
       - name: no procedure, script or brief calls a bare lpoco-attended; bin/attended runs the one the steps crate is locked to
         run: sh tests/host/no-bare-lpoco-attended.sh
       - name: a check or dry run through bin/attended never reads the author's notify file

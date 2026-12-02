@@ -24,6 +24,7 @@ pub mod nfc_boot;
 pub mod phone;
 pub mod pmic;
 pub mod pon_control;
+pub mod proven_health;
 pub mod ramdisk_spec;
 pub mod ramroot;
 pub mod reader;

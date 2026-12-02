@@ -16,6 +16,7 @@
 //! | the PMIC try's values | `[procedures.pmic-watchdog-v1-on-the-pixel-2] stay`, `bite_wait` |
 //! | the PON control read's values | `[procedures.pon-control-read-on-the-pixel-2] off_wait`, `hold_wait` (image `[images.pon-read]`) |
 //! | the named image boot's values | `[procedures.boot-image-on-the-pixel-2] read_wait`; the image is the environment variable `WALLEYE_BOOT_IMAGE`, one of `[kernels] test`, its `[images.NAME]` `path` and `sha256` |
+//! | the proven health run's values | `[procedures.proven-1-health-on-the-pixel-2]` `image` (its `[images.NAME]`: `path`, `sha256`, `self_reboot_window`), `read_wait`, `root_poll`, `root_slack` |
 //! | the display try's values | `[images.l7]`, `[procedures.display-stripes-on-the-pixel-2] hold`, `module_pause` |
 //! | the UFS try's values | `[images.ufs-match]` (`path`, `sha256`), `[procedures.ufs-matched-image-on-the-pixel-2]` `dtb`, `kernel_tree`, `go_item`, `lun`, `load_mb`, `load_limit`, `luns`, `ramp_mb`, `devfreq` |
 //! | the install write's values | `[images.alpine-rootfs]` (`path`, `sha256`), `[procedures.install-rootfs-on-the-pixel-2]` `backup`, `stage_dir`, `by_name` |
@@ -103,6 +104,7 @@ pub const REHEARSE_TRANSPORT_PROCEDURE: &str = "rehearse transport on the Pixel 
 pub const WAY_BACK_PROCEDURE: &str = "way back on the Pixel 2";
 pub const PON_CONTROL_PROCEDURE: &str = "PON control read on the Pixel 2";
 pub const BOOT_IMAGE_PROCEDURE: &str = "boot image on the Pixel 2";
+pub const PROVEN_HEALTH_PROCEDURE: &str = "proven 1 health on the Pixel 2";
 
 /// The image of the root boot: the name of its `[images.NAME]` table.
 pub const ROOT_IMAGE: &str = "ufs-root";
@@ -136,6 +138,7 @@ pub enum Try {
     WayBack,
     PonControl,
     BootImage,
+    ProvenHealth,
 }
 
 /// One image of the delay bisect: the seconds of uptime its init waits, its file and the sha256 `device.toml` records.
@@ -190,6 +193,10 @@ pub struct Settings {
     pub hold_wait: u64,
     /// the named image boot: seconds each read of the image's shell may take (its image is `image`, the `[images.NAME]` its environment variable names)
     pub read_wait: u64,
+    /// the proven health run: seconds the image restarts itself after (`[images.NAME] self_reboot_window`), how often the root's own suite is read (`root_poll`) and how many seconds before the window's end the last read is made (`root_slack`)
+    pub self_reboot_window: u64,
+    pub root_poll: u64,
+    pub root_slack: u64,
     /// the display try: seconds the drawer holds the stripes, seconds between two module loads
     pub hold: u64,
     pub module_pause: u64,
@@ -488,6 +495,18 @@ impl Settings {
         })
     }
 
+    /// The proven health run's settings (item walleye-proven-list), read from the device's `device.toml` (call after `procedure(...)`); `image` is the choice the entry resolved (WALLEYE_BOOT_IMAGE) in place of the declared one.
+    pub fn for_proven_health(image: Option<String>) -> Settings {
+        Settings::read_linked(
+            Try::ProvenHealth,
+            &|k| dev(k).to_string(),
+            &|k| match (k, &image) {
+                ("image", Some(name)) => name.clone(),
+                _ => proc(k).to_string(),
+            },
+        )
+    }
+
     /// The named image boot's settings (item walleye-boot-named-image-procedure), read from the device's `device.toml` (call after `procedure(...)`): the image is `[images.NAME]`, its path and sha256 declared there.
     pub fn for_boot_image(name: &str) -> Settings {
         let mut s = Settings::read_linked(Try::BootImage, &|k| dev(k).to_string(), &|k| {
@@ -570,6 +589,9 @@ impl Settings {
             off_wait: 0,
             hold_wait: 0,
             read_wait: 0,
+            self_reboot_window: 0,
+            root_poll: 0,
+            root_slack: 0,
             hold: 0,
             module_pause: 0,
             modules: 0,
@@ -633,6 +655,21 @@ impl Settings {
             }
             Try::BootImage => {
                 s.read_wait = number("read_wait", proc("read_wait"));
+            }
+            Try::ProvenHealth => {
+                // the proven health run: the image named by its [images.NAME], booted from RAM by steps::phone_ready; no ssh, no go (nothing is flashed, the image is UFS-off by the gate)
+                let name = proc("image");
+                s.image = image(&name);
+                s.image_name = name.clone();
+                s.image_sha256 = dev(&format!("images.{name}.sha256"));
+                s.self_reboot_window = number(
+                    "self_reboot_window",
+                    dev(&format!("images.{name}.self_reboot_window")),
+                );
+                s.read_wait = number("read_wait", proc("read_wait"));
+                s.root_poll = number("root_poll", proc("root_poll"));
+                s.root_slack = number("root_slack", proc("root_slack"));
+                s.out = s.out_dir("proven-health");
             }
             Try::PonControl => {
                 s.image = image(crate::pon_control::KERNEL);
@@ -1003,6 +1040,9 @@ impl Settings {
             ("off_wait", "60"),
             ("hold_wait", "120"),
             ("read_wait", "30"),
+            ("root_poll", "10"),
+            ("root_slack", "30"),
+            ("images.b-a5.self_reboot_window", "180"),
             ("images.board.path", "images-board/boot-board.img"),
             ("images.board.sha256", "8668"),
             ("images.pon-read.path", "boot-pon-read.img"),
@@ -1301,6 +1341,7 @@ mod tests {
             (Try::Pmic, PMIC_PROCEDURE),
             (Try::PonControl, PON_CONTROL_PROCEDURE),
             (Try::BootImage, BOOT_IMAGE_PROCEDURE),
+            (Try::ProvenHealth, PROVEN_HEALTH_PROCEDURE),
             (Try::Display, DISPLAY_PROCEDURE),
             (Try::DisplayBoot, DISPLAY_BOOT_PROCEDURE),
             (Try::Ufs, UFS_PROCEDURE),
