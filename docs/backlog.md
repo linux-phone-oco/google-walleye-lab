@@ -18616,10 +18616,10 @@ Rank
 ### Tag int/walleye/proven/v7.3/1 published, now that run 25 passed proven/1's checks in one boot
 
 Status
-: open
+: done
 
 Note
-: From run 25 (coordinator 2026-12-02). The #1741 builder left the tag unpublished until the run passed.
+: Published 2026-12-02 with lpoco bringup kernel publish; git ls-remote of linux-phone-oco/linux lists int/walleye/proven/v7.3/1 (tag 84a58001, commit 20c66a9f = the release 7.3.0-proven-1-00023-g20c66a9f6063); [lists.proven] entries carry run 21 and run 25 (walleye-proven-1-health-run-three-checks-pass).
 
 About
 : walleye-bootimage

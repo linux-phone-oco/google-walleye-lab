@@ -13648,3 +13648,24 @@ Done
 
 Considered
 : next: walleye-proven-list waits on the root's health service being in the root (builder) and on nfc/ufs/modem parts; no go was open on the item, none to close
+
+---
+
+
+<a id="2026-12-02-builder-proven-1-tag-published"></a>
+### proven/1 tag published
+
+Entry date
+: 2026-12-02
+
+Done
+: lpoco bringup kernel publish int/walleye/proven/v7.3/1 pushed the tag (ls-remote read back: tag 84a58001, commit 20c66a9f, the commit proven-1 was built from); kernel/topics.toml proven entries now name run 25 beside run 21; device.toml comment no longer says unpublished/never booted.
+
+Considered
+: test_run as one string naming both research ids, since rhizoid reads it as opaque text. Side effect (programmer review): test_run is part of the tag recipe, so a re-run of rhizoid assemble proven would cut /2 with an identical tree; tag /1 records run 21 only.
+
+Rejected
+: Publishing before run 25: the coordinator held the tag until the checks passed in one boot
+
+About
+: walleye-bootimage
