@@ -18669,10 +18669,10 @@ Status
 : open
 
 Note
-: Orchestration 2026-12-02 (lab-tools #707, osfact 0.28.0): osfact builds a foreign-arch Debian root reproducibly on CI; walleye's declaration waits on walleye's side: device layer and kernel as .deb parts. Ranked after the UFS stage and the modem on the base (the graph's order), as a second distribution of the same proven base.
+: Orchestration 2026-12-02 (lab-tools #707, osfact 0.28.0): osfact builds a foreign-arch Debian root reproducibly on CI; walleye's declaration waits on walleye's side: device layer and kernel as .deb parts. Research lead 2026-12-02 (docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure): re-ranked to run now in the build lane beside the bring-up, not after the UFS stage and the modem; its old blocker walleye-install-rootfs-debian-min was dropped on 2026-11-20 (a stale block), now blocked by walleye-usb-access-base-neutral. The .deb parts are made locally (lpoco layer pack for the kernel and device layer; lab-tools item lpoco-health-and-ours-as-deb for lpoco-health, console-scale and neard), given to osfact through --built: no apt repository is needed for the lab image.
 
 Blocked by
-: walleye-install-rootfs-debian-min
+: walleye-usb-access-base-neutral
 
 About
 : walleye-bootimage
@@ -18684,10 +18684,10 @@ Needs
 : build
 
 Proof
-: a host test, failing first: osfact pack now with distributions/debian and walleye's parts builds twice equal, the root holds the proven/1 kernel and walleye's device files from their .deb parts (not copied files); the first boot then shows sshd-keygen making the host keys (walleye-install-rootfs-debian-min's note)
+: tests/host/osfact-debian-profile.sh passes on the lab host with OSFACT, LAB_TOOLS, BUILT (walleye's kernel, ramdisk, dtb and the .deb parts: linux-google-walleye, google-walleye-config, lpoco-health, lpoco-console-scale, neard) and OUT; the first boot then shows sshd-keygen making the host keys
 
 Rank
-: 15
+: 14
 
 
 <a id="walleye-proven-1-root-names-the-wrong-kernel-topic"></a>
@@ -18763,3 +18763,56 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-usb-access-base-neutral"></a>
+### parts/lab/usb-access says the lab's way in once for any base: usb0's address read by both inits (ifupdown named as a package, or a networkd file beside interfaces) and dnsmasq run as root without OpenRC's etc/conf.d
+
+Status
+: open
+
+Note
+: Docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure: Debian beside Alpine. The part writes etc/conf.d/dnsmasq (OpenRC only) and etc/network/interfaces, which Debian's base set cannot read (no ifupdown): on a Debian root usb0 would stay down and the lab could not reach the phone. Make it neutral: dnsmasq's user=root is already in etc/dnsmasq.conf (drop the conf.d file or move what it says there); name ifupdown as a package where the distribution maps it, or add etc/systemd/network/usb0.network. The failing test is tests/host/osfact-debian-profile.sh.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: tests/host/osfact-debian-profile.sh passes its step (1) (no part writes etc/conf.d, etc/init.d or etc/runlevels) and tests/host/osfact-alpine-profile.sh still passes
+
+Rank
+: 13
+
+
+<a id="walleye-debian-root-boots-and-reports"></a>
+### The Debian root osfact packs for walleye boots on the phone and its health suite reports, beside the Alpine root's report on the same parts
+
+Status
+: open
+
+Note
+: Docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure: this run is the measure that makes Debian walleye's first base (failing no more than Alpine, root fits system_a, boot time read). One keeper run with osfact install now, the same way back as the Alpine root's; nothing flashed beyond what that path already writes.
+
+Blocked by
+: walleye-debian-root-deb-parts
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: phone
+
+Proof
+: the root's own lpoco-health report from the Debian root: failing checks no more than the Alpine root's on the same composition (14 of 41 on 2026-12-02), sshd-keygen made the host keys, systemctl --failed empty; boot-to-login time read for both roots
+
+Rank
+: 23
