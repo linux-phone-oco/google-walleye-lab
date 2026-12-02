@@ -1386,6 +1386,14 @@ hold_wait = 120                     # seconds after the author's ok that the boo
 read_wait = 30                      # seconds each read of the image's shell (the supplies, the kernel log) may take
 dry_run_image = "board"             # the image a dry run walks when WALLEYE_BOOT_IMAGE is not set (lpoco-attended check walks every procedure)
 
+# The proven/1 health run (procedures/proven-1-health-on-the-pixel-2.rs; item walleye-proven-list; decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list): the image `image` names ([images.proven-1], UFS off by the gate) is booted once from memory by steps::phone_ready (nothing flashed, no slot changed);
+# over its shell the lab runs tests/health/base/kernel-from-proven-list.sh and display-boot-clean.sh as one line and keeps their lines, then reads the root's own suite (rc-status, /var/lib/lpoco-health). Pass only when every check run said pass. No go and no ssh key.
+[procedures.proven-1-health-on-the-pixel-2]
+image = "proven-1"                  # the test image it boots ([images.NAME], listed in [kernels] test); WALLEYE_BOOT_IMAGE names another, e.g. a later proven-N
+read_wait = 30                      # seconds each read of the image's shell (the checks' one line, the kernel log, the root's read) may take
+root_poll = 10                      # seconds between two reads of the root's own suite, until its report is there or the window is nearly over
+root_slack = 30                     # the last read of the root is made this many seconds before the image's self_reboot_window ends (the init counts from its own start, the uptime from the kernel's)
+
 [images.wdt2-hard]
 path = "images-wdt2/boot-wdt2-hard.img"
 kernel_tag = "int/walleye/ufs-off-wdt2/v7.3/1"
