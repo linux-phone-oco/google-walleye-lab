@@ -1,0 +1,11 @@
+---uptime
+150.32 1197.18
+---rc-status
+/bin/sh: rc-status: not found
+---files
+ls: /var/lib/lpoco-health: No such file or directory
+---latest
+cat: can't open '/var/lib/lpoco-health/latest.jsonl': No such file or directory
+---boot-log
+cat: can't open '/var/log/lpoco-health-boot.log': No such file or directory
+---end

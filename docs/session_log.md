@@ -13633,3 +13633,18 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-0545-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-02
+
+Done
+: walleye-keeper run 25, item walleye-proven-1-health-run-touch-axes done: three checks pass on proven/1 in one boot, verdict pass; phone on Android slot b, stock kept, nothing flashed. Root's own suite had no report (rc-status absent, no /var/lib/lpoco-health): not known yet
+
+Considered
+: next: walleye-proven-list waits on the root's health service being in the root (builder) and on nfc/ufs/modem parts; no go was open on the item, none to close
