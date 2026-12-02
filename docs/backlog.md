@@ -18644,7 +18644,7 @@ Status
 : open
 
 Note
-: READ DONE 2026-12-02 (research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered): run 25's shell is the ramdisk's telnet; proven-1's boot.img has no root and the health procedure never pushes root.tar.gz or switch-roots, so the root's OpenRC never ran - nothing wrong with the pack (osfact-health-in-root.sh passes). NEXT (a builder step, then a keeper run): enter the root the way the osfact install plan does (push to nc 9001, walleye-handover, ssh by [install.root_connection]) in the health run, and read rc-status and /var/lib/lpoco-health/latest.jsonl over ssh once sshd answers (~41 s); proof stays: keeper run where root.txt holds rc-status with lpoco-health and the suite's report. Open design choice: extend procedures/proven-1-health-on-the-pixel-2.rs with the push and handover steps, or run the suite through osfact's [install] check with the proven-1 image. | Chosen 2026-12-02 (decision 2026-12-02-walleye-root-suite-read-through-osfact-install): through osfact's install plan and its [install] check with the proven/1 pack.
+: READ DONE 2026-12-02 (research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered): run 25's shell is the ramdisk's telnet; proven-1's boot.img has no root and the health procedure never pushes root.tar.gz or switch-roots, so the root's OpenRC never ran - nothing wrong with the pack (osfact-health-in-root.sh passes). NEXT (a builder step, then a keeper run): enter the root the way the osfact install plan does (push to nc 9001, walleye-handover, ssh by [install.root_connection]) in the health run, and read rc-status and /var/lib/lpoco-health/latest.jsonl over ssh once sshd answers (~41 s); proof stays: keeper run where root.txt holds rc-status with lpoco-health and the suite's report. Open design choice: extend procedures/proven-1-health-on-the-pixel-2.rs with the push and handover steps, or run the suite through osfact's [install] check with the proven-1 image. | Chosen 2026-12-02 (decision 2026-12-02-walleye-root-suite-read-through-osfact-install): through osfact's install plan and its [install] check with the proven/1 pack. | BUILDER STEP DONE 2026-12-02 (research walleye-root-health-plan-read): device.toml's [install] check now waits up to 40 s per try for /var/lib/lpoco-health/latest.jsonl, prints rc-status -a, the lpoco-health service, its boot log and the report, and fails without the report; check_wait 300; tests/host/osfact-root-health-read.sh passes. KEEPER: osfact install now with the proven/1 pack (~/Projects/walleye-build/proven-1/pack, install.toml; boot.img, root.tar.gz as in SHA256SUMS) under the usual go; install.log is root.txt; the proof is root.txt holding rc-status with lpoco-health and the suite's report.
 
 About
 : walleye-bootimage
@@ -18653,7 +18653,7 @@ Opened
 : 2026-12-02
 
 Needs
-: build
+: phone
 
 Proof
 : a host check of proven-1's packed root (OpenRC present, /etc/runlevels/default/lpoco-health linked) and of the procedure's shell (which root it reads); then a keeper run where root.txt holds rc-status with lpoco-health and the suite's report

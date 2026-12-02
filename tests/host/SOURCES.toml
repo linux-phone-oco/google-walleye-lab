@@ -479,8 +479,8 @@ source = "research:walleye-osfact-switch-root-handover-built"
 [scripts."osfact-switch-root-plan.sh"]
 source = "research:walleye-osfact-switch-root-handover-declared"
 
-[scripts."osfact-services-read.sh"]
-source = "research:walleye-osfact-switch-root-handover-run-passes"
+[scripts."osfact-root-health-read.sh"]
+source = "research:walleye-root-health-plan-read"
 
 [scripts."dtb-crossover.sh"]
 source = "research:walleye-display-dsi-crossover-images-built"
@@ -496,9 +496,6 @@ source = "file:tests/fixtures/dtb-text/symbols-display-panel-series.txt"
 
 [scripts."osfact-install-from-android.sh"]
 source = "research:walleye-osfact-install-from-android-declared"
-
-[scripts."osfact-neard-run.sh"]
-source = "file:research/osfact/2026-12-01-neard-run-plan/README.md"
 
 [scripts."kernel-touch-f12.sh"]
 source = "research:walleye-touch-run-19-no-f12"
