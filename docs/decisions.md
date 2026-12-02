@@ -5581,3 +5581,34 @@ About
 
 Tracked by
 : walleye-proven-2-repack-awake-and-mark
+
+
+<a id="2026-12-02-walleye-proven-parts-name-their-runs"></a>
+### 2026-12-02-walleye-proven-parts-name-their-runs
+
+Date
+: 2026-12-02
+
+Brief
+: The proven root carries only parts proven on the base, each naming its run (26 or 29); nfc, modem and qcom/modem-userland leave it and come back one at a time
+
+Decision
+: Proven on the phone: core, lab/usb-access, health/suite, lab/health (run 26: ssh, usb network, the suite's report) and health/awake, console/readable (run 29: both pass). Not proven on the base: nfc (proven on its own image, runs 16/18, not on the base), modem and qcom/modem-userland (the modem crashes, run 22). The proven pack drops the three; each returns as the one unproven part of a later run, as the check's rule says.
+
+Why
+: lpoco-health's 96-composed-base.sh allows one unproven part per boot (one part at a time is how the base grows); run 29 counted nine because no part named its run.
+
+Rejected
+: Recording run numbers for nfc and modem to pass the check: they were never shown on the base. Loosening the check: it is lab-tools', and its rule is the decision 2026-12-01-bringup-on-the-composed-base.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-proven-2-root-run-29-awake-passes-composed-base-fails-too-many-parts
+
+Scope
+: walleye lane: the proven pack and every root run
+
+Tracked by
+: walleye-proven-parts-name-their-runs
