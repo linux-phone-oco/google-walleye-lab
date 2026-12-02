@@ -11874,3 +11874,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-proven-1-root-run-27-awake-service-passes-wakelock-fails"></a>
+### walleye-proven-1-root-run-27-awake-service-passes-wakelock-fails
+
+Date
+: 2026-12-02
+
+Brief
+: proven/1 root run 27 (awake root): awake-service-active passes; awake-wakelock-held fails (kernel has no /sys/power/wake_lock); composed-base still fails; 13 of 41 failing
+
+Question
+: With lpoco-awake in the root (rootfs a029f043), do awake-wakelock-held and awake-service-active pass, and does composed-base?
+
+Found
+: osfact 0.26.4 install now, proven/1 pack, booted from RAM, way back confirmed (adb device). Root's lpoco-health: UNHEALTHY 13 of 41. awake-service-active PASS (lpoco-awake: active). awake-wakelock-held FAIL: cat /sys/power/wake_lock: no such file (the test kernel lacks CONFIG_PM_WAKELOCKS). composed-base FAIL: release 7.3.0-proven-1-00023-g20c66a9f6063 runs, root says it composes int/walleye/proven/v7.3/1 (the root names the tag, the check compares to the release; or the check's reading differs). Other failures unchanged: unproven parts. Log: ~/Projects/walleye-build/proven-1/pack/install.log, run text in AGENT_BUILD/run27.txt
+
+About
+: walleye-bootimage
