@@ -18344,7 +18344,7 @@ Note
 : From keeper run 22 (PRs 1722, 1723): walleye-console-readable-read-today could not run - its root lacks modetest, and osfact is not installed on the keeper's side; the read item named this repack as a step before it, which is a builder's. docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot. | Delivered (orchestration 2026-12-01, lab-tools #695): lpoco-console-scale and lpoco-console-scale-openrc 0.59.13-r0 are in our signed index (alpine/v3.24/lab-tools/aarch64). The repack names osfact's commons part console/readable in place of parts/lab/console-font (retired in the same change), plus libdrm-tests (modetest); the console-readable health check is the proof on the phone. | Coordinator 2026-12-02: console/readable itself goes in with walleye-proven-2-repack-awake-and-mark (the one parts list); this row keeps libdrm-tests (modetest) for the console read.
 
 Blocked by
-: walleye-proven-2-repack-awake-and-mark
+: walleye-proven-parts-name-their-runs
 
 About
 : walleye-bootimage
@@ -18551,6 +18551,9 @@ Status
 
 Note
 : Orchestration 2026-12-02 (docs #1173): docs' rows walleye-profile-drops-script-glue and osfact-way-back-fastboot-and-walleye-back-on wait on walleye. back_on = [adb, -s, {serial}, get-state] is already in device.toml's [install.way_back] (line 199). Left: parts/lab/usb-access.toml line 27 'user=root', glue for package scripts that did not run; with qemu-user they do.
+
+Blocked by
+: walleye-proven-parts-name-their-runs
 
 About
 : walleye-bootimage
