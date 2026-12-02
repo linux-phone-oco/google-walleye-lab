@@ -11953,3 +11953,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-proven-2-root-run-28-author-witness-console-font-not-activated"></a>
+### walleye-proven-2-root-run-28-author-witness-console-font-not-activated
+
+Date
+: 2026-12-02
+
+Brief
+: Run 28 witnessed by the author (four photos): Tux x8, 7.3.0-proven-2, OpenRC to login on tty1; font still tiny: lab/console-font is in the root but consolefont is in no runlevel
+
+Question
+: What did the author see of proven/2's root on the glass (run 28), and why did the console font not change?
+
+Found
+: Witness (his words: 'here is whats currently booted'; four photos, mode 600 on the lab, not in git; read by the Top coordinator, photo 4 re-read here): eight Tux, 'Linux 7.3.0-proven-2 (aarch64)', display drivers and Synaptics touch bound, OpenRC starting services mostly green with a few red and yellow marks early and one yellow later, ModemManager 1.25.95, base-manager 'not supported by any plugin' lines, sshd host keys, 'Starting lpoco-health after boot', 'Welcome to Alpine Linux 3.24, Kernel 7.3.0-proven-2 on aarch64 (/dev/tty1)', 'localhost login:'. The photos do not name the services; the run's rc-status (install.log) lists rmtfs stopped (yellow), neard crashed and lpoco-health crashed (red), the likely marks - which photo mark is which service is not known yet. Font: root.tar.gz of the pack holds lab/console-font (setfont, Terminus ter-v32n etc, /etc/init.d/consolefont) but /etc/runlevels has no consolefont link and /etc/conf.d/consolefont is Alpine's default (consolefont=default8x16.psf.gz, 'not activated by default'), so nothing runs setfont on tty1: the part ships the tools, not the activation. Fix for a builder: the part (or the lab's root) links consolefont into boot and sets consolefont=ter-v32n.psf.gz.
+
+About
+: walleye-bootimage
