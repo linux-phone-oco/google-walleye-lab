@@ -18834,7 +18834,7 @@ Note
 : Run 28 on proven-2: release exact, wake_lock file exists. Repacked 2026-12-02 (item walleye-proven-2-repack-awake-and-mark, done): root.tar.gz 3cf1265f has health/awake, console/readable and health.env COMPOSED_KERNEL_MARK=-proven-; device.toml declares composed_kernel_mark. Left: one keeper root run on proven-2 (WALLEYE_BOOT_IMAGE=proven-2); composed-base (lpoco-health's), awake-wakelock-held, awake-service-active and console-readable should pass.
 
 Blocked by
-: walleye-proven-2-repack-awake-and-mark
+: walleye-proven-parts-name-their-runs
 
 About
 : walleye-bootimage
@@ -18872,6 +18872,31 @@ Needs
 
 Proof
 : host tests, failing first on the run-28 pack: the proven-2 root holds lpoco-awake linked into the default runlevel; the root's health.env has COMPOSED_KERNEL_MARK=-proven-; tests/health/base/composed-base.sh is gone (lpoco-health's check runs); proven-N images take their parts from one list (a test refuses a proven image whose parts differ from it); then the keeper's root run shows composed-base, awake-wakelock-held and awake-service-active pass
+
+Rank
+: 8
+
+
+<a id="walleye-proven-parts-name-their-runs"></a>
+### The proven root's parts name the run that proved each (core, lab/usb-access, health/suite, lab/health: run 26; health/awake, console/readable: run 29), and the parts not yet proven on the base (nfc, modem, qcom/modem-userland) leave the proven pack until each comes in one at a time
+
+Status
+: open
+
+Note
+: Decision 2026-12-02-walleye-proven-parts-name-their-runs. Run 29 (PR 1785): composed-base read 'more than one unproven part on the base: console/readable core health/awake health/suite lab/health lab/usb-access nfc qcom/modem-userland modem'. Find first where osfact takes each part's RUN for the composition (ask tad q tools --project lab-tools); if osfact has no way to record a part's proving run, that is a gap for the Top (with the parts-list gap), not a workaround.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: a host test, failing first on run 29's pack: the packed root's composition lists 'part NAME RUN' with a run for every part and at most one 'unproven'; the one parts list holds no nfc/modem/qcom/modem-userland; then the keeper's root run shows composed-base pass
 
 Rank
 : 8
