@@ -13771,3 +13771,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-proven-1-root-names-the-tag"></a>
+### walleye: proven/1's root names the proven tag
+
+Entry date
+: 2026-12-02
+
+Done
+: proven/1 repacked on osfact 0.26.4 (parts unchanged), two packs equal; the root's composition names int/walleye/proven/v7.3/1 (was topic/pmic-wdt-wake-in-suspend); rootfs.img 30353b1b, root.tar.gz 10a6b582, boot.img unchanged; device.toml's comment names them; layer-kernel-tag-is-proven, osfact-health-in-root, proven-1-image pass
+
+Considered
+: pack.sh named a builder worktree that is gone and rm -rf'd the old pack before failing on a missing lab-tools checkout: the pack is deterministic so the repack restored it; lab-tools osfact-v0.26.4 re-made as a worktree under AGENT_BUILD
+
+Rejected
+: waiting for lpoco-awake to repack once: lab-tools has no OpenRC form yet, the coordinator chose the tag repack alone
+
+About
+: walleye-bootimage

@@ -18747,10 +18747,10 @@ Rank
 ### proven/1's pack rebuilt with #1766's [layer.kernel] tag, so the root's composition names int/walleye/proven/v7.3/1
 
 Status
-: open
+: done
 
 Note
-: Coordinator 2026-12-02: lpoco-awake has no OpenRC form yet (research walleye-root-awake-has-no-openrc-form, #1768), so the tag repack goes alone; a second repack takes lpoco-awake when lab-tools delivers it.
+: Repacked 2026-12-02 (builder): osfact 0.26.4 pack of ~/Projects/walleye-build/proven-1 parts, twice equal; the root's composition file names int/walleye/proven/v7.3/1; rootfs.img 30353b1b, root.tar.gz 10a6b582, boot.img 77976778 unchanged. layer-kernel-tag-is-proven.sh, osfact-health-in-root.sh and proven-1-image.sh pass. lpoco-awake is not in it (waits on lab-tools, research walleye-root-awake-has-no-openrc-form).
 
 About
 : walleye-bootimage
