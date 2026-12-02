@@ -5494,3 +5494,34 @@ Rejected
 
 About
 : walleye-bootimage
+
+
+<a id="2026-12-02-walleye-proven-touch-is-an-unattended-axes-check"></a>
+### 2026-12-02-walleye-proven-touch-is-an-unattended-axes-check
+
+Date
+: 2026-12-02
+
+Brief
+: On the proven list, touch is checked unattended - the touchscreen is bound with its multi-touch axes and F12 - not by a person each boot; the person's guided test stays for touch changes
+
+Decision
+: A phone-side health check touch-axes (tests/health/base/touch-axes.sh) passes when /proc/bus/input/devices lists the Synaptics touchscreen with EV_ABS and ABS_MT_POSITION_X/Y and dmesg has its rmi4 F12 line. It joins the proven-list report and every kernel propose's health. The guided test (a person) runs again only when a touch topic changes.
+
+Why
+: Run 24 (the keeper, 2026-12-02): kernel-from-proven-list and display-boot-clean passed on the phone, but no phone-side touch check exists; tests/host/touch-check.sh needs a person. Touch itself was proven by run 21 on the same tree (proven/1's tree equals the composed touch tag). Run 19 showed what an unattended check must catch: a device bound without F12 (EV=1, no axes) gave no events.
+
+Rejected
+: Narrowing proven-list's proof to drop touch: a later topic could lose F12 again unseen. Calling the author at every proven-list boot: costs his time for what run 21 settled.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-touch-guided-run-21-proven
+
+Scope
+: walleye lane: proven-list runs and every kernel propose
+
+Tracked by
+: walleye-touch-axes-health-check
