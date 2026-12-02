@@ -1,0 +1,1 @@
+image proven-1: Linux 7.3.0-proven-1-00023-g20c66a9f6063 up 9 s; oops/panic/BUG lines 0; power supplies: pmi8998-charger (type USB, online 1, status Full)

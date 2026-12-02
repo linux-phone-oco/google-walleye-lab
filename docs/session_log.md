@@ -13534,3 +13534,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-0130-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-02
+
+Done
+: walleye-keeper run 23, item walleye-proven-list (open, partial): proven/1 booted once from RAM, 10/10 steps, release -proven-1, drm up, touch bound by dmesg, 0 oops; phone on Android slot b, stock kept, nothing flashed. The three shell checks were not run on the phone.
+
+Considered
+: next: a procedure that runs the suite checks (kernel-from-proven-list, display-boot-clean, touch) in the proven-1 boot, then done; console-readable-read-today still waits on libdrm-tests in the console root
+
+About
+: walleye-bootimage
