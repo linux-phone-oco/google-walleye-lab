@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.59.28/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.59.33/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema, CI reads the file with that release.
 # This phone's manifest - the only file a new phone's lab needs to say. Every tool reads it:
 # lpoco lab (linux-phone-oco/lab-tools) finds it like cargo finds Cargo.toml, or by --device.
@@ -554,6 +554,8 @@ ramdisk = "c2848c1eac82a61451eb9ba32fc1ec137ba0d93f30579f27d1316bbfee3fd63a"   #
 [images.wdt1-a]
 path = "images-wdt1-sysfsless/boot-wdt1-a.img"
 sha256 = "7630009d5317bab1dda928d5597b0633850df7b774bdc281b997bfb82c310820"
+self_reboot_window = 180   # init-wdt1 pets 90 times 2 s, then reboot -f (build/initramfs-mainline/init-wdt1:50; procedures/steps/src/reboot_hold.rs reads it)
+self_reboot_hold = "touch /tmp/hold"   # that loop goes on while /tmp/hold exists; lpoco-attended sends this before a person is asked inside the window
 
 # wdt1-a rebuilt from z20 with the parts of the shipped pair (images-wdt1-sysfsless) and a command line cut to the header budget (decision 2026-11-25-wdt1-pair-shorter-dyndbg):
 # dyndbg names the file by its basename (lib/dynamic_debug.c matches a "file" query against kbasename), 17 bytes shorter than the first pair's line. Kernel and dtb are
@@ -568,6 +570,8 @@ cmdline = "clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walley
 [images.wdt1-b]
 path = "images-wdt1-sysfsless/boot-wdt1-b.img"
 sha256 = "4a4ae255e5feee859310e9c4b4c4afb2ae139756787be90e90ad851458193c1a"
+self_reboot_window = 180   # init-wdt1 pets 90 times 2 s, then reboot -f (build/initramfs-mainline/init-wdt1:50; procedures/steps/src/reboot_hold.rs reads it)
+self_reboot_hold = "touch /tmp/hold"   # that loop goes on while /tmp/hold exists; lpoco-attended sends this before a person is asked inside the window
 
 # wdt1-b is wdt1-a with the second kernel (the S2 reset type changed); everything else is wdt1-a's.
 [images.wdt1-b.recipe]
@@ -581,6 +585,8 @@ kernel = "5fd9772018032bff545a696d6c4926aa940e0c3187c557030aaa7897b734bce3"
 [images.pon-read]
 path = "images-pon-read/boot-pon-read.img"
 sha256 = "3f4fe05617d1c3e0994ebd69393c8c58a49b11eb20dc07f2c883f0800529f0e1"
+self_reboot_window = 180   # init-wdt1 pets 90 times 2 s, then reboot -f (build/initramfs-mainline/init-wdt1:50; procedures/steps/src/reboot_hold.rs reads it)
+self_reboot_hold = "touch /tmp/hold"   # that loop goes on while /tmp/hold exists; lpoco-attended sends this before a person is asked inside the window
 
 [images.pon-read.recipe]
 control = "wdt1-a"

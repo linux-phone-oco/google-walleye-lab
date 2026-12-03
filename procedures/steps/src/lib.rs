@@ -28,6 +28,7 @@ pub mod proven_health;
 pub mod ramdisk_spec;
 pub mod ramroot;
 pub mod reader;
+pub mod reboot_hold;
 pub mod reboot_tool;
 pub mod reboot_twice;
 pub mod rootfs_boot;

@@ -115,9 +115,9 @@ pub struct Timing {
     pub step_timeout: Duration,
 }
 
-/// About how long after the author answers the call on his phone the first screen is up: the reader opens and says EVENTS-READY
+/// About how long after the author answers the call on his phone the first screen is up. The call comes before the phone leaves Android, so: to fastboot 12 s, the boot to the last check before the reader 27 s (run 30's log, ~/lab-material/walleye/touch-guided-20261202-182503/run30.log: 1796232304, ..316, ..343), then the reader opens and says EVENTS-READY
 /// (at most 15 s, touch.rs), then the framebuffer is read and the screen drawn. The call says it, rounded up.
-pub const SCREEN_UP_AFTER_S: u64 = 20;
+pub const SCREEN_UP_AFTER_S: u64 = 60;
 
 /// What the author is asked for.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -965,7 +965,7 @@ pub(crate) mod tests {
     #[test]
     fn the_call_to_the_author_says_the_test_is_coming_and_about_when() {
         let t = coming_text(5, 25);
-        assert!(t.contains("about 20 s"), "{t}");
+        assert!(t.contains("about 60 s"), "{t}");
         assert!(t.contains("TOUCH ANYWHERE TO START"), "{t}");
         assert!(t.contains("5 screens") && t.contains("25 s"), "{t}");
         assert_eq!(

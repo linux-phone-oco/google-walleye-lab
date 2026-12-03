@@ -14113,3 +14113,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-images-declare-their-hold"></a>
+### walleye: an image declares the hold its init has
+
+Entry date
+: 2026-12-03
+
+Done
+: Read lpoco-attended 0.47.27's hold_before_ask and the three inits; wrote reboot_hold.rs (petter loop read from the init, device.toml held to it), declared window and hold on the three init-wdt1 images, removed pmic.rs's touch /tmp/hold, moved the guided touch test's call before the phone leaves Android and said 60 s to the first screen (run 30's log: 12 s to fastboot, 27 s boot to the last check, then the reader). Programmer review: no correctness finding; two stale lines in touch.rs reworded.
+
+Considered
+: Where the call goes: in fastboot (no group open, so no way back runs on a no) or still on Android (nothing to undo) - Android.
+
+Rejected
+: Rebuilding the proven images for a hold line (see the decision).
+
+About
+: walleye-bootimage
