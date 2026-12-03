@@ -18065,7 +18065,7 @@ go until 2026-12-04T01:26:02+01:00, outcomes: STEP 1 ONLY (read-only RAM boot of
 go until 2026-12-03T23:46:37+01:00, outcomes: used by run 35 (walleye-proven-4-run-35-ufs-reads-on-the-composed-base): step 1 passed - outcome 1 (the report arrived, ufs-sustained-read, composed-base and every proven part's check pass, boot chain read back equal); step 2 is not under this go
 
 Blocked by
-: walleye-ufs-composed-on-proven-image
+: walleye-ufs-step-2-prepared
 
 About
 : walleye-bootimage
@@ -19496,7 +19496,7 @@ Proof
 : the check's host selftest, failing first with a made-up dd that never returns: the check ends within its deadline with a fail line naming the bytes read; the next root carries it
 
 Rank
-: 9
+: 8
 
 
 <a id="walleye-unproven-part-in-the-manifest"></a>
@@ -19525,3 +19525,81 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-ufs-topics-known-good-run-35"></a>
+### topic/ufs-match-android and topic/walleye-ufs are known-good in [lists.proven] with run 35
+
+Status
+: open
+
+Note
+: From keeper run 35 (#1870): UFS step 1 passed (outcome 1 of the go).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: both entries known-good with test_run walleye-proven-4-run-35-ufs-reads-on-the-composed-base and their tested_commits in tag /4; the proven-4 image check counts them
+
+Rank
+: 8
+
+
+<a id="walleye-suite-reports-well-before-the-restart"></a>
+### On a UFS image the root's suite reports well inside the init's 180 s window: why it reported only at ~150 s is read, and the read ramp and osfact's ssh wait fit with margin
+
+Status
+: open
+
+Note
+: From keeper run 35 (#1870): the ramp ended at 159 s uptime, 21 s before the init restarts at 180 s; the check hit osfact's 60 s ssh limit twice first. Why the suite starts late is not known yet. With walleye-ufs-sustained-read-has-a-deadline (raised to rank 8). Before step 2: its root write must not race the 180 s restart.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: a host test or the plan states the budget: suite start + read ramp + report < 120 s with the ramp's measured time from run 35; the next UFS run's report arrives before 120 s uptime
+
+Rank
+: 8
+
+
+<a id="walleye-ufs-step-2-prepared"></a>
+### UFS step 2 prepared as one command: proven-4's composed root written to system_other and boot to boot_other by the rw-write procedure, a one-off try falling back by itself; dry run and every safe part run first
+
+Status
+: open
+
+Note
+: The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read.
+
+Blocked by
+: walleye-suite-reports-well-before-the-restart,walleye-ufs-topics-known-good-run-35
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: procedures/rw-write-on-the-pixel-2.rs (or osfact's install plan) on proven-4: dry run passes; host tests show it writes only system_other and boot_other, never bootloader partitions, GPT, erase or purge, and never marks the slot successful; the attended step is one command
+
+Rank
+: 8
