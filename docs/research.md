@@ -12234,3 +12234,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-03-proven-3/
+
+
+<a id="walleye-proven-3-root-run-34-composed-base-passes"></a>
+### walleye-proven-3-root-run-34-composed-base-passes
+
+Date
+: 2026-12-03
+
+Brief
+: proven/3 root run 34: release 7.3.0-proven-3, composed-base pass on tag /3; dnsmasq runs as user dnsmasq with usb0 172.16.43.1; 10 of 39 failing, none a proven part
+
+Question
+: Does the proven/3 image (proven/2 plus the q6afe clk vote fix) boot from RAM into its root with composed-base passing, and does the root's dnsmasq run as its own user?
+
+Found
+: Measured, 2026-12-03 20:22-20:26 (walleye-keeper run 34): osfact 0.31.0 install now with the kept proven/3 pack (boot.img 4d03cade, root.tar.gz 8c3e20bb, both equal to SHA256SUMS and checked on the device), from RAM, switch_root into a 400 MiB tmpfs, the root's sshd answered, way back by sysrq b, adb device after 15.6 s, nothing flashed. The plan is the pack's install.toml with read-only lines added to its check (uname, dnsmasq ps, caps, conf, leases, usb0): plan.diff; the outcomes were written before the run: outcomes.txt. The root's lpoco-health (second ask, report present after 39 s): UNHEALTHY 10 failing of 39, kernel 7.3.0-proven-3 (uname -r the same). PASS composed-base: 'kernel int/walleye/proven/v7.3/3; parts: console/readable core health/awake health/suite lab/health lab/usb-access'. PASS kernel-from-proven-list ('release 7.3.0-proven-3'), awake-wakelock-held, awake-service-active, console-readable (row 2.7 mm), 0 oops, BUG or panic lines. The 10 failing are the same kinds as run 32: parts not on the proven list (wifi, bluetooth, haptics, nfc, usb role, both cameras, sensors) and root-has-room on the tmpfs root. rc-status lists the lpoco-health service as crashed, as run 32's log did too (its report is written; why the one-shot reads crashed is not known yet). dnsmasq: ps shows pid 785 user dnsmasq '/usr/sbin/dnsmasq --keep-in-foreground --pid-file= --conf-file=/etc/dnsmasq.conf'; CapPrm and CapEff 0000000000003000 (net_admin, net_raw), CapInh 0; /etc/conf.d/dnsmasq has no user=root (user and group lines commented); /var/lib/misc/dnsmasq.leases is dnsmasq:dnsmasq (102:103), 0 bytes; usb0 has 172.16.43.1/24; the host reached the root by ssh from 172.16.43.2. Measured on the host (NetworkManager's journal): the host's lease 172.16.43.2 came at 20:23:08, 34 s into the run, from the ramdisk's DHCP server before the switch; the root's dnsmasq wrote no lease in this run, so that it serves a new lease is not known yet. The q6afe fix itself is not exercised by this run (no audio part on the base): the run shows the kernel carrying it boots and holds every proven part. No docs bring-up step is claimed: health-suite-runs wants the run filed after every boot, lab-link-held-awake wants the usb-awake proof - neither is what this run shows. Suite not read by lpoco lab: no login.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-03-proven-3-run-34/

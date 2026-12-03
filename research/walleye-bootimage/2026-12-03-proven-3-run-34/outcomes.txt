@@ -1,0 +1,7 @@
+Run 34 (walleye-keeper, 2026-12-03): osfact 0.31.0 install now, proven/3 pack (boot.img 4d03cade, root.tar.gz 8c3e20bb), from RAM, nothing flashed.
+Written before the run - what each outcome proves:
+- composed-base pass naming int/walleye/proven/v7.3/3 and uname 7.3.0-proven-3: item walleye-kernel-takes-q6afe-clk-vote-fix proven on the phone.
+- composed-base fail or skip: the item stays open; its detail line says which (kernel tag, parts) - read before anything changes.
+- dnsmasq's ps user dnsmasq, leases file dnsmasq:dnsmasq, usb0 172.16.43.1 and the root answered over ssh: item walleye-usb-access-drops-dnsmasq-user-root proven; user root or no dnsmasq: it stays open.
+- no shell, no sshd or no report within the waits: not known yet; the way back (sysrq b, or the image's self reboot at 180 s) returns Android.
+The plan is the pack's install.toml with read-only lines added to the check (uname, dnsmasq ps/caps/conf, leases, usb0): diff in plan.diff.

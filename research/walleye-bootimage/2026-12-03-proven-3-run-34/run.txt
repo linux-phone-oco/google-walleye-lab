@@ -1,0 +1,23 @@
+bring the phone to fastboot: if `adb -s {serial} get-state` ends with status 0 (in Android) run `adb -s {serial} reboot bootloader`, then wait for `fastboot -s {serial} getvar product` (until status 0, 60 s); a phone already in fastboot is left
+fastboot -s $WALLEYE_SERIAL boot /home/mll/Projects/walleye-build/proven-3/pack/boot.img
+wait for the connection 172.16.43.1:23 (60 s)
+push root.tar.gz to 172.16.43.1:9001 as /tmp/root.tar.gz, sha256 8c3e20bbbd89d2339b1199ca6fb88fcddad78a874638c5d67ce4e89b8d145658 checked on the device (receiver: nc -l -p 9001)
+enter root: switch-root /mm /sbin/init (unpacked into a 400 MiB tmpfs)
+on the device: mkdir -p /mm
+on the device: mount -t tmpfs -o size=400m tmpfs /mm
+on the device: gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+on the device: rm -f /tmp/root.tar.gz
+on the device: setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+wait for the root's sshd at root@172.16.43.1:22 (60 s)
+over ssh to root@172.16.43.1:22: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---dnsmasq-ps; ps -o pid,user,args | grep [d]nsmasq; echo ---dnsmasq-caps; for p in $(pidof dnsmasq); do grep Cap /proc/$p/status; done; echo ---dnsmasq-conf; cat /etc/conf.d/dnsmasq; echo ---leases; ls -ln /var/lib/misc/dnsmasq.leases; ls -l /var/lib/misc/dnsmasq.leases; cat /var/lib/misc/dnsmasq.leases; echo ---usb0; ip -4 addr show usb0; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }'"'" (tried every second for 300 s)
+after the last step: the way back below is run (after = "way-back")
+way back: in the shell `sync; echo b > /proc/sysrq-trigger` (wait 240 s for google-walleye)
+way back once the root has taken over: over ssh to root@172.16.43.1:22 `sync; echo b > /proc/sysrq-trigger`
+way back confirmed by: adb -s {serial} get-state (until it ends with status 0, 240 s)
+the run's log: install.log
+bring the phone to fastboot
+step 1 (boot boot)
+step 2 (push root)
+step 3 (enter root)
+the run is done: taking the device back (after = "way-back")
+the way back was run; the way back was sent, and `adb -s {serial} get-state` answered: the device is back
