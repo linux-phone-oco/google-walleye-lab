@@ -190,6 +190,9 @@ source = "research:walleye-proven-1-image-built"
 [scripts."proven-2-image.sh"]
 source = "research:walleye-proven-2-image-built"
 
+[scripts."proven-3-image.sh"]
+source = "research:walleye-proven-3-carries-q6afe-fix"
+
 [scripts."proven-health-selftest.sh"]
 unsourced = "the health lines it feeds the verdict are typed from the suite lib.sh's say format, and the root's report from lpoco-health's source: no run of proven/1 has printed them on the phone yet (not known yet; the keeper's first run of procedures/proven-1-health-on-the-pixel-2.rs is the capture)"
 

@@ -19139,7 +19139,7 @@ Status
 : open
 
 Note
-: Unblocked 2026-12-03 (orchestration, lab-tools #759; decision 2026-12-03-a-carried-topic-s-upstream-item-row-lives-where): lpoco-bringup 0.59.38 reads both bases - run kernel assemble/propose with --records docs:google-walleye-lab (or LPOCO_RECORDS). The lpoco-bringup pin moves to 0.59.38 by the mover's chore(deps) PR; if none is open, take the bump as the first commit and say so. 2026-12-03 (builder; research walleye-proven-3-carries-q6afe-fix): the fix is already carried - topic/q6afe-clk-vote-packett's one commit is patch-id-equal to stable 4322459cc7a1 - so proven/3 is the proven/2 list plus that topic (trying), not a base move (the graph's releases are mainline tags; the fork has no v7.3.4; a new base restarts the tag line under every proven part). STOPPED at the assemble: lpoco-bringup 0.59.34's record check reads one base's tad q carried; the seven proven topics' rows are docs', the q6afe row is this lab's, so it refuses with either. Not bent around (no bare rhizoid assemble, no second row). Once it assembles: build as proven/2 (research/walleye-bootimage/2026-12-02-proven-2, release 7.3.0-proven-3), [images.proven-3], [layer.kernel] tag /3, repack the root, tests/host/proven-3-image.sh, publish the tag, then a keeper root run for composed-base. Earlier note: from the drift round 2026-12-03 (docs #1228, lab-tools #748); mind kernel-assemble-same-tree-no-new-tag (docs #1227).
+: 2026-12-03 (builder; research walleye-proven-3-image-built): BUILT - lpoco-bringup 0.59.38 (pin bumped in this change, no mover PR was open) assembled int/walleye/proven/v7.3/3 with --records docs:lab; the tag is /2 plus the one q6afe patch (patch-id b12efdbc3cd9 = stable 4322459cc7a1), published; [images.proven-3] boot.img 4d03cade, root.tar.gz 8c3e20bb, [layer.kernel] tag /3, tests/host/proven-3-image.sh passes. LEFT, the keeper's: one root run of proven-3 (WALLEYE_BOOT_IMAGE=proven-3 bin/attended run proven-1-health-on-the-pixel-2, root ~/Projects/walleye-build/proven-3/pack) showing composed-base pass; then the q6afe entry of [lists.proven] is written known-good with that run and its tested_commit 355b7ba00fde, and tests/host/proven-2-image.sh (it wants every tested_commit in the tag /2) retires or reads only its own seven. Earlier: the fix is carried, not a base move (research walleye-proven-3-carries-q6afe-fix); mind kernel-assemble-same-tree-no-new-tag (docs #1227).
 
 About
 : walleye-bootimage
@@ -19148,10 +19148,10 @@ Opened
 : 2026-12-03
 
 Needs
-: build
+: phone
 
 Proof
-: the next proven tag's tree contains 4322459cc7a1's change (git merge-base --is-ancestor or the diff applied); its image builds and a keeper root run shows composed-base pass
+: a keeper root run of [images.proven-3] (WALLEYE_BOOT_IMAGE=proven-3, the root of ~/Projects/walleye-build/proven-3/pack) shows composed-base pass and kernel release 7.3.0-proven-3; host part passed: tests/host/proven-3-image.sh (the tag is /2 and the stable fix's patch)
 
 Rank
 : 9

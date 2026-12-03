@@ -14299,3 +14299,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-proven-3-built"></a>
+### walleye: proven/3 is built with the q6afe fix; a keeper root run is left
+
+Entry date
+: 2026-12-03
+
+Done
+: Pin first: bin/install-bringup.sh 0.59.32 to 0.59.38 as this change's first commit (the item's note allows it; the mover's open PR 1826 stops at 0.59.33). topic/q6afe-clk-vote-packett added to [lists.proven] as trying; kernel assemble proven with --records docs:lab cut int/walleye/proven/v7.3/3; test first (tests/host/proven-3-image.sh failed: no [images.proven-3]); kernel, ramdisk and root built as proven/2 (research/walleye-bootimage/2026-12-03-proven-3: build-kernel, ramdisk-steps, pack, sums, composition); [images.proven-3], [kernels] test, [layer.kernel] tag /3, reboot_hold::INITS; images-proven-3/SHA256SUMS written; the tag published and read back. All proven host tests, bin/attended check and make land-check pass. The item goes to the phone queue for composed-base.
+
+Considered
+: Writing the image check in Rust (the builder card: a check with logic is Rust); making proven-2-image.sh's count of tested commits open-ended now; an init with the /tmp/hold in proven-3's ramdisk.
+
+Rejected
+: The Rust check: the item names tests/host/proven-3-image.sh and it is proven-2's check with one added reading (the patch-id), so a second form of the same check beside it was not started - the shell checks of the proven images moving to one Rust tool is its own item, named to the coordinator. proven-2-image.sh is left as main has it until the q6afe entry gets a tested_commit (named in the item's note). The hold: decision 2026-12-03-walleye-a-hold-is-declared-only-where-the-init-has-it - the item asks for proven/2's build with one kernel change.
+
+About
+: walleye-bootimage

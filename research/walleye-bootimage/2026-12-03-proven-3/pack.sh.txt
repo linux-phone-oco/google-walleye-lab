@@ -1,0 +1,16 @@
+#!/bin/sh
+# proven/3 pack: osfact 0.31.0 on parts/, twice (pack, pack2), as proven/2's last pack (research/walleye-bootimage/2026-12-02-proven-2/pack-0.31.0.sh.txt). The parts and their runs are
+# device.toml's [[composition]] of alpine: no --with. The commons are lab-tools at tag osfact-v0.31.0 ($LT: git archive of the tag).
+set -eu
+HERE=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/proven-3-q6afe
+B=/home/mll/Projects/walleye-build/proven-3
+LT=/home/mll/.cache/agent-build/f6fe43/lab-tools-osfact-0.31.0
+OS=$(sh $HERE/bin/install-osfact.sh)
+rm -rf "$B/pack" "$B/pack2"
+for n in pack pack2; do
+  "$OS" pack now --device "$HERE/device.toml" --distro "$LT/osfact/distributions/alpine/distribution.toml" --commons "$LT" --built "$B/parts" --out "$B/$n" > "$B/$n.log" 2>&1
+  grep -qx 'built twice: equal' "$B/$n.log"
+done
+for f in rootfs.img boot.img root.tar.gz; do cmp "$B/pack/$f" "$B/pack2/$f"; done
+(cd $B && sha256sum kernel.config parts/kernel parts/ramdisk parts/qcom/msm8998-google-walleye.dtb pack/boot.img pack/rootfs.img pack/root.tar.gz > SHA256SUMS)
+echo PACK-DONE; cat $B/SHA256SUMS

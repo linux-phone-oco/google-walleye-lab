@@ -1,0 +1,18 @@
+#!/bin/sh
+# The proven/3 kernel: the tag int/walleye/proven/v7.3/3 (the seven proven topics and topic/q6afe-clk-vote-packett), built as proven/2 was, with the release in the config
+# (CONFIG_LOCALVERSION="-proven-3", LOCALVERSION_AUTO off: release.config), so the release is exactly 7.3.0-proven-3 whatever make is run later (no LOCALVERSION export trap).
+set -eu
+# LOCALVERSION set but empty: scripts/setlocalversion then adds no "+" (it adds one when the variable is unset and HEAD is not an annotated tag); the config carries the mark
+export LOCALVERSION=
+TREE=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-proven-v7.3-3
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/proven-3-q6afe
+cd "$TREE"
+make ARCH=arm64 LLVM=1 defconfig
+scripts/kconfig/merge_config.sh -m .config "$LAB/research/walleye-bootimage/2026-12-02-touch-image/walleye-without-rmi4.config" "$LAB/research/walleye-bootimage/2026-12-03-proven-3/release.config"
+make ARCH=arm64 LLVM=1 olddefconfig
+for s in RMI4_CORE=m RMI4_I2C=m RMI4_F12=y DRM_MSM=m DRM_PANEL_SAMSUNG_S6E3FA5=m QCOM_MDT_LOADER=y PM_WAKELOCKS=y 'LOCALVERSION="-proven-3"'; do grep -qx "CONFIG_$s" .config || { echo "config lacks $s" >&2; exit 1; }; done
+! grep -qx CONFIG_LOCALVERSION_AUTO=y .config
+make ARCH=arm64 LLVM=1 -j12 DTC_FLAGS=-@ Image.gz modules qcom/msm8998-google-walleye.dtb
+test "$(cat include/config/kernel.release)" = 7.3.0-proven-3
+cat include/config/kernel.release
+echo BUILD-DONE
