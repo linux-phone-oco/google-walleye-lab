@@ -18061,6 +18061,7 @@ Status
 
 Note
 : Step 1 is ready (#1864, research walleye-proven-4-ufs-image-built): image proven-4 (tag int/walleye/proven/v7.3/4, boot.img bfc323a9, root c17baf78, lpoco-health 0.59.40; ufshcd_purge_refused in System.map, read by the coordinator). Before the run: cd tools/walleye-proven-image && cargo run --locked -q -- --image proven-4 --lab ../.. --strict. The run: osfact install now --plan research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml (read-only UFS lines; dry run passes). Not known yet: how long the suite's 1344 MiB read ramp takes; the plan waits 100 s for the report, the init restarts at 180 s; earlier UFS-on images went silent under sustained read - the outcomes of the go tell these apart. Step 1 also reads walleye-root-dnsmasq-serves-a-lease (host drops its lease first) and closes it. THE AUTHOR'S GO, 2026-12-03 (via the Top, turn recorded): 'on ufs if its done properly as we talked before, then yes, go'. Bounds: (a) UFS as topic/walleye-ufs composed onto the proven base, the one unproven part (walleye-ufs-composed-on-proven-image); (b) after proven/3 is proved on the phone; (c) step 1, the read-only RAM boot reading the UFS and its partitions, writing nothing; step 2 only after step 1 passes: the root onto the spare slot; (d) never bootloader, GPT, erase or purge - marking a slot successful writes GPT bits and needs his separate explicit yes; (e) every boot a one-off try that falls back by itself, under the lease; health and watch say well after; (f) unattended unless a step needs his eyes. Each step's result goes to the Top. Was waiting on walleye-composed-base-watch-run: watch is run with step 1 instead. docs decision 2026-12-01-bringup-on-the-composed-base point 6. One go for the stage (per stage, not per step); never the bootloader partitions, a GPT written by our code, erase or purge. Two runs under it: (1) the composed base plus UFS from RAM, read-only: ufs-sustained-read, composed-base and every proven check pass, the bootchain read-back equal; (2) procedures/rw-write-on-the-pixel-2.rs writes our root to system_{other} and boot to boot_{other}, set_active tries it, the bootloader's retry count falls back to Android by itself. Marking the slot successful writes GPT attribute bits: a separate yes from the author, asked when (2) has booted.
+go until 2026-12-04T01:26:02+01:00, outcomes: STEP 1 ONLY (read-only RAM boot of proven-4 by research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml; step 2 is not under this go). If the root's suite report arrives with ufs-sustained-read, composed-base and every proven part's check passing and the bootchain read-back equal, then it proves UFS reads on the composed base and step 2 may be prepared; if the report arrives with ufs-sustained-read failing and the rest passing, it proves the read path fails on its own (its line names bytes and time) - read before any fix; if ssh answers but no report within the plan's wait, then the read ramp outlasts the wait or hangs (dmesg and the ufs lines tell which) - not a pass; if the phone goes silent and falls back at the init's 180 s, then the sustained-read silence of earlier UFS-on images reproduces on this kernel; if the boot never reaches the root, the image (not UFS) is what failed - compare with run 34. In every case: nothing written to the UFS, the way back ends in Android on slot b, idle-android passes. Also read: rc-status (lpoco-health 0.59.40 a oneshot) and walleye-root-dnsmasq-serves-a-lease (host drops its lease first).
 
 Blocked by
 : walleye-ufs-composed-on-proven-image
@@ -18083,8 +18084,8 @@ Rank
 Witness
 : person
 
-Image sha256
-: bfc323a947174364bd8830cfa2e7680ce8d061a235b6f8f1c493b3121bfc33b2
+Go until
+: 2026-12-04T01:26:02+01:00
 
 
 <a id="walleye-composed-base-check-from-lpoco-health"></a>
@@ -19495,3 +19496,31 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-unproven-part-in-the-manifest"></a>
+### [images.proven-4]'s unproven_part moves from tests/host/proven-images.toml into device.toml, and tools/walleye-proven-image reads it from the manifest
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-03 (lab-tools #765): lpoco-manifest 0.64.0 / lpoco 0.59.41 take [images.NAME] unproven_part (an osfact part name). The plan key stays aside: a run's plan, not an image fact.
+
+Waits
+: lpoco-lab pin 0.59.41 (rhizoid)
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: the tool's test, failing first on a manifest without the key; proven-images.toml keeps only the plan key; lpoco-manifest 0.64.0 reads device.toml
+
+Rank
+: 11
