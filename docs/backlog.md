@@ -19577,7 +19577,7 @@ Proof
 : a host test or the plan states the budget: suite start + read ramp + report < 120 s with the ramp's measured time from run 35; the next UFS run's report arrives before 120 s uptime
 
 Rank
-: 8
+: 11
 
 
 <a id="walleye-ufs-step-2-prepared"></a>
@@ -19590,7 +19590,7 @@ Note
 : The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read.
 
 Blocked by
-: walleye-suite-reports-well-before-the-restart,walleye-ufs-topics-known-good-run-35,walleye-ram-boot-held-by-a-host-lease
+: walleye-ufs-topics-known-good-run-35,walleye-ram-boot-held-by-a-host-lease
 
 About
 : walleye-bootimage
