@@ -5814,3 +5814,28 @@ Research
 
 Tracked by
 : walleye-parts-into-topics
+
+
+<a id="2026-12-03-walleye-touch-part-retires-its-config-lines-the-old-board-file-goes-whole"></a>
+### 2026-12-03-walleye-touch-part-retires-its-config-lines-the-old-board-file-goes-whole
+
+Date
+: 2026-12-03
+
+Brief
+: The touch part retires build/walleye.config's three RMI4 =y lines and build-z20.sh; the touch block of the lab's old board file stays until that file goes whole
+
+Decision
+: The touch part of walleye-parts-into-topics retires what carries touch as a fragment: the three CONFIG_RMI4_*=y lines of build/walleye.config (and their comment), the RMI4 words of build-kernel.sh's built-in list, and build/build-z20.sh, whose check wanted RMI4_I2C=y from that fragment. tests/host/kernel-touch-f12.sh now fails when any build/*.config names an RMI4 symbol, set or unset. The touch block of dt/msm8998-google-walleye.dts (pins, touch-power regulator, rails l6 and l28, touchscreen@20) is not deleted here: that file is the lab's old board, not a touch variant, and it goes as a whole with build-kernel.sh and the scripts built on it (item walleye-old-board-file-retires).
+
+Why
+: Read on main 6b0f12a9: dt/ holds no touch variant or overlay; touch is carried by the fragment's three lines and by the old board file. The touch, touch-composed, proven-1 and proven-2 kernels were built with research/walleye-bootimage/2026-12-02-touch-image/walleye-without-rmi4.config, and after this change build/walleye.config's config lines equal that file's (sha256 of the non-comment lines 1c2583a8 for both), so the fragment is now the file the proven kernels were built with; their built config reads RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y (tests/fixtures/kernel-text/touch-defconfig-2-rmi4.txt, captured). Touch is proven on the composed base (research walleye-touch-guided-run-33-picture-owns-the-glass). The kernels pinned to the fragment's old sha256 695954ce (walleye-ufs-off-slpi, -board, -board-dyndbg, walleye-wdt2) and the config itself are held in the Nix store by hash (config-695954ce3402), as the earlier pin 5424de9b is; the file is in git at 6b0f12a9. The NFC and modem retirements left their nodes in the old board file too (nfc@28 is still there).
+
+Rejected
+: Deleting the touch block of dt/msm8998-google-walleye.dts in this change, as the touch image's research README proposed: build-pmic-wdt-v1.sh and build-modem-image.sh run touch-gpio-single-claimant and touch-power-after-merge on the dtb built from it, and three host tests read its touch_power_regulator label - the block leaves with the file and those scripts, in one change of its own. Keeping build-z20.sh with RMI4_I2C dropped from its check: it would then pass on a kernel that cannot probe the touch chip, which is the one thing z20 was built to read. Rebuilding a kernel to read the merged config back: the fragment's config lines equal the file the proven kernels were built from, and their built config is captured.
+
+About
+: walleye-bootimage
+
+Tracked by
+: walleye-parts-into-topics

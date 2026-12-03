@@ -14257,3 +14257,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-touch-part-retired"></a>
+### walleye: the touch part retires its config lines and the z20 script
+
+Entry date
+: 2026-12-03
+
+Done
+: Item walleye-parts-into-topics, the touch part. Read first what still carries touch on main 6b0f12a9: no dt/ touch variant or overlay exists; the fragment build/walleye.config had three CONFIG_RMI4_*=y lines; the old board file dt/msm8998-google-walleye.dts has the touch block. Test first: tests/host/kernel-touch-f12.sh now refuses any build/*.config that names an RMI4 symbol (set or unset) and was seen failing on the fragment (CONFIG_RMI4_CORE=y); its selftest takes tag /2's captured RMI4 lines (tests/fixtures/kernel-text/touch-defconfig-2-rmi4.txt, from ~/Projects/walleye-build/touch-defconfig/kernel.config, sha256 5806809f) as the good case and adds three fragment cases. Then: the three lines and their comment gone from build/walleye.config (sha256 695954ce -> 290d91ba; its non-comment lines equal walleye-without-rmi4.config's, 1c2583a8), RMI4_CORE, RMI4_I2C, RMI4_F12 gone from build-kernel.sh's built-in list, build/build-z20.sh retired (its check wanted RMI4_I2C=y; [images.z20] stays a seed by sha256), build/README.md and device.toml say so. Checked: the five fragment selftests pass, kernel-touch-f12.sh passes on the lab's built config, shellcheck, walleye-sources (151 sourced, 0 refused), walleye-images-complete (142 readings). The kernels and the config pinned to 695954ce are in the Nix store by hash. Kernel clone: int/walleye/ufs-off-modem-part/v7.3/1 published with lpoco bringup kernel publish (ls-remote reads cfab9228, the local tag's commit) and its worktree ended; the worktree of int/walleye/ufs-off-touch/v7.3/1 (no image names /1) ended with rhizoid assemble --done --force after its three untracked dts files were compared equal to research/walleye-bootimage/2026-12-02-touch-image/ (the modem-part's three to 2026-12-01-modem-image/); 9.1 GB each. Filed walleye-old-board-file-retires; walleye-parts-into-topics now waits on the UFS run.
+
+Considered
+: Whether the pinned kernel builds lose their config when the file changes: lpoco-bringup finds a config by sha256 in the store, the cache or the seed folder; config-695954ce3402 and the four kernels are in the store, and the earlier pin 5424de9b stands the same way. The check stays a shell script beside its selftest and the modem checks it copies (one grep over the fragments); a Rust check for the fragment rules of all parts would be one tool for touch, modem, ipa, pd-mapper and slpi - not started here.
+
+Rejected
+: Deleting the touch block of the old board file now (decision 2026-12-03-walleye-touch-part-retires-its-config-lines-the-old-board-file-goes-whole). A kernel rebuild to read the merged config back: the inputs equal the proven kernels' and their built config is captured.
+
+About
+: walleye-bootimage

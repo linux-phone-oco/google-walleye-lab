@@ -16385,7 +16385,10 @@ Status
 : open
 
 Note
-: MODEM part retired 2026-12-03 (#1844): its fragment, dts variant, kernel build, [images.modem] and list ufs-off-modem gone; the modem boot declares modem-defconfig. Left: TOUCH (read first which dt/ variant or fragment still carries it), then UFS (waits on the author's stage word). Also: the kernel clone holds a locked rhizoid worktree for int/walleye/ufs-off-modem-part/v7.3/1 (~1.8 GB) - end it with rhizoid's own way when the touch part is retired. Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). MODEM part DONE 2026-12-03: image modem-defconfig 02508b7c from tag ufs-off-modem-part/1 passed run 22 (modules load, ipa bound, remoteproc_mss running; the DOG_HB stop at 40 s is the modem's own, known since run 7), and build/walleye-modem.config, dt/msm8998-google-walleye-modem.dts, [kernel_builds.walleye-ufs-off-modem], [images.modem] and the list ufs-off-modem are gone in one change; the modem procedures declare modem-defconfig (decision 2026-12-03-walleye-modem-config-checks-read-defconfig-modules). TOUCH part: topic/walleye-touch, list ufs-off-touch, image touch-defconfig de62d24f (item walleye-touch-image, done); its own run was dropped on the author's word - touch is proven on the composed base (run 33, guided) - so what is left for touch is only whichever dt/ variant or fragment still carries it: not read yet. UFS part: image ufs-on-board 7b401522 built 2026-12-02 (research walleye-ufs-image-built), never to boot before the author's word; left: the UFS run, then the retirement of build/walleye-ufs-root.config and the dt/ UFS variant. The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). Not done here: the kernel clone still holds a locked rhizoid worktree for int/walleye/ufs-off-modem-part/v7.3/1 (~1.8 GB), to end with kernel publish or --done once the lane says the tag is published.
+: TOUCH part retired 2026-12-03 (builder): build/walleye.config's three RMI4 =y lines and build-z20.sh are gone, kernel-touch-f12.sh fails when a fragment names an RMI4 symbol (decision 2026-12-03-walleye-touch-part-retires-its-config-lines-the-old-board-file-goes-whole); no dt/ touch variant existed, and the touch block of the old board file leaves with that file (item walleye-old-board-file-retires). Left: UFS only - the UFS run (image ufs-on-board 7b401522, built 2026-12-02, research walleye-ufs-image-built; never to boot before the stage's word), then the retirement of dt/msm8998-google-walleye-ufs.dts (build/walleye-ufs-root.config retired 2026-12-01). Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). MODEM part DONE and retired 2026-12-03 (#1844; image modem-defconfig 02508b7c, run 22). TOUCH part: topic/walleye-touch, proven on the composed base (run 33, guided); its own image touch-defconfig stays a row. The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). Kernel clone worktrees of the modem-part and touch /1 tags: see the session log 2026-12-03-walleye-builder-touch-part-retired.
+
+Waits
+: the UFS run on the phone (image ufs-on-board 7b401522, the lane's UFS stage); nothing is left for a builder before it
 
 About
 : walleye-bootimage
@@ -19208,3 +19211,28 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-old-board-file-retires"></a>
+### The lab's old board file dt/msm8998-google-walleye.dts (with its -f and -ufs variants) and build-kernel.sh's family retire as a whole, once no image row or procedure needs a rebuild from them
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-03 (touch part of walleye-parts-into-topics, decision 2026-12-03-walleye-touch-part-retires-its-config-lines-the-old-board-file-goes-whole). Read first: which images are still seeds built from this file (z20, z21, slpi, nfc, wdt1, wdt2, pon-read, the display bisects) and whether any open item rebuilds one; build-all.sh, build-pmic-wdt-v1.sh, build-modem-image.sh's DTB_TESTS default, build-upstream-dts-image.sh, gen-overlay-stubs.sh, tools/walleye-tas2557-builds and tests/host/audio-adsp-q6-builds.sh read it. Since 2026-12-03 a kernel build-kernel.sh makes has RMI4 as modules (not loaded by its module-less initramfs), so its dtb's touch node binds nothing. The UFS variant waits for the UFS part.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: git grep finds no reader of dt/msm8998-google-walleye.dts, -f.dts, -ufs.dts or build/build-kernel.sh outside history notes; the dtb tests they fed (touch-gpio-single-claimant, touch-gpio-specifier, touch-power-after-merge) read an image's dtb by its sha256 or are retired with a note; tools/walleye-images-complete and the lab's checks pass
+
+Rank
+: 30
