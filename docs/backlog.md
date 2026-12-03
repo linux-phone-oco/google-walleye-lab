@@ -19046,3 +19046,31 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-profile-tests-use-osfact-verify"></a>
+### osfact-debian-profile.sh steps (3)-(6) and osfact-alpine-profile.sh's root checks become one osfact verify call
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-03 (lab-tools #745): osfact 0.33.0 adds osfact verify --root DIR|TARBALL (--composition FILE | --device F --distro F [--commons D] [--with PARTS]); walleye's kept proven/2 root passes all 38. Related: walleye-host-tests-read-osfact-compose (0.32.0). Debian units enabled only by their package's script (empty machine-id) is osfact's: osfact-systemd-root-first-boot-applies-presets.
+
+Waits
+: osfact pin 0.33.0 (rhizoid)
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: each test fails first on a root missing one package, service or file (osfact verify exits 2), then passes on the kept roots; sbin/init, the messagebus user and ifup stay as the test's own checks (outside the composition)
+
+Rank
+: 10
