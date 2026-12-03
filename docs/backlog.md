@@ -18285,10 +18285,10 @@ Rank
 ### Read the console's row height on today's composed root: the panel's mm (modetest -c) and tty1's rows - and so whether run 21's setfont applied
 
 Status
-: open
+: done
 
 Note
-: docs decision 2026-12-01-console-scale-from-the-panels-own-size-at-boot; the failing check is lab-tools' health check console-readable (a row of tty1 >= 2.2 mm). Before the run: add libdrm-tests (modetest) to parts/lab/console-font's packages and repack the root (a builder step). On the phone, from RAM, nothing written: the suite's console-readable line, or by hand modetest -c and stty -F /dev/tty1 size after the guided test's setfont. Expected: 62x110 mm and 60 rows (1.8 mm, the 16x32 applied) or 120 rows (0.9 mm, it did not). Either is a fail of the check; a skip means the reading is still missing.
+: Done 2026-12-03 by keeper run 32 (PR 1821, research walleye-proven-2-root-run-32-composed-base-passes): on the proven/2 root (console/readable with modetest, #1832) the suite's console-readable passes - panel 62x110 mm, 40 rows, 2.7 mm a row - a reading, not a skip. Run 21's setfont question is moot: the font now comes from console/readable at boot. Coordinator's closing.
 
 Blocked by
 : walleye-console-root-with-modetest
