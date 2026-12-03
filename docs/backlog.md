@@ -18703,10 +18703,10 @@ Rank
 ### proven/1's root composes kernel topic/pmic-wdt-wake-in-suspend, not the proven list's: composed-base fails
 
 Status
-: open
+: done
 
 Note
-: Found by run 26 (research walleye-proven-1-root-suite-reports-unhealthy-14-of-41): kernel 7.3.0-proven-1 runs, the root's mark names topic/pmic-wdt-wake-in-suspend. Read where the root's mark comes from (health.env / composed_kernel_mark) and make the pack take it from the proven list. Also from that run: lpoco-awake is not in the root (awake-* fail), rmtfs failed and neard crashed at boot.
+: Done 2026-12-03 by keeper run 32 on proven/2, which supersedes proven/1 as walleye's one kernel: [layer.kernel] tag names the proven tag (tests/host/layer-kernel-tag-is-proven.sh), and the root's composed-base passes naming 'kernel int/walleye/proven/v7.3/2' (research walleye-proven-2-root-run-32-composed-base-passes). No proven/1 run is needed: the item's question - the root naming the proven list's kernel, not a topic - is answered on the newer tag. Coordinator's closing.
 
 Blocked by
 : walleye-proven-2-release-mark-and-wakelocks
@@ -18728,10 +18728,10 @@ Proof
 ### The composed root carries lpoco-awake (its package and OpenRC service), so awake-wakelock-held and awake-service-active can pass
 
 Status
-: in-progress
+: done
 
 Note
-: Keeper run 27: root carries lpoco-awake; awake-service-active passes on the phone. awake-wakelock-held still fails: /sys/power/wake_lock absent (kernel lacks CONFIG_PM_WAKELOCKS) - needs a kernel config change (builder/coordinator) or the check reading another wake source. Not done.
+: Done 2026-12-03 by keeper run 32 (PR 1821, research walleye-proven-2-root-run-32-composed-base-passes): the proven/2 root carries health/awake; awake-wakelock-held and awake-service-active pass on the phone (CONFIG_PM_WAKELOCKS by topic/walleye-pm-wakelocks, known-good in #1825). Run 27 had awake-service-active only.
 
 Blocked by
 : walleye-proven-2-release-mark-and-wakelocks
