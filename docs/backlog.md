@@ -19074,3 +19074,28 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-wdt2-images-listed-or-retired"></a>
+### The wdt2-hard and wdt2-warm images are either named by a procedure or retired with their device.toml entries
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-03 (google-walleye-lab #1828): neither image is in [kernels] test or named by a procedure; wdt2-warm is excused as 'not known yet why'. Read first whether the PMIC procedure (pmic.rs) still boots them, or whether proven/N covers the pon bites. Also from that run: 8 stale or missing SHA256SUMS lines in ~/Projects/walleye-build were rewritten from the files (each equal to device.toml); modem's old line kept as images-modem/sums-modem.before-2026-12-03.txt.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: tools/walleye-images-complete passes with wdt2-warm's excuse row gone from tests/host/images-outside-test.toml: each image is named by a procedure (the pon bites, decision 2026-11-20-pon-bites-two-images-and-one-ask-before-the-bite) or retired with a note naming what superseded it
+
+Rank
+: 11
