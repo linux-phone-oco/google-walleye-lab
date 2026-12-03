@@ -11,7 +11,8 @@
 # (5) usb0 is brought up by what the root carries: ifupdown's ifup when a part writes etc/network/interfaces, and (6) each other [[file]] of the lab's parts is in the root.
 # What it does not say: that the root boots on the phone, its services start, or its health suite reports no worse than the Alpine root's
 # (item walleye-debian-root-boots-and-reports, the keeper's run: NOT KNOWN YET).
-# It fails today at (1): parts/lab/usb-access.toml writes etc/conf.d/dnsmasq, a file only OpenRC reads (item walleye-usb-access-base-neutral).
+# Step (1) passes since item walleye-usb-access-drops-dnsmasq-user-root (the part no longer writes etc/conf.d/dnsmasq). Past it: NOT KNOWN YET on the lab host, which has no mmdebstrap
+# (the pack stops at "mmdebstrap: No such file or directory", read 2026-12-03); usb0 on a Debian root is item walleye-usb-access-base-neutral.
 # Read-only on the lab; writes only under OUT. Prints `pass|fail|skip walleye-debian-root-deb-parts root DETAIL`; exit 0 only on pass.
 # Environment: OSFACT (an osfact binary), LAB_TOOLS (a lab-tools checkout), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb and the .deb parts), OUT (a new or empty folder).
 HERE=$(cd "$(dirname "$0")/../.." && pwd)

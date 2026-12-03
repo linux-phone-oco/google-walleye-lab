@@ -20,22 +20,14 @@ iface usb0 inet static
 [[file]]
 path = "etc/dnsmasq.conf"
 content = """
-# usb0 only, DHCP only: one lease for the lab host
+# usb0 only, DHCP only: one lease for the lab host. No user= here and no etc/conf.d/dnsmasq: dnsmasq runs as the user its own package script made (item walleye-usb-access-drops-dnsmasq-user-root)
 interface=usb0
 bind-dynamic
 port=0
-user=root
 # no router and no DNS server offered: this cable is not the host's way out
 dhcp-option=3
 dhcp-option=6
 dhcp-range=172.16.43.2,172.16.43.2,255.255.255.0,12h
-"""
-
-[[file]]
-path = "etc/conf.d/dnsmasq"
-content = """
-user="root"
-group="root"
 """
 
 [[file]]
