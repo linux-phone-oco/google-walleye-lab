@@ -5730,3 +5730,31 @@ Research
 
 Tracked by
 : walleye-images-declare-self-reboot-hold
+
+
+<a id="2026-12-03-walleye-console-read-is-on-the-proven-root-touch-composed-not-repacked"></a>
+### 2026-12-03-walleye-console-read-is-on-the-proven-root-touch-composed-not-repacked
+
+Date
+: 2026-12-03
+
+Brief
+: The console is read on the proven root, which holds modetest through console/readable; touch-composed's root is not repacked for it
+
+Decision
+: Item walleye-console-root-with-modetest is met by the proven/2 root (root.tar.gz a5b24525): it holds usr/bin/modetest through the commons part console/readable (libdrm-tests), and tests/host/proven-2-image.sh (5c) fails a proven root without it. touch-composed's root (root.tar.gz 8300aa5f, osfact 0.18.1, parts/lab/console-font) stays as built and is not repacked.
+
+Why
+: The item was written on 2026-12-01 for touch-composed's root and parts/lab/console-font. Since then the part was retired for console/readable, the parts became device.toml's [[composition]], and run 32 booted the proven/2 root: console-readable read 62x110 mm and passed at 2.7 mm a row (research walleye-proven-2-root-run-32-composed-base-passes). What the item was for - the console read reporting a reading, not a skip - is measured.
+
+Rejected
+: Repacking touch-composed with today's osfact: the pack would take device.toml's [[composition]] and [layer.kernel] tag, so its root would name the kernel int/walleye/proven/v7.3/2 while its boot.img carries ufs-off-display-touch - composed-base would then read a mismatch, and a kept image's checksums would move for no reading anyone waits on. Adding the modetest line to touch-composed-image.sh: it would fail on the kept pack for a root that is not where the console is read.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-proven-2-root-run-32-composed-base-passes
+
+Tracked by
+: walleye-console-root-with-modetest

@@ -14134,3 +14134,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-console-root-with-modetest"></a>
+### walleye: the proven root's modetest is checked; touch-composed is not repacked
+
+Entry date
+: 2026-12-03
+
+Done
+: Item walleye-console-root-with-modetest found overtaken: parts/lab/console-font is retired, the proven/2 root holds modetest through console/readable and run 32 read the panel's mm. Added check 5c to tests/host/proven-2-image.sh (passes on the kept pack a5b24525; the same line fails on touch-composed's root list), brought device.toml's proven-2 and touch-composed comments to run 32. No image built, no checksum moved.
+
+Considered
+: Repacking touch-composed as the item's title says
+
+Rejected
+: The repack: today's pack would name the proven/2 kernel in a root booted by another kernel, for a reading already taken on the proven root (decision 2026-12-03-walleye-console-read-is-on-the-proven-root-touch-composed-not-repacked)
+
+About
+: walleye-bootimage

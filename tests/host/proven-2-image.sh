@@ -9,6 +9,8 @@
 #   5. the root is the osfact root: /sbin/init present, /etc/inittab has a getty on tty1, and usr/sbin/setfont and usr/share/consolefonts/ter-v32n.psf.gz are in it (the font the guided test sets; item walleye-touch-composed-root-with-console-font).
 #   5b. the root carries the health suite (osfact 0.26.4, commons health/suite + parts/lab/health): /usr/bin/lpoco-health, its lib.sh, /etc/init.d/lpoco-health linked into the default runlevel, the composition file and health.env;
 #       bin/install-osfact.sh pins 0.26.4 or later (the first release with health/suite); device.toml's [images.proven-2] comment names this pack's root.tar.gz sha256 (first 8 hex). Source: research 2026-12-02-builder-health-in-root, tests/host/osfact-health-in-root.sh.
+#   5c. the root holds usr/bin/modetest (item walleye-console-root-with-modetest): the health check console-readable reads the panel's size in mm from `modetest -c` (lab-tools health/suite/checks/base/81-console-readable.sh); it comes with the commons part console/readable
+#       (lab-tools parts/console/readable.toml packages: libdrm-tests). On the phone it read 62x110 mm in run 32 (research walleye-proven-2-root-run-32-composed-base-passes; before the part, run 26 said "no modetest (libdrm-tests)": research/walleye-bootimage/2026-12-02-root-health-suite-run/root.txt).
 #   6. the kernel release is exactly 7.3.0-proven-2 (Image.gz holds `Linux version 7.3.0-proven-2 ` with nothing after the mark: CONFIG_LOCALVERSION="-proven-2", CONFIG_LOCALVERSION_AUTO off), so lpoco-health 96-composed-base.sh reads N=2 (its header: the release ENDS in the mark and a number N; research walleye-run-27-composed-base-reads-the-scm-suffix);
 #   6b. the config holds CONFIG_PM_WAKELOCKS=y (the /sys/power/wake_lock lpoco-awake's wakelock check reads; research walleye-run-27-composed-base-reads-the-scm-suffix), and the root's usr/share/osfact/composition says `kernel int/walleye/proven/v7.3/2`;
 #   7. every entry of [lists.proven] in kernel/topics.toml (seven: proven/1's six and the wakelocks topic) has its tested_commit in the history of the tag int/walleye/proven/v7.3/2 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux).
@@ -80,6 +82,7 @@ grep -qE '^tty1::respawn:.*getty.* tty1' "$T/x/etc/inittab" || say fail "/etc/in
 for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz ./bin/base64 ./bin/gunzip; do
 	grep -qE "^$b( -> .*)?\$" "$T/root.list" || say fail "the root has no $b (the commons part console/readable: kbd, font-terminus; busybox's base64 and gunzip are what the guided touch test draws its screens with)"
 done
+grep -qxF './usr/bin/modetest' "$T/root.list" || say fail "the root has no ./usr/bin/modetest (the commons part console/readable: libdrm-tests; the health check console-readable reads the panel's mm with it: item walleye-console-root-with-modetest)"
 for b in ./usr/bin/lpoco-health ./usr/lib/lpoco-health/lib.sh ./etc/init.d/lpoco-health ./usr/share/osfact/composition ./etc/lpoco-health/health.env; do
 	grep -qxF "$b" "$T/root.list" || say fail "the root has no $b (osfact 0.26.4's commons part health/suite and lab/health: item walleye-proven-2-root-with-health)"
 done
@@ -112,4 +115,4 @@ done
 [ "$n" = 7 ] || say fail "[lists.proven] names $n tested commits, want 7 (board, watchdog, panel, mdss-reset, identity, touch, and the wakelocks topic since keeper run 32)"
 git -C "$K" merge-base --is-ancestor topic/walleye-pm-wakelocks "$tag" 2>/dev/null || say fail "topic/walleye-pm-wakelocks is not in the history of $tag"
 [ "$(git -C "$K" show "$tag:arch/arm64/configs/defconfig" | grep -cx CONFIG_PM_WAKELOCKS=y)" = 1 ] || say fail "the defconfig of $tag does not enable CONFIG_PM_WAKELOCKS"
-say pass "kernel release exactly 7.3.0-proven-2, CONFIG_PM_WAKELOCKS=y, the root names the tag /2, the seven proven topics (the wakelocks topic among them) in the tag; boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init, getty on tty1, setfont and Terminus 16x32"
+say pass "kernel release exactly 7.3.0-proven-2, CONFIG_PM_WAKELOCKS=y, the root names the tag /2, the seven proven topics (the wakelocks topic among them) in the tag; boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init, getty on tty1, setfont and Terminus 16x32, modetest"
