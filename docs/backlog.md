@@ -18890,7 +18890,7 @@ Status
 : in-progress
 
 Note
-: Builder 2026-12-02: the composition's RUN is the part file's own proven key. walleye's parts can carry it; the commons' health/suite, health/awake, console/readable cannot from walleye (no device-side record; a device never shadows a commons part). Not bent around: the whole change (run 26/29 on every part, nfc/modem/qcom leave the list, one repack) waits for that osfact way. Decision text unchanged. | Unblocked (orchestration 2026-12-02, lab-tools #727): osfact 0.31.0 takes [[composition]] distribution with [[composition.part]] name, run in device.toml, commons parts included. First bump bin/install-osfact.sh to 0.31.0. A misspelled distribution is dropped silently until osfact-composition-unknown-distribution-refused lands: the host test checks the packed composition names the distribution and every part's run. | lpoco-bringup 0.59.28 is on main (#1799, orchestration 2026-12-02): rebase builder/proven-parts-runs on main and land it (keep the osfact pin as rhizoid moves it: no hand bump past what main has). | rhizoid moved osfact to 0.31.0 (#1808, 2026-12-02): rebase builder/proven-parts-runs (e2834968) on main and land.
+: Builder 2026-12-03: host part landed with the repack: device.toml's [[composition]], osfact 0.31.0, proven/2's root repacked (rootfs e2cf1974, root.tar.gz a5b24525, boot.img unchanged). Left: one keeper root run (research walleye-proven-2-root-repacked-with-runs); done when composed-base passes.
 
 About
 : walleye-bootimage
@@ -18899,10 +18899,10 @@ Opened
 : 2026-12-02
 
 Needs
-: build
+: phone
 
 Proof
-: a host test, failing first on run 29's pack: the packed root's composition lists 'part NAME RUN' with a run for every part and at most one 'unproven'; the one parts list holds no nfc/modem/qcom/modem-userland; then the keeper's root run shows composed-base pass
+: host: tests/host/proven-parts-one-list.sh passes on proven/2's repack (root.tar.gz a5b24525); phone: the keeper's root run of proven/2 shows composed-base, awake-wakelock-held, awake-service-active and console-readable pass
 
 Rank
 : 8

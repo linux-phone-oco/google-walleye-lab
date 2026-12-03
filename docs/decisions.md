@@ -5612,3 +5612,37 @@ Scope
 
 Tracked by
 : walleye-proven-parts-name-their-runs
+
+
+<a id="2026-12-02-walleye-proven-parts-are-declared-in-device-toml"></a>
+### 2026-12-02-walleye-proven-parts-are-declared-in-device-toml
+
+Date
+: 2026-12-02
+
+Brief
+: The proven root's parts and their runs are device.toml's [[composition]] of alpine (osfact 0.31.0); the shell list osfact_proven_with is gone
+
+Decision
+: device.toml declares [[composition]] distribution alpine with six [[composition.part]]: core, lab/usb-access, health/suite, lab/health (run 26), health/awake, console/readable (run 29). A pack names no --with; osfact writes 'part NAME RUN' for each into the root's composition. tests/host/osfact-pack-env.sh keeps only WITH=nfc,modem for host tests that read those parts' files, never for a proven image. tests/host/proven-parts-one-list.sh fails a proven root whose composition is not exactly those six with those runs. bin/install-osfact.sh pins 0.31.0; device.toml's schema line moves to lpoco-lab-v0.59.28 (the first release whose manifest reads [[composition]]). proven/2's root is repacked (rootfs.img e2cf1974, root.tar.gz a5b24525, boot.img unchanged).
+
+Why
+: Run 29 counted nine parts with no run: lpoco-health's 96-composed-base.sh allows one unproven part. osfact 0.31.0 (lab-tools #727, asked by research walleye-osfact-cannot-name-a-commons-parts-run) takes the declaration, commons parts included; the failing test said the run-29 pack lacked runs and held nfc and modem, the repack passes it (research walleye-proven-2-root-repacked-with-runs).
+
+Rejected
+: Keeping the list in the pack env and putting runs in walleye's part files: commons parts (health/suite, health/awake, console/readable) cannot carry a walleye run, and a device never shadows a commons part. A second typed list of runs in the test beside device.toml: the test's expected runs are the item's proof text, the declaration is the source the pack reads.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-proven-2-root-repacked-with-runs
+
+Amends
+: 2026-12-02-walleye-one-proven-parts-list-in-the-pack-env
+
+Scope
+: walleye lane: the proven pack and every root run
+
+Tracked by
+: walleye-proven-parts-name-their-runs

@@ -12108,3 +12108,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-proven-2-root-repacked-with-runs"></a>
+### walleye-proven-2-root-repacked-with-runs
+
+Date
+: 2026-12-02
+
+Brief
+: proven/2's root repacked by osfact 0.31.0 from device.toml's [[composition]]: six parts, each 'part NAME RUN' (26 or 29); rootfs e2cf1974, root.tar.gz a5b24525
+
+Question
+: Does osfact 0.31.0 write every proven part's run into the root's composition from device.toml alone, so lpoco-health's composed-base counts no more than one unproven part?
+
+Found
+: Yes on the host: with [[composition]] distribution alpine in device.toml and no --with, the pack's image line is console/readable, core, health/awake, health/suite, lab/health, lab/usb-access; the composition file reads part console/readable 29, core 26, health/awake 29, health/suite 26, lab/health 26, lab/usb-access 26 (no unproven, no nfc, modem or qcom/modem-userland); built twice equal on 2026-12-02. The manifest reader needed lpoco-lab 0.59.28 (0.59.25 refuses the table: 'unknown field composition'), so device.toml's schema line moved to it. A pack of the same inputs on 2026-12-03 (the branch rebased on main at 0790b3ed) is NOT byte-equal to the kept one: rootfs 4de1c5b6, root.tar.gz 00df1077; a file-by-file compare of the two roots names two files, usr/bin/lpoco-health and lib/apk/db/installed (the lpoco-health apk 0.59.28-r0 became 0.59.31-r0: the pack takes the newest from its package source, no version is pinned), boot.img equal. The kept pack (e2cf1974, lpoco-health 0.59.28) is the one device.toml names. NOT KNOWN YET on the phone: the keeper's root run must show composed-base pass.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-02-proven-2/

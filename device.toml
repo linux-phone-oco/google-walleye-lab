@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.59.25/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.59.28/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema, CI reads the file with that release.
 # This phone's manifest - the only file a new phone's lab needs to say. Every tool reads it:
 # lpoco lab (linux-phone-oco/lab-tools) finds it like cargo finds Cargo.toml, or by --device.
@@ -100,6 +100,35 @@ tree = "https://github.com/linux-phone-oco/linux"
 tag = "int/walleye/proven/v7.3/2"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "build/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
+
+# The proven root's parts, each with the run that proved it on this phone (osfact 0.31.0; item walleye-proven-parts-name-their-runs; decision 2026-12-02-walleye-proven-parts-are-declared-in-device-toml). The one list: no --with names them, no test types its own.
+# Runs 26 (core, usb access, the health suite and its lab checks) and 29 (health/awake, console/readable) passed on the composed base. nfc, modem and qcom/modem-userland are not here: not proven on the base, they come back one at a time, each with its run.
+[[composition]]
+distribution = "alpine"
+
+[[composition.part]]
+name = "core"
+run = "26"
+
+[[composition.part]]
+name = "lab/usb-access"
+run = "26"
+
+[[composition.part]]
+name = "health/suite"
+run = "26"
+
+[[composition.part]]
+name = "lab/health"
+run = "26"
+
+[[composition.part]]
+name = "health/awake"
+run = "29"
+
+[[composition.part]]
+name = "console/readable"
+run = "29"
 
 [layer.boot]
 method = "android-bootimg"         # an Android boot.img rewritten per kernel, the addresses from [boot] below; AVB footer, algorithm NONE
@@ -427,8 +456,8 @@ boot_wait = 10   # as touch-composed
 
 # The proven/2 image (item walleye-proven-2-release-mark-and-wakelocks; research walleye-run-27-composed-base-reads-the-scm-suffix): proven/1's kernel with two changes, the tag int/walleye/proven/v7.3/2 of the list proven (the six proven topics and topic/walleye-pm-wakelocks, one defconfig commit, CONFIG_PM_WAKELOCKS=y; trying until a root run passes awake-wakelock-held).
 # The release is exactly 7.3.0-proven-2: CONFIG_LOCALVERSION="-proven-2" and LOCALVERSION_AUTO off in the config (research/walleye-bootimage/2026-12-02-proven-2/release.config), and every make in the tree runs with LOCALVERSION set and empty (else setlocalversion adds a "+"), so lpoco-health 96-composed-base.sh reads N=2.
-# Image.gz b46580b1, dtb 5d1d1d01 (proven/1's: the tree's dts are equal, only defconfig changed), ramdisk cf56dd15 (17 modules under /lib/modules/7.3.0-proven-2; research/.../2026-12-02-proven-2/ramdisk-steps.sh.txt, the files of proven/1's ramdisk). Root: `osfact pack now` 0.26.4 as proven/1's last (health/awake included, parts at tag osfact-v0.30.1) with the composition naming the tag /2: rootfs.img 757df8d2 and root.tar.gz 947a838d, two packs equal; repacked (item walleye-proven-2-repack-awake-and-mark; run 28 found health/awake missing and the font unset) from the lab's one proven list (tests/host/osfact-pack-env.sh osfact_proven_with: console/readable in place of lab/console-font, health/awake in; parts at tag osfact-v0.30.2): rootfs.img 12cb9b40 and root.tar.gz 3cf1265f, boot.img unchanged, two packs equal, composed_kernel_mark -proven- in its health.env. Parts and packs in ~/Projects/walleye-build/proven-2 (SHA256SUMS, pack.sh).
-# The repacked root is NOT BOOTED yet: NOT KNOWN YET (one keeper root run: composed-base, awake-wakelock-held, awake-service-active and console-readable pass).
+# Image.gz b46580b1, dtb 5d1d1d01 (proven/1's: the tree's dts are equal, only defconfig changed), ramdisk cf56dd15 (17 modules under /lib/modules/7.3.0-proven-2; research/.../2026-12-02-proven-2/ramdisk-steps.sh.txt, the files of proven/1's ramdisk). Root: `osfact pack now` 0.26.4 as proven/1's last (health/awake included, parts at tag osfact-v0.30.1) with the composition naming the tag /2: rootfs.img 757df8d2 and root.tar.gz 947a838d, two packs equal; repacked (item walleye-proven-2-repack-awake-and-mark; run 28 found health/awake missing and the font unset) from the lab's one proven list (tests/host/osfact-pack-env.sh osfact_proven_with: console/readable in place of lab/console-font, health/awake in; parts at tag osfact-v0.30.2): rootfs.img 12cb9b40 and root.tar.gz 3cf1265f, boot.img unchanged, two packs equal, composed_kernel_mark -proven- in its health.env. Then repacked again (item walleye-proven-parts-name-their-runs; osfact 0.31.0, parts at tag osfact-v0.31.0): the parts and their runs are device.toml's [[composition]] (core, lab/usb-access, health/suite, lab/health: run 26; health/awake, console/readable: run 29; nfc, modem and qcom/modem-userland leave until each is proven on the base), so the root's composition says "part NAME RUN" for each: rootfs.img e2cf1974 and root.tar.gz a5b24525, boot.img unchanged, two packs equal. Parts and packs in ~/Projects/walleye-build/proven-2 (SHA256SUMS, pack.sh).
+# The repacked root (e2cf1974) is NOT BOOTED yet: NOT KNOWN YET (one keeper root run: composed-base, awake-wakelock-held, awake-service-active and console-readable pass).
 [images.proven-2]
 path = "images-proven-2/boot-proven-2.img"
 kernel_tag = "int/walleye/proven/v7.3/2"

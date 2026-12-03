@@ -14032,3 +14032,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-02-walleye-builder-proven-parts-name-their-runs"></a>
+### walleye: proven parts name their runs from device.toml
+
+Entry date
+: 2026-12-03
+
+Done
+: 2026-12-02, test first: tests/host/proven-parts-one-list.sh (now 'part NAME RUN' for the six parts) failed on the run-29 pack (nine parts, no runs). Then device.toml's [[composition]] (core, lab/usb-access, health/suite, lab/health: 26; health/awake, console/readable: 29), the pack env's osfact_proven_with removed (WITH=nfc,modem only for host tests that read those files), the schema line to lpoco-lab-v0.59.28 (0.59.25 refuses the table), proven/2's root repacked twice equal (rootfs e2cf1974, root.tar.gz a5b24525). 2026-12-03: the branch made one commit and rebased on main after rhizoid's osfact 0.31.0 (#1808); main's pin checks in proven-1-image and proven-2-image kept as main has them. On the rebased branch proven-parts-one-list, proven-2-image, osfact-alpine-profile, osfact-switch-root-plan, osfact-health-in-root, osfact-root-health-read, layer-kernel-tag-is-proven and check-device-toml pass. A fresh pack differs from the kept one only by the lpoco-health apk (0.59.28 to 0.59.31): the kept pack stays the named one. Left for the keeper: one root run showing composed-base pass.
+
+Considered
+: Repacking with today's lpoco-health and naming the new hashes.
+
+Rejected
+: That repack: the item asks for one repack, the kept one is built twice equal and passes its tests, and a root that changes with each lpoco-health release is its own gap (no pinned version in the pack), named to the coordinator. tests/host/osfact-install-from-android.sh is not touched here.
+
+About
+: walleye-bootimage
