@@ -19345,10 +19345,10 @@ Rank
 ### The q6afe entry of [lists.proven] is known-good with run 34 (tested_commit 355b7ba00fde); proven-2-image.sh counts only tag /2's seven; [images.proven-3]'s 'not booted' comment goes
 
 Status
-: open
+: done
 
 Note
-: From keeper run 34 (#1857, research walleye-proven-3-root-run-34-composed-base-passes). Take with walleye-ufs-composed-on-proven-image in the same builder turn where it fits: the UFS image composes onto the proven list with q6afe known-good.
+: Done 2026-12-03 (walleye-builder): topic/q6afe-clk-vote-packett is known-good in [lists.proven] with test_run walleye-proven-3-root-run-34-composed-base-passes and tested_commit 355b7ba00fde (its one commit in the tag int/walleye/proven/v7.3/3), written by hand as decision 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand. tests/host/proven-3-image.sh wants 8 tested commits (seen failing at 7 before the entry, passing after); proven-2-image.sh counts the seven in tag /2 and asks of any other only that the list's newest tag holds it; proven-1 passes. [images.proven-3]'s comment says booted by run 34. The run shows the kernel carrying the fix boots and holds every proven part; the fix itself is not exercised (no audio part on the base).
 
 About
 : walleye-bootimage

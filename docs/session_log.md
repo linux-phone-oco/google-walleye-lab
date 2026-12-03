@@ -14338,3 +14338,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-q6afe-known-good-run-34"></a>
+### q6afe topic known-good by run 34; the proven checks count per tag
+
+Entry date
+: 2026-12-03
+
+Done
+: kernel/topics.toml: the q6afe entry of [lists.proven] known-good, test_run walleye-proven-3-root-run-34-composed-base-passes, tested_commit 355b7ba00fde. proven-3-image.sh wants exactly 8 (failing first at 7); proven-2-image.sh counts the seven in tag /2, any other tested_commit must be in the list's newest tag; both fail on a made-up commit. device.toml [images.proven-3] comment: booted by run 34. proven-1, -2, -3 pass on the lab host.
+
+Considered
+: kernel propose for the entry: the tag /3 was assembled and booted before its record, the case of decision 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand.
+
+Rejected
+: proven-2 pinning a list of seven commit ids of its own: a second copy of topics.toml. Rewriting the checks as the one Rust tool here: that is item walleye-proven-image-checks-one-tool, its own change.
+
+About
+: walleye-bootimage

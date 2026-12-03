@@ -13,7 +13,7 @@
 #       (lab-tools parts/console/readable.toml packages: libdrm-tests). On the phone it read 62x110 mm in run 32 (research walleye-proven-2-root-run-32-composed-base-passes; before the part, run 26 said "no modetest (libdrm-tests)": research/walleye-bootimage/2026-12-02-root-health-suite-run/root.txt).
 #   6. the kernel release is exactly 7.3.0-proven-3 (Image.gz holds `Linux version 7.3.0-proven-3 ` with nothing after the mark: CONFIG_LOCALVERSION="-proven-3", CONFIG_LOCALVERSION_AUTO off), so lpoco-health 96-composed-base.sh reads N=3 (its header: the release ENDS in the mark and a number N; research walleye-run-27-composed-base-reads-the-scm-suffix);
 #   6b. the config holds CONFIG_PM_WAKELOCKS=y (the /sys/power/wake_lock lpoco-awake's wakelock check reads; research walleye-run-27-composed-base-reads-the-scm-suffix), and the root's usr/share/osfact/composition says `kernel int/walleye/proven/v7.3/3`;
-#   7. every entry of [lists.proven] in kernel/topics.toml with a tested_commit (seven: proven/1's six and the wakelocks topic) has it in the history of the tag int/walleye/proven/v7.3/3 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux);
+#   7. every entry of [lists.proven] in kernel/topics.toml with a tested_commit has it (eight: proven/1's six, the wakelocks topic and the q6afe topic, known-good since keeper run 34, research walleye-proven-3-root-run-34-composed-base-passes) in the history of the tag int/walleye/proven/v7.3/3 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux);
 #   8. the tag holds the fix: topic/q6afe-clk-vote-packett is in its history, and the change from the tag /2 to the tag /3 has the git patch-id --stable of the stable commit's own patch
 #      (captured text: research/walleye-bootimage/2026-12-03-q6afe-fix/stable-4322459cc7a1.patch.txt, from git.kernel.org stable/linux.git; research walleye-proven-3-carries-q6afe-fix) - so /3 is /2 and that one change.
 # Sources: the item's proof (data/backlog.json walleye-kernel-takes-q6afe-clk-vote-fix); the checks proven/2 passes (tests/host/proven-2-image.sh, item walleye-proven-2-release-mark-and-wakelocks); research walleye-touch-run-19-no-f12 (F12); decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass (the rename);
@@ -114,7 +114,7 @@ for c in $(awk '/^\[\[lists\.proven\.entries\]\]/{e=1;next} /^\[/{e=0} e&&$1=="t
 	git -C "$K" merge-base --is-ancestor "$c" "$tag" 2>/dev/null || say fail "tested_commit $c of [lists.proven] is not in the history of $tag"
 	n=$((n + 1))
 done
-[ "$n" -ge 7 ] || say fail "[lists.proven] names $n tested commits, want 7 or more (board, watchdog, panel, mdss-reset, identity, touch, and the wakelocks topic since keeper run 32; the q6afe topic when a root run proves the tag)"
+[ "$n" = 8 ] || say fail "[lists.proven] names $n tested commits, want 8 (board, watchdog, panel, mdss-reset, identity, touch, the wakelocks topic since keeper run 32 and the q6afe topic since keeper run 34)"
 git -C "$K" merge-base --is-ancestor topic/walleye-pm-wakelocks "$tag" 2>/dev/null || say fail "topic/walleye-pm-wakelocks is not in the history of $tag"
 [ "$(git -C "$K" show "$tag:arch/arm64/configs/defconfig" | grep -cx CONFIG_PM_WAKELOCKS=y)" = 1 ] || say fail "the defconfig of $tag does not enable CONFIG_PM_WAKELOCKS"
 FIX=$HERE/research/walleye-bootimage/2026-12-03-q6afe-fix/stable-4322459cc7a1.patch.txt
@@ -125,4 +125,4 @@ git -C "$K" rev-parse -q --verify "refs/tags/$prev^{commit}" >/dev/null || say f
 want=$(git patch-id --stable < "$FIX" | cut -d" " -f1)
 have=$(git -C "$K" diff "$prev" "$tag" | git patch-id --stable | cut -d" " -f1)
 [ -n "$want" ] && [ "$have" = "$want" ] || say fail "the change from $prev to $tag has patch-id ${have:-none}, the stable commit 4322459cc7a1's patch has ${want:-none}: $tag is not $prev and that one fix"
-say pass "kernel release exactly 7.3.0-proven-3, CONFIG_PM_WAKELOCKS=y, the root names the tag /3, the seven proven topics in the tag, and the tag is /2 and the q6afe clk vote fix (patch-id of stable 4322459cc7a1); boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init, getty on tty1, setfont and Terminus 16x32, modetest"
+say pass "kernel release exactly 7.3.0-proven-3, CONFIG_PM_WAKELOCKS=y, the root names the tag /3, the eight proven topics (the q6afe topic among them) in the tag, and the tag is /2 and the q6afe clk vote fix (patch-id of stable 4322459cc7a1); boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init, getty on tty1, setfont and Terminus 16x32, modetest"

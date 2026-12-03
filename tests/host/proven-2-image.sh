@@ -13,7 +13,7 @@
 #       (lab-tools parts/console/readable.toml packages: libdrm-tests). On the phone it read 62x110 mm in run 32 (research walleye-proven-2-root-run-32-composed-base-passes; before the part, run 26 said "no modetest (libdrm-tests)": research/walleye-bootimage/2026-12-02-root-health-suite-run/root.txt).
 #   6. the kernel release is exactly 7.3.0-proven-2 (Image.gz holds `Linux version 7.3.0-proven-2 ` with nothing after the mark: CONFIG_LOCALVERSION="-proven-2", CONFIG_LOCALVERSION_AUTO off), so lpoco-health 96-composed-base.sh reads N=2 (its header: the release ENDS in the mark and a number N; research walleye-run-27-composed-base-reads-the-scm-suffix);
 #   6b. the config holds CONFIG_PM_WAKELOCKS=y (the /sys/power/wake_lock lpoco-awake's wakelock check reads; research walleye-run-27-composed-base-reads-the-scm-suffix), and the root's usr/share/osfact/composition says `kernel int/walleye/proven/v7.3/2`;
-#   7. every entry of [lists.proven] in kernel/topics.toml (seven: proven/1's six and the wakelocks topic) has its tested_commit in the history of the tag int/walleye/proven/v7.3/2 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux).
+#   7. seven tested_commits of [lists.proven] in kernel/topics.toml (proven/1's six and the wakelocks topic) are in the history of the tag int/walleye/proven/v7.3/2 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux).
 # Sources: the item's proof (data/backlog.json walleye-proven-2-release-mark-and-wakelocks); research walleye-touch-run-19-no-f12 (F12); decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass (the rename);
 # research walleye-display-image-from-tag (the display's config and panel node); research walleye-bootimage 2026-11-25-b-a5 and Alpine's own /etc/inittab (getty on tty1, the glass).
 # Usage: proven-2-image.sh [DIR]   Environment: WALLEYE_BUILD (default ~/Projects/walleye-build)
@@ -108,11 +108,15 @@ sha12=$(git -C "$K" rev-parse -q --verify "refs/tags/$tag^{commit}" | cut -c1-12
 [ "$(grep -vc "^insmod /lib/modules/$rel/" "$T/rd/display-modules.list")" = 0 ] || say fail "a line of /display-modules.list is not under /lib/modules/$rel/"
 cmp -s "$HOME/Projects/walleye-build/$(awk '/^\[images\.proven-2\]/{e=1;next} /^\[/{e=0} e&&$1=="path"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")" "$D/pack/boot.img" || say fail "the declared image path is not pack/boot.img"
 n=0
+newest=$(git -C "$K" tag -l "${tag%/*}/*" --sort=-v:refname | head -n 1)
+[ -n "$newest" ] || say fail "the kernel clone $K has no tag ${tag%/*}/N"
 for c in $(awk '/^\[\[lists\.proven\.entries\]\]/{e=1;next} /^\[/{e=0} e&&$1=="tested_commit"{gsub(/"/,"",$3);print $3}' "$HERE/kernel/topics.toml"); do
-	git -C "$K" merge-base --is-ancestor "$c" "$tag" 2>/dev/null || say fail "tested_commit $c of [lists.proven] is not in the history of $tag"
-	n=$((n + 1))
+	# a commit proven on a later tag of the list (the q6afe topic, tag /3, keeper run 34) is that tag's check's to count: here it must only be in the list's newest tag
+	if git -C "$K" merge-base --is-ancestor "$c" "$tag" 2>/dev/null; then n=$((n + 1)); else
+		git -C "$K" merge-base --is-ancestor "$c" "$newest" 2>/dev/null || say fail "tested_commit $c of [lists.proven] is in the history of neither $tag nor $newest"
+	fi
 done
-[ "$n" = 7 ] || say fail "[lists.proven] names $n tested commits, want 7 (board, watchdog, panel, mdss-reset, identity, touch, and the wakelocks topic since keeper run 32)"
+[ "$n" = 7 ] || say fail "$n tested commits of [lists.proven] are in the history of $tag, want 7 (board, watchdog, panel, mdss-reset, identity, touch, and the wakelocks topic since keeper run 32)"
 git -C "$K" merge-base --is-ancestor topic/walleye-pm-wakelocks "$tag" 2>/dev/null || say fail "topic/walleye-pm-wakelocks is not in the history of $tag"
 [ "$(git -C "$K" show "$tag:arch/arm64/configs/defconfig" | grep -cx CONFIG_PM_WAKELOCKS=y)" = 1 ] || say fail "the defconfig of $tag does not enable CONFIG_PM_WAKELOCKS"
 say pass "kernel release exactly 7.3.0-proven-2, CONFIG_PM_WAKELOCKS=y, the root names the tag /2, the seven proven topics (the wakelocks topic among them) in the tag; boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init, getty on tty1, setfont and Terminus 16x32, modetest"
