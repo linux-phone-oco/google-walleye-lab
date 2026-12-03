@@ -160,3 +160,19 @@ Text
 
 About
 : walleye-bootimage
+
+
+<a id="2026-12-04-003501"></a>
+### 2026-12-04-003501
+
+At
+: 2026-12-04T00:35:01+01:00
+
+By
+: author
+
+Text
+: why agents have to find this out like archeologist after the phone is already in android ? would it be beneficial for it to just boot into the composed image (prolong safety auto reboot or something) and remotely check the system, logs, states and so on ?
+
+About
+: walleye-suite-reports-well-before-the-restart
