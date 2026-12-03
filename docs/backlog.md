@@ -18550,7 +18550,7 @@ Status
 : open
 
 Note
-: Orchestration 2026-12-02 (docs #1173): docs' rows walleye-profile-drops-script-glue and osfact-way-back-fastboot-and-walleye-back-on wait on walleye. back_on = [adb, -s, {serial}, get-state] is already in device.toml's [install.way_back] (line 199). Left: parts/lab/usb-access.toml line 27 'user=root', glue for package scripts that did not run; with qemu-user they do.
+: Host part landed 2026-12-03 (builder): parts/lab/usb-access has no user=root and no etc/conf.d/dnsmasq; osfact-alpine-profile.sh checks the packed root (dnsmasq user from the package script, no user/group typed) and passes. No [[link_list]] in any part; osfact 0.31.0's part schema has none. Next step: the next repack of the proven root carries the part; one keeper root run shows the usb0 lease answers with dnsmasq as its own user. The kept proven/2 pack (a5b24525) still has user=root.
 
 Blocked by
 : walleye-proven-parts-name-their-runs
@@ -18562,10 +18562,10 @@ Opened
 : 2026-12-02
 
 Needs
-: build
+: phone
 
 Proof
-: tests/host/osfact-alpine-profile.sh passes with no user=root in the packed dnsmasq.conf and no [[link_list]] in walleye's parts; dnsmasq's own package script made its user (the pack's root has the dnsmasq user); the next keeper run's usb0 lease still answers
+: a root run of an image repacked with parts/lab/usb-access as on main: usb0 has 172.16.43.1, the host reaches the root by ssh over usb0 (its lease 172.16.43.2 answered), ps shows dnsmasq as user dnsmasq (grep Cap /proc/PID/status kept for the record) and /var/lib/misc/dnsmasq.leases is dnsmasq:dnsmasq; host part: tests/host/osfact-alpine-profile.sh passes (root.tar.gz 1ee03904)
 
 Rank
 : 9
@@ -18784,7 +18784,7 @@ Status
 : open
 
 Note
-: Docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure: Debian beside Alpine. The part writes etc/conf.d/dnsmasq (OpenRC only) and etc/network/interfaces, which Debian's base set cannot read (no ifupdown): on a Debian root usb0 would stay down and the lab could not reach the phone. Make it neutral: dnsmasq's user=root is already in etc/dnsmasq.conf (drop the conf.d file or move what it says there); name ifupdown as a package where the distribution maps it, or add etc/systemd/network/usb0.network. The failing test is tests/host/osfact-debian-profile.sh.
+: 2026-12-03 (builder, item walleye-usb-access-drops-dnsmasq-user-root): the part no longer writes etc/conf.d/dnsmasq and dnsmasq runs as its own user on any base, so osfact-debian-profile.sh passes step (1). Left: usb0's address on a Debian root (ifupdown named as a package, or a networkd file beside interfaces); the Debian pack itself is not known yet on the lab host, which has no mmdebstrap.
 
 About
 : walleye-bootimage

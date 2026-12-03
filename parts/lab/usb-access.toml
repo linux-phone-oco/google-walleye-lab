@@ -1,6 +1,7 @@
 #:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/main/osfact/schema/part.schema.json
 # Source: google-walleye-lab rootfs/osfact-alpine.toml (tests/fixtures/walleye-today/osfact-alpine.toml, captured at google-walleye-lab ff6e148a):
 # the usb0 network, the lease for the lab host and root's way in over it; the lab's own, never taken by default.
+# No user= in etc/dnsmasq.conf and no etc/conf.d/dnsmasq: dnsmasq runs as the user its own package script made (item walleye-usb-access-drops-dnsmasq-user-root).
 for = "the lab's way into the test root: usb0 172.16.43.1/24, one DHCP lease for the lab host, root's ssh key"
 packages = ["dnsmasq"]
 services = ["dnsmasq"]
@@ -20,7 +21,7 @@ iface usb0 inet static
 [[file]]
 path = "etc/dnsmasq.conf"
 content = """
-# usb0 only, DHCP only: one lease for the lab host. No user= here and no etc/conf.d/dnsmasq: dnsmasq runs as the user its own package script made (item walleye-usb-access-drops-dnsmasq-user-root)
+# usb0 only, DHCP only: one lease for the lab host
 interface=usb0
 bind-dynamic
 port=0
