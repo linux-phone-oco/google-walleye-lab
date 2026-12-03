@@ -19339,3 +19339,53 @@ Proof
 
 Rank
 : 12
+
+
+<a id="walleye-q6afe-known-good-run-34"></a>
+### The q6afe entry of [lists.proven] is known-good with run 34 (tested_commit 355b7ba00fde); proven-2-image.sh counts only tag /2's seven; [images.proven-3]'s 'not booted' comment goes
+
+Status
+: open
+
+Note
+: From keeper run 34 (#1857, research walleye-proven-3-root-run-34-composed-base-passes). Take with walleye-ufs-composed-on-proven-image in the same builder turn where it fits: the UFS image composes onto the proven list with q6afe known-good.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: tests/host/proven-3-image.sh wants 8 tested commits and passes; proven-2-image.sh passes counting its seven; kernel propose or the hand entry as decision 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand
+
+Rank
+: 8
+
+
+<a id="walleye-root-dnsmasq-serves-a-lease"></a>
+### The root's own dnsmasq (user dnsmasq) serves a fresh usb0 lease to the host
+
+Status
+: open
+
+Note
+: From run 34 (#1857): dnsmasq runs as user dnsmasq, but the host kept the ramdisk's lease and the root's leases file was 0 bytes - whether the root serves a lease is not known yet. Ride the next keeper root run (UFS step 1), not a run of its own.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: phone
+
+Proof
+: a keeper root run where the host drops its lease first: the root's leases file names the host's MAC, ssh by the leased address answers
+
+Rank
+: 11
