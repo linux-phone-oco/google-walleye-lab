@@ -14197,3 +14197,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-the-guided-touch-test-measures-that-its"></a>
+### walleye: the guided touch test measures that its picture owns the glass
+
+Entry date
+: 2026-12-03
+
+Done
+: Item walleye-touch-guided-picture-owns-the-glass, host part: new procedures/steps/src/touch_glass.rs (FbGlass moved out of touch.rs, over a Line trait): the framebuffer console unbound by its vtconsole bind after the clear and before the first frame, a kernel log line after each draw, the framebuffer hashed on the phone and compared with the frame sent; glass.txt saved beside guided.txt. Tests on the lines a phone printed (fixtures/vtconsole-display-run-20261119.txt, lines 1-3 of the 20261119-222155 display run's stripes.log) and on a stand-in glass that decodes the frame and lets a bound console draw over it. The walkthrough test failed first (no glass.txt). Programmer review: seven findings; fixed the closing screen's unchecked read-back, the unrecorded failed read-back, the untested failure path of glass.txt, a comment against its code, the stand-in's own copy of the staging path; /proc/consoles is now recorded so an equal read-back is read with whether a log line draws at all.
+
+Considered
+: A settle between the log line and the hash (review finding 4): it would cost about a second a screen of the reader's window; left as a named limit in the module's header and the item's note.
+
+Rejected
+: KD_GRAPHICS, the bytes over the cable, a person's look: decision 2026-12-03-the-guided-touch-test-lets-the-framebuffer.
+
+About
+: walleye-bootimage

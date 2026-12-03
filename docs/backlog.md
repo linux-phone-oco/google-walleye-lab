@@ -19002,7 +19002,7 @@ Status
 : open
 
 Note
-: Coordinator 2026-12-03 from run 31 (PR 1813): the author's witness covers the words read and the five asks passing, not the picture owning the glass - his photo shows a strip of about six console lines on the first screen. The proof's kmsg part was never stepped. A frame read-back makes it measured without a witness.
+: Host part DONE 2026-12-03 (builder, branch builder/touch-glass-owned; decision 2026-12-03-the-guided-touch-test-lets-the-framebuffer): procedures/steps/src/touch_glass.rs unbinds the framebuffer console after the clear and before the first frame (read back unbound, else stop), writes a kernel log line after each draw and compares the phone's sha256 of /dev/fb0 with the frame sent; a different or unread screen stops the run, the closing screen included; the run saves glass.txt (/proc/consoles, the console drivers before and after, a hash line per screen). Host tests failed first and pass (690). LEFT: one keeper run of procedures/touch-guided-on-the-pixel-2.rs whose glass.txt says 'after: ... bind = 0', 'the kernel log is printed on the terminals: yes' and every screen line 'equal' (12 with the author's touches; with nobody touching only the start and NO TOUCH screens are measured, and the run then fails as not started). Not known until that run: what the phone prints for the unbound state and for dd|sha256sum (no captured text yet); whether a console could draw later than the cable's round trip between the log line and the hash.
 
 About
 : walleye-bootimage
@@ -19011,10 +19011,10 @@ Opened
 : 2026-12-03
 
 Needs
-: build
+: phone
 
 Proof
-: host tests, failing first: the procedure unbinds fbcon (vtconsole bind 0) after the clear and before the first frame, writes a line to /dev/kmsg after drawing, and reads /dev/fb0 back equal to the frame it sent (a hash per screen); then a keeper run shows that read-back equal on every screen
+: a keeper run of procedures/touch-guided-on-the-pixel-2.rs: its glass.txt shows the framebuffer console bind = 0 after the unbind, the kernel log printed on the terminals, and every screen's read-back equal to the frame sent
 
 Rank
 : 9

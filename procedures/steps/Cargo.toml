@@ -23,3 +23,5 @@ toml = "0.8"
 walleye-images-complete = { path = "../../tools/walleye-images-complete" }
 # the guided touch test sends its drawn screen to the phone gzipped (pure-Rust backend): an 8 MB frame of two colours is a few tens of kilobytes over the phone line shell
 flate2 = "1.1.11"
+# the guided touch test hashes the frame it sent, to compare with the hash the phone reads back from its framebuffer
+sha2 = "0.11"

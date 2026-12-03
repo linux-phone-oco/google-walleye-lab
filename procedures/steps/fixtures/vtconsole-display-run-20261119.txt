@@ -1,0 +1,3 @@
+walleye-stripes: /proc/consoles = tty0                 -WU (EC  p  )    4:1 | ramoops-1            -W- (E   p a)
+walleye-stripes: vtcon0: name = (S) dummy device | bind = 0
+walleye-stripes: vtcon1: name = (M) frame buffer device | bind = 1

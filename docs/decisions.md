@@ -5758,3 +5758,31 @@ Research
 
 Tracked by
 : walleye-console-root-with-modetest
+
+
+<a id="2026-12-03-the-guided-touch-test-lets-the-framebuffer"></a>
+### 2026-12-03-the-guided-touch-test-lets-the-framebuffer
+
+Date
+: 2026-12-03
+
+Brief
+: The guided touch test lets the framebuffer console go by its vtconsole bind and proves each screen by a hash read back after a kernel log line
+
+Decision
+: Before the first frame the procedure reads /sys/class/vtconsole, writes 0 to the bind of each bound driver named 'frame buffer device' and reads it back unbound (else it stops). After every screen it writes one line to /dev/kmsg and hashes the framebuffer on the phone (dd of stride x height bytes into sha256sum); the hash must equal the sha256 of the frame sent, else the run stops saying the picture does not own the glass. The console drivers before and after and each screen's two hashes are saved as glass.txt.
+
+Why
+: Run 31's photo showed about six console lines over the first screen; the author's witness covered the words and the asks, not who owns the glass (coordinator, 2026-12-03). The image's command line says ignore_loglevel, so a bound console draws every kernel log line: a line written after the draw makes the read-back a measure, with no person looking. The vtconsole lines are those a phone printed (display run 20261119-222155, stripes.log: vtcon1 '(M) frame buffer device' bind 1); the unbind is Documentation/fb/fbcon.rst's.
+
+Rejected
+: KD_GRAPHICS on /dev/tty0 (decision 2026-11-19-walleye-stripes-text-mode-off-while-held): an ioctl needs a program in the image, the line shell has only busybox, and the composed roots are not repacked for a test. Reading the frame back over the cable to compare bytes: 8 MB a screen through a telnet line shell; only the digest crosses. A person's look at each screen: a witness for what can be measured. Rebinding the console at the end: it would draw over the last verdict, and the way back restarts the phone.
+
+About
+: walleye-bootimage
+
+Scope
+: walleye builder, keeper; procedures/touch-guided-on-the-pixel-2.rs
+
+Tracked by
+: walleye-touch-guided-picture-owns-the-glass

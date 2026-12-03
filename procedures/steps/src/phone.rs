@@ -223,6 +223,8 @@ pub(crate) mod fake {
                     let mut r = BufReader::new(c.try_clone().unwrap());
                     let mut line = String::new();
                     let mut asked = vec![0usize; table.len()];
+                    // a command no row answers may be the glass's: its frame, its console drivers, its read-back
+                    let mut glass = crate::touch_glass::stand_in::Phone::new();
                     while r.read_line(&mut line).unwrap_or(0) > 0 {
                         let l = line.trim().to_string();
                         line.clear();
@@ -231,11 +233,14 @@ pub(crate) mod fake {
                             let (cmd, _) = cmd.rsplit_once("; echo WT-END").unwrap();
                             let _ = write!(c, "WT-BEGIN-{n}\r\n");
                             let row = table.iter().position(|(k, _)| cmd.contains(k));
-                            let answer = table
-                                .iter()
-                                .find(|(k, _)| cmd.contains(k))
-                                .map(|(_, v)| *v)
-                                .unwrap_or("");
+                            let of_the_glass = match row {
+                                Some(_) => None,
+                                None => glass.answer(cmd),
+                            };
+                            let answer = match row {
+                                Some(i) => table[i].1,
+                                None => of_the_glass.as_deref().unwrap_or(""),
+                            };
                             // an answer "a|||b|||c" is a sequence: each time the row answers, the next part (the last one stays)
                             let answer = match row {
                                 Some(i) if answer.contains("|||") => {
