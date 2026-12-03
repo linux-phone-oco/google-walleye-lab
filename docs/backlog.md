@@ -18060,7 +18060,7 @@ Status
 : open
 
 Note
-: THE AUTHOR'S GO, 2026-12-03 (via the Top, turn recorded): 'on ufs if its done properly as we talked before, then yes, go'. Bounds: (a) UFS as topic/walleye-ufs composed onto the proven base, the one unproven part (walleye-ufs-composed-on-proven-image); (b) after proven/3 is proved on the phone; (c) step 1, the read-only RAM boot reading the UFS and its partitions, writing nothing; step 2 only after step 1 passes: the root onto the spare slot; (d) never bootloader, GPT, erase or purge - marking a slot successful writes GPT bits and needs his separate explicit yes; (e) every boot a one-off try that falls back by itself, under the lease; health and watch say well after; (f) unattended unless a step needs his eyes. Each step's result goes to the Top. Was waiting on walleye-composed-base-watch-run: watch is run with step 1 instead. docs decision 2026-12-01-bringup-on-the-composed-base point 6. One go for the stage (per stage, not per step); never the bootloader partitions, a GPT written by our code, erase or purge. Two runs under it: (1) the composed base plus UFS from RAM, read-only: ufs-sustained-read, composed-base and every proven check pass, the bootchain read-back equal; (2) procedures/rw-write-on-the-pixel-2.rs writes our root to system_{other} and boot to boot_{other}, set_active tries it, the bootloader's retry count falls back to Android by itself. Marking the slot successful writes GPT attribute bits: a separate yes from the author, asked when (2) has booted.
+: Step 1 also reads walleye-root-dnsmasq-serves-a-lease (host drops its lease first) and closes it. THE AUTHOR'S GO, 2026-12-03 (via the Top, turn recorded): 'on ufs if its done properly as we talked before, then yes, go'. Bounds: (a) UFS as topic/walleye-ufs composed onto the proven base, the one unproven part (walleye-ufs-composed-on-proven-image); (b) after proven/3 is proved on the phone; (c) step 1, the read-only RAM boot reading the UFS and its partitions, writing nothing; step 2 only after step 1 passes: the root onto the spare slot; (d) never bootloader, GPT, erase or purge - marking a slot successful writes GPT bits and needs his separate explicit yes; (e) every boot a one-off try that falls back by itself, under the lease; health and watch say well after; (f) unattended unless a step needs his eyes. Each step's result goes to the Top. Was waiting on walleye-composed-base-watch-run: watch is run with step 1 instead. docs decision 2026-12-01-bringup-on-the-composed-base point 6. One go for the stage (per stage, not per step); never the bootloader partitions, a GPT written by our code, erase or purge. Two runs under it: (1) the composed base plus UFS from RAM, read-only: ufs-sustained-read, composed-base and every proven check pass, the bootchain read-back equal; (2) procedures/rw-write-on-the-pixel-2.rs writes our root to system_{other} and boot to boot_{other}, set_active tries it, the bootloader's retry count falls back to Android by itself. Marking the slot successful writes GPT attribute bits: a separate yes from the author, asked when (2) has booted.
 
 Blocked by
 : walleye-ufs-composed-on-proven-image
@@ -19374,6 +19374,9 @@ Status
 
 Note
 : From run 34 (#1857): dnsmasq runs as user dnsmasq, but the host kept the ramdisk's lease and the root's leases file was 0 bytes - whether the root serves a lease is not known yet. Ride the next keeper root run (UFS step 1), not a run of its own.
+
+Blocked by
+: walleye-ufs-on-the-base-stage-go
 
 About
 : walleye-bootimage
