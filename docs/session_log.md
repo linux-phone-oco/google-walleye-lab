@@ -14359,3 +14359,18 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-proven-4-ufs-on-the-base"></a>
+### walleye: proven/4 is built - UFS composed onto the proven base, the one unproven part
+
+Entry date
+: 2026-12-03
+
+Done
+: Item walleye-ufs-composed-on-proven-image. Added topic/ufs-match-android and topic/walleye-ufs to [lists.proven] as trying; the assemble stopped on a conflict of the board half with the panel and touch topics; remade topic/walleye-ufs as one block (f8202bcac426, same compiled device tree, old tip archived and both pushed), assembled int/walleye/proven/v7.3/4, built the kernel (7.3.0-proven-4), the dtb and the ramdisk by proven/3's steps, packed the root with the new part ufs (twice equal), declared [images.proven-4] and moved [layer.kernel] to /4, wrote tools/walleye-proven-image (11 checks, seen failing first on a tag without the driver topic and on proven-3's folder), wrote and rehearsed step 1's plan, published the tag. Research walleye-proven-4-ufs-image-built, decision 2026-12-03-walleye-ufs-joins-the-proven-list-as-trying-its-board-half-one-block. Left for the keeper: step 1 under the stage go (item walleye-ufs-on-the-base-stage-go) with research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml. Left for the lane: the three gaps the research names.
+
+About
+: walleye-bootimage

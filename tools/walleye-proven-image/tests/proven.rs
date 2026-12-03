@@ -1,0 +1,294 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! The core against captured text, never typed stand-ins:
+//!  - tests/fixtures/kernel-text/ufshcd-purge-guard-proven-4.txt and ufshcd-flag-path-proven-3.txt: the purge
+//!    guard's lines of drivers/ufs/core/ufshcd.c in the tag int/walleye/proven/v7.3/4, and the same path in
+//!    the tag /3, which is without topic/ufs-match-android (each file's first line says how it was taken);
+//!  - research/walleye-bootimage/2026-12-03-proven-4/composition.txt and 2026-12-03-proven-3/composition.txt:
+//!    usr/share/osfact/composition of the two packed roots;
+//!  - research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml: the plan of the stage's step 1 (the
+//!    pack's install.toml with read-only lines added to its check);
+//!  - this lab's own device.toml and kernel/topics.toml; a case is that text with one line changed here.
+
+use std::fs;
+use std::path::PathBuf;
+use toml::Table;
+use walleye_proven_image::{
+    apk_version, composition_is, image, proven_list, proven_parts, release_in, trying_fits, ufs,
+    Entry,
+};
+
+fn lab(path: &str) -> String {
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(path);
+    fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+fn told() -> Table {
+    table(&lab(walleye_proven_image::TOLD))
+}
+
+fn table(text: &str) -> Table {
+    text.parse().expect("toml")
+}
+
+const P4: &str = "research/walleye-bootimage/2026-12-03-proven-4";
+
+#[test]
+fn proven_4_is_declared_on_its_tag_and_brings_ufs_up() {
+    let i = image(&table(&lab("device.toml")), &told(), "proven-4").unwrap();
+    assert_eq!(i.kernel_tag, "int/walleye/proven/v7.3/4");
+    assert_eq!(i.number, 4);
+    assert_eq!(i.unproven_part.as_deref(), Some(ufs::PART));
+}
+
+#[test]
+fn an_image_whose_layer_tag_is_another_is_refused() {
+    let moved = lab("device.toml").replacen(
+        "tag = \"int/walleye/proven/v7.3/4\"",
+        "tag = \"int/walleye/proven/v7.3/3\"",
+        1,
+    );
+    let e = image(&table(&moved), &told(), "proven-4").unwrap_err();
+    assert!(
+        e.contains("[layer.kernel] tag is int/walleye/proven/v7.3/3"),
+        "{e}"
+    );
+    // and proven-3, no longer the layer's tag, is refused the same way on the manifest as it stands
+    assert!(image(&table(&lab("device.toml")), &told(), "proven-3").is_err());
+}
+
+#[test]
+fn the_list_has_eight_proven_topics_and_the_two_ufs_topics_trying() {
+    let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
+    let trying: Vec<&Entry> = list
+        .iter()
+        .filter(|e| matches!(e, Entry::Trying { .. }))
+        .collect();
+    assert_eq!(list.len() - trying.len(), 8);
+    assert_eq!(
+        trying,
+        [
+            &Entry::Trying {
+                branch: "topic/ufs-match-android".into()
+            },
+            &Entry::Trying {
+                branch: "topic/walleye-ufs".into()
+            }
+        ]
+    );
+    let i = image(&table(&lab("device.toml")), &told(), "proven-4").unwrap();
+    assert!(trying_fits(&i, &list).is_ok());
+}
+
+#[test]
+fn trying_topics_without_a_declared_part_and_a_part_without_topics_are_refused() {
+    let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
+    let i = image(&table(&lab("device.toml")), &Table::new(), "proven-4").unwrap();
+    assert!(trying_fits(&i, &list)
+        .unwrap_err()
+        .contains("has no unproven_part"));
+    let proven_only: Vec<Entry> = list
+        .into_iter()
+        .filter(|e| matches!(e, Entry::Proven { .. }))
+        .collect();
+    let i = image(&table(&lab("device.toml")), &told(), "proven-4").unwrap();
+    assert!(trying_fits(&i, &proven_only)
+        .unwrap_err()
+        .contains("no trying topic"));
+}
+
+#[test]
+fn the_packed_root_composes_the_proven_parts_and_ufs_alone_unproven() {
+    let manifest = table(&lab("device.toml"));
+    let i = image(&manifest, &told(), "proven-4").unwrap();
+    let parts = proven_parts(&manifest);
+    assert_eq!(parts.len(), 6);
+    let said = composition_is(&lab(&format!("{P4}/composition.txt")), &i, &parts).unwrap();
+    assert!(said.contains("ufs the one unproven"), "{said}");
+}
+
+#[test]
+fn proven_3s_root_is_refused_as_proven_4s_naming_what_differs() {
+    let manifest = table(&lab("device.toml"));
+    let i = image(&manifest, &told(), "proven-4").unwrap();
+    let e = composition_is(
+        &lab("research/walleye-bootimage/2026-12-03-proven-3/composition.txt"),
+        &i,
+        &proven_parts(&manifest),
+    )
+    .unwrap_err();
+    assert!(
+        e.contains("part ufs unproven") && e.contains("proven/v7.3/3"),
+        "{e}"
+    );
+}
+
+#[test]
+fn a_second_unproven_part_is_refused() {
+    let manifest = table(&lab("device.toml"));
+    let i = image(&manifest, &told(), "proven-4").unwrap();
+    let two = format!(
+        "{}part nfc unproven\n",
+        lab(&format!("{P4}/composition.txt"))
+    );
+    assert!(composition_is(&two, &i, &proven_parts(&manifest))
+        .unwrap_err()
+        .contains("part nfc unproven"));
+}
+
+#[test]
+fn the_purge_guard_is_read_in_the_tag_with_ufs_and_missed_in_the_tag_without() {
+    assert!(ufs::purge_guard(&lab(
+        "tests/fixtures/kernel-text/ufshcd-purge-guard-proven-4.txt"
+    ))
+    .is_ok());
+    let e = ufs::purge_guard(&lab(
+        "tests/fixtures/kernel-text/ufshcd-flag-path-proven-3.txt",
+    ))
+    .unwrap_err();
+    assert!(e.contains("without topic/ufs-match-android"), "{e}");
+}
+
+#[test]
+fn a_guard_that_lets_a_sender_through_or_an_opcode_by_is_refused() {
+    let real = lab("tests/fixtures/kernel-text/ufshcd-purge-guard-proven-4.txt");
+    // tests/host/ufs-match-android-selftest.sh's mutants, on the captured lines
+    let no_refusal = real.replacen("\t\treturn -EPERM;", "\t\treturn 0;", 1);
+    assert!(ufs::purge_guard(&no_refusal)
+        .unwrap_err()
+        .contains("1 senders"));
+    let no_toggle = real.replacen("\tcase UPIU_QUERY_OPCODE_TOGGLE_FLAG:\n", "", 1);
+    assert_ne!(no_toggle, real);
+    assert!(ufs::purge_guard(&no_toggle)
+        .unwrap_err()
+        .contains("TOGGLE_FLAG"));
+}
+
+#[test]
+fn step_1s_plan_boots_from_memory_and_names_no_write() {
+    let plan = walleye_proven_image::told_of(&told(), "proven-4", "plan").unwrap();
+    assert_eq!(plan, format!("{P4}/install-step-1.toml"));
+    let said = ufs::plan_writes_nothing(&table(&lab(&plan))).unwrap();
+    assert!(said.contains("boot-from-ram, push, enter"), "{said}");
+}
+
+#[test]
+fn a_plan_that_flashes_or_whose_check_writes_a_disk_is_refused() {
+    let real = lab(&format!("{P4}/install-step-1.toml"));
+    let flashes = real.replacen("do = \"boot-from-ram\"", "do = \"flash\"", 1);
+    assert!(ufs::plan_writes_nothing(&table(&flashes))
+        .unwrap_err()
+        .contains("`flash`"));
+    let writes = real.replacen("cat /proc/partitions", "dd if=/dev/zero of=/dev/sda", 1);
+    assert_ne!(writes, real);
+    assert!(ufs::plan_writes_nothing(&table(&writes))
+        .unwrap_err()
+        .contains("/dev/zero"));
+    let purges = real.replacen("cat /proc/mounts", "echo 1 > /sys/bus/platform/purge", 1);
+    assert!(ufs::plan_writes_nothing(&table(&purges))
+        .unwrap_err()
+        .contains("purge"));
+}
+
+#[test]
+fn an_fstab_that_names_a_disk_of_the_card_is_refused() {
+    // Alpine's own two lines, as the packed root has them (cdrom and usbdisk, noauto)
+    let alpine = "/dev/cdrom\t/media/cdrom\tiso9660\tnoauto,ro 0 0\n/dev/usbdisk\t/media/usb\tvfat\tnoauto,ro 0 0\n";
+    assert!(ufs::fstab_names_no_card(alpine).is_ok());
+    let with = format!("{alpine}/dev/sda13 /mnt ext4 ro 0 0\n");
+    assert!(ufs::fstab_names_no_card(&with)
+        .unwrap_err()
+        .contains("/dev/sda13"));
+}
+
+#[test]
+fn the_release_is_the_word_after_linux_version_and_a_version_is_its_numbers() {
+    // the banner of proven/4's Image.gz, as `strings` shows its start
+    let banner = b"\0\0Linux version 7.3.0-proven-4 (mll@lab) (clang";
+    assert_eq!(release_in(banner).as_deref(), Some("7.3.0-proven-4"));
+    assert_eq!(release_in(b"no banner"), None);
+    // two records of the packed root's lib/apk/db/installed
+    let db = "P:lpoco-health\nV:0.59.40-r0\nA:aarch64\n\nP:lpoco-health-openrc\nV:0.59.40-r0\n";
+    assert_eq!(apk_version(db, "lpoco-health"), Some(vec![0, 59, 40]));
+    assert!(apk_version(db, "lpoco-health").unwrap() >= ufs::HEALTH_AT_LEAST.to_vec());
+    assert_eq!(apk_version(db, "neard"), None);
+}
+
+#[test]
+fn a_guard_whose_first_condition_is_turned_round_is_refused() {
+    let real = lab("tests/fixtures/kernel-text/ufshcd-purge-guard-proven-4.txt");
+    // the review's two cases: the helper would let the purge flag through, its cases and `return true` still there
+    let other_flag = real.replacen(
+        "idn != QUERY_FLAG_IDN_PURGE_ENABLE",
+        "idn == QUERY_FLAG_IDN_PURGE_ENABLE",
+        1,
+    );
+    let quirked = real.replacen(
+        "!(hba->dev_quirks & UFS_DEVICE_QUIRK_NO_PURGE)",
+        "(hba->dev_quirks & UFS_DEVICE_QUIRK_NO_PURGE)",
+        1,
+    );
+    for mutant in [other_flag, quirked] {
+        assert_ne!(mutant, real);
+        assert!(ufs::purge_guard(&mutant)
+            .unwrap_err()
+            .contains("does not start by letting through only"));
+    }
+}
+
+#[test]
+fn a_plans_command_that_could_write_is_refused_however_it_is_spelt() {
+    // each a command the review showed the first word list let through
+    for writes in [
+        "mke2fs /dev/sda1",
+        "parted /dev/sda mklabel gpt",
+        "echo x > /dev/block/sda",
+        "mount -o rw /dev/sda1 /mnt",
+        "cat x | tee /dev/sda",
+        "FLASH it",
+        "echo 1 > /sys/block/sda/device/delete",
+        "sh -c 'echo purge'",
+        "cat /proc/partitions >> /mnt/log",
+    ] {
+        assert!(ufs::command_writes(writes).is_some(), "{writes}");
+    }
+    // and the readings and the way back of the real plan are let through
+    for reads in [
+        "dmesg | grep -i -e ufs -e purge",
+        "for d in /sys/block/sd?; do echo $d size=$(cat $d/size) ro=$(cat $d/ro); done",
+        "sync; echo b > /proc/sysrq-trigger",
+        "ls /nowhere 2>&1; cat /tmp/ramp.log > /dev/null",
+    ] {
+        assert_eq!(ufs::command_writes(reads), None, "{reads}");
+    }
+}
+
+#[test]
+fn a_plan_that_pushes_outside_tmp_is_refused_and_the_plan_names_the_declared_image() {
+    let real = lab(&format!("{P4}/install-step-1.toml"));
+    let pushes = real.replacen("to = \"/tmp/root.tar.gz\"", "to = \"/mm/root.tar.gz\"", 1);
+    assert_ne!(pushes, real);
+    assert!(ufs::plan_writes_nothing(&table(&pushes))
+        .unwrap_err()
+        .contains("not into /tmp"));
+    let declared = image(&table(&lab("device.toml")), &told(), "proven-4").unwrap();
+    assert_eq!(
+        ufs::plan_image(&table(&real), "boot"),
+        Some(declared.sha256)
+    );
+    assert_eq!(ufs::plan_image(&table(&real), "nothing"), None);
+}
+
+#[test]
+fn an_fstab_line_by_label_or_another_device_folder_is_refused() {
+    for line in [
+        "/dev/disk/by-partlabel/userdata /data ext4 ro 0 0",
+        "/dev/mmcblk0p1 /mnt vfat ro 0 0",
+        "PARTLABEL=system_a / ext4 ro 0 0",
+        "/dev/cdrom /media/cdrom iso9660 ro 0 0",
+    ] {
+        assert!(ufs::fstab_names_no_card(line).is_err(), "{line}");
+    }
+    assert!(ufs::fstab_names_no_card("# a comment\n\ntmpfs /tmp tmpfs nosuid 0 0\n").is_ok());
+}

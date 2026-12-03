@@ -97,7 +97,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/walleye/proven/v7.3/3"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
+tag = "int/walleye/proven/v7.3/4"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "build/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
@@ -465,6 +465,21 @@ kernel_tag = "int/walleye/proven/v7.3/3"
 sha256 = "4d03cade2181ee29e3096650d0151101bff77c46ea2237d334fecb7e2cfb6ed4"   # osfact pack of parts/{kernel 82ee5888, ramdisk dd60391c, dtb 5d1d1d01}; packed twice equal
 self_reboot_window = 180   # as proven-2
 boot_wait = 10   # as proven-2
+
+# The proven/4 image (item walleye-ufs-composed-on-proven-image; the author's stage go, item walleye-ufs-on-the-base-stage-go): proven/3's kernel and root plus UFS, the ONE unproven part. UFS IS ON in it: it boots only as the stage's step 1
+# (research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml: from memory, the card read and never written), never by the named image boot - it is in no [kernels] test list (tests/host/images-outside-test.toml says why) and tests/host/ufs-off-image.sh refuses it by design.
+# Kernel: the tag int/walleye/proven/v7.3/4 of the list proven - the eight proven topics and the part's two, both trying: topic/ufs-match-android (the driver half, with the purge guard) and topic/walleye-ufs (the board half, remade 2026-12-03 as one block
+# so it merges with the panel and touch topics; the same device tree as its old tip, kept as archive/walleye-ufs-154117b633db). No dt/ file and no part fragment: arm64 defconfig, walleye-without-rmi4.config and release.config (build-kernel.sh.txt).
+# The release is exactly 7.3.0-proven-4. Image.gz 90c13323; dtb 1755e49b (proven/1's steps on this tag: it is proven/3's dtb with the UFS half and nothing else - ufshc and its PHY okay, reset-gpios TLMM 153, gpio-ranges 154 with pads 150-152 reserved, l26 always on);
+# ramdisk 80c1b7b6 (17 modules under /lib/modules/7.3.0-proven-4; the files of proven/3's ramdisk, so its init has no hold and mounts nothing of the card). Root: `osfact pack now` 0.31.0 from device.toml's [[composition]] --with ufs (parts/ufs.toml: the suite's
+# ufs-sustained-read check, read only), parts at tag osfact-v0.31.0, lpoco-health 0.59.40-r0: rootfs.img 4e48ad0a and root.tar.gz c17baf78, two packs equal; its composition says `part ufs unproven`. Parts and packs in ~/Projects/walleye-build/proven-4 (SHA256SUMS, pack.sh, System.map).
+# The part it brings up is named in tests/host/proven-images.toml (the manifest has no key for it yet). Host checks: tools/walleye-proven-image --image proven-4 (the tag holds every topic, the purge guard in the tag's source and its warning in the kernel that boots, tests/host/ufs-match-android.sh and its selftest on the tag's tree and this dtb, the root, the plan). NEVER BOOTED: NOT KNOWN YET.
+[images.proven-4]
+path = "images-proven-4/boot-proven-4.img"
+kernel_tag = "int/walleye/proven/v7.3/4"
+sha256 = "bfc323a947174364bd8830cfa2e7680ce8d061a235b6f8f1c493b3121bfc33b2"   # osfact pack of parts/{kernel 90c13323, ramdisk 80c1b7b6, dtb 1755e49b}; packed twice equal
+self_reboot_window = 180   # as proven-3
+boot_wait = 10   # as proven-3
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:

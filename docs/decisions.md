@@ -5839,3 +5839,34 @@ About
 
 Tracked by
 : walleye-parts-into-topics
+
+
+<a id="2026-12-03-walleye-ufs-joins-the-proven-list-as-trying-its-board-half-one-block"></a>
+### 2026-12-03-walleye-ufs-joins-the-proven-list-as-trying-its-board-half-one-block
+
+Date
+: 2026-12-03
+
+Brief
+: UFS enters [lists.proven] as two trying topics (tag /4, image proven-4, part ufs unproven); the board half is one block so it merges with its sibling board topics
+
+Decision
+: 1. UFS on the composed base is the list proven with its two topics added as trying (topic/ufs-match-android, topic/walleye-ufs): the tag int/walleye/proven/v7.3/4, the image [images.proven-4], release 7.3.0-proven-4, [layer.kernel] tag /4. The root is device.toml's [[composition]] plus the lab's part ufs, named to the pack with --with, so its composition says `part ufs unproven`. If the stage's step 1 fails, both topics leave the list and the next tag is the list without them; when it passes, they become known-good with that run and the part enters [[composition]] with it.
+2. proven-4 has UFS on: it is in no [kernels] test list (tests/host/images-outside-test.toml says why) and boots only by the stage's step 1 plan. Until that run, a tag assembled from [lists.proven] carries UFS: no other part is proposed onto the list before step 1 is judged.
+3. topic/walleye-ufs's dts commit is one block after the host's node (&ufshc okay with reset-gpios, &tlmm gpio-ranges and reserved pads, &vreg_l26a_1p2 always on) and the PHY's status in its own node. A board topic changes no line next to one a sibling board topic adds.
+4. The part an image brings up and its first run's plan are named in tests/host/proven-images.toml, read by tools/walleye-proven-image and tests/host/proven-parts-one-list.sh.
+
+Why
+: Docs decision 2026-12-01-bringup-on-the-composed-base point 1 (the kernel is the list proven plus the part's topic; one unproven part) and lpoco-health's 96-composed-base.sh, which passes only when the release ends in -proven-N, the root's kernel line ends in the same N and at most one part is unproven. proven/2 and proven/3 were made the same way (a trying topic, tag N+1). The author's stage go, 2026-12-03: UFS composed onto the proven base, the one unproven part, nothing one-off. The remade board half compiles to the same device tree as the old tip (research walleye-proven-4-ufs-image-built).
+
+Rejected
+: A list of its own for UFS on the proven topics (int/walleye/proven-ufs/v7.3/1): its release cannot end in -proven-N with the root naming the same N, so composed-base fails, or the pack needs a second device.toml with another [layer.kernel] tag. Naming the image outside the proven-N names with tag /4: the lab's layer test and the suite tie the root's kernel line to the newest proven-N image. Resolving the merge conflict by hand in the assembled tree: rhizoid tags only what its recipe merges, and the next assemble would stop again. Rebasing topic/walleye-ufs onto topic/walleye-touch: the panel topic still conflicts, and list ufs-on-board would take touch with it. Moving gpio-ranges into msm8998.dtsi within topic/ufs-match-android: moves a driver series' pushed tip that older lists name. The part's name as a key of [images.proven-4]: the device manifest refuses an unknown key (lpoco-lab 0.59.33), so it stands in the tool's table until lab-tools has a key for it. A new shell copy tests/host/proven-4-image.sh: host logic is Rust (item walleye-proven-image-checks-one-tool folds the older copies into the tool this change starts). A new attended procedure for step 1: runs 32 and 34 booted the proven root with osfact install and the pack's plan, and step 1 is that plan with read-only lines.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-proven-4-ufs-image-built
+
+Tracked by
+: walleye-ufs-on-the-base-stage-go

@@ -28,3 +28,6 @@ why = "a static aarch64 program, not a boot image: the stage 1 way back pushes i
 
 [outside.wdt2-warm]
 why = "why it is outside the list is not known yet: declared with wdt2-hard for the pon bites (decision 2026-11-20-pon-bites-two-images-and-one-ask-before-the-bite) and named by no procedure; kept as found when this check was made, for the lane to list or retire"
+
+[outside.proven-4]
+why = "UFS is ON in it: booted only as the stage's step 1 under the author's stage go (item walleye-ufs-on-the-base-stage-go; research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml), never by the named image boot; it joins [kernels] test when a run proves the UFS part (device.toml)"

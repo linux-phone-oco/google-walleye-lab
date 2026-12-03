@@ -1,0 +1,19 @@
+#!/bin/sh
+# The proven/4 kernel: the tag int/walleye/proven/v7.3/4 (the eight proven topics and UFS, the one unproven part: topic/ufs-match-android and topic/walleye-ufs), built as proven/3 was,
+# with the release in the config (CONFIG_LOCALVERSION="-proven-4", LOCALVERSION_AUTO off: release.config). No dt/ file and no part fragment: arm64 defconfig, the lab's
+# walleye-without-rmi4.config (build/walleye.config without its three RMI4 lines; it builds SCSI_UFS_QCOM and PHY_QCOM_QMP_UFS in) and release.config.
+set -eu
+# LOCALVERSION set but empty: scripts/setlocalversion then adds no "+"; the config carries the mark
+export LOCALVERSION=
+TREE=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-proven-v7.3-4
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/ufs-composed-on-proven
+cd "$TREE"
+make ARCH=arm64 LLVM=1 defconfig
+scripts/kconfig/merge_config.sh -m .config "$LAB/research/walleye-bootimage/2026-12-02-touch-image/walleye-without-rmi4.config" "$LAB/research/walleye-bootimage/2026-12-03-proven-4/release.config"
+make ARCH=arm64 LLVM=1 olddefconfig
+for s in RMI4_CORE=m RMI4_I2C=m RMI4_F12=y DRM_MSM=m DRM_PANEL_SAMSUNG_S6E3FA5=m QCOM_MDT_LOADER=y PM_WAKELOCKS=y SCSI_UFS_QCOM=y PHY_QCOM_QMP_UFS=y OVERLAY_FS=y 'LOCALVERSION="-proven-4"'; do grep -qx "CONFIG_$s" .config || { echo "config lacks $s" >&2; exit 1; }; done
+! grep -qx CONFIG_LOCALVERSION_AUTO=y .config
+make ARCH=arm64 LLVM=1 -j12 DTC_FLAGS=-@ Image.gz modules qcom/msm8998-google-walleye.dtb
+test "$(cat include/config/kernel.release)" = 7.3.0-proven-4
+cat include/config/kernel.release
+echo BUILD-DONE

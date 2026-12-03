@@ -365,3 +365,17 @@ for = "the q6afe clock vote fix of stable 7.3.4 (4322459cc7a1, CVE-2026-142824),
 state = "known-good"
 test_run = "walleye-proven-3-root-run-34-composed-base-passes"
 tested_commit = "355b7ba00fde"
+
+# proven/4 (item walleye-ufs-composed-on-proven-image; the author's stage go, item walleye-ufs-on-the-base-stage-go): the proven/3 list and UFS, the ONE unproven part, made of both its topics as in
+# list ufs-on-board - topic/ufs-match-android (the driver half: the reset pad, the PHY tables, the card's quirk, the purge guard) and topic/walleye-ufs (the board half, on topic/walleye-board; it does not
+# contain the driver half). Both are trying until the stage's step 1 (the read-only RAM boot on the composed base) passes on the phone; if it fails, both leave and the next proven tag is the list without them.
+# The tag int/walleye/proven/v7.3/4 turns the UFS storage ON: its image boots only under the stage go's procedure (tests/host/ufs-off-image.sh refuses it by design).
+[[lists.proven.entries]]
+branch = "topic/ufs-match-android"
+for = "UFS storage on the Pixel 2, the driver half: reset pin, PHY tables, the card's one quirk, the purge guard"
+state = "trying"
+
+[[lists.proven.entries]]
+branch = "topic/walleye-ufs"
+for = "the board's UFS half: the host and PHY on, the card's reset line on TLMM 153, l26 always on, and defconfig's overlayfs built in"
+state = "trying"

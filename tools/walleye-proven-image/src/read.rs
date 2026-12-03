@@ -1,0 +1,546 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! The imperative shell: each check reads the lab's files, the kernel clone, the built folder or the packed
+//! root, and hands the text to the core (lib.rs). What a check would read and is not on this machine is a
+//! skip - not known yet, never a pass.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use toml::{Table, Value};
+use walleye_proven_image::{
+    apk_version, composition_is, image, proven_list, proven_parts, release_in, told_of,
+    trying_fits, ufs, Entry, Image, TOLD,
+};
+
+/// What one check found.
+pub enum Found {
+    Ok(String),
+    Fail(String),
+    /// Not known here: what would answer it is absent.
+    Skip(String),
+}
+
+impl Found {
+    pub fn line(&self, name: &str) -> String {
+        match self {
+            Found::Ok(said) => format!("ok   {name}: {said}"),
+            Found::Fail(said) => format!("FAIL {name}: {said}"),
+            Found::Skip(said) => format!("skip {name}: {said}"),
+        }
+    }
+
+    fn of(r: Result<String, String>) -> Found {
+        match r {
+            Ok(said) => Found::Ok(said),
+            Err(said) => Found::Fail(said),
+        }
+    }
+}
+
+/// The lab's words about one image, and where the clone, the built folder and this run's scratch are.
+pub struct Lab {
+    dir: PathBuf,
+    repo: PathBuf,
+    build: PathBuf,
+    scratch: PathBuf,
+    manifest: Table,
+    told: Table,
+    list: Result<Vec<Entry>, String>,
+    image: Result<Image, String>,
+}
+
+/// The nodes a proven part put in the dtb, read back from the image's: `(node, compatible)`.
+/// Sources: tests/host/proven-3-image.sh 3 (the panel under the DSI host, the touchscreen on the renamed QUP).
+const PROVEN_NODES: [(&str, &str); 2] = [
+    (
+        "/soc@0/display-subsystem@c900000/dsi@c994000/panel@0",
+        "samsung,s6e3fa5",
+    ),
+    ("/soc@0/qup@c179000/touchscreen@20", "syna,rmi4-i2c"),
+];
+
+/// The folders of the tag's tree tests/host/ufs-match-android.sh and its selftest read.
+const UFS_TREE: [&str; 4] = [
+    "drivers/ufs",
+    "drivers/phy/qualcomm",
+    "drivers/pinctrl/qcom",
+    "include/ufs",
+];
+
+const DTB: &str = "parts/qcom/msm8998-google-walleye.dtb";
+
+fn table(path: &Path) -> Result<Table, String> {
+    fs::read_to_string(path)
+        .map_err(|e| format!("{}: {e}", path.display()))?
+        .parse()
+        .map_err(|e| format!("{}: {e}", path.display()))
+}
+
+fn home() -> PathBuf {
+    PathBuf::from(std::env::var("HOME").unwrap_or_default())
+}
+
+/// A command's standard output when it ended well.
+fn said(program: &str, args: &[&str], dir: &Path) -> Result<Vec<u8>, String> {
+    let out = Command::new(program)
+        .args(args)
+        .current_dir(dir)
+        .stderr(Stdio::null())
+        .output()
+        .map_err(|e| format!("{program} cannot be run: {e}"))?;
+    if out.status.success() {
+        Ok(out.stdout)
+    } else {
+        Err(format!(
+            "`{program} {}` ended {}",
+            args.join(" "),
+            out.status
+        ))
+    }
+}
+
+fn text(program: &str, args: &[&str], dir: &Path) -> Result<String, String> {
+    said(program, args, dir).map(|b| String::from_utf8_lossy(&b).trim().to_string())
+}
+
+impl Lab {
+    pub fn open(
+        name: &str,
+        dir: Option<String>,
+        repo: Option<String>,
+        build: Option<String>,
+    ) -> Result<Lab, String> {
+        let dir = PathBuf::from(dir.unwrap_or_else(|| ".".into()));
+        let manifest = table(&dir.join("device.toml"))?;
+        let told = table(&dir.join(TOLD))?;
+        let list = table(&dir.join("kernel/topics.toml")).and_then(|t| proven_list(&t));
+        let image = image(&manifest, &told, name);
+        let scratch =
+            std::env::temp_dir().join(format!("walleye-proven-image-{}", std::process::id()));
+        fs::create_dir_all(&scratch).map_err(|e| format!("{}: {e}", scratch.display()))?;
+        Ok(Lab {
+            repo: repo
+                .map(PathBuf::from)
+                .unwrap_or_else(|| home().join("Projects/linux-phone-oco/linux")),
+            build: build
+                .map(PathBuf::from)
+                .unwrap_or_else(|| home().join("Projects/walleye-build").join(name)),
+            dir,
+            scratch,
+            manifest,
+            told,
+            list,
+            image,
+        })
+    }
+
+    /// Remove this run's scratch folder.
+    pub fn close(&self) {
+        let _ = fs::remove_dir_all(&self.scratch);
+    }
+
+    fn image(&self) -> Result<&Image, Found> {
+        self.image
+            .as_ref()
+            .map_err(|e| Found::Fail(format!("the image is not declared: {e}")))
+    }
+
+    fn list(&self) -> Result<&[Entry], Found> {
+        self.list.as_deref().map_err(|e| Found::Fail(e.clone()))
+    }
+
+    /// The image and the clone that holds its tag; a clone or a tag that is not here is not known yet.
+    fn tagged(&self) -> Result<&Image, Found> {
+        let image = self.image()?;
+        let tag = format!("refs/tags/{}^{{commit}}", image.kernel_tag);
+        if !self.repo.is_dir() {
+            return Err(Found::Skip(format!(
+                "no kernel clone {}",
+                self.repo.display()
+            )));
+        }
+        match text("git", &["rev-parse", "-q", "--verify", &tag], &self.repo) {
+            Ok(_) => Ok(image),
+            Err(_) => Err(Found::Skip(format!(
+                "the tag {} is not in {}",
+                image.kernel_tag,
+                self.repo.display()
+            ))),
+        }
+    }
+
+    /// The image and its built folder; a folder that is not here is not known yet.
+    fn built(&self) -> Result<&Image, Found> {
+        let image = self.image()?;
+        if self.build.join("pack/boot.img").is_file() {
+            Ok(image)
+        } else {
+            Err(Found::Skip(format!(
+                "no built image in {}",
+                self.build.display()
+            )))
+        }
+    }
+
+    /// The UFS checks are owed when the image brings the UFS part up or the list names the driver topic:
+    /// either alone is enough, so renaming one does not quiet them.
+    fn brings_ufs(&self) -> bool {
+        let part = self
+            .image
+            .as_ref()
+            .is_ok_and(|i| i.unproven_part.as_deref() == Some(ufs::PART));
+        let topic = self.list.as_ref().is_ok_and(|l| {
+            l.iter().any(|e| matches!(e, Entry::Trying { branch } | Entry::Proven { branch, .. } if branch == "topic/ufs-match-android"))
+        });
+        part || topic
+    }
+
+    /// Files of the packed root, unpacked into the scratch folder once per name.
+    fn root_file(&self, path: &str) -> Result<String, String> {
+        let root = self.scratch.join("root");
+        fs::create_dir_all(&root).map_err(|e| e.to_string())?;
+        let tar = self.build.join("pack/root.tar.gz");
+        said(
+            "tar",
+            &[
+                "-xzf",
+                &tar.to_string_lossy(),
+                "-C",
+                &root.to_string_lossy(),
+                &format!("./{path}"),
+            ],
+            &self.build,
+        )
+        .map_err(|_| format!("the root has no /{path}"))?;
+        fs::read_to_string(root.join(path)).map_err(|e| format!("the root's /{path}: {e}"))
+    }
+}
+
+macro_rules! need {
+    ($e:expr) => {
+        match $e {
+            Ok(v) => v,
+            Err(found) => return found,
+        }
+    };
+}
+
+pub fn declared(lab: &Lab) -> Found {
+    let image = need!(lab.image());
+    let list = need!(lab.list());
+    Found::of(
+        trying_fits(image, list)
+            .map(|said| format!("{} on {}; {said}", image.name, image.kernel_tag)),
+    )
+}
+
+pub fn tag_holds_every_topic(lab: &Lab) -> Found {
+    let image = need!(lab.tagged());
+    let list = need!(lab.list());
+    for entry in list {
+        let (branch, commit) = match entry {
+            Entry::Proven { branch, commit } => (branch, commit),
+            Entry::Trying { branch } => (branch, branch),
+        };
+        if said(
+            "git",
+            &["merge-base", "--is-ancestor", commit, &image.kernel_tag],
+            &lab.repo,
+        )
+        .is_err()
+        {
+            return Found::Fail(format!(
+                "{branch} ({commit}) is not in the history of {}",
+                image.kernel_tag
+            ));
+        }
+    }
+    Found::Ok(format!(
+        "{} entries, each proven commit and each trying topic's tip, in {}",
+        list.len(),
+        image.kernel_tag
+    ))
+}
+
+pub fn guard_in_the_tags_source(lab: &Lab) -> Found {
+    let image = need!(lab.tagged());
+    if !lab.brings_ufs() {
+        return Found::Ok("neither the image nor the list names UFS: nothing to read".to_string());
+    }
+    let file = format!("{}:drivers/ufs/core/ufshcd.c", image.kernel_tag);
+    Found::of(text("git", &["show", &file], &lab.repo).and_then(|source| ufs::purge_guard(&source)))
+}
+
+pub fn ufs_match_on_the_tags_tree(lab: &Lab) -> Found {
+    let image = need!(lab.tagged());
+    need!(lab.built());
+    if !lab.brings_ufs() {
+        return Found::Ok("neither the image nor the list names UFS: nothing to read".to_string());
+    }
+    let tree = lab.scratch.join("tree");
+    Found::of(tree_of(&lab.repo, &image.kernel_tag, &tree).and_then(|()| {
+        let tree = tree.to_string_lossy();
+        let dtb = lab.build.join(DTB);
+        let checks = text("sh", &["tests/host/ufs-match-android.sh", &tree, &dtb.to_string_lossy()], &lab.dir)?;
+        let last = checks.lines().last().unwrap_or("");
+        if last != "ufs-match-android: all checks ok" {
+            return Err(format!("tests/host/ufs-match-android.sh ended with `{last}`"));
+        }
+        text("sh", &["tests/host/ufs-match-android-selftest.sh", &tree], &lab.dir)?;
+        Ok(format!(
+            "{} checks ok on the tag's tree and the dtb, and every mutant of the selftest fails them",
+            checks.lines().filter(|l| l.starts_with("ok ")).count()
+        ))
+    }))
+}
+
+/// The folders [`UFS_TREE`] of a tag, written under `tree` (git archive into tar).
+fn tree_of(repo: &Path, tag: &str, tree: &Path) -> Result<(), String> {
+    fs::create_dir_all(tree).map_err(|e| e.to_string())?;
+    let mut archive = Command::new("git")
+        .arg("archive")
+        .arg(tag)
+        .args(UFS_TREE)
+        .current_dir(repo)
+        .stdout(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("git archive: {e}"))?;
+    let unpacked = Command::new("tar")
+        .args(["-x", "-C"])
+        .arg(tree)
+        .stdin(archive.stdout.take().ok_or("git archive gave no output")?)
+        .status()
+        .map_err(|e| format!("tar: {e}"))?;
+    let archived = archive.wait().map_err(|e| e.to_string())?;
+    if archived.success() && unpacked.success() {
+        Ok(())
+    } else {
+        Err(format!(
+            "the tree of {tag} could not be read out of the clone"
+        ))
+    }
+}
+
+pub fn guard_in_the_built_kernel(lab: &Lab) -> Found {
+    need!(lab.built());
+    if !lab.brings_ufs() {
+        return Found::Ok("neither the image nor the list names UFS: nothing to read".to_string());
+    }
+    // the helper's own words, in the bytes that boot: a helper that never refuses leaves the compiler nothing to keep
+    let kernel = lab.build.join("parts/kernel");
+    Found::of(
+        said("gzip", &["-dc", &kernel.to_string_lossy()], &lab.build).and_then(|bytes| {
+            let words = ufs::REFUSAL.as_bytes();
+            if bytes.windows(words.len()).any(|w| w == words) {
+                Ok(format!(
+                    "parts/kernel holds the helper's warning `{}`",
+                    ufs::REFUSAL
+                ))
+            } else {
+                Err(format!(
+                    "parts/kernel does not hold `{}`: the kernel was built without the guard",
+                    ufs::REFUSAL
+                ))
+            }
+        }),
+    )
+}
+
+pub fn release_is_exact(lab: &Lab) -> Found {
+    let image = need!(lab.built());
+    let mark = lab
+        .manifest
+        .get("health")
+        .and_then(|h| h.get("composed_kernel_mark"))
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let kernel = lab.build.join("parts/kernel");
+    Found::of(said("gzip", &["-dc", &kernel.to_string_lossy()], &lab.build).and_then(|bytes| {
+        let release = release_in(&bytes).ok_or("parts/kernel says no `Linux version`")?;
+        let want = format!("{mark}{}", image.number);
+        // the release is a version of digits and dots, the mark and the number: nothing between, nothing after
+        let version = release.strip_suffix(&want).unwrap_or("");
+        if !mark.is_empty() && !version.is_empty() && version.chars().all(|c| c.is_ascii_digit() || c == '.') {
+            Ok(format!("{release} ends in {want}"))
+        } else {
+            Err(format!("parts/kernel says release {release}, which does not end in {want} ([health] composed_kernel_mark and the tag's number)"))
+        }
+    }))
+}
+
+pub fn image_holds_the_parts(lab: &Lab) -> Found {
+    let image = need!(lab.built());
+    let build = lab.build.to_string_lossy().to_string();
+    let unpacked = lab.scratch.join("unpacked");
+    let same = |a: PathBuf, b: PathBuf, prefix: bool| -> Result<(), String> {
+        let (a_bytes, b_bytes) = (
+            fs::read(&a).map_err(|e| e.to_string())?,
+            fs::read(&b).map_err(|e| e.to_string())?,
+        );
+        let equal = if prefix {
+            a_bytes.starts_with(&b_bytes)
+        } else {
+            a_bytes == b_bytes
+        };
+        if equal {
+            Ok(())
+        } else {
+            Err(format!(
+                "the image's {} is not {}",
+                a.file_name().unwrap_or_default().to_string_lossy(),
+                b.display()
+            ))
+        }
+    };
+    Found::of((|| {
+        let sum = text(
+            "sha256sum",
+            &[&format!("{build}/pack/boot.img")],
+            &lab.build,
+        )?;
+        if sum.split_whitespace().next() != Some(image.sha256.as_str()) {
+            return Err(format!(
+                "pack/boot.img is not the sha256 [images.{}] declares",
+                image.name
+            ));
+        }
+        said("sha256sum", &["--quiet", "-c", "SHA256SUMS"], &lab.build)
+            .map_err(|_| format!("SHA256SUMS of {build} does not hold"))?;
+        let log =
+            fs::read_to_string(lab.build.join("pack.log")).map_err(|e| format!("pack.log: {e}"))?;
+        if !log.lines().any(|l| l == "built twice: equal") {
+            return Err("pack.log does not say the root was built twice equal".to_string());
+        }
+        let device = lab.dir.join("device.toml");
+        said(
+            "lpoco-bringup",
+            &[
+                "image",
+                "unpack",
+                &format!("{build}/pack/boot.img"),
+                "--device",
+                &device.to_string_lossy(),
+                "--out",
+                &unpacked.to_string_lossy(),
+            ],
+            &lab.build,
+        )?;
+        same(
+            unpacked.join("ramdisk"),
+            lab.build.join("parts/ramdisk"),
+            false,
+        )?;
+        same(unpacked.join("appended.dtb"), lab.build.join(DTB), false)?;
+        same(
+            unpacked.join("kernel"),
+            lab.build.join("parts/kernel"),
+            true,
+        )?;
+        Ok(format!("boot.img {} holds parts/kernel, ramdisk and dtb; SHA256SUMS holds; the root was built twice equal", &image.sha256[..8]))
+    })())
+}
+
+pub fn dtb_keeps_the_proven_nodes(lab: &Lab) -> Found {
+    need!(lab.built());
+    let dtb = lab.build.join(DTB).to_string_lossy().to_string();
+    for (node, compatible) in PROVEN_NODES {
+        match text("fdtget", &[&dtb, node, "compatible"], &lab.build) {
+            Ok(have) if have == compatible => {}
+            Ok(have) => return Found::Fail(format!("{node} is `{have}`, want {compatible}")),
+            Err(_) => return Found::Fail(format!("the dtb has no {node} ({compatible})")),
+        }
+        if text("fdtget", &[&dtb, node, "status"], &lab.build).is_ok_and(|s| s == "disabled") {
+            return Found::Fail(format!("{node} is disabled"));
+        }
+    }
+    Found::Ok("the panel and the touchscreen are where proven/3's dtb has them".to_string())
+}
+
+pub fn root_composition(lab: &Lab) -> Found {
+    let image = need!(lab.built());
+    Found::of(
+        lab.root_file("usr/share/osfact/composition")
+            .and_then(|text| composition_is(&text, image, &proven_parts(&lab.manifest))),
+    )
+}
+
+pub fn root_reads_never_writes(lab: &Lab) -> Found {
+    let image = need!(lab.built());
+    if image.unproven_part.as_deref() != Some(ufs::PART) {
+        return Found::Ok("the image does not bring the UFS part up: nothing to read".to_string());
+    }
+    Found::of((|| {
+        let check = fs::read_to_string(lab.dir.join(ufs::CHECK_IN_LAB))
+            .map_err(|e| format!("{}: {e}", ufs::CHECK_IN_LAB))?;
+        if lab.root_file(ufs::CHECK_IN_ROOT)? != check {
+            return Err(format!(
+                "the root's /{} is not {} byte for byte",
+                ufs::CHECK_IN_ROOT,
+                ufs::CHECK_IN_LAB
+            ));
+        }
+        let part = table(&lab.dir.join("parts/ufs.toml"))?;
+        let files: Vec<&Table> = part
+            .get("file")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_table)
+            .collect();
+        let only_the_check = files.len() == 1
+            && files[0].get("path").and_then(Value::as_str) == Some(ufs::CHECK_IN_ROOT)
+            && part.keys().all(|k| k == "for" || k == "file");
+        if !only_the_check {
+            return Err("parts/ufs.toml holds more than its reason and the one check: a package, a service, a health id or another file".to_string());
+        }
+        let fstab = ufs::fstab_names_no_card(&lab.root_file("etc/fstab")?)?;
+        let health = apk_version(&lab.root_file("lib/apk/db/installed")?, "lpoco-health")
+            .ok_or("the root has no lpoco-health package")?;
+        if health < ufs::HEALTH_AT_LEAST.to_vec() {
+            return Err(format!("the root's lpoco-health is {health:?}, older than {:?} (lab-tools #763: rc-status read right for a oneshot)", ufs::HEALTH_AT_LEAST));
+        }
+        Ok(format!(
+            "the part places only the lab's read-only check; {fstab}; lpoco-health {health:?}"
+        ))
+    })())
+}
+
+pub fn plan_writes_nothing(lab: &Lab) -> Found {
+    let image = need!(lab.image());
+    let Some(plan) = told_of(&lab.told, &image.name, "plan") else {
+        return match &image.unproven_part {
+            Some(part) => Found::Fail(format!(
+                "{} brings up {part} and {TOLD} names no plan for its first run",
+                image.name
+            )),
+            None => Found::Ok(format!(
+                "{} brings no part up: no first run to plan",
+                image.name
+            )),
+        };
+    };
+    Found::of(table(&lab.dir.join(&plan)).and_then(|t| {
+        let said = ufs::plan_writes_nothing(&t)?;
+        if ufs::plan_image(&t, "boot").as_deref() != Some(image.sha256.as_str()) {
+            return Err(format!(
+                "{plan} boots another image than [images.{}] declares",
+                image.name
+            ));
+        }
+        let root = lab.build.join("pack/root.tar.gz");
+        let root_is = if root.is_file() {
+            let sum = text("sha256sum", &[&root.to_string_lossy()], &lab.dir)?;
+            if ufs::plan_image(&t, "root").as_deref() != sum.split_whitespace().next() {
+                return Err(format!(
+                    "{plan} pushes another root than the built pack/root.tar.gz"
+                ));
+            }
+            "and the built root"
+        } else {
+            "(the built root is not here to compare)"
+        };
+        Ok(format!(
+            "{plan}: {said}; it boots the declared image {root_is}"
+        ))
+    }))
+}
