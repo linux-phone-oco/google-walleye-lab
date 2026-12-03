@@ -12174,3 +12174,22 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-03-q6afe-fix/
+
+
+<a id="walleye-touch-guided-run-33-picture-owns-the-glass"></a>
+### walleye-touch-guided-run-33-picture-owns-the-glass
+
+Date
+: 2026-12-03
+
+Brief
+: Run 33 (guided touch on proven-2, the author at the phone): fbcon bind = 0 after the unbind, all 12 screens read back equal after a kernel line, five asks pass; 17 steps pass
+
+Question
+: Does the drawn picture own the glass in the guided touch test: is the framebuffer console unbound after the clear, and does each screen's /dev/fb0 hash equal the frame sent after a /dev/kmsg line (item walleye-touch-guided-picture-owns-the-glass)?
+
+Found
+: Keeper run 33, 2026-12-03 13:03-13:12, under the author's go (used by run 33): WALLEYE_BOOT_IMAGE=proven-2 bin/attended run touch-guided-on-the-pixel-2 --answer-limit 300, all 17 steps passed, exit 0; files in ~/lab-material/walleye/touch-guided-20261203-130318 (glass.txt, guided.txt, events.txt, dmesg.txt, input-devices.txt). glass.txt: /proc/consoles lists tty0 (-WU, EC p, 4:1) and ramoops-1; 'the kernel log is printed on the terminals: yes'; before: vtcon0 (S) dummy device bind = 0, vtcon1 (M) frame buffer device bind = 1; after: vtcon0 bind = 1, vtcon1 bind = 0 - the unbind took on this kernel (7.3.0-proven-2) and the dummy console took the terminals. Screens 1 to 12: each line 'sent SHA read-back SHA equal' - the phone's sha256 of /dev/fb0 after a kernel log line equals the frame sent, for every screen, the first and the closing one included (first 95d09dbb..., last d837a2cd...). So what the phone prints for the unbound state and for dd|sha256sum is now captured text, and no console drew between the log line and the hash on any of 12 screens. guided.txt: five pass lines (top left, top right, bottom left, bottom right corner taps; the left-to-right swipe); the reader saw 330 event lines, 255 EV_ABS events from the Synaptics S3708AR. The author's witness, verbatim, relayed by the Top Coordinator: 'done "all 5 passed"' - he answered the ask on his phone himself and did the screens; the glass said all five passed, which agrees with guided.txt. Whether any console text shared the glass by eye: his word does not say, so by eye not known; by measurement none did (bind = 0, 12 of 12 equal). No photo this run. Way back: bin/attended run way-back-on-the-pixel-2 passed; the phone is on Android slot b (before the boot: current-slot=b, b successful, retry-count a=1), stock kept, nothing flashed, adb device, battery 4385 mV.
+
+About
+: walleye-bootimage

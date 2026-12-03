@@ -1739,13 +1739,13 @@ Proof
 : touch-guided-on-the-pixel-2
 
 Run
-: research walleye-touch-guided-run-31-words-drawn-five-asks-pass
+: research walleye-touch-guided-run-33-picture-owns-the-glass
 
 Proven on
 : proven/2
 
 Notes
-: guided test with drawn words, five asks pass on the author's touches (run 31); run 21 proved it on proven/1's base
+: guided test with drawn words, five asks pass on the author's touches (runs 31 and 33); run 33 also measures the picture owning the glass (fbcon unbound, 12 screens read back equal); run 21 proved it on proven/1's base
 
 Updated
-: 2026-12-02
+: 2026-12-03

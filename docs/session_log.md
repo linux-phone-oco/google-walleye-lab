@@ -14218,3 +14218,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-1315-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-03
+
+Done
+: walleye-keeper run 33, item walleye-touch-guided-picture-owns-the-glass (attended, the author at the phone, go used by run 33): guided touch on proven-2 from RAM, all 17 steps pass; glass.txt: frame buffer console bind = 0 after the unbind, kernel log on the terminals, 12 of 12 screens read back equal; guided.txt five passes; the author: 'done, all 5 passed' (research walleye-touch-guided-run-33-picture-owns-the-glass). Items picture-owns-the-glass and words-on-the-glass done; step touch-input claimed on run 33. Phone on Android slot b, stock kept, nothing flashed, adb device, battery 4385 mV. Suite not read: no login.
+
+Considered
+: next: ready queue after this run: none - every other item waits (tad q ready --for keeper --show skipped); whether console text shared the glass by eye is not in the author's word (measured: none); review points (3) setfont/ter-v32n demands and (4) events.txt fixtures stay open, a builder's
+
+About
+: walleye-bootimage

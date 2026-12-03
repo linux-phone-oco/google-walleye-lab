@@ -18937,10 +18937,10 @@ Rank
 ### The drawn guided-touch screens are seen on the phone: the picture arrives, stays, and the author reads it
 
 Status
-: in-progress
+: done
 
 Note
-: Coordinator 2026-12-03: the kmsg part and the first-screen strip are now measured by walleye-touch-guided-picture-owns-the-glass's frame read-back (#1838); that one attended run, when it passes, closes this item too. Run 31 (2026-12-02 18:49, the author at the phone): every screen drawn with GLASS-OK, guided.txt passes all 5, 293 EV_ABS events (research walleye-touch-guided-run-31-words-drawn-five-asks-pass); the author read the words, the glass said all 5 passed, nothing warped, corner marks in the corners, no line wrap (research walleye-touch-guided-run-31-author-witness-words-read-all-five-passed). Left: (a) the picture after a kernel line is written to /dev/kmsg is not measured - the procedure has no such step; (b) a strip of about six small console lines shares the FIRST screen only and is gone within the first asks (his word and photo): review point (2) in a mild form - why it stays on the first frame is not known yet. Run 30 (18:25): his ok came 166 s after the ask, the window was gone. Other open points from the programmer review: (1) 800-char chunks on the real port-23 shell - holds in run 31; (3) tests/host/proven-2-image.sh and touch-composed-image.sh still demand setfont and ter-v32n, unused now - drop with the console/readable part when the root next changes; (4) run 21's real swipe fixture ~/lab-material/walleye/touch-guided-20261201-195317/events.txt is still to be added as a test fixture, with a no-touch control (run 31's events.txt is a second one). go used by run 31 (walleye-touch-guided-run-31-words-drawn-five-asks-pass).
+: Closed by run 33 (research walleye-touch-guided-run-33-picture-owns-the-glass): the picture after a kernel line to /dev/kmsg is measured - 12 of 12 screens read back equal with fbcon unbound (bind = 0), so the first-screen strip of run 31 has no console left to draw it; the author read the words in run 31 and said 'done, all 5 passed' in run 33; guided.txt passes all 5. Still open from the programmer review, not this item's proof: (3) proven-2-image.sh and touch-composed-image.sh still demand setfont and ter-v32n; (4) run 21's and run 31's events.txt as test fixtures with a no-touch control (run 33's events.txt is a third).
 
 Blocked by
 : walleye-touch-guided-picture-owns-the-glass
@@ -18996,11 +18996,10 @@ Rank
 ### The guided touch procedure proves the picture owns the glass: fbcon unbound after the clear, the frame read back after a /dev/kmsg line
 
 Status
-: open
+: done
 
 Note
-: Host part DONE 2026-12-03 (builder, branch builder/touch-glass-owned; decision 2026-12-03-the-guided-touch-test-lets-the-framebuffer): procedures/steps/src/touch_glass.rs unbinds the framebuffer console after the clear and before the first frame (read back unbound, else stop), writes a kernel log line after each draw and compares the phone's sha256 of /dev/fb0 with the frame sent; a different or unread screen stops the run, the closing screen included; the run saves glass.txt (/proc/consoles, the console drivers before and after, a hash line per screen). Host tests failed first and pass (690). LEFT: one keeper run of procedures/touch-guided-on-the-pixel-2.rs whose glass.txt says 'after: ... bind = 0', 'the kernel log is printed on the terminals: yes' and every screen line 'equal' (12 with the author's touches; with nobody touching only the start and NO TOUCH screens are measured, and the run then fails as not started). Not known until that run: what the phone prints for the unbound state and for dd|sha256sum (no captured text yet); whether a console could draw later than the cable's round trip between the log line and the hash.
-go until 2026-12-03T13:56:33+01:00, outcomes: if glass.txt says bind = 0 after the clear and every screen's sha256 equals the frame sent, after a kernel line each time, and guided.txt passes all 5 on his touches, then it proves the picture owns the glass (and closes words-on-the-glass); if a screen's sum differs with bind = 0, then something other than fbcon draws (getty or the kernel's own redraw) - read the photo; if bind stays 1, then the unbind did not take on this kernel; if the read-back is not read, then the instrument (dd|sha256sum over port 23) is what failed, not the picture
+: Proven by run 33 (research walleye-touch-guided-run-33-picture-owns-the-glass): glass.txt says after: frame buffer device bind = 0, the kernel log is printed on the terminals: yes, and all 12 screens' read-back equal the frame sent; guided.txt passes all 5 on the author's touches; his word: done, all 5 passed. Go used by run 33.
 
 About
 : walleye-bootimage
@@ -19021,7 +19020,7 @@ Witness
 : person
 
 Go until
-: 2026-12-03T13:56:33+01:00
+: 2026-12-03T13:12:37+01:00
 
 
 <a id="walleye-host-tests-read-osfact-compose"></a>
