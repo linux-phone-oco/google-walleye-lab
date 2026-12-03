@@ -735,6 +735,7 @@ dependencies = [
  "ctrlc",
  "flate2",
  "lpoco-attended",
+ "sha2",
  "toml",
  "walleye-images-complete",
 ]

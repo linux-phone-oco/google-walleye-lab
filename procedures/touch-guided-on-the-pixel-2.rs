@@ -3,6 +3,8 @@
 //! One command: the gate, the call to the author's phone (the test is coming; asked while the phone is still on Android, never inside the image's own 180 s), the boot, the reader open and showing EVENTS-READY, THEN the phone's own screen (drawn on its framebuffer, capitals 8 mm tall, touch_words) asks the author
 //! for one touch at a time - each corner, then a left-to-right swipe - and the touch node's events say whether he did it; each
 //! step's pass or fail is shown on the glass and saved. The author needs only the glass. Then the count and the way back.
+//! The picture owns the glass, measured: the framebuffer console is unbound before the first frame, and after each screen a kernel log line is written and
+//! the framebuffer is hashed on the phone, equal to the frame sent (glass.txt; procedures/steps/src/touch_glass.rs).
 //!   procedures/touch-guided-on-the-pixel-2.rs [--dry-run] [--log FILE]      (its values: device.toml [procedures.touch-guided-on-the-pixel-2], keys listed in procedures/steps/src/settings.rs)
 //!   WALLEYE_BOOT_IMAGE=NAME procedures/touch-guided-on-the-pixel-2.rs      (another declared test image, the composed base's included)
 //!

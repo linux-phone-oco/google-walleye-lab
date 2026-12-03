@@ -542,7 +542,7 @@ pub fn frame(canvas: &Canvas, g: &Geometry) -> Result<Vec<u8>, String> {
 /// The base64 characters of a line sent to the phone. The phone shell's line editor keeps 1023 bytes (busybox CONFIG_FEATURE_EDITING_MAX_LEN=1024 in the lab's build config; a 1000-character body made ash say "unterminated quoted string" in the review), and `Shell::run` adds about 65 around the command.
 const CHUNK: usize = 800;
 /// Where the phone keeps the picture while it arrives (its root's tmpfs).
-const STAGE: &str = "/tmp/glass.b64";
+pub(crate) const STAGE: &str = "/tmp/glass.b64";
 /// What the decoding command prints when the framebuffer took the frame (a failed draw prints GLASS-FAILED).
 pub const GLASS_OK: &str = "GLASS-OK";
 

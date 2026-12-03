@@ -17,53 +17,8 @@ pub const SELF_REBOOT_S: u64 = 180;
 /// What is left of the budget for the phone to be seen and the reader to be closed.
 const MARGIN_S: u64 = 8;
 
-use crate::phone::Shell;
+use crate::touch_glass::FbGlass;
 use crate::touch_guided::{self as guided, Panel};
-use crate::touch_words;
-
-/// The phone's framebuffer as the glass the asks are drawn on: the words and marks are rendered here (touch_words, 8 mm capitals,
-/// white on black) and sent as a compressed frame, not typed on the console, whose font is 1.8 mm tall on this panel.
-struct FbGlass {
-    shell: Shell,
-    /// the visible panel in pixels
-    panel: (usize, usize),
-    geometry: Option<touch_words::Geometry>,
-}
-
-impl FbGlass {
-    fn say(&mut self, command: &str, wait: u64) -> Result<String, String> {
-        self.shell.run(command, Duration::from_secs(wait))
-    }
-}
-
-impl guided::Glass for FbGlass {
-    fn prepare(&mut self) -> Done {
-        let printed = self
-            .say(touch_words::GEOMETRY_COMMAND, 10)
-            .map_err(|e| format!("the framebuffer was not read (/sys/class/graphics/fb0): {e}"))?;
-        self.geometry = Some(touch_words::read_geometry(&printed)?);
-        self.say(touch_words::CONSOLE_QUIET_COMMAND, 10).map(|_| ())
-    }
-    fn show(&mut self, screen: &guided::Screen) -> Done {
-        let g = self.geometry.ok_or("the glass was not made ready")?;
-        let (canvas, _) = touch_words::draw(screen, self.panel.0, self.panel.1)?;
-        let frame = touch_words::frame(&canvas, &g)?;
-        let commands = touch_words::commands(&touch_words::packed(&frame)?);
-        let last = commands.len() - 1;
-        for (i, command) in commands.iter().enumerate() {
-            let said = self.say(command, 10)?;
-            let want = if i == last { touch_words::GLASS_OK } else { "" };
-            if said.trim() != want {
-                return Err(format!(
-                    "the glass was not drawn: step {} of {} said {said:?}, expected {want:?}",
-                    i + 1,
-                    commands.len()
-                ));
-            }
-        }
-        Ok(())
-    }
-}
 
 /// The reader's live lines, each stamped when it arrived (a thread of its own stamps them, so a touch made while the test was busy
 /// with the glass keeps its time).
@@ -382,7 +337,7 @@ impl Touch {
     }
 
     /// The glass asks the author one touch at a time (each corner, then a left-to-right swipe) and the touch node's events answer; the
-    /// result of each step is shown on the glass and saved in guided.txt. A step that fails stops the run after all steps were asked.
+    /// result of each step is shown on the glass and saved in guided.txt, and each screen is read back from the framebuffer equal to the frame sent (glass.txt). A step that fails stops the run after all steps were asked.
     pub fn author_is_guided_on_the_glass(&self) -> impl FnOnce() -> Done + 'static {
         let t = self.clone();
         move || {
@@ -395,11 +350,10 @@ impl Touch {
                 let f = t.facts.borrow();
                 (f.window, f.started.ok_or("the reader was not started")?)
             };
-            let mut glass = FbGlass {
-                shell: t.lab.shell(10)?,
-                panel: (t.s.panel_max_x as usize + 1, t.s.panel_max_y as usize + 1),
-                geometry: None,
-            };
+            let mut glass = FbGlass::new(
+                t.lab.shell(10)?,
+                (t.s.panel_max_x as usize + 1, t.s.panel_max_y as usize + 1),
+            );
             let mut events = Live::new(rx);
             let panel = Panel {
                 max_x: t.s.panel_max_x,
@@ -420,8 +374,12 @@ impl Touch {
                 &mut steps,
             );
             let report = guided::report(&steps);
-            t.save("guided.txt", &report)?; // what was judged is kept even when the glass failed
+            // what was judged and what was measured are both kept, even when the glass failed or one of the files could not be written
+            let judged = t.save("guided.txt", &report);
+            let measured = t.save("glass.txt", &glass.record.join("\n")); // the console drivers before and after, and each screen's hash sent and read back
+            judged.and(measured)?;
             ran?;
+            glass.picture_owned_the_glass()?; // the closing screen too, whose failure the test itself only notes
             println!(
                 "{}",
                 report
@@ -699,6 +657,15 @@ mod guided_walkthrough {
     use crate::touch_guided::tests::stroke;
 
     fn the_guided_try(name: &str, strokes: &[(i32, i32, i32, i32)]) -> (Touch, std::path::PathBuf) {
+        the_guided_try_on(name, strokes, None)
+    }
+
+    /// The same on a phone whose row `faulty` answers before the stand-in glass does (a framebuffer that reads back something else).
+    fn the_guided_try_on(
+        name: &str,
+        strokes: &[(i32, i32, i32, i32)],
+        faulty: Option<(&'static str, &'static str)>,
+    ) -> (Touch, std::path::PathBuf) {
         let d = std::env::temp_dir().join(format!("wt-guided-{name}-{}", std::process::id()));
         std::fs::create_dir_all(d.join("tests/host")).unwrap();
         std::fs::write(
@@ -712,21 +679,19 @@ mod guided_walkthrough {
             .chain(strokes)
             .flat_map(|&(a, b, c, e)| stroke(a, b, c, e))
             .collect();
-        let port = fake::phone(
-            vec![
-                (
-                    "input/devices",
-                    "N: Name=\"Synaptics S3708AR\"\nH: Handlers=event1\n",
-                ),
-                ("uptime", "20.0 5.0"),
-                ("dmesg", "rmi4_i2c 0-0020: found RMI device"),
-                ("/sys/class/graphics/fb0", "32\n4320\n1080,1920"),
-                ("/dev/tty1", ""),
-                ("gunzip -c", "GLASS-OK"),
-                ("glass.b64", ""),
-            ],
-            events,
-        );
+        // the frame, the console drivers and the read-back are the stand-in glass's (touch_glass::stand_in)
+        let mut table = vec![
+            (
+                "input/devices",
+                "N: Name=\"Synaptics S3708AR\"\nH: Handlers=event1\n",
+            ),
+            ("uptime", "20.0 5.0"),
+            ("dmesg", "rmi4_i2c 0-0020: found RMI device"),
+            ("/sys/class/graphics/fb0", "32\n4320\n1080,1920"),
+            ("/dev/tty1", ""),
+        ];
+        table.extend(faulty);
+        let port = fake::phone(table, events);
         let mut s = Settings::stand_in(crate::settings::Try::TouchGuided);
         s.lab = d.clone();
         s.out = d.join("out");
@@ -799,6 +764,36 @@ mod guided_walkthrough {
             54,
             "the start touch and five strokes of nine lines each"
         );
+        // the picture owned the glass: the console let go, then the start, five asks, five verdicts and the closing screen each read back equal
+        let glass = std::fs::read_to_string(d.join("out/glass.txt")).unwrap();
+        assert!(
+            glass.contains("after: vtcon1: name = (M) frame buffer device | bind = 0"),
+            "{glass}"
+        );
+        let screens: Vec<&str> = glass.lines().filter(|l| l.starts_with("screen ")).collect();
+        assert_eq!(screens.len(), 12, "{glass}");
+        assert!(screens.iter().all(|l| l.ends_with(" equal")), "{glass}");
+        std::fs::remove_dir_all(d).ok();
+    }
+
+    /// A framebuffer that reads back another hash stops the run at the first screen, and what was measured is still saved.
+    #[test]
+    fn a_glass_that_reads_back_differently_stops_the_run_and_keeps_what_was_measured() {
+        let other = (
+            "| sha256sum",
+            "0000000000000000000000000000000000000000000000000000000000000000  -",
+        );
+        let (t, d) = the_guided_try_on("drawn-over", &RIGHT, Some(other));
+        up_to_the_asks(&t);
+        let e = t.author_is_guided_on_the_glass()().unwrap_err();
+        assert!(e.contains("does not own the glass"), "{e}");
+        let glass = std::fs::read_to_string(d.join("out/glass.txt")).unwrap();
+        let last = glass.lines().last().unwrap();
+        assert!(
+            last.starts_with("screen 1: sent ") && last.ends_with(" DIFFERENT"),
+            "{glass}"
+        );
+        assert!(d.join("out/guided.txt").exists());
         std::fs::remove_dir_all(d).ok();
     }
 

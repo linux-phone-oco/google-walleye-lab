@@ -36,6 +36,7 @@ pub mod rw_write;
 pub mod settings;
 pub mod slpi_boot;
 pub mod touch;
+pub mod touch_glass;
 pub mod touch_guided;
 pub mod touch_words;
 pub mod transport;
