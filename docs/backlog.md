@@ -19123,4 +19123,4 @@ Proof
 : WALLEYE_BOOT_IMAGE=touch-composed bin/attended check passes touch-events-on-z21 (it fails today at ask 13)
 
 Rank
-: 20
+: 11
