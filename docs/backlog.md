@@ -18837,7 +18837,7 @@ Status
 : in-progress
 
 Note
-: Run 28 on proven-2: release exact, wake_lock file exists. Repacked 2026-12-02 (item walleye-proven-2-repack-awake-and-mark, done): root.tar.gz 3cf1265f has health/awake, console/readable and health.env COMPOSED_KERNEL_MARK=-proven-; device.toml declares composed_kernel_mark. Left: one keeper root run on proven-2 (WALLEYE_BOOT_IMAGE=proven-2); composed-base (lpoco-health's), awake-wakelock-held, awake-service-active and console-readable should pass.
+: Run 28 on proven-2: release exact, wake_lock file exists. Run 32 (2026-12-03, PR 1821, research walleye-proven-2-root-run-32-composed-base-passes): proven/2's repacked root a5b24525 has composed-base, awake-wakelock-held, awake-service-active and console-readable pass - the phone half of the proof is met, no further boot needed. Left (build, no phone): topic/walleye-pm-wakelocks becomes known-good with run 32's health (lpoco bringup kernel propose / the known-good record, as proven/1's parts were), then the item is done.
 
 Blocked by
 : walleye-proven-parts-name-their-runs
@@ -18849,7 +18849,7 @@ Opened
 : 2026-12-02
 
 Needs
-: phone
+: build
 
 Proof
 : keeper's root run on image proven-2 (WALLEYE_BOOT_IMAGE=proven-2): composed-base and awake-wakelock-held pass; then topic/walleye-pm-wakelocks becomes known-good with that run
