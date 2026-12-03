@@ -5870,3 +5870,31 @@ Research
 
 Tracked by
 : walleye-ufs-on-the-base-stage-go
+
+
+<a id="2026-12-03-ufs-step-2-waits-on-the-host-lease-not-on-a"></a>
+### 2026-12-03-ufs-step-2-waits-on-the-host-lease-not-on-a
+
+Date
+: 2026-12-03
+
+Brief
+: UFS step 2 waits on the host lease, not on a shorter health settle: no OpenRC-only conf.d interim
+
+Decision
+: walleye-ufs-step-2-prepared no longer waits on walleye-suite-reports-well-before-the-restart; it waits on walleye-ram-boot-held-by-a-host-lease, which removes the 180 s race whatever the settle is. The settle item stays open, waiting on lab-tools' lpoco-health-settle-declared-by-the-device; no etc/conf.d/lpoco-health interim.
+
+Why
+: #1872 read the late report: lpoco-health's 120 s default settle. A conf.d file is OpenRC-only (osfact refuses it for Debian) - a one-off; running step 2 on a 21 s margin is a race. The lease (the author's turn 2026-12-04) answers the root cause: the root's time is the host's, not a fixed 180 s.
+
+Rejected
+: conf.d interim (one-off, OpenRC-only); step 2 on the 21 s margin (a race for a write step)
+
+About
+: walleye-bootimage
+
+Scope
+: walleye lane
+
+Tracked by
+: walleye-ram-boot-held-by-a-host-lease
