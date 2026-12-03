@@ -267,10 +267,7 @@ impl Pmic {
             let s = t.read_state()?;
             let know = judge_type(&s)?;
             t.facts.borrow_mut().know = Some(know);
-            // hold the init's own 180 s restart (it waits while /tmp/hold exists) while the author reads the next prompt
-            t.lab
-                .shell(10)?
-                .run("touch /tmp/hold", Duration::from_secs(10))?;
+            // the init's own 180 s restart is held by the runner before the next prompt: [images.wdt1-a] self_reboot_hold
             t.note(format!(
                 "{} watchdog probed; S2 type {} ({}); firmware type {}",
                 s.pmic,

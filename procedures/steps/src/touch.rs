@@ -116,7 +116,7 @@ struct Facts {
     window: u64,
     /// when the reader was started (the guided test ends before its window does)
     started: Option<Instant>,
-    /// the phone's uptime when it was read, and when: the window is cut again after the call to the author has waited
+    /// the phone's uptime when it was read, and when: the window is cut again at the reader's start, for the steps run since
     uptime_read: Option<(u64, Instant)>,
 }
 
@@ -318,7 +318,7 @@ impl Touch {
                 Ok(())
             } else {
                 Err(format!(
-                    "the window would be {} s (less than {} s): the author is not asked; the phone restarts by itself at {} s of uptime",
+                    "the window would be {} s (less than {} s): the touches are not asked for; the phone restarts by itself at {} s of uptime",
                     f.window, t.s.min_window, SELF_REBOOT_S
                 ))
             }
@@ -343,7 +343,7 @@ impl Touch {
         }
     }
 
-    /// What the call to the author's phone says before the reader starts: the test is coming, about when, and what comes first on the
+    /// What the call to the author's phone says before the phone leaves Android: the test is coming, about when, and what comes first on the
     /// glass (the attended library's prompt, answered `ok` when the phone is in his hand).
     pub fn coming_text(&self) -> String {
         guided::coming_text(guided::ASKS.len(), self.s.step_timeout)
@@ -357,12 +357,12 @@ impl Touch {
             *t.taps.borrow_mut() = Some(rx);
             let mut f = t.facts.borrow_mut();
             f.started = Some(Instant::now());
-            // the author may have taken a while to answer the call: the phone restarts at its own time, so the window is cut again
+            // the steps since the uptime was read took their time: the phone restarts at its own time, so the window is cut again
             if let Some((uptime, at)) = f.uptime_read {
                 f.window = window_for(uptime + at.elapsed().as_secs(), t.s.window);
                 if f.window < t.s.min_window {
                     return Err(format!(
-                        "after the wait for the author the window is {} s (less than {} s): the phone restarts by itself at {} s of uptime",
+                        "at the reader's start the window is {} s (less than {} s): the phone restarts by itself at {} s of uptime",
                         f.window, t.s.min_window, SELF_REBOOT_S
                     ));
                 }
@@ -686,7 +686,7 @@ mod walkthrough {
         t.dmesg_is_saved()().unwrap();
         t.touch_device_is_listed()().unwrap();
         let e = t.window_is_long_enough()().unwrap_err();
-        assert!(e.contains("the author is not asked"), "{e}");
+        assert!(e.contains("the touches are not asked for"), "{e}");
         std::fs::remove_dir_all(d).ok();
     }
 }
@@ -754,7 +754,7 @@ mod guided_walkthrough {
         (40, 900, 1040, 920),
     ];
 
-    /// Read from the entry file itself: the guided steps, in the order that asks only after EVENTS-READY, and the way back last.
+    /// Read from the entry file itself: the call to the author before the phone leaves Android (never inside the image's own 180 s: lpoco-attended 0.47.27 refuses an ask there without a declared hold), the glass asking only after EVENTS-READY, and the way back last.
     #[test]
     fn the_entry_asks_after_the_reader_is_ready_and_leaves_last() {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../procedures/");
@@ -762,6 +762,8 @@ mod guided_walkthrough {
         let at = |w: &str| real.find(w).unwrap_or_else(|| panic!("{w}"));
         let order = [
             "coming_text",
+            "phone_is_in_fastboot",
+            "steps::phone_ready",
             "guided_reader_is_started",
             "reader_shows_events_ready",
             "author_is_guided_on_the_glass",

@@ -18974,10 +18974,10 @@ Go until
 ### Images with a self_reboot_window declare self_reboot_hold, so lpoco-attended 0.47.27 sends the hold before an ask inside the window
 
 Status
-: open
+: done
 
 Note
-: From orchestration 2026-12-03 (lab-tools #741): 0.47.27's dry run refuses an ask inside a self_reboot_window without a declared hold. device.toml declares the window on touch-composed, proven-1, proven-2, modem and the osfact display image. Read first whether build/initramfs-osfact-display/init honours /tmp/hold (init-late does); if not, the init change is part of this, or the ask moves before the boot. Take the pin bump with it (rhizoid's PR or the next chore(deps)).
+: Done 2026-12-03 (builder): wdt1-a, wdt1-b, pon-read declare window and hold (init-wdt1 honours /tmp/hold); pmic.rs's hand-sent hold removed; the composed and modem images' inits have no hold, so they declare none and the guided touch test calls the author before the phone leaves Android (decision 2026-12-03-walleye-a-hold-is-declared-only-where-the-init-has-it). Proof: reboot_hold tests (failing first: wdt1-a had no window), bin/attended check failing first at the PMIC ask 10 with the window alone and at touch-guided ask 11 with WALLEYE_BOOT_IMAGE=touch-composed, passing after for the default image and touch-composed, proven-1, proven-2. The pin was already 0.47.27 (#1819). Follow-up: walleye-touch-events-ask-outside-the-window.
 
 About
 : walleye-bootimage
@@ -19099,3 +19099,28 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-touch-events-ask-outside-the-window"></a>
+### touch-events-on-z21 with a composed image: its ask (swipe until the reader window closes) falls inside the image's self_reboot_window
+
+Status
+: open
+
+Note
+: From walleye-images-declare-self-reboot-hold (2026-12-03): on z21 (no window declared) the check passes; with WALLEYE_BOOT_IMAGE=touch-composed, proven-1 or proven-2 lpoco-attended 0.47.27 refuses ask 13, rightly - those inits have no hold. Either the ask becomes a bounded wait for the reader (no person's answer), or the procedure is retired for the guided one. Also open: z21's own init (z14's) restarts at 180 s and [images.z21] declares no window; reboot_hold::INITS takes it when it does.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: WALLEYE_BOOT_IMAGE=touch-composed bin/attended check passes touch-events-on-z21 (it fails today at ask 13)
+
+Rank
+: 20

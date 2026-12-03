@@ -5702,3 +5702,31 @@ Scope
 
 Tracked by
 : walleye-check-device-toml-new-image-complete
+
+
+<a id="2026-12-03-walleye-a-hold-is-declared-only-where-the-init-has-it"></a>
+### 2026-12-03-walleye-a-hold-is-declared-only-where-the-init-has-it
+
+Date
+: 2026-12-03
+
+Brief
+: An image declares self_reboot_hold only where its init keeps petting on /tmp/hold; built images are not rebuilt for it - a person is asked before their boot
+
+Decision
+: wdt1-a, wdt1-b and pon-read (init-wdt1, whose petter goes on while /tmp/hold exists) declare self_reboot_window = 180 and self_reboot_hold = touch /tmp/hold; pmic.rs no longer sends the hold by hand. touch-composed, proven-1, proven-2, osfact-display-nfc and modem run inits with no hold (build/initramfs-osfact-display/init, build/initramfs-slpi/init) and declare none: the guided touch test calls the author before the phone leaves Android. procedures/steps/src/reboot_hold.rs reads each image's petter loop from its init and holds device.toml to it. The next image built from those inits may take init-wdt1's loop line and then declare the hold.
+
+Why
+: lpoco-attended 0.47.27 (lab-tools #737, #741) sends a declared hold before an ask inside the window and refuses the ask where none is declared; a hold the init ignores would let the phone restart under the answer (run 30). The proven images are known-good by their runs (25, 32): a new ramdisk makes a new, never-booted image. Precedent: decision 2026-11-24-walleye-ufs-procedure-fits-the-image-not-the-image-the-procedure.
+
+Rejected
+: Adding the hold line to the osfact-display and slpi inits now: every image packed from them (slpi, nfc, osfact-nfc, modem, osfact-display-nfc, touch-composed, proven-1, proven-2) would need a rebuild and a first boot, and tests/host compare their packed /init with these files. Declaring the hold on the composed images as they are: their init never reads /tmp/hold. A hold script that kills the petter and pets in its place: the petter's pid is not recorded and a closed watchdog fd may bite. The call after the boot with the window recut (as before): 0.47.27 refuses it, and run 30 lost its window to it.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-touch-guided-run-30-no-answer-glass-not-drawn
+
+Tracked by
+: walleye-images-declare-self-reboot-hold
