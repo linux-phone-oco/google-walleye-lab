@@ -19590,7 +19590,7 @@ Note
 : The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read.
 
 Blocked by
-: walleye-suite-reports-well-before-the-restart,walleye-ufs-topics-known-good-run-35
+: walleye-suite-reports-well-before-the-restart,walleye-ufs-topics-known-good-run-35,walleye-ram-boot-held-by-a-host-lease
 
 About
 : walleye-bootimage
@@ -19606,3 +19606,28 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-ram-boot-held-by-a-host-lease"></a>
+### A RAM boot of the composed base is held by a lease the host renews over usb0, not a fixed 180 s: the keeper reads the live system, and a quiet host or the hard limit still falls back to Android by itself
+
+Status
+: open
+
+Note
+: The author 2026-12-04 (turn recorded): 'why agents have to find this out like archeologist after the phone is already in android ? would it be beneficial for it to just boot into the composed image (prolong safety auto reboot or something) and remotely check the system, logs, states and so on ?'. Today: build/initramfs-osfact-display/init's petter subshell pets the SoC watchdog 90 x 2 s then reboot -f, and it outlives switch_root, so the root has 180 s (run 35's report came at ~150 s; #1872 found the service's 120 s settle). Build on what is there: init-late's /tmp/hold (a hold, no lease), lpoco-attended 0.47.27's self_reboot_hold, lab-tools' kernel-try-heartbeat (breadcrumbs to the ESP), lpoco-awake, the pmic watchdog topic; usb0 and ssh already answer on the proven root (runs 32-35). The safety stays: no renewal for N s, or the hard limit, and the phone falls back as now. Ahead of UFS step 2.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: host tests, failing first: the init's watchdog petter keeps petting while the lease's deadline (renewed by the host over ssh, e.g. one write of an uptime deadline) is ahead and the hard limit is not passed, and reboots within N s of the host going quiet or at the hard limit; the lease path is readable by the petter after switch_root; the install plan renews it while the keeper works and lets it lapse at the turn's end; lpoco-attended's self_reboot_hold or osfact's plan carries it as data, not a one-off; a keeper run shows the root live past 180 s with ssh, dmesg, rc-status read live, then the fallback to Android when the renewals stop
+
+Rank
+: 7
