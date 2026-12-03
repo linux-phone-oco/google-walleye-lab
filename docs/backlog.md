@@ -18887,10 +18887,10 @@ Rank
 ### The proven root's parts name the run that proved each (core, lab/usb-access, health/suite, lab/health: run 26; health/awake, console/readable: run 29), and the parts not yet proven on the base (nfc, modem, qcom/modem-userland) leave the proven pack until each comes in one at a time
 
 Status
-: in-progress
+: done
 
 Note
-: Builder 2026-12-03: host part landed with the repack: device.toml's [[composition]], osfact 0.31.0, proven/2's root repacked (rootfs e2cf1974, root.tar.gz a5b24525, boot.img unchanged). Left: one keeper root run (research walleye-proven-2-root-repacked-with-runs); done when composed-base passes.
+: proven by run 32 (research walleye-proven-2-root-run-32-composed-base-passes): on the phone the proven/2 repack (root.tar.gz a5b24525) has composed-base, awake-wakelock-held, awake-service-active and console-readable pass; host part landed by the builder 2026-12-03
 
 About
 : walleye-bootimage

@@ -14053,3 +14053,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-0445-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-03
+
+Done
+: walleye-keeper run 32, item walleye-proven-parts-name-their-runs: osfact 0.31.0 install now with the kept proven/2 pack from RAM; composed-base, awake-wakelock-held, awake-service-active, console-readable and kernel-from-proven-list pass; 10 of 39 failing (unproven parts and root-has-room on tmpfs); item done. Phone on Android slot b, stock kept, nothing flashed, adb device, battery 4346 mV. Suite not read: no login.
+
+Considered
+: next: walleye-proven-2-release-mark-and-wakelocks is unblocked (its proof - composed-base and awake-wakelock-held on proven-2 - is what run 32 shows; the coordinator or next keeper marks it and the topic known-good); root-has-room on a tmpfs root stays a lab-tools gap; no bring-up step claimed for run 32
+
+About
+: walleye-bootimage
