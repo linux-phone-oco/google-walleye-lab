@@ -14320,3 +14320,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-2030-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-03
+
+Done
+: walleye-keeper run 34, item walleye-kernel-takes-q6afe-clk-vote-fix: osfact 0.31.0 install now with the kept proven/3 pack from RAM; release 7.3.0-proven-3, composed-base pass on int/walleye/proven/v7.3/3, kernel-from-proven-list, both awake checks and console-readable pass; 10 of 39 failing (unproven parts and root-has-room on tmpfs). The same run read dnsmasq as user dnsmasq on the root: item walleye-usb-access-drops-dnsmasq-user-root done too (research walleye-proven-3-root-run-34-composed-base-passes). Phone on Android slot b, stock kept, nothing flashed, adb device, battery 4378 mV, idle-android pass. Suite not read: no login. No go was open on either item, none to close; no bring-up step claimed.
+
+Considered
+: next: a builder's - the q6afe entry of [lists.proven] written known-good with run 34 (tested_commit 355b7ba00fde), tests/host/proven-2-image.sh retired or reading its own seven, the [images.proven-3] comment no longer 'not booted'; not known yet: whether the root's dnsmasq serves a new lease (the host kept the ramdisk's), and why rc-status reads the lpoco-health one-shot as crashed (run 32 too)
+
+About
+: walleye-bootimage

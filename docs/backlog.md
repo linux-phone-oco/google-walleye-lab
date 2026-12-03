@@ -18550,10 +18550,10 @@ Rank
 ### parts/lab/usb-access drops dnsmasq's user=root (and any [[link_list]] glue) now that package scripts run under qemu-user
 
 Status
-: open
+: done
 
 Note
-: Host part landed 2026-12-03 (#1835). Its phone proof is read in proven/3's keeper run (walleye-kernel-takes-q6afe-clk-vote-fix): proven/3's root carries the part without user=root. The keeper closes this item with that run's reading; nothing else to build.
+: proven by walleye-keeper run 34 (research walleye-proven-3-root-run-34-composed-base-passes) on proven/3's root (8c3e20bb): usb0 172.16.43.1, the host at 172.16.43.2 reached the root by ssh, ps shows dnsmasq as user dnsmasq (CapEff 0000000000003000), /var/lib/misc/dnsmasq.leases dnsmasq:dnsmasq, no user=root in etc/conf.d/dnsmasq. The host's lease was the ramdisk's, given before the switch; the root's dnsmasq wrote no lease in the run: that it serves a new lease is not known yet.
 
 Blocked by
 : walleye-kernel-takes-q6afe-clk-vote-fix
@@ -19136,10 +19136,10 @@ Rank
 ### walleye's kernel takes the q6afe clk-vote fix (CVE-2026-142824, stable 7.3.4 4322459cc7a1): the next proven tag rebases on v7.3.4 or carries the commit
 
 Status
-: open
+: done
 
 Note
-: Coordinator 2026-12-03: the same keeper run proves walleye-usb-access-drops-dnsmasq-user-root - proven/3's root (8c3e20bb) has no user=root in etc/conf.d/dnsmasq (read on the lab); read dnsmasq's process user and the usb0 lease in that run and close both items. After it: q6afe known-good with tested_commit 355b7ba00fde; proven-2-image.sh counts only tag /2's seven. 2026-12-03 (builder; research walleye-proven-3-image-built): BUILT - lpoco-bringup 0.59.38 (pin bumped in this change, no mover PR was open) assembled int/walleye/proven/v7.3/3 with --records docs:lab; the tag is /2 plus the one q6afe patch (patch-id b12efdbc3cd9 = stable 4322459cc7a1), published; [images.proven-3] boot.img 4d03cade, root.tar.gz 8c3e20bb, [layer.kernel] tag /3, tests/host/proven-3-image.sh passes. LEFT, the keeper's: one root run of proven-3 (WALLEYE_BOOT_IMAGE=proven-3 bin/attended run proven-1-health-on-the-pixel-2, root ~/Projects/walleye-build/proven-3/pack) showing composed-base pass; then the q6afe entry of [lists.proven] is written known-good with that run and its tested_commit 355b7ba00fde, and tests/host/proven-2-image.sh (it wants every tested_commit in the tag /2) retires or reads only its own seven. Earlier: the fix is carried, not a base move (research walleye-proven-3-carries-q6afe-fix); mind kernel-assemble-same-tree-no-new-tag (docs #1227).
+: proven by walleye-keeper run 34 (research walleye-proven-3-root-run-34-composed-base-passes): the root run of [images.proven-3] shows composed-base pass on int/walleye/proven/v7.3/3 and kernel release 7.3.0-proven-3. Left, a builder's: the q6afe entry of [lists.proven] written known-good with run 34 and tested_commit 355b7ba00fde; tests/host/proven-2-image.sh retires or reads only its own seven; device.toml's [images.proven-3] comment still says not booted.
 
 About
 : walleye-bootimage

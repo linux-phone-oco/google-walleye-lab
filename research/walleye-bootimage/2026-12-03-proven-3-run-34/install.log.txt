@@ -1,0 +1,332 @@
+[    0.0 s] > host once: fastboot -s {serial} getvar product (up to 5 s)
+[    5.0 s] < host once failed: fastboot did not end within 5 s
+[    5.0 s] > host once: adb -s {serial} get-state (up to 5 s)
+[    5.2 s] < host once ended with status 0
+[    5.2 s] > host once: adb -s {serial} reboot bootloader (up to 10 s)
+[   10.6 s] < host once ended with status 0
+[   10.6 s] > host: fastboot -s {serial} getvar product (up to 60 s)
+[   17.8 s] < host ended with status 0
+[   17.8 s] > fastboot boot /home/mll/Projects/walleye-build/proven-3/pack/boot.img
+[   18.8 s] < boot ended
+[   18.8 s] > connect (up to 60 s)
+[   36.3 s] < connect answered
+[   36.3 s] > rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   36.4 s] < (up to 5 s) shell status 0
+[   36.4 s] < ~ # rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   36.4 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   36.4 s] > ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </dev/null > /dev/null 2>&1 &
+[   36.4 s] < (up to 5 s) shell status 0
+[   36.4 s] < ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </de
+[   36.4 s] < v/null > /dev/null 2>&1 &
+[   36.4 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   36.4 s] > send /home/mll/Projects/walleye-build/proven-3/pack/root.tar.gz to port 9001 (up to 60 s)
+[   36.8 s] < send 14151407 bytes
+[   36.8 s] > cat /tmp/root.tar.gz.status
+[   36.9 s] < (up to 5 s) shell status 1
+[   36.9 s] < cat /tmp/root.tar.gz.status
+[   36.9 s] < cat: can't open '/tmp/root.tar.gz.status': No such file or directory
+[   36.9 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   37.9 s] > cat /tmp/root.tar.gz.status
+[   37.9 s] < (up to 5 s) shell status 0
+[   37.9 s] < [1]+  Done                       (nc -l -p 9001 1>/tmp/root.tar.gz; echo ${?} 1>/tmp/root.tar.gz.status)
+[   37.9 s] < ~ # cat /tmp/root.tar.gz.status
+[   37.9 s] < 0
+[   37.9 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   37.9 s] > sha256sum /tmp/root.tar.gz
+[   39.1 s] < (up to 60 s) shell status 0
+[   39.1 s] < ~ # sha256sum /tmp/root.tar.gz
+[   39.1 s] < 8c3e20bbbd89d2339b1199ca6fb88fcddad78a874638c5d67ce4e89b8d145658  /tmp/root.tar.gz
+[   39.1 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   39.1 s] > mkdir -p /mm
+[   39.2 s] < (up to 60 s) shell status 0
+[   39.2 s] < mkdir -p /mm
+[   39.2 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   39.2 s] > mountpoint -q /mm
+[   39.2 s] < (up to 10 s) shell status 1
+[   39.2 s] < mountpoint -q /mm
+[   39.2 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   39.2 s] > mount -t tmpfs -o size=400m tmpfs /mm
+[   39.3 s] < (up to 60 s) shell status 0
+[   39.3 s] < mount -t tmpfs -o size=400m tmpfs /mm
+[   39.3 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   39.3 s] > gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   43.6 s] < (up to 60 s) shell status 0
+[   43.6 s] < gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   43.6 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   43.6 s] > rm -f /tmp/root.tar.gz
+[   43.7 s] < (up to 60 s) shell status 0
+[   43.7 s] < rm -f /tmp/root.tar.gz
+[   43.7 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   43.7 s] > setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   43.7 s] < (up to 60 s) shell status 0
+[   43.7 s] < setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   43.7 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   43.7 s] > connect to the root over ssh (up to 60 s)
+[   55.1 s] < connect root answered
+[   55.1 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---dnsmasq-ps; ps -o pid,user,args | grep [d]nsmasq; echo ---dnsmasq-caps; for p in $(pidof dnsmasq); do grep Cap /proc/$p/status; done; echo ---dnsmasq-conf; cat /etc/conf.d/dnsmasq; echo ---leases; ls -ln /var/lib/misc/dnsmasq.leases; ls -l /var/lib/misc/dnsmasq.leases; cat /var/lib/misc/dnsmasq.leases; echo ---usb0; ip -4 addr show usb0; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[   96.0 s] < (up to 60 s) ssh status 1
+[   96.0 s] < ---waited 40 s
+[   96.0 s] < ---rc-status
+[   96.0 s] < Runlevel: sysinit
+[   96.0 s] <  udev                                                              [  started  ]
+[   96.0 s] <  udev-trigger                                                      [  started  ]
+[   96.0 s] <  udev-settle                                                       [  started  ]
+[   96.0 s] < Runlevel: shutdown
+[   96.0 s] < Runlevel: nonetwork
+[   96.0 s] < Runlevel: default
+[   96.0 s] <  udev-postmount                                                    [  started  ]
+[   96.0 s] <  dbus                                                              [  started  ]
+[   96.0 s] <  dnsmasq                                                           [  started  ]
+[   96.0 s] <  sshd                                                              [  started  ]
+[   96.0 s] <  lpoco-awake                                           [  started 00:00:47 (0) ]
+[   96.0 s] <  lpoco-console-scale                                               [  started  ]
+[   96.0 s] <  lpoco-health                                                      [  started  ]
+[   96.0 s] < Runlevel: boot
+[   96.0 s] <  networking                                                        [  started  ]
+[   96.0 s] < Dynamic Runlevel: hotplugged
+[   96.0 s] < Dynamic Runlevel: needed/wanted
+[   96.0 s] <  sysfs                                                             [  started  ]
+[   96.0 s] <  devfs                                                             [  started  ]
+[   96.0 s] <  fsck                                                              [  started  ]
+[   96.0 s] <  root                                                              [  started  ]
+[   96.0 s] <  localmount                                                        [  started  ]
+[   96.0 s] <  hostname                                                          [  started  ]
+[   96.0 s] < Dynamic Runlevel: manual
+[   96.0 s] < ---lpoco-health
+[   96.0 s] <  * status: started
+[   96.0 s] < ---boot-log
+[   96.0 s] < ---latest
+[   96.0 s] < ---uname
+[   96.0 s] < 7.3.0-proven-3
+[   96.0 s] < ---dnsmasq-ps
+[   96.0 s] <   785 dnsmasq  /usr/sbin/dnsmasq --keep-in-foreground --pid-file= --conf-file=/etc/dnsmasq.conf
+[   96.0 s] <   919 root     sh -c test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---dnsmasq-ps; ps -o pid,user,args | grep [d]nsmasq; echo ---dnsmasq-caps; for p in $(pidof dnsmasq); do grep Cap /proc/$p/status; done; echo ---dnsmasq-conf; cat /etc/conf.d/dnsmasq; echo ---leases; ls -ln /var/lib/misc/dnsmasq.leases; ls -l /var/lib/misc/dnsmasq.leases; cat /var/lib/misc/dnsmasq.leases; echo ---usb0; ip -4 addr show usb0; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }
+[   96.0 s] < ---dnsmasq-caps
+[   96.0 s] < CapInh:	0000000000000000
+[   96.0 s] < CapPrm:	0000000000003000
+[   96.0 s] < CapEff:	0000000000003000
+[   96.0 s] < CapBnd:	000001ffffffffff
+[   96.0 s] < CapAmb:	0000000000000000
+[   96.0 s] < ---dnsmasq-conf
+[   96.0 s] < # Configuration for /etc/init.d/dnsmasq
+[   96.0 s] < # Path to the dnsmasq configuration file.
+[   96.0 s] < #cfgfile="/etc/dnsmasq.conf"
+[   96.0 s] < # Location where to store DHCP leases (sets --dhcp-leasefile).
+[   96.0 s] < #leasefile="/var/lib/misc/$RC_SVCNAME.leases"
+[   96.0 s] < # Whether to automatically set up a network bridge when the init script is
+[   96.0 s] < # a symlink with suffix (e.g. /etc/init.d/dnsmasq.br0).
+[   96.0 s] < #setup_bridge=yes
+[   96.0 s] < # Additional setup command (runs before starting dnsmasq)
+[   96.0 s] < # This can be an external command or a function defined here.
+[   96.0 s] < # Service will not start if this command fails.
+[   96.0 s] < #setup_command=
+[   96.0 s] < # User and group to change to after startup.
+[   96.0 s] < #user="dnsmasq"
+[   96.0 s] < #group="dnsmasq"
+[   96.0 s] < # Additional options to pass to the dnsmasq.
+[   96.0 s] < # See the dnsmasq(8) man page for more information.
+[   96.0 s] < #command_args=
+[   96.0 s] < # Uncomment to run with process supervisor.
+[   96.0 s] < # supervisor=supervise-daemon
+[   96.0 s] < ---leases
+[   96.0 s] < -rw-r--r--    1 102      103              0 Jan  1 00:00 /var/lib/misc/dnsmasq.leases
+[   96.0 s] < -rw-r--r--    1 dnsmasq  dnsmasq          0 Jan  1 00:00 /var/lib/misc/dnsmasq.leases
+[   96.0 s] < ---usb0
+[   96.0 s] < 2: usb0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000
+[   96.0 s] <     inet 172.16.43.1/24 brd 172.16.43.255 scope global usb0
+[   96.0 s] <        valid_lft forever preferred_lft forever
+[   96.0 s] < ---end
+[   96.0 s] < cat: can't open '/var/lib/lpoco-health/latest.jsonl': No such file or directory
+[   97.0 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---dnsmasq-ps; ps -o pid,user,args | grep [d]nsmasq; echo ---dnsmasq-caps; for p in $(pidof dnsmasq); do grep Cap /proc/$p/status; done; echo ---dnsmasq-conf; cat /etc/conf.d/dnsmasq; echo ---leases; ls -ln /var/lib/misc/dnsmasq.leases; ls -l /var/lib/misc/dnsmasq.leases; cat /var/lib/misc/dnsmasq.leases; echo ---usb0; ip -4 addr show usb0; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[  137.8 s] < (up to 60 s) ssh status 1
+[  137.8 s] < ---waited 40 s
+[  137.8 s] < ---rc-status
+[  137.8 s] < Runlevel: sysinit
+[  137.8 s] <  udev                                                              [  started  ]
+[  137.8 s] <  udev-trigger                                                      [  started  ]
+[  137.8 s] <  udev-settle                                                       [  started  ]
+[  137.8 s] < Runlevel: shutdown
+[  137.8 s] < Runlevel: nonetwork
+[  137.8 s] < Runlevel: default
+[  137.8 s] <  udev-postmount                                                    [  started  ]
+[  137.8 s] <  dbus                                                              [  started  ]
+[  137.8 s] <  dnsmasq                                                           [  started  ]
+[  137.8 s] <  sshd                                                              [  started  ]
+[  137.8 s] <  lpoco-awake                                           [  started 00:01:29 (0) ]
+[  137.8 s] <  lpoco-console-scale                                               [  started  ]
+[  137.8 s] <  lpoco-health                                                      [  started  ]
+[  137.8 s] < Runlevel: boot
+[  137.8 s] <  networking                                                        [  started  ]
+[  137.8 s] < Dynamic Runlevel: hotplugged
+[  137.8 s] < Dynamic Runlevel: needed/wanted
+[  137.8 s] <  sysfs                                                             [  started  ]
+[  137.8 s] <  devfs                                                             [  started  ]
+[  137.8 s] <  fsck                                                              [  started  ]
+[  137.8 s] <  root                                                              [  started  ]
+[  137.8 s] <  localmount                                                        [  started  ]
+[  137.8 s] <  hostname                                                          [  started  ]
+[  137.8 s] < Dynamic Runlevel: manual
+[  137.8 s] < ---lpoco-health
+[  137.8 s] <  * status: started
+[  137.8 s] < ---boot-log
+[  137.8 s] < ---latest
+[  137.8 s] < ---uname
+[  137.8 s] < 7.3.0-proven-3
+[  137.8 s] < ---dnsmasq-ps
+[  137.8 s] <   785 dnsmasq  /usr/sbin/dnsmasq --keep-in-foreground --pid-file= --conf-file=/etc/dnsmasq.conf
+[  137.8 s] <   996 root     sh -c test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---dnsmasq-ps; ps -o pid,user,args | grep [d]nsmasq; echo ---dnsmasq-caps; for p in $(pidof dnsmasq); do grep Cap /proc/$p/status; done; echo ---dnsmasq-conf; cat /etc/conf.d/dnsmasq; echo ---leases; ls -ln /var/lib/misc/dnsmasq.leases; ls -l /var/lib/misc/dnsmasq.leases; cat /var/lib/misc/dnsmasq.leases; echo ---usb0; ip -4 addr show usb0; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }
+[  137.8 s] < ---dnsmasq-caps
+[  137.8 s] < CapInh:	0000000000000000
+[  137.8 s] < CapPrm:	0000000000003000
+[  137.8 s] < CapEff:	0000000000003000
+[  137.8 s] < CapBnd:	000001ffffffffff
+[  137.8 s] < CapAmb:	0000000000000000
+[  137.8 s] < ---dnsmasq-conf
+[  137.8 s] < # Configuration for /etc/init.d/dnsmasq
+[  137.8 s] < # Path to the dnsmasq configuration file.
+[  137.8 s] < #cfgfile="/etc/dnsmasq.conf"
+[  137.8 s] < # Location where to store DHCP leases (sets --dhcp-leasefile).
+[  137.8 s] < #leasefile="/var/lib/misc/$RC_SVCNAME.leases"
+[  137.8 s] < # Whether to automatically set up a network bridge when the init script is
+[  137.8 s] < # a symlink with suffix (e.g. /etc/init.d/dnsmasq.br0).
+[  137.8 s] < #setup_bridge=yes
+[  137.8 s] < # Additional setup command (runs before starting dnsmasq)
+[  137.8 s] < # This can be an external command or a function defined here.
+[  137.8 s] < # Service will not start if this command fails.
+[  137.8 s] < #setup_command=
+[  137.8 s] < # User and group to change to after startup.
+[  137.8 s] < #user="dnsmasq"
+[  137.8 s] < #group="dnsmasq"
+[  137.8 s] < # Additional options to pass to the dnsmasq.
+[  137.8 s] < # See the dnsmasq(8) man page for more information.
+[  137.8 s] < #command_args=
+[  137.8 s] < # Uncomment to run with process supervisor.
+[  137.8 s] < # supervisor=supervise-daemon
+[  137.8 s] < ---leases
+[  137.8 s] < -rw-r--r--    1 102      103              0 Jan  1 00:00 /var/lib/misc/dnsmasq.leases
+[  137.8 s] < -rw-r--r--    1 dnsmasq  dnsmasq          0 Jan  1 00:00 /var/lib/misc/dnsmasq.leases
+[  137.8 s] < ---usb0
+[  137.8 s] < 2: usb0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000
+[  137.8 s] <     inet 172.16.43.1/24 brd 172.16.43.255 scope global usb0
+[  137.8 s] <        valid_lft forever preferred_lft forever
+[  137.8 s] < ---end
+[  137.8 s] < cat: can't open '/var/lib/lpoco-health/latest.jsonl': No such file or directory
+[  138.8 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---dnsmasq-ps; ps -o pid,user,args | grep [d]nsmasq; echo ---dnsmasq-caps; for p in $(pidof dnsmasq); do grep Cap /proc/$p/status; done; echo ---dnsmasq-conf; cat /etc/conf.d/dnsmasq; echo ---leases; ls -ln /var/lib/misc/dnsmasq.leases; ls -l /var/lib/misc/dnsmasq.leases; cat /var/lib/misc/dnsmasq.leases; echo ---usb0; ip -4 addr show usb0; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[  178.7 s] < (up to 60 s) ssh status 0
+[  178.7 s] < ---waited 39 s
+[  178.7 s] < ---rc-status
+[  178.7 s] < Runlevel: sysinit
+[  178.7 s] <  udev                                                              [  started  ]
+[  178.7 s] <  udev-trigger                                                      [  started  ]
+[  178.7 s] <  udev-settle                                                       [  started  ]
+[  178.7 s] < Runlevel: shutdown
+[  178.7 s] < Runlevel: nonetwork
+[  178.7 s] < Runlevel: default
+[  178.7 s] <  udev-postmount                                                    [  started  ]
+[  178.7 s] <  dbus                                                              [  started  ]
+[  178.7 s] <  dnsmasq                                                           [  started  ]
+[  178.7 s] <  sshd                                                              [  started  ]
+[  178.7 s] <  lpoco-awake                                           [  started 00:02:09 (0) ]
+[  178.7 s] <  lpoco-console-scale                                               [  started  ]
+[  178.7 s] <  lpoco-health                                                      [  crashed  ]
+[  178.7 s] < Runlevel: boot
+[  178.7 s] <  networking                                                        [  started  ]
+[  178.7 s] < Dynamic Runlevel: hotplugged
+[  178.7 s] < Dynamic Runlevel: needed/wanted
+[  178.7 s] <  sysfs                                                             [  started  ]
+[  178.7 s] <  devfs                                                             [  started  ]
+[  178.7 s] <  fsck                                                              [  started  ]
+[  178.7 s] <  root                                                              [  started  ]
+[  178.7 s] <  localmount                                                        [  started  ]
+[  178.7 s] <  hostname                                                          [  started  ]
+[  178.7 s] < Dynamic Runlevel: manual
+[  178.7 s] < ---lpoco-health
+[  178.7 s] < ---boot-log
+[  178.7 s] < lpoco-health 19700101-000222: UNHEALTHY: 10 failing of 39 - kernel/root-has-room (/ is % full); wifi/wifi-interface (interface none); bluetooth/bt-controller (); haptics/vibrator (no force-feedback input device); nfc/nfc-device (no NFC device); usb-otg/usb-role (no USB role switch); camera-rear/image-sensor (image sensors bound: 0); camera-front/image-sensor (image sensors bound: 0); sensors/motion-and-light (IIO sensors: 0 (voltage meters not counted); through iio-sensor-proxy: none); sensors/proximity-reads (no proximity sensor exposed (iio-sensor-proxy has none)); evidence in /var/lib/lpoco-health/19700101-000222.evidence [conditions: no-modem, no-network]
+[  178.7 s] < ---latest
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"the partition under / () could not be measured","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"skip","run":"19700101-000222","shell":"none","test":"root-fills-its-partition"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"/ is % full","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"root-has-room"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"writing a file under /var","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"root-writable"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"0 oops, BUG or panic lines this boot","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"no-oops"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"0 warnings, all known","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"boot-warnings"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"no signal processor crashed this boot","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"no-processor-crashes"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"no unit failed but the known: none","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"no-failed-units"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"the manifest names no signal processors","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"skip","run":"19700101-000222","shell":"none","test":"remoteprocs"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"audio-speaker","detail":"the manifest names no sound card","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"skip","run":"19700101-000222","shell":"none","test":"sound-card"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"wifi","detail":"interface none","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"wifi-interface"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"modem-data","detail":"no ModemManager on the phone","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"skip","run":"19700101-000222","shell":"none","test":"modem-seen"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"bluetooth","detail":"","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"bt-controller"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"bluetooth","detail":"no bluetoothctl","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"skip","run":"19700101-000222","shell":"none","test":"bt-powered"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"display-panel","detail":"panel: connected","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"panel-connected"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"display-panel","detail":"brightness 255","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"backlight"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"touchscreen","detail":"\"Synaptics S3708AR\"","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"touch-device"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"haptics","detail":"no force-feedback input device","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"vibrator"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"display-panel","detail":"a row of tty1 is 2.7 mm tall (40 rows on 110 mm of 62x110 mm; at least 2.2 mm wanted)","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"console-readable"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"nfc","detail":"no NFC device","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"nfc-device"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"usb-otg","detail":"no USB role switch","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"usb-role"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"audio-headphone","detail":"the manifest says this phone has no jack","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"skip","run":"19700101-000222","shell":"none","test":"jack-detector"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"fingerprint","detail":"fingerprint reader devices: 1","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"reader-exposed"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"camera-rear","detail":"image sensors bound: 0","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"image-sensor"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"camera-front","detail":"image sensors bound: 0","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"image-sensor"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"sensors","detail":"IIO sensors: 0 (voltage meters not counted); through iio-sensor-proxy: none","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"motion-and-light"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"sensors","detail":"no proximity sensor exposed (iio-sensor-proxy has none)","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"fail","run":"19700101-000222","shell":"none","test":"proximity-reads"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"deep-sleep","detail":"the SoC's own sleep counters cannot be read (no qcom_stats cxsd or aosd); suspends this boot: 0","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"skip","run":"19700101-000222","shell":"none","test":"soc-sleeps"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"deep-sleep","detail":"not measured: no threshold in the manifest ([health] suspend_irq_max), and none is guessed","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"skip","run":"19700101-000222","shell":"none","test":"suspend-irq-quiet"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"deep-sleep","detail":"wake lock lpoco-awake in /sys/power/wake_lock: lpoco-awake","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"awake-wakelock-held"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"deep-sleep","detail":"lpoco-awake: active","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"awake-service-active"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"lab-pieces","detail":"/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh 126f046d363d46737bc4dd7cb1c5be9a2a273d70","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"piece-file:/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"lab-pieces","detail":"/usr/lib/lpoco-health/device/base/touch-axes.sh 1949f8ad1baf324880624cbd49566cdcbb1a0e48","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"piece-file:/usr/lib/lpoco-health/device/base/touch-axes.sh"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"lab-pieces","detail":"lpoco-health 0.59.38-r0","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"piece-package-lpoco-health"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"test-layer","detail":"which layer the phone booted is not known yet (running: no shell seen)","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"skip","run":"19700101-000222","shell":"none","test":"test-layer-quiet"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"kernel int/walleye/proven/v7.3/3; parts: console/readable core health/awake health/suite lab/health lab/usb-access","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"composed-base"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"kernel","detail":"release 7.3.0-proven-3 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"kernel-from-proven-list"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"touch","detail":"EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"base","outcome":"pass","run":"19700101-000222","shell":"none","test":"touch-axes"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"audio-speaker","detail":"no graphical session: the base alone","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"shell","outcome":"skip","run":"19700101-000222","shell":"none","test":"default-output"}
+[  178.7 s] < {"at":"1970-01-01T00:02:22Z","boot":"1d38f3f4-46c6-4f1d-8216-3867d27fad3a","booted":"unknown","component":"modem-data","detail":"no ModemManager","device":"google-walleye","kernel":"7.3.0-proven-3","layer":"telephony","outcome":"skip","run":"19700101-000222","shell":"none","test":"mobile-data"}
+[  178.7 s] < ---uname
+[  178.7 s] < 7.3.0-proven-3
+[  178.7 s] < ---dnsmasq-ps
+[  178.7 s] <   785 dnsmasq  /usr/sbin/dnsmasq --keep-in-foreground --pid-file= --conf-file=/etc/dnsmasq.conf
+[  178.7 s] <  1073 root     sh -c test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---dnsmasq-ps; ps -o pid,user,args | grep [d]nsmasq; echo ---dnsmasq-caps; for p in $(pidof dnsmasq); do grep Cap /proc/$p/status; done; echo ---dnsmasq-conf; cat /etc/conf.d/dnsmasq; echo ---leases; ls -ln /var/lib/misc/dnsmasq.leases; ls -l /var/lib/misc/dnsmasq.leases; cat /var/lib/misc/dnsmasq.leases; echo ---usb0; ip -4 addr show usb0; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }
+[  178.7 s] < ---dnsmasq-caps
+[  178.7 s] < CapInh:	0000000000000000
+[  178.7 s] < CapPrm:	0000000000003000
+[  178.7 s] < CapEff:	0000000000003000
+[  178.7 s] < CapBnd:	000001ffffffffff
+[  178.7 s] < CapAmb:	0000000000000000
+[  178.7 s] < ---dnsmasq-conf
+[  178.7 s] < # Configuration for /etc/init.d/dnsmasq
+[  178.7 s] < # Path to the dnsmasq configuration file.
+[  178.7 s] < #cfgfile="/etc/dnsmasq.conf"
+[  178.7 s] < # Location where to store DHCP leases (sets --dhcp-leasefile).
+[  178.7 s] < #leasefile="/var/lib/misc/$RC_SVCNAME.leases"
+[  178.7 s] < # Whether to automatically set up a network bridge when the init script is
+[  178.7 s] < # a symlink with suffix (e.g. /etc/init.d/dnsmasq.br0).
+[  178.7 s] < #setup_bridge=yes
+[  178.7 s] < # Additional setup command (runs before starting dnsmasq)
+[  178.7 s] < # This can be an external command or a function defined here.
+[  178.7 s] < # Service will not start if this command fails.
+[  178.7 s] < #setup_command=
+[  178.7 s] < # User and group to change to after startup.
+[  178.7 s] < #user="dnsmasq"
+[  178.7 s] < #group="dnsmasq"
+[  178.7 s] < # Additional options to pass to the dnsmasq.
+[  178.7 s] < # See the dnsmasq(8) man page for more information.
+[  178.7 s] < #command_args=
+[  178.7 s] < # Uncomment to run with process supervisor.
+[  178.7 s] < # supervisor=supervise-daemon
+[  178.7 s] < ---leases
+[  178.7 s] < -rw-r--r--    1 102      103              0 Jan  1 00:00 /var/lib/misc/dnsmasq.leases
+[  178.7 s] < -rw-r--r--    1 dnsmasq  dnsmasq          0 Jan  1 00:00 /var/lib/misc/dnsmasq.leases
+[  178.7 s] < ---usb0
+[  178.7 s] < 2: usb0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000
+[  178.7 s] <     inet 172.16.43.1/24 brd 172.16.43.255 scope global usb0
+[  178.7 s] <        valid_lft forever preferred_lft forever
+[  178.7 s] < ---end
+[  178.7 s] <  * status: crashed
+[  178.7 s] > ssh: sync; echo b > /proc/sysrq-trigger
+[  184.2 s] < (up to 10 s) ssh status 255
+[  184.2 s] > way back
+[  184.2 s] < way back sent
+[  184.2 s] > back on: adb -s {serial} get-state (up to 240 s)
+[  199.8 s] < back on answered

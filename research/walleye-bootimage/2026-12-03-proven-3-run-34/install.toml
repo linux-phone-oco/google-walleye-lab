@@ -1,0 +1,66 @@
+[install]
+device = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+after = "way-back"
+
+[install.connection]
+address = "172.16.43.1"
+shell_port = 23
+wait = 60
+
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+wait = 60
+
+[install.from_android]
+probe = ["adb", "-s", "{serial}", "get-state"]
+reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
+fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
+wait = 60
+
+[[install.image]]
+name = "boot"
+file = "/home/mll/Projects/walleye-build/proven-3/pack/boot.img"
+sha256 = "4d03cade2181ee29e3096650d0151101bff77c46ea2237d334fecb7e2cfb6ed4"
+
+[[install.image]]
+name = "root"
+file = "/home/mll/Projects/walleye-build/proven-3/pack/root.tar.gz"
+sha256 = "8c3e20bbbd89d2339b1199ca6fb88fcddad78a874638c5d67ce4e89b8d145658"
+compression = "gzip"
+
+[[install.step]]
+do = "boot-from-ram"
+write = "boot"
+via = "fastboot"
+
+[[install.step]]
+do = "push"
+write = "root"
+via = "network"
+port = 9001
+receive = "nc -l -p 9001"
+to = "/tmp/root.tar.gz"
+wait = 60
+
+[[install.step]]
+do = "enter"
+write = "root"
+via = "shell"
+how = "switch-root"
+root = "/mm"
+size_mib = 400
+command = "/sbin/init"
+check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---dnsmasq-ps; ps -o pid,user,args | grep [d]nsmasq; echo ---dnsmasq-caps; for p in $(pidof dnsmasq); do grep Cap /proc/$p/status; done; echo ---dnsmasq-conf; cat /etc/conf.d/dnsmasq; echo ---leases; ls -ln /var/lib/misc/dnsmasq.leases; ls -l /var/lib/misc/dnsmasq.leases; cat /var/lib/misc/dnsmasq.leases; echo ---usb0; ip -4 addr show usb0; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }'"
+check_wait = 300
+
+[install.way_back]
+via = "shell"
+do = "reboot"
+wait = 240
+command = "sync; echo b > /proc/sysrq-trigger"
+root_command = "sync; echo b > /proc/sysrq-trigger"
+back_on = ["adb", "-s", "{serial}", "get-state"]
