@@ -18034,11 +18034,8 @@ Status
 Note
 : 2026-12-03 (builder): first half done - tests/health/base/charger-online.sh and battery-capacity.sh with host selftests in CI (charger-online-selftest.sh, battery-capacity-selftest.sh, roots from the ufs-root, fg1 and Android captures). Second half not done: the proven kernel builds no charger driver, topic/walleye-fuel-gauge-rfc has no board enable or defconfig line, and its upstream-item row is this lab's while the proven topics' are docs' (research walleye-charger-fg-not-on-the-base-yet). The checks are not in parts/lab/health.toml yet: each enters the root with its part. Before: docs decision 2026-12-01-bringup-on-the-composed-base point 6; the charger rides topic/walleye-board's dts (node, battery, TPS61099 boost pin); then lpoco bringup kernel propose topic/walleye-fuel-gauge-rfc onto [lists.proven] with the next composed run's health csv.
 
-Waits
-: the coordinator: two kernel pieces before any propose (research walleye-charger-fg-not-on-the-base-yet) - a defconfig commit for CHARGER_QCOM_SMB2 and QCOM_SPMI_RRADC, and the fuel gauge's board enable with BATTERY_PMI8998_FG - and the assemble record check that reads one base
-
 Blocked by
-: walleye-proven-list
+: walleye-charger-defconfig-topic,walleye-fuel-gauge-board-enable
 
 About
 : walleye-bootimage
@@ -18790,7 +18787,7 @@ Status
 : open
 
 Note
-: osfact 0.36.0 (lab-tools #755): osfact check --distro FILE --index FILES refuses a package none of the given (unpacked, never fetched) indexes holds - walleye's Debian check can take trixie's indexes and ours. Lab-tools #753 (osfact 0.35.0, relayed by the Top 2026-12-03): osfact check with distributions/debian now refuses lab/usb-access - etc/conf.d/dnsmasq is read only by OpenRC; the part needs an init-neutral form before any Debian check or pack uses it (the Debian research's failing test, now caught by osfact itself). 2026-12-03 (builder, item walleye-usb-access-drops-dnsmasq-user-root): the part no longer writes etc/conf.d/dnsmasq and dnsmasq runs as its own user on any base, so osfact-debian-profile.sh passes step (1). Left: usb0's address on a Debian root (ifupdown named as a package, or a networkd file beside interfaces); the Debian pack itself is not known yet on the lab host, which has no mmdebstrap.
+: osfact 0.37.0 (lab-tools #757): a systemd root's composed units are switched on at build (systemctl --root preset on ours only, machine-id empty) - a host building walleye's Debian root needs systemctl. osfact 0.36.0 (lab-tools #755): osfact check --distro FILE --index FILES refuses a package none of the given (unpacked, never fetched) indexes holds - walleye's Debian check can take trixie's indexes and ours. Lab-tools #753 (osfact 0.35.0, relayed by the Top 2026-12-03): osfact check with distributions/debian now refuses lab/usb-access - etc/conf.d/dnsmasq is read only by OpenRC; the part needs an init-neutral form before any Debian check or pack uses it (the Debian research's failing test, now caught by osfact itself). 2026-12-03 (builder, item walleye-usb-access-drops-dnsmasq-user-root): the part no longer writes etc/conf.d/dnsmasq and dnsmasq runs as its own user on any base, so osfact-debian-profile.sh passes step (1). Left: usb0's address on a Debian root (ifupdown named as a package, or a networkd file beside interfaces); the Debian pack itself is not known yet on the lab host, which has no mmdebstrap.
 
 About
 : walleye-bootimage
@@ -19239,3 +19236,62 @@ Proof
 
 Rank
 : 12
+
+
+<a id="walleye-charger-defconfig-topic"></a>
+### A defconfig topic builds the charger's drivers (CHARGER_QCOM_SMB2, QCOM_SPMI_RRADC as modules) and the proven root carries them, so charger-online can pass on the base
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-03 (#1849, research walleye-charger-fg-not-on-the-base-yet): v7.3's defconfig and proven/2 have neither symbol - they were only in the retired build/walleye.config. One 'arm64: defconfig: Enable ...' commit on its own topic (as topic/walleye-pm-wakelocks), proposed onto [lists.proven] with the q6afe topic in proven/3.
+
+Waits
+: lab-tools kernel-assemble-record-check-reads-every-base (docs #1240): assemble refuses a list whose topics' rows live in two bases
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: kernel config check failing first on proven/2's config (neither symbol), passing on the topic's; the next proven tag carries the topic and its root the two modules; a keeper root run shows charger-online pass
+
+Rank
+: 10
+
+
+<a id="walleye-fuel-gauge-board-enable"></a>
+### The fuel gauge is enabled on walleye's board (&pmi8998_fg okay with the battery) and BATTERY_PMI8998_FG built, on top of topic/walleye-fuel-gauge-rfc
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-03 (#1849): topic/walleye-fuel-gauge-rfc is binding + driver + a disabled dtsi node; no topic enables it on the board or names its symbol, so proposing it alone proves nothing. Its upstream-item row is this lab's (FROMLIST).
+
+Waits
+: lab-tools kernel-assemble-record-check-reads-every-base (docs #1240): assemble refuses a list whose topics' rows live in two bases
+
+Blocked by
+: walleye-charger-defconfig-topic
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: dtbs_check and W=1 clean; the board dtb has the fg node okay; config check finds BATTERY_PMI8998_FG; a keeper root run shows battery-capacity pass
+
+Rank
+: 11
