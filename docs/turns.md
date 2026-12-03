@@ -144,3 +144,19 @@ Text
 
 About
 : walleye-bootimage
+
+
+<a id="2026-12-03-233649"></a>
+### 2026-12-03-233649
+
+At
+: 2026-12-03T23:36:49+01:00
+
+By
+: author
+
+Text
+: nice, i see the output on the screen. scale is right everything looks nice
+
+About
+: walleye-bootimage
