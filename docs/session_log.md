@@ -14176,3 +14176,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-q6afe-fix-stops-at-assemble"></a>
+### walleye: the q6afe fix is already carried; proven/3 stops at the assemble's record check
+
+Entry date
+: 2026-12-03
+
+Done
+: Took the first ready row. Read stable's 4322459cc7a1 from git.kernel.org (kept with its sha256) and found it patch-id-equal to topic/q6afe-clk-vote-packett's commit. Added the topic to [lists.proven] as trying and ran lpoco bringup kernel assemble proven: refused before rhizoid, with docs as records (1 missing) and with the lab (7 missing). Took the list edit back; recorded the finding and set the item waiting.
+
+Considered
+: Moving the proven base to v7.3.4 (one change for all topics, every stable fix): the graph's releases are mainline tags and the fork holds no stable tag, and it re-proves every part under a new tag line - a decision for orchestration and the lane, named in the report.
+
+Rejected
+: Running rhizoid assemble without lpoco's record check, a tad stand-in answering from both bases, or a second q6afe row in docs: each bends around the gap (practice 26), and the second makes two homes for one row.
+
+About
+: walleye-bootimage

@@ -19133,7 +19133,10 @@ Status
 : open
 
 Note
-: From the drift round 2026-12-03 (docs #1228, relayed by orchestration lab-tools #748): lore names the fix in stable 7.3.4. Walleye's proven tags are on v7.3. Read whether lpoco bringup's kernel base can move to v7.3.4 (one change for all topics) before cherry-picking; mind kernel-assemble-same-tree-no-new-tag (docs #1227).
+: 2026-12-03 (builder; research walleye-proven-3-carries-q6afe-fix): the fix is already carried - topic/q6afe-clk-vote-packett's one commit is patch-id-equal to stable 4322459cc7a1 - so proven/3 is the proven/2 list plus that topic (trying), not a base move (the graph's releases are mainline tags; the fork has no v7.3.4; a new base restarts the tag line under every proven part). STOPPED at the assemble: lpoco-bringup 0.59.34's record check reads one base's tad q carried; the seven proven topics' rows are docs', the q6afe row is this lab's, so it refuses with either. Not bent around (no bare rhizoid assemble, no second row). Once it assembles: build as proven/2 (research/walleye-bootimage/2026-12-02-proven-2, release 7.3.0-proven-3), [images.proven-3], [layer.kernel] tag /3, repack the root, tests/host/proven-3-image.sh, publish the tag, then a keeper root run for composed-base. Earlier note: from the drift round 2026-12-03 (docs #1228, lab-tools #748); mind kernel-assemble-same-tree-no-new-tag (docs #1227).
+
+Waits
+: lab-tools: lpoco bringup kernel assemble/propose check a list whose topics' upstream-item rows are in two bases (docs' OURS and the lab's FROMLIST), or the lane's word on where a carried series' row lives
 
 About
 : walleye-bootimage

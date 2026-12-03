@@ -12152,3 +12152,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-03-proven-2-run-32/
+
+
+<a id="walleye-proven-3-carries-q6afe-fix"></a>
+### walleye-proven-3-carries-q6afe-fix
+
+Date
+: 2026-12-03
+
+Brief
+: The q6afe fix of stable 7.3.4 (4322459cc7a1) is patch-id-equal to our carried topic; proven/3 carries the topic, but assemble refuses: its record check reads one base
+
+Question
+: Can walleye's proven kernel take the q6afe clk vote fix (CVE-2026-142824, stable 4322459cc7a1) by moving the base to v7.3.4, or by carrying the commit, and does the proven list assemble with it?
+
+Found
+: Read from the source: stable/linux.git holds 4322459cc7a1e27abca472064ea44b8beaa04eef (upstream f3c7bee984aa), in v7.3.4 (stable is at v7.3.6). Its patch and the one commit of the fork's topic/q6afe-clk-vote-packett (355b7ba00fde, FROMLIST, pushed) have the same git patch-id --stable, b12efdbc3cd9: the change is already carried, one file, sound/soc/qcom/qdsp6/q6afe.c. Moving the base is not the lab's change alone: the graph's kernel releases are torvalds/linux tags (rhizoid.graph.toml [[integration]] releases), topics sit on a stated mainline tag (MAP.md), the fork holds no v7.3.4 tag, and a base v7.3.4 starts a new tag line int/walleye/proven/v7.3.4/1 under every proven part - a structure decision, not tried. Carrying the topic on [lists.proven] is the lab's own way, but lpoco-bringup 0.59.34 kernel assemble proven refuses before rhizoid runs: its record check asks tad q carried of ONE base (--records), the seven proven topics' upstream-item rows are docs' (OURS) and q6afe-clk-vote-packett's is this lab's (FROMLIST, with the five other carried series of others), so with docs it lacks 1 and with the lab it lacks 7. How list ufs-off-upstream-tries (both kinds) was assembled on 2026-11-30 is not known. Nothing assembled, no tag, no image; kernel/topics.toml unchanged. The fix is not exercised by a proven image either way: audio is not a proven part and q6afe is not among the ramdisk's 17 modules.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-03-q6afe-fix/
