@@ -1,0 +1,56 @@
+composition: usr/share/osfact/composition, kernel int/walleye/proven/v7.3/2, 6 parts
+image: alpine parts: console/readable, core, health/awake, health/suite, lab/health, lab/usb-access
+kernel asks: topics [], config [build/walleye.config], overlays []
+health after the install: [console-readable]; firmware read from the phone: []
+build 1: install the packages into /home/mll/Projects/walleye-build/proven-2/pack/work/tree-1
+settled etc/machine-id
+enabled etc/runlevels/boot/networking
+enabled etc/runlevels/default/udev-postmount
+enabled etc/runlevels/default/dbus
+enabled etc/runlevels/default/sshd
+enabled etc/runlevels/sysinit/udev
+enabled etc/runlevels/sysinit/udev-trigger
+enabled etc/runlevels/sysinit/udev-settle
+enabled etc/runlevels/default/lpoco-console-scale
+enabled etc/runlevels/default/lpoco-awake
+enabled etc/runlevels/default/lpoco-health
+enabled etc/runlevels/default/dnsmasq
+wrote etc/lpoco-health/health.env
+wrote usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh
+wrote usr/lib/lpoco-health/device/base/touch-axes.sh
+wrote etc/network/interfaces
+wrote etc/dnsmasq.conf
+wrote etc/conf.d/dnsmasq
+wrote root/.ssh/authorized_keys
+wrote usr/share/osfact/composition
+build 1: make the ext4 image
+build 2: install the packages into /home/mll/Projects/walleye-build/proven-2/pack/work/tree-2
+settled etc/machine-id
+enabled etc/runlevels/boot/networking
+enabled etc/runlevels/default/udev-postmount
+enabled etc/runlevels/default/dbus
+enabled etc/runlevels/default/sshd
+enabled etc/runlevels/sysinit/udev
+enabled etc/runlevels/sysinit/udev-trigger
+enabled etc/runlevels/sysinit/udev-settle
+enabled etc/runlevels/default/lpoco-console-scale
+enabled etc/runlevels/default/lpoco-awake
+enabled etc/runlevels/default/lpoco-health
+enabled etc/runlevels/default/dnsmasq
+wrote etc/lpoco-health/health.env
+wrote usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh
+wrote usr/lib/lpoco-health/device/base/touch-axes.sh
+wrote etc/network/interfaces
+wrote etc/dnsmasq.conf
+wrote etc/conf.d/dnsmasq
+wrote root/.ssh/authorized_keys
+wrote usr/share/osfact/composition
+build 2: make the ext4 image
+built twice: equal
+rootfs.img sha256 e2cf1974c8e592026e59890be5aa7fc0a944563fbe2c3a30dc438c3ab7d0f4fc
+boot image: android-bootimg from /home/mll/Projects/walleye-build/proven-2/parts (kernel, ramdisk, qcom/msm8998-google-walleye.dtb) to /home/mll/Projects/walleye-build/proven-2/pack/boot.img
+boot.img sha256 eae9e94cc5210f2523173c593c8f8e1fed298e7c4f036cabac79a090ae35bfc6
+root image: gzip of /home/mll/Projects/walleye-build/proven-2/pack/work/tree-1.tar to /home/mll/Projects/walleye-build/proven-2/pack/root.tar.gz
+root.tar.gz sha256 a5b245256d299f5b7407380a4e88658a7c3aead3ad443a5c964c121ed6cc106a
+install plan: /home/mll/Projects/walleye-build/proven-2/pack/install.toml
+install: osfact install now --plan /home/mll/Projects/walleye-build/proven-2/pack/install.toml
