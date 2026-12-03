@@ -1,0 +1,7 @@
+kernel int/walleye/proven/v7.3/3
+part console/readable 29
+part core 26
+part health/awake 29
+part health/suite 26
+part lab/health 26
+part lab/usb-access 26

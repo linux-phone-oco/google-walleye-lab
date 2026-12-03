@@ -12212,3 +12212,25 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-proven-3-image-built"></a>
+### walleye-proven-3-image-built
+
+Date
+: 2026-12-03
+
+Brief
+: proven/3 built: tag int/walleye/proven/v7.3/3 is /2 plus the q6afe clk vote fix (patch-id of stable 4322459cc7a1); boot.img 4d03cade, root 8c3e20bb, packed twice equal; not booted
+
+Question
+: Does the proven list assemble with topic/q6afe-clk-vote-packett under lpoco-bringup 0.59.38, and does its image build as proven/2's did?
+
+Found
+: Yes on the host. lpoco-bringup 0.59.38 kernel assemble proven --records DOCS:LAB (docs main 9d10c14, this lab's branch) passed the record check that 0.59.34 refused and rhizoid cut int/walleye/proven/v7.3/3 (tag a28e0ba9, commit e7bdf240): the seven known-good topics at their tested commits and topic/q6afe-clk-vote-packett 355b7ba00fde as trying. git diff of the tag /2 to /3 is one file, sound/soc/qcom/qdsp6/q6afe.c (8+ 2-), and its git patch-id --stable is b12efdbc3cd9, the patch-id of the stable commit's captured patch (research/walleye-bootimage/2026-12-03-q6afe-fix/stable-4322459cc7a1.patch.txt). Built as proven/2 (build-kernel.sh.txt, release.config): release exactly 7.3.0-proven-3, Image.gz 82ee5888, kernel.config c9fc6187; dtb 5d1d1d01 is proven/1's file (no path under arch/arm64/boot/dts, scripts/dtc or include/dt-bindings differs between the tags); ramdisk dd60391c (17 modules under /lib/modules/7.3.0-proven-3, the files of proven/2's ramdisk, so its init has no hold). osfact 0.31.0 pack now from device.toml's [[composition]] with [layer.kernel] tag /3, twice equal: boot.img 4d03cade, rootfs.img 937fa726, root.tar.gz 8c3e20bb; the root's composition says kernel int/walleye/proven/v7.3/3 and the six parts with their runs; its lpoco-health apk is 0.59.38-r0 (the pack takes the newest; proven/2's kept root has 0.59.28). tests/host/proven-3-image.sh (failing first: no [images.proven-3]) passes, with proven-1-image, proven-2-image, layer-kernel-tag-is-proven, proven-parts-one-list, proven-health-selftest, bin/attended check and make land-check (walleye-images-complete 145 readings). The tag is published (ls-remote of the fork: a28e0ba9). NOT KNOWN YET on the phone: nothing booted; the fix itself is not exercised by any health check (audio is not a proven part, q6afe is not in the ramdisk).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-03-proven-3/

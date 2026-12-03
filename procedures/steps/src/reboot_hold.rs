@@ -36,6 +36,7 @@ pub const INITS: &[(&str, &str)] = &[
     ("touch-composed", "build/initramfs-osfact-display/init"),
     ("proven-1", "build/initramfs-osfact-display/init"),
     ("proven-2", "build/initramfs-osfact-display/init"),
+    ("proven-3", "build/initramfs-osfact-display/init"),
     ("osfact-display-nfc", "build/initramfs-osfact-display/init"),
     ("modem-defconfig", "build/initramfs-slpi/init"),
 ];

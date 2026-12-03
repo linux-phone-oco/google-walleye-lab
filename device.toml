@@ -97,7 +97,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/walleye/proven/v7.3/2"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
+tag = "int/walleye/proven/v7.3/3"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "build/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
@@ -324,7 +324,7 @@ sha256 = "8d00ca7e86378418c2f9ac5beff37a927f3571504d95ecab0e436707d9420fe7"
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "modem-defconfig", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -453,6 +453,18 @@ kernel_tag = "int/walleye/proven/v7.3/2"
 sha256 = "eae9e94cc5210f2523173c593c8f8e1fed298e7c4f036cabac79a090ae35bfc6"   # osfact pack of parts/{kernel b46580b1, ramdisk cf56dd15, dtb 5d1d1d01}; packed twice equal
 self_reboot_window = 180   # as proven-1
 boot_wait = 10   # as proven-1
+
+# The proven/3 image (item walleye-kernel-takes-q6afe-clk-vote-fix; research walleye-proven-3-carries-q6afe-fix): proven/2's kernel and one change, the q6afe clk vote fix of stable 7.3.4 (4322459cc7a1, CVE-2026-142824), carried as topic/q6afe-clk-vote-packett
+# (one FROMLIST commit, patch-id-equal to the stable commit) on the tag int/walleye/proven/v7.3/3 of the list proven; the change from the tag /2 to /3 is that one patch (tests/host/proven-3-image.sh 8). Trying until a keeper root run shows composed-base pass.
+# The release is exactly 7.3.0-proven-3 (research/walleye-bootimage/2026-12-03-proven-3/release.config, build-kernel.sh.txt). Image.gz 82ee5888, dtb 5d1d1d01 (proven/1's: no dts changed between the tags), ramdisk dd60391c (17 modules under /lib/modules/7.3.0-proven-3;
+# ramdisk-steps.sh.txt, the files of proven/2's ramdisk, so its init has no hold). Root: `osfact pack now` 0.31.0 from device.toml's [[composition]] (parts at tag osfact-v0.31.0; the pack takes the newest lpoco-health apk, here 0.59.38-r0): rootfs.img 937fa726 and root.tar.gz 8c3e20bb, two packs equal.
+# Parts and packs in ~/Projects/walleye-build/proven-3 (SHA256SUMS, pack.sh). Not booted yet: not known yet on the phone.
+[images.proven-3]
+path = "images-proven-3/boot-proven-3.img"
+kernel_tag = "int/walleye/proven/v7.3/3"
+sha256 = "4d03cade2181ee29e3096650d0151101bff77c46ea2237d334fecb7e2cfb6ed4"   # osfact pack of parts/{kernel 82ee5888, ramdisk dd60391c, dtb 5d1d1d01}; packed twice equal
+self_reboot_window = 180   # as proven-2
+boot_wait = 10   # as proven-2
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:

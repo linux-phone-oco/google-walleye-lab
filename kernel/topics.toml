@@ -355,3 +355,11 @@ for = "the user space wakeup sources interface (CONFIG_PM_WAKELOCKS): /sys/power
 state = "known-good"
 test_run = "walleye-proven-2-root-run-32-composed-base-passes"
 tested_commit = "4785a68ed620"
+
+# proven/3 (item walleye-kernel-takes-q6afe-clk-vote-fix): the proven/2 list and the q6afe clk vote fix, carried by message-id as its one FROMLIST commit, patch-id-equal to stable 7.3.4's
+# 4322459cc7a1 (CVE-2026-142824; research walleye-proven-3-carries-q6afe-fix). Not a base move: the graph's releases are mainline tags. Trying: audio is not a proven part and q6afe is not
+# among the ramdisk's modules, so no health check exercises it; the tag is proven by a keeper root run showing composed-base pass.
+[[lists.proven.entries]]
+branch = "topic/q6afe-clk-vote-packett"
+for = "the q6afe clock vote fix of stable 7.3.4 (4322459cc7a1, CVE-2026-142824), carried on the mainline base"
+state = "trying"
