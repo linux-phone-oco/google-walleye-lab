@@ -19139,10 +19139,7 @@ Status
 : open
 
 Note
-: 2026-12-03 (builder; research walleye-proven-3-carries-q6afe-fix): the fix is already carried - topic/q6afe-clk-vote-packett's one commit is patch-id-equal to stable 4322459cc7a1 - so proven/3 is the proven/2 list plus that topic (trying), not a base move (the graph's releases are mainline tags; the fork has no v7.3.4; a new base restarts the tag line under every proven part). STOPPED at the assemble: lpoco-bringup 0.59.34's record check reads one base's tad q carried; the seven proven topics' rows are docs', the q6afe row is this lab's, so it refuses with either. Not bent around (no bare rhizoid assemble, no second row). Once it assembles: build as proven/2 (research/walleye-bootimage/2026-12-02-proven-2, release 7.3.0-proven-3), [images.proven-3], [layer.kernel] tag /3, repack the root, tests/host/proven-3-image.sh, publish the tag, then a keeper root run for composed-base. Earlier note: from the drift round 2026-12-03 (docs #1228, lab-tools #748); mind kernel-assemble-same-tree-no-new-tag (docs #1227).
-
-Waits
-: lab-tools: lpoco bringup kernel assemble/propose check a list whose topics' upstream-item rows are in two bases (docs' OURS and the lab's FROMLIST), or the lane's word on where a carried series' row lives
+: Unblocked 2026-12-03 (orchestration, lab-tools #759; decision 2026-12-03-a-carried-topic-s-upstream-item-row-lives-where): lpoco-bringup 0.59.38 reads both bases - run kernel assemble/propose with --records docs:google-walleye-lab (or LPOCO_RECORDS). The lpoco-bringup pin moves to 0.59.38 by the mover's chore(deps) PR; if none is open, take the bump as the first commit and say so. 2026-12-03 (builder; research walleye-proven-3-carries-q6afe-fix): the fix is already carried - topic/q6afe-clk-vote-packett's one commit is patch-id-equal to stable 4322459cc7a1 - so proven/3 is the proven/2 list plus that topic (trying), not a base move (the graph's releases are mainline tags; the fork has no v7.3.4; a new base restarts the tag line under every proven part). STOPPED at the assemble: lpoco-bringup 0.59.34's record check reads one base's tad q carried; the seven proven topics' rows are docs', the q6afe row is this lab's, so it refuses with either. Not bent around (no bare rhizoid assemble, no second row). Once it assembles: build as proven/2 (research/walleye-bootimage/2026-12-02-proven-2, release 7.3.0-proven-3), [images.proven-3], [layer.kernel] tag /3, repack the root, tests/host/proven-3-image.sh, publish the tag, then a keeper root run for composed-base. Earlier note: from the drift round 2026-12-03 (docs #1228, lab-tools #748); mind kernel-assemble-same-tree-no-new-tag (docs #1227).
 
 About
 : walleye-bootimage
@@ -19245,10 +19242,7 @@ Status
 : open
 
 Note
-: From walleye's builder 2026-12-03 (#1849, research walleye-charger-fg-not-on-the-base-yet): v7.3's defconfig and proven/2 have neither symbol - they were only in the retired build/walleye.config. One 'arm64: defconfig: Enable ...' commit on its own topic (as topic/walleye-pm-wakelocks), proposed onto [lists.proven] with the q6afe topic in proven/3.
-
-Waits
-: lab-tools kernel-assemble-record-check-reads-every-base (docs #1240): assemble refuses a list whose topics' rows live in two bases
+: Unblocked 2026-12-03 (orchestration, lab-tools #759; decision 2026-12-03-a-carried-topic-s-upstream-item-row-lives-where): lpoco-bringup 0.59.38 reads both bases - run kernel assemble/propose with --records docs:google-walleye-lab (or LPOCO_RECORDS). The lpoco-bringup pin moves to 0.59.38 by the mover's chore(deps) PR; if none is open, take the bump as the first commit and say so. From walleye's builder 2026-12-03 (#1849, research walleye-charger-fg-not-on-the-base-yet): v7.3's defconfig and proven/2 have neither symbol - they were only in the retired build/walleye.config. One 'arm64: defconfig: Enable ...' commit on its own topic (as topic/walleye-pm-wakelocks), proposed onto [lists.proven] with the q6afe topic in proven/3.
 
 About
 : walleye-bootimage
@@ -19273,10 +19267,7 @@ Status
 : open
 
 Note
-: From walleye's builder 2026-12-03 (#1849): topic/walleye-fuel-gauge-rfc is binding + driver + a disabled dtsi node; no topic enables it on the board or names its symbol, so proposing it alone proves nothing. Its upstream-item row is this lab's (FROMLIST).
-
-Waits
-: lab-tools kernel-assemble-record-check-reads-every-base (docs #1240): assemble refuses a list whose topics' rows live in two bases
+: Unblocked 2026-12-03 (orchestration, lab-tools #759; decision 2026-12-03-a-carried-topic-s-upstream-item-row-lives-where): lpoco-bringup 0.59.38 reads both bases - run kernel assemble/propose with --records docs:google-walleye-lab (or LPOCO_RECORDS). The lpoco-bringup pin moves to 0.59.38 by the mover's chore(deps) PR; if none is open, take the bump as the first commit and say so. From walleye's builder 2026-12-03 (#1849): topic/walleye-fuel-gauge-rfc is binding + driver + a disabled dtsi node; no topic enables it on the board or names its symbol, so proposing it alone proves nothing. Its upstream-item row is this lab's (FROMLIST).
 
 Blocked by
 : walleye-charger-defconfig-topic
