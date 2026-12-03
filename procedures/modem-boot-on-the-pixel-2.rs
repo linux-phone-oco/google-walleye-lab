@@ -1,12 +1,12 @@
 #!/usr/bin/env rust-script
 //! The modem boot as ONE command (item walleye-modem-firmware-push-procedure, for the try walleye-try-modem-mss; research walleye-modem-image-built; decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed):
-//! from Android the phone is taken to its bootloader and the modem image ([images.modem]: UFS off by the gate, static rmtfs, qrtr-ns and tqftpserv, the modem's storage copies, no firmware) is booted ONCE
+//! from Android the phone is taken to its bootloader and the modem image ([images.modem-defconfig]: UFS off by the gate, the modem drivers as modules, static rmtfs, qrtr-ns and tqftpserv, the modem's storage copies, no firmware) is booted ONCE
 //! from memory - nothing flashed, no slot changed. Over the image's USB network (172.16.43.1) the lab starts `firmware-recv` on its telnet, pushes the firmware tar (the procedure table's firmware, its sha256 checked
 //! first) to port 9000, runs `modem-up`, and reads every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, all inside the init's 180 s window; the answer, whatever it is, is kept in the
 //! run's folder (push.txt, modem-up.txt, read.txt, dmesg.txt, daemon-logs.txt, verdict.txt) for the research row. Then the way back is the shared one (`reboot -f` on the image's shell, `fastboot reboot`); the card,
 //! the boot chain and the slots' flags are read before and after and must be equal.
-//!   procedures/modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.modem-boot-on-the-pixel-2], [images.modem])
-//!   WALLEYE_BOOT_IMAGE=modem-defconfig procedures/modem-boot-on-the-pixel-2.rs   (another declared test image: no hand edit of device.toml; the firmware and rootfs tars are the same)
+//!   procedures/modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.modem-boot-on-the-pixel-2], [images.modem-defconfig])
+//!   WALLEYE_BOOT_IMAGE=NAME procedures/modem-boot-on-the-pixel-2.rs   (another declared test image of [kernels] test: no hand edit of device.toml; the firmware and rootfs tars are the same)
 //!
 //! ```cargo
 //! [dependencies]
@@ -21,7 +21,7 @@ use walleye_tries::{boot_image, settings::{Settings, MODEM_BOOT_PROCEDURE}, watc
 
 fn main() {
     let _run = procedure(MODEM_BOOT_PROCEDURE, "google-walleye");
-    let image = boot_image::override_from_process_env("modem").unwrap_or_else(|e| panic!("{e}")); // WALLEYE_BOOT_IMAGE names another declared test image, e.g. modem-defconfig
+    let image = boot_image::override_from_process_env("modem-defconfig").unwrap_or_else(|e| panic!("{e}")); // WALLEYE_BOOT_IMAGE names another declared test image
     let b = ModemBoot::new(Settings::for_modem_boot(image)); // every key from device.toml, read here
     let root = b.shared();
     let args: Vec<String> = std::env::args().skip(1).collect();

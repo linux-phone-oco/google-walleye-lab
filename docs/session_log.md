@@ -14236,3 +14236,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-modem-part-retired"></a>
+### walleye: the modem part retires its fragment, dts, old image and list
+
+Entry date
+: 2026-12-03
+
+Done
+: Item walleye-parts-into-topics, the modem part: removed build/walleye-modem.config, dt/msm8998-google-walleye-modem.dts, [kernel_builds.walleye-ufs-off-modem], [images.modem], the list ufs-off-modem and parts/modem.toml's kernel config; the modem boot and its rehearsal declare modem-defconfig (dry run walks 'boot modem-defconfig once', WALLEYE_BOOT_IMAGE=modem is refused before any step), which now declares the 180 s window. kernel-modem-mss.sh and kernel-modem-ipa.sh judge the fragment-free config (no fragment names the drivers; a built config reads them =m, what they need =y); selftests start from the captured built config of the image run 22 booted; both pass on the v7.3 tree. 690 unit tests, attended check, images-complete, sources, make check pass. Programmer review: no broken dependency; its message, fixture-use, sources and CI-name findings fixed in the change.
+
+Considered
+: Keeping [images.modem] as history as NFC's old image was kept; deleting the two config checks with the fragment; a Rust rewrite of the checks.
+
+Rejected
+: All three, in decision 2026-12-03-walleye-modem-config-checks-read-defconfig-modules. Not touched: the old image file and tars in ~/Projects/walleye-build/images-modem, the pushed int/ tag, the Kconfig fixtures' first lines (captured history).
+
+About
+: walleye-bootimage

@@ -17,7 +17,7 @@ use walleye_tries::{boot_image, settings::{Settings, REHEARSE_MODEM_BOOT_PROCEDU
 
 fn main() {
     let _run = procedure(REHEARSE_MODEM_BOOT_PROCEDURE, "google-walleye");
-    let image = boot_image::override_from_process_env("modem").unwrap_or_else(|e| panic!("{e}")); // WALLEYE_BOOT_IMAGE names another declared test image, e.g. modem-defconfig
+    let image = boot_image::override_from_process_env("modem-defconfig").unwrap_or_else(|e| panic!("{e}")); // WALLEYE_BOOT_IMAGE names another declared test image
     let b = ModemBoot::new(Settings::for_rehearse_modem_boot(image)); // every key from device.toml, read here
     let root = b.shared();
     let args: Vec<String> = std::env::args().skip(1).collect();

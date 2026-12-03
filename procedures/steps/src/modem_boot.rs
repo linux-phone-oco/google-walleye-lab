@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The modem boot (item walleye-modem-firmware-push-procedure, for the try walleye-try-modem-mss; decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed): the modem image
-//! ([images.modem]: UFS off by the gate, the static rmtfs, qrtr-ns and tqftpserv, copies of the modem's storage, NO firmware) is booted ONCE from fastboot, from memory (nothing
+//! ([images.modem-defconfig]: UFS off by the gate, the modem drivers as modules, the static rmtfs, qrtr-ns and tqftpserv, copies of the modem's storage, NO firmware) is booted ONCE from fastboot, from memory (nothing
 //! flashed, no slot touched). Over the image's USB network (172.16.43.1) the lab then
 //!   1. starts `firmware-recv` on the phone's telnet and pushes the firmware tar to its port ([`PUSH_PORT`]) - in Rust, with no `nc` on the host: the tar is 61 MB, it does not fit the boot image;
 //!   2. waits for `firmware-recv: done` (the phone unpacked it), then runs `modem-up` (which checks the tar's own SHA256SUMS before it starts qrtr-ns, tqftpserv and rmtfs);
@@ -1302,8 +1302,8 @@ mod tests {
             assert!(text.contains("the_firmware_is_the_declared_tar"));
             assert!(text.contains("the_rootfs_is_the_declared_tar"));
         }
-        assert!(real.contains("boot_image::override_from_process_env(\"modem\")"));
-        assert!(rehearsal.contains("boot_image::override_from_process_env(\"modem\")"));
+        assert!(real.contains("boot_image::override_from_process_env(\"modem-defconfig\")"));
+        assert!(rehearsal.contains("boot_image::override_from_process_env(\"modem-defconfig\")"));
         assert!(real.contains("Settings::for_modem_boot(image)"));
         assert!(rehearsal.contains("Settings::for_rehearse_modem_boot(image)"));
     }
@@ -1453,34 +1453,33 @@ mod image_key_tests {
         std::fs::read_to_string(path).unwrap()
     }
 
-    /// The names the entry accepts from WALLEYE_BOOT_IMAGE are read from the lab's own device.toml: the declared modem image, the modem-defconfig image, and not a misspelling.
+    /// The names the entry accepts from WALLEYE_BOOT_IMAGE are read from the lab's own device.toml: the modem-defconfig image; the retired `modem` image (item walleye-parts-into-topics) and a misspelling are refused.
     #[test]
-    fn the_modem_boot_accepts_each_declared_modem_image_and_refuses_a_typo() {
+    fn the_modem_boot_accepts_the_declared_modem_image_and_refuses_the_retired_one_and_a_typo() {
         let toml = device_toml();
-        for name in ["modem", "modem-defconfig"] {
-            assert_eq!(
-                the_name_is_a_declared_test_image(name, &toml),
-                Ok(()),
-                "{name}"
+        assert_eq!(
+            the_name_is_a_declared_test_image("modem-defconfig", &toml),
+            Ok(())
+        );
+        for name in ["modem", "modem-defconfg"] {
+            let refused = the_name_is_a_declared_test_image(name, &toml).unwrap_err();
+            assert!(
+                refused.contains("is not a test image of this lab"),
+                "{name}: {refused}"
             );
         }
-        let refused = the_name_is_a_declared_test_image("modem-defconfg", &toml).unwrap_err();
-        assert!(
-            refused.contains("is not a test image of this lab"),
-            "{refused}"
-        );
     }
 
-    /// The tables' declared image is the known-good one, so an unset WALLEYE_BOOT_IMAGE walks `modem` as before.
+    /// The tables' declared image is the one run 22 booted, so an unset WALLEYE_BOOT_IMAGE walks `modem-defconfig`.
     #[test]
-    fn both_procedure_tables_keep_modem_as_the_default() {
+    fn both_procedure_tables_declare_the_modem_defconfig_image() {
         let raw: toml::Value = device_toml().parse().unwrap();
         for table in [
             "modem-boot-on-the-pixel-2",
             "rehearse-modem-boot-on-the-pixel-2",
         ] {
             let image = raw["procedures"][table]["image"].as_str();
-            assert_eq!(image, Some("modem"), "{table}");
+            assert_eq!(image, Some("modem-defconfig"), "{table}");
         }
     }
 }

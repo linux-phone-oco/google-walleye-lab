@@ -37,7 +37,7 @@ pub const INITS: &[(&str, &str)] = &[
     ("proven-1", "build/initramfs-osfact-display/init"),
     ("proven-2", "build/initramfs-osfact-display/init"),
     ("osfact-display-nfc", "build/initramfs-osfact-display/init"),
-    ("modem", "build/initramfs-slpi/init"),
+    ("modem-defconfig", "build/initramfs-slpi/init"),
 ];
 
 /// Read the petter's loop out of an init's text: the one line that counts 90 beats of 2 s.
