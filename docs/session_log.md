@@ -14092,3 +14092,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-images-complete-check"></a>
+### walleye: a declared image is complete before a run needs it
+
+Entry date
+: 2026-12-03
+
+Done
+: tools/walleye-images-complete with 17 tests on captured text (device.toml before PR 1701 is refused naming touch-composed; the real SHA256SUMS of proven-2 and touch-composed for the equal, lacking and differing lines), in CI (job images-complete) and make land-check. procedures/steps host.rs asks its sums_line (676 tests pass). In ~/Projects/walleye-build eight lines written from the files, each equal to device.toml: images-modem/SHA256SUMS-modem (the stale line kept as sums-modem.before-2026-12-03.txt), images-rootfs/SHA256SUMS (five), images-display-panel-series/SHA256SUMS (the unstubbed f43d8bd5), images-osfact-display-nfc/SHA256SUMS. On the lab all 72 images pass. Programmer review: no blocker; its findings 1-5, 7-9, 12 fixed (only image/control name an image, a named image's excuse refused, a test name without an image refused, sorted and strict sums_line, tests on a snapshot of the manifest).
+
+Considered
+: wdt2-warm (and wdt2-hard, named only as its control) is named by no procedure and not in [kernels] test: excused as 'not known yet why', for the lane to list or retire.
+
+Rejected
+: A shared small crate for sums_line: the steps crate depends on the tool's library by path instead; two crates for one function.
+
+About
+: walleye-bootimage

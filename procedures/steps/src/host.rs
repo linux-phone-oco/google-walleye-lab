@@ -92,27 +92,8 @@ pub fn sha256_of_head(file: &Path, bytes: u64) -> Result<String, String> {
 pub fn image_is_the_built_one(image: &Path) -> Result<(), String> {
     let dir = image.parent().unwrap_or(Path::new("."));
     let name = image.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    let sums = std::fs::read_dir(dir)
-        .map_err(|e| format!("{}: {e}", dir.display()))?
-        .filter_map(|e| e.ok())
-        .filter(|e| e.file_name().to_string_lossy().starts_with("SHA256SUMS"))
-        .filter_map(|e| std::fs::read_to_string(e.path()).ok())
-        .collect::<Vec<_>>()
-        .join("\n");
-    let want = sums
-        .lines()
-        .find(|l| {
-            l.split_whitespace()
-                .last()
-                .map(|f| f.trim_start_matches('*') == name)
-                == Some(true)
-        })
-        .and_then(|l| l.split_whitespace().next())
-        .ok_or(format!(
-            "no SHA256SUMS line for {name} in {}",
-            dir.display()
-        ))?
-        .to_string();
+    // the one reading of such a line: the check before a landing (tools/walleye-images-complete) reads it the same way
+    let want = walleye_images_complete::sums_line(dir, name)?;
     let got = sha256_of(image)?;
     if got == want {
         Ok(())

@@ -106,6 +106,18 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo run --locked -q -- --device ../../device.toml --exceptions ../../tests/host/cmdline-over-budget.toml
+  images-complete:
+    name: every declared image is named by a run or excused, and a seed image's SHA256SUMS line is its declared sha256
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the check proves itself (the device.toml before PR 1701 is refused naming touch-composed; a lacking or differing line, a stale or reasonless excuse fail), clippy clean, then reads device.toml (the images are not in CI - their lines are said not known)
+        run: |
+          cd tools/walleye-images-complete
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo run --locked -q -- --device ../../device.toml --outside ../../tests/host/images-outside-test.toml
   dtb-crossover:
     name: the crossover tool lays a group over a dtb (the decompiled base, the group appended, compiled again)
     runs-on: ubuntu-latest

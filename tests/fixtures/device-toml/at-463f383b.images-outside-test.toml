@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# The declared images that nothing names - not [kernels] test (the named image boot), no [procedures.NAME] value, no
+# other image's recipe - each with why it stays so (tools/walleye-images-complete; item
+# walleye-check-device-toml-new-image-complete). A new [images.NAME] is in [kernels] test or named by its procedure,
+# or it stands here; a row for an image that is gone, or is in [kernels] test, is refused.
+# Each why is device.toml's own comment above the image, in short.
+
+[outside.alpine-rootfs]
+why = "a root filesystem (ext4), not a boot image: the stage 1 write put it on system_a (device.toml: 'it is what the stage 1 write put on system_a')"
+
+[outside.alpine-rootfs-v1-no-key]
+why = "a root filesystem (ext4), not a boot image: v1 without an ssh key, kept under its own name (device.toml, item walleye-install-write-procedure)"
+
+[outside.alpine-rootfs-v3]
+why = "a root filesystem (ext4), not a boot image: read by tools/walleye-ramroot as b-a5's userland; 'v3 stays as history' (device.toml)"
+
+[outside.alpine-rootfs-v4]
+why = "a root filesystem (ext4), not a boot image: 'v4 stays as history' (device.toml)"
+
+[outside.alpine-rootfs-v5]
+why = "a root filesystem (ext4), not a boot image: 'the next write takes v5'; b-a5 was rebuilt on it (device.toml)"
+
+[outside.walleye-nfc-up]
+why = "a static aarch64 program, not a boot image: packed in [images.nfc]'s ramdisk as /bin/walleye-nfc-up (device.toml, item walleye-nfc-nfc0-opener-in-ramdisk)"
+
+[outside.walleye-reboot]
+why = "a static aarch64 program, not a boot image: the stage 1 way back pushes it to the phone's /tmp (device.toml, item walleye-reboot-reason-restart2-tool)"
+
+[outside.wdt2-warm]
+why = "why it is outside the list is not known yet: declared with wdt2-hard for the pon bites (decision 2026-11-20-pon-bites-two-images-and-one-ask-before-the-bite) and named by no procedure; kept as found when this check was made, for the lane to list or retire"
