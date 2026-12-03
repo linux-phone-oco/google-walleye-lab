@@ -357,9 +357,11 @@ test_run = "walleye-proven-2-root-run-32-composed-base-passes"
 tested_commit = "4785a68ed620"
 
 # proven/3 (item walleye-kernel-takes-q6afe-clk-vote-fix): the proven/2 list and the q6afe clk vote fix, carried by message-id as its one FROMLIST commit, patch-id-equal to stable 7.3.4's
-# 4322459cc7a1 (CVE-2026-142824; research walleye-proven-3-carries-q6afe-fix). Not a base move: the graph's releases are mainline tags. Trying: audio is not a proven part and q6afe is not
-# among the ramdisk's modules, so no health check exercises it; the tag is proven by a keeper root run showing composed-base pass.
+# 4322459cc7a1 (CVE-2026-142824; research walleye-proven-3-carries-q6afe-fix). Not a base move: the graph's releases are mainline tags. Known-good by keeper run 34 on the tag
+# int/walleye/proven/v7.3/3 (research walleye-proven-3-root-run-34-composed-base-passes: composed-base and kernel-from-proven-list pass, every proven part held); tested_commit is the topic's one commit in that tag. What the run shows is that the kernel carrying the fix boots and holds the proven parts: the fix itself is not exercised (audio is not a proven part, q6afe is not among the ramdisk's modules). Written by hand (decision 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand).
 [[lists.proven.entries]]
 branch = "topic/q6afe-clk-vote-packett"
 for = "the q6afe clock vote fix of stable 7.3.4 (4322459cc7a1, CVE-2026-142824), carried on the mainline base"
-state = "trying"
+state = "known-good"
+test_run = "walleye-proven-3-root-run-34-composed-base-passes"
+tested_commit = "355b7ba00fde"

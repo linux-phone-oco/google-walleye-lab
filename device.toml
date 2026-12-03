@@ -455,10 +455,10 @@ self_reboot_window = 180   # as proven-1
 boot_wait = 10   # as proven-1
 
 # The proven/3 image (item walleye-kernel-takes-q6afe-clk-vote-fix; research walleye-proven-3-carries-q6afe-fix): proven/2's kernel and one change, the q6afe clk vote fix of stable 7.3.4 (4322459cc7a1, CVE-2026-142824), carried as topic/q6afe-clk-vote-packett
-# (one FROMLIST commit, patch-id-equal to the stable commit) on the tag int/walleye/proven/v7.3/3 of the list proven; the change from the tag /2 to /3 is that one patch (tests/host/proven-3-image.sh 8). Trying until a keeper root run shows composed-base pass.
+# (one FROMLIST commit, patch-id-equal to the stable commit) on the tag int/walleye/proven/v7.3/3 of the list proven; the change from the tag /2 to /3 is that one patch (tests/host/proven-3-image.sh 8). Known-good since keeper run 34 (research walleye-proven-3-root-run-34-composed-base-passes: booted from RAM, composed-base pass on the tag /3).
 # The release is exactly 7.3.0-proven-3 (research/walleye-bootimage/2026-12-03-proven-3/release.config, build-kernel.sh.txt). Image.gz 82ee5888, dtb 5d1d1d01 (proven/1's: no dts changed between the tags), ramdisk dd60391c (17 modules under /lib/modules/7.3.0-proven-3;
 # ramdisk-steps.sh.txt, the files of proven/2's ramdisk, so its init has no hold). Root: `osfact pack now` 0.31.0 from device.toml's [[composition]] (parts at tag osfact-v0.31.0; the pack takes the newest lpoco-health apk, here 0.59.38-r0): rootfs.img 937fa726 and root.tar.gz 8c3e20bb, two packs equal.
-# Parts and packs in ~/Projects/walleye-build/proven-3 (SHA256SUMS, pack.sh). Not booted yet: not known yet on the phone.
+# Parts and packs in ~/Projects/walleye-build/proven-3 (SHA256SUMS, pack.sh). Booted by keeper run 34 (2026-12-03): release 7.3.0-proven-3, composed-base pass.
 [images.proven-3]
 path = "images-proven-3/boot-proven-3.img"
 kernel_tag = "int/walleye/proven/v7.3/3"
