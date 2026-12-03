@@ -12130,3 +12130,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-02-proven-2/
+
+
+<a id="walleye-proven-2-root-run-32-composed-base-passes"></a>
+### walleye-proven-2-root-run-32-composed-base-passes
+
+Date
+: 2026-12-03
+
+Brief
+: proven/2 root run 32 (repack a5b24525): composed-base, awake-wakelock-held, awake-service-active, console-readable pass; 10 of 39 failing, none a proven part
+
+Question
+: With the root repacked from device.toml's [[composition]] (six parts, each naming its run), does composed-base pass on the phone with the awake and console checks?
+
+Found
+: Measured, 2026-12-03 04:36-04:39: osfact 0.31.0 install now with the kept proven/2 pack (boot.img eae9e94c, root.tar.gz a5b24525, sums equal to SHA256SUMS), from RAM, switch_root, the root's sshd answered, way back adb device, nothing flashed. The root's lpoco-health (third ask, report present after 39 s): UNHEALTHY 10 failing of 39, kernel 7.3.0-proven-2. PASS composed-base: 'kernel int/walleye/proven/v7.3/2; parts: console/readable core health/awake health/suite lab/health lab/usb-access'. PASS awake-wakelock-held ('wake lock lpoco-awake in /sys/power/wake_lock: lpoco-awake'), awake-service-active ('lpoco-awake: active'), console-readable (row 2.7 mm, 40 rows on 110 mm), kernel-from-proven-list. The 10 failing are parts not on the proven list or not brought up (wifi, bluetooth, haptics, nfc, usb-otg role, both cameras, two sensors checks) and root-has-room ('/ is % full': the tmpfs root cannot be sized, the lab-tools gap run 29 named). The host test tests/host/proven-parts-one-list.sh skipped in the keeper's shell (needs OSFACT, LAB_TOOLS, OUT): its pass is the builder's and CI's, not re-measured here. No docs bring-up step claimed by this run: not looked up which step composed-base shows.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-03-proven-2-run-32/
