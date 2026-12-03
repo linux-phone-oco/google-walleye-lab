@@ -19392,3 +19392,69 @@ Proof
 
 Rank
 : 11
+
+
+<a id="kernel-gate-in-walleye-land-check"></a>
+### The walleye lane's land-check runs the kernel gate (lab-tools' kernel check verb, which runs the pack's rust-ide-check) for each topic with an upstream item and refuses on a finding; trailers: upstream-bound commits carry Assisted-by naming the tools the run record shows, no agent Signed-off-by, no Co-Authored-By (the author: 'yes, obviously')
+
+Status
+: open
+
+Note
+: Origin: grenudi/rust-ide-one #38 and #39 (decisions 2026-12-03-kernel-tools-by-when-they-help, 2026-12-03-kernel-is-a-pack-of-the-one-composition, 2026-12-03-kernel-trailers-assisted-by; pack kernel). Filed only; nothing started. The lane names which topics are gated; the pack holds how each check runs.
+
+Waits
+: lab-tools item kernel-gate-in-lab-tools (docs base, project lab-tools)
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: a land-check test that a topic with a new checkpatch finding is refused and the same topic fixed passes; and one that a commit with an agent Signed-off-by is refused
+
+
+<a id="kernel-b4-config-in-lane"></a>
+### The lane's b4 config takes the pack's lines (rust-ide-check b4-config: prep-perpatch-check-cmd set to the gate's own checkpatch command) and adds only the lane's recipients; b4 am for FROMLIST topics; sending stays the author's word
+
+Status
+: open
+
+Note
+: Origin: grenudi/rust-ide-one #38 and #39 (decisions 2026-12-03-kernel-tools-by-when-they-help, 2026-12-03-kernel-is-a-pack-of-the-one-composition, 2026-12-03-kernel-trailers-assisted-by; pack kernel). Filed only; nothing started.
+
+Waits
+: rust-ide-one items kernel-checks-in-the-table, kernel-b4-config-verb
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: a test that the config's check command equals the gate's command
+
+
+<a id="kernel-cocci-library-in-lane"></a>
+### A home for our own semantic patches (patch mode, pure SmPL, no script:python) in the lane's repository, each with the fixture it was written against
+
+Status
+: open
+
+Note
+: Origin: grenudi/rust-ide-one #38 and #39 (decisions 2026-12-03-kernel-tools-by-when-they-help, 2026-12-03-kernel-is-a-pack-of-the-one-composition, 2026-12-03-kernel-trailers-assisted-by; pack kernel). Filed only; nothing started.
+
+Waits
+: rust-ide-one item kernel-cocci-named-check
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: a test that each .cocci file has a fixture and applies cleanly to it
