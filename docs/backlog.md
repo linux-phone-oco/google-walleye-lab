@@ -19000,6 +19000,7 @@ Status
 
 Note
 : Host part DONE 2026-12-03 (builder, branch builder/touch-glass-owned; decision 2026-12-03-the-guided-touch-test-lets-the-framebuffer): procedures/steps/src/touch_glass.rs unbinds the framebuffer console after the clear and before the first frame (read back unbound, else stop), writes a kernel log line after each draw and compares the phone's sha256 of /dev/fb0 with the frame sent; a different or unread screen stops the run, the closing screen included; the run saves glass.txt (/proc/consoles, the console drivers before and after, a hash line per screen). Host tests failed first and pass (690). LEFT: one keeper run of procedures/touch-guided-on-the-pixel-2.rs whose glass.txt says 'after: ... bind = 0', 'the kernel log is printed on the terminals: yes' and every screen line 'equal' (12 with the author's touches; with nobody touching only the start and NO TOUCH screens are measured, and the run then fails as not started). Not known until that run: what the phone prints for the unbound state and for dd|sha256sum (no captured text yet); whether a console could draw later than the cable's round trip between the log line and the hash.
+go until 2026-12-03T13:56:33+01:00, outcomes: if glass.txt says bind = 0 after the clear and every screen's sha256 equals the frame sent, after a kernel line each time, and guided.txt passes all 5 on his touches, then it proves the picture owns the glass (and closes words-on-the-glass); if a screen's sum differs with bind = 0, then something other than fbcon draws (getty or the kernel's own redraw) - read the photo; if bind stays 1, then the unbind did not take on this kernel; if the read-back is not read, then the instrument (dd|sha256sum over port 23) is what failed, not the picture
 
 About
 : walleye-bootimage
@@ -19018,6 +19019,9 @@ Rank
 
 Witness
 : person
+
+Go until
+: 2026-12-03T13:56:33+01:00
 
 
 <a id="walleye-host-tests-read-osfact-compose"></a>
