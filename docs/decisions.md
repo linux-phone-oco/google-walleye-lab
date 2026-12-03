@@ -5674,3 +5674,31 @@ Research
 
 Tracked by
 : walleye-proven-2-release-mark-and-wakelocks
+
+
+<a id="2026-12-03-walleye-a-declared-image-is-named-or-excused-and-its-sums-line-read-at-landing"></a>
+### 2026-12-03-walleye-a-declared-image-is-named-or-excused-and-its-sums-line-read-at-landing
+
+Date
+: 2026-12-03
+
+Brief
+: A declared image is named ([kernels] test, a procedure's image, a recipe's control) or excused with a reason; a seed image's SHA256SUMS line is read at landing, for the images the landing declares
+
+Decision
+: tools/walleye-images-complete (Rust, argenv) refuses: an [images.NAME] that nothing names - not [kernels] test, no [procedures.X] image, no other recipe's control, no NOT-TO-BOOT path - and has no row with a why in tests/host/images-outside-test.toml; a row for an image that is gone or named; a [kernels] test name no image declares; an image without path or sha256; a seed image (no recipe) whose folder's SHA256SUMS* has no line for it, a line differing from the declared sha256, or two differing lines. CI runs the rules on device.toml and says the lines are not known (the images are outside git). make land-check, on the lab, reads the lines in ~/Projects/walleye-build for the images whose [images.NAME] differs from LAND_BASE's (--unchanged-in). The run's step image_is_the_built_one asks the tool's sums_line: one reading of such a line. The procedure's dry run does not repeat it: a landing is refused before a keeper is started.
+
+Why
+: Keeper runs 20 (PR 1701: touch-composed not in [kernels] test) and 31 (PR 1813: proven-2 without its SHA256SUMS line) found each only at the run. On main 463f383b, 15 declared images are rightly outside [kernels] test (procedures name slpi and b-a5 themselves; l6, b1, z20 and others are recipe controls; five rootfs images and two static programs are not boot images), so the item's plain rule 'every image in the list' would refuse main. The first full run on the lab found 8 seed images with a missing or stale line (modem's line was an older build's sum; the five rootfs, display-panel-series-unstubbed, osfact-display-nfc had none), each file equal to its declared sha256; their lines were written from the files.
+
+Rejected
+: Every image in [kernels] test, the rest in an exceptions table: 15 typed excuses for relations the manifest already states. The check inside bin/check-device-toml.sh: its stand-in selftest has no images, and a check with logic is Rust; it is its own CI job and land-check step. Reading every image's line at every landing: the images are outside git, so another session's rebuild not yet landed would refuse every landing; a landing answers for what it declares. Hashing the files at landing: the run's steps do (image_has_sha256).
+
+About
+: walleye-bootimage
+
+Scope
+: google-walleye-lab: builders who declare an image, land
+
+Tracked by
+: walleye-check-device-toml-new-image-complete

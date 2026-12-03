@@ -19,5 +19,7 @@ lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "
 argenv-resolve = "0.4"
 # the recipe of an image is read from the manifest
 toml = "0.8"
+# the one reading of a SHA256SUMS line, shared with the check that runs before a landing
+walleye-images-complete = { path = "../../tools/walleye-images-complete" }
 # the guided touch test sends its drawn screen to the phone gzipped (pure-Rust backend): an 8 MB frame of two colours is a few tens of kilobytes over the phone line shell
 flate2 = "1.1.11"

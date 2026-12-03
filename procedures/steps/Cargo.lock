@@ -720,6 +720,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "walleye-images-complete"
+version = "0.1.0"
+dependencies = [
+ "argenv-resolve",
+ "toml",
+]
+
+[[package]]
 name = "walleye-tries"
 version = "0.1.0"
 dependencies = [
@@ -728,6 +736,7 @@ dependencies = [
  "flate2",
  "lpoco-attended",
  "toml",
+ "walleye-images-complete",
 ]
 
 [[package]]

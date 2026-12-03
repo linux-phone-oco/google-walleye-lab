@@ -18160,10 +18160,10 @@ Rank
 ### bin/check-device-toml.sh refuses a declared image missing from [kernels] test or from its folder's SHA256SUMS
 
 Status
-: open
+: done
 
 Note
-: From keeper run 20 (PR 1701): touch-composed was declared without its [kernels] test entry and its SHA256SUMS line, and the keeper had to add both at the run. Seen a second time in run 31 (PR 1813): images-proven-2 lacked its SHA256SUMS line. The class: every new image can miss them; the check catches neither. Also read whether the procedure's dry run should refuse the same before a keeper is started.
+: Done 2026-12-03 (decision 2026-12-03-walleye-a-declared-image-is-named-or-excused-and-its-sums-line-read-at-landing): tools/walleye-images-complete, its 17 tests failing first on the stub, CI job images-complete, make land-check; main's device.toml passes (on the lab with the images: all 72). The dry run was read: a landing is refused first, so it does not repeat the check. Left for the lane: wdt2-hard and wdt2-warm are named by no procedure - list or retire.
 
 About
 : walleye-bootimage

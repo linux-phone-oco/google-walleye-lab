@@ -1,12 +1,12 @@
 #!/bin/sh
 # Proves item walleye-procedures-run-own-cli: no procedure, script, workflow or keeper brief of this repository calls a bare `lpoco-attended` (or `lpoco attended`) to run, check or make a procedure; they call bin/attended,
-# which runs the lpoco-attended its own steps crate is locked to. Then one procedure walks its steps in a dry run through bin/attended.
+# which runs the lpoco-attended its own steps crate is locked to (tests/fixtures/device-toml holds captured manifests, whose comments are not calls). Then one procedure walks its steps in a dry run through bin/attended.
 #   no-bare-lpoco-attended.sh [--no-run]     (--no-run: only the search, no build)
 # Prints `pass|fail|skip walleye-no-bare-lpoco-attended DETAIL`; exit 0 only on pass.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-no-bare-lpoco-attended $2"; [ "$1" = pass ]; exit $?; }
 cd "$HERE" || say fail "no repository"
-bare=$(grep -rnIE '(^|[^/a-z-])(lpoco-attended|lpoco attended) +(run|check|new)( |$|`)' procedures bin build tests .github AGENTS.md README.md 2>/dev/null | grep -v -e 'tests/host/no-bare-lpoco-attended.sh' | head -n5 | tr '\n' '|')
+bare=$(grep -rnIE '(^|[^/a-z-])(lpoco-attended|lpoco attended) +(run|check|new)( |$|`)' procedures bin build tests .github AGENTS.md README.md 2>/dev/null | grep -v -e 'tests/host/no-bare-lpoco-attended.sh' -e '^tests/fixtures/device-toml/' | head -n5 | tr '\n' '|')
 [ -z "$bare" ] || say fail "a bare lpoco-attended call: $bare"
 [ "${1:-}" != --no-run ] || say pass "no bare call (the dry run was not asked for)"
 [ -x bin/attended ] || say fail "no bin/attended"
