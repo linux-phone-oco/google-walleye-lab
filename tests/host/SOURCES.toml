@@ -378,10 +378,10 @@ source = "research:walleye-modem-blobs-found"
 source = "file:tests/fixtures/phone-text/walleye-running-fdt-memory.cap"
 
 [scripts."kernel-modem-mss.sh"]
-source = "file:tests/fixtures/kernel-text/modem-mss-Kconfig.txt"
+source = "file:tests/fixtures/kernel-text/modem-mss-Kconfig.txt"   # and tests/fixtures/kernel-text/modem-defconfig-kernel.config (the built config)
 
 [scripts."kernel-modem-mss-selftest.sh"]
-source = "file:tests/fixtures/kernel-text/modem-mss-Kconfig.txt"
+source = "file:tests/fixtures/kernel-text/modem-mss-Kconfig.txt"   # and tests/fixtures/kernel-text/modem-defconfig-kernel.config (the built config)
 
 [scripts."modem-firmware.sh"]
 source = "research:walleye-modem-blobs-found"
@@ -417,10 +417,10 @@ source = "file:tests/fixtures/kernel-text/msm8998-ipa-sources.txt"
 source = "file:tests/fixtures/kernel-text/msm8998-ipa-sources.txt"
 
 [scripts."kernel-modem-ipa.sh"]
-source = "file:tests/fixtures/kernel-text/ipa-Kconfig.txt"
+source = "file:tests/fixtures/kernel-text/ipa-Kconfig.txt"   # and tests/fixtures/kernel-text/modem-defconfig-kernel.config (the built config)
 
 [scripts."kernel-modem-ipa-selftest.sh"]
-source = "file:tests/fixtures/kernel-text/ipa-Kconfig.txt"
+source = "file:tests/fixtures/kernel-text/ipa-Kconfig.txt"   # and tests/fixtures/kernel-text/modem-defconfig-kernel.config (the built config)
 
 [scripts."modem-firmware-served.sh"]
 source = "file:tests/fixtures/phone-text/modem-tqftpserv-20261127-165116.cap"

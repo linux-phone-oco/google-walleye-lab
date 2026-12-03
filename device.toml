@@ -322,20 +322,9 @@ patches = []
 targets = ["Image.gz"]
 sha256 = "8d00ca7e86378418c2f9ac5beff37a927f3571504d95ecab0e436707d9420fe7"
 
-# The kernel of the modem image (item walleye-modem-mss-image): the tag int/walleye/ufs-off-modem/v7.3/1 (the list ufs-off-modem: the watchdog topic and the PMI8998 fuel gauge RFC; UFS off), built with build/walleye.config
-# and build/walleye-modem.config (QCOM_Q6V5_MSS and QCOM_RMTFS_MEM =y), in Nix's sandbox as the kernels above. Image.gz holds no dtb: the modem image's dtb is dt/msm8998-google-walleye-modem.dts built on this tag's tree.
-[kernel_builds.walleye-ufs-off-modem]
-tag = "int/walleye/ufs-off-modem/v7.3/1"
-rev = "78cfb5a6b6170ad9731344e2b8208ed811d78677"          # the commit the tag points at (git rev-parse TAG^{commit})
-epoch = 1795753563                                          # the tagged commit's committer time (git log -1 --format=%ct TAG)
-configs = ["695954ce34021b736e8b3b6231fb35953e7d6c5badf191313fa45faed1a164f3", "7a80900e8e9aa7379157870a8e7ff0b4deff9729925861baa96a953ee45385b6"]   # build/walleye.config, build/walleye-modem.config (QCOM_IPA=y added; was f4cb7cca)
-patches = []
-targets = ["Image.gz"]
-sha256 = "0347728b82e416fbdc4c90c7ef7abef3ad3216366fb45cd207560a7e4b7aa1ad"   # the tag int/walleye/ufs-off-modem/v7.3/1 with CONFIG_QCOM_IPA=y (was 3651b543 without it)
-
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "modem", "modem-defconfig", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "modem-defconfig", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -465,29 +454,22 @@ sha256 = "eae9e94cc5210f2523173c593c8f8e1fed298e7c4f036cabac79a090ae35bfc6"   # 
 self_reboot_window = 180   # as proven-1
 boot_wait = 10   # as proven-1
 
-# The modem image (item walleye-modem-mss-image): UFS OFF; remoteproc_mss okay on the phone's own firmware names; nothing starts at boot. The slpi image's header, size (32 MiB) and AVB footer, with the kernel of [kernel_builds.walleye-ufs-off-modem],
-# the dtb of dt/msm8998-google-walleye-modem.dts (clock_gcc named real, as every image since z3) and the ramdisk of build/build-modem-ramdisk.sh: the slpi init and busybox, static rmtfs, qrtr-ns, qrtr-lookup, tqftpserv and qmicli (build/modem-tools.nix),
-# /bin/modem-up and /bin/firmware-recv, and the phone's own modemst1, modemst2, fsg and fsc reads as /rmtfs/modem_fs1, _fs2, _fsg, _fsc (mode 444; rmtfs runs with -r). The modem firmware (61 MB) is NOT in it - with the kernel it does not fit the 32 MiB
-# boot partition (decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed): the host pushes build's modem-firmware.tar over the USB network (firmware-recv, then modem-up). PRIVACY: the ramdisk holds the modem's storage partitions, so the
-# image has no [recipe] and never enters the Nix store or the binary cache; it lives in ~/Projects/walleye-build/images-modem (mode 700), the firmware tar beside it. NOT KNOWN YET: that the modem boots, where rmtfs's block belongs on this phone.
-[images.modem]
-path = "images-modem/boot-modem.img"
-kernel_tag = "int/walleye/ufs-off-modem/v7.3/1"
-sha256 = "9e3e3ab2b823bd84b4efa2c2f8106f47b1a86a5594de35ab330616479b872b12"   # the init ends the 180 s window with sync and sysrq b, reboot -f only as the fallback (modem-only: build/initramfs-modem/window-end; slpi's init untouched), ramdisk ee017394, kernel and dtb unchanged (was 492253d9 with ramdisk 39f92f04); kernel_builds.walleye-ufs-off-modem (sha 0347728b, CONFIG_QCOM_IPA=y; was 3651b543), mm-up replays the devices by writing add to their uevent files and waits for ID_MM_CANDIDATE in udev's database (the chroot's udevadm trigger refuses), ramdisk 39f92f04, waits for the udev queue too (was e008a671 with ramdisk 8cbfa5e3), modem-up binds 1e40000.ipa after its firmware check and before the daemons, ramdisk 8cbfa5e3 (mm-up starts udevd after dbus, waits for its control socket, replays the devices with udevadm trigger and settle, before ModemManager; was 5bf54e38 with ramdisk 21553a94), guard needs ipa_fws.mdt, prints bound or NOT bound (was 8c632662 with ramdisk daa0faaa), dtb of the modem dts with the ipa node (host-built on the tag's tree, clock_gcc named real), image before the ipa node: f54b8b85; the dtb was cb6ec054 after the clock_gcc fix; ramdisk daa0faaa (mm-up starts dbus-daemon with --config-file only, no --system, which the real daemon refuses beside it; was 8afd8bc7 with ramdisk 23274ac2) (mm-up starts dbus with --config-file to the store, makes a machine-id and no longer writes passwd; was ce993726 with ramdisk fccb1f41) (mm-up prints the logs of a daemon it started when it stops; was e6e846bd with ramdisk c0f407f8) (static qmicli acd5b8b5, with bin/rootfs-recv and bin/mm-up; was a43788755 with ramdisk 066694b3), swapped twice equal; firmware tar 46582cc4 (with ipa_fws.mdt and .b00-.b04 of the phone's /vendor/firmware; was 95ca6961)
-self_reboot_window = 180   # slpi's init pets 90 times 2 s (build/initramfs-slpi/init:32) and the modem image only replaces its end line (build/initramfs-modem/window-end); modem_boot.rs INIT_WINDOW_S counts the same
-
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:
 # QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, QCOM_Q6V5_PAS=y, QCOM_SYSMON=y, QCOM_MDT_LOADER=y), version 7.3.0-00012-gcfab9228e249, Image.gz 2627fb91.
 # Dtb 38b60632: the tag's board file under the wrapper (research/walleye-bootimage/2026-12-01-modem-image/: the PCIe and QUP deletions, tps61099 off, ramoops as stock lays it), 126 generated stubs, clock_gcc real and mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi); no dt/ file is an input.
 # Ramdisk 9964aae5: the old modem image's (build/build-modem-ramdisk.sh: slpi's init with the modem window end, busybox, the five static tools, the phone's four storage copies) with the tag's three drivers as modules - rmtfs_mem, qcom_q6v5_mss, ipa, in /modules.list order - their depmod files,
 # and the init's modules-load line (build/initramfs-modem/modules-load) before the USB gadget. The firmware tar is the old image's, unchanged (9073e47e). Header, command line, size and AVB footer are the slpi image's.
-# No [recipe], as [images.modem]: the ramdisk holds the phone's modem storage, so the image never enters the Nix store; it lives in ~/Projects/walleye-build/images-modem-defconfig (mode 700; parts/ holds the kernel and dtb, kernel.config the built config). Swapped twice equal and every check of build/build-modem-image.sh (MODULES=1 STUBBED=1) passes.
-# NEVER BOOTED: NOT KNOWN YET (one keeper run of procedures.modem-boot-on-the-pixel-2 with `image = "modem-defconfig"`; pass = modem-up: the modules load before the gadget, remoteproc_mss starts, ipa binds).
+# No [recipe]: the ramdisk holds the phone's modem storage, so the image never enters the Nix store; it lives in ~/Projects/walleye-build/images-modem-defconfig (mode 700; parts/ holds the kernel and dtb, kernel.config the built config). Swapped twice equal and every check of build/build-modem-image.sh (MODULES=1 STUBBED=1) passes.
+# Booted once, run 22 (research walleye-modem-defconfig-image-run-ipa-bound-modem-crashes-at-40s): the modules load, ipa binds, remoteproc_mss runs at 23 s, the way back equal; the modem then stops with DOG_HB at 40 s, as on the old image since run 7.
+# The image it replaced ([images.modem], tag int/walleye/ufs-off-modem/v7.3/1 with build/walleye-modem.config and dt/msm8998-google-walleye-modem.dts) was retired 2026-12-03 with its fragment, dts, [kernel_builds] row and list (in git history;
+# item walleye-parts-into-topics). The firmware and rootfs tars both images take stay in ~/Projects/walleye-build/images-modem (mode 700; the modem boot's procedure tables name them); the firmware (61 MB) does not fit the 32 MiB boot partition
+# with the kernel, so the host pushes it (decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed).
 [images.modem-defconfig]
 path = "images-modem-defconfig/boot-modem-defconfig.img"
 kernel_tag = "int/walleye/ufs-off-modem-part/v7.3/1"
 sha256 = "02508b7c406a4eac4e7f6a8ed0eea319adc88ca8c7ffe74440a533302a970b4d"
+self_reboot_window = 180   # slpi's init pets 90 times 2 s (build/initramfs-slpi/init:32) and the modem image only replaces its end line (build/initramfs-modem/window-end); modem_boot.rs INIT_WINDOW_S counts the same
 
 # The board topic's UFS-off image (item walleye-board-image-from-tag): z21 with the kernel of [kernel_builds.walleye-ufs-off-board] (tag int/walleye/ufs-off/v7.3/2: topic/walleye-board first, then the pmic-wdt topic) and the dtb of
 # the tag's board dts (topic/walleye-board, unedited) under the overlay wrapper and 126 generated stubs (research/walleye-board-image-from-tag/2026-11-29/; clock_gcc pointed at the real gcc as every image since z3).
@@ -1294,11 +1276,11 @@ bootchain = "~/lab-material/walleye/bootchain-2026-11-19"
 by_name = "/dev/block/by-name"
 luns = 6
 
-# The modem boot (procedures/modem-boot-on-the-pixel-2.rs; item walleye-modem-firmware-push-procedure; decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed): the modem image `image` names ([images.modem]) is booted once
+# The modem boot (procedures/modem-boot-on-the-pixel-2.rs; item walleye-modem-firmware-push-procedure; decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed): the modem image `image` names ([images.modem-defconfig]) is booted once
 # from memory (UFS off by the gate, nothing flashed, no slot changed); over its USB network the firmware tar of the procedure table is pushed (firmware-recv, port 9000), modem-up runs and the remoteproc states, the kernel's modem lines,
 # the daemons' logs and qrtr-lookup's list are read inside the init's 180 s. No go and no ssh key. The card's tables, the boot chain and the slots' flags are read before and after and must be equal.
 [procedures.modem-boot-on-the-pixel-2]
-image = "modem"                         # the test image it boots ([images.NAME], listed in [kernels] test); WALLEYE_BOOT_IMAGE names another, e.g. modem-defconfig
+image = "modem-defconfig"                      # the test image it boots ([images.NAME], listed in [kernels] test); WALLEYE_BOOT_IMAGE names another declared test image
 firmware = "images-modem/modem-firmware.tar"                # under [images] dir; the manifest's image rows take no extra key, so the tar is named here
 firmware_sha256 = "9073e47e5a6ff86eace15bd89b41ab157b2c0beaedb81a8ebb068ff9aa6777fc"   # 65259520 bytes tar, 38 files (wlanmdsp.mbn added, the file tqftpserv was asked for; was 46582cc4, 37 files; before that 95ca6961, 31 files, ipa_fws added) and their SHA256SUMS (build/build-modem-ramdisk.sh); images-modem/SHA256SUMS-modem lists the image only
 rootfs = "images-modem/modem-mm-rootfs.tar"                   # the ModemManager rootfs tar, pushed second (port 9001); build/modem-mm-rootfs.nix builds it
@@ -1309,7 +1291,7 @@ luns = 6                                                    # the card's disks (
 
 # The rehearsal of the modem boot (procedures/rehearse-modem-boot-on-the-pixel-2.rs): every step but the boot, the push and the read; nothing booted. The keys are the boot's.
 [procedures.rehearse-modem-boot-on-the-pixel-2]
-image = "modem"
+image = "modem-defconfig"
 firmware = "images-modem/modem-firmware.tar"
 firmware_sha256 = "9073e47e5a6ff86eace15bd89b41ab157b2c0beaedb81a8ebb068ff9aa6777fc"
 rootfs = "images-modem/modem-mm-rootfs.tar"                   # the ModemManager rootfs tar, pushed second (port 9001); build/modem-mm-rootfs.nix builds it

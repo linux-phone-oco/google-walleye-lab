@@ -3,13 +3,13 @@
 # Index
 
 - [Backlog](backlog.md): 741
-- [Decisions](decisions.md): 212
+- [Decisions](decisions.md): 213
 - [Devices](devices.md): 0
 - [Hardware](hardware.md): 4
 - [Kinds](kinds.md): 7
 - [Parts](parts.md): 22
 - [Research](research.md): 575
-- [Session Log](session_log.md): 738
+- [Session Log](session_log.md): 739
 - [Sources](sources.md): 170
 - [Steps](steps.md): 117
 - [Summaries](summaries.md): 1

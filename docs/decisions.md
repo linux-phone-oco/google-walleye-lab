@@ -5786,3 +5786,31 @@ Scope
 
 Tracked by
 : walleye-touch-guided-picture-owns-the-glass
+
+
+<a id="2026-12-03-walleye-modem-config-checks-read-defconfig-modules"></a>
+### 2026-12-03-walleye-modem-config-checks-read-defconfig-modules
+
+Date
+: 2026-12-03
+
+Brief
+: With the modem fragment retired, the modem config checks require that no fragment names the modem drivers and a built config reads them =m; the old image and its list go with the fragment
+
+Decision
+: The modem part's retirement (item walleye-parts-into-topics) removes build/walleye-modem.config, dt/msm8998-google-walleye-modem.dts, [kernel_builds.walleye-ufs-off-modem], [images.modem] and the list ufs-off-modem in one change; the modem procedures declare modem-defconfig, which takes the image's self_reboot_window (same init end). tests/host/kernel-modem-mss.sh and kernel-modem-ipa.sh now judge: build/walleye.config keeps what the drivers need =y; no build/*.config names QCOM_Q6V5_MSS, QCOM_RMTFS_MEM or QCOM_IPA (their type is defconfig's, =m, and the ramdisk loads them: modem-ramdisk.sh MODULES=1); a built config, and defconfig + walleye.config merged on a kernel tree, read them =m. Their selftests start from the captured built config of the image run 22 booted (tests/fixtures/kernel-text/modem-defconfig-kernel.config). The tag int/walleye/ufs-off-modem/v7.3/1 stays in the kernel clone and fork as history; the image file and the two tars stay in ~/Projects/walleye-build/images-modem (the tars are still the procedures' inputs).
+
+Why
+: Run 22 booted modem-defconfig: modules load, ipa bound, remoteproc_mss running at 23 s, way back equal (research walleye-modem-defconfig-image-run-ipa-bound-modem-crashes-at-40s); the keeper's note on walleye-modem-image-run names these deletions for a builder. A fragment that set a driver =y again would leave the ramdisk's modules.list naming a .ko the build no longer makes, so naming a driver at all is refused.
+
+Rejected
+: Keeping [images.modem] as history beside the new image, as NFC's old image was kept: its kernel build row names the retired fragment's hash, so the image could not be rebuilt or ensured and tools/walleye-images-complete would hold a row nothing can reproduce. Deleting the two kernel-config checks with the fragment: then nothing would stop a later fragment from turning QRTR, SYSMON or GLINK_SMEM to =m, which silently changes the drivers' type. Deleting the old image file and the pushed int/ tag: outward and irreversible, not a builder's to do; they are named in the record instead. Rewriting the two shell checks in Rust in this change: the retirement would then wait on a new tool; it is left as the lane's to rank.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-modem-defconfig-image-run-ipa-bound-modem-crashes-at-40s
+
+Tracked by
+: walleye-parts-into-topics

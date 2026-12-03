@@ -1,7 +1,7 @@
 #!/bin/sh
 # The modem boot image (item walleye-modem-mss-image): the slpi image's header, size and AVB footer with a new kernel, dtb and ramdisk, made by `lpoco-bringup image swap` and judged before anything is written.
 #   build-modem-image.sh IMAGE_CONTROL IMAGE_KERNEL(Image.gz) MODEM_DTB_BUILT RAMDISK OUT_DIR
-# IMAGE_CONTROL is the slpi image ([images.slpi]); MODEM_DTB_BUILT is dt/msm8998-google-walleye-modem.dts built on the tag's tree (DTC_FLAGS=-@); RAMDISK is build-modem-ramdisk.sh's. The dtb gets the real gcc's name for clock_gcc
+# IMAGE_CONTROL is the slpi image ([images.slpi]); MODEM_DTB_BUILT is the dtb of the tag's board file (topic/walleye-modem) under the overlay wrapper and stubs (research/walleye-bootimage/2026-12-01-modem-image/; dt/msm8998-google-walleye-modem.dts retired 2026-12-03); RAMDISK is build-modem-ramdisk.sh's. The dtb gets the real gcc's name for clock_gcc
 # (as every image since z3: the bootloader's overlay merge needs it, tests/host/overlay-clock-gcc.sh). Writes OUT_DIR/boot-modem.img and OUT_DIR/SHA256SUMS-modem (mode 600, OUT_DIR 700): the image holds the phone's modem storage, never git, never the Nix store.
 # Every check stops the build (ok/FAIL, exit 1, nothing written): the swap twice equal, the AVB footer verifies, the UFS-off gate and the dtb tests pass, the size and header are the control's, the kernel is the one given, the ramdisk is the one given.
 # Environment: DTBO (the control's dtbo.img, as ufs-gate.sh), CMDLINE (default: the control's).

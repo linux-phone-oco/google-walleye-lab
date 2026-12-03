@@ -1,6 +1,6 @@
 #!/bin/sh
 # the modem is up: remoteproc 4080000.remoteproc (qcom-q6v5-mss) runs and qrtr lists the modem's services.
-# Sources: the remoteproc's name is the device's (dt/msm8998-google-walleye-modem.dts, the node at 0x4080000), its state a word of
+# Sources: the remoteproc's name is the device's (the board file of topic/walleye-modem, the node at 0x4080000), its state a word of
 # /sys/class/remoteproc/*/state (kernel Documentation/ABI/testing/sysfs-class-remoteproc); the service ids are libqmi's QMI_SERVICE_*
 # (libqmi-glib/qmi-enums.h: WDS 0x01, DMS 0x02, NAS 0x03, WMS 0x05, VOICE 0x09, UIM 0x0b) and the name qrtr-lookup prints for 21,
 # "Modem embedded file system service" (research walleye-modem-mss-first-boot, tests/fixtures/phone-text/modem-read-20261127-104225.cap).

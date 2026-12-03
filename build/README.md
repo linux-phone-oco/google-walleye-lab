@@ -316,7 +316,7 @@ The drawer is started by `tests/host/display-late-probe.sh` after the modules ar
 
 ## The modem image (item walleye-modem-mss-image)
 
-`[images.modem]` in `device.toml`: UFS off, `remoteproc_mss` okay on the phone's own firmware names, nothing started at boot. The parts: the kernel of `[kernel_builds.walleye-ufs-off-modem]` (tag `int/walleye/ufs-off-modem/v7.3/1`, built in the Nix sandbox with `walleye.config` + `walleye-modem.config`), the dtb of `dt/msm8998-google-walleye-modem.dts` (built on the tag's tree with `DTC_FLAGS=-@`, `qcom/msm8998-google-walleye-modem.dtb`), and the ramdisk.
+`[images.modem-defconfig]` in `device.toml`: UFS off, `remoteproc_mss` okay on the phone's own firmware names, nothing started at boot. The parts: the kernel of the tag `int/walleye/ufs-off-modem-part/v7.3/1` (the board, the watchdog and `topic/walleye-modem`) built with arm64 defconfig + `walleye.config` only, the modem drivers as defconfig's modules; the dtb of the tag's board file under the overlay wrapper and stubs (`research/walleye-bootimage/2026-12-01-modem-image/`); and the ramdisk, with the three modules (`MODROOT`, `MODULES=1`). The first modem image (`[images.modem]`: tag `int/walleye/ufs-off-modem/v7.3/1` with `build/walleye-modem.config` and `dt/msm8998-google-walleye-modem.dts`) was retired 2026-12-03 with both files, in git history (item walleye-parts-into-topics).
 
 ```sh
 # the static tools (build/modem-tools.nix, each by its attribute) and the sha256 of each is in build/initramfs-modem/tools.sha256

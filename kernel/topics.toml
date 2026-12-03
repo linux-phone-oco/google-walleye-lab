@@ -109,7 +109,7 @@ state = "trying"
 
 # The Pixel 2 with its modem, UFS off (item walleye-parts-into-topics, the modem part): the board, the watchdog (as list ufs-off) and the board's modem nodes
 # (topic/walleye-modem: remoteproc_mss on the phone's firmware names, and the IPA net port with its smp2p entries; dtb-modem-mss.sh and dtb-modem-ipa.sh pass on the dtb of this tree).
-# No defconfig commit: arm64 defconfig has QCOM_Q6V5_MSS=m and QCOM_IPA=m; the image that boots it must carry them as modules in its ramdisk (or keep build/walleye-modem.config until it does).
+# No defconfig commit: arm64 defconfig has QCOM_Q6V5_MSS=m and QCOM_IPA=m; the image that boots it carries them as modules in its ramdisk ([images.modem-defconfig]; build/walleye-modem.config retired 2026-12-03).
 [lists.ufs-off-modem-part]
 base = "v7.3"
 
@@ -168,20 +168,6 @@ state = "trying"
 [[lists.ufs-off-wdt2.entries]]
 branch = "topic/pmic-wdt-s2-type"
 for = "the S2 reset type from qcom,s2-type (1 warm, 4 shutdown, 7 hard; hard when absent)"
-state = "trying"
-
-# The kernel of the modem image (item walleye-modem-mss-image): the watchdog topic and, on it, the PMI8998 fuel gauge (our board dts enables pmi8998_fg, so a tree without it does not build the dtb); UFS stays off.
-[lists.ufs-off-modem]
-base = "v7.3"
-
-[[lists.ufs-off-modem.entries]]
-branch = "topic/pmic-wdt-wake-in-suspend"
-for = "the PMIC watchdog that keeps running through suspend"
-state = "trying"
-
-[[lists.ufs-off-modem.entries]]
-branch = "topic/walleye-fuel-gauge-rfc"
-for = "the PMI8998 fuel gauge (carried: others' patches)"
 state = "trying"
 
 # The kernel of the SMMU-on display try with the identity client (item walleye-display-identity-client-list-image; decision 2026-11-28-walleye-display-identity-client-list-first): the tree the display images' kernel was built from (the watchdog archive at e123d3bff and the fuel gauge RFC: v7.3 + 7 commits, 7430c717a94c, build-display-late.sh's tree), and on it the one line adding qcom,msm8998-mdss to arm-smmu-qcom's identity clients. UFS off.
