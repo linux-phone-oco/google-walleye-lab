@@ -12193,3 +12193,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-charger-fg-not-on-the-base-yet"></a>
+### walleye-charger-fg-not-on-the-base-yet
+
+Date
+: 2026-12-03
+
+Brief
+: The proven kernel builds no charger driver and no topic enables the fuel gauge on the board: charger-online and battery-capacity fail on proven/2 by source, before any propose
+
+Question
+: Are the charger and the fuel gauge on the composed base, so that their on-phone checks can pass and kernel propose topic/walleye-fuel-gauge-rfc can prove the fuel gauge?
+
+Found
+: Read from the fork's refs, nothing booted. (1) Charger: topic/walleye-board 083057777db5 carries the dts (pmi8998_charger okay with monitored-battery, the simple-battery node 3400000/4400000 uV, the tps61099-vbus fixed regulator), but arm64 defconfig at v7.3 and at int/walleye/proven/v7.3/2 names neither CONFIG_CHARGER_QCOM_SMB2 (drivers/power/supply/Kconfig: the PMI8998 charger, qcom_smbx.o) nor CONFIG_QCOM_SPMI_RRADC; they were =y only in the lab's fragment build/walleye.config (lines 29-30), which the proven kernel does not take. So no pmi8998-charger supply is expected on proven/2: the charger is not on the base with the board, it needs a defconfig commit on a topic (as topic/walleye-touch carries its RMI4 modules) and the two modules in the root. (2) Fuel gauge: topic/walleye-fuel-gauge-rfc f77c77d5d24d is three commits (binding, driver, pmi8998.dtsi node with status disabled); no walleye topic enables &pmi8998_fg in msm8998-google-walleye.dts or names CONFIG_BATTERY_PMI8998_FG in defconfig (it was build/walleye-fg.config and the lab's old dt/ file). Proposing the topic alone onto [lists.proven] would build a kernel with no fuel gauge driver and a disabled node. Its three commits are titled OURS(walleye-fuel-gauge-rfc) while its upstream-item row fuel-gauge-rfc-heidelberg says FROMLIST. (3) The record check: that row is this lab's, the proven topics' rows are docs', so kernel assemble/propose on proven with it is expected to be refused as proven/3 was (research walleye-proven-3-carries-q6afe-fix, lpoco-bringup 0.59.34; here 0.59.37, not re-run: it would cut a tag). Whether run 32's root showed any power supply is not known yet.
+
+About
+: walleye-bootimage

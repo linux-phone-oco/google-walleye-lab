@@ -18032,7 +18032,10 @@ Status
 : open
 
 Note
-: docs decision 2026-12-01-bringup-on-the-composed-base point 6. The charger rides topic/walleye-board's dts (node, battery, TPS61099 boost pin), so it is on the base with the board; its proof walleye-charger-online and the fuel gauge's walleye-battery-capacity are today host scripts reading saved phone text (tests/host/charger-check.sh, fuel-gauge-check.sh). Make them suite checks on the phone; then lpoco bringup kernel propose topic/walleye-fuel-gauge-rfc onto [lists.proven] with the next composed run's health csv.
+: 2026-12-03 (builder): first half done - tests/health/base/charger-online.sh and battery-capacity.sh with host selftests in CI (charger-online-selftest.sh, battery-capacity-selftest.sh, roots from the ufs-root, fg1 and Android captures). Second half not done: the proven kernel builds no charger driver, topic/walleye-fuel-gauge-rfc has no board enable or defconfig line, and its upstream-item row is this lab's while the proven topics' are docs' (research walleye-charger-fg-not-on-the-base-yet). The checks are not in parts/lab/health.toml yet: each enters the root with its part. Before: docs decision 2026-12-01-bringup-on-the-composed-base point 6; the charger rides topic/walleye-board's dts (node, battery, TPS61099 boost pin); then lpoco bringup kernel propose topic/walleye-fuel-gauge-rfc onto [lists.proven] with the next composed run's health csv.
+
+Waits
+: the coordinator: two kernel pieces before any propose (research walleye-charger-fg-not-on-the-base-yet) - a defconfig commit for CHARGER_QCOM_SMB2 and QCOM_SPMI_RRADC, and the fuel gauge's board enable with BATTERY_PMI8998_FG - and the assemble record check that reads one base
 
 Blocked by
 : walleye-proven-list

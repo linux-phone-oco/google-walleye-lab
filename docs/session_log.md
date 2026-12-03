@@ -14278,3 +14278,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-charger-fg-checks"></a>
+### walleye: the charger and fuel gauge checks are suite checks; neither part is on the base yet
+
+Entry date
+: 2026-12-03
+
+Done
+: tests/health/base/charger-online.sh and battery-capacity.sh (component battery) read /sys/class/power_supply on the phone; their host selftests (seen failing first, the checks absent) make roots from the supplies our kernel printed (ufs-root, fg1 captures) and Android's, 8 and 19 cases, in CI. The item's second half was read, not run: research walleye-charger-fg-not-on-the-base-yet. The item stays open.
+
+Considered
+: Reading the kernel log for probe faults as the host checks do: the fault lines are typed, never printed by our phone (charger-typed-selftest), and a failed probe already shows as no supply. Comparing voltage_now with a second reading: the phone has none of its own, so the bound is the cell's design limits from the board dts, widened by the host check's 100 mV.
+
+Rejected
+: Adding the two checks to parts/lab/health.toml now: it changes the proven root's content while both would fail there by source; a part's check enters the root with the part (decision point 1: the root is the proven parts plus the part's own). Running kernel propose to see the refusal: it cuts a tag when not refused, and the topic alone proves nothing. Rust for the checks: the suite's device checks are POSIX sh files the phone's runner sources (tests/health/README.md), the item's proof names .sh.
+
+About
+: walleye-bootimage
