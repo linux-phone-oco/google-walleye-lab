@@ -18784,7 +18784,7 @@ Status
 : open
 
 Note
-: 2026-12-03 (builder, item walleye-usb-access-drops-dnsmasq-user-root): the part no longer writes etc/conf.d/dnsmasq and dnsmasq runs as its own user on any base, so osfact-debian-profile.sh passes step (1). Left: usb0's address on a Debian root (ifupdown named as a package, or a networkd file beside interfaces); the Debian pack itself is not known yet on the lab host, which has no mmdebstrap.
+: Lab-tools #753 (osfact 0.35.0, relayed by the Top 2026-12-03): osfact check with distributions/debian now refuses lab/usb-access - etc/conf.d/dnsmasq is read only by OpenRC; the part needs an init-neutral form before any Debian check or pack uses it (the Debian research's failing test, now caught by osfact itself). 2026-12-03 (builder, item walleye-usb-access-drops-dnsmasq-user-root): the part no longer writes etc/conf.d/dnsmasq and dnsmasq runs as its own user on any base, so osfact-debian-profile.sh passes step (1). Left: usb0's address on a Debian root (ifupdown named as a package, or a networkd file beside interfaces); the Debian pack itself is not known yet on the lab host, which has no mmdebstrap.
 
 About
 : walleye-bootimage
