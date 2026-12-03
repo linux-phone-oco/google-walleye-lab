@@ -14374,3 +14374,21 @@ Done
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-2345-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-03
+
+Done
+: walleye-keeper run 35, item walleye-ufs-on-the-base-stage-go, STEP 1 under the author's go (used by run 35, go closed): osfact 0.31.0 install now with proven-4 from RAM, UFS on and read only. The root's suite reported: ufs-sustained-read (64/256/1024 MiB, rc=0), composed-base on int/walleye/proven/v7.3/4 and every proven check pass; 10 of 40 failing (unproven parts, root-has-room on tmpfs). Boot chain read back from Android equal to 2026-11-27's (32 partitions). Step storage-readonly claimed done (research walleye-proven-4-run-35-ufs-reads-on-the-composed-base). Phone on Android slot b, stock kept, nothing flashed, adb device (unrooted again), idle-android pass. Suite not read on Android: no login.
+
+Considered
+: next: step 2 (our root onto the spare slot by procedures/rw-write-on-the-pixel-2.rs) is the lane's to prepare and needs a new go - none is open; a builder's: the two UFS topics of [lists.proven] written known-good with run 35. Not known yet: why the suite's report comes only at about 150 s of uptime, 21 s before the init's restart at 180 s (the plan's check hit osfact's 60 s ssh limit twice before it passed); the link's gear under load on this base; whether the root's dnsmasq serves a new lease (walleye-root-dnsmasq-serves-a-lease: the plan does not drop the host's lease).
+
+About
+: walleye-bootimage

@@ -1,0 +1,283 @@
+[    0.0 s] > host once: fastboot -s {serial} getvar product (up to 5 s)
+[    5.0 s] < host once failed: fastboot did not end within 5 s
+[    5.0 s] > host once: adb -s {serial} get-state (up to 5 s)
+[    5.2 s] < host once ended with status 0
+[    5.2 s] > host once: adb -s {serial} reboot bootloader (up to 10 s)
+[   12.6 s] < host once ended with status 0
+[   12.6 s] > host: fastboot -s {serial} getvar product (up to 60 s)
+[   19.8 s] < host ended with status 0
+[   19.8 s] > fastboot boot /home/mll/Projects/walleye-build/proven-4/pack/boot.img
+[   20.8 s] < boot ended
+[   20.8 s] > connect (up to 60 s)
+[   38.3 s] < connect answered
+[   38.3 s] > rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   38.4 s] < (up to 5 s) shell status 0
+[   38.4 s] < ~ # rm -f /tmp/root.tar.gz.status /tmp/root.tar.gz
+[   38.4 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   38.4 s] > ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </dev/null > /dev/null 2>&1 &
+[   38.4 s] < (up to 5 s) shell status 0
+[   38.4 s] < ( nc -l -p 9001 > /tmp/root.tar.gz; echo $? > /tmp/root.tar.gz.status ) </de
+[   38.4 s] < v/null > /dev/null 2>&1 &
+[   38.4 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   38.4 s] > send /home/mll/Projects/walleye-build/proven-4/pack/root.tar.gz to port 9001 (up to 60 s)
+[   38.9 s] < send 14152335 bytes
+[   38.9 s] > cat /tmp/root.tar.gz.status
+[   38.9 s] < (up to 5 s) shell status 1
+[   38.9 s] < cat /tmp/root.tar.gz.status
+[   38.9 s] < cat: can't open '/tmp/root.tar.gz.status': No such file or directory
+[   38.9 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   39.9 s] > cat /tmp/root.tar.gz.status
+[   39.9 s] < (up to 5 s) shell status 0
+[   39.9 s] < [1]+  Done                       (nc -l -p 9001 1>/tmp/root.tar.gz; echo ${?} 1>/tmp/root.tar.gz.status)
+[   39.9 s] < ~ # cat /tmp/root.tar.gz.status
+[   39.9 s] < 0
+[   39.9 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   39.9 s] > sha256sum /tmp/root.tar.gz
+[   41.0 s] < (up to 60 s) shell status 0
+[   41.0 s] < sha256sum /tmp/root.tar.gz
+[   41.0 s] < c17baf78f445cd7a88a0bd76b61b8437cfd71087e90b46c7a005a347726a0376  /tmp/root.tar.gz
+[   41.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   41.0 s] > mkdir -p /mm
+[   41.0 s] < (up to 60 s) shell status 0
+[   41.0 s] < mkdir -p /mm
+[   41.0 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   41.0 s] > mountpoint -q /mm
+[   41.1 s] < (up to 10 s) shell status 1
+[   41.1 s] < mountpoint -q /mm
+[   41.1 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   41.1 s] > mount -t tmpfs -o size=400m tmpfs /mm
+[   41.1 s] < (up to 60 s) shell status 0
+[   41.1 s] < mount -t tmpfs -o size=400m tmpfs /mm
+[   41.1 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   41.1 s] > gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   45.5 s] < (up to 60 s) shell status 0
+[   45.5 s] < gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+[   45.5 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   45.5 s] > rm -f /tmp/root.tar.gz
+[   45.6 s] < (up to 60 s) shell status 0
+[   45.6 s] < rm -f /tmp/root.tar.gz
+[   45.6 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   45.6 s] > setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   45.6 s] < (up to 60 s) shell status 0
+[   45.6 s] < setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+[   45.6 s] < ~ # printf '\n__OS''FACT %s\n' "$?"
+[   45.6 s] > connect to the root over ssh (up to 60 s)
+[   65.8 s] < connect root answered
+[   65.8 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 100 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---composition; cat /usr/share/osfact/composition; echo ---partitions; cat /proc/partitions; echo ---ufs-disks; for d in /sys/block/sd?; do echo $d size=$(cat $d/size) ro=$(cat $d/ro); done; echo ---mounts; cat /proc/mounts; echo ---ufs-dmesg; dmesg | grep -i -e ufs -e purge; echo ---ramp; cat /tmp/ramp.log; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[  125.8 s] < (up to 60 s) ssh failed: ssh did not end within 60 s
+[  126.8 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 100 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---composition; cat /usr/share/osfact/composition; echo ---partitions; cat /proc/partitions; echo ---ufs-disks; for d in /sys/block/sd?; do echo $d size=$(cat $d/size) ro=$(cat $d/ro); done; echo ---mounts; cat /proc/mounts; echo ---ufs-dmesg; dmesg | grep -i -e ufs -e purge; echo ---ramp; cat /tmp/ramp.log; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[  186.9 s] < (up to 60 s) ssh failed: ssh did not end within 60 s
+[  187.9 s] > ssh: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 100 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---composition; cat /usr/share/osfact/composition; echo ---partitions; cat /proc/partitions; echo ---ufs-disks; for d in /sys/block/sd?; do echo $d size=$(cat $d/size) ro=$(cat $d/ro); done; echo ---mounts; cat /proc/mounts; echo ---ufs-dmesg; dmesg | grep -i -e ufs -e purge; echo ---ramp; cat /tmp/ramp.log; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl; }'"'"
+[  194.5 s] < (up to 60 s) ssh status 0
+[  194.5 s] < ---waited 6 s
+[  194.5 s] < ---rc-status
+[  194.5 s] < Runlevel: sysinit
+[  194.5 s] <  udev                                                              [  started  ]
+[  194.5 s] <  udev-trigger                                                      [  started  ]
+[  194.5 s] <  udev-settle                                                       [  started  ]
+[  194.5 s] < Runlevel: shutdown
+[  194.5 s] < Runlevel: nonetwork
+[  194.5 s] < Runlevel: default
+[  194.5 s] <  udev-postmount                                                    [  started  ]
+[  194.5 s] <  dbus                                                              [  started  ]
+[  194.5 s] <  dnsmasq                                                           [  started  ]
+[  194.5 s] <  sshd                                                              [  started  ]
+[  194.5 s] <  lpoco-awake                                           [  started 00:02:23 (0) ]
+[  194.5 s] <  lpoco-console-scale                                               [  started  ]
+[  194.5 s] <  lpoco-health                                                      [  started  ]
+[  194.5 s] < Runlevel: boot
+[  194.5 s] <  networking                                                        [  started  ]
+[  194.5 s] < Dynamic Runlevel: hotplugged
+[  194.5 s] < Dynamic Runlevel: needed/wanted
+[  194.5 s] <  sysfs                                                             [  started  ]
+[  194.5 s] <  devfs                                                             [  started  ]
+[  194.5 s] <  fsck                                                              [  started  ]
+[  194.5 s] <  root                                                              [  started  ]
+[  194.5 s] <  localmount                                                        [  started  ]
+[  194.5 s] <  hostname                                                          [  started  ]
+[  194.5 s] < Dynamic Runlevel: manual
+[  194.5 s] < ---lpoco-health
+[  194.5 s] <  * status: started
+[  194.5 s] < ---boot-log
+[  194.5 s] < lpoco-health 19700101-000230: UNHEALTHY: 10 failing of 40 - kernel/root-has-room (/ is % full); wifi/wifi-interface (interface none); bluetooth/bt-controller (); haptics/vibrator (no force-feedback input device); nfc/nfc-device (no NFC device); usb-otg/usb-role (no USB role switch); camera-rear/image-sensor (image sensors bound: 0); camera-front/image-sensor (image sensors bound: 0); sensors/motion-and-light (IIO sensors: 0 (voltage meters not counted); through iio-sensor-proxy: none); sensors/proximity-reads (no proximity sensor exposed (iio-sensor-proxy has none)); evidence in /var/lib/lpoco-health/19700101-000230.evidence [conditions: no-modem, no-network]
+[  194.5 s] < ---latest
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"the partition under / () could not be measured","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"skip","run":"19700101-000230","shell":"none","test":"root-fills-its-partition"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"/ is % full","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"root-has-room"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"writing a file under /var","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"root-writable"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"0 oops, BUG or panic lines this boot","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"no-oops"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"0 warnings, all known","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"boot-warnings"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"no signal processor crashed this boot","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"no-processor-crashes"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"no unit failed but the known: none","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"no-failed-units"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"the manifest names no signal processors","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"skip","run":"19700101-000230","shell":"none","test":"remoteprocs"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"audio-speaker","detail":"the manifest names no sound card","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"skip","run":"19700101-000230","shell":"none","test":"sound-card"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"wifi","detail":"interface none","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"wifi-interface"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"modem-data","detail":"no ModemManager on the phone","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"skip","run":"19700101-000230","shell":"none","test":"modem-seen"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"bluetooth","detail":"","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"bt-controller"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"bluetooth","detail":"no bluetoothctl","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"skip","run":"19700101-000230","shell":"none","test":"bt-powered"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"display-panel","detail":"panel: connected","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"panel-connected"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"display-panel","detail":"brightness 255","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"backlight"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"touchscreen","detail":"\"Synaptics S3708AR\"","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"touch-device"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"haptics","detail":"no force-feedback input device","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"vibrator"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"display-panel","detail":"a row of tty1 is 2.7 mm tall (40 rows on 110 mm of 62x110 mm; at least 2.2 mm wanted)","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"console-readable"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"nfc","detail":"no NFC device","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"nfc-device"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"usb-otg","detail":"no USB role switch","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"usb-role"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"audio-headphone","detail":"the manifest says this phone has no jack","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"skip","run":"19700101-000230","shell":"none","test":"jack-detector"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"fingerprint","detail":"fingerprint reader devices: 1","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"reader-exposed"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"camera-rear","detail":"image sensors bound: 0","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"image-sensor"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"camera-front","detail":"image sensors bound: 0","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"image-sensor"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"sensors","detail":"IIO sensors: 0 (voltage meters not counted); through iio-sensor-proxy: none","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"motion-and-light"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"sensors","detail":"no proximity sensor exposed (iio-sensor-proxy has none)","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"fail","run":"19700101-000230","shell":"none","test":"proximity-reads"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"deep-sleep","detail":"the SoC's own sleep counters cannot be read (no qcom_stats cxsd or aosd); suspends this boot: 0","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"skip","run":"19700101-000230","shell":"none","test":"soc-sleeps"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"deep-sleep","detail":"not measured: no threshold in the manifest ([health] suspend_irq_max), and none is guessed","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"skip","run":"19700101-000230","shell":"none","test":"suspend-irq-quiet"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"deep-sleep","detail":"wake lock lpoco-awake in /sys/power/wake_lock: lpoco-awake","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"awake-wakelock-held"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"deep-sleep","detail":"lpoco-awake: active","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"awake-service-active"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"lab-pieces","detail":"/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh 126f046d363d46737bc4dd7cb1c5be9a2a273d70","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"piece-file:/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"lab-pieces","detail":"/usr/lib/lpoco-health/device/base/touch-axes.sh 1949f8ad1baf324880624cbd49566cdcbb1a0e48","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"piece-file:/usr/lib/lpoco-health/device/base/touch-axes.sh"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"lab-pieces","detail":"lpoco-health 0.59.40-r0","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"piece-package-lpoco-health"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"test-layer","detail":"which layer the phone booted is not known yet (running: no shell seen)","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"skip","run":"19700101-000230","shell":"none","test":"test-layer-quiet"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"kernel int/walleye/proven/v7.3/4; parts: console/readable core health/awake health/suite lab/health lab/usb-access ufs; brought up now: ufs","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"composed-base"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"kernel","detail":"release 7.3.0-proven-4 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"kernel-from-proven-list"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"touch","detail":"EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"touch-axes"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"storage-ufs","detail":"steps in /tmp/ramp.log","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"base","outcome":"pass","run":"19700101-000230","shell":"none","test":"ufs-sustained-read"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"audio-speaker","detail":"no graphical session: the base alone","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"shell","outcome":"skip","run":"19700101-000230","shell":"none","test":"default-output"}
+[  194.5 s] < {"at":"1970-01-01T00:02:30Z","boot":"eed0e4f5-a3f8-4818-a381-0f0f354c4280","booted":"unknown","component":"modem-data","detail":"no ModemManager","device":"google-walleye","kernel":"7.3.0-proven-4","layer":"telephony","outcome":"skip","run":"19700101-000230","shell":"none","test":"mobile-data"}
+[  194.5 s] < ---uname
+[  194.5 s] < 7.3.0-proven-4
+[  194.5 s] < ---composition
+[  194.5 s] < kernel int/walleye/proven/v7.3/4
+[  194.5 s] < part console/readable 29
+[  194.5 s] < part core 26
+[  194.5 s] < part health/awake 29
+[  194.5 s] < part health/suite 26
+[  194.5 s] < part lab/health 26
+[  194.5 s] < part lab/usb-access 26
+[  194.5 s] < part ufs unproven
+[  194.5 s] < ---partitions
+[  194.5 s] < major minor  #blocks  name
+[  194.5 s] <    8        0   62337024 sda
+[  194.5 s] <    8        1         40 sda1
+[  194.5 s] <    8        2        512 sda2
+[  194.5 s] <    8        3        512 sda3
+[  194.5 s] <    8        4       2048 sda4
+[  194.5 s] <    8        5        512 sda5
+[  194.5 s] <    8        6        512 sda6
+[  194.5 s] <    8        7      81920 sda7
+[  194.5 s] <    8        8       1024 sda8
+[  194.5 s] <    8        9      32768 sda9
+[  194.5 s] <    8       10      32768 sda10
+[  194.5 s] <    8       11        512 sda11
+[  194.5 s] <    8       12        512 sda12
+[  194.5 s] <    8       13        512 sda13
+[  194.5 s] <    8       14        256 sda14
+[  194.5 s] <    8       15        256 sda15
+[  194.5 s] <  259        0        128 sda16
+[  194.5 s] <  259        1        128 sda17
+[  194.5 s] <  259        2         64 sda18
+[  194.5 s] <  259        3       3072 sda19
+[  194.5 s] <  259        4     512000 sda20
+[  194.5 s] <  259        5       8192 sda21
+[  194.5 s] <  259        6    2621440 sda22
+[  194.5 s] <  259        7        512 sda23
+[  194.5 s] <  259        8        512 sda24
+[  194.5 s] <  259        9       2048 sda25
+[  194.5 s] <  259       10        512 sda26
+[  194.5 s] <  259       11        512 sda27
+[  194.5 s] <  259       12      81920 sda28
+[  194.5 s] <  259       13       1024 sda29
+[  194.5 s] <  259       14      32768 sda30
+[  194.5 s] <  259       15      32768 sda31
+[  194.5 s] <  259       17        512 sda32
+[  194.5 s] <  259       18        512 sda33
+[  194.5 s] <  259       20        512 sda34
+[  194.5 s] <  259       21        256 sda35
+[  194.5 s] <  259       23        256 sda36
+[  194.5 s] <  259       24        128 sda37
+[  194.5 s] <  259       25        128 sda38
+[  194.5 s] <  259       26         64 sda39
+[  194.5 s] <  259       27       3072 sda40
+[  194.5 s] <  259       28     512000 sda41
+[  194.5 s] <  259       29       8192 sda42
+[  194.5 s] <  259       30    2621440 sda43
+[  194.5 s] <  259       31       3392 sda44
+[  194.5 s] <  259       32   55734252 sda45
+[  194.5 s] <    8       16       4096 sdb
+[  194.5 s] <    8       17       4052 sdb1
+[  194.5 s] <    8       32       4096 sdc
+[  194.5 s] <    8       33       4052 sdc1
+[  194.5 s] <    8       48      98304 sdd
+[  194.5 s] <    8       49       1024 sdd1
+[  194.5 s] <    8       50          8 sdd2
+[  194.5 s] <    8       51      32768 sdd3
+[  194.5 s] <    8       52        512 sdd4
+[  194.5 s] <    8       53          4 sdd5
+[  194.5 s] <    8       54       1024 sdd6
+[  194.5 s] <    8       55        128 sdd7
+[  194.5 s] <    8       56       1024 sdd8
+[  194.5 s] <    8       57          4 sdd9
+[  194.5 s] <    8       58      33424 sdd10
+[  194.5 s] <    8       59          4 sdd11
+[  194.5 s] <    8       60       1024 sdd12
+[  194.5 s] <    8       61       8192 sdd13
+[  194.5 s] <    8       62       2048 sdd14
+[  194.5 s] <    8       63       2048 sdd15
+[  194.5 s] <  259       16       2048 sdd16
+[  194.5 s] <  259       19       1024 sdd17
+[  194.5 s] <  259       22      11952 sdd18
+[  194.5 s] <    8       64      36864 sde
+[  194.5 s] <    8       65       6144 sde1
+[  194.5 s] <    8       66       4096 sde2
+[  194.5 s] <    8       67       2048 sde3
+[  194.5 s] <    8       68      16384 sde4
+[  194.5 s] <    8       69       8148 sde5
+[  194.5 s] <    8       80       8192 sdf
+[  194.5 s] <    8       81         16 sdf1
+[  194.5 s] <    8       82        256 sdf2
+[  194.5 s] <    8       83       1536 sdf3
+[  194.5 s] <    8       84          4 sdf4
+[  194.5 s] <    8       85       6336 sdf5
+[  194.5 s] < ---ufs-disks
+[  194.5 s] < /sys/block/sda size=124674048 ro=0
+[  194.5 s] < /sys/block/sdb size=8192 ro=0
+[  194.5 s] < /sys/block/sdc size=8192 ro=0
+[  194.5 s] < /sys/block/sdd size=196608 ro=0
+[  194.5 s] < /sys/block/sde size=73728 ro=0
+[  194.5 s] < /sys/block/sdf size=16384 ro=0
+[  194.5 s] < ---mounts
+[  194.5 s] < proc /proc proc rw,relatime 0 0
+[  194.5 s] < sys /sys sysfs rw,relatime 0 0
+[  194.5 s] < dev /dev devtmpfs rw,nosuid,noexec,relatime,size=10240k,nr_inodes=462829,mode=755 0 0
+[  194.5 s] < devpts /dev/pts devpts rw,relatime,mode=600,ptmxmode=000 0 0
+[  194.5 s] < none /sys/kernel/config configfs rw,relatime 0 0
+[  194.5 s] < tmpfs / tmpfs rw,relatime,size=409600k 0 0
+[  194.5 s] < tmpfs /run tmpfs rw,nosuid,nodev,size=748012k,nr_inodes=819200,mode=755 0 0
+[  194.5 s] < securityfs /sys/kernel/security securityfs rw,nosuid,nodev,noexec,relatime 0 0
+[  194.5 s] < debugfs /sys/kernel/debug debugfs rw,nosuid,nodev,noexec,relatime 0 0
+[  194.5 s] < none /sys/fs/pstore pstore rw,nosuid,nodev,noexec,relatime 0 0
+[  194.5 s] < bpf /sys/fs/bpf bpf rw,nosuid,nodev,noexec,relatime 0 0
+[  194.5 s] < mqueue /dev/mqueue mqueue rw,nosuid,nodev,noexec,relatime 0 0
+[  194.5 s] < shm /dev/shm tmpfs rw,nosuid,nodev,noexec,relatime 0 0
+[  194.5 s] < ---ufs-dmesg
+[  194.5 s] < [    0.000000] Kernel command line: clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3 androidboot.verifiedbootstate=orange androidboot.keymaster=1 root=PARTUUID=0000002b-0000-0000-0000-000000000000 androidboot.bootdevice=1da4000.ufshc androidboot.serialno=FA81N1A00790 androidboot.wificountrycode=00 androidboot.boottime=1BLL:221,1BLE:777,2BLL:868,2BLE:2747,SW:10017,KL:0,KD:2260,ODT:72,AVB:37 androidboot.baseband=msm mdss_mdp.panel=1:dsi:0:htc,mdss_dsi_samsung_s6e3fa5_1080p_cmd:1:none:cfg:single_dsi androidboot.fpsensor=fpc1075 androidboot.fpmodule=ofilm androidboot.usbradioflag=0 androidboot.temp_protect_ignore=0 androidboot.hardware.ufs=64GB,Hynix androidboot.mid=G011A androidboot.hardware.sku=G011A androidboot.revision=MP1 androidboot.ddrsize=4GB androidboot.ddrinfo=000000FF androidboot.hardware.ddr=4096MB,Micron,LPDDR4 androidboot.bootloader=mw8998-003.0085.00 androidboot.bootreason=reboot androidboot.cid=00000000 androidboot.hardware.color=VEN00 \
+[  194.5 s] < [    0.113642] /soc@0/ufshc@1da4000: Fixed dependency cycle(s) with /soc@0/phy@1da7000
+[  194.5 s] < [    0.113721] /soc@0/phy@1da7000: Fixed dependency cycle(s) with /soc@0/ufshc@1da4000
+[  194.5 s] < [    1.135645] ufshcd-qcom 1da4000.ufshc: UFS_HW_VERSION 3.1.0
+[  194.5 s] < [    1.135734] ufshcd-qcom 1da4000.ufshc: UFS_HOST_LEFT HCS 0x0000010f HCE 0x00000001
+[  194.5 s] < [    1.135793] qcom-qmp-ufs-phy 1da7000.phy: UFS host 3.1.0: MSM8998 PHY table 3.1.0
+[  194.5 s] < [    1.136066] ufshcd-qcom 1da4000.ufshc: Disabling inline encryption support
+[  194.5 s] < [    1.142772] qcom-qmp-ufs-phy 1da7000.phy: UFS host 3.1.0: MSM8998 PHY table 3.1.0
+[  194.5 s] < [    1.147848] qcom-qmp-ufs-phy 1da7000.phy: UFS_PHY_LINECFG_DISABLE 0x00000000
+[  194.5 s] < [    1.151107] scsi host0: ufshcd
+[  194.5 s] < ---ramp
+[  194.5 s] < step 64 MiB start uptime 153
+[  194.5 s] < step 64 MiB end rc=0 longest-gap=1s uptime 154
+[  194.5 s] < step 256 MiB start uptime 154
+[  194.5 s] < step 256 MiB end rc=0 longest-gap=1s uptime 155
+[  194.5 s] < step 1024 MiB start uptime 155
+[  194.5 s] < step 1024 MiB end rc=0 longest-gap=1s uptime 159
+[  194.5 s] < ---end
+[  194.5 s] > ssh: sync; echo b > /proc/sysrq-trigger
+[  200.0 s] < (up to 10 s) ssh status 255
+[  200.0 s] > way back
+[  200.0 s] < way back sent
+[  200.0 s] > back on: adb -s {serial} get-state (up to 240 s)
+[  215.6 s] < back on answered
