@@ -18550,10 +18550,10 @@ Status
 : open
 
 Note
-: Host part landed 2026-12-03 (builder): parts/lab/usb-access has no user=root and no etc/conf.d/dnsmasq; osfact-alpine-profile.sh checks the packed root (dnsmasq user from the package script, no user/group typed) and passes. No [[link_list]] in any part; osfact 0.31.0's part schema has none. Next step: the next repack of the proven root carries the part; one keeper root run shows the usb0 lease answers with dnsmasq as its own user. The kept proven/2 pack (a5b24525) still has user=root.
+: Host part landed 2026-12-03 (builder, #1835): parts/lab/usb-access has no user=root and no etc/conf.d/dnsmasq; osfact-alpine-profile.sh checks the packed root and passes. The kept proven/2 pack (a5b24525) still has user=root. Coordinator 2026-12-03: no repack of proven/2 alone - the next proven tag (walleye-kernel-takes-q6afe-clk-vote-fix) packs its root with this part, so one keeper root run proves both (composed-base and the usb0 lease answered with dnsmasq as its own user). Debian side: osfact-debian-profile.sh stops past step (1), no mmdebstrap on the lab host (walleye-usb-access-base-neutral).
 
 Blocked by
-: walleye-proven-parts-name-their-runs
+: walleye-kernel-takes-q6afe-clk-vote-fix
 
 About
 : walleye-bootimage
