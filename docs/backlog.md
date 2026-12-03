@@ -19027,7 +19027,7 @@ Status
 : open
 
 Note
-: From orchestration 2026-12-03 (lab-tools #743): osfact 0.32.0 adds osfact compose --device F --distro F [--commons D] [--with PARTS] --format json (packages, services, files, ramdisk, kernel asks, health ids). About 15 tests in tests/host grep parts' TOML. Waits until rhizoid moves the osfact pin to 0.32.0; the pin is held by tag copies in tests/host and research - read those first.
+: From orchestration 2026-12-03 (lab-tools #743): osfact 0.32.0 adds osfact compose --device F --distro F [--commons D] [--with PARTS] --format json (packages, services, files, ramdisk, kernel asks, health ids). About 15 tests in tests/host grep parts' TOML, and also tests/host/proven-2-image.sh (#1777) and tests/host/proven-parts-one-list.sh (#1782), landed after this row (drift round docs #1228). Waits until rhizoid moves the osfact pin to 0.32.0; the pin is held by tag copies in tests/host and research - read those first.
 
 Waits
 : osfact pin 0.32.0 (rhizoid)
@@ -19055,7 +19055,7 @@ Status
 : open
 
 Note
-: From orchestration 2026-12-03 (lab-tools #745): osfact 0.33.0 adds osfact verify --root DIR|TARBALL (--composition FILE | --device F --distro F [--commons D] [--with PARTS]); walleye's kept proven/2 root passes all 38. Related: walleye-host-tests-read-osfact-compose (0.32.0). Debian units enabled only by their package's script (empty machine-id) is osfact's: osfact-systemd-root-first-boot-applies-presets.
+: From orchestration 2026-12-03 (lab-tools #745): osfact 0.33.0 adds osfact verify --root DIR|TARBALL (--composition FILE | --device F --distro F [--commons D] [--with PARTS]); walleye's kept proven/2 root passes all 38. Also move the root checks of tests/host/proven-2-image.sh (#1777) and tests/host/proven-parts-one-list.sh (#1782) onto verify (drift round docs #1228). Related: walleye-host-tests-read-osfact-compose (0.32.0). Debian units enabled only by their package's script (empty machine-id) is osfact's: osfact-systemd-root-first-boot-applies-presets.
 
 Waits
 : osfact pin 0.33.0 (rhizoid)
@@ -19121,6 +19121,84 @@ Needs
 
 Proof
 : WALLEYE_BOOT_IMAGE=touch-composed bin/attended check passes touch-events-on-z21 (it fails today at ask 13)
+
+Rank
+: 11
+
+
+<a id="walleye-kernel-takes-q6afe-clk-vote-fix"></a>
+### walleye's kernel takes the q6afe clk-vote fix (CVE-2026-142824, stable 7.3.4 4322459cc7a1): the next proven tag rebases on v7.3.4 or carries the commit
+
+Status
+: open
+
+Note
+: From the drift round 2026-12-03 (docs #1228, relayed by orchestration lab-tools #748): lore names the fix in stable 7.3.4. Walleye's proven tags are on v7.3. Read whether lpoco bringup's kernel base can move to v7.3.4 (one change for all topics) before cherry-picking; mind kernel-assemble-same-tree-no-new-tag (docs #1227).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: the next proven tag's tree contains 4322459cc7a1's change (git merge-base --is-ancestor or the diff applied); its image builds and a keeper root run shows composed-base pass
+
+Rank
+: 9
+
+
+<a id="walleye-ufs-qcom-v2-gear-per-opp-read"></a>
+### ufs-qcom v2 1/3 (gear per OPP) read against walleye's UFS: adopt it, or mark it not relevant with why
+
+Status
+: open
+
+Note
+: From the drift round 2026-12-03 (docs #1228, relayed by orchestration lab-tools #748): the series touches walleye-ufs and ufs-match-android. Walleye's UFS stays on the legacy freq-table (no OPP) by decision 2026-11-26; the UFS stage go is still the author's.
+
+About
+: walleye-ufs-match-android-z
+
+Opened
+: 2026-12-03
+
+Needs
+: research
+
+Proof
+: a research row citing the series on lore: whether it changes ufs_qcom_freq_to_gear's path that research walleye-ufs-opp-g3-needs-201mhz found, and so whether decision 2026-11-26-walleye-ufs-stays-on-the-legacy-freq-table still holds; adopt (a topic carrying it) or not-relevant recorded
+
+Rank
+: 10
+
+
+<a id="walleye-proven-root-pinned-by-packages"></a>
+### proven roots keep osfact's OUT/packages with their inputs and repack pinned (osfact pack now --pins), so a proven root packs byte-equal later
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-03 (lab-tools #748, osfact 0.34.0): every root lists its packages in usr/share/osfact/packages, so a proven root's hash changes once with 0.34.0. proven/2 cannot be repacked pinned until the apk repository keeps released versions (lab-tools rank 12). Answers the gap osfact-pack-pins-package-versions (docs #1221).
+
+Waits
+: lab-tools-apk-repository-keeps-released-versions (lpoco-health 0.59.28 gone from the apk index)
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: two packs of proven/N's inputs with --pins OUT/packages are byte-equal; device.toml names the pins file beside the root's sums
 
 Rank
 : 11
