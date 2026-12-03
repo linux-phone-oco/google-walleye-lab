@@ -1,0 +1,9 @@
+Run 35 (walleye-keeper, 2026-12-03): osfact install now, proven/4 pack (boot.img bfc323a9, root.tar.gz c17baf78), from RAM, UFS on and read only, nothing flashed.
+Under the go on walleye-ufs-on-the-base-stage-go (until 2026-12-04T01:26:02+01:00): STEP 1 ONLY. The plan is research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml, unchanged.
+Written before the run - what each outcome proves (the go's own):
+- the suite's report arrives with ufs-sustained-read, composed-base and every proven part's check passing: UFS reads on the composed base; step 2 may be prepared.
+- the report arrives with ufs-sustained-read failing and the rest passing: the read path fails on its own (its line names bytes and time) - read before any fix.
+- ssh answers but no report within the plan's wait (100 s): the read ramp outlasts the wait or hangs (dmesg and the ufs lines tell which) - not a pass.
+- the phone goes silent and falls back at the init's 180 s: the sustained-read silence of earlier UFS-on images reproduces on this kernel.
+- the boot never reaches the root: the image (not UFS) failed - compare with run 34.
+In every case: nothing written to the UFS, the way back ends in Android on slot b, idle-android passes.

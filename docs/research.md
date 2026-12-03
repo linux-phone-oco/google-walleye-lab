@@ -12278,3 +12278,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-03-proven-4/
+
+
+<a id="walleye-proven-4-run-35-ufs-reads-on-the-composed-base"></a>
+### walleye-proven-4-run-35-ufs-reads-on-the-composed-base
+
+Date
+: 2026-12-03
+
+Brief
+: Run 35: proven-4 from RAM, UFS on, read only - ufs-sustained-read, composed-base and every proven check pass; boot chain read back equal; Android b back
+
+Question
+: Step 1 of the UFS stage go (item walleye-ufs-on-the-base-stage-go): does the composed base with UFS (image proven-4, tag int/walleye/proven/v7.3/4) boot from RAM, read the card under a sustained read and report, writing nothing?
+
+Found
+: Measured, walleye-keeper run 35, 2026-12-03 23:33-23:37 +01:00, osfact 0.31.0 install now --plan research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml (unchanged; boot.img bfc323a9, root.tar.gz c17baf78 checked on the device), under the go, used by run 35. Outcome 1 of the go: the root's suite report arrived (lpoco-health 0.59.40, run 19700101-000230, kernel 7.3.0-proven-4): storage-ufs/ufs-sustained-read pass - /tmp/ramp.log: 64, 256 and 1024 MiB steps each rc=0, longest gap 1 s, uptime 153 to 159 s; kernel/composed-base pass (int/walleye/proven/v7.3/4; brought up now: ufs); kernel-from-proven-list, console-readable, awake-wakelock-held, awake-service-active, touch-device, touch-axes, panel-connected, backlight, boot-warnings (0), no-processor-crashes, no-failed-units pass. 10 failing of 40, the same kinds as run 34: unproven parts (wifi, bluetooth, haptics, nfc, usb-role, both cameras, two sensors) and root-has-room on the tmpfs root. The card: UFS_HW_VERSION 3.1.0, PHY table 3.1.0, scsi host0, six disks sda-sdf with Android's partitions (sda1-45, sdd1-18, sde1-5, sdf1-5); /proc/mounts names no disk of the card; dmesg holds no purge line. Nothing written: tests/host/bootchain-readback.sh from Android afterwards read 32 partitions into ~/lab-material/walleye/bootchain-2026-12-03-run-35, and bootchain-readback-check.sh against bootchain-after-modem-run7 (2026-11-27) passes: the same bytes (sha256sums equal, 6b3339e7). Way back: sysrq b over ssh, adb answered; idle-android pass, Android slot b. Seen besides: the plan's check hung twice at osfact's 60 s ssh limit (its own wait for the report is 100 s) and passed on the third try at 194.5 s of the run, 6 s waited - the suite's report came only at about 150 s of uptime and the ramp ended at 159 s, 21 s before the init's own restart at 180 s: why the suite reports that late is not known yet (run 34's check also waited). Not read: the link's gear and clock under load (the plan has no such line); block-layer ro is 0 on all six disks (read-only is by the root never writing, not by the kernel); walleye-root-dnsmasq-serves-a-lease (nothing in the plan drops the host's lease - not known yet).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-03-proven-4-run-35/

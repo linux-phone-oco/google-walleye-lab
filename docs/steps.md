@@ -1559,30 +1559,6 @@ Updated
 ### Row 110
 
 Step
-: storage-readonly
-
-Status
-: unknown
-
-Proof
-: ufs-matched-image-on-the-pixel-2
-
-Run
-: walleye-ufs-try-2-run-10-unpinned-ramp-passes-at-hs-gear3
-
-Topic
-: topic/ufs-match-android
-
-Notes
-: Earlier proof was on a one-off image; not run on the composed base (decision 2026-12-01-bringup-on-the-composed-base), so not known yet. Proven on the ufs-match image (run 10); UFS is not on the proven list.
-
-Updated
-: 2026-12-01
-
-
-### Row 111
-
-Step
 : kernel-reaches-init
 
 Status
@@ -1607,7 +1583,7 @@ Updated
 : 2026-12-01
 
 
-### Row 112
+### Row 111
 
 Step
 : gadget-enumerates
@@ -1631,7 +1607,7 @@ Updated
 : 2026-12-01
 
 
-### Row 113
+### Row 112
 
 Step
 : usb-network
@@ -1655,7 +1631,7 @@ Updated
 : 2026-12-01
 
 
-### Row 114
+### Row 113
 
 Step
 : shell-on-console
@@ -1679,7 +1655,7 @@ Updated
 : 2026-12-01
 
 
-### Row 115
+### Row 114
 
 Step
 : dmesg-clean
@@ -1703,7 +1679,7 @@ Updated
 : 2026-12-01
 
 
-### Row 116
+### Row 115
 
 Step
 : dtbo-accepted
@@ -1727,7 +1703,7 @@ Updated
 : 2026-12-01
 
 
-### Row 117
+### Row 116
 
 Step
 : touch-input
@@ -1746,6 +1722,30 @@ Proven on
 
 Notes
 : guided test with drawn words, five asks pass on the author's touches (runs 31 and 33); run 33 also measures the picture owning the glass (fbcon unbound, 12 screens read back equal); run 21 proved it on proven/1's base
+
+Updated
+: 2026-12-03
+
+
+### Row 117
+
+Step
+: storage-readonly
+
+Status
+: done
+
+Proof
+: ufs-sustained-read
+
+Run
+: research walleye-proven-4-run-35-ufs-reads-on-the-composed-base
+
+Proven on
+: proven-4 boot.img bfc323a947174364bd8830cfa2e7680ce8d061a235b6f8f1c493b3121bfc33b2
+
+Notes
+: run 35: the composed base with UFS reads 1344 MiB of the card from RAM, rc=0 each step, boot chain equal after; the two UFS topics are still trying in [lists.proven] (a builder's to write known-good)
 
 Updated
 : 2026-12-03
