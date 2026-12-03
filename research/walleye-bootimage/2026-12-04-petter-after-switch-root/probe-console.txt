@@ -1,0 +1,16 @@
+PROBE n=0 tmp=[old] run=[cat: can't open '/run/lease': No such file or directory] up=[0.25] ls=[/bin /dev /init /mm /proc /root /sys /tmp] sleep=sleep reboot=/bin/reboot
+PROBE n=1 tmp=[old] run=[cat: can't open '/run/lease': No such file or directory] up=[2.25] ls=[/bin /dev /init /mm /proc /root /sys /tmp] sleep=sleep reboot=/bin/reboot
+PROBE n=2 tmp=[old] run=[cat: can't open '/run/lease': No such file or directory] up=[4.25] ls=[/bin /dev /init /mm /proc /root /sys /tmp] sleep=sleep reboot=/bin/reboot
+ROOT-UP
+PROBE n=3 tmp=[/init: line 10: cat: not found] run=[/init: line 10: cat: not found] up=[/init: line 10: cut: not found] ls=[/bin /dev /mm /proc /root /sys /tmp] sleep=sleep reboot=
+PROBE n=4 tmp=[/init: line 10: cat: not found] run=[/init: line 10: cat: not found] up=[/init: line 10: cut: not found] ls=[/bin /dev /mm /proc /root /sys /tmp] sleep=sleep reboot=
+PROBE n=5 tmp=[/init: line 10: cat: not found] run=[/init: line 10: cat: not found] up=[/init: line 10: cut: not found] ls=[/bin /dev /mm /proc /root /sys /tmp] sleep=sleep reboot=
+PROBE n=6 tmp=[/init: line 10: cat: not found] run=[/init: line 10: cat: not found] up=[/init: line 10: cut: not found] ls=[/bin /dev /mm /proc /root /sys /tmp] sleep=sleep reboot=
+PROBE n=7 tmp=[/init: line 10: cat: not found] run=[/init: line 10: cat: not found] up=[/init: line 10: cut: not found] ls=[/bin /dev /mm /proc /root /sys /tmp] sleep=sleep reboot=
+PROBE n=8 tmp=[/init: line 10: cat: not found] run=[/init: line 10: cat: not found] up=[/init: line 10: cut: not found] ls=[/bin /dev /mm /proc /root /sys /tmp] sleep=sleep reboot=
+PROBE n=9 tmp=[/init: line 10: cat: not found] run=[/init: line 10: cat: not found] up=[/init: line 10: cut: not found] ls=[/bin /dev /mm /proc /root /sys /tmp] sleep=sleep reboot=
+PROBE n=10 tmp=[/init: line 10: cat: not found] run=[/init: line 10: cat: not found] up=[/init: line 10: cut: not found] ls=[/bin /dev /mm /proc /root /sys /tmp] sleep=sleep reboot=
+PROBE n=11 tmp=[/init: line 10: cat: not found] run=[/init: line 10: cat: not found] up=[/init: line 10: cut: not found] ls=[/bin /dev /mm /proc /root /sys /tmp] sleep=sleep reboot=
+PROBE end; reboot -f
+PROBE reboot rc=127
+PROBE sysrq rc=0

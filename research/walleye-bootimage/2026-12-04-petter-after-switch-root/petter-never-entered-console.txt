@@ -1,0 +1,3 @@
+[    4.383148] walleye-switch-root: asked PID 1 to hand over to /mm /sbin/init
+ROOT-UP
+[    8.382333] walleye-petter: falling back at 8 s: the window ended and no lease was taken

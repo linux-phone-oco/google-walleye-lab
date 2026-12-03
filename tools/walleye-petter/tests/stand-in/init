@@ -1,0 +1,19 @@
+#!/bin/busybox sh
+# A stand-in for the composed images' init (build/initramfs-osfact-display/init) in tests/handover.rs: its first lines, the petter started as
+# the next image's init will start it, the install's part (osfact mounts a tmpfs, unpacks the root, then runs the enter line of lab-tools
+# osfact/src/install.rs Enter::SwitchRoot; the scenario says what the install does meanwhile), and PID 1's loop as the init has it. The shim and the hand-over are the lab's own files.
+/bin/busybox --install -s /bin
+ln -sf walleye-switch-root /bin/switch_root
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev 2>/dev/null
+mkdir -p /tmp /run
+/bin/walleye-petter @PETTER@ &
+( sleep 1; mkdir -p /mm; mount -t tmpfs tmpfs /mm; cp -a /root-pushed/. /mm/; @INSTALL@; setsid switch_root /mm /sbin/init > /dev/null 2>&1 & ) &
+while :; do
+  if [ -s /tmp/handover.req ] && [ -x /bin/walleye-handover ]; then
+    exec /bin/walleye-handover $(cat /tmp/handover.req)
+  fi
+  sleep 1
+done

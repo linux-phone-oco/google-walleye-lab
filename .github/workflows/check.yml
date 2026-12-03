@@ -295,6 +295,12 @@ jobs:
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
+      - name: the watchdog petter held by a host lease (the rule; its hand-over run needs QEMU and says not known yet without it), clippy clean (no phone)
+        run: |
+          cd tools/walleye-petter
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
       - name: the reboot-with-a-command tool (the string given is the string passed to reboot(2)), clippy clean (no phone)
         run: |
           cd tools/walleye-reboot

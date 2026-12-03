@@ -1,0 +1,5 @@
+[    1.389004] walleye-petter: entered the root: the lease is read there, and in the ramdisk while it is there
+[    2.389251] walleye-petter: lease taken at 2 s: held until 5 s
+[   11.401962] walleye-switch-root: asked PID 1 to hand over to /mm /sbin/init
+ROOT-UP
+[   14.391966] walleye-petter: falling back at 14 s: the lease lapsed at 14 s with no renewal

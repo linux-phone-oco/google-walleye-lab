@@ -1,0 +1,5 @@
+[    1.432702] walleye-petter: entered the root: the lease is read there, and in the ramdisk while it is there
+[    4.436719] walleye-switch-root: asked PID 1 to hand over to /mm /sbin/init
+ROOT-UP
+[    5.435535] walleye-petter: lease not taken: deadline 99999 s is further ahead than a lease may reach (9 s now)
+[    8.436306] walleye-petter: falling back at 8 s: the window ended and no lease was taken

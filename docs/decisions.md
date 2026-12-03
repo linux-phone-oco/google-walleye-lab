@@ -5898,3 +5898,34 @@ Scope
 
 Tracked by
 : walleye-ram-boot-held-by-a-host-lease
+
+
+<a id="2026-12-04-walleye-the-lease-is-an-uptime-deadline-read-by-a-petter-that-enters-the-root"></a>
+### 2026-12-04-walleye-the-lease-is-an-uptime-deadline-read-by-a-petter-that-enters-the-root
+
+Date
+: 2026-12-04
+
+Brief
+: The lease is one line, an uptime deadline in /run/walleye/lease, read by tools/walleye-petter: a Rust deadman that holds its handles and enters the root; window kept, reach bounded, a hard limit
+
+Decision
+: The thing: a lease on one RAM boot (kind: a fact of this one boot; it ends with the boot). Whose: the host that booted the image owns it - the keeper's install plan; the petter only reads. How it is asked and renewed: one line in /run/walleye/lease, a deadline in whole seconds of the phone's uptime, written over the shell the plan has at that moment (telnet in the ramdisk, ssh in the root; the petter reads both places); the exact command is the tool's own --help (it makes the folder itself: the root's /run is new). Until: its deadline; it is only moved ahead (the host ends a boot sooner by its way back); a deadline further ahead than --lease-ahead is refused, said on the kernel log and never weighed again, so a quiet host is followed by the fall back within that reach and one beat of its last write; no lease holds a boot past --hard-limit; a petter that cannot read the clock falls back. Whence: the three bounds are the image's values, given on the init's petter line and declared in device.toml beside self_reboot_window (the next piece). With no lease the boot lives its window exactly as today (180 s), so nothing proven changes. The reader is tools/walleye-petter (Rust, argenv): each beat it enters the root once it is a mount (chroot, before the unpack ends; it holds that mount until the restart), reads the lease (bounded, never blocking; a half-written or unreadable file keeps the one held), and by the rule pets or falls back: sysrq s then b through the handle held since the start (the composed images' own way back; no device shutdown), then reboot(2), then its end, which leaves the watchdog to bite. A watchdog that was busy at the start is opened when free. The existing inits and images are not touched; the next composed image's init starts the petter in place of the subshell.
+
+Why
+: The author's turn 2026-12-04-003501: boot the composed image, prolong the safety reboot, read the system live. The research: the subshell petter cannot read anything of the root nor restart after switch_root, so a hold file (init-late's /tmp/hold) cannot be carried over. The rule has logic (a parse, three bounds), so it is a program, not init shell (practice 21); walleye-reboot and walleye-nfc-up are the precedent for a static tool in a ramdisk. The programmer review of the first cut found the fail-open clock, the restart behind a write that could block, renewals lost between the entering and the switch, and a refused deadline that became a lease by waiting: each is now in the rule or the QEMU run.
+
+Rejected
+: A hold file as init-late's /tmp/hold: one write holds forever, a dead host session never falls back, and after switch_root the subshell cannot see it. A relative 'hold N more seconds' file: needs the write detected (mtime) and is not idempotent; an absolute deadline is. The petter watching the host by ping on usb0: a cabled, idle host would hold the phone until the hard limit. The hand-over (PID 1) asking the petter to enter, with an ack: a second protocol and a change to walleye-handover, which packed images compare byte for byte; the root is mounted tens of seconds before it is entered, and a petter that missed it only falls back at the window's end. Restarting the petter from the hand-over inside the root: closes the watchdog handle in between. A service of the root that pets: the root under test may be the thing that is broken. Changing build/initramfs-osfact-display/init now: every image packed from it is compared with that file (decision 2026-12-03-walleye-a-hold-is-declared-only-where-the-init-has-it). libc sync() before the restart: it waits on a stuck filesystem; sysrq s does not.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-petter-is-stranded-after-switch-root
+
+Scope
+: walleye lane; the next composed image's init; lab-tools' osfact install (to renew it)
+
+Tracked by
+: walleye-ram-boot-held-by-a-host-lease

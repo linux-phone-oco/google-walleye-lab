@@ -19612,10 +19612,10 @@ Rank
 ### A RAM boot of the composed base is held by a lease the host renews over usb0, not a fixed 180 s: the keeper reads the live system, and a quiet host or the hard limit still falls back to Android by itself
 
 Status
-: open
+: in-progress
 
 Note
-: The author 2026-12-04 (turn recorded): 'why agents have to find this out like archeologist after the phone is already in android ? would it be beneficial for it to just boot into the composed image (prolong safety auto reboot or something) and remotely check the system, logs, states and so on ?'. Today: build/initramfs-osfact-display/init's petter subshell pets the SoC watchdog 90 x 2 s then reboot -f, and it outlives switch_root, so the root has 180 s (run 35's report came at ~150 s; #1872 found the service's 120 s settle). Build on what is there: init-late's /tmp/hold (a hold, no lease), lpoco-attended 0.47.27's self_reboot_hold, lab-tools' kernel-try-heartbeat (breadcrumbs to the ESP), lpoco-awake, the pmic watchdog topic; usb0 and ssh already answer on the proven root (runs 32-35). The safety stays: no renewal for N s, or the hard limit, and the phone falls back as now. Ahead of UFS step 2.
+: 2026-12-04 (builder): the petter is built and proven on the host - tools/walleye-petter (decision 2026-12-04-walleye-the-lease-is-an-uptime-deadline-read-by-a-petter-that-enters-the-root; research walleye-petter-is-stranded-after-switch-root: the old subshell petter cannot read the root or restart after switch_root). Proof parts met on the host: the petter pets while the lease is ahead and the hard limit not passed, falls back when the host goes quiet or at the hard limit; the lease is readable after switch_root (QEMU, the lab's real hand-over). Left: (1) builder - the static arm64 petter (build-petter-bin.sh), the next composed image's init with the one petter line, its bounds in device.toml, the image built and checked; (2) lab-tools (gap raised to the coordinator) - osfact's install plan renews the lease as data while the keeper works and lets it lapse at the turn's end; (3) one keeper run: the root live past 180 s with ssh, dmesg, rc-status read, then the fall back when the renewals stop. The author's turn: 2026-12-04-003501. Ahead of UFS step 2.
 
 About
 : walleye-bootimage
