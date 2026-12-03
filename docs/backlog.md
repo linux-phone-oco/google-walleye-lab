@@ -18553,10 +18553,7 @@ Status
 : open
 
 Note
-: Host part landed 2026-12-03 (builder, #1835): parts/lab/usb-access has no user=root and no etc/conf.d/dnsmasq; osfact-alpine-profile.sh checks the packed root and passes. The kept proven/2 pack (a5b24525) still has user=root. Coordinator 2026-12-03: no repack of proven/2 alone - the next proven tag (walleye-kernel-takes-q6afe-clk-vote-fix) packs its root with this part, so one keeper root run proves both (composed-base and the usb0 lease answered with dnsmasq as its own user). Debian side: osfact-debian-profile.sh stops past step (1), no mmdebstrap on the lab host (walleye-usb-access-base-neutral).
-
-Blocked by
-: walleye-kernel-takes-q6afe-clk-vote-fix
+: Host part landed 2026-12-03 (#1835). Its phone proof is read in proven/3's keeper run (walleye-kernel-takes-q6afe-clk-vote-fix): proven/3's root carries the part without user=root. The keeper closes this item with that run's reading; nothing else to build.
 
 About
 : walleye-bootimage
@@ -18565,7 +18562,7 @@ Opened
 : 2026-12-02
 
 Needs
-: phone
+: build
 
 Proof
 : a root run of an image repacked with parts/lab/usb-access as on main: usb0 has 172.16.43.1, the host reaches the root by ssh over usb0 (its lease 172.16.43.2 answered), ps shows dnsmasq as user dnsmasq (grep Cap /proc/PID/status kept for the record) and /var/lib/misc/dnsmasq.leases is dnsmasq:dnsmasq; host part: tests/host/osfact-alpine-profile.sh passes (root.tar.gz 1ee03904)
@@ -19139,7 +19136,7 @@ Status
 : open
 
 Note
-: 2026-12-03 (builder; research walleye-proven-3-image-built): BUILT - lpoco-bringup 0.59.38 (pin bumped in this change, no mover PR was open) assembled int/walleye/proven/v7.3/3 with --records docs:lab; the tag is /2 plus the one q6afe patch (patch-id b12efdbc3cd9 = stable 4322459cc7a1), published; [images.proven-3] boot.img 4d03cade, root.tar.gz 8c3e20bb, [layer.kernel] tag /3, tests/host/proven-3-image.sh passes. LEFT, the keeper's: one root run of proven-3 (WALLEYE_BOOT_IMAGE=proven-3 bin/attended run proven-1-health-on-the-pixel-2, root ~/Projects/walleye-build/proven-3/pack) showing composed-base pass; then the q6afe entry of [lists.proven] is written known-good with that run and its tested_commit 355b7ba00fde, and tests/host/proven-2-image.sh (it wants every tested_commit in the tag /2) retires or reads only its own seven. Earlier: the fix is carried, not a base move (research walleye-proven-3-carries-q6afe-fix); mind kernel-assemble-same-tree-no-new-tag (docs #1227).
+: Coordinator 2026-12-03: the same keeper run proves walleye-usb-access-drops-dnsmasq-user-root - proven/3's root (8c3e20bb) has no user=root in etc/conf.d/dnsmasq (read on the lab); read dnsmasq's process user and the usb0 lease in that run and close both items. After it: q6afe known-good with tested_commit 355b7ba00fde; proven-2-image.sh counts only tag /2's seven. 2026-12-03 (builder; research walleye-proven-3-image-built): BUILT - lpoco-bringup 0.59.38 (pin bumped in this change, no mover PR was open) assembled int/walleye/proven/v7.3/3 with --records docs:lab; the tag is /2 plus the one q6afe patch (patch-id b12efdbc3cd9 = stable 4322459cc7a1), published; [images.proven-3] boot.img 4d03cade, root.tar.gz 8c3e20bb, [layer.kernel] tag /3, tests/host/proven-3-image.sh passes. LEFT, the keeper's: one root run of proven-3 (WALLEYE_BOOT_IMAGE=proven-3 bin/attended run proven-1-health-on-the-pixel-2, root ~/Projects/walleye-build/proven-3/pack) showing composed-base pass; then the q6afe entry of [lists.proven] is written known-good with that run and its tested_commit 355b7ba00fde, and tests/host/proven-2-image.sh (it wants every tested_commit in the tag /2) retires or reads only its own seven. Earlier: the fix is carried, not a base move (research walleye-proven-3-carries-q6afe-fix); mind kernel-assemble-same-tree-no-new-tag (docs #1227).
 
 About
 : walleye-bootimage
@@ -19314,3 +19311,28 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-proven-image-checks-one-tool"></a>
+### The proven-N image checks (tests/host/proven-N-image.sh, shell copies per tag) become one Rust tool reading device.toml's [images.proven-N] and the tag
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-03 (#1852): each proven tag gets a shell copy; since ideal-agent 0.3.75 host logic is Rust or one osfact call.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: the tool's own tests, failing first on a made-up image whose tested_commits are not in its tag; it passes proven-1, -2 and -3; the shell copies are gone
+
+Rank
+: 12
