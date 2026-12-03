@@ -19289,13 +19289,13 @@ Rank
 
 
 <a id="walleye-ufs-composed-on-proven-image"></a>
-### The UFS image composed onto the proven base: [lists.proven] (proven/3) + topic/walleye-ufs as its one unproven part, from the tag, host-tested
+### The UFS image composed onto the proven base: [lists.proven] (proven/3) + UFS as one unproven part made of both its topics, topic/ufs-match-android (driver half: reset pad, PHY tables, the card's quirk, the purge guard) and topic/walleye-ufs (board half), host-tested
 
 Status
 : open
 
 Note
-: lpoco-health 0.59.40 (lab-tools #763) fixes rc-status reading the health service crashed (oneshot): the UFS image's root packs it (osfact check before pack; read the root's usr/share/osfact/packages for lpoco-health >= 0.59.40), and step 1 reads rc-status. The author 2026-12-03 (turn): step 1 is the proper composed base, not a bare ramdisk - proven/3 + topic/walleye-ufs with the osfact root (console/readable, health suite, lpoco-awake), booted from RAM like runs 29 and 32: on the glass the kernel log, then the root's services, the readable font and the login prompt; the run reads UFS and its partitions read-only and reports through the root's own suite (ufs-sustained-read with the rest). The root is the proven root plus nothing that writes the UFS; if any piece cannot be that, say why before the run. The author's stage go, 2026-12-03 (relayed by the Top, turn recorded): 'on ufs if its done properly as we talked before, then yes, go' - UFS as its kernel topic composed onto the proven base, the one unproven part; Android-derived and host-tested first; nothing one-off. Builds on ufs-on-board/1 (walleye-ufs-image, done) and topic/walleye-ufs (walleye-ufs-topic-on-the-board, done).
+: Top 2026-12-03: topic/walleye-ufs does not contain topic/ufs-match-android (they diverged: 4 ahead, 6 behind); the stage go names ufs-match-android. The UFS part is BOTH topics, so the purge guard is in the kernel that reads the card. lpoco-health 0.59.40 (lab-tools #763) fixes rc-status reading the health service crashed (oneshot): the UFS image's root packs it (osfact check before pack; read the root's usr/share/osfact/packages for lpoco-health >= 0.59.40), and step 1 reads rc-status. The author 2026-12-03 (turn): step 1 is the proper composed base, not a bare ramdisk - proven/3 + topic/walleye-ufs with the osfact root (console/readable, health suite, lpoco-awake), booted from RAM like runs 29 and 32: on the glass the kernel log, then the root's services, the readable font and the login prompt; the run reads UFS and its partitions read-only and reports through the root's own suite (ufs-sustained-read with the rest). The root is the proven root plus nothing that writes the UFS; if any piece cannot be that, say why before the run. The author's stage go, 2026-12-03 (relayed by the Top, turn recorded): 'on ufs if its done properly as we talked before, then yes, go' - UFS as its kernel topic composed onto the proven base, the one unproven part; Android-derived and host-tested first; nothing one-off. Builds on ufs-on-board/1 (walleye-ufs-image, done) and topic/walleye-ufs (walleye-ufs-topic-on-the-board, done).
 
 Blocked by
 : walleye-kernel-takes-q6afe-clk-vote-fix
@@ -19310,7 +19310,7 @@ Needs
 : build
 
 Proof
-: the image from tag int/walleye/... (proven/3's list + topic/walleye-ufs) builds with no dt/ file and no fragment; host tests read its dtb (UFS node okay, Android-derived values as ufs-on-board's) and its root's composition (every proven part with its run, ufs the one unproven); the rehearsal of step 1 passes on the host with nothing written
+: the tag from proven/3's list + topic/ufs-match-android + topic/walleye-ufs (both topics, as in list ufs-on-board) builds with no dt/ file and no fragment; a host test, failing first on a tag without topic/ufs-match-android, reads the purge guard in what is built: both topics' tips are ancestors of the tag, the tag's drivers/ufs/core/ufshcd.c has ufshcd_purge_refused and its refusal in the query path (ufs-match-android-selftest.sh's mutations run against the tag's tree), and the built kernel carries it (ufshcd_purge_refused in System.map, or its EPERM path read from the object); host tests read its dtb (UFS node okay, Android-derived values as ufs-on-board's) and its root's composition (every proven part with its run, ufs the one unproven); step 1's rehearsal passes on the host with nothing written
 
 Rank
 : 8
