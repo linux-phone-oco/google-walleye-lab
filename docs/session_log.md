@@ -14071,3 +14071,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-pm-wakelocks-known-good"></a>
+### walleye: the wakelocks topic is known-good on proven/2
+
+Entry date
+: 2026-12-03
+
+Done
+: kernel/topics.toml: topic/walleye-pm-wakelocks known-good, test_run walleye-proven-2-root-run-32-composed-base-passes, tested_commit 4785a68ed620 (its tip, an ancestor of int/walleye/proven/v7.3/2). tests/host/proven-2-image.sh wants seven tested commits in tag /2 (seen failing at 6, then pass); proven-1-image.sh counts the six that are in tag /1 (seen failing on the seventh, then pass). Item walleye-proven-2-release-mark-and-wakelocks done.
+
+Considered
+: Asked rhizoid through lpoco bringup kernel assemble proven with the edited list: it made a local tag /3 (a state change counts as a new recipe) whose tree equals tag /2's (4946cfc5c857); ended with rhizoid assemble --done and the local tag deleted, never pushed. Seen: the next assemble of proven makes /3 with an equal tree; and kernel propose cannot record a tag that assemble made and the keeper already booted - both are lab-tools/rhizoid gaps, named in the report.
+
+Rejected
+: kernel propose (decision 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand).
+
+About
+: walleye-bootimage

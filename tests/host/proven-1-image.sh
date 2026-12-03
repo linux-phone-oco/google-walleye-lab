@@ -10,7 +10,7 @@
 #   5b. the root carries the health suite (osfact 0.26.4, commons health/suite + parts/lab/health): /usr/bin/lpoco-health, its lib.sh, /etc/init.d/lpoco-health linked into the default runlevel, the composition file and health.env;
 #       bin/install-osfact.sh pins 0.26.4 or later (the first release with health/suite); device.toml's [images.proven-1] comment names this pack's root.tar.gz sha256 (first 8 hex). Source: research 2026-12-02-builder-health-in-root, tests/host/osfact-health-in-root.sh.
 #   6. the kernel release is the tag's: parts/kernel (Image.gz) holds `Linux version 7.3.0-proven-1-` (LOCALVERSION -proven-1; scripts/setlocalversion puts the commit after it, so the release carries it but does not end in it; the health check kernel-from-proven-list.sh reads `*-proven-[0-9]*`);
-#   7. every entry of [lists.proven] in kernel/topics.toml has its tested_commit in the history of the tag int/walleye/proven/v7.3/1 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux).
+#   7. six tested_commits of [lists.proven] in kernel/topics.toml (the entries proven/1 was proven with; one proven on a later tag is not counted) are in the history of the tag int/walleye/proven/v7.3/1 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux).
 # Sources: the item's proof (data/backlog.json walleye-proven-1-image); research walleye-touch-run-19-no-f12 (F12); decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass (the rename);
 # research walleye-display-image-from-tag (the display's config and panel node); research walleye-bootimage 2026-11-25-b-a5 and Alpine's own /etc/inittab (getty on tty1, the glass).
 # Usage: proven-1-image.sh [DIR]   Environment: WALLEYE_BUILD (default ~/Projects/walleye-build)
@@ -99,8 +99,8 @@ case "$rel" in 7.3.0-proven-$n-*-g$sha12) ;; *) say fail "release '$rel' is not 
 cmp -s "$HOME/Projects/walleye-build/$(awk '/^\[images\.proven-1\]/{e=1;next} /^\[/{e=0} e&&$1=="path"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")" "$D/pack/boot.img" || say fail "the declared image path is not pack/boot.img"
 n=0
 for c in $(awk '/^\[\[lists\.proven\.entries\]\]/{e=1;next} /^\[/{e=0} e&&$1=="tested_commit"{gsub(/"/,"",$3);print $3}' "$HERE/kernel/topics.toml"); do
-	git -C "$K" merge-base --is-ancestor "$c" "$tag" 2>/dev/null || say fail "tested_commit $c of [lists.proven] is not in the history of $tag"
-	n=$((n + 1))
+	# an entry proven on a later tag (the wakelocks topic, on /2) is not of this image: only those in this tag are counted
+	if git -C "$K" merge-base --is-ancestor "$c" "$tag" 2>/dev/null; then n=$((n + 1)); fi
 done
-[ "$n" = 6 ] || say fail "[lists.proven] names $n tested commits, want 6 (board, watchdog, panel, mdss-reset, identity, touch)"
+[ "$n" = 6 ] || say fail "$n tested commits of [lists.proven] are in the history of $tag, want 6 (board, watchdog, panel, mdss-reset, identity, touch)"
 say pass "kernel release 7.3.0-proven-1, the six proven topics in the tag; boot.img holds the parts; dtb: panel and touchscreen on qup@c179000 (no i2c@c179000); config: display and RMI4 CORE/I2C/F12; ramdisk: 17 modules; root: /sbin/init, getty on tty1, setfont and Terminus 16x32"
