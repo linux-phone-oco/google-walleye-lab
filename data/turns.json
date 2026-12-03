@@ -7,3 +7,4 @@
 {"id":"2026-12-03-191532","at":"2026-12-03T19:15:32+01:00","by":"author","text":"on ufs if its done properly as we talked before, then yes, go","about":"walleye-bootimage","after":null}
 {"id":"2026-12-03-193559","at":"2026-12-03T19:35:59+01:00","by":"author","text":"when will walleye test ufs, will it be our proper working base composed image ? i mean will i see the screen working, kernel log, fonts scaled as we did and so on ?","about":"walleye-bootimage","after":null}
 {"id":"2026-12-03-230340","at":"2026-12-03T23:03:40+01:00","by":"author","text":"In about an hour","about":"walleye-bootimage","after":null}
+{"id":"2026-12-03-233649","at":"2026-12-03T23:36:49+01:00","by":"author","text":"nice, i see the output on the screen. scale is right everything looks nice","about":"walleye-bootimage","after":null}
