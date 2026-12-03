@@ -18555,6 +18555,9 @@ Status
 Note
 : Host part landed 2026-12-03 (#1835). Its phone proof is read in proven/3's keeper run (walleye-kernel-takes-q6afe-clk-vote-fix): proven/3's root carries the part without user=root. The keeper closes this item with that run's reading; nothing else to build.
 
+Blocked by
+: walleye-kernel-takes-q6afe-clk-vote-fix
+
 About
 : walleye-bootimage
 
@@ -18562,7 +18565,7 @@ Opened
 : 2026-12-02
 
 Needs
-: build
+: phone
 
 Proof
 : a root run of an image repacked with parts/lab/usb-access as on main: usb0 has 172.16.43.1, the host reaches the root by ssh over usb0 (its lease 172.16.43.2 answered), ps shows dnsmasq as user dnsmasq (grep Cap /proc/PID/status kept for the record) and /var/lib/misc/dnsmasq.leases is dnsmasq:dnsmasq; host part: tests/host/osfact-alpine-profile.sh passes (root.tar.gz 1ee03904)
