@@ -19018,3 +19018,31 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-host-tests-read-osfact-compose"></a>
+### walleye's host tests that grep parts' TOML read osfact compose's resolved composition instead
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-03 (lab-tools #743): osfact 0.32.0 adds osfact compose --device F --distro F [--commons D] [--with PARTS] --format json (packages, services, files, ramdisk, kernel asks, health ids). About 15 tests in tests/host grep parts' TOML. Waits until rhizoid moves the osfact pin to 0.32.0; the pin is held by tag copies in tests/host and research - read those first.
+
+Waits
+: osfact pin 0.32.0 (rhizoid)
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: each moved test fails first on a made-up composition JSON (osfact schema --kind composition), then passes on main's; git grep finds no part TOML read by a host test
+
+Rank
+: 10
