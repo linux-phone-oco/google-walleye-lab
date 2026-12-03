@@ -96,3 +96,19 @@ Text
 
 About
 : walleye-touch-guided-run-33-picture-owns-the-glass
+
+
+<a id="2026-12-03-191532"></a>
+### 2026-12-03-191532
+
+At
+: 2026-12-03T19:15:32+01:00
+
+By
+: author
+
+Text
+: on ufs if its done properly as we talked before, then yes, go
+
+About
+: walleye-bootimage

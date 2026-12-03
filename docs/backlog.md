@@ -18060,10 +18060,10 @@ Status
 : open
 
 Note
-: docs decision 2026-12-01-bringup-on-the-composed-base point 6. One go for the stage (per stage, not per step); never the bootloader partitions, a GPT written by our code, erase or purge. Two runs under it: (1) the composed base plus UFS from RAM, read-only: ufs-sustained-read, composed-base and every proven check pass, the bootchain read-back equal; (2) procedures/rw-write-on-the-pixel-2.rs writes our root to system_{other} and boot to boot_{other}, set_active tries it, the bootloader's retry count falls back to Android by itself. Marking the slot successful writes GPT attribute bits: a separate yes from the author, asked when (2) has booted.
+: THE AUTHOR'S GO, 2026-12-03 (via the Top, turn recorded): 'on ufs if its done properly as we talked before, then yes, go'. Bounds: (a) UFS as topic/walleye-ufs composed onto the proven base, the one unproven part (walleye-ufs-composed-on-proven-image); (b) after proven/3 is proved on the phone; (c) step 1, the read-only RAM boot reading the UFS and its partitions, writing nothing; step 2 only after step 1 passes: the root onto the spare slot; (d) never bootloader, GPT, erase or purge - marking a slot successful writes GPT bits and needs his separate explicit yes; (e) every boot a one-off try that falls back by itself, under the lease; health and watch say well after; (f) unattended unless a step needs his eyes. Each step's result goes to the Top. Was waiting on walleye-composed-base-watch-run: watch is run with step 1 instead. docs decision 2026-12-01-bringup-on-the-composed-base point 6. One go for the stage (per stage, not per step); never the bootloader partitions, a GPT written by our code, erase or purge. Two runs under it: (1) the composed base plus UFS from RAM, read-only: ufs-sustained-read, composed-base and every proven check pass, the bootchain read-back equal; (2) procedures/rw-write-on-the-pixel-2.rs writes our root to system_{other} and boot to boot_{other}, set_active tries it, the bootloader's retry count falls back to Android by itself. Marking the slot successful writes GPT attribute bits: a separate yes from the author, asked when (2) has booted.
 
 Blocked by
-: walleye-ufs-topic-on-the-board,walleye-composed-base-watch-run
+: walleye-ufs-composed-on-proven-image
 
 About
 : walleye-bootimage
@@ -19286,3 +19286,31 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-ufs-composed-on-proven-image"></a>
+### The UFS image composed onto the proven base: [lists.proven] (proven/3) + topic/walleye-ufs as its one unproven part, from the tag, host-tested
+
+Status
+: open
+
+Note
+: The author's stage go, 2026-12-03 (relayed by the Top, turn recorded): 'on ufs if its done properly as we talked before, then yes, go' - UFS as its kernel topic composed onto the proven base, the one unproven part; Android-derived and host-tested first; nothing one-off. Builds on ufs-on-board/1 (walleye-ufs-image, done) and topic/walleye-ufs (walleye-ufs-topic-on-the-board, done).
+
+Blocked by
+: walleye-kernel-takes-q6afe-clk-vote-fix
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: the image from tag int/walleye/... (proven/3's list + topic/walleye-ufs) builds with no dt/ file and no fragment; host tests read its dtb (UFS node okay, Android-derived values as ufs-on-board's) and its root's composition (every proven part with its run, ufs the one unproven); the rehearsal of step 1 passes on the host with nothing written
+
+Rank
+: 8
