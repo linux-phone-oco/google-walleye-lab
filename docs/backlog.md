@@ -19409,6 +19409,9 @@ Note
 Waits
 : lab-tools item kernel-gate-in-lab-tools (docs base, project lab-tools)
 
+Blocked by
+: walleye-ufs-on-the-base-stage-go
+
 Opened
 : 2026-12-03
 
@@ -19431,6 +19434,9 @@ Note
 Waits
 : rust-ide-one items kernel-checks-in-the-table, kernel-b4-config-verb
 
+Blocked by
+: walleye-ufs-on-the-base-stage-go
+
 Opened
 : 2026-12-03
 
@@ -19452,6 +19458,9 @@ Note
 
 Waits
 : rust-ide-one item kernel-cocci-named-check
+
+Blocked by
+: walleye-ufs-on-the-base-stage-go
 
 Opened
 : 2026-12-03
