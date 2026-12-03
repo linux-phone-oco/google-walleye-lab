@@ -112,3 +112,19 @@ Text
 
 About
 : walleye-bootimage
+
+
+<a id="2026-12-03-193559"></a>
+### 2026-12-03-193559
+
+At
+: 2026-12-03T19:35:59+01:00
+
+By
+: author
+
+Text
+: when will walleye test ufs, will it be our proper working base composed image ? i mean will i see the screen working, kernel log, fonts scaled as we did and so on ?
+
+About
+: walleye-bootimage
