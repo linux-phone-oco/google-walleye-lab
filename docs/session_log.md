@@ -14392,3 +14392,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-04-walleye-builder-suite-late-by-the-120-s-settle"></a>
+### walleye: the suite reports late by the service's 120 s settle; setting it waits on lab-tools
+
+Entry date
+: 2026-12-04
+
+Done
+: Read why run 35's suite reported at about 150 s: lpoco-health after-boot's default 120 s settle from about 30 s of uptime (research walleye-suite-reports-late-by-the-services-120-s-settle, with the budget: settle 30 s gives a report at about 82 s). The item stays open, waiting on lab-tools for a device-declared settle; nothing in the root or device.toml changed, no image repacked.
+
+Considered
+: Setting LPOCO_HEALTH_SETTLE in etc/conf.d/lpoco-health from parts/lab/health.toml, as lab-tools' own OpenRC test does.
+
+Rejected
+: The conf.d file: only OpenRC reads it, osfact check refuses it for a systemd distribution and tests/host/osfact-debian-profile.sh step (1) fails on it - a bend around a gap in what a device can declare (practice 26). A budget test landed now: it would read a declaration that does not exist yet.
+
+About
+: walleye-bootimage

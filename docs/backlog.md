@@ -19559,7 +19559,10 @@ Status
 : open
 
 Note
-: From keeper run 35 (#1870): the ramp ended at 159 s uptime, 21 s before the init restarts at 180 s; the check hit osfact's 60 s ssh limit twice first. Why the suite starts late is not known yet. With walleye-ufs-sustained-read-has-a-deadline (raised to rank 8). Before step 2: its root write must not race the 180 s restart.
+: 2026-12-04 (builder): the why is read - research walleye-suite-reports-late-by-the-services-120-s-settle: lpoco-health's after-boot service waits its default 120 s settle from about 30 s of uptime, so the suite starts at 150 s on every composed root; the ramp took 6 s and the suite 22 s; the two 60 s ssh stops were the step-1 plan's own 100 s loop inside one ssh try. Budget: 30 + S + 22 < 120, so S <= 68; S = 30 reports at about 82 s. Waits on lab-tools: the only way to set the settle today is etc/conf.d/lpoco-health, an OpenRC-only file that osfact check and tests/host/osfact-debian-profile.sh step (1) refuse - not added. Next, when lab-tools gives the device a way to declare it: declare 30 s, repack the proven root (with walleye-ufs-sustained-read-has-a-deadline's change, one new root sha), a host test stating the budget from the research row's numbers, and the next UFS plan's check looping under 60 s per try (device.toml's 40 s, never a hand-raised 100). From keeper run 35 (#1870): the ramp ended at 159 s uptime, 21 s before the init restarts at 180 s. Before step 2: its root write must not race the 180 s restart.
+
+Waits
+: lab-tools: a device-declared after-boot settle for lpoco-health that any base reads (asked through the walleye coordinator 2026-12-04)
 
 About
 : walleye-bootimage
