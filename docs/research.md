@@ -12300,3 +12300,27 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-03-proven-4-run-35/
+
+
+<a id="walleye-suite-reports-late-by-the-services-120-s-settle"></a>
+### walleye-suite-reports-late-by-the-services-120-s-settle
+
+Date
+: 2026-12-04
+
+Brief
+: The root's suite reports at ~150 s because lpoco-health's after-boot service waits its default 120 s settle from ~30 s uptime; no init-neutral way to declare a shorter one exists
+
+Question
+: Why did run 35's suite report only at about 150 s of uptime, 21 s before the init's restart at 180 s, and what budget puts the report under 120 s?
+
+Found
+: Read from sources, 2026-12-04 (walleye-builder; no phone touched).
+The cause is the service's own wait, not UFS and not a slow start. The packed root's /etc/init.d/lpoco-health (proven-4 root.tar.gz c17baf78; lab-tools health/suite/lpoco-health.initd) starts `lpoco-health after-boot` in the background, and after-boot sleeps LPOCO_HEALTH_SETTLE seconds, default 120 (lab-tools health/src/cli.rs BOOT_SETTLE, main.rs unwrap_or(120); `lpoco-health --help`: "services start and the signal processors load for about a minute and a half"; the systemd form is lpoco-health.timer OnBootSec=120s). Nothing in walleye's root sets it.
+Run 35's times agree (research/walleye-bootimage/2026-12-03-proven-4-run-35/install.log.txt): switch_root at 45.6 s of the run; rc-status read at 194.5 s shows lpoco-awake started 00:02:23 before, so OpenRC's default runlevel came up at about 51 s of the run; the report's rows say at 00:02:30 and the ramp log starts at uptime 153, so uptime is about the run's seconds less 22 and the service started at about 30 s of uptime; 30 + 120 = 150. The ramp itself took 6 s (uptime 153 to 159, 1344 MiB). The report file was seen at about 194 s of the run (try 3 began at 187.9 s and waited 6 s), about 172 s of uptime: the suite's whole run was about 22 s. Run 34 (no UFS) waited the same way: the lateness is on every composed root.
+The two ssh tries that ended at osfact's 60 s limit are the step-1 plan's own doing: its hand-edited check loops up to 100 s for the report inside one ssh try, and osfact ends a try at 60 s (install.rs root_shell(c, 60)); device.toml's check loops 40 s, and tests/host/osfact-root-health-read.sh requires under 60, but it reads device.toml's plan, not a plan edited under research/.
+The budget, from run 35: service start 30 s + settle S + suite 22 s (ramp 6 s inside it). Under 120 s of uptime needs S <= 68; S = 30 gives a report at about 82 s, 98 s before the restart. Walleye's base declares no signal processor (health.env REMOTEPROCS empty), which is what the 120 s is for; that 30 s is enough for udev and the modules on this base is not known yet (the first run with it reads it: a check failing for a too-early read would show there).
+The gap: a device cannot declare the settle in a way any base reads. The one way today is etc/conf.d/lpoco-health with `export LPOCO_HEALTH_SETTLE=N` (lab-tools health/tests/openrc_after_boot_state.rs does that), a file only OpenRC reads: osfact check refuses it for a systemd distribution (initsys.rs OPENRC_READS) and this lab's tests/host/osfact-debian-profile.sh step (1) fails on it. The part schema (osfact/schema/part.schema.json) has no service setting; the manifest's [health] (health.env) has no after-boot key, and after-boot does not read health.env. Not built around: the conf.d file was not added. Asked of lab-tools through the walleye coordinator: the settle declared once by the device (a [health] key written to health.env and read by after-boot, the timer's OnBootSec following it under systemd - or osfact's own way), then walleye declares it, repacks the proven root and a host test states the budget from this row's numbers.
+
+About
+: walleye-bootimage
