@@ -18163,7 +18163,7 @@ Status
 : open
 
 Note
-: From keeper run 20 (PR 1701): touch-composed was declared without its [kernels] test entry and its SHA256SUMS line, and the keeper had to add both at the run. The class: every new image can miss them; the check catches neither. Also read whether the procedure's dry run should refuse the same before a keeper is started.
+: From keeper run 20 (PR 1701): touch-composed was declared without its [kernels] test entry and its SHA256SUMS line, and the keeper had to add both at the run. Seen a second time in run 31 (PR 1813): images-proven-2 lacked its SHA256SUMS line. The class: every new image can miss them; the check catches neither. Also read whether the procedure's dry run should refuse the same before a keeper is started.
 
 About
 : walleye-bootimage
@@ -18178,7 +18178,7 @@ Proof
 : its self-test, failing first: a device.toml with an [images.X] not in [kernels] test is refused; an image whose SHA256SUMS lacks its line (or whose line differs from device.toml's sha256) is refused; main's device.toml passes
 
 Rank
-: 10
+: 8
 
 
 <a id="walleye-touch-composed-root-with-console-font"></a>
@@ -18945,6 +18945,9 @@ Note
 Waits
 : the walleye coordinator's word on what is left of the proof: the kmsg part no step measures, and whether the author's witness (console strip on the first screen only, gone within the first asks) covers the picture owning the glass
 
+Blocked by
+: walleye-touch-guided-picture-owns-the-glass
+
 About
 : walleye-bootimage
 
@@ -18965,3 +18968,53 @@ Witness
 
 Go until
 : 2026-12-02T18:53:49+01:00
+
+
+<a id="walleye-images-declare-self-reboot-hold"></a>
+### Images with a self_reboot_window declare self_reboot_hold, so lpoco-attended 0.47.27 sends the hold before an ask inside the window
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-03 (lab-tools #741): 0.47.27's dry run refuses an ask inside a self_reboot_window without a declared hold. device.toml declares the window on touch-composed, proven-1, proven-2, modem and the osfact display image. Read first whether build/initramfs-osfact-display/init honours /tmp/hold (init-late does); if not, the init change is part of this, or the ask moves before the boot. Take the pin bump with it (rhizoid's PR or the next chore(deps)).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: with the lpoco-attended 0.47.27 pin, lpoco attended check passes touch-guided-on-the-pixel-2 and the PMIC procedure (failing first on the old declarations); each declared hold is honoured by that image's init (a host test reads the init: the petter keeps going while /tmp/hold exists); pmic.rs's hand-sent hold removed
+
+Rank
+: 8
+
+
+<a id="walleye-touch-guided-picture-owns-the-glass"></a>
+### The guided touch procedure proves the picture owns the glass: fbcon unbound after the clear, the frame read back after a /dev/kmsg line
+
+Status
+: open
+
+Note
+: Coordinator 2026-12-03 from run 31 (PR 1813): the author's witness covers the words read and the five asks passing, not the picture owning the glass - his photo shows a strip of about six console lines on the first screen. The proof's kmsg part was never stepped. A frame read-back makes it measured without a witness.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: host tests, failing first: the procedure unbinds fbcon (vtconsole bind 0) after the clear and before the first frame, writes a line to /dev/kmsg after drawing, and reads /dev/fb0 back equal to the frame it sent (a hash per screen); then a keeper run shows that read-back equal on every screen
+
+Rank
+: 9
