@@ -15393,7 +15393,7 @@ Status
 : open
 
 Note
-: Programmer review of #1306/#1308 (2026-11-28) findings 1 and 2: the selftest is never run (not in check.yml or build-modem-image.sh); the fragment check misses QCOM_IPA's depends (olddefconfig would make it m silently). kernel-modem-mss.sh checks its dependency symbols - copy that.
+: Reworded 2026-12-03 after #1844 retired build/walleye-modem.config: the IPA dependency guard now reads the defconfig-built modem config (decision 2026-12-03-walleye-modem-config-checks-read-defconfig-modules), not a fragment. Programmer review of #1306/#1308 (2026-11-28) findings 1 and 2: the dtb selftest is never run; the config check misses QCOM_IPA's depends (olddefconfig would make it m silently). kernel-modem-mss.sh checks its dependency symbols - copy that.
 
 About
 : modem-calls
@@ -15405,7 +15405,7 @@ Needs
 : build
 
 Proof
-: build-modem-image.sh runs the dtb selftest; kernel-modem-ipa.sh fails when a fragment sets QCOM_AOSS_QMP=m, INTERCONNECT or QCOM_SMEM off (a selftest case each)
+: the dtb selftest runs in CI or the modem image's build; kernel-modem-ipa.sh fails on a config with QCOM_AOSS_QMP=m, INTERCONNECT or QCOM_SMEM off (a selftest case each)
 
 Rank
 : 32
@@ -16385,7 +16385,7 @@ Status
 : open
 
 Note
-: Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). MODEM part DONE 2026-12-03: image modem-defconfig 02508b7c from tag ufs-off-modem-part/1 passed run 22 (modules load, ipa bound, remoteproc_mss running; the DOG_HB stop at 40 s is the modem's own, known since run 7), and build/walleye-modem.config, dt/msm8998-google-walleye-modem.dts, [kernel_builds.walleye-ufs-off-modem], [images.modem] and the list ufs-off-modem are gone in one change; the modem procedures declare modem-defconfig (decision 2026-12-03-walleye-modem-config-checks-read-defconfig-modules). TOUCH part: topic/walleye-touch, list ufs-off-touch, image touch-defconfig de62d24f (item walleye-touch-image, done); its own run was dropped on the author's word - touch is proven on the composed base (run 33, guided) - so what is left for touch is only whichever dt/ variant or fragment still carries it: not read yet. UFS part: image ufs-on-board 7b401522 built 2026-12-02 (research walleye-ufs-image-built), never to boot before the author's word; left: the UFS run, then the retirement of build/walleye-ufs-root.config and the dt/ UFS variant. The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). Not done here: the kernel clone still holds a locked rhizoid worktree for int/walleye/ufs-off-modem-part/v7.3/1 (~1.8 GB), to end with kernel publish or --done once the lane says the tag is published.
+: MODEM part retired 2026-12-03 (#1844): its fragment, dts variant, kernel build, [images.modem] and list ufs-off-modem gone; the modem boot declares modem-defconfig. Left: TOUCH (read first which dt/ variant or fragment still carries it), then UFS (waits on the author's stage word). Also: the kernel clone holds a locked rhizoid worktree for int/walleye/ufs-off-modem-part/v7.3/1 (~1.8 GB) - end it with rhizoid's own way when the touch part is retired. Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). MODEM part DONE 2026-12-03: image modem-defconfig 02508b7c from tag ufs-off-modem-part/1 passed run 22 (modules load, ipa bound, remoteproc_mss running; the DOG_HB stop at 40 s is the modem's own, known since run 7), and build/walleye-modem.config, dt/msm8998-google-walleye-modem.dts, [kernel_builds.walleye-ufs-off-modem], [images.modem] and the list ufs-off-modem are gone in one change; the modem procedures declare modem-defconfig (decision 2026-12-03-walleye-modem-config-checks-read-defconfig-modules). TOUCH part: topic/walleye-touch, list ufs-off-touch, image touch-defconfig de62d24f (item walleye-touch-image, done); its own run was dropped on the author's word - touch is proven on the composed base (run 33, guided) - so what is left for touch is only whichever dt/ variant or fragment still carries it: not read yet. UFS part: image ufs-on-board 7b401522 built 2026-12-02 (research walleye-ufs-image-built), never to boot before the author's word; left: the UFS run, then the retirement of build/walleye-ufs-root.config and the dt/ UFS variant. The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). Not done here: the kernel clone still holds a locked rhizoid worktree for int/walleye/ufs-off-modem-part/v7.3/1 (~1.8 GB), to end with kernel publish or --done once the lane says the tag is published.
 
 About
 : walleye-bootimage
