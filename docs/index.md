@@ -6,6 +6,7 @@
 - [Decisions](decisions.md): 212
 - [Devices](devices.md): 0
 - [Hardware](hardware.md): 4
+- [Kinds](kinds.md): 7
 - [Parts](parts.md): 22
 - [Research](research.md): 575
 - [Session Log](session_log.md): 738
@@ -14,6 +15,9 @@
 - [Summaries](summaries.md): 1
 - [Test Results](test_results.md): 0
 - [Test Runs](test_runs.md): 0
+- [Thing Answers](thing_answers.md): 0
+- [Thing Questions](thing_questions.md): 11
+- [Things](things.md): 0
 - [Turns](turns.md): 6
 - [Upstream Items](upstream_items.md): 11
 - [Upstreams](upstreams.md): 8
