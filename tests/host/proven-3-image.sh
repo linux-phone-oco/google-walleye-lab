@@ -91,7 +91,7 @@ done
 tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/runlevels/default/lpoco-health 2>/dev/null
 [ "$(readlink "$T/x/etc/runlevels/default/lpoco-health")" = /etc/init.d/lpoco-health ] || say fail "lpoco-health is not linked into the default runlevel of the root"
 tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./usr/share/osfact/composition 2>/dev/null
-grep -qx 'kernel int/walleye/proven/v7.3/3' "$T/x/usr/share/osfact/composition" || say fail "the root's composition does not say 'kernel int/walleye/proven/v7.3/3' (item walleye-proven-2-release-mark-and-wakelocks)"
+grep -qx 'kernel int/walleye/proven/v7.3/3' "$T/x/usr/share/osfact/composition" || say fail "the root's composition does not say 'kernel int/walleye/proven/v7.3/3' (item walleye-kernel-takes-q6afe-clk-vote-fix)"
 pinned=$(sed -n 's/^version="\${OSFACT_VERSION:-\(.*\)}"$/\1/p' "$HERE/bin/install-osfact.sh")
 [ -n "$pinned" ] && [ "$(printf "%s\n0.26.4\n" "$pinned" | sort -V | head -n1)" = 0.26.4 ] || say fail "bin/install-osfact.sh pins osfact '$pinned', older than 0.26.4 (the first release with health/suite)"
 rt=$(sha256sum < "$D/pack/root.tar.gz" | cut -c1-8); rf=$(sha256sum < "$D/pack/rootfs.img" | cut -c1-8)
