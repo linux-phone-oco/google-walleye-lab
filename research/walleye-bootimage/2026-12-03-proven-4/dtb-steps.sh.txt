@@ -1,0 +1,29 @@
+#!/bin/sh
+# The proven/4 image's dtb, the steps of proven/1's (research/walleye-bootimage/2026-12-02-proven-1/dtb-stubs.sh.txt and dtb-steps.sh.txt) on the tag int/walleye/proven/v7.3/4, whose board file has the UFS storage on:
+# split dtbo entry 3 out of the control's dtbo.img, generate the stub nodes from the wrapper's dtb, compile the wrapper with them, point clock_gcc at the real gcc, rename the QUP controller
+# (the touchscreen stays on it), lay the DSI symbol stub. The wrapper texts are proven/1's own files, unchanged (they include the tag's board file; no dt/ file is an input); the stubs are generated here.
+# Every step stops the script when it fails.
+set -eu
+export LOCALVERSION=   # set and empty: make adds no "+"; the release is the config's CONFIG_LOCALVERSION (-proven-4)
+W=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-proven-v7.3-4
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/ufs-composed-on-proven
+P1=$LAB/research/walleye-bootimage/2026-12-02-proven-1
+D=$LAB/research/walleye-bootimage/2026-12-03-proven-4
+O=/home/mll/.cache/agent-build/c13e10/p4/dtb
+DTBO=/home/mll/Projects/walleye-build/control/dtbo.img
+IDX=3
+e=$(xxd -s $((32+32*IDX)) -l 8 -p "$DTBO")
+size=$((0x$(echo "$e" | cut -c1-8)))
+off=$((0x$(echo "$e" | cut -c9-16)))
+dd if="$DTBO" of="$O/ov3.dtb" bs=1 skip="$off" count="$size" 2>/dev/null
+cp "$P1/msm8998-google-walleye-composed-base.dts" "$P1/msm8998-google-walleye-composed.dts" "$W/arch/arm64/boot/dts/qcom/"
+(cd "$W" && make ARCH=arm64 LLVM=1 DTC_FLAGS=-@ qcom/msm8998-google-walleye-composed-base.dtb)
+sh "$LAB/build/gen-overlay-stubs.sh" "$O/ov3.dtb" "$W/arch/arm64/boot/dts/qcom/msm8998-google-walleye-composed-base.dtb" "$D/msm8998-google-walleye-composed-stubs.dtsi"
+cp "$D/msm8998-google-walleye-composed-stubs.dtsi" "$W/arch/arm64/boot/dts/qcom/"
+(cd "$W" && make ARCH=arm64 LLVM=1 DTC_FLAGS=-@ qcom/msm8998-google-walleye-composed.dtb)
+cp "$W/arch/arm64/boot/dts/qcom/msm8998-google-walleye-composed.dtb" "$O/step3.dtb"
+fdtput -t s "$O/step3.dtb" /__symbols__ clock_gcc /soc@0/clock-controller@100000
+cargo run --locked -q --manifest-path "$LAB/tools/walleye-dtb-rename/Cargo.toml" -- --base "$O/step3.dtb" --path /soc@0/i2c@c179000 --name qup@c179000 --out "$O/step4.dtb"
+cargo run --locked -q --manifest-path "$LAB/tools/walleye-dtb-crossover/Cargo.toml" -- --base "$O/step4.dtb" --group "$LAB/build/dtb-crossover/s1-dsi-symbol-stub.dtsi" --out "$O/composed.dtb"
+test "$(cat "$W/include/config/kernel.release")" = 7.3.0-proven-4
+sha256sum "$O/ov3.dtb" "$O/step3.dtb" "$O/step4.dtb" "$O/composed.dtb"

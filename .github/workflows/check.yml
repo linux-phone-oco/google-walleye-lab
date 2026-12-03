@@ -118,6 +118,18 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo run --locked -q -- --device ../../device.toml --outside ../../tests/host/images-outside-test.toml
+  proven-image:
+    name: a proven-N image that brings one unproven part up is read whole (its tag, the part's guard, the root's composition, the first run's plan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the check proves itself on captured text (the tag without the UFS topic, proven/3's root, a plan that flashes are refused), clippy clean, then reads device.toml (the kernel clone and the built image are not in CI - its checks of them say not known yet, exit 2)
+        run: |
+          cd tools/walleye-proven-image
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo run --locked -q -- --image proven-4 --lab ../.. || [ $? = 2 ]
   dtb-crossover:
     name: the crossover tool lays a group over a dtb (the decompiled base, the group appended, compiled again)
     runs-on: ubuntu-latest

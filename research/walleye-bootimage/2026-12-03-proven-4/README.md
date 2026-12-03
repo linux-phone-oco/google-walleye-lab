@@ -1,0 +1,25 @@
+# The proven/4 image: UFS composed onto the proven base (2026-12-03, item walleye-ufs-composed-on-proven-image)
+
+Built on the lab; no phone touched. UFS IS ON in this image: it boots only as step 1 of the author's stage go (item walleye-ufs-on-the-base-stage-go). NEVER BOOTED: NOT KNOWN YET.
+
+- **The board half was remade.** `lpoco bringup kernel assemble proven` stopped: topic/walleye-ufs (154117b633db) conflicted in the board file with topic/walleye-panel-s6e3fa5 and topic/walleye-touch. Both conflicts were adjacency only (it changed the `gpio-reserved-ranges` line the panel topic adds pin states after, and the comment the touch topic adds its block before). rhizoid 0.3.13 has no way to carry a resolution. The topic is now one block after the host's node (`&ufshc` okay with reset-gpios, `&tlmm` gpio-ranges 154 and the reserved pads, `&vreg_l26a_1p2` always on) and the PHY's status in its own node: f8202bcac426, pushed (`git ls-remote`), the old tip kept as `archive/walleye-ufs-154117b633db`. Proof that nothing changed: the board file of both tips, compiled and sorted (`dtc -s`), is byte for byte equal. It merges clean with the tag /3 and with topic/walleye-modem (`git merge-tree`).
+- **tag**: `int/walleye/proven/v7.3/4`, commit 1beffe6e1dd8, ten entries merged (the eight proven, topic/ufs-match-android, topic/walleye-ufs: both trying). Published with this change.
+- **kernel** (build-kernel.sh.txt, a transient unit): arm64 defconfig, walleye-without-rmi4.config, release.config. No dt/ file, no part fragment. Release exactly `7.3.0-proven-4`. Image.gz 90c13323. System.map has `ufshcd_purge_refused._rs` (the helper is inlined into its two callers; its rate limit state is its own symbol).
+- **dtb** 1755e49b (dtb-steps.sh.txt: proven/1's wrapper files and steps on this tag; the generated stubs equal proven/1's). Against proven/3's dtb, sorted: l26 `regulator-always-on`, `ufshc` and its PHY `okay`, `reset-gpios` TLMM 153, `gpio-ranges` 154, pads 150-152 reserved, and two phandle numbers swapped. Nothing else.
+- **ramdisk** 80c1b7b6 (ramdisk-steps.sh.txt): proven/3's files with this release's 17 modules. Its init mounts proc, sys, dev and configfs only.
+- **root**: `osfact pack now` 0.31.0, device.toml's [[composition]] `--with ufs` (parts/ufs.toml), twice equal: boot.img bfc323a9, rootfs.img 4e48ad0a, root.tar.gz c17baf78 (pack.sh.txt, pack.log.txt, SHA256SUMS). composition.txt: six proven parts with their runs, `part ufs unproven`. lpoco-health 0.59.40-r0. fstab: Alpine's two noauto lines. Services: networking, dbus, dnsmasq, lpoco-awake, lpoco-console-scale, lpoco-health, sshd, udev.
+- **step 1's plan**: install-step-1.toml is the pack's install.toml with read-only lines added to its check and its wait for the suite's report raised from 40 to 100 s (plan.diff). Its rehearsal, `osfact install now --plan ... --dry-run`, ends 0 and writes nothing: dry-run.txt.
+- **proof**: `tools/walleye-proven-image --image proven-4 --strict` passes its 11 checks on the lab (the guard is read in the tag's source with its first condition, and its warning `purge refused on this device` in the decompressed parts/kernel: proven-3's kernel holds none). A programmer review before landing showed the first version of the guard, plan and fstab checks could pass a wrong input; each of its cases is now a test. Seen failing first: on a scratch clone whose tag /4 is /3's commit (no topic/ufs-match-android) 3 of 11 fail (the tag's topics, the guard in the source, the UFS match checks); on proven-3's built folder 5 fail. tests/host/ufs-off-image.sh refuses the image, by design.
+
+## Not known yet
+
+- That it boots; that the card answers; how long the suite's 1344 MiB ramp takes on this base. The check waits 100 s for the report; the image's init restarts the phone 180 s after its petter starts (no hold). If the ramp is slower, the report is not there and the step says so: the wait is the keeper's to set before the run.
+- Earlier UFS-on images went silent under a sustained read (research walleye-ufs-silent-under-load-causes-ranked). The check names the first silent step; the way back is then the init's own restart.
+- dtbs_check (no dtschema on the lab machine).
+
+## Gaps met
+
+- rhizoid assemble cannot carry the resolution of two topics that change neighbouring lines of one file; sibling board topics (nfc and modem both append at the board file's end) will meet it again.
+- The device manifest refuses an unknown key in [images.NAME], so the part an image brings up stands in tests/host/proven-images.toml.
+- `osfact check` (0.31.0) takes no `--with`: the unproven part is only read by the pack.
+- tests/health/base/ufs-sustained-read.sh waits on its dd without a deadline of its own (the review's finding 6): a dd stuck where `timeout` cannot end it would hold the suite, and no report is written. The plan's check still ends (100 s) and prints the ramp log and the kernel's UFS lines; the init's restart at 180 s is the way back. Bounding the loop changes the root's bytes: a row for the lane, before or after step 1.

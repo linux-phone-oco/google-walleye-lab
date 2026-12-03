@@ -12256,3 +12256,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-03-proven-3-run-34/
+
+
+<a id="walleye-proven-4-ufs-image-built"></a>
+### walleye-proven-4-ufs-image-built
+
+Date
+: 2026-12-03
+
+Brief
+: proven/4 built: proven/3 plus UFS as the one unproven part (both topics; board half remade to merge); 11 host checks pass; step 1's plan rehearsed, nothing written; never booted
+
+Question
+: Can UFS be composed onto the proven base as one unproven part - tag, kernel, dtb, root - with the purge guard shown in what is built, and step 1 rehearsed on the host?
+
+Found
+: Measured on the lab, 2026-12-03 (walleye-builder; no phone touched). Yes, after one stop. `lpoco bringup kernel assemble proven` with both UFS topics added stopped on a conflict: topic/walleye-ufs (154117b633db) against topic/walleye-panel-s6e3fa5 and topic/walleye-touch in the board file, adjacency only (the gpio-reserved-ranges line, the comment above the UFS nodes). The board half was remade as one block after the host's node, the PHY's status in its own node (f8202bcac426, pushed; old tip kept as archive/walleye-ufs-154117b633db); the board file of both tips compiled and sorted is byte for byte equal. Tag int/walleye/proven/v7.3/4 = commit 1beffe6e1dd8, ten entries. Kernel: defconfig + walleye-without-rmi4.config + release.config, no dt/ file and no part fragment, release exactly 7.3.0-proven-4, Image.gz 90c13323; System.map holds ufshcd_purge_refused._rs. Dtb 1755e49b: proven/3's dtb plus l26 always-on, ufshc and PHY okay, reset-gpios TLMM 153, gpio-ranges 154, pads 150-152 reserved, nothing else. Ramdisk 80c1b7b6 (proven/3's files, 17 modules of this release; its init mounts nothing of the card). Root: osfact 0.31.0 pack of device.toml's [[composition]] --with ufs (parts/ufs.toml: the suite's read-only ufs-sustained-read check), twice equal: boot.img bfc323a9, rootfs.img 4e48ad0a, root.tar.gz c17baf78; composition: six proven parts with their runs and `part ufs unproven`; lpoco-health 0.59.40-r0. tools/walleye-proven-image --image proven-4: 11 checks pass (tag holds every topic, guard in the tag's source, tests/host/ufs-match-android.sh 31 ok and its 8 mutants fail on the tag's tree with this dtb, guard in System.map, release, boot.img holds the parts, panel and touch nodes kept, composition, root reads and never writes, plan). Seen failing first: on a scratch clone whose tag /4 is /3's commit, 3 of 11 fail; on proven-3's built folder, 5 fail. Step 1's plan (install-step-1.toml: the pack's install.toml, read-only lines added to its check, the wait for the report 100 s) rehearsed with `osfact install now --dry-run`: ends 0, nothing written (dry-run.txt). Not known yet: that it boots, that the card answers, how long the suite's 1344 MiB ramp takes (the init restarts the phone at 180 s; earlier UFS-on images went silent under a sustained read). Gaps met: rhizoid assemble carries no resolution for topics that change neighbouring lines; the device manifest refuses an unknown [images.NAME] key; osfact check 0.31.0 takes no --with.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-03-proven-4/

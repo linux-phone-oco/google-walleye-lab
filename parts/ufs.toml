@@ -1,0 +1,42 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/main/osfact/schema/part.schema.json
+# The Pixel 2's UFS storage on the composed base (item walleye-ufs-composed-on-proven-image; the author's stage go, item walleye-ufs-on-the-base-stage-go): the ONE unproven part of the proven/4 root,
+# named with --with ufs, so the root's composition says `part ufs unproven` and the suite's composed-base check names it as what this boot brings up. The kernel side is the proven list's two trying
+# topics (topic/ufs-match-android, topic/walleye-ufs in kernel/topics.toml), so this part names no kernel config or overlay, as parts/nfc.toml.
+# It places one file, read by the root's suite after every boot: walleye's own check ufs-sustained-read, a copy of tests/health/base/ufs-sustained-read.sh kept byte for byte by
+# tests/host/osfact-health-in-root.sh (as parts/lab/health.toml's two checks; osfact has no way yet to take a lab's check folder). The check READS the card's first disk (dd if=/dev/sda of=/dev/null,
+# O_DIRECT) and writes only /tmp/ramp.log on the RAM root. The part adds no package, no service, no mount and no fstab line: nothing in the root writes the card
+# (tools/walleye-proven-image reads the root for that). No `proven`: it gets its run when the stage's step 1 passes on the phone.
+for = "the Pixel 2's UFS storage, read and never written: the suite's sustained-read check of the card's first disk on the composed base"
+
+[[file]]
+path = "usr/lib/lpoco-health/device/base/ufs-sustained-read.sh"
+content = '''
+#!/bin/sh
+# walleye's own check: a ramped (64, 256, 1024 MiB) O_DIRECT read of the card's first disk ends while the shell keeps answering every second.
+# It passes when the 1024 MiB read finishes and no second passed without the shell running (a heartbeat gap of 3 s or more is silence);
+# it fails naming the FIRST SILENT STEP (its size, its exit code, the longest gap) and keeps every step's line in /tmp/ramp.log.
+# Fails until the cause in research walleye-ufs-silent-under-load-causes-ranked is found and removed (backlog walleye-ufs-silent-ramped-pinned-build).
+# Read only. Runs only where the UFS-on image is booted with the author's go: on any other kernel the card is not there and the check shows broken.
+# Not run by the builder: queued for the keeper with the matched image's try (UFS_DISK, UFS_LOG: test stand-ins only).
+. /usr/lib/devlab/health/lib.sh
+d=${UFS_DISK:-/dev/sda}
+log=${UFS_LOG:-/tmp/ramp.log}
+[ -e "$d" ] && { [ -b "$d" ] || [ -n "$UFS_DISK" ]; } || { check ufs-sustained-read storage-ufs false "no $d: the UFS-on image is not what runs"; exit 0; }
+now() { read -r up _ < /proc/uptime; echo "${up%.*}"; }
+first_silent=""
+for mb in 64 256 1024; do
+  echo "step $mb MiB start uptime $(now)" >> "$log"
+  rm -f /tmp/ramp.rc
+  (timeout 60 dd if="$d" of=/dev/null bs=1M count=$mb iflag=direct 2>/dev/null; echo $? > /tmp/ramp.rc) &
+  last=$(now); gap=0
+  while [ ! -s /tmp/ramp.rc ]; do
+    sleep 1; t=$(now)
+    [ $((t - last)) -gt $gap ] && gap=$((t - last))
+    last=$t
+  done
+  rc=$(cat /tmp/ramp.rc)
+  echo "step $mb MiB end rc=$rc longest-gap=${gap}s uptime $(now)" >> "$log"
+  if [ "$rc" != 0 ] || [ "$gap" -ge 3 ]; then first_silent="$mb MiB (dd rc=$rc, longest gap ${gap} s)"; break; fi
+done
+check ufs-sustained-read storage-ufs "$([ -z "$first_silent" ] && echo true)" "${first_silent:+first silent step $first_silent; }steps in $log"
+'''

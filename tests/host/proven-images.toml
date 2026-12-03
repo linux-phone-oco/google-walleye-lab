@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# What tools/walleye-proven-image is told of a proven-N image beyond device.toml's [images.proven-N]: the ONE root part the image brings up
+# (docs decision 2026-12-01-bringup-on-the-composed-base, point 1: the last proven composition plus one unproven part) and the plan of its first run.
+# It stands here because the device manifest refuses a key it does not know (lpoco-lab 0.59.33: "unknown field `unproven_part`" in [images.NAME]): a gap for lab-tools,
+# named in the item's report. An image that brings nothing up has no row. A row goes when a run proves the part: the part then stands in device.toml's [[composition]] with that run.
+
+[proven-4]
+unproven_part = "ufs"   # parts/ufs.toml, named to the pack with --with ufs; its kernel topics are the trying entries of [lists.proven] in kernel/topics.toml
+plan = "research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml"   # the stage's step 1 (item walleye-ufs-on-the-base-stage-go): from memory, the card read and never written

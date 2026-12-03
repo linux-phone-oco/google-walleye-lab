@@ -1,0 +1,74 @@
+# drivers/ufs/core/ufshcd.c of the tag int/walleye/proven/v7.3/4 (commit 1beffe6e1dd8), lines 3455-3512 and 7684-7698: the purge guard (ufshcd_purge_refused) and its two refusals, on the flag path (ufshcd_query_flag) and where a raw query UPIU is sent. Captured 2026-12-03 with git show TAG:FILE | sed -n; the lines are verbatim.
+	}
+
+	if (ret)
+		dev_err(hba->dev,
+			"%s: query flag, opcode %d, idn %d, failed with error %d after %d retries\n",
+			__func__, opcode, idn, ret, retries);
+	return ret;
+}
+
+/*
+ * A write of fPurgeEnable (set, clear or toggle) must not reach a device that
+ * carries UFS_DEVICE_QUIRK_NO_PURGE, by any path that builds the query.
+ */
+static bool ufshcd_purge_refused(struct ufs_hba *hba, u8 opcode, u8 idn)
+{
+	if (idn != QUERY_FLAG_IDN_PURGE_ENABLE ||
+	    !(hba->dev_quirks & UFS_DEVICE_QUIRK_NO_PURGE))
+		return false;
+
+	switch (opcode) {
+	case UPIU_QUERY_OPCODE_SET_FLAG:
+	case UPIU_QUERY_OPCODE_CLEAR_FLAG:
+	case UPIU_QUERY_OPCODE_TOGGLE_FLAG:
+		dev_warn_ratelimited(hba->dev, "%s: purge refused on this device\n", __func__);
+		return true;
+	default:
+		return false;
+	}
+}
+
+/**
+ * ufshcd_query_flag() - API function for sending flag query requests
+ * @hba: per-adapter instance
+ * @opcode: flag query to perform
+ * @idn: flag idn to access
+ * @index: flag index to access
+ * @flag_res: the flag value after the query request completes
+ *
+ * Return: 0 upon success; > 0 in case the UFS device reported an OCS error;
+ * < 0 if another error occurred.
+ */
+int ufshcd_query_flag(struct ufs_hba *hba, enum query_opcode opcode,
+			enum flag_idn idn, u8 index, bool *flag_res)
+{
+	struct ufs_query_req *request = NULL;
+	struct ufs_query_res *response = NULL;
+	int err, selector = 0;
+	int timeout = dev_cmd_timeout;
+
+	BUG_ON(!hba);
+
+	if (ufshcd_purge_refused(hba, opcode, idn))
+		return -EPERM;
+
+	ufshcd_dev_man_lock(hba);
+
+	ufshcd_init_query(hba, &request, &response, opcode, idn, index,
+			selector);
+	/* Protects use of hba->dev_cmd. */
+	lockdep_assert_held(&hba->dev_cmd.lock);
+
+	if (WARN_ON_ONCE(!cmd))
+		return -ENOMEM;
+
+	/* the UPIU is judged by what the device receives, not by the caller's msgcode */
+	if ((req_upiu->header.transaction_code & 0x3f) == UPIU_TRANSACTION_QUERY_REQ &&
+	    ufshcd_purge_refused(hba, req_upiu->qr.opcode, req_upiu->qr.idn)) {
+		err = -EPERM;
+		goto put_dev_mgmt_cmd;
+	}
+
+	tag = scsi_cmd_to_rq(cmd)->tag;
+
