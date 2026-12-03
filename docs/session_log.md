@@ -14155,3 +14155,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-03-walleye-builder-usb-access-dnsmasq-own-user"></a>
+### walleye: lab/usb-access leaves dnsmasq its own user
+
+Entry date
+: 2026-12-03
+
+Done
+: Test first: tests/host/osfact-alpine-profile.sh now reads the packed root - the dnsmasq user and group, no user= or group= in etc/dnsmasq.conf or etc/conf.d/dnsmasq - and failed on 'user=root' (osfact 0.31.0, lab-tools at osfact-v0.31.0, BUILT proven-2/parts). Then parts/lab/usb-access.toml drops user=root and its etc/conf.d/dnsmasq file (user=root, group=root); the test passes, two packs equal (root.tar.gz 1ee03904), the root's passwd has dnsmasq:x:102:103 from the package's script. Read in proven/2's root a5b24525: Alpine's dnsmasq binary holds the default user 'dnsmasq' (no 'nobody'), and /etc/init.d/dnsmasq gives the lease file to ${user:=dnsmasq}:${group:=dnsmasq}. No part has a [[link_list]] and osfact 0.31.0's part schema has none, so osfact refuses one itself. tests/host/osfact-debian-profile.sh passes its step (1); past it the pack stops on the lab host at 'mmdebstrap: No such file or directory': not known yet. No image was repacked: the kept proven/2 pack still holds user=root until the next repack. Left for the keeper: a root run of an image repacked with this part - the host reaches the root over usb0 by its lease and dnsmasq runs as dnsmasq.
+
+Considered
+: Dropping only user=root from dnsmasq.conf, as the item's note names; repacking proven/2 now.
+
+Rejected
+: Only user=root: the conf.d file would keep the lease file root-owned (checkpath -o root:root) under a daemon that drops to dnsmasq - one half of the glue left. A repack now: a new declared image is the coordinator's to order, and the kept pack is the one run 32 proved.
+
+About
+: walleye-bootimage

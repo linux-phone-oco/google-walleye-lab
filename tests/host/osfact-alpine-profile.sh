@@ -1,7 +1,7 @@
 #!/bin/sh
 # walleye-profile-drops-script-glue, run on the lab host: does walleye's Alpine root pack, since osfact 0.18.1, from the ONE Alpine distribution file of lab-tools plus
 # this lab's parts (the proven ones from device.toml's [[composition]], nfc and modem from tests/host/osfact-pack-env.sh) and the commons' qcom/modem-userland, with no hand script glue (no profile of its own, no [[file]] of a distribution, no
-# [[link_list]], no user entry)? Passes only when (1) rootfs/osfact-alpine.toml is gone and no file of rootfs/ is a distro profile, (2) `osfact pack now` built its root twice equal
+# [[link_list]], no user entry, no user typed over dnsmasq's own)? Passes only when (1) rootfs/osfact-alpine.toml is gone and no file of rootfs/ is a distro profile, (2) `osfact pack now` built its root twice equal
 # (its own line "built twice: equal") and two packs agree on every sha256 (rootfs.img, boot.img, root.tar.gz), (3) root.tar.gz holds /sbin/init, no /etc/machine-id (absent for OpenRC since osfact 0.18.1, lab-tools #617), the messagebus user in
 # etc/passwd (made by dbus's own install script under the emulator, never typed), and - for each service a part names (modemmanager, rmtfs, tqftpserv, neard, dnsmasq) and each base
 # service of the distribution (udev, udev-trigger, udev-settle, udev-postmount, dbus, sshd, networking) - its runlevel link into /etc/init.d/NAME and that init script,
@@ -31,6 +31,17 @@ mkdir "$OUT/x" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" ./etc/passwd || 
 grep -q '^messagebus:' "$OUT/x/etc/passwd" || say fail "the root has no messagebus user (dbus's install script did not run)"
 mkdir "$OUT/g" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/g" ./etc/group || say fail "etc/group not extractable"
 grep -q "^messagebus:" "$OUT/g/etc/group" || say fail "the root has no messagebus group"
+# dnsmasq runs as the user its own package script made (item walleye-usb-access-drops-dnsmasq-user-root): no part types root over it. Sources: Alpine's dnsmasq
+# is built with the default user "dnsmasq" (strings of usr/sbin/dnsmasq in proven/2's root a5b24525: "dnsmasq", no "nobody") and its /etc/init.d/dnsmasq gives the
+# lease file to ${user:=dnsmasq}:${group:=dnsmasq}, read from etc/conf.d/dnsmasq (the same root). Read: etc/dnsmasq.conf, etc/dnsmasq.d/ and etc/conf.d/dnsmasq of the packed root.
+# The [[link_list]] the header names: osfact 0.31.0's part schema has none (schema --kind part), so osfact refuses one itself; nothing is checked for it here.
+grep -q '^dnsmasq:' "$OUT/x/etc/passwd" || say fail "the root has no dnsmasq user (dnsmasq's install script did not run)"
+grep -q '^dnsmasq:' "$OUT/g/etc/group" || say fail "the root has no dnsmasq group"
+tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" ./etc/dnsmasq.conf || say fail "etc/dnsmasq.conf not extractable"
+grep -qxF 'dhcp-range=172.16.43.2,172.16.43.2,255.255.255.0,12h' "$OUT/x/etc/dnsmasq.conf" || say fail "the packed etc/dnsmasq.conf is not the lab/usb-access part's (no usb0 lease range)"
+mkdir -p "$OUT/x/etc/dnsmasq.d" "$OUT/x/etc/conf.d" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" --wildcards './etc/dnsmasq.d/*' './etc/conf.d/dnsmasq' 2>/dev/null
+TYPED=$(grep -rHE '^[[:space:]]*(user|group)=' "$OUT/x/etc/dnsmasq.conf" "$OUT/x/etc/dnsmasq.d" "$OUT/x/etc/conf.d" | tr '\n' ' ')
+[ -z "$TYPED" ] || say fail "the packed root names a user or group for dnsmasq: $TYPED"
 ! grep -qxF "./etc/machine-id" "$OUT/root.list" || say fail "the root has /etc/machine-id: osfact 0.18.1 leaves it absent for OpenRC (lab-tools #617)"
 # the services: the distribution's [services] lists and every part's `services`
 { awk '/^\[services\]/{e=1;next} /^\[/{e=0} e' "$DISTRO" | grep -o '"[^"]*"' | tr -d '"'
