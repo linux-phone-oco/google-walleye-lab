@@ -517,3 +517,12 @@ source = "file:tests/fixtures/phone-text/touch-axes-run21-input-devices.cap"
 
 [scripts."proven-parts-one-list.sh"]
 source = "research:walleye-run-27-composed-base-reads-the-scm-suffix"
+
+[scripts."power-supply-root.sh"]
+source = "file:tests/fixtures/phone-text/power-supply-facts-fg1-2026-11-19.cap"
+
+[scripts."charger-online-selftest.sh"]
+source = "file:tests/fixtures/phone-text/power-supply-facts-ufs-root-20261125-043720.cap"
+
+[scripts."battery-capacity-selftest.sh"]
+source = "file:tests/fixtures/phone-text/power-supply-facts-fg1-2026-11-19.cap"

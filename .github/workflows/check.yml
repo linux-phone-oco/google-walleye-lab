@@ -211,6 +211,10 @@ jobs:
         run: sh tests/host/layer-kernel-tag-is-proven.sh
       - name: the touch-axes check passes run 21's input list (EV_ABS, ABS_MT_POSITION_X/Y) and fails run 19's (EV=1, no axes), as each phone printed them (docs decision 2026-12-02-walleye-proven-touch-is-an-unattended-axes-check)
         run: sh tests/host/touch-axes-selftest.sh
+      - name: the on-phone charger and fuel gauge checks pass the supplies our kernel printed (ufs-root, fg1) and fail Android's and a phone with none (docs decision 2026-12-01-bringup-on-the-composed-base, point 6)
+        run: |
+          sh tests/host/charger-online-selftest.sh
+          sh tests/host/battery-capacity-selftest.sh
   licence-coverage:
     name: every tracked file is covered by a licence
     runs-on: ubuntu-latest
