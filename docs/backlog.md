@@ -18834,10 +18834,10 @@ Rank
 ### proven/2: the kernel release ends exactly in -proven-2 (no scm suffix) and CONFIG_PM_WAKELOCKS is on, by a defconfig topic commit; image built, kernel propose with health
 
 Status
-: in-progress
+: done
 
 Note
-: Run 28 on proven-2: release exact, wake_lock file exists. Run 32 (2026-12-03, PR 1821, research walleye-proven-2-root-run-32-composed-base-passes): proven/2's repacked root a5b24525 has composed-base, awake-wakelock-held, awake-service-active and console-readable pass - the phone half of the proof is met, no further boot needed. Left (build, no phone): topic/walleye-pm-wakelocks becomes known-good with run 32's health (lpoco bringup kernel propose / the known-good record, as proven/1's parts were), then the item is done.
+: Done 2026-12-03: run 28 read the exact release and the wake_lock file; run 32 (PR 1821, research walleye-proven-2-root-run-32-composed-base-passes) passed composed-base and awake-wakelock-held on proven-2; topic/walleye-pm-wakelocks is known-good in [lists.proven] with that run and tested_commit 4785a68ed620 (decision 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand).
 
 Blocked by
 : walleye-proven-parts-name-their-runs

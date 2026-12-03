@@ -361,8 +361,11 @@ test_run = "walleye-touch-guided-run-21-proven, walleye-proven-1-health-run-thre
 tested_commit = "c326b2bc93ce"
 
 # proven/2 (item walleye-proven-2-release-mark-and-wakelocks): the proven/1 list and one defconfig commit, CONFIG_PM_WAKELOCKS, so /sys/power/wake_lock exists for lpoco-awake's wakelock check
-# (research walleye-run-27-composed-base-reads-the-scm-suffix). It is `trying` until a keeper's root run shows awake-wakelock-held pass; its tip is not a tested_commit before that.
+# (research walleye-run-27-composed-base-reads-the-scm-suffix). Known-good by keeper run 32 on the tag int/walleye/proven/v7.3/2 (research walleye-proven-2-root-run-32-composed-base-passes: composed-base,
+# awake-wakelock-held and kernel-from-proven-list pass); tested_commit is the topic's tip merged into that tag. Written by hand as proven/1's entries were: `kernel propose` proves only a tag it assembles itself.
 [[lists.proven.entries]]
 branch = "topic/walleye-pm-wakelocks"
 for = "the user space wakeup sources interface (CONFIG_PM_WAKELOCKS): /sys/power/wake_lock, which the root's awake service takes its lock through"
-state = "trying"
+state = "known-good"
+test_run = "walleye-proven-2-root-run-32-composed-base-passes"
+tested_commit = "4785a68ed620"

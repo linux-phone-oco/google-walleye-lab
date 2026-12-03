@@ -5646,3 +5646,31 @@ Scope
 
 Tracked by
 : walleye-proven-parts-name-their-runs
+
+
+<a id="2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand"></a>
+### 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand
+
+Date
+: 2026-12-03
+
+Brief
+: A topic whose int/ tag was assembled and booted before its record is written known-good by hand, pinned to its commit in that tag; kernel propose is for a tag it assembles itself
+
+Decision
+: topic/walleye-pm-wakelocks is known-good in [lists.proven] with test_run walleye-proven-2-root-run-32-composed-base-passes and tested_commit 4785a68ed620, the topic's tip merged into int/walleye/proven/v7.3/2 (the tag run 32 booted), written by hand as proven/1's six entries were. Checked: tests/host/proven-2-image.sh counts seven tested commits in the tag; assembling the pinned list gives the tree of tag /2 (4946cfc5c857).
+
+Why
+: lab-tools bringup/src/propose.rs: propose sets the topic to trying in a scratch list and asks rhizoid for the next tag; a recipe a tag already holds is refused ('nothing new to prove'), and a health file must name the tag propose itself made. proven/2 was made by kernel assemble and booted by the keeper (runs 28, 32) before any record, so propose has nothing it can take. The item's note allowed the known-good record 'as proven/1's parts were'.
+
+Rejected
+: kernel propose with run 32's results: refused by its own rules (the tag exists; the results name /2, not N+1). A new tag /3 through propose and a new keeper boot: a phone boot to prove an equal tree. Leaving the entry trying: the phone half is measured, and the item stays open for nothing.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-proven-2-root-run-32-composed-base-passes
+
+Tracked by
+: walleye-proven-2-release-mark-and-wakelocks
