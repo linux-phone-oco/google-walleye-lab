@@ -1,0 +1,59 @@
+lease for image proven-4-lease: /run/walleye/lease every 30 s, 90 s ahead, never past 900 s of uptime
+composition: usr/share/osfact/composition, kernel int/walleye/proven/v7.3/4, 7 parts
+pins: 72 packages from /home/mll/Projects/walleye-build/proven-4-lease/pack/packages (the root installs each at its version, and no other)
+image: alpine parts: console/readable, core, health/awake, health/suite, lab/health, lab/usb-access, ufs
+kernel asks: topics [], config [build/walleye.config], overlays []
+health after the install: [console-readable]; firmware read from the phone: []
+build 1: install the packages into /home/mll/.cache/agent-build/d74fe2/pack-proven-4-lease/work/tree-1
+settled etc/machine-id
+enabled etc/runlevels/boot/networking
+enabled etc/runlevels/default/udev-postmount
+enabled etc/runlevels/default/dbus
+enabled etc/runlevels/default/sshd
+enabled etc/runlevels/sysinit/udev
+enabled etc/runlevels/sysinit/udev-trigger
+enabled etc/runlevels/sysinit/udev-settle
+enabled etc/runlevels/default/lpoco-console-scale
+enabled etc/runlevels/default/lpoco-awake
+enabled etc/runlevels/default/lpoco-health
+enabled etc/runlevels/default/dnsmasq
+wrote etc/lpoco-health/health.env
+wrote usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh
+wrote usr/lib/lpoco-health/device/base/touch-axes.sh
+wrote etc/network/interfaces
+wrote etc/dnsmasq.conf
+wrote root/.ssh/authorized_keys
+wrote usr/lib/lpoco-health/device/base/ufs-sustained-read.sh
+wrote usr/share/osfact/composition
+build 1: make the ext4 image
+build 2: install the packages into /home/mll/.cache/agent-build/d74fe2/pack-proven-4-lease/work/tree-2
+settled etc/machine-id
+enabled etc/runlevels/boot/networking
+enabled etc/runlevels/default/udev-postmount
+enabled etc/runlevels/default/dbus
+enabled etc/runlevels/default/sshd
+enabled etc/runlevels/sysinit/udev
+enabled etc/runlevels/sysinit/udev-trigger
+enabled etc/runlevels/sysinit/udev-settle
+enabled etc/runlevels/default/lpoco-console-scale
+enabled etc/runlevels/default/lpoco-awake
+enabled etc/runlevels/default/lpoco-health
+enabled etc/runlevels/default/dnsmasq
+wrote etc/lpoco-health/health.env
+wrote usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh
+wrote usr/lib/lpoco-health/device/base/touch-axes.sh
+wrote etc/network/interfaces
+wrote etc/dnsmasq.conf
+wrote root/.ssh/authorized_keys
+wrote usr/lib/lpoco-health/device/base/ufs-sustained-read.sh
+wrote usr/share/osfact/composition
+build 2: make the ext4 image
+built twice: equal
+rootfs.img sha256 9693053f9ed51d1f7dce9456068e5af187c94e444833ebca21eb884334980964
+packages: /home/mll/.cache/agent-build/d74fe2/pack-proven-4-lease/packages (every installed package and its version)
+boot image: android-bootimg from /home/mll/Projects/walleye-build/proven-4-lease/parts (kernel, ramdisk, qcom/msm8998-google-walleye.dtb) to /home/mll/.cache/agent-build/d74fe2/pack-proven-4-lease/boot.img
+boot.img sha256 9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383
+root image: gzip of /home/mll/.cache/agent-build/d74fe2/pack-proven-4-lease/work/tree-1.tar to /home/mll/.cache/agent-build/d74fe2/pack-proven-4-lease/root.tar.gz
+root.tar.gz sha256 01a95242e0f4edff508c22d8bb6ada1d38fb5e1ca9c0019aa89fb43d59e6b600
+install plan: /home/mll/.cache/agent-build/d74fe2/pack-proven-4-lease/install.toml
+install: osfact install now --plan /home/mll/.cache/agent-build/d74fe2/pack-proven-4-lease/install.toml

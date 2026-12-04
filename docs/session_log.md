@@ -14455,3 +14455,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-04-walleye-builder-lease-per-image-migration"></a>
+### walleye: the lease is proven-4-lease's, and both pins moved with the rename so main lands again
+
+Entry date
+: 2026-12-04
+
+Done
+: The one migration change the coordinator asked for (orchestration's word of 2026-12-04; docs row manifest-breaking-change-keeps-followers-landing). No phone touched. device.toml: [install.lease] is [install.lease.proven-4-lease]; the schema line names lpoco-lab 0.60.0; the osfact release words left the lease's and the image's comments (the image's research record holds them). bin/install-osfact.sh: 0.39.0. procedures/steps/src/reboot_hold.rs: lease_agrees takes the image's name and reads its own table; a new test holds the declared tables equal to the images whose init has the petter line; the reviewer's own-watchdog case now names its reason (it passed on the renamed table for a wrong one). Read: bin/check-device-toml.sh passes, 0.60.0 pinned and newest; cargo test 696 passed, clippy clean; osfact 0.39.0 packed --image proven-4-lease to the first pack's bytes and plan, and --image proven-4 to a plan with no lease. Row walleye-lease-per-image (the coordinator's, #1888) is recorded here as done.
+
+Considered
+: Whether the run's plan (research install-lease.toml) changes: it does not - a plan is one image's and keeps [install.lease] (osfact schema --kind install); the 0.39.0 pack's plan equals it.
+
+Rejected
+: Waiting on rhizoid's bump: it rewrites a pin line, never a table, and neither pin could move alone past the two-reader check. Turning the check's 'newest' half off for the move: the change passes with both readers. Repacking the declared image with 0.39.0 into walleye-build: the bytes are equal, nothing to replace.
+
+About
+: walleye-bootimage
