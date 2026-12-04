@@ -19656,3 +19656,28 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-live-comments-name-no-tool-version"></a>
+### Live comments name no osfact version: device.toml and tests/host comments carry it in the image's or part's record instead, so only bin/install-osfact.sh names one
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-04: rhizoid finds a pin copy by tag name in any file (its row pin-copy-refusal-tells-history-apart decided against parsing comments). Lines today: device.toml:104, 459, 471, 486 (and the lease image's 226, 498), tests/host/osfact-alpine-profile.sh:37, osfact-pack-env.sh:7, proven-parts-one-list.sh, procedures/steps/src/reboot_hold.rs:371. Pins move only by rhizoid's bump.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-04
+
+Needs
+: build
+
+Proof
+: git grep for osfact version words outside bin/install-osfact.sh and rhizoid-records paths finds none (a host test, failing first on today's main); each moved fact is in its image's research or the composition record
+
+Rank
+: 9
