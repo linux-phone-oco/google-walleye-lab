@@ -12,6 +12,8 @@ use std::process::{Command, Stdio};
 
 const WINDOW: u64 = 8;
 const AHEAD: u64 = 4;
+/// How an init names the petter on its line.
+const PETTER: &str = "/bin/walleye-petter ";
 
 struct Scenario {
     name: &'static str,
@@ -19,6 +21,8 @@ struct Scenario {
     hard: u64,
     renew: String,
     install: String,
+    /// The petter's arguments when they are not the scenario's bounds: a line the program refuses.
+    args: Option<&'static str>,
 }
 
 struct Seen {
@@ -62,6 +66,7 @@ fn the_petter_holds_the_root_by_the_lease_and_falls_back_without_it() {
             hard: 40,
             renew: String::new(),
             install: quick(),
+            args: None,
         },
         Scenario {
             name: "renewed-then-quiet",
@@ -69,6 +74,7 @@ fn the_petter_holds_the_root_by_the_lease_and_falls_back_without_it() {
             hard: 40,
             renew: renew_until(14),
             install: quick(),
+            args: None,
         },
         Scenario {
             name: "renewed-forever",
@@ -76,6 +82,7 @@ fn the_petter_holds_the_root_by_the_lease_and_falls_back_without_it() {
             hard: 16,
             renew: renew_until(1000),
             install: quick(),
+            args: None,
         },
         Scenario {
             name: "too-far",
@@ -83,6 +90,7 @@ fn the_petter_holds_the_root_by_the_lease_and_falls_back_without_it() {
             hard: 40,
             renew: "mkdir -p /run/walleye && echo 99999 > /run/walleye/lease".into(),
             install: quick(),
+            args: None,
         },
         Scenario {
             name: "never-entered",
@@ -90,6 +98,7 @@ fn the_petter_holds_the_root_by_the_lease_and_falls_back_without_it() {
             hard: 40,
             renew: renew_until(14),
             install: quick(),
+            args: None,
         },
         Scenario {
             name: "long-install",
@@ -97,6 +106,15 @@ fn the_petter_holds_the_root_by_the_lease_and_falls_back_without_it() {
             hard: 40,
             renew: String::new(),
             install: renew_until(11),
+            args: None,
+        },
+        Scenario {
+            name: "petter-refuses-its-line",
+            root: "/mm",
+            hard: 40,
+            renew: String::new(),
+            install: "sleep 30".into(),
+            args: Some("--window 8 --hard-limit 40"),
         },
     ];
     let seen: Vec<Seen> = std::thread::scope(|s| {
@@ -108,7 +126,7 @@ fn the_petter_holds_the_root_by_the_lease_and_falls_back_without_it() {
     });
     for (sc, seen) in scenarios.iter().zip(&seen) {
         assert!(
-            seen.console.contains("ROOT-UP"),
+            sc.args.is_some() || seen.console.contains("ROOT-UP"),
             "{}: the root never came up:\n{}",
             sc.name,
             seen.console
@@ -119,9 +137,21 @@ fn the_petter_holds_the_root_by_the_lease_and_falls_back_without_it() {
             sc.name, seen.console
         );
     }
-    let [no_lease, quiet, forever, too_far, never_entered, long_install] = &seen[..] else {
+    let [no_lease, quiet, forever, too_far, never_entered, long_install, refused] = &seen[..]
+    else {
         unreachable!()
     };
+
+    // a petter that could not start (its line lacks a bound: it ends 2 at once) is followed by the line's own
+    // restart, before any root is up: the image never stays up with no deadman
+    assert!(
+        refused
+            .console
+            .contains("the petter ended (2): self-reboot now")
+            && !refused.console.contains("ROOT-UP"),
+        "petter-refuses-its-line:\n{}",
+        refused.console
+    );
 
     let (at, why) = no_lease.fell_back();
     assert!(
@@ -304,7 +334,30 @@ fn run(parts: &Parts, sc: &Scenario) -> Seen {
     }
 }
 
-/// The scenario's ramdisk: busybox, the petter with its libraries, the lab's shim and hand-over, the two stand-ins.
+/// The petter line of the lease image's own init (build/initramfs-osfact-lease/init), its arguments replaced by the
+/// scenario's: the line's shape - what follows the petter's end - is the image's, not a stand-in's.
+fn petter_line(here: &Path, args: &str) -> String {
+    let init = here.join("../../build/initramfs-osfact-lease/init");
+    let text = std::fs::read_to_string(&init).unwrap();
+    let lines: Vec<&str> = text
+        .lines()
+        .filter(|l| !l.starts_with('#') && l.contains(PETTER))
+        .collect();
+    let [line] = lines[..] else {
+        panic!(
+            "{} has {} petter lines, not one",
+            init.display(),
+            lines.len()
+        )
+    };
+    let (before, rest) = line.split_once(PETTER).unwrap();
+    let (_, after) = rest
+        .split_once(';')
+        .unwrap_or_else(|| panic!("nothing follows the petter's end in: {line}"));
+    format!("{before}{PETTER}{args};{after}")
+}
+
+/// The scenario's ramdisk:busybox, the petter with its libraries, the lab's shim and hand-over, the two stand-ins.
 fn ramdisk(parts: &Parts, sc: &Scenario, dir: &Path) -> PathBuf {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lab = here.join("../../build/initramfs-osfact-display");
@@ -316,16 +369,18 @@ fn ramdisk(parts: &Parts, sc: &Scenario, dir: &Path) -> PathBuf {
     for folder in ["bin", "sbin", "proc", "sys", "dev", "run", "tmp"] {
         std::fs::create_dir_all(pushed.join(folder)).unwrap();
     }
-    let petter = format!(
-        "--window {WINDOW} --hard-limit {} --lease-ahead {AHEAD} --beat 1 --root {} --watchdog /dev/ttyS1",
-        sc.hard, sc.root
-    );
+    let petter = sc.args.map(String::from).unwrap_or_else(|| {
+        format!(
+            "--window {WINDOW} --hard-limit {} --lease-ahead {AHEAD} --beat 1 --root {} --watchdog /dev/ttyS1",
+            sc.hard, sc.root
+        )
+    });
     let stand_in =
         |name: &str| std::fs::read_to_string(here.join("tests/stand-in").join(name)).unwrap();
     std::fs::write(
         tree.join("init"),
         stand_in("init")
-            .replace("@PETTER@", &petter)
+            .replace("@PETTER_LINE@", &petter_line(here, &petter))
             .replace("@INSTALL@", &sc.install),
     )
     .unwrap();

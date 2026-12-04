@@ -14434,3 +14434,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-04-walleye-builder-lease-image"></a>
+### walleye: proven-4-lease is built - the composed image held by a host lease; a keeper run is left
+
+Entry date
+: 2026-12-04
+
+Done
+: Item walleye-ram-boot-held-by-a-host-lease, the builder's piece (1). No phone touched; the image was never booted. Built: build/build-petter-bin.sh (tools/walleye-petter static for arm64, 6bd4cc9a, two builds equal); build/initramfs-osfact-lease/init - the composed init with its petter subshell replaced by one line (walleye-petter --window 180 --hard-limit 900 --lease-ahead 120 --root /mm, then the line's own restart for a petter that ends without one); the image proven-4-lease: proven-4's kernel and dtb, ramdisk 956283cf (proven-4's files, that init, the petter; the control repacks proven-4's ramdisk to 80c1b7b6), packed twice equal by osfact 0.38.0 with --with ufs: boot.img 9cc8c10a, root.tar.gz 01a95242 (proven-4's composition word for word; only lpoco-health and lpoco-console-scale moved, to 0.59.42). device.toml: [install.lease] path /run/walleye/lease, reach 90, period 30, hard_limit 900, and [images.proven-4-lease]. The osfact pin moved 0.31.0 to 0.38.0 in this change, by hand, on the coordinator's word in the item (rhizoid's open PR is 0.31.1). The petter's line can now be asked of the program (walleye_petter::cli::line, the same argenv declaration the binary parses); procedures/steps/src/reboot_hold.rs reads an init's petter line as one exact form through it and ties [images] self_reboot_window, [install.lease] path, hard_limit and reach, and [install.root] path to it; the run's plan carries the declared lease. tools/walleye-proven-image reads a variant proven-N-word of a tag's image and passes its 11 checks on proven-4-lease. The QEMU hand-over test takes the petter line's shape from the lease init and has a seventh case: a petter that refuses its line is followed by the line's restart before any root is up. The run's plan: research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml (after = stay; its check passes only at 240 s of uptime or more), rehearsed with osfact install --dry-run. Seen failing first: a reach of 130, a stray init line, the petter line moved behind PID 1's loop, the init line without its restart (QEMU).
+
+Considered
+: A programmer review of the first cut gave eight findings. Taken: the init test dropped the petter line from both sides, so a line moved after PID 1's loop with another beat and watchdog passed - the test is now line for line and the petter's line one exact form; stray words on the line were accepted; sync stood before the restart on the line's tail, where a stuck card could hold it with the watchdog not yet armed - the restart is first, no sync; the variant name took any word - now a lower-case word; the plan's lease was a copy no test compared. Not taken: the pin by hand (the coordinator's word stands in the item); cli::line reads no environment, the real petter does - the init exports none. The bounds: hard limit 900 s for the first image with a lease (the plan's waits sum to 480 s); a longer hold is a new init line. Not known yet: that the static petter runs on the phone (the lab host has no arm64 emulator - never run), that the watchdog stays armed when its handle closes, where the hand-over falls against the window. Gaps met, for the coordinator: [install.lease] is one table for the device though only this image reads a lease (a plan packed for proven-1..4 would carry it; their boots still end at 180 s); the device manifest has no key for an image's hard limit; tests/host/osfact-install-from-android.sh demands osfact 0.18.1 and fails on every later pin, 0.31.0 included; osfact-debian-profile.sh stops with no mmdebstrap on the host. The class question (a check that reads a line by dropping it, so its place and tail are never compared): also in tests/host/osfact-display-ramdisk.sh's diff of the display-load line - not known yet whether a moved line passes there; surya: not known yet.
+
+Rejected
+: Naming the image proven-5: the kernel tag is /4, and the checks read the newest proven image by its number. A bare petter line with no restart behind it: a petter that cannot start would leave the ramdisk up with no deadman at all, since nothing has opened the watchdog. Reading the flags of the init's line as text in the lab's test: the petter's own declaration is asked (practice 21). A new key in [images.NAME] for the hard limit: the manifest refuses unknown keys; the line is the source. Repacking with pins to keep proven-4's root bytes: proven-4's root carries no packages file (osfact 0.31.0), so there was nothing to pin from; the next pack can pin from this one's.
+
+About
+: walleye-bootimage

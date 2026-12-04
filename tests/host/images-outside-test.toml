@@ -31,3 +31,6 @@ why = "why it is outside the list is not known yet: declared with wdt2-hard for 
 
 [outside.proven-4]
 why = "UFS is ON in it: booted only as the stage's step 1 under the author's stage go (item walleye-ufs-on-the-base-stage-go; research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml), never by the named image boot; it joins [kernels] test when a run proves the UFS part (device.toml)"
+
+[outside.proven-4-lease]
+why = "proven-4 with the lease's petter: UFS is ON in it, so it is booted only through its install plan under the author's stage go (items walleye-ram-boot-held-by-a-host-lease and walleye-ufs-on-the-base-stage-go; research/walleye-bootimage/2026-12-04-proven-4-lease), never by the named image boot; it joins [kernels] test with proven-4, when a run proves the UFS part"

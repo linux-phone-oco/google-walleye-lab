@@ -1,0 +1,17 @@
+#!/bin/sh
+# proven-4-lease pack: osfact 0.38.0 on parts/, twice (pack, pack2), as proven/4's (research/walleye-bootimage/2026-12-03-proven-4/pack.sh.txt). parts/kernel and the dtb are proven-4's files;
+# parts/ramdisk is proven-4's with the lease init and the static petter (ramdisk-steps.sh.txt). The proven parts and their runs are device.toml's [[composition]] of alpine; the lab's parts/ufs.toml
+# is named with --with ufs, as in proven-4. The commons are lab-tools at tag osfact-v0.38.0 ($LT: git archive of the tag). The plan (pack/install.toml) carries device.toml's [install.lease].
+set -eu
+HERE=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/lease-image
+B=/home/mll/Projects/walleye-build/proven-4-lease
+LT=/home/mll/.cache/agent-build/6503e6/lease/lab-tools-osfact-0.38.0
+OS=$(sh $HERE/bin/install-osfact.sh)
+rm -rf "$B/pack" "$B/pack2"
+for n in pack pack2; do
+  "$OS" pack now --device "$HERE/device.toml" --distro "$LT/osfact/distributions/alpine/distribution.toml" --commons "$LT" --built "$B/parts" --with ufs --out "$B/$n" > "$B/$n.log" 2>&1
+  grep -qx 'built twice: equal' "$B/$n.log"
+done
+for f in rootfs.img boot.img root.tar.gz packages; do cmp "$B/pack/$f" "$B/pack2/$f"; done
+(cd $B && sha256sum kernel.config System.map petter/walleye-petter parts/kernel parts/ramdisk parts/qcom/msm8998-google-walleye.dtb pack/boot.img pack/rootfs.img pack/root.tar.gz pack/packages > SHA256SUMS)
+echo PACK-DONE; cat $B/SHA256SUMS

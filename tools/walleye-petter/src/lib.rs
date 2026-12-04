@@ -8,6 +8,7 @@
 //! `lease_ahead_s` and one beat of its last write, whatever it wrote. The hard limit and the window's end are
 //! met within one beat too.
 
+pub mod cli;
 pub mod phone;
 
 /// The three bounds of a boot, in seconds of uptime. Made only by [`Limits::new`], which refuses a set that
@@ -20,6 +21,21 @@ pub struct Limits {
 }
 
 impl Limits {
+    /// The window: the uptime the boot is held with no lease.
+    pub fn window_s(&self) -> u64 {
+        self.window_s
+    }
+
+    /// The hard limit: the uptime no lease holds the boot past.
+    pub fn hard_s(&self) -> u64 {
+        self.hard_s
+    }
+
+    /// The furthest ahead a lease's deadline may lie.
+    pub fn lease_ahead_s(&self) -> u64 {
+        self.lease_ahead_s
+    }
+
     /// `window_s`: the boot is held this long with no lease (the image's `self_reboot_window`). `hard_s`: no
     /// lease holds it past this. `lease_ahead_s`: the furthest a lease's deadline may lie ahead.
     pub fn new(window_s: u64, hard_s: u64, lease_ahead_s: u64) -> Result<Limits, String> {

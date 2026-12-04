@@ -1,0 +1,24 @@
+#!/bin/sh
+# The lease image's ramdisk steps (2026-12-04, item walleye-ram-boot-held-by-a-host-lease): proven-4's ramdisk unpacked, its /init replaced by build/initramfs-osfact-lease/init,
+# /bin/walleye-petter added (tools/walleye-petter static for arm64), packed with proven-4's spec plus the petter's one line (ramdisk.spec). Nothing else of the ramdisk changes:
+# the control - the unpacked files packed with proven-4's own spec - gives proven-4's ramdisk again (80c1b7b6). Every step stops the script when it fails.
+set -eu
+LAB=$(cd "$(dirname "$0")/../../.." && pwd)            # the lab's worktree
+D=$LAB/research/walleye-bootimage/2026-12-04-proven-4-lease
+P4=$HOME/Projects/walleye-build/proven-4               # parts/ramdisk 80c1b7b6
+B=${AGENT_BUILD:?}/lease
+rm -rf "$B/old" "$B/rd"; mkdir -p "$B/old" "$B/rd"
+(cd "$B/old" && xz -dc "$P4/parts/ramdisk" | cpio -id --quiet 2>/dev/null)
+cmp "$B/old/init" "$LAB/build/initramfs-osfact-display/init"
+cp "$B/old/init" "$B/old/display-delay" "$B/old/display-modules.list" "$B/old/etc/udhcpd.conf" "$B/rd/"
+for f in busybox display-load walleye-handover walleye-switch-root; do cp "$B/old/bin/$f" "$B/rd/$f"; done
+cp -a "$B/old/lib" "$B/rd/lib"
+# the control: proven-4's files and spec give proven-4's ramdisk
+lpoco-bringup initramfs build --spec "$LAB/research/walleye-bootimage/2026-12-03-proven-4/ramdisk.spec" --root "$B/rd" --codec xz --net 43 --out "$B/ramdisk-control"
+[ "$(sha256sum "$B/ramdisk-control" | cut -d' ' -f1)" = "$(sha256sum "$P4/parts/ramdisk" | cut -d' ' -f1)" ]
+# the two changes: the static petter (built twice, compared) and the lease init
+sh "$LAB/build/build-petter-bin.sh" "$B/bin1"; sh "$LAB/build/build-petter-bin.sh" "$B/bin2"; cmp "$B/bin1/walleye-petter" "$B/bin2/walleye-petter"
+cp "$LAB/build/initramfs-osfact-lease/init" "$B/rd/init"; cp "$B/bin1/walleye-petter" "$B/rd/walleye-petter"
+lpoco-bringup initramfs build --spec "$D/ramdisk.spec" --root "$B/rd" --codec xz --net 43 --out "$B/ramdisk"
+lpoco-bringup initramfs build --spec "$D/ramdisk.spec" --root "$B/rd" --codec xz --net 43 --out "$B/ramdisk.2"; cmp "$B/ramdisk" "$B/ramdisk.2"
+sha256sum "$B/bin1/walleye-petter" "$B/ramdisk"

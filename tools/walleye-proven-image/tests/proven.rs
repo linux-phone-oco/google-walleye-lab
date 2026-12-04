@@ -292,3 +292,31 @@ fn an_fstab_line_by_label_or_another_device_folder_is_refused() {
     }
     assert!(ufs::fstab_names_no_card("# a comment\n\ntmpfs /tmp tmpfs nosuid 0 0\n").is_ok());
 }
+
+/// A variant of a tag's image - the same kernel under another ramdisk - is read by its own name (device.toml
+/// [images.proven-4-lease], item walleye-ram-boot-held-by-a-host-lease); a name of another number is not one.
+#[test]
+fn a_variant_of_the_tags_image_is_read_and_another_number_is_refused() {
+    let manifest = table(&lab("device.toml"));
+    let i = image(&manifest, &told(), "proven-4-lease").unwrap();
+    assert_eq!((i.number, i.unproven_part.as_deref()), (4, Some("ufs")));
+    for name in [
+        "proven-5",
+        "proven-4-",
+        "proven-4-2",
+        "proven-44",
+        "proven-4--x",
+        "proven-4-a/b",
+        "proven-4-lease-2",
+    ] {
+        let mut renamed = manifest.clone();
+        let images = renamed["images"].as_table_mut().unwrap();
+        let row = images["proven-4-lease"].clone();
+        images.insert(name.into(), row);
+        let e = image(&renamed, &told(), name).unwrap_err();
+        assert!(
+            e.contains("the image of that tag is proven-4"),
+            "{name}: {e}"
+        );
+    }
+}
