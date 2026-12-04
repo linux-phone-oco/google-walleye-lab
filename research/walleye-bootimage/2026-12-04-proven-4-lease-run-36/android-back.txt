@@ -1,0 +1,11 @@
+2026-12-04T05:12:04+01:00
+android uptime: 16.47 80.72
+ro.boot.slot_suffix=_b 
+ro.boot.bootreason=reboot 
+sys.boot.reason=bootloader 
+sys.boot.reason.last=bootloader 
+persist.sys.boot.reason.history=bootloader,1796357515 bootloader,1796337443 bootloader,1796325953 bootloader,1796299910 
+ro.boot.verifiedbootstate=orange 
+sys.boot_completed= 
+witness age not known yet
+verdict android adb lists the serial as device (usb pixel:18d1:4ee7); a stale listing cannot outvote it

@@ -1,0 +1,27 @@
+bring the phone to fastboot: if `adb -s {serial} get-state` ends with status 0 (in Android) run `adb -s {serial} reboot bootloader`, then wait for `fastboot -s {serial} getvar product` (until status 0, 60 s); a phone already in fastboot is left
+fastboot -s $WALLEYE_SERIAL boot /home/mll/Projects/walleye-build/proven-4-lease/pack/boot.img
+wait for the connection 172.16.43.1:23 (60 s)
+the lease /run/walleye/lease: from the connection's answer to the plan's end, every 30 s, in a shell of its own at 172.16.43.1:23, then over ssh to root@172.16.43.1:22 once the root has taken over: mkdir -p /run/walleye && echo $(( $(cut -d. -f1 /proc/uptime) + 90 )) > /run/walleye/lease (then the lease lapses: the device falls back by itself within 90 s; never held past 900 s of uptime; while a root hands over neither answers: the deadline written before it must reach across, or the handover lie inside the image's own window; the lease's reader holds the root's mount once it is entered: nothing unmounts it)
+push root.tar.gz to 172.16.43.1:9001 as /tmp/root.tar.gz, sha256 01a95242e0f4edff508c22d8bb6ada1d38fb5e1ca9c0019aa89fb43d59e6b600 checked on the device (receiver: nc -l -p 9001)
+enter root: switch-root /mm /sbin/init (unpacked into a 400 MiB tmpfs)
+on the device: mkdir -p /mm
+on the device: mount -t tmpfs -o size=400m tmpfs /mm
+on the device: gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+on the device: rm -f /tmp/root.tar.gz
+on the device: setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+wait for the root's sshd at root@172.16.43.1:22 (60 s)
+over ssh to root@172.16.43.1:22: sh -c "sh -c 'up="'$(cut -d. -f1 /proc/uptime); [ $up -ge 240 ] || { echo ---uptime $up s: waiting for 240; exit 1; }; PATH=/sbin:/usr/sbin:$PATH; echo ---uptime $up s; echo ---lease; cat /run/walleye/lease; echo ---petter; dmesg | grep -e walleye-petter -e walleye-banner; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---composition; cat /usr/share/osfact/composition; echo ---mounts; cat /proc/mounts; echo ---dmesg-tail; dmesg | tail -n 40; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl'"'" (tried every second for 300 s)
+after the last step: the device stays in the root until its lease lapses, then falls back by itself (after = "stay")
+way back: in the shell `sync; echo b > /proc/sysrq-trigger` (wait 240 s for google-walleye)
+way back once the root has taken over: over ssh to root@172.16.43.1:22 `sync; echo b > /proc/sysrq-trigger`
+way back confirmed by: adb -s {serial} get-state (until it ends with status 0, 240 s)
+the run's log: research/walleye-bootimage/2026-12-04-proven-4-lease/install.log
+bring the phone to fastboot
+step 1 (boot boot)
+step 2 (push root)
+step 3 (enter root)
+the lease /run/walleye/lease was written 8 times; it is no longer renewed: the device falls back by itself within 90 s
+the run is done: the way back is not run (after = "stay"); the device stays in the root it entered until its lease lapses, then falls back by itself
+2026-12-04T05:05:55+01:00
+2026-12-04T05:10:29+01:00
+rc=0

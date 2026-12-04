@@ -1,0 +1,1 @@
+pass walleye-idle-android host Android booted, adb device, not in fastboot
