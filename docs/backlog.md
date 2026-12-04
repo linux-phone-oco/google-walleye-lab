@@ -19631,3 +19631,28 @@ Proof
 
 Rank
 : 7
+
+
+<a id="walleye-osfact-install-from-android-test-follows-the-pin"></a>
+### tests/host/osfact-install-from-android.sh reads the pinned osfact instead of demanding 0.18.1
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-04 (#1879): the test fails on every pin after 0.18.1.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-04
+
+Needs
+: build
+
+Proof
+: the test passes on main's pin (0.38.0) and fails on a made-up mismatch between its expectation and bin/install-osfact.sh
+
+Rank
+: 10
