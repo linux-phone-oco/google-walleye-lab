@@ -19681,3 +19681,28 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-lease-per-image"></a>
+### The boot lease is proven-4-lease's: [install.lease] becomes [install.lease.proven-4-lease], packs name the image (osfact pack now --image proven-4-lease), other images' plans carry none
+
+Status
+: done
+
+Note
+: From orchestration 2026-12-04 (lab-tools #771; osfact 0.39.0, lpoco-manifest 0.65.0; breaking). Done 2026-12-04 by walleye's builder in the one migration change (the coordinator's row of #1888, folded in): rhizoid's bump could not carry it - lpoco-lab 0.59.42 reads only the old table, 0.60.0 only the new, so the check 'device.toml is read by its pinned lpoco-lab and the newest' refused every change - and both pins (device.toml's schema line to lpoco-lab 0.60.0, bin/install-osfact.sh to 0.39.0) moved by hand with the rename, on orchestration's word (docs row manifest-breaking-change-keeps-followers-landing). Proof read: bin/check-device-toml.sh passes with 0.60.0 as pinned and as newest; osfact 0.39.0 packs --image proven-4-lease to the first pack's bytes (boot 9cc8c10a, root.tar.gz 01a95242) with [install.lease] in its plan, and --image proven-4 to a plan with none (research/walleye-bootimage/2026-12-04-proven-4-lease/README.md); procedures/steps reboot_hold's tests tie [install.lease.IMAGE] to that image's own petter line and refuse a table for an image whose init reads none.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-04
+
+Needs
+: build
+
+Proof
+: lpoco-lab's manifest check (lpoco-manifest 0.65.0) passes with the lease tied to [images.proven-4-lease]; a pack of proven-4 has no lease in its plan, a pack of proven-4-lease has it; the lab test tying the lease to the image's bounds follows
+
+Rank
+: 8

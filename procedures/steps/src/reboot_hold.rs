@@ -131,26 +131,39 @@ pub fn declared_for(petter: &Petter) -> (u64, Option<String>) {
     )
 }
 
-/// Whether device.toml's `[install]` keeps the lease the image's petter line reads: the same file, the same hard
-/// limit, each write short of the furthest deadline the petter takes, and the root mounted where the petter
-/// enters it. What the plan itself must hold (reach past two periods, the waits within the hard limit) is
-/// osfact's own check of `[install.lease]` (lab-tools osfact/src/lease.rs), not repeated here.
-pub fn lease_agrees(line: &Line, install: &toml::Table) -> Result<(), String> {
-    let lease = install
-        .get("lease")
+/// Whether device.toml's `[install]` keeps, for the image named, the lease its petter line reads
+/// (`[install.lease.IMAGE]`): the same file, the same hard limit, each write short of the furthest deadline the
+/// petter takes, and the root mounted where the petter enters it. What the plan itself must hold (reach past two
+/// periods, the waits within the hard limit) is osfact's own check of the lease (lab-tools osfact/src/lease.rs),
+/// and that IMAGE is an `[images.NAME]` is lpoco-lab's (`manifest check`): neither is repeated here.
+pub fn lease_agrees(line: &Line, image: &str, install: &toml::Table) -> Result<(), String> {
+    let table = format!("[install.lease.{image}]");
+    let leases = install.get("lease");
+    if leases
+        .and_then(|l| l.get("path"))
+        .is_some_and(|p| p.is_str())
+    {
+        return Err(format!(
+            "[install.lease] holds a lease's own keys: since lpoco-lab 0.60.0 it is keyed by image, {table}"
+        ));
+    }
+    let lease = leases
+        .and_then(|l| l.get(image))
         .and_then(|l| l.as_table())
-        .ok_or("[install.lease] is not declared: nothing renews the lease this init reads")?;
+        .ok_or(format!(
+            "{table} is not declared: nothing renews the lease this init reads"
+        ))?;
     let text = |key: &str| lease.get(key).and_then(|v| v.as_str());
     let seconds = |key: &str| {
         lease
             .get(key)
             .and_then(|v| v.as_integer())
             .and_then(|n| u64::try_from(n).ok())
-            .ok_or(format!("[install.lease] {key} is not a count of seconds"))
+            .ok_or(format!("{table} {key} is not a count of seconds"))
     };
     if text("path") != Some(line.lease.as_str()) {
         return Err(format!(
-            "[install.lease] path is {:?}, the petter reads {}",
+            "{table} path is {:?}, the petter reads {}",
             text("path"),
             line.lease
         ));
@@ -158,7 +171,7 @@ pub fn lease_agrees(line: &Line, install: &toml::Table) -> Result<(), String> {
     let (hard, reach) = (seconds("hard_limit")?, seconds("reach")?);
     if hard != line.limits.hard_s() {
         return Err(format!(
-            "[install.lease] hard_limit is {hard} s, the petter's is {} s",
+            "{table} hard_limit is {hard} s, the petter's is {} s",
             line.limits.hard_s()
         ));
     }
@@ -255,6 +268,8 @@ mod tests {
     }
 
     const LEASE_INIT: &str = "build/initramfs-osfact-lease/init";
+    /// The image the lease's plan was packed for (research/walleye-bootimage/2026-12-04-proven-4-lease).
+    const LEASE_IMAGE: &str = "proven-4-lease";
 
     fn install() -> toml::Table {
         let t: toml::Table = repo("device.toml").parse().expect("device.toml parses");
@@ -352,41 +367,84 @@ mod tests {
             let Ok(Petter::Leased(l)) = petter_of(&with) else {
                 panic!("{own}: not read")
             };
-            assert!(lease_agrees(&l, &install()).is_err(), "passed: {own}");
+            let refused = lease_agrees(&l, LEASE_IMAGE, &install()).expect_err(own);
+            assert!(refused.contains("a watchdog"), "{own}: {refused}");
         }
     }
 
-    /// The plan of the lease's run carries the declared lease, key for key
-    /// (research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml is the pack's plan, edited).
+    /// The plan of the lease's run carries its image's declared lease, key for key
+    /// (research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml is the pack's plan, edited; a
+    /// plan is one image's, so its table stays `[install.lease]`: `osfact schema --kind install`).
     #[test]
     fn the_runs_plan_carries_the_declared_lease() {
         let plan: toml::Table =
             repo("research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml")
                 .parse()
                 .expect("the plan parses");
-        assert_eq!(plan["install"]["lease"], install()["lease"]);
+        assert_eq!(plan["install"]["lease"], install()["lease"][LEASE_IMAGE]);
+    }
+
+    /// A lease is declared for exactly the images whose init has the petter line (INITS above), and each agrees
+    /// with its own init's line: an image whose init reads no lease has no table, so its plan carries none
+    /// (decision 2026-12-04-a-boot-lease-is-one-image-s-install-lease-image, docs).
+    #[test]
+    fn a_lease_is_declared_for_each_image_whose_init_reads_one_and_no_other() {
+        let install = install();
+        let declared: std::collections::BTreeSet<&str> = install
+            .get("lease")
+            .and_then(|l| l.as_table())
+            .expect("[install.lease] is a table of images")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        let mut reading = std::collections::BTreeSet::new();
+        for (image, init) in INITS {
+            match petter_of(&repo(init)) {
+                Ok(Petter::Leased(line)) => {
+                    assert_eq!(lease_agrees(&line, image, &install), Ok(()), "{image}");
+                    reading.insert(*image);
+                }
+                Ok(Petter::Restarts | Petter::Holds) => {}
+                Err(e) => panic!("{image}: {init}: {e}"),
+            }
+        }
+        assert_eq!(declared, reading);
+        assert!(reading.contains(LEASE_IMAGE));
+        assert!(INITS.contains(&(LEASE_IMAGE, LEASE_INIT)));
     }
 
     /// device.toml's [install] keeps the lease this image's petter reads, and each way it could stop doing so is
-    /// refused (the keys are osfact 0.38.0's `schema --kind declaration`, InstallLease).
+    /// refused (the keys are InstallLease's, asked of the pinned osfact: `schema --kind declaration`).
     #[test]
     fn the_declared_lease_is_the_one_the_image_reads() {
         let line = lease_line_of_the_image();
         let install = install();
-        assert_eq!(lease_agrees(&line, &install), Ok(()));
-        let with = |table: &str, key: &str, value: toml::Value| {
+        assert_eq!(lease_agrees(&line, LEASE_IMAGE, &install), Ok(()));
+        let with = |table: &[&str], key: &str, value: toml::Value| {
             let mut i = install.clone();
-            i[table].as_table_mut().unwrap().insert(key.into(), value);
-            lease_agrees(&line, &i).unwrap_err()
+            let mut t = &mut i;
+            for name in table {
+                t = t[*name].as_table_mut().unwrap();
+            }
+            t.insert(key.into(), value);
+            lease_agrees(&line, LEASE_IMAGE, &i).unwrap_err()
         };
-        assert!(with("lease", "path", "/tmp/lease".into()).contains("the petter reads"));
-        assert!(with("lease", "hard_limit", 1800.into()).contains("the petter's is 900"));
-        assert!(with("lease", "reach", 120.into()).contains("not short of the 120 s"));
-        assert!(with("root", "path", "/root".into()).contains("the petter enters"));
+        let lease = ["lease", LEASE_IMAGE];
+        assert!(with(&lease, "path", "/tmp/lease".into()).contains("the petter reads"));
+        assert!(with(&lease, "hard_limit", 1800.into()).contains("the petter's is 900"));
+        assert!(with(&lease, "reach", 120.into()).contains("not short of the 120 s"));
+        assert!(with(&["root"], "path", "/root".into()).contains("the petter enters"));
         let mut none = install.clone();
-        none.remove("lease");
-        assert!(lease_agrees(&line, &none)
+        none["lease"].as_table_mut().unwrap().remove(LEASE_IMAGE);
+        assert!(lease_agrees(&line, LEASE_IMAGE, &none)
             .unwrap_err()
-            .contains("not declared"));
+            .contains("[install.lease.proven-4-lease] is not declared"));
+        // the form before lpoco-lab 0.60.0 (this file at d1f5fc95: [install.lease] with the lease's own keys)
+        let mut flat = install.clone();
+        let own = install["lease"][LEASE_IMAGE].clone();
+        flat.insert("lease".into(), own);
+        assert!(lease_agrees(&line, LEASE_IMAGE, &flat)
+            .unwrap_err()
+            .contains("keyed by image"));
     }
 }

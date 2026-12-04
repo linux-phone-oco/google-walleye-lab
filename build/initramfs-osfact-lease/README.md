@@ -8,7 +8,7 @@ ends without doing so. The other files of the ramdisk are the composed images' o
 (`build/initramfs-osfact-display/`): no copy is kept here.
 
 The bounds on the line are the image's: device.toml's `[images.NAME] self_reboot_window` is its `--window`, and
-`[install.lease]` is the lease it reads (same test file). What the line says is asked of the petter itself
+`[install.lease.NAME]` is the lease it reads (same test file). What the line says is asked of the petter itself
 (`walleye_petter::cli::line`), never read from the flags as text.
 
 First image: `[images.proven-4-lease]`, research/walleye-bootimage/2026-12-04-proven-4-lease.
