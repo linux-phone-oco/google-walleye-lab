@@ -19681,3 +19681,31 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-lease-per-image"></a>
+### The boot lease is proven-4-lease's: [install.lease] becomes [install.lease.proven-4-lease], packs name the image (osfact pack now --image proven-4-lease), other images' plans carry none
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-04 (lab-tools #771; osfact 0.39.0, lpoco-manifest 0.65.0; breaking). The pin moves only by rhizoid's bump. The lease keeper run on 0.38.0's plan goes first; it does not wait on this.
+
+Waits
+: rhizoid's osfact bump to 0.39.0 (orchestration starts it)
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-04
+
+Needs
+: build
+
+Proof
+: lpoco-lab's manifest check (lpoco-manifest 0.65.0) passes with the lease tied to [images.proven-4-lease]; a pack of proven-4 has no lease in its plan, a pack of proven-4-lease has it; the lab test tying the lease to the image's bounds follows
+
+Rank
+: 8
