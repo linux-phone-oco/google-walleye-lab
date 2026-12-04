@@ -2,4 +2,4 @@
 data/** rhizoid-records
 docs/** rhizoid-records
 research/** rhizoid-records
-tests/fixtures/device-toml/at-*.device.toml rhizoid-records
+tests/fixtures/device-toml/** rhizoid-records
