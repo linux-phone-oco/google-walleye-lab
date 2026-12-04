@@ -19590,7 +19590,7 @@ Note
 : The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read.
 
 Blocked by
-: walleye-ufs-topics-known-good-run-35,walleye-ram-boot-held-by-a-host-lease
+: walleye-ufs-topics-known-good-run-35,walleye-ram-boot-held-by-a-host-lease,walleye-ufs-qcom-phy-link-active-read
 
 About
 : walleye-bootimage
@@ -19725,3 +19725,28 @@ Opened
 
 Needs
 : build
+
+
+<a id="walleye-ufs-qcom-phy-link-active-read"></a>
+### 'scsi: ufs: qcom: Keep the PHY powered while the link is active' (Zapolskiy, 2026-12-03) read against walleye's UFS PM levels: adopt, try or not relevant, with why
+
+Status
+: open
+
+Note
+: From the Top 2026-12-04 (lore watch, docs #1280). Before UFS step 2: step 2 runs the root from UFS, idle periods let runtime PM suspend the host, and a PHY powered off while the link is active would hang I/O there - run 35 only read for ~22 s. Kuldeep Singh's 'ice: Link storage consumers for runtime PM' v3 5/6 touches ufs-qcom suspend/resume too, a rebase only. Beside walleye-ufs-qcom-v2-gear-per-opp-read.
+
+About
+: walleye-ufs-match-android-z
+
+Opened
+: 2026-12-04
+
+Needs
+: research
+
+Proof
+: a research row citing the patch on lore (docs research lore-2026-12-04-ufs-qcom-phy-link-active): walleye's rpm_lvl/spm_lvl on the proven-4 kernel read from the tree (and from run 35's sysfs if saved); whether link-active with the PHY off can happen there; the call, with why; if adopt/try, a topic carrying it before step 2
+
+Rank
+: 8
