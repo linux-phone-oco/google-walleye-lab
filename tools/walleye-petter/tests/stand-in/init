@@ -9,7 +9,7 @@ mount -t proc proc /proc
 mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev 2>/dev/null
 mkdir -p /tmp /run
-/bin/walleye-petter @PETTER@ &
+@PETTER_LINE@
 ( sleep 1; mkdir -p /mm; mount -t tmpfs tmpfs /mm; cp -a /root-pushed/. /mm/; @INSTALL@; setsid switch_root /mm /sbin/init > /dev/null 2>&1 & ) &
 while :; do
   if [ -s /tmp/handover.req ] && [ -x /bin/walleye-handover ]; then

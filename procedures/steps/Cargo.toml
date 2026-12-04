@@ -21,6 +21,8 @@ argenv-resolve = "0.4"
 toml = "0.8"
 # the one reading of a SHA256SUMS line, shared with the check that runs before a landing
 walleye-images-complete = { path = "../../tools/walleye-images-complete" }
+# what an init's petter line says is asked of the petter's own declaration, never read from the flags as text
+walleye-petter = { path = "../../tools/walleye-petter" }
 # the guided touch test sends its drawn screen to the phone gzipped (pure-Rust backend): an 8 MB frame of two colours is a few tens of kilobytes over the phone line shell
 flate2 = "1.1.11"
 # the guided touch test hashes the frame it sent, to compare with the hash the phone reads back from its framebuffer

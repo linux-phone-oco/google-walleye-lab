@@ -7,13 +7,18 @@
 //! would let the phone restart under the person's answer (run 30: research
 //! walleye-touch-guided-run-30-no-answer-glass-not-drawn).
 
+use walleye_petter::cli::Line;
+
 /// What an init of ours does at the end of its window.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Petter {
     /// Pets 90 times 2 s, then restarts the phone - whatever is on the phone.
     Restarts,
     /// Pets 90 times 2 s and goes on while `/tmp/hold` exists; then restarts the phone.
     Holds,
+    /// Runs tools/walleye-petter with this line: the window with no lease, then for as long as the host's lease is
+    /// ahead, never past the hard limit (item walleye-ram-boot-held-by-a-host-lease). It has no hold file.
+    Leased(Line),
 }
 
 /// The file whose presence keeps a holding init petting (init-wdt1, init-late: `[ -e /tmp/hold ]`).
@@ -38,17 +43,66 @@ pub const INITS: &[(&str, &str)] = &[
     ("proven-2", "build/initramfs-osfact-display/init"),
     ("proven-3", "build/initramfs-osfact-display/init"),
     ("proven-4", "build/initramfs-osfact-display/init"),
+    ("proven-4-lease", "build/initramfs-osfact-lease/init"),
     ("osfact-display-nfc", "build/initramfs-osfact-display/init"),
     ("modem-defconfig", "build/initramfs-slpi/init"),
 ];
 
-/// Read the petter's loop out of an init's text: the one line that counts 90 beats of 2 s.
+/// How an init names the lease's petter on its line (build/initramfs-osfact-lease/init).
+const PETTER: &str = "/bin/walleye-petter ";
+
+/// What follows the petter on its line, to the line's end: the restart for a petter that ended without one (it
+/// could not start, above all), the restart first and sysrq b behind it, as the block it replaces ended.
+const AFTER_THE_PETTER: &str = r#"; echo "walleye-banner: the petter ended ($?): self-reboot now" > /dev/kmsg 2>/dev/null; reboot -f; sleep 5; echo b > /proc/sysrq-trigger ) &"#;
+
+/// The arguments of an init's one petter line, asked of the petter's own declaration (walleye_petter::cli::line):
+/// none when the init has no such line. The line is the whole of one form - `( /bin/walleye-petter ARGS` and
+/// [`AFTER_THE_PETTER`], ARGS plain words - so nothing the shell would read differently is passed over.
+fn lease_line(init: &str) -> Result<Option<Line>, String> {
+    let lines: Vec<&str> = init
+        .lines()
+        .filter(|l| !l.trim_start().starts_with('#') && l.contains(PETTER))
+        .collect();
+    match lines.as_slice() {
+        [] => Ok(None),
+        [l] => {
+            let args = l
+                .strip_prefix("( ")
+                .and_then(|rest| rest.strip_prefix(PETTER))
+                .and_then(|rest| rest.strip_suffix(AFTER_THE_PETTER))
+                .filter(|args| {
+                    args.chars()
+                        .all(|c| c.is_ascii_alphanumeric() || " -/".contains(c))
+                })
+                .ok_or(format!(
+                    "the petter's line is not `( {PETTER}ARGS{AFTER_THE_PETTER}` with plain arguments: {l}"
+                ))?;
+            let args: Vec<String> = args.split_whitespace().map(String::from).collect();
+            walleye_petter::cli::line(&args)
+                .map(Some)
+                .map_err(|e| format!("the petter refuses its line: {e}"))
+        }
+        more => Err(format!(
+            "an init has one petter line, this one has {}",
+            more.len()
+        )),
+    }
+}
+
+/// Read the petter out of an init's text: the lease's petter line, or the one line that counts 90 beats of 2 s.
 pub fn petter_of(init: &str) -> Result<Petter, String> {
     let loops: Vec<&str> = init
         .lines()
         .map(str::trim)
         .filter(|l| l.starts_with("while [ $n -lt 90 ]") && l.contains("sleep 2; done"))
         .collect();
+    match (lease_line(init)?, loops.as_slice()) {
+        (Some(line), []) => return Ok(Petter::Leased(line)),
+        (Some(_), _) => {
+            return Err("an init has one petter, this one has the lease's and a loop".into())
+        }
+        (None, _) => {}
+    }
     match loops.as_slice() {
         [l] if l.starts_with("while [ $n -lt 90 ]; do") => Ok(Petter::Restarts),
         [l] if l.starts_with(&format!("while [ $n -lt 90 ] || [ -e {HOLD_FILE} ]; do")) => {
@@ -62,15 +116,75 @@ pub fn petter_of(init: &str) -> Result<Petter, String> {
     }
 }
 
-/// What the image must declare for its init: the window (90 beats of 2 s) and, for a holding init, the hold.
-pub fn declared_for(petter: Petter) -> (u64, Option<String>) {
+/// What the image must declare for its init: the window (90 beats of 2 s, or the petter line's own) and, for a
+/// holding init, the hold.
+pub fn declared_for(petter: &Petter) -> (u64, Option<String>) {
     (
-        90 * 2,
+        match petter {
+            Petter::Leased(line) => line.limits.window_s(),
+            Petter::Restarts | Petter::Holds => 90 * 2,
+        },
         match petter {
             Petter::Holds => Some(hold_script()),
-            Petter::Restarts => None,
+            Petter::Restarts | Petter::Leased(_) => None,
         },
     )
+}
+
+/// Whether device.toml's `[install]` keeps the lease the image's petter line reads: the same file, the same hard
+/// limit, each write short of the furthest deadline the petter takes, and the root mounted where the petter
+/// enters it. What the plan itself must hold (reach past two periods, the waits within the hard limit) is
+/// osfact's own check of `[install.lease]` (lab-tools osfact/src/lease.rs), not repeated here.
+pub fn lease_agrees(line: &Line, install: &toml::Table) -> Result<(), String> {
+    let lease = install
+        .get("lease")
+        .and_then(|l| l.as_table())
+        .ok_or("[install.lease] is not declared: nothing renews the lease this init reads")?;
+    let text = |key: &str| lease.get(key).and_then(|v| v.as_str());
+    let seconds = |key: &str| {
+        lease
+            .get(key)
+            .and_then(|v| v.as_integer())
+            .and_then(|n| u64::try_from(n).ok())
+            .ok_or(format!("[install.lease] {key} is not a count of seconds"))
+    };
+    if text("path") != Some(line.lease.as_str()) {
+        return Err(format!(
+            "[install.lease] path is {:?}, the petter reads {}",
+            text("path"),
+            line.lease
+        ));
+    }
+    let (hard, reach) = (seconds("hard_limit")?, seconds("reach")?);
+    if hard != line.limits.hard_s() {
+        return Err(format!(
+            "[install.lease] hard_limit is {hard} s, the petter's is {} s",
+            line.limits.hard_s()
+        ));
+    }
+    if reach >= line.limits.lease_ahead_s() {
+        return Err(format!(
+            "[install.lease] reach {reach} s is not short of the {} s the petter takes: every write would be refused",
+            line.limits.lease_ahead_s()
+        ));
+    }
+    if line.watchdog != walleye_petter::cli::WATCHDOG || line.beat_s != 2 {
+        return Err(format!(
+            "the petter's line names a watchdog ({}) or a beat ({} s) of its own: the image's is the SoC watchdog, petted every 2 s",
+            line.watchdog, line.beat_s
+        ));
+    }
+    let root = install
+        .get("root")
+        .and_then(|r| r.get("path"))
+        .and_then(|p| p.as_str());
+    if root != line.root.as_deref() {
+        return Err(format!(
+            "[install.root] path is {root:?}, the petter enters {:?}",
+            line.root
+        ));
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -110,7 +224,7 @@ mod tests {
     fn every_image_declares_the_window_and_the_hold_its_init_has() {
         let images = images();
         for (image, init) in INITS {
-            let (window, hold) = declared_for(petter_of(&repo(init)).unwrap());
+            let (window, hold) = declared_for(&petter_of(&repo(init)).unwrap());
             let row = images[*image].as_table().unwrap();
             assert_eq!(
                 row.get("self_reboot_window").and_then(|v| v.as_integer()),
@@ -138,5 +252,141 @@ mod tests {
                 "[images.{name}] declares its own reboot: name its init in reboot_hold::INITS"
             );
         }
+    }
+
+    const LEASE_INIT: &str = "build/initramfs-osfact-lease/init";
+
+    fn install() -> toml::Table {
+        let t: toml::Table = repo("device.toml").parse().expect("device.toml parses");
+        t["install"].as_table().expect("[install]").clone()
+    }
+
+    fn lease_line_of_the_image() -> Line {
+        match petter_of(&repo(LEASE_INIT)) {
+            Ok(Petter::Leased(line)) => line,
+            other => panic!("{LEASE_INIT}: {other:?}"),
+        }
+    }
+
+    /// The lease init's petter is its one petter line, with the bounds the image was built with (the line itself,
+    /// build/initramfs-osfact-lease/init; device.toml [images.proven-4-lease] says the same in words).
+    #[test]
+    fn the_lease_inits_petter_is_asked_of_the_petter() {
+        let line = lease_line_of_the_image();
+        assert_eq!(
+            (
+                line.limits.window_s(),
+                line.limits.hard_s(),
+                line.limits.lease_ahead_s()
+            ),
+            (180, 900, 120)
+        );
+        assert_eq!(declared_for(&Petter::Leased(line)), (180, None));
+        // a line the petter would refuse, a second petter line, and a line beside the old loop are refused
+        let init = repo(LEASE_INIT);
+        assert!(petter_of(&init.replace("--lease-ahead 120", "")).is_err());
+        assert!(petter_of(&init.replace("--root /mm", "--rot /mm")).is_err());
+        assert!(petter_of(&format!("{init}\n/bin/walleye-petter --window 1 &\n")).is_err());
+        assert!(petter_of(&format!(
+            "{init}\nwhile [ $n -lt 90 ]; do echo; sleep 2; done\n"
+        ))
+        .is_err());
+    }
+
+    /// The lease init is the composed images' init with its petter changed and nothing else: the two comment lines
+    /// that describe the petter and its block (decision
+    /// 2026-12-04-walleye-the-lease-is-an-uptime-deadline-read-by-a-petter-that-enters-the-root: the next composed
+    /// image's init starts the petter in place of the subshell).
+    #[test]
+    fn the_lease_init_is_the_composed_init_but_for_its_petter() {
+        let composed = repo("build/initramfs-osfact-display/init");
+        let composed: Vec<&str> = composed.lines().collect();
+        let lease = repo(LEASE_INIT);
+        let lease: Vec<&str> = lease.lines().collect();
+        let header = composed
+            .iter()
+            .position(|l| l.starts_with("# The SoC watchdog is opened"))
+            .expect("the composed init's header line on the petter");
+        let block = composed
+            .iter()
+            .position(|l| l.starts_with("# the petter"))
+            .expect("the composed init's petter block");
+        let block_end = block
+            + composed[block..]
+                .iter()
+                .position(|l| *l == ") &")
+                .expect("the block's end")
+            + 1;
+        // line for line: the same header line reworded, the block's place taken by a comment and the petter's line
+        assert_eq!(lease[..header], composed[..header]);
+        assert!(lease[header].starts_with("# The SoC watchdog is opened"));
+        assert_eq!(lease[header + 1..block], composed[header + 1..block]);
+        assert!(lease[block].starts_with("# the petter"));
+        assert!(lease[block + 1].starts_with(&format!("( {PETTER}")));
+        assert_eq!(lease[block + 2..], composed[block_end..]);
+    }
+
+    /// The reviewer's cases (programmer review of builder/lease-image, 2026-12-04): a petter line that is not the
+    /// one form, or that moved, is refused - each passed the first cut of these tests.
+    #[test]
+    fn a_petter_line_of_another_form_or_place_is_refused() {
+        let init = repo(LEASE_INIT);
+        let line = init
+            .lines()
+            .find(|l| l.starts_with(&format!("( {PETTER}")))
+            .unwrap();
+        for other in [
+            line.trim_end_matches(" &").to_string(), // not in the background: PID 1 would wait on it
+            line.replace("reboot -f; ", ""),
+            line.replace("--root /mm", "--root /mm extra 2>/dev/null"),
+            line.replace("--root /mm", "--root \"/mm\""),
+            line.replace("( /bin", "true # ( /bin"),
+        ] {
+            assert!(
+                petter_of(&init.replace(line, &other)).is_err(),
+                "passed: {other}"
+            );
+        }
+        for own in ["--beat 600", "--watchdog /dev/null"] {
+            let with = init.replace("--root /mm", &format!("--root /mm {own}"));
+            let Ok(Petter::Leased(l)) = petter_of(&with) else {
+                panic!("{own}: not read")
+            };
+            assert!(lease_agrees(&l, &install()).is_err(), "passed: {own}");
+        }
+    }
+
+    /// The plan of the lease's run carries the declared lease, key for key
+    /// (research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml is the pack's plan, edited).
+    #[test]
+    fn the_runs_plan_carries_the_declared_lease() {
+        let plan: toml::Table =
+            repo("research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml")
+                .parse()
+                .expect("the plan parses");
+        assert_eq!(plan["install"]["lease"], install()["lease"]);
+    }
+
+    /// device.toml's [install] keeps the lease this image's petter reads, and each way it could stop doing so is
+    /// refused (the keys are osfact 0.38.0's `schema --kind declaration`, InstallLease).
+    #[test]
+    fn the_declared_lease_is_the_one_the_image_reads() {
+        let line = lease_line_of_the_image();
+        let install = install();
+        assert_eq!(lease_agrees(&line, &install), Ok(()));
+        let with = |table: &str, key: &str, value: toml::Value| {
+            let mut i = install.clone();
+            i[table].as_table_mut().unwrap().insert(key.into(), value);
+            lease_agrees(&line, &i).unwrap_err()
+        };
+        assert!(with("lease", "path", "/tmp/lease".into()).contains("the petter reads"));
+        assert!(with("lease", "hard_limit", 1800.into()).contains("the petter's is 900"));
+        assert!(with("lease", "reach", 120.into()).contains("not short of the 120 s"));
+        assert!(with("root", "path", "/root".into()).contains("the petter enters"));
+        let mut none = install.clone();
+        none.remove("lease");
+        assert!(lease_agrees(&line, &none)
+            .unwrap_err()
+            .contains("not declared"));
     }
 }

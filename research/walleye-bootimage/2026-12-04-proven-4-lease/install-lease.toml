@@ -1,0 +1,72 @@
+[install]
+device = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+after = "stay"
+
+[install.connection]
+address = "172.16.43.1"
+shell_port = 23
+wait = 60
+
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+wait = 60
+
+[install.from_android]
+probe = ["adb", "-s", "{serial}", "get-state"]
+reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
+fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
+wait = 60
+
+[install.lease]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 900
+
+[[install.image]]
+name = "boot"
+file = "/home/mll/Projects/walleye-build/proven-4-lease/pack/boot.img"
+sha256 = "9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383"
+
+[[install.image]]
+name = "root"
+file = "/home/mll/Projects/walleye-build/proven-4-lease/pack/root.tar.gz"
+sha256 = "01a95242e0f4edff508c22d8bb6ada1d38fb5e1ca9c0019aa89fb43d59e6b600"
+compression = "gzip"
+
+[[install.step]]
+do = "boot-from-ram"
+write = "boot"
+via = "fastboot"
+
+[[install.step]]
+do = "push"
+write = "root"
+via = "network"
+port = 9001
+receive = "nc -l -p 9001"
+to = "/tmp/root.tar.gz"
+wait = 60
+
+[[install.step]]
+do = "enter"
+write = "root"
+via = "shell"
+how = "switch-root"
+root = "/mm"
+size_mib = 400
+command = "/sbin/init"
+check = "sh -c 'up=$(cut -d. -f1 /proc/uptime); [ $up -ge 240 ] || { echo ---uptime $up s: waiting for 240; exit 1; }; PATH=/sbin:/usr/sbin:$PATH; echo ---uptime $up s; echo ---lease; cat /run/walleye/lease; echo ---petter; dmesg | grep -e walleye-petter -e walleye-banner; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; echo ---uname; uname -r; echo ---composition; cat /usr/share/osfact/composition; echo ---mounts; cat /proc/mounts; echo ---dmesg-tail; dmesg | tail -n 40; echo ---end; test -s /var/lib/lpoco-health/latest.jsonl'"
+check_wait = 300
+
+[install.way_back]
+via = "shell"
+do = "reboot"
+wait = 240
+command = "sync; echo b > /proc/sysrq-trigger"
+root_command = "sync; echo b > /proc/sysrq-trigger"
+back_on = ["adb", "-s", "{serial}", "get-state"]

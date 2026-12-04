@@ -93,3 +93,72 @@ pub fn usage() -> String {
     }
     out
 }
+
+/// Where the lease and the watchdog are when the line does not say (the usage names the same).
+pub const LEASE: &str = "/run/walleye/lease";
+pub const WATCHDOG: &str = "/dev/watchdog";
+
+/// What one petter line says, its defaults filled in: the answer the entry acts on, and the one a check of an
+/// init's line asks for ([`line`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Line {
+    pub limits: crate::Limits,
+    /// Seconds between pets.
+    pub beat_s: u64,
+    /// The lease's file, in the ramdisk and in the root.
+    pub lease: String,
+    /// Where the install mounts the root; none: the petter stays where it started.
+    pub root: Option<String>,
+    pub watchdog: String,
+}
+
+impl Line {
+    /// The line of a resolved invocation; a set of bounds that could not fall back is refused.
+    pub fn of(r: &Resolution) -> Result<Line, String> {
+        let limits = match (
+            Contract::WINDOW.get_from(r),
+            Contract::HARD_LIMIT.get_from(r),
+            Contract::LEASE_AHEAD.get_from(r),
+        ) {
+            (Some(window), Some(hard), Some(ahead)) => crate::Limits::new(window, hard, ahead)?,
+            _ => return Err("--window, --hard-limit and --lease-ahead are required".into()),
+        };
+        Ok(Line {
+            limits,
+            beat_s: Contract::BEAT.get_from(r).unwrap_or(2).max(1),
+            lease: Contract::LEASE.get_from(r).unwrap_or_else(|| LEASE.into()),
+            root: Contract::ROOT.get_from(r),
+            watchdog: Contract::WATCHDOG
+                .get_from(r)
+                .unwrap_or_else(|| WATCHDOG.into()),
+        })
+    }
+}
+
+/// No variable at all: a line read for a check is read by its arguments alone.
+struct NoEnv;
+
+impl EnvSource for NoEnv {
+    fn get(&self, _: &str) -> Option<String> {
+        None
+    }
+    fn names(&self) -> Vec<String> {
+        Vec::new()
+    }
+}
+
+/// Read the arguments of a petter line as the program itself would (the same declaration), without running it:
+/// what an image's check asks of an init's line. An argument the program would refuse is refused here.
+pub fn line(args: &[String]) -> Result<Line, String> {
+    let records = Contract::records();
+    let r = Invocation { args, env: &NoEnv }.resolve(&records);
+    let errors: Vec<String> = lint(&records, &r)
+        .iter()
+        .filter(|f| f.severity() == Severity::Error)
+        .map(ToString::to_string)
+        .collect();
+    if !errors.is_empty() {
+        return Err(errors.join("; "));
+    }
+    Line::of(&r)
+}

@@ -7,3 +7,7 @@
 [proven-4]
 unproven_part = "ufs"   # parts/ufs.toml, named to the pack with --with ufs; its kernel topics are the trying entries of [lists.proven] in kernel/topics.toml
 plan = "research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml"   # the stage's step 1 (item walleye-ufs-on-the-base-stage-go): from memory, the card read and never written
+
+[proven-4-lease]
+unproven_part = "ufs"   # as proven-4: its root is the same composition; what this image itself brings is its ramdisk's petter (device.toml [images.proven-4-lease]), which no root part names
+plan = "research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml"   # the lease's keeper run (item walleye-ram-boot-held-by-a-host-lease): from memory, the root read past the 180 s window, then left to fall back when the plan's renewals end

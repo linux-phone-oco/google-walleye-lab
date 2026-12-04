@@ -37,7 +37,8 @@ fn text_of<'a>(t: &'a Table, key: &str) -> Option<&'a str> {
 /// refuses a key it does not know).
 pub const TOLD: &str = "tests/host/proven-images.toml";
 
-/// The image as the manifest declares it: a tag of the list proven whose number is the name's, and the
+/// The image as the manifest declares it: a tag of the list proven whose number is the name's (proven-N, or a
+/// variant proven-N-WORD: the same kernel under another ramdisk), and the
 /// manifest's `[layer.kernel] tag` (what osfact writes into the root) the same tag; the part it brings up is
 /// its row of [`TOLD`], when it has one.
 pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String> {
@@ -55,9 +56,20 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         .ok_or(format!(
             "[images.{name}] kernel_tag {kernel_tag} is not {TAG_STEM}N"
         ))?;
-    if name != format!("proven-{number}") {
+    // the tag's own image, or a variant of it: the same kernel under another ramdisk (proven-4-lease)
+    let of_the_tag = format!("proven-{number}");
+    let variant = name
+        .strip_prefix(&of_the_tag)
+        .and_then(|rest| rest.strip_prefix('-'))
+        .is_some_and(|word| {
+            word.starts_with(|c: char| c.is_ascii_lowercase())
+                && word
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        });
+    if name != of_the_tag && !variant {
         return Err(format!(
-            "[images.{name}] names the tag {kernel_tag}: the image of that tag is proven-{number}"
+            "[images.{name}] names the tag {kernel_tag}: the image of that tag is proven-{number}, or a variant proven-{number}-WORD"
         ));
     }
     let layer = manifest

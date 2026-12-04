@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.59.33/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.59.42/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema, CI reads the file with that release.
 # This phone's manifest - the only file a new phone's lab needs to say. Every tool reads it:
 # lpoco lab (linux-phone-oco/lab-tools) finds it like cargo finds Cargo.toml, or by --device.
@@ -222,6 +222,17 @@ check_wait = 300                   # sshd answers at about 41 s, the service set
 # into the root, tests/host/osfact-handover.sh). The telnet shell ends at the handover, so the check below and the way back go over ssh ([install.root_connection]); after
 # the switch the root is `/`, so the check names /sbin/init, not /mm/sbin/init (research osfact/2026-11-30-switch-root-handover). Not run on the phone yet: NOT KNOWN YET.
 how = "switch-root"
+
+# The boot lease (item walleye-ram-boot-held-by-a-host-lease; decision 2026-12-04-walleye-the-lease-is-an-uptime-deadline-read-by-a-petter-that-enters-the-root; osfact 0.38.0, lab-tools #767):
+# while a plan works, osfact writes an uptime deadline to `path` every `period` s over a second connection (the ramdisk shell, then the root's ssh), `reach` s ahead, and lets it lapse at the plan's end.
+# The reader is the image's own petter line (build/initramfs-osfact-lease/init: --window 180 --hard-limit 900 --lease-ahead 120 --root /mm, lease /run/walleye/lease by its default): reach is short of its --lease-ahead and more than
+# 2 x period + 10 s, hard_limit is its --hard-limit, and the declared waits sum within it (procedures/steps/src/reboot_hold.rs ties each to that line). An image whose init has no such line
+# ([images.proven-1..4]) reads no lease: the write is a file nobody reads, and its boot ends at its 180 s window whatever the plan says. Not run on the phone: NOT KNOWN YET.
+[install.lease]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 900
 
 # The root's own sshd once its init runs (decision 2026-11-30-walleye-test-images-get-their-own-ssh-key): the key is the test-image key, a new ed25519 pair of its own,
 # the private half a mode-600 file on the lab outside git (never printed, never in an image), the public half in parts/lab/usb-access.toml's root/.ssh/authorized_keys.
@@ -480,6 +491,19 @@ kernel_tag = "int/walleye/proven/v7.3/4"
 sha256 = "bfc323a947174364bd8830cfa2e7680ce8d061a235b6f8f1c493b3121bfc33b2"   # osfact pack of parts/{kernel 90c13323, ramdisk 80c1b7b6, dtb 1755e49b}; packed twice equal
 self_reboot_window = 180   # as proven-3
 boot_wait = 10   # as proven-3
+
+# The proven-4-lease image (item walleye-ram-boot-held-by-a-host-lease; decision 2026-12-04-walleye-the-lease-is-an-uptime-deadline-read-by-a-petter-that-enters-the-root): proven-4 with ONE change, its ramdisk's petter. Kernel 90c13323 and dtb 1755e49b are proven-4's files (tag /4, UFS ON:
+# it boots only through an install plan under the stage go, as proven-4 does, and tests/host/ufs-off-image.sh refuses it by design). Ramdisk 956283cf: proven-4's files, /init build/initramfs-osfact-lease/init (the composed init with its petter subshell replaced by the one petter line) and
+# /bin/walleye-petter 6bd4cc9a (tools/walleye-petter static for arm64, build/build-petter-bin.sh, two builds equal). With no lease the boot ends at 180 s of uptime, as before; a lease the host renews ([install.lease]) holds it, a deadline at most 120 s ahead, never past 900 s; the petter enters /mm
+# and restarts the phone after the hand-over too. No self_reboot_hold: this init has no hold file, the lease is the plan's. Root: `osfact pack now` 0.38.0, [[composition]] --with ufs, parts at tag osfact-v0.38.0: the composition is proven-4's word for word; lpoco-health and lpoco-console-scale are 0.59.42-r0
+# (proven-4: 0.59.40, 0.59.13), every other package version equal: rootfs.img 9693053f, root.tar.gz 01a95242, two packs equal; its plan carries [install.lease]. Parts and packs in ~/Projects/walleye-build/proven-4-lease (SHA256SUMS, pack.sh, petter/); research/walleye-bootimage/2026-12-04-proven-4-lease.
+# The static petter was never run (the lab host has no arm64 emulator): the rule and the hand-over are proven on the host's build in QEMU (tools/walleye-petter/tests/handover.rs, on this init's own line). NEVER BOOTED: NOT KNOWN YET.
+[images.proven-4-lease]
+path = "images-proven-4-lease/boot-proven-4-lease.img"
+kernel_tag = "int/walleye/proven/v7.3/4"
+sha256 = "9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383"   # osfact pack of parts/{kernel 90c13323, ramdisk 956283cf, dtb 1755e49b}; packed twice equal
+self_reboot_window = 180   # the petter line's --window (build/initramfs-osfact-lease/init; procedures/steps/src/reboot_hold.rs asks the petter what the line says)
+boot_wait = 10   # as proven-4
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:

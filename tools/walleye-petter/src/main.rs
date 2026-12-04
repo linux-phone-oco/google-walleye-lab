@@ -2,17 +2,11 @@
 //! walleye-petter: the ramdisk's deadman. Every beat: enter the root once it is mounted, read the lease, and by
 //! the rule (lib.rs) pet or restart the phone. It ends only by the restart.
 
-mod cli;
-
 use argenv_resolve::InputResolveExt;
-use cli::Contract as C;
+use walleye_petter::cli::{self, Contract as C, Line};
 
 use walleye_petter::phone::{LeaseFiles, Phone, Standing};
 use walleye_petter::{beat, Beat, Held, Limits, Written};
-
-/// Where the lease and the watchdog are when the init's line does not say (cli.rs names the same in its usage).
-const LEASE: &str = "/run/walleye/lease";
-const WATCHDOG: &str = "/dev/watchdog";
 
 fn main() {
     let r = C::parse_and_lint(argenv_resolve::OnProblems::FailOnError);
@@ -20,19 +14,15 @@ fn main() {
         print!("{}", cli::usage());
         return;
     }
-    let limits = required(&r).unwrap_or_else(|why| refuse(&why));
-    let pause = std::time::Duration::from_secs(C::BEAT.get_from(&r).unwrap_or(2).max(1));
-    let mut standing = match C::ROOT.get_from(&r) {
+    let line = Line::of(&r).unwrap_or_else(|why| refuse(&why));
+    let limits = line.limits;
+    let pause = std::time::Duration::from_secs(line.beat_s);
+    let mut standing = match line.root {
         Some(root) => Standing::Ramdisk { root: root.into() },
         None => Standing::Root,
     };
-    let lease = LeaseFiles::at(C::LEASE.get_from(&r).unwrap_or_else(|| LEASE.into()).into());
-    let mut phone = Phone::open(
-        C::WATCHDOG
-            .get_from(&r)
-            .unwrap_or_else(|| WATCHDOG.into())
-            .into(),
-    );
+    let lease = LeaseFiles::at(line.lease.into());
+    let mut phone = Phone::open(line.watchdog.into());
     let mut written = [Written::default(), Written::default()];
     let mut held = Held::default();
     loop {
@@ -49,17 +39,6 @@ fn main() {
             }
         }
         std::thread::sleep(pause);
-    }
-}
-
-fn required(r: &argenv_resolve::Resolution) -> Result<Limits, String> {
-    match (
-        C::WINDOW.get_from(r),
-        C::HARD_LIMIT.get_from(r),
-        C::LEASE_AHEAD.get_from(r),
-    ) {
-        (Some(window), Some(hard), Some(ahead)) => Limits::new(window, hard, ahead),
-        _ => Err("--window, --hard-limit and --lease-ahead are required".into()),
     }
 }
 
