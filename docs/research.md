@@ -12346,3 +12346,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-04-petter-after-switch-root/
+
+
+<a id="walleye-proven-4-lease-run-36-the-lease-holds-and-lapses"></a>
+### walleye-proven-4-lease-run-36-the-lease-holds-and-lapses
+
+Date
+: 2026-12-04
+
+Brief
+: Run 36: proven-4-lease from RAM held by the host lease - root live to 305 s, check passes at 241 s; 71 s after the last renewal's end it falls back by itself; boot reason reboot; Android b back
+
+Question
+: Does the static petter run on the phone, read the host's lease after switch_root and hold the composed base past the 180 s window, and does the phone fall back by itself when the renewals stop?
+
+Found
+: Run 36 (walleye-keeper, 2026-12-04 05:05:55-05:10:29 +01:00, osfact 0.38.0 install now, plan research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml unchanged, boot.img 9cc8c10a, root.tar.gz 01a95242, from RAM, UFS on and read only, nothing flashed; rc=0). The static arm64 petter runs: kernel log 'walleye-petter: lease taken at 5 s: held until 94 s', then at 7.9 s 'entered the root: the lease is read there, and in the ramdisk while it is there'; handover asked at 12.3 s. osfact wrote the lease 8 times (at 37 s of the run over telnet, then every 30 s over ssh to 247 s). The plan's check passed at uptime 241 s (past the 180 s window) with the lease reading 305, rc-status, lpoco-health started, uname 7.3.0-proven-4; the suite's report (at 143 s): 19 pass, 11 skip, 10 fail of 40 - ufs-sustained-read and composed-base pass; the 10 failing are run 35's (root-has-room on tmpfs, wifi-interface, bt-controller, vibrator, nfc-device, usb-role, image-sensor x2, motion-and-light, proximity-reads), none a proven part. After the plan's end (after = stay) the keeper read the root over ssh every 5 s: it answered through uptime 305 with lease 305, and was quiet at 05:11:40, 71 s after osfact ended - within the 90 s reach, at the lease's own deadline and a beat. adb listed the device at 05:11:55; Android's uptime 16 s at 05:12:04; slot _b; ro.boot.bootreason=reboot, sys.boot.reason=bootloader - not a watchdog bite: the petter's own restart, not the SoC watchdog. idle-android passes once boot completed. So the first outcome of the item: the lease holds and ends as designed. Not known yet: the hard limit at 900 s (not reached - the run let the lease lapse at 305 s); a lost renewal; the hold with a keeper working by hand between renewals (osfact renews only during a plan).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-04-proven-4-lease-run-36/

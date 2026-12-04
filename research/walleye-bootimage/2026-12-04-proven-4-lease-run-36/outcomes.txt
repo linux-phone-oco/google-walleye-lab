@@ -1,0 +1,9 @@
+Run 36 (walleye-keeper, 2026-12-04): osfact 0.38.0 install now, proven-4-lease pack (boot.img 9cc8c10a, root.tar.gz 01a95242), from RAM, UFS on and read only, nothing flashed.
+Item walleye-ram-boot-held-by-a-host-lease, listed ready (under the author's UFS stage go: a read-only RAM boot of the composed base as run 35). The plan is research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml, unchanged.
+Written before the run - what each outcome proves (the coordinator's, from the item):
+- the root answers past 180 s while osfact renews, the check passes at >= 240 s, and after the renewals stop the phone is on Android within ~90 s and a beat with a boot reason that is not a watchdog bite: the lease holds and ends as designed.
+- the phone restarts at once with 'the petter ended': the static petter cannot start (never run on arm64) - read before any fix.
+- it restarts at ~180 s while renewals are sent: the petter does not read the lease after switch_root, or no renewal landed (osfact's log tells which).
+- it stays up past reach after the renewals stop: the petter does not lapse - wait for the 900 s hard limit, read the reason.
+- the root never answers: compare with run 35.
+Always read: the boot reason, adb device on slot b, idle-android.

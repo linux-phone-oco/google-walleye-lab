@@ -14476,3 +14476,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-04-0520-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-04
+
+Done
+: walleye-keeper run 36, item walleye-ram-boot-held-by-a-host-lease (done): osfact 0.38.0 install now with proven-4-lease from RAM, UFS on and read only, the plan unchanged, rc=0. The static petter took the lease at 5 s and entered the root; osfact wrote the lease 8 times; the root was read live at 241 s (lease 305, petter lines, rc-status, the suite's report: 19 pass, 11 skip, 10 fail of 40 as run 35 - ufs-sustained-read and composed-base pass) and answered ssh to 305 s; 71 s after the renewals stopped it fell back by itself, boot reason reboot, not a watchdog bite (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Phone on Android slot b, stock kept, nothing flashed, adb device, idle-android pass. Suite not read on Android: no login. No bring-up step claimed: the lease is the lab's mechanism, not a docs step.
+
+Considered
+: next: UFS step 2 (our root onto the spare slot by procedures/rw-write-on-the-pixel-2.rs) no longer waits on the lease; it is the lane's to prepare and needs a new go - none is open. Not known yet: the petter's 900 s hard limit on the phone (the run let the lease lapse at 305 s); what a lost renewal does; a hold while a keeper works by hand between plans (osfact renews only during a plan); the link's gear under load; whether the root's dnsmasq serves a new lease.
+
+About
+: walleye-bootimage
