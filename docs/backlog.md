@@ -19587,10 +19587,10 @@ Status
 : open
 
 Note
-: The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read.
+: Step 2's check also reads /sys/devices/platform/soc/1da4000.ufshc/rpm_lvl, spm_lvl and power/runtime_status after an idle period (research walleye-ufs-qcom-phy-link-active-not-relevant: expected 3 and 3; whether Hibern8 suspend with the PHY off resumes cleanly on MSM8998 is not known yet). The lease (#1890) lets the keeper read them live. The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read.
 
 Blocked by
-: walleye-ufs-topics-known-good-run-35,walleye-ram-boot-held-by-a-host-lease,walleye-ufs-qcom-phy-link-active-read
+: walleye-ufs-topics-known-good-run-35
 
 About
 : walleye-bootimage
@@ -19731,10 +19731,10 @@ Needs
 ### 'scsi: ufs: qcom: Keep the PHY powered while the link is active' (Zapolskiy, 2026-12-03) read against walleye's UFS PM levels: adopt, try or not relevant, with why
 
 Status
-: open
+: done
 
 Note
-: From the Top 2026-12-04 (lore watch, docs #1280). Before UFS step 2: step 2 runs the root from UFS, idle periods let runtime PM suspend the host, and a PHY powered off while the link is active would hang I/O there - run 35 only read for ~22 s. Kuldeep Singh's 'ice: Link storage consumers for runtime PM' v3 5/6 touches ufs-qcom suspend/resume too, a rebase only. Beside walleye-ufs-qcom-v2-gear-per-opp-read.
+: Done 2026-12-04 (coordinator, researcher round): not relevant - walleye's rpm/spm_lvl are the default 3 (link Hibern8), so the PHY never goes off with the link active (research walleye-ufs-qcom-phy-link-active-not-relevant). Singh's ICE v3 5/6: no effect (no ICE node). Step 2 reads the live levels and runtime_status.
 
 About
 : walleye-ufs-match-android-z

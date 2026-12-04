@@ -12368,3 +12368,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-04-proven-4-lease-run-36/
+
+
+<a id="walleye-ufs-qcom-phy-link-active-not-relevant"></a>
+### walleye-ufs-qcom-phy-link-active-not-relevant
+
+Date
+: 2026-12-04
+
+Brief
+: Zapolskiy's keep-the-PHY-powered-while-link-active patch is not relevant to walleye: rpm/spm_lvl default 3 (link in Hibern8), nothing sets 0 or 2
+
+Question
+: Does 'scsi: ufs: qcom: Keep the PHY powered while the link is active' (2026-12-03) matter for walleye's UFS before step 2, where the root runs from UFS and idles?
+
+Found
+: The patch stops ufs_qcom_setup_clocks() powering the PHY off while the link is active (rpm/spm_lvl 0 and 2; fixes 77d2fa54a945; SM8650 stalled 8-11 s after runtime suspend). At int/walleye/proven/v7.3/4 (1beffe6e1dd8) the PHY-off point is ufs-qcom.c:1504, as upstream; ufshcd.c:11213-11218 defaults rpm_lvl and spm_lvl to 3 (device sleep, link Hibern8; table ufshcd.c:239-244); the qcom overrides (level 5) are for SM8550/SM8650 and SA8255P only; topic/ufs-match-android and topic/walleye-ufs, the dts and the command line set neither; no lab script writes them; clock gating puts the link in Hibern8 before clocks go off (ufshcd.c:2072-2086). Step 2's idle runtime suspend (2 s autosuspend) runs at level 3: the link is in Hibern8 when the PHY goes off, the path walleye already runs. Call: not relevant; it applies cleanly to the tag if ever wanted (git apply --check on a scratch copy). Singh's ICE v3 5/6: no effect - msm8998.dtsi has no ICE node, run 35 logged inline encryption disabled. NOT KNOWN YET: whether Hibern8 suspend with the PHY off resumes cleanly on MSM8998 (no runtime-PM state saved in run 35) - step 2 reads /sys/devices/platform/soc/1da4000.ufshc/rpm_lvl, spm_lvl and power/runtime_status.
+
+Sources
+: https://patchwork.kernel.org/project/linux-arm-msm/patch/20261203104315.1658784-1-vladimir.zapolskiy@linaro.org/; https://patchwork.kernel.org/project/linux-arm-msm/patch/20261203-qcom_ice_pm_enable-v3-5-86f79ce468b5@oss.qualcomm.com/; docs research lore-2026-12-04-ufs-qcom-phy-link-active; research/walleye-bootimage/2026-12-03-proven-4-run-35/install.log.txt:259-275
+
+About
+: walleye-ufs-match-android-z
