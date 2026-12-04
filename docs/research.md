@@ -12324,3 +12324,25 @@ The gap: a device cannot declare the settle in a way any base reads. The one way
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-petter-is-stranded-after-switch-root"></a>
+### walleye-petter-is-stranded-after-switch-root
+
+Date
+: 2026-12-04
+
+Brief
+: In QEMU a process the ramdisk started is left in the emptied ramdisk after switch_root: no reboot, no /proc, no file of the root - a lease by path is never seen, its own end restarts nothing
+
+Question
+: Can the init's watchdog petter, a subshell started before the hand-over, read a lease file of the root after switch_root, and does its end (sync; reboot -f; sysrq b) still restart the phone?
+
+Found
+: Run on the lab host 2026-12-04, QEMU with the host's kernel and the recorded busybox built for the host (probe-init.txt, probe-console.txt); no phone touched. No. busybox switch_root deletes the ramdisk's files, moves the root over / and chroots only itself; a process started before it keeps the old rootfs as its root. After the switch the probe's subshell saw /bin, /tmp, /proc as empty folders: cat, cut and reboot 'not found' (rc 127), /proc/uptime gone, a file written in the root's /tmp or /run never visible; 'echo b > /proc/sysrq-trigger' made a plain file (rc 0, nothing restarted). Only ash's built-in sleep went on, so the beats kept their pace. So on a composed root the init's petter (build/initramfs-osfact-display/init) pets 90 beats and then cannot restart anything: its subshell ends, the watchdog is no longer petted and bites. That the phone's fall back at about 180 s on a root is the watchdog's bite and not reboot -f is NOT KNOWN YET on the phone (no boot reason is captured in runs 34 and 35's folders; read it at the next run that lets the window end). What does work across the switch, shown by tools/walleye-petter's QEMU run over the lab's real walleye-switch-root and walleye-handover (petter-*-console.txt): handles opened before the switch (the watchdog, /dev/kmsg, /proc/sysrq-trigger) stay good, the uptime read by clock_gettime(CLOCK_BOOTTIME) needs no /proc, and a process that chroots into the root's tmpfs once it is mounted (before the unpack) reads the root's /run after the switch, the tmpfs the root's init mounts there included. A petter that never entered still restarted the machine at the window's end through its held sysrq handle.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-04-petter-after-switch-root/

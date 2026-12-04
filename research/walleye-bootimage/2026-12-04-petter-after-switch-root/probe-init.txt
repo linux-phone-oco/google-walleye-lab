@@ -1,0 +1,23 @@
+#!/bin/busybox sh
+/bin/busybox --install -s /bin
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev
+mkdir -p /tmp /mm; echo old > /tmp/lease
+(
+  exec 5> /dev/console
+  n=0
+  while [ $n -lt 12 ]; do
+    echo "PROBE n=$n tmp=[$(cat /tmp/lease 2>&1)] run=[$(cat /run/lease 2>&1)] up=[$(cut -d' ' -f1 /proc/uptime 2>&1)] ls=[$(echo /*)] sleep=$(command -v sleep) reboot=$(command -v reboot)" >&5
+    n=$((n+1)); sleep 2 || { echo "PROBE sleep failed" >&5; busybox sleep 2 || break; }
+  done
+  echo "PROBE end; reboot -f" >&5
+  reboot -f; echo "PROBE reboot rc=$?" >&5; echo b > /proc/sysrq-trigger; echo "PROBE sysrq rc=$?" >&5
+) &
+sleep 5
+mount -t tmpfs -o size=64m tmpfs /mm
+mkdir -p /mm/bin /mm/sbin /mm/proc /mm/sys /mm/dev /mm/tmp /mm/run
+cp /bin/busybox /mm/bin/busybox
+for a in sh cat echo sleep sync reboot cut mount ls; do ln -s busybox /mm/bin/$a; done
+printf '#!/bin/sh\necho ROOT-UP > /dev/console\necho new > /tmp/lease\necho newrun > /run/lease\nwhile :; do sleep 1; done\n' > /mm/sbin/init; chmod 755 /mm/sbin/init
+for m in proc sys dev; do mount --move /$m /mm/$m; done
+exec busybox switch_root /mm /sbin/init

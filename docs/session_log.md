@@ -14413,3 +14413,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-04-walleye-builder-lease-petter"></a>
+### walleye: the lease's petter is built and proven across the hand-over on the host; no image carries it yet
+
+Entry date
+: 2026-12-04
+
+Done
+: Item walleye-ram-boot-held-by-a-host-lease, first piece. Looked around: init-late's /tmp/hold, lpoco-attended's self_reboot_hold (one send before an ask), osfact's install plan (no renewal), lab-tools has no petter. A QEMU probe showed the init's petter subshell is stranded in the emptied ramdisk after switch_root (research walleye-petter-is-stranded-after-switch-root). Built tools/walleye-petter: the rule in lib.rs (13 tests, the first ten seen failing first), the phone's side in phone.rs, the entry reads like the beat; tests/handover.rs runs it in QEMU across the lab's real walleye-switch-root and walleye-handover in six cases - no lease (falls back at the window, 8 s), renewed then quiet (held past the window, falls back when the last deadline passes, 17 s), renewed for ever (the hard limit, 16 s), a deadline too far (refused, said), never entered (still restarts by its held handles), an install longer than the window renewed over the ramdisk's shell (held, then falls back in the root) - each restarted by sysrq b, and the run failed when the entering was broken on purpose. A programmer review of the first cut gave eleven findings; taken: the clock failing open, the restart behind a blocking write or sync, the watchdog opened once, renewals lost between entering and the switch, chdir before chroot, an unbounded or blocking lease read, the reach's overflow, a refused deadline weighed again, the clock read before the file. CI runs the crate (the QEMU run says not known yet there). No phone touched, no image built.
+
+Considered
+: Left, in order: (1) the image: build/build-petter-bin.sh (static arm64 release, as build-reboot-bin.sh - the QEMU run is on the host's debug build, the static one is not tested yet), an init for the next composed image whose petter block is the one petter line, the image's bounds in device.toml, reboot_hold.rs reading them, the QEMU run on that init, and --beat held under the watchdog's timeout; (2) lab-tools, not this lane's: osfact's install plan renews the lease as data while it works ([install] lease path, reach and period) and lets it lapse at the end - raised to the walleye coordinator as a gap; self_reboot_hold alone is one send, not a renewal; the install side should know the petter holds the root's mount once entered (no unmount and second push in one boot); (3) the keeper run, which also reads what the old fall back was (boot reason). From the review, not done: the watchdog's bite after the petter's end is not exercised in QEMU (i6300esb needs the host's module); the test matches the reasons as text. The class question (a deadman that silently lost its restart at a hand-over): also here - every image whose init's petter outlives a switch_root (initramfs-osfact-display, -nfc, slpi-based roots); surya: not known yet; the root: a deadman holds its handles from the start, which the petter does.
+
+Rejected
+: Landing an init or image change in this piece: a new ramdisk is a never-booted image, and it wants the static build and device.toml's bounds with it. A shell test of the stand-ins: the hand-over's semantics need a real PID 1, so QEMU. The petter making the lease's folder in the root every beat: the root's init mounts /run after it, so the host's command makes it.
+
+About
+: walleye-bootimage
