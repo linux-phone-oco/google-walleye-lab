@@ -1,10 +1,9 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
 [package]
 name = "walleye-images-complete"
 version = "0.1.0"
 edition = "2021"
 description = "The check that every image device.toml declares is complete before a run needs it: in [kernels] test or excused with a reason, and a seed image's SHA256SUMS line equal to its declared sha256"
-license = "MIT OR Apache-2.0"
+license = "0BSD"
 publish = false
 
 [lib]

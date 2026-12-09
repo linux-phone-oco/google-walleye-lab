@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The lab's host scripts (tests/host/*.sh) and programs run as checks: each prints a verdict line and exits 0
 //! only on pass. A try runs them, never copies their logic.
 

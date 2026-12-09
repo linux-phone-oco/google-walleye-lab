@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-stripes' invocation surface, declared once with argenv.
 //!   walleye-stripes [--seconds N] [--device FILE] [--connector DIR] [--kmsg FILE] [--tty FILE]
 

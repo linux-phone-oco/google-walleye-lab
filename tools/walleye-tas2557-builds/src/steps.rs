@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The steps that make the texts the checks judge. Each prints the same form the 2026-11-26 captures have
 //! (research walleye-tas2557-v3-builds): the tool's own output, then the exit line (`make_exit=N`, `build_exit=N`)
 //! or the `key: value` read-back lines.

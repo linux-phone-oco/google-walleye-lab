@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The rule of walleye's watchdog petter (item walleye-ram-boot-held-by-a-host-lease): a RAM boot lives its
 //! window, then for as long as the host keeps a lease ahead, and never past the hard limit.
 //!

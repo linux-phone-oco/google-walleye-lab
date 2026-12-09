@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-proven-image: the host checks of a proven-N image that brings one unproven part up.
 //! The checks, in order, are [`CHECKS`]; how each reads the clone, the built folder and the root is read.rs.
 

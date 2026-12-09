@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The gate that every check names its source. One step each: read the files, read the table, read the rows a
 //! source may cite, judge every file, say what is refused and what is not yet sourced.
 

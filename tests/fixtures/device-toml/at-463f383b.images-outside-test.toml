@@ -1,4 +1,3 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
 # The declared images that nothing names - not [kernels] test (the named image boot), no [procedures.NAME] value, no
 # other image's recipe - each with why it stays so (tools/walleye-images-complete; item
 # walleye-check-device-toml-new-image-complete). A new [images.NAME] is in [kernels] test or named by its procedure,

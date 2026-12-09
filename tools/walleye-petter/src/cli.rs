@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-petter's invocation surface, declared once with argenv. The init's line gives the image's values.
 
 use argenv_resolve::*;

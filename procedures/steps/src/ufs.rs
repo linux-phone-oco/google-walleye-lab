@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The UFS try's steps (item walleye-attend-program-ufs; decisions 2026-11-19-walleye-attended-tries-one-command,
 //! 2026-11-19-walleye-ufs-hold-second-path): the matched UFS-on image booted once from the phone's fastboot, from
 //! memory, and only when the author's go is recorded on the item the manifest names; then the kernel log and the

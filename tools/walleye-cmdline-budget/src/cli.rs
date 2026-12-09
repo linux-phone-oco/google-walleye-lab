@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-cmdline-budget's invocation surface, declared once with argenv.
 //!   walleye-cmdline-budget [--device FILE] [--exceptions FILE] [--max N]
 

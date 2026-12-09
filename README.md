@@ -37,8 +37,4 @@ Never at the top: run logs, worktrees, copies of other repositories. Each folder
 
 ## Licence
 
-Data, docs and research: [CC-BY-SA-4.0](LICENSE). Scripts and code: MIT OR Apache-2.0, at your option
-([`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE)). Our own device trees: GPL-2.0-only OR BSD-2-Clause;
-the board file derived from the wahoo files keeps their GPL-2.0-only. [`REUSE.toml`](REUSE.toml) says it per path, the
-texts are in [`LICENSES/`](LICENSES), and `bin/licence-check` (`make verify`, CI) keeps every tracked file covered.
-Third-party material (LineageOS images, firmware, porthole's pieces) keeps its own licence and is not relicensed.
+[0BSD](LICENSE).

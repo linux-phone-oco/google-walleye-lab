@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The phone while it runs Android, as the lab reaches it: adb calls, the slot Android runs from, adbd as root, and
 //! the sha256 of a partition or file read over adb root. Shared by the install write and the root's boot try, which
 //! both read the card from Android before and after they act (item walleye-install-boot-procedure).

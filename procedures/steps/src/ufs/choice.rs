@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The one choice the UFS procedure takes besides the attended runner's own options: whether the UFS host's devfreq clock is pinned low
 //! before the ramp (the default, as runs 1 to 9 ran) or left as the image has it (item walleye-ufs-unpinned-ramp-variant: the installed
 //! Linux runs unpinned, so the baseline that matters is the unpinned one). Declared once with argenv, as an environment variable: the

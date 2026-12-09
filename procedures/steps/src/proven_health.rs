@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The proven/1 health run (item walleye-proven-list; decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list; research walleye-proven-1-image-built):
 //! the image of the list proven ([images.proven-1], UFS off by the gate) is booted ONCE from memory by the library's group `steps::phone_ready(kernel)` (nothing flashed), and over its telnet the lab runs
 //! its own health checks from the lab's copies - tests/health/base/kernel-from-proven-list.sh and display-boot-clean.sh - each as its OWN short command, the lib once before them (the image restarts itself after its window, device.toml

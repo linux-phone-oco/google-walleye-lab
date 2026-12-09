@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Open an NFC device: the generic netlink family "nfc" is looked up in the kernel's controller (CTRL_CMD_GETFAMILY), then
 //! NFC_CMD_DEV_UP is sent with the device index and the kernel's answer (an ack or an errno) is returned as it came.
 //! Every number below is the kernel's own, from its uapi headers (v7.3): include/uapi/linux/netlink.h, genetlink.h

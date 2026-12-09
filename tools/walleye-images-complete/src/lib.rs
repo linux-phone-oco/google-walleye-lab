@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The check that every image device.toml declares is complete before a run needs it.
 //!
 //! Two things a new `[images.NAME]` was landed without, each found only by the keeper at the run:

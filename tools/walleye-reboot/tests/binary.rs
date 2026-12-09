@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The built binary's surface, on the host: only --dry-run and refusals run here, never a real reboot.
 
 use std::process::Command;

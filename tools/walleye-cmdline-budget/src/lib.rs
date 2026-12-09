@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The check that every `[images.NAME.recipe]` command line of the manifest stays within the header budget.
 //!
 //! Where the budget comes from: run 8's captured /proc/cmdline was cut at 1363 bytes, the bootloader

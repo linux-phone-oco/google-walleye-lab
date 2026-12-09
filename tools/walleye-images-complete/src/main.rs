@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-images-complete: every declared image is complete before a run needs it.
 
 mod cli;

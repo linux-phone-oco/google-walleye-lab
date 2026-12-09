@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The display try's steps (item walleye-attend-program-display; decision 2026-11-19-walleye-attended-tries-one-command):
 //! L6 once from memory, the display modules loaded in the order of the ramdisk's /display-modules.list over the
 //! mainline shell, the connector and the panel read, the stripe drawer started detached and POLLED until it has

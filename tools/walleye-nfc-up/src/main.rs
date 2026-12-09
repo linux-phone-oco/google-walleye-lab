@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-nfc-up: power an NFC device on through the kernel's NFC netlink family and print the kernel's answer; with --poll, poll for a target after it.
 
 mod cli;

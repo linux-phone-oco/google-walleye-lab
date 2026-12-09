@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Install stage 1 as ONE command (item walleye-install-write-procedure; decision 2026-11-20-walleye-install-stage-1-go): the Alpine
 //! image written from Android to the system partition of the slot Android is NOT on, read back and compared. Each method is one
 //! step of procedures/install-rootfs-on-the-pixel-2.rs, returns what that step runs and fails with what it saw.

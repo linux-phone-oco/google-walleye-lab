@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-ramroot: the Pixel 2's Alpine-in-RAM boot image B-a5 (item walleye-display-alpine-ramroot-image).
 //! B-r5's kernel, dtb, command line, header words, size and 13 display modules as they are; a new ramdisk whose init waits 5 s, loads the modules, unpacks /userland.tar
 //! (the userland of the ext4 image written to system_a, read out of that very image by debugfs under fakeroot) into a tmpfs and switches root to Alpine's /sbin/init.

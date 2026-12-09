@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The Alpine login prompt on the Pixel's glass as ONE command (item walleye-display-alpine-ramroot-image; the author's word of
 //! 2026-11-22: "i want to see the thing on pixel"): image B-a5 (B-r5's kernel, dtb and 13 display modules, the Alpine userland unpacked
 //! into a tmpfs root by the image's own init, UFS off) booted once from the phone's fastboot, from memory. The lab logs in over

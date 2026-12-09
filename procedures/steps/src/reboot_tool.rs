@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The way back's reboot tool, one copy for both stages (items walleye-reboot-reason-restart2-tool, walleye-install-stage2-way-back-restart2):
 //! busybox's `reboot bootloader` drops its argument, so the lab pushes its static `walleye-reboot` over ssh into the phone's tmpfs
 //! (`/tmp` of the overlay: nothing touches the card) and runs it there; the tool hands `bootloader` to reboot(2) RESTART2.

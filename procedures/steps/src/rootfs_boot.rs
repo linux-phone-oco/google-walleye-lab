@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The read-only UFS-on boot of our kernel on the Alpine root as ONE command (item walleye-install-boot-procedure; decisions
 //! 2026-11-20-walleye-install-stage-1-go, 2026-11-19-walleye-attended-tries-one-command): the UFS-root image (the card's system
 //! partition of the slot Android is NOT on, mounted read-only with a tmpfs overlay by the image's own init) booted once from the

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The timed fastboot-reboot excursion (item walleye-fastboot-reboot-twice-procedure, for the try walleye-fastboot-reboot-twice-timed-try;
 //! research walleye-fastboot-reboot-stays-in-fastboot-causes-ranked): the phone is taken from Android to its bootloader, `fastboot reboot` is sent
 //! and timed, a second `fastboot reboot` only when the phone still lists in fastboot after the first, then a second excursion that sends

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The way back as the last act of an attended try, however it ended (item walleye-pmic-program-way-back).
 //! The runner ends the process at the first failed step or unanswered ask, and Ctrl-C ends it too: nothing of the
 //! program runs after. So the try runs itself as a child; this parent waits for it, then runs the way back, then

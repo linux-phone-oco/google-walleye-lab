@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The guided touch test's words drawn on the framebuffer (item walleye-touch-guided-words-drawn-large).
 //!
 //! The author, 2026-12-01, after the rehearsal: the marks work, "the font was still super small". The glass is 1080x1920 at about

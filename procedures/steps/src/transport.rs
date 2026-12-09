@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The declared transports on the real Pixel 2, read only (item walleye-transport-procedure, for the run walleye-transport-real-phone-run;
 //! decision 2026-11-26-walleye-android-connection-user-root): the phone is on Android, then the library, which asks adbd for root itself (lab-tools 0.53.5): the
 //! `read_slot(phone_on("android"))` (the first live use of `[connections.android]`, which the entry file runs), then what this

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! UFS try 2's new part (item walleye-ufs-try-2-one-command): the link gear and the clock read idle, DURING a bounded
 //! read-only O_DIRECT read of one disk, and 2 s after it; the disk's GPT hashed before and after; the slots' flags before
 //! and after. Nothing is written to the card: the read's output goes to /dev/null, nothing is mounted.

@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT OR Apache-2.0
 # Checks device.toml twice with lpoco-lab (decisions 2026-11-18-device-manifest-schema-from-rust and
 # 2026-11-19-host-follows-releases (c)), so a file the host cannot read cannot land:
 #   1. the release its first line pins: `#:schema .../lab-tools/lpoco-lab-vX.Y.Z/manifest/device.schema.json` names

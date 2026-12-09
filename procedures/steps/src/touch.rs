@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The touch try's steps (item walleye-attend-program-touch): the touch reader open and showing EVENTS-READY BEFORE the author is
 //! asked, the window long enough for the swipe, the count. The boot of z21 and the way back are the library's groups
 //! (steps::phone_ready, steps::leave_known_good) in procedures/touch-events-on-z21.rs; each method here is one step of it and fails with

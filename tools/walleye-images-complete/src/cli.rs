@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-images-complete's invocation surface, declared once with argenv.
 //!   walleye-images-complete [--device FILE] [--outside FILE] [--images-dir DIR] [--unchanged-in FILE] [--verbose]
 

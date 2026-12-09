@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! What device.toml says of an image's own reboot agrees with the init that image runs (item
 //! walleye-images-declare-self-reboot-hold): an image whose init restarts the phone by itself declares its
 //! `self_reboot_window`, and it declares `self_reboot_hold` exactly when that init keeps petting while the

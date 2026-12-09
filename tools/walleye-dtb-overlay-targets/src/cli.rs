@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-dtb-overlay-targets' invocation surface, declared once with argenv.
 //!   walleye-dtb-overlay-targets --dtb DTB --dtbo DTBO_IMG --allow FILE [--idx N] [--dtc PROGRAM]
 

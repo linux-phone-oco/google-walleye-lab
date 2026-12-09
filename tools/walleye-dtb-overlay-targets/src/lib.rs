@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Which nodes the bootloader-merged vendor dtbo overlay patches in a walleye dtb (item walleye-vendor-overlay-targets-stubbed;
 //! decision 2026-11-30-walleye-vendor-overlay-targets-resolve-to-stubs).
 //!

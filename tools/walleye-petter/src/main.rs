@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-petter: the ramdisk's deadman. Every beat: enter the root once it is mounted, read the lease, and by
 //! the rule (lib.rs) pet or restart the phone. It ends only by the restart.
 

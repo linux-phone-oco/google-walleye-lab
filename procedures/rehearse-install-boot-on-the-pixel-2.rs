@@ -10,7 +10,6 @@
 //! [dependencies]
 //! walleye-tries = { path = "steps" }
 //! ```
-// SPDX-License-Identifier: MIT OR Apache-2.0
 
 use walleye_tries::lpoco_attended::prelude::*;
 use walleye_tries::{flash_boot::FlashBoot, settings::{Settings, REHEARSE_FLASH_BOOT_PROCEDURE}, watch};

@@ -10,7 +10,6 @@
 //! [dependencies]
 //! walleye-tries = { path = "steps" }
 //! ```
-// SPDX-License-Identifier: MIT OR Apache-2.0
 
 use std::rc::Rc;
 use walleye_tries::lab::Lab;

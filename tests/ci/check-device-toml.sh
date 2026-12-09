@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT OR Apache-2.0
 # Proof of bin/check-device-toml.sh against a stand-in release (file://): the first line pins the release that reads the
 # file (a [kernels] device.toml pinned to an older reader is refused naming key and release, a missing pin line, a
 # pin to a release not attached and a wrong sha256 are refused); the newest release reads it too (a newest that refuses

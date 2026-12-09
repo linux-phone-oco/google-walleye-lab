@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The touch reader: its own session to the phone, reading the touch controller's input node for a window
 //! while a person touches the glass. It saves each event line the moment it arrives (a phone that restarts
 //! under it leaves what it read) and says when the node is open (EVENTS-READY) - before anyone is asked.

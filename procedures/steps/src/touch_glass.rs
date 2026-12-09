@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The phone's framebuffer as the glass of the guided touch test, and the proof that the picture owns it (item
 //! walleye-touch-guided-picture-owns-the-glass): run 31's photo showed a strip of console lines over the first screen, so the
 //! framebuffer console is let go before the first frame, and every screen is measured - a line is written to the kernel log after the

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The phone's shell over the network: telnetd on the gadget's address answers a root shell on a pty with no
 //! password (the lab's cable, init-z14). One command at a time, its answer between two markers; nothing here
 //! writes to the phone beyond what the caller's command does.

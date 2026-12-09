@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The modem boot (item walleye-modem-firmware-push-procedure, for the try walleye-try-modem-mss; decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed): the modem image
 //! ([images.modem-defconfig]: UFS off by the gate, the modem drivers as modules, the static rmtfs, qrtr-ns and tqftpserv, copies of the modem's storage, NO firmware) is booted ONCE from fastboot, from memory (nothing
 //! flashed, no slot touched). Over the image's USB network (172.16.43.1) the lab then

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-dtb-crossover: one group of a known-good dtb's differences laid over another dtb.
 
 mod cli;

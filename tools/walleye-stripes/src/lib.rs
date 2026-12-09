@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The frame of the stripes: what goes into the framebuffer, as a pure function of its geometry.
 
 /// What the framebuffer says about itself (FBIOGET_VSCREENINFO and FBIOGET_FSCREENINFO).

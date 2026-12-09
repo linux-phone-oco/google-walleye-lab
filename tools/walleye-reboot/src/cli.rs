@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-reboot's invocation surface, declared once with argenv.
 //!   walleye-reboot --command STRING [--dry-run]
 

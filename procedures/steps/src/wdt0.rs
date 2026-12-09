@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The WDT0 try's judgement (item walleye-wdt0-try-procedure): what the wdt0 image's init read from the apps watchdog's four registers
 //! and kept at /run/walleye/wdt0 (and said to the kernel log), judged as text. The init is build/initramfs-root-wdt0/init (its read block, proof
 //! tests/host/wdt0-init.sh); the registers are the base 0x17817000 plus the offsets android:drivers/soc/qcom/watchdog_v2.c@113bd1cfa6f5 defines

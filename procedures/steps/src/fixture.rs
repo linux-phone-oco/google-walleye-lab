@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Test fixtures: stand-in programs the tests run (a fastboot, an adb, a check script).
 
 use std::io::Write;

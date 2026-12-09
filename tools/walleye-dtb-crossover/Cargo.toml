@@ -1,10 +1,9 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
 [package]
 name = "walleye-dtb-crossover"
 version = "0.1.0"
 edition = "2021"
 description = "One group of a known-good dtb's differences laid over another dtb: the base's source, a group's dtsi appended, compiled again (the crossover bisect images of the display's DSI defer)"
-license = "MIT OR Apache-2.0"
+license = "0BSD"
 publish = false
 
 [lib]

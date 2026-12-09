@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-tas2557-builds: the proof walleye-tas2557-driver-builds, the entry reads as the procedure.
 
 mod cli;

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Install stage 2 as ONE command (item walleye-install-flash-boot-procedure; decisions 2026-11-22-walleye-author-research-then-proceed,
 //! 2026-11-19-walleye-attended-tries-one-command; research walleye-install-stage2-android-verdict): our boot image flashed to the boot
 //! partition of the slot Android is NOT on, read back, that slot made active by the bootloader's own `fastboot set_active` (the call

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The imperative shell: each check reads the lab's files, the kernel clone, the built folder or the packed
 //! root, and hands the text to the core (lib.rs). What a check would read and is not on this machine is a
 //! skip - not known yet, never a pass.

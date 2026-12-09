@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-sources: the gate that every check names its source (practice: a check names where its expectation came from).
 
 mod cli;

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! What the image may and may not hold, and how to read Alpine's package database: pure functions, no process, no disk.
 
 pub mod cli;

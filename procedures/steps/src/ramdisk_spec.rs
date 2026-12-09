@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! A ramdisk's gen_init_cpio spec, read before it is packed: every entry's folder is made by an earlier `dir` line.
 //!
 //! Why: the kernel unpacks a cpio one entry at a time and makes a folder with a plain mkdir, never its parents
