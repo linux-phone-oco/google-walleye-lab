@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-rootfs: the Pixel 2's plain Alpine hardware-test rootfs (item walleye-install-rootfs-alpine-min).
 //! No root, no qemu: apk.static installs into a directory (--usermode --no-scripts), the build writes what the skipped scripts
 //! would have (OpenRC links, inittab, the usb gadget unit), mke2fs -d under fakeroot makes the ext4 image, built twice and compared.

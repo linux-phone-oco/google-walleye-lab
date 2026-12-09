@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-dtb-rename's invocation surface, declared once with argenv.
 //!   walleye-dtb-rename --base DTB --path NODE --name NAME --out DTB [--dtc PROGRAM]
 

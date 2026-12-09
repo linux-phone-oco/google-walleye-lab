@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! pd-mapper for the image: no Alpine package has it, so it is compiled static for aarch64 from three pinned source archives
 //! (pd-mapper, qrtr's libqrtr, xz's liblzma) with aarch64-linux-gnu-gcc, once per run, before the two image builds.
 

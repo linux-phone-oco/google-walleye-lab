@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! What a proven-N image that brings one unproven part up must say, read from text: the functional core of
 //! walleye-proven-image (the reading of the kernel clone, the built folder and the root is main.rs's).
 //!

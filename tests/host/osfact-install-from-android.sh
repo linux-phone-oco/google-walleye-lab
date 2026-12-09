@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT OR Apache-2.0
 # walleye-osfact-install-from-android, run on the lab host: does device.toml declare [install.from_android] as osfact 0.12.0 reads it (item walleye-install-from-android)?
 # Passes only when (1) `osfact check` accepts device.toml, (2) device.toml's [install.from_android] table is, line for line, the table of the captured plan
 # research/osfact/2026-11-30-install-from-android/install.toml, and (3) `osfact install now --dry-run` on that plan prints exactly the captured dry run's lines, the

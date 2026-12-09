@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The core against captured text, never typed stand-ins:
 //!  - tests/fixtures/kernel-text/ufshcd-purge-guard-proven-4.txt and ufshcd-flag-path-proven-3.txt: the purge
 //!    guard's lines of drivers/ufs/core/ufshcd.c in the tag int/walleye/proven/v7.3/4, and the same path in

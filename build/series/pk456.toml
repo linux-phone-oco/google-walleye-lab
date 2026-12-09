@@ -1,4 +1,3 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
 # pk4, pk5, pk6 (backlog walleye-bisect-porthole-vs-ours): pk3 (porthole's kernel + taimen dtb) with exactly one part swapped each.
 # Run: lpoco-bringup image bisect build/series/pk456.toml --out OUT
 # Paths are relative to this file. parts-series/NAME/ is `lpoco-bringup image unpack` of the NAME image; Image.gz is its kernel file less the dtb that ends it (appended.dtb).

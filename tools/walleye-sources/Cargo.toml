@@ -1,10 +1,9 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
 [package]
 name = "walleye-sources"
 version = "0.1.0"
 edition = "2021"
 description = "The gate that every check of this lab names its source: a table of script to research row, source row, or file, refused when a script has none or a source does not exist"
-license = "MIT OR Apache-2.0"
+license = "0BSD"
 publish = false
 
 [lib]

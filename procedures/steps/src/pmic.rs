@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The PMIC watchdog v1 try's steps (item walleye-attend-program-pmic; decision 2026-11-19-walleye-attended-tries-one-command):
 //! the reboot test first (arm, clean reboot, Android up and no loop), the bite last (arm, never pet, the phone restarts by itself).
 //! The image's boot (from memory, nothing flashed) and the way back are the library's groups (steps::phone_ready, steps::leave_known_good)

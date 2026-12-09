@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Check C1 of the cut command line (item walleye-cmdline-cut-check-slot-a-procedure; research walleye-cmdline-tail-cut-candidates, its
 //! cmdline-cut-checks.md): with slot a the CURRENT slot, the bootloader boots our debug image once from fastboot (RAM, nothing flashed) and the
 //! lab reads /proc/cmdline over the image's telnet: does `androidboot.slot_suffix=_a` arrive, or is the line cut after `androidboot.pk=g-pxl-p`

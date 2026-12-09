@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The petter across the lab's real hand-over, in QEMU on the host's kernel (item walleye-ram-boot-held-by-a-host-lease):
 //! build/initramfs-osfact-display's walleye-switch-root and walleye-handover with busybox's switch_root as PID 1.
 //! Sources of what is expected: the rule's values are this test's own (window 8, lease reach 4, beat 1); that a

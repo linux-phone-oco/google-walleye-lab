@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-ramroot's invocation surface, declared once with argenv.
 //!   walleye-ramroot --build now | --check IMAGE   [--repo DIR] [--work DIR] [--images DIR] [--out DIR]
 

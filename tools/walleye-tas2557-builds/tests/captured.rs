@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The judges against the texts captured on 2026-11-26 (research walleye-tas2557-v3-builds, folder
 //! research/walleye-tas2557-series/2026-11-26), and against the same texts spoiled one way each.
 

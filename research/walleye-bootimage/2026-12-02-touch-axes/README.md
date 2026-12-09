@@ -1,4 +1,3 @@
-<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # The touch-axes health check (2026-12-02, item walleye-touch-axes-health-check)
 
 - check: tests/health/base/touch-axes.sh; proof: tests/host/touch-axes-selftest.sh, seen failing first (the check absent), then 5 of 5.

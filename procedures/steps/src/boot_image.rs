@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The named image boot (item walleye-boot-named-image-procedure; research walleye-board-image-first-boot-boots-shell-and-gadget, which was run by hand for want of it):
 //! any test image the lab declares (`[kernels] test`, `[images.NAME]`) is booted ONCE from memory by the library's group `steps::phone_ready(NAME)` (nothing flashed), and the base health
 //! is read over its shell: the gadget and shell answer, the kernel log's oops/panic/BUG lines are counted, the power supplies are listed. The reads are kept in the run's folder

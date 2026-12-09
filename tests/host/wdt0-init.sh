@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT OR Apache-2.0
 # The proof for the WDT0-read init (backlog walleye-wdt0-read-image; proof test walleye-wdt0-state-at-boot's host half), run on the lab host with no phone:
 # build/initramfs-root-wdt0/init is the production init plus WDT0 blocks that act only with the word walleye.wdt0 on the command line.
 #   wdt0-init.sh

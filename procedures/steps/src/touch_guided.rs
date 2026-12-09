@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The guided touch test (item walleye-touch-guided-test; decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen):
 //! the phone's screen asks the author for one touch at a time - each corner, then a left-to-right swipe - and the touch node's
 //! events say whether he did it. The author needs only the glass; the host reads the events over the lab connection.

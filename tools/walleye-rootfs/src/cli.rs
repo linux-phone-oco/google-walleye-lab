@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-rootfs' invocation surface, declared once with argenv.
 //!   walleye-rootfs --build now | --check IMAGE   [--repo DIR] [--work DIR] [--out FILE] [--release VER] [--mirror URL] [--authorized-key FILE]
 

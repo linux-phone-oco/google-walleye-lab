@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The check against captured text, never typed stand-ins:
 //!  - tests/fixtures/device-toml/before-pr-1701.device.toml: this lab's device.toml as it stood before the keeper of
 //!    run 20 added touch-composed to [kernels] test (`git show bcf5565a^:device.toml`, PR 1701);

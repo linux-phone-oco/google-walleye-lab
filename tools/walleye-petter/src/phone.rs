@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The petter's hands on the phone. Everything it needs at the end - the kernel log, the sysrq trigger - is
 //! opened once at the start and held: after the init hands over with switch_root, a process the ramdisk started
 //! is left in the emptied ramdisk (no /proc, no reboot applet; research

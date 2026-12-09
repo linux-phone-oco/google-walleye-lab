@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Rename one node of a dtb (item walleye-touch-image).
 //!
 //! dtc cannot rename a node, and `/delete-node/` takes its children with it. The touch panel sits on the QUP i2c

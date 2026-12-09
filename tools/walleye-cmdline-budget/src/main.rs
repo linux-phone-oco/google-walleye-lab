@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-cmdline-budget: every image recipe's command line stays within the header budget.
 
 mod cli;

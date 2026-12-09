@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-dtb-overlay-targets: does every label the vendor dtbo overlay targets name an empty stub in a dtb?
 
 mod cli;

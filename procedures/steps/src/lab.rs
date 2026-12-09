@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The plumbing both tries share: this lab's shell, its host scripts, the phone's serial, and the steps that
 //! every try starts or ends with (battery, fastboot, Android back). A try holds one `Lab`, never a copy.
 

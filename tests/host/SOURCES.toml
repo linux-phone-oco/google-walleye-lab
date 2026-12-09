@@ -1,4 +1,3 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
 # Every script of tests/host names where its expectations came from (item walleye-checks-name-their-sources).
 # source = "research:ID" (data/research.json) | "source:ID" (data/sources.json) | "file:PATH" (under the repo);
 # unsourced = WHY: not yet sourced, listed by `walleye-sources` on every run (tools/walleye-sources, run by

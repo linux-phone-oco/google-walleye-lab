@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The SLPI boot (item walleye-slpi-boot-procedure, for the try walleye-slpi-boot-qrtr; research walleye-slpi-image-kernel-pas and walleye-slpi-qrtr-lookup):
 //! the SLPI image ([images.slpi]: z21's init, the kernel with the PAS driver, the phone's own SLPI firmware, /bin/qrtr-lookup) is booted ONCE from fastboot, from
 //! memory (nothing flashed, no slot touched), and over its telnet the lab reads what the SLPI did: the state of every remoteproc, the kernel's lines on remoteproc,

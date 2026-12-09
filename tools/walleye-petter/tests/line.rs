@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! What a petter line says, asked of the program's own declaration (cli::line): the lab's check of an image's init
 //! asks this instead of reading the flags as text. Sources: cli.rs's declaration; the rule's refusals are lib.rs's.
 

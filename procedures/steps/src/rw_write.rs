@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The rw write's plumbing (item walleye-rw-write-plumbing; image: walleye-rw-write-image, `[images.ufs-root-booted-slot-production-rw]`): what the
 //! procedure that boots the rw-write image once and writes a bounded file into the root partition asks of the phone, and how it judges what comes back.
 //! Everything here is a function of text and numbers, tested without a phone; the steps that run it on the phone (ssh, adb, fastboot) compose these

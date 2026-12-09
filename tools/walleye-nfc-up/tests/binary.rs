@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The built binary's surface, on the host: --dry-run, refusals, and the real kernel's answer for a device this host lacks.
 
 use std::process::Command;

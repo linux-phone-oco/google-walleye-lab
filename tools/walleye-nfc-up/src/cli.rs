@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-nfc-up's invocation surface, declared once with argenv.
 //!   walleye-nfc-up [--index N] [--poll SECONDS] [--dry-run]
 

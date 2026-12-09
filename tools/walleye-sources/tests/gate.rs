@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The gate against small trees built here; the ids it resolves are made-up names in made-up data files, so
 //! these are checks of the gate itself, not of any phone fact.
 

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The display delay bisect's steps (item walleye-display-delay-bisect-build; research walleye-display-b2-dsi-clock-warning): the same
 //! kernel, dtb and modules load at 2 s of uptime with three signs of trouble (SMMU context faults at the bootloader's splash buffer,
 //! `pclk0_clk_src: rcg didn't update its configuration`, DSI commands timing out with -110) and at 66 s with none. One image per delay

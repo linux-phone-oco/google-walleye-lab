@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The phone's uptime at every step of a boot that may lose its shell (item walleye-osfact-display-nfc-order-swapped; decision 2026-11-28-walleye-osfact-shell-death-told-by-order).
 //! A step wrapped by [`Lab::timed`] runs, then the phone is asked `cat /proc/uptime` on a NEW connection and one line is added to `uptimes.txt` in the run's folder:
 //! `after STEP: passed, uptime N s`, or `after STEP: stopped (why), uptime N s`. A phone that does not answer is told with the last uptime it did answer

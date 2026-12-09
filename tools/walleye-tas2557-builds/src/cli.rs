@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-tas2557-builds's invocation surface, declared once with argenv.
 //!   walleye-tas2557-builds --kernel KERNEL_CLONE [--topic REF] [--base REF] [--base-dtb FILE] [--overlay FILE] [--work DIR] [--image IMAGE] [--cross-compile PREFIX]
 

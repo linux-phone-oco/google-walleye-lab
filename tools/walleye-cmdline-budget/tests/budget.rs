@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The check against this lab's own device.toml (the real recipes) and against copies of it made longer or
 //! shorter here. No length is typed: the tool prints the lengths it measures from the manifest's own lines.
 

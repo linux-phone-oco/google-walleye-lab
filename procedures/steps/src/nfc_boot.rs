@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The NFC boot (item walleye-nfc-boot-procedure; decision 2026-11-26-walleye-ramdisk-on-net-43; research walleye-nfc-image-built):
 //! the NFC image ([images.nfc]: the ufs-off kernel with NFC built in, the dtb with the nfc@28 node on blsp2_i2c2, the roof's init at walleye's net 43) is
 //! booted ONCE from memory by the library's group `steps::phone_ready(kernel), the image `[procedures.nfc-boot-on-the-pixel-2] image` names or WALLEYE_BOOT_IMAGE` (nothing flashed by this procedure), the gadget's serial is checked, and over

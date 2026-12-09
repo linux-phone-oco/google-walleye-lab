@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! What the Alpine-in-RAM image is made of and how it is read back: pure functions, no process, no disk.
 
 pub mod cli;

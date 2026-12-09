@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The PON control read's steps (item walleye-wdt-pon-control-procedure; decision 2026-11-26-pon-reasons-read-in-our-image-after-a-control; research
 //! walleye-pon-read-after-bite-the-way): the phone is powered off by adb (a known cause, no bite), the author holds volume-down and power once, the bootloader
 //! lists the phone, the image `pon-read` is booted from memory (steps::phone_ready, nothing flashed) and its /bin/pon-block prints the PON block 0xC0..0xCB raw.

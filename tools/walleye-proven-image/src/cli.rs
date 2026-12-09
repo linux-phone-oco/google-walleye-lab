@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-proven-image's invocation surface, declared once with argenv.
 //!   walleye-proven-image --image NAME [--lab DIR] [--kernel-repo DIR] [--build DIR] [--strict]
 

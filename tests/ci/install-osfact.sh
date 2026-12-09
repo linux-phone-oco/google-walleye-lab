@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT OR Apache-2.0
 # Proof of bin/install-osfact.sh against a stand-in release (file://): it installs the pinned osfact and prints its path;
 # a download whose sha256 differs from the release's is refused and kept nowhere; a --version that is not the pinned one
 # is refused; a second run keeps the installed program. The real release's text (`osfact X.Y.Z`, the

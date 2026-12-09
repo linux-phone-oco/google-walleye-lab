@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The proof walleye-tas2557-driver-builds. Each check reads the text a step printed and judges it; the texts the
 //! tests judge are the ones captured on 2026-11-26 (research walleye-tas2557-v3-builds), so a judge that
 //! drifts from what the tools really print fails there.

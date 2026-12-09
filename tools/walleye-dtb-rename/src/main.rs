@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-dtb-rename: one node of a dtb under a new name.
 
 mod cli;

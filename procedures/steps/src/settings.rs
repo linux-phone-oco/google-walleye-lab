@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0`read_wait`, `check_wait`, `root_poll`, `root_slack` |
 //! What a try reads about its phone: every fact is a key of this lab's `device.toml`, in the table that owns it
 //! (decisions 2026-11-19-attended-keys-in-the-manifest, 2026-11-19-procedure-values-from-the-named-device).
 //! The entry file reads them once, at the top of `main`, through the runner's named-key reads (`dev`, `proc`), so

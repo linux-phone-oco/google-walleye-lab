@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-stripes: the drawer of image L6. It runs from the late-probe script once the display modules are loaded:
 //! read what the connector says, draw four stripes (red, green, blue, white) on the framebuffer, hold them, clear the
 //! screen, read the connector again. A log line goes to standard output and to /dev/kmsg at the draw and at the release.

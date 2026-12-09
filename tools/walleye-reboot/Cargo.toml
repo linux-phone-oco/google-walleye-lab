@@ -1,10 +1,9 @@
-# SPDX-License-Identifier: MIT OR Apache-2.0
 [package]
 name = "walleye-reboot"
 version = "0.1.0"
 edition = "2021"
 description = "Reboot the phone with a command string through reboot(2) RESTART2 (busybox reboot drops the argument, so the bootloader never hears 'bootloader')"
-license = "MIT OR Apache-2.0"
+license = "0BSD"
 publish = false
 
 [lib]

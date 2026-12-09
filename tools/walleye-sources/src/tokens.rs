@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Just enough of Rust's lexical grammar to find calls: identifiers, string literals and punctuation, each with
 //! its line. Comments (line and block), char literals and the insides of raw strings produce no tokens.
 

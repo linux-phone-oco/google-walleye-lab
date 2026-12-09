@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The display-at-boot try's steps (item walleye-display-at-boot): B1 once from memory; its init, not a host script,
 //! loads the display modules; the shell answers, every module of the ramdisk's /display-modules.list has said
 //! `walleye-display: ok` in the kernel log, card0 and its DSI-1 connector read connected, the display lines of the

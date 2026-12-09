@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-dtb-crossover's invocation surface, declared once with argenv.
 //!   walleye-dtb-crossover --base DTB --group DTSI --out DTB [--include-dir DIR] [--dtc PROGRAM]
 

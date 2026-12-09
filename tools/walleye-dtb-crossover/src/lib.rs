@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! One group of a known-good dtb's differences laid over another dtb (item walleye-display-dsi-crossover-bisect-images).
 //!
 //! The base dtb is decompiled with its labels (`dtc -I dtb -O dts -s`; research walleye-display-dsi-whole-tree-dtb-diff

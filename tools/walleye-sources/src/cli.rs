@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! walleye-sources's invocation surface, declared once with argenv.
 //!   walleye-sources [--root DIR] [--dir DIR] [--table FILE] [--ext EXT] [--procedures DIR]
 

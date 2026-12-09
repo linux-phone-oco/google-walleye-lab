@@ -8,7 +8,6 @@
 //! [dependencies]
 //! walleye-tries = { path = "steps" }
 //! ```
-// SPDX-License-Identifier: MIT OR Apache-2.0
 
 use walleye_tries::lpoco_attended::prelude::*;
 use walleye_tries::{rootfs_boot::RootfsBoot, settings::{Settings, REHEARSE_RW_WRITE_PROCEDURE}, watch};
