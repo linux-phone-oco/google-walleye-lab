@@ -19756,10 +19756,10 @@ Rank
 ### Image proven-4-kns: proven-4 with its ramdisk copied and the panel module replaced by the spelled-out build of kernel-names-spelled-out; the image on the phone untouched
 
 Status
-: open
+: dropped
 
 Note
-: The author approved one phone task during the pause (via the Top, 2026-12-10): boot walleye once with the spelled-out panel module (one-research backlog kns-phone-one-boot; report research-lead--one-research--kernel-names-spelled-out-report.md in the Top's notes folder). Module ~/.cache/agent-build/kernel-names-spelled-out/for-the-phone/panel-samsung-s6e3fa5.stripped.ko (13,064 bytes, built at int/walleye/proven/v7.3/4 with proven-4's config, clang 23.1.5, vermagic 7.3.0-proven-4; sha read by the coordinator). Nothing else in the lane resumes. Questions: rl-or-kns (local_c3277e47-01f1-4166-85d5-8289bdee9848).
+: Dropped 2026-12-10 before any work: the author, via the Top, 'ok, no need for the phone run'. No image was built, no session started, nothing touched on the phone.
 
 About
 : walleye-bootimage
@@ -19781,10 +19781,10 @@ Rank
 ### Boot walleye once from RAM with image proven-4-kns: display-boot-clean passes and kernel-names-spelled-out's on_the_phone test passes on that boot's /proc/kallsyms
 
 Status
-: open
+: dropped
 
 Note
-: OUTCOMES: if display-boot-clean passes and the kallsyms test passes, the spelled-out module binds the panel as the abbreviated one did; if the module does not load (vermagic, symbol), dmesg names it and the panel is unbound - read before any fix; if it loads but the panel does not bind or the screen is not clean, compare with run 35's proven-4 display lines; if kallsyms lacks the long name while the module is loaded, the rename did not reach the symbol table. Under the change-a-device way: boot counting, a boot timeout, no debug shell, a health report at the end; no bootloader, GPT, erase or purge. Report to the Top: pass or fail, where dmesg and kallsyms are, the health report.
+: Dropped 2026-12-10 before any work: the author, via the Top, 'ok, no need for the phone run'. No image was built, no session started, nothing touched on the phone.
 
 Blocked by
 : walleye-kns-image
