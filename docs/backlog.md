@@ -19726,6 +19726,9 @@ Opened
 Needs
 : build
 
+Rank
+: 10
+
 
 <a id="walleye-ufs-qcom-phy-link-active-read"></a>
 ### 'scsi: ufs: qcom: Keep the PHY powered while the link is active' (Zapolskiy, 2026-12-03) read against walleye's UFS PM levels: adopt, try or not relevant, with why
