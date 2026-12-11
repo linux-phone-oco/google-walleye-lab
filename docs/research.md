@@ -12390,3 +12390,25 @@ Sources
 
 About
 : walleye-ufs-match-android-z
+
+
+<a id="lore-2026-12-11-ufs-qcom-multi-gear-v3"></a>
+### lore-2026-12-11-ufs-qcom-multi-gear-v3
+
+Date
+: 2026-12-11
+
+Brief
+: lore: ufs-qcom specified gear support for multi gear scaling v3 (Goriparthi, 3 patches, 2026-12-09); MCQ v4 not ours
+
+Question
+: What new lore threads touch our watched subjects since 2026-12-09?
+
+Found
+: [PATCH v3 0/3] ufs-qcom: Add specified gear support for multi gear scaling (Giri Prasad Goriparthi, 2026-12-09), reviewed by sashiko-bot. Bears on the gear ufs-match-android picks; not looked at, not tried. Other matches (IPA v2.x for MSM8953/8996, qcom clk pull for v7.5, ufs MCQ v4) are not ours. Fuel gauge v1 already recorded.
+
+Sources
+: https://lore.kernel.org/all/?q=s:ufs-qcom+d:20261209..&x=A
+
+About
+: walleye-ufs-match-android-z
