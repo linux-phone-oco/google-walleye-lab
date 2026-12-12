@@ -14575,3 +14575,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-12-walleye-builder-install-android-landed-with-its"></a>
+### walleye-builder: [install.android] landed with its steps plan check
+
+Entry date
+: 2026-12-12
+
+Done
+: Item walleye-install-android-table done: branch builder/install-android-table rebased on main (osfact 0.41.0), device.toml's schema line moved to lpoco-lab 0.60.5 by hand on orchestration's word (docs #1336; rhizoid has no edge for that line, item device-toml-schema-line-moved-by-rhizoid), the table, tools/walleye-proven-image's steps check (a plan and its dry run pass only as the reviewed ones, after the programmer review) and proven-4-lease's steps_plan row landed. osfact 0.41.0 packed the same plan and dry run words as the 0.40.0 capture.
+
+Considered
+: A new capture under 0.41.0: not needed, the words and both image sums are equal.
+
+Rejected
+: An allow-list of commands and words for the dry run (the first cut): the review showed lines and arguments it never read.
+
+About
+: walleye-bootimage

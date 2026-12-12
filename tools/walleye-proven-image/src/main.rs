@@ -12,7 +12,7 @@ use read::{Found, Lab};
 type Check = (&'static str, fn(&Lab) -> Found);
 
 /// The image's checks, in the order they are said. Each stands alone: one that fails does not stop the next.
-const CHECKS: [Check; 11] = [
+const CHECKS: [Check; 12] = [
     (
         "the image is declared on its tag of the list proven",
         read::declared,
@@ -56,6 +56,10 @@ const CHECKS: [Check; 11] = [
     (
         "the first run's plan boots from memory and writes nothing",
         read::plan_writes_nothing,
+    ),
+    (
+        "the plan of the declared steps writes the spare slot's system and boot and nothing else",
+        read::steps_plan_writes_the_spare_slot_only,
     ),
 ];
 
