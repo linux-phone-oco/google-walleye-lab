@@ -5,7 +5,8 @@
 //! proven plus the part's topics, tagged int/walleye/proven/v7.3/N; the root is the proven parts, each with
 //! the run that proved it, plus that ONE part, which its composition calls `unproven` (lab-tools
 //! health/suite/checks/base/96-composed-base.sh reads the file and fails two). The lab names the part an
-//! image brings up as `unproven_part` in its row of tests/host/proven-images.toml; a list entry still `trying` is one of its topics.
+//! image brings up as `unproven_part` in its row of tests/host/proven-images.toml, with the part's kernel `topics`: entries of the list, `trying`
+//! until a run proves the kernel half and known-good by that run after, while the root part stays unproven.
 //!
 //! The UFS part's own facts are the unit [`ufs`]: the purge guard (topic/ufs-match-android) and a root and a
 //! first-run plan that write nothing to the card (the author's stage go, item
@@ -26,6 +27,8 @@ pub struct Image {
     pub number: u32,
     /// The root part this image brings up, when it brings one.
     pub unproven_part: Option<String>,
+    /// The kernel topics of that part, as its row of [`TOLD`] names them.
+    pub part_topics: Vec<String>,
 }
 
 fn text_of<'a>(t: &'a Table, key: &str) -> Option<&'a str> {
@@ -88,6 +91,15 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         sha256: sha256.to_string(),
         number,
         unproven_part: told_of(told, name, "unproven_part"),
+        part_topics: told
+            .get(name)
+            .and_then(|row| row.get("topics"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_string)
+            .collect(),
     })
 }
 
@@ -122,13 +134,26 @@ pub fn proven_parts(manifest: &Table) -> Vec<(String, String)> {
 /// One entry of `[lists.proven]`.
 #[derive(Debug, PartialEq)]
 pub enum Entry {
-    /// Known-good: the commit a run proved.
-    Proven { branch: String, commit: String },
+    /// Known-good: the commit a run proved, and that run (a research row's id, or several).
+    Proven {
+        branch: String,
+        commit: String,
+        run: String,
+    },
     /// Still trying: a topic of the part being brought up, at its branch's tip.
     Trying { branch: String },
 }
 
-/// The entries of `[lists.proven]` in kernel/topics.toml; a known-good entry without its commit is refused.
+impl Entry {
+    pub fn branch(&self) -> &str {
+        match self {
+            Entry::Proven { branch, .. } | Entry::Trying { branch } => branch,
+        }
+    }
+}
+
+/// The entries of `[lists.proven]` in kernel/topics.toml; a known-good entry without its commit or without
+/// the run that proved it is refused.
 pub fn proven_list(lists: &Table) -> Result<Vec<Entry>, String> {
     let entries = lists
         .get("lists")
@@ -136,53 +161,119 @@ pub fn proven_list(lists: &Table) -> Result<Vec<Entry>, String> {
         .and_then(|p| p.get("entries"))
         .and_then(Value::as_array)
         .ok_or("kernel/topics.toml has no [[lists.proven.entries]]")?;
-    entries
+    // a value that is there and empty says nothing: it is read as absent
+    fn said<'a>(e: &'a Table, key: &str) -> Option<&'a str> {
+        text_of(e, key).filter(|v| !v.trim().is_empty())
+    }
+    let list: Vec<Entry> = entries
         .iter()
         .filter_map(Value::as_table)
         .map(|e| {
-            let branch = text_of(e, "branch")
+            let branch = said(e, "branch")
                 .ok_or("an entry of [lists.proven] has no branch")?
                 .to_string();
-            match (text_of(e, "state"), text_of(e, "tested_commit")) {
-                (Some("known-good"), Some(c)) => Ok(Entry::Proven {
+            let (state, commit, run) = (
+                said(e, "state"),
+                text_of(e, "tested_commit"),
+                text_of(e, "test_run"),
+            );
+            if commit.is_some_and(|c| c.trim().is_empty()) || run.is_some_and(|r| r.trim().is_empty()) {
+                return Err(format!(
+                    "{branch}: an empty tested_commit or test_run names no commit and no run"
+                ));
+            }
+            match (state, commit, run) {
+                (Some("known-good"), Some(c), Some(r)) => Ok(Entry::Proven {
                     branch,
                     commit: c.to_string(),
+                    run: r.to_string(),
                 }),
-                (Some("trying"), None) => Ok(Entry::Trying { branch }),
-                (state, commit) => Err(format!(
-                    "{branch}: state {state:?} with tested_commit {commit:?} is neither known-good with its commit nor trying"
+                (Some("trying"), None, None) => Ok(Entry::Trying { branch }),
+                _ => Err(format!(
+                    "{branch}: state {state:?} with tested_commit {commit:?} and test_run {run:?} is neither known-good with its commit and its run nor trying"
                 )),
             }
         })
-        .collect()
+        .collect::<Result<_, String>>()?;
+    match twice(list.iter().map(Entry::branch)) {
+        Some(branch) => Err(format!("{branch} is an entry of [lists.proven] twice")),
+        None => Ok(list),
+    }
 }
 
-/// The trying entries are the unproven part's topics: an image that brings a part up has some, one that
-/// brings none has none.
-pub fn trying_fits(image: &Image, list: &[Entry]) -> Result<String, String> {
-    let trying: Vec<&str> = list
+/// The first name that comes a second time.
+fn twice<'a>(names: impl Iterator<Item = &'a str>) -> Option<&'a str> {
+    let mut seen = Vec::new();
+    names.into_iter().find(|n| {
+        let again = seen.contains(n);
+        seen.push(*n);
+        again
+    })
+}
+
+/// The kernel topics of the image's unproven part are the ones its row of [`TOLD`] names: each is an entry
+/// of the list, trying until a run proves the kernel half or known-good by that run - the root part stays
+/// the image's unproven one either way, as its packed composition says. No other entry is trying, and an
+/// image that brings no part up names no topics. A named topic that is known-good is only checked to be an
+/// entry of the list: which known-good entries are a part's is the row's word, read by no other check.
+pub fn part_topics_fit(image: &Image, list: &[Entry]) -> Result<String, String> {
+    let stray: Vec<&str> = list
         .iter()
-        .filter_map(|e| match e {
-            Entry::Trying { branch } => Some(branch.as_str()),
-            Entry::Proven { .. } => None,
-        })
+        .filter(|e| matches!(e, Entry::Trying { .. }))
+        .map(Entry::branch)
+        .filter(|b| !image.part_topics.iter().any(|t| t == b))
         .collect();
-    match (&image.unproven_part, trying.is_empty()) {
-        (Some(part), false) => Ok(format!(
-            "the unproven part {part} is the trying topics {}",
-            trying.join(", ")
-        )),
-        (None, true) => Ok("no unproven part and no trying topic".to_string()),
-        (Some(part), true) => Err(format!(
-            "{} brings up {part}, but [lists.proven] has no trying topic",
+    let Some(part) = &image.unproven_part else {
+        return if !image.part_topics.is_empty() {
+            Err(format!(
+                "{}'s row in {TOLD} names topics but no unproven_part",
+                image.name
+            ))
+        } else if !stray.is_empty() {
+            Err(format!(
+                "[lists.proven] has trying topics ({}), but {} has no unproven_part in {TOLD}",
+                stray.join(", "),
+                image.name
+            ))
+        } else {
+            Ok("no unproven part and no trying topic".to_string())
+        };
+    };
+    if image.part_topics.is_empty() {
+        return Err(format!(
+            "{} brings up {part}, but its row in {TOLD} names no topics",
             image.name
-        )),
-        (None, false) => Err(format!(
-            "[lists.proven] has trying topics ({}), but {} has no unproven_part in tests/host/proven-images.toml",
-            trying.join(", "),
-            image.name
-        )),
+        ));
     }
+    if let Some(topic) = twice(image.part_topics.iter().map(String::as_str)) {
+        return Err(format!(
+            "{}'s row in {TOLD} names the topic {topic} twice",
+            image.name
+        ));
+    }
+    if !stray.is_empty() {
+        return Err(format!(
+            "[lists.proven] has trying topics ({}) that {}'s row in {TOLD} does not name as its part's",
+            stray.join(", "),
+            image.name
+        ));
+    }
+    let stands: Vec<String> = image
+        .part_topics
+        .iter()
+        .map(|topic| match list.iter().find(|e| e.branch() == topic) {
+            Some(Entry::Proven { run, .. }) => Ok(format!("{topic} (known-good by {run})")),
+            Some(Entry::Trying { .. }) => Ok(format!("{topic} (trying)")),
+            None => Err(format!(
+                "{topic} is not an entry of [lists.proven], but {}'s row in {TOLD} names it a topic of {part}",
+                image.name
+            )),
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(format!(
+        "the unproven part {part} has the topics {}",
+        stands.join(", ")
+    ))
 }
 
 /// The root's composition file says the image's tag, every proven part with its run, and the unproven part

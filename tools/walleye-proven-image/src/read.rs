@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use toml::{Table, Value};
 use walleye_proven_image::{
-    apk_version, composition_is, image, proven_list, proven_parts, release_in, told_of,
-    trying_fits, ufs, Entry, Image, TOLD,
+    apk_version, composition_is, image, part_topics_fit, proven_list, proven_parts, release_in,
+    told_of, ufs, Entry, Image, TOLD,
 };
 
 /// What one check found.
@@ -188,9 +188,10 @@ impl Lab {
             .image
             .as_ref()
             .is_ok_and(|i| i.unproven_part.as_deref() == Some(ufs::PART));
-        let topic = self.list.as_ref().is_ok_and(|l| {
-            l.iter().any(|e| matches!(e, Entry::Trying { branch } | Entry::Proven { branch, .. } if branch == "topic/ufs-match-android"))
-        });
+        let topic = self
+            .list
+            .as_ref()
+            .is_ok_and(|l| l.iter().any(|e| e.branch() == "topic/ufs-match-android"));
         part || topic
     }
 
@@ -228,7 +229,7 @@ pub fn declared(lab: &Lab) -> Found {
     let image = need!(lab.image());
     let list = need!(lab.list());
     Found::of(
-        trying_fits(image, list)
+        part_topics_fit(image, list)
             .map(|said| format!("{} on {}; {said}", image.name, image.kernel_tag)),
     )
 }
@@ -238,7 +239,7 @@ pub fn tag_holds_every_topic(lab: &Lab) -> Found {
     let list = need!(lab.list());
     for entry in list {
         let (branch, commit) = match entry {
-            Entry::Proven { branch, commit } => (branch, commit),
+            Entry::Proven { branch, commit, .. } => (branch, commit),
             Entry::Trying { branch } => (branch, branch),
         };
         if said(
@@ -254,9 +255,14 @@ pub fn tag_holds_every_topic(lab: &Lab) -> Found {
             ));
         }
     }
+    let proven = list
+        .iter()
+        .filter(|e| matches!(e, Entry::Proven { .. }))
+        .count();
     Found::Ok(format!(
-        "{} entries, each proven commit and each trying topic's tip, in {}",
+        "{} entries: {proven} proven commits and {} trying topics' tips, each in {}",
         list.len(),
+        list.len() - proven,
         image.kernel_tag
     ))
 }

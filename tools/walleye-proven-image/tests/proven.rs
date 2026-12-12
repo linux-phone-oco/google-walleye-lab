@@ -12,8 +12,8 @@ use std::fs;
 use std::path::PathBuf;
 use toml::Table;
 use walleye_proven_image::{
-    apk_version, composition_is, image, proven_list, proven_parts, release_in, trying_fits, ufs,
-    Entry,
+    apk_version, composition_is, image, part_topics_fit, proven_list, proven_parts, release_in,
+    ufs, Entry,
 };
 
 fn lab(path: &str) -> String {
@@ -23,8 +23,12 @@ fn lab(path: &str) -> String {
     fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
+fn told_text() -> String {
+    lab(walleye_proven_image::TOLD)
+}
+
 fn told() -> Table {
-    table(&lab(walleye_proven_image::TOLD))
+    table(&told_text())
 }
 
 fn table(text: &str) -> Table {
@@ -57,44 +61,147 @@ fn an_image_whose_layer_tag_is_another_is_refused() {
     assert!(image(&table(&lab("device.toml")), &told(), "proven-3").is_err());
 }
 
+/// Keeper run 35's research row (step 1 of the UFS stage: the composed base with UFS read from RAM).
+const RUN_35: &str = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base";
+
+/// The two UFS topics are known-good by run 35, each at the commit the tag /4 merged: the second parents of
+/// the tag's two last merges, `git log --first-parent --format='%p | %s' v7.3..int/walleye/proven/v7.3/4`
+/// in the kernel clone (95c321bd73df: a0fa20ce4b45 d0b0b5fe91ac, merge topic/ufs-match-android;
+/// 1beffe6e1dd8: 95c321bd73df f8202bcac426, merge topic/walleye-ufs), read 2026-12-12.
 #[test]
-fn the_list_has_eight_proven_topics_and_the_two_ufs_topics_trying() {
+fn the_list_has_ten_proven_topics_and_the_ufs_topics_known_good_by_run_35() {
     let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
-    let trying: Vec<&Entry> = list
-        .iter()
-        .filter(|e| matches!(e, Entry::Trying { .. }))
-        .collect();
-    assert_eq!(list.len() - trying.len(), 8);
+    assert_eq!(list.len(), 10);
+    assert!(list.iter().all(|e| matches!(e, Entry::Proven { .. })));
     assert_eq!(
-        trying,
+        list[8..],
         [
-            &Entry::Trying {
-                branch: "topic/ufs-match-android".into()
+            Entry::Proven {
+                branch: "topic/ufs-match-android".into(),
+                commit: "d0b0b5fe91ac".into(),
+                run: RUN_35.into(),
             },
-            &Entry::Trying {
-                branch: "topic/walleye-ufs".into()
+            Entry::Proven {
+                branch: "topic/walleye-ufs".into(),
+                commit: "f8202bcac426".into(),
+                run: RUN_35.into(),
             }
         ]
     );
-    let i = image(&table(&lab("device.toml")), &told(), "proven-4").unwrap();
-    assert!(trying_fits(&i, &list).is_ok());
+    // the root part stays the image's one unproven part: its topics are named, and known-good fits
+    for name in ["proven-4", "proven-4-lease"] {
+        let i = image(&table(&lab("device.toml")), &told(), name).unwrap();
+        assert_eq!(
+            i.part_topics,
+            ["topic/ufs-match-android", "topic/walleye-ufs"]
+        );
+        let said = part_topics_fit(&i, &list).unwrap();
+        assert!(
+            said.contains(&format!("topic/walleye-ufs (known-good by {RUN_35})")),
+            "{said}"
+        );
+    }
+}
+
+/// The lab's list with one entry set back to trying: its state changed, its run and commit taken away.
+fn list_with_trying(branch: &str) -> Vec<Entry> {
+    let mut lists = table(&lab("kernel/topics.toml"));
+    let entries = lists["lists"]["proven"]["entries"]
+        .as_array_mut()
+        .expect("entries");
+    let entry = entries
+        .iter_mut()
+        .filter_map(|e| e.as_table_mut())
+        .find(|e| e["branch"].as_str() == Some(branch))
+        .expect("the entry");
+    entry.insert("state".into(), "trying".into());
+    entry.remove("test_run");
+    entry.remove("tested_commit");
+    proven_list(&lists).unwrap()
 }
 
 #[test]
-fn trying_topics_without_a_declared_part_and_a_part_without_topics_are_refused() {
+fn a_parts_topic_still_trying_fits_and_another_trying_topic_is_refused() {
+    let i = image(&table(&lab("device.toml")), &told(), "proven-4").unwrap();
+    let said = part_topics_fit(&i, &list_with_trying("topic/walleye-ufs")).unwrap();
+    assert!(said.contains("topic/walleye-ufs (trying)"), "{said}");
+    let e = part_topics_fit(&i, &list_with_trying("topic/walleye-touch")).unwrap_err();
+    assert!(
+        e.contains("topic/walleye-touch") && e.contains("does not name as its part's"),
+        "{e}"
+    );
+}
+
+#[test]
+fn a_part_without_topics_a_topic_off_the_list_and_topics_without_a_part_are_refused() {
     let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
-    let i = image(&table(&lab("device.toml")), &Table::new(), "proven-4").unwrap();
-    assert!(trying_fits(&i, &list)
+    let manifest = table(&lab("device.toml"));
+    let no_topics = told_text().replace(
+        "topics = [\"topic/ufs-match-android\", \"topic/walleye-ufs\"]",
+        "topics = []",
+    );
+    let i = image(&manifest, &table(&no_topics), "proven-4").unwrap();
+    assert!(part_topics_fit(&i, &list)
+        .unwrap_err()
+        .contains("names no topics"));
+    let off_list = told_text().replace("\"topic/walleye-ufs\"]", "\"topic/walleye-nfc\"]");
+    let i = image(&manifest, &table(&off_list), "proven-4").unwrap();
+    assert!(part_topics_fit(&i, &list)
+        .unwrap_err()
+        .contains("topic/walleye-nfc is not an entry of [lists.proven]"));
+    let no_part = told_text().replace("unproven_part = \"ufs\"", "note = \"ufs\"");
+    let i = image(&manifest, &table(&no_part), "proven-4").unwrap();
+    assert!(part_topics_fit(&i, &list)
+        .unwrap_err()
+        .contains("names topics but no unproven_part"));
+    // an image with no row at all brings nothing up: it fits a list with nothing trying, and no other
+    let i = image(&manifest, &Table::new(), "proven-4").unwrap();
+    assert!(part_topics_fit(&i, &list).is_ok());
+    assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-ufs"))
         .unwrap_err()
         .contains("has no unproven_part"));
-    let proven_only: Vec<Entry> = list
-        .into_iter()
-        .filter(|e| matches!(e, Entry::Proven { .. }))
-        .collect();
-    let i = image(&table(&lab("device.toml")), &told(), "proven-4").unwrap();
-    assert!(trying_fits(&i, &proven_only)
+}
+
+#[test]
+fn an_empty_run_an_entry_twice_and_a_topic_named_twice_are_refused() {
+    let real = lab("kernel/topics.toml");
+    let empty = real.replacen(&format!("test_run = \"{RUN_35}\""), "test_run = \"\"", 1);
+    assert!(proven_list(&table(&empty))
         .unwrap_err()
-        .contains("no trying topic"));
+        .contains("topic/ufs-match-android: an empty tested_commit or test_run"));
+    // the review's case: a known-good topic entered once more as trying, which the row would name
+    let again = format!(
+        "{real}\n[[lists.proven.entries]]\nbranch = \"topic/walleye-ufs\"\nstate = \"trying\"\n"
+    );
+    assert!(proven_list(&table(&again))
+        .unwrap_err()
+        .contains("topic/walleye-ufs is an entry of [lists.proven] twice"));
+    let named_twice = told_text().replacen(
+        "[\"topic/ufs-match-android\", \"topic/walleye-ufs\"]",
+        "[\"topic/walleye-ufs\", \"topic/walleye-ufs\"]",
+        1,
+    );
+    let i = image(
+        &table(&lab("device.toml")),
+        &table(&named_twice),
+        "proven-4",
+    )
+    .unwrap();
+    let list = proven_list(&table(&real)).unwrap();
+    assert!(part_topics_fit(&i, &list)
+        .unwrap_err()
+        .contains("names the topic topic/walleye-ufs twice"));
+}
+
+#[test]
+fn a_known_good_entry_without_its_run_is_refused() {
+    let no_run = lab("kernel/topics.toml").replacen(&format!("test_run = \"{RUN_35}\"\n"), "", 1);
+    assert_ne!(no_run, lab("kernel/topics.toml"));
+    let e = proven_list(&table(&no_run)).unwrap_err();
+    assert!(
+        e.contains("topic/ufs-match-android") && e.contains("test_run"),
+        "{e}"
+    );
 }
 
 #[test]
