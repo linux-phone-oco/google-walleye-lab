@@ -426,3 +426,35 @@ fn a_variant_of_the_tags_image_is_read_and_another_number_is_refused() {
         );
     }
 }
+
+#[test]
+fn a_root_packed_before_the_check_changed_is_held_to_its_copy_and_the_part_carries_the_labs() {
+    let manifest = table(&lab("device.toml"));
+    // proven-4's and its variant's roots were run on the phone (runs 35, 36) with the check as it was:
+    // each row names that copy, which is not the lab's check of today
+    for name in ["proven-4", "proven-4-lease"] {
+        let i = image(&manifest, &told(), name).unwrap();
+        let held = ufs::check_of(&i);
+        assert_eq!(
+            held,
+            format!("{P4}/ufs-sustained-read.sh.as-packed"),
+            "{name}"
+        );
+        assert_ne!(lab(held), lab(ufs::CHECK_IN_LAB), "{name}");
+    }
+    // a row without the line holds its root to the lab's check
+    let mut untold = told();
+    untold["proven-4"]
+        .as_table_mut()
+        .unwrap()
+        .remove("check_as_packed");
+    let i = image(&manifest, &untold, "proven-4").unwrap();
+    assert_eq!(ufs::check_of(&i), ufs::CHECK_IN_LAB);
+    // the next root is packed from the part: its copy is the lab's check, byte for byte
+    let part = table(&lab("parts/ufs.toml"));
+    let content = part["file"][0]["content"].as_str().unwrap();
+    assert_eq!(
+        content.strip_prefix('\n').unwrap_or(content),
+        lab(ufs::CHECK_IN_LAB)
+    );
+}

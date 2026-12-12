@@ -7,8 +7,10 @@
 unproven_part = "ufs"   # parts/ufs.toml, named to the pack with --with ufs: the root part, unproven in the packed composition until the stage ends
 topics = ["topic/ufs-match-android", "topic/walleye-ufs"]   # the part's kernel topics, entries of [lists.proven] in kernel/topics.toml: trying until a run proves the kernel half, then known-good by that run (run 35); no other entry may be trying
 plan = "research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml"   # the stage's step 1 (item walleye-ufs-on-the-base-stage-go): from memory, the card read and never written
+check_as_packed = "research/walleye-bootimage/2026-12-03-proven-4/ufs-sustained-read.sh.as-packed"   # the part's check as this root was packed with it (the lab's file until item walleye-ufs-sustained-read-has-a-deadline gave it a deadline of its own): the root, run on the phone, is held to this copy and not repacked; a root packed since holds tests/health/base/ufs-sustained-read.sh and its row has no such line
 
 [proven-4-lease]
 unproven_part = "ufs"   # as proven-4: its root is the same composition; what this image itself brings is its ramdisk's petter (device.toml [images.proven-4-lease]), which no root part names
 topics = ["topic/ufs-match-android", "topic/walleye-ufs"]   # as proven-4: the same kernel
 plan = "research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml"   # the lease's keeper run (item walleye-ram-boot-held-by-a-host-lease): from memory, the root read past the 180 s window, then left to fall back when the plan's renewals end
+check_as_packed = "research/walleye-bootimage/2026-12-03-proven-4/ufs-sustained-read.sh.as-packed"   # the part's check as this root was packed with it (the lab's file until item walleye-ufs-sustained-read-has-a-deadline gave it a deadline of its own): the root, run on the phone, is held to this copy and not repacked; a root packed since holds tests/health/base/ufs-sustained-read.sh and its row has no such line

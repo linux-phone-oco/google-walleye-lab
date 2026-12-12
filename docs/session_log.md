@@ -14533,3 +14533,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-12-walleye-builder-the-sustained-read-check-has-a"></a>
+### walleye-builder: the sustained-read check has a deadline of its own
+
+Entry date
+: 2026-12-12
+
+Done
+: Item walleye-ufs-sustained-read-has-a-deadline, the builder's next piece after step 2 was found waiting. Test first: tools/walleye-proven-image/tests/ufs_check.rs runs the lab's check on the host with a made-up dd; on the old wait a read that never returns held the check 60.0 s (its `timeout 60`), and two runs side by side shared /tmp/ramp.rc. The check now has a deadline of its own per step (60 s; run 35's longest step took 4 s): past it the MiB read is taken from the dd's /proc/PID/io (rchar), the dd is killed, the step fails as a timeout and the check never waits on it; the reader's output goes to /dev/null, so a dd that cannot be killed holds neither the check nor the suite's report; the run's pid and status files are in a folder of its own beside the log, moved and removed at the end. parts/ufs.toml carries the same bytes (a test holds them equal). proven-4's and proven-4-lease's roots, run on the phone with the check as it was, are not repacked: their rows of tests/host/proven-images.toml name that copy (check_as_packed) and walleye-proven-image holds each root to it; both pass --strict on the lab, 11 of 11. The programmer review found seven things, all taken: a step ending inside the last second was called a timeout; a late-dying dd could write into the next run's status file; the pid file in /tmp was trusted by a root kill; a deadline that is no number removed the deadline; the kill was not asserted; no test of a later step; the deadline fired up to a second early. Each fix has its test, seen failing; 25 runs of the six tests pass; the check gives the same three lines under Alpine 3.24's busybox. No phone touched, no root packed.
+
+Considered
+: Repacking proven-4's and proven-4-lease's roots so they hold the new check; comparing a packed root to a sha256 instead of a kept copy.
+
+Rejected
+: A repack: those roots are what runs 35 and 36 proved, a new root under the same image name is another root. A sha256: a kept copy is read by a person and needs no hashing in the tool. Not tested: a dd that SIGKILL cannot end (no host can make one), and rc=0 after a 3 s silence (the older line, unchanged); read::root_reads_never_writes runs only on the lab with --strict, CI has no built root.
+
+About
+: walleye-bootimage

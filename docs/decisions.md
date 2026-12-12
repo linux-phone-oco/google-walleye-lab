@@ -5988,3 +5988,31 @@ Research
 
 Tracked by
 : walleye-ufs-step-2-prepared
+
+
+<a id="2026-12-12-a-root-run-on-the-phone-is-held-to-its-part-s"></a>
+### 2026-12-12-a-root-run-on-the-phone-is-held-to-its-part-s
+
+Date
+: 2026-12-12
+
+Brief
+: A root run on the phone is held to its part's check as packed (check_as_packed in proven-images.toml), not repacked, when the lab's check changes
+
+Decision
+: When a part's check changes after a proven-N root holding it was run on the phone, that root is not repacked: its row of tests/host/proven-images.toml names a kept copy of the check as packed (check_as_packed, a file in the image's research folder) and tools/walleye-proven-image holds the root to that copy byte for byte. A root packed since holds the lab's check and its row has no such line; the part's copy equals the lab's check by a test.
+
+Why
+: walleye-proven-image compared every UFS root's check to the lab's file, so a change of the check failed --strict for proven-4 and proven-4-lease, the pre-run check of images runs 35 and 36 proved. Those roots' sha256 are what the runs and plans name.
+
+Rejected
+: Repacking the two roots (another root under a proven name); a sha256 pin (unreadable, needs hashing in the tool); waiting with the check's fix until the next root is packed (the fix then depends on someone remembering it).
+
+About
+: walleye-bootimage
+
+Scope
+: walleye lane
+
+Tracked by
+: walleye-ufs-sustained-read-has-a-deadline

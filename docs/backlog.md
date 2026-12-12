@@ -19478,10 +19478,10 @@ Proof
 ### tests/health/base/ufs-sustained-read.sh bounds its dd with a deadline of its own and reports a timeout as a fail line
 
 Status
-: open
+: done
 
 Note
-: From walleye's builder 2026-12-03 (#1864): the check waits on its dd with no deadline, so a read that hangs leaves no report at all. Changing it means a repack (new root sha) - after step 1 is judged, not before.
+: From walleye's builder 2026-12-03 (#1864): the check waits on its dd with no deadline, so a read that hangs leaves no report at all. Changing it means a repack (new root sha) - after step 1 is judged, not before. 2026-12-12 (walleye-builder): done - the check has a deadline of its own per step (60 s), proven by tools/walleye-proven-image/tests/ufs_check.rs (seen failing first: the old wait held 60 s); parts/ufs.toml carries it, so the next root packed holds it - read there by walleye-proven-image, whose row for that image has no check_as_packed. proven-4 and proven-4-lease keep the check as packed (decision 2026-12-12, check_as_packed).
 
 About
 : walleye-bootimage

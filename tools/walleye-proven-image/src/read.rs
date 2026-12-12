@@ -475,13 +475,12 @@ pub fn root_reads_never_writes(lab: &Lab) -> Found {
         return Found::Ok("the image does not bring the UFS part up: nothing to read".to_string());
     }
     Found::of((|| {
-        let check = fs::read_to_string(lab.dir.join(ufs::CHECK_IN_LAB))
-            .map_err(|e| format!("{}: {e}", ufs::CHECK_IN_LAB))?;
+        let held = ufs::check_of(image);
+        let check = fs::read_to_string(lab.dir.join(held)).map_err(|e| format!("{held}: {e}"))?;
         if lab.root_file(ufs::CHECK_IN_ROOT)? != check {
             return Err(format!(
-                "the root's /{} is not {} byte for byte",
-                ufs::CHECK_IN_ROOT,
-                ufs::CHECK_IN_LAB
+                "the root's /{} is not {held} byte for byte",
+                ufs::CHECK_IN_ROOT
             ));
         }
         let part = table(&lab.dir.join("parts/ufs.toml"))?;
