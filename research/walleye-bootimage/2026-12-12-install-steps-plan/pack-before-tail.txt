@@ -1,0 +1,3 @@
+install plan: /home/mll/.cache/agent-build/2a34c6/iat/before/install.toml
+install: osfact install now --plan /home/mll/.cache/agent-build/2a34c6/iat/before/install.toml
+declared steps plan: none (the declaration declares [[install.step]] and no [install.android] (where an image is staged, the partitions by name, the waits): the steps are read and not carried out)

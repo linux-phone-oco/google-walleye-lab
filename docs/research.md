@@ -12464,3 +12464,25 @@ Not known yet: whether the ramdisk's busybox mount carries overlay options as gi
 
 About
 : walleye-bootimage
+
+
+<a id="install-steps-plan-read"></a>
+### install-steps-plan-read
+
+Date
+: 2026-12-12
+
+Brief
+: With [install.android], osfact 0.40.0 packs walleye's install-steps.toml (system_{other}, boot_{other}, activate {other}); device.toml's schema pin lpoco-lab 0.60.0 refuses the table, 0.60.5 reads it
+
+Question
+: Does osfact 0.40.0 pack a steps plan from walleye's device.toml once it declares [install.android], what does the plan write, and can the table land on today's pins?
+
+Found
+: Read on main 8895d7b4 with osfact 0.40.0, proven-4-lease's built parts, --with ufs --image proven-4-lease; no phone touched. Without the table the pack says 'declared steps plan: none'. With [install.android] (stage /data/local/tmp and by_name /dev/block/by-name from the proven write's procedure table; wait 240 = [boot] back_wait; write_wait 600, a bound - the 2026-11-22 write's time was not kept: not known yet) it writes install-steps.toml: three slot steps (rootfs to system_{other} by android-dd, boot to boot_{other} by fastboot, activate {other}), boot image 9cc8c10a (the declared proven-4-lease), way back fastboot reboot. Its dry run (status 0) reads the slot two ways before any write, reads each write back by sha256, sets the slot back before the restart, and names 13 adb/fastboot commands, none an erase, a format or a mark of success. The check is built (walleye-proven-image: steps module, 9 tests on the captured text with mutants, a twelfth check through steps_plan of proven-images.toml; proven-4-lease --strict passes 12 of 12) but NOT LANDED: bin/check-device-toml.sh fails, lpoco-lab 0.60.0 (the release device.toml's first line pins) refuses 'unknown field android'; 0.60.1 and 0.60.3 refuse it too, 0.60.5 reads the file. The change waits, pushed, on branch builder/install-android-table for the mover's lpoco-lab bump. Seen on the way: --pins of the 2026-12-04 pack is refused by apk today (Alpine moved past its versions), so rootfs 9693053f cannot be packed again from the repositories; two packs minutes apart gave two roots (2fa79876, 8b06d486) because a package of ours moved (usr/bin/console-scale), so step 2's root is named by its own pack's sha with that pack's packages file kept as its pin.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-12-install-steps-plan/

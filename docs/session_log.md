@@ -14554,3 +14554,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-12-walleye-builder-the-install-steps-plan-packs-and"></a>
+### walleye-builder: the install steps plan packs and is checked; landing waits on the lpoco-lab pin
+
+Entry date
+: 2026-12-12
+
+Done
+: Item walleye-install-android-table: [install.android] added to device.toml, packed with osfact 0.40.0 (install-steps.toml and its dry run captured, research install-steps-plan-read), a Rust check of the plan and the dry run added to tools/walleye-proven-image with mutant cases. Landed: the research folder and these records. Not landed: the table, the tool change and proven-4-lease's steps_plan row, pushed on branch builder/install-android-table - the pinned lpoco-lab 0.60.0 refuses the table.
+
+Considered
+: Putting the check in its own tool; it went into walleye-proven-image, which already reads an image's plans and is read with --strict before a run.
+
+Rejected
+: Moving device.toml's lpoco-lab pin by hand so the table lands: pins move by the mover's bump. Landing the tool without the table: its tests start from device.toml's table.
+
+About
+: walleye-bootimage

@@ -1,0 +1,6 @@
+root image: gzip of /home/mll/.cache/agent-build/2a34c6/iat/after/work/tree-1.tar to /home/mll/.cache/agent-build/2a34c6/iat/after/root.tar.gz
+root.tar.gz sha256 6d8bec421deb5af0fd3ea2102588ceca0ae5723cf2c5527f255c1b6cc71c9577
+install plan: /home/mll/.cache/agent-build/2a34c6/iat/after/install.toml
+install: osfact install now --plan /home/mll/.cache/agent-build/2a34c6/iat/after/install.toml
+declared steps plan: /home/mll/.cache/agent-build/2a34c6/iat/after/install-steps.toml
+install the declared steps: osfact install now --plan /home/mll/.cache/agent-build/2a34c6/iat/after/install-steps.toml
