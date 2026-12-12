@@ -29,6 +29,9 @@ pub struct Image {
     pub unproven_part: Option<String>,
     /// The kernel topics of that part, as its row of [`TOLD`] names them.
     pub part_topics: Vec<String>,
+    /// The part's check as this image's root was packed with it, a file of the lab its row of [`TOLD`]
+    /// names (`check_as_packed`) once the lab's check has changed since; none while the root holds the lab's.
+    pub check_as_packed: Option<String>,
 }
 
 fn text_of<'a>(t: &'a Table, key: &str) -> Option<&'a str> {
@@ -100,6 +103,7 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
             .filter_map(Value::as_str)
             .map(str::to_string)
             .collect(),
+        check_as_packed: told_of(told, name, "check_as_packed"),
     })
 }
 
@@ -346,6 +350,13 @@ pub mod ufs {
     /// The file the part places in the root and the lab's check it must equal.
     pub const CHECK_IN_ROOT: &str = "usr/lib/lpoco-health/device/base/ufs-sustained-read.sh";
     pub const CHECK_IN_LAB: &str = "tests/health/base/ufs-sustained-read.sh";
+
+    /// The lab's file an image's root must hold as its check, byte for byte: the lab's check, or - for a
+    /// root packed before that check changed - the copy kept as it was packed. A root already run on the
+    /// phone is not repacked for a later change of the check; the next root carries it.
+    pub fn check_of(image: &super::Image) -> &str {
+        image.check_as_packed.as_deref().unwrap_or(CHECK_IN_LAB)
+    }
     /// The first lpoco-health whose rc-status read is right for a oneshot (lab-tools #763): step 1 reads it.
     pub const HEALTH_AT_LEAST: [u32; 3] = [0, 59, 40];
     /// The warning ufshcd_purge_refused prints when it refuses (its format string, after `%s: `).
