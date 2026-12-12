@@ -19555,34 +19555,6 @@ Rank
 : 11
 
 
-<a id="walleye-ufs-step-2-prepared"></a>
-### UFS step 2 prepared as one command: proven-4's composed root written to system_other and boot to boot_other by the rw-write procedure, a one-off try falling back by itself; dry run and every safe part run first
-
-Status
-: open
-
-Note
-: Step 2's check also reads /sys/devices/platform/soc/1da4000.ufshc/rpm_lvl, spm_lvl and power/runtime_status after an idle period (research walleye-ufs-qcom-phy-link-active-not-relevant: expected 3 and 3; whether Hibern8 suspend with the PHY off resumes cleanly on MSM8998 is not known yet). The lease (#1890) lets the keeper read them live. The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read.
-
-Blocked by
-: walleye-ufs-topics-known-good-run-35
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-03
-
-Needs
-: build
-
-Proof
-: procedures/rw-write-on-the-pixel-2.rs (or osfact's install plan) on proven-4: dry run passes; host tests show it writes only system_other and boot_other, never bootloader partitions, GPT, erase or purge, and never marks the slot successful; the attended step is one command
-
-Rank
-: 8
-
-
 <a id="walleye-ram-boot-held-by-a-host-lease"></a>
 ### A RAM boot of the composed base is held by a lease the host renews over usb0, not a fixed 180 s: the keeper reads the live system, and a quiet host or the hard limit still falls back to Android by itself
 
@@ -19806,3 +19778,53 @@ Proof
 
 Rank
 : 7
+
+
+<a id="walleye-ufs-step-2-prepared"></a>
+### UFS step 2 prepared as one command: proven-4's composed root written to system_other and boot to boot_other by the rw-write procedure, a one-off try falling back by itself; dry run and every safe part run first
+
+Status
+: open
+
+Note
+: Step 2's check also reads /sys/devices/platform/soc/1da4000.ufshc/rpm_lvl, spm_lvl and power/runtime_status after an idle period (research walleye-ufs-qcom-phy-link-active-not-relevant: expected 3 and 3; whether Hibern8 suspend with the PHY off resumes cleanly on MSM8998 is not known yet). The lease (#1890) lets the keeper read them live. The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read. Ranked 7 by the walleye coordinator 2026-12-12: the known-good row landed (#1922), so this is the lane's next build.
+
+Blocked by
+: walleye-ufs-topics-known-good-run-35
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: procedures/rw-write-on-the-pixel-2.rs (or osfact's install plan) on proven-4: dry run passes; host tests show it writes only system_other and boot_other, never bootloader partitions, GPT, erase or purge, and never marks the slot successful; the attended step is one command
+
+Rank
+: 7
+
+
+<a id="walleye-proven-image-ties-topics-to-tag-merges"></a>
+### walleye-proven-image ties each known-good topic a proven-images.toml row names to the tag's merges, not only to its presence in [lists.proven]
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-12 (#1922, its programmer review): a row's topics are checked to exist in the list only. Beside walleye-proven-image-checks-one-tool (the proven-N shell copies into the tool).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-12
+
+Needs
+: build
+
+Rank
+: 12
