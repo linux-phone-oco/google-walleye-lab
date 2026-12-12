@@ -19780,37 +19780,6 @@ Rank
 : 7
 
 
-<a id="walleye-ufs-step-2-prepared"></a>
-### UFS step 2 prepared as one command: proven-4's composed root written to system_other and boot to boot_other by the rw-write procedure, a one-off try falling back by itself; dry run and every safe part run first
-
-Status
-: open
-
-Note
-: Step 2's check also reads /sys/devices/platform/soc/1da4000.ufshc/rpm_lvl, spm_lvl and power/runtime_status after an idle period (research walleye-ufs-qcom-phy-link-active-not-relevant: expected 3 and 3; whether Hibern8 suspend with the PHY off resumes cleanly on MSM8998 is not known yet). The lease (#1890) lets the keeper read them live. The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read. Ranked 7 by the walleye coordinator 2026-12-12: the known-good row landed (#1922), so this is the lane's next build. 2026-12-12 (walleye-builder): looked at, not built - research walleye-ufs-step-2-needs-osfact-to-carry-out-install-steps. osfact 0.39.2 types the three install steps device.toml declares but its plan only RAM-boots, pushes and enters a tmpfs; proven-4's init never mounts the card, so rw-write-on-the-pixel-2.rs cannot run on it, and only osfact keeps the lease. Next step: the coordinator's choice between (a) lab-tools' osfact carrying out write, activate and an enter from a partition - then this item is a plan, its check lines and one host test - and (b) a second install in procedures/steps (not built: it bends around osfact). Three things to settle with it: which root (proven-4 or proven-4-lease), rw or read-only under an overlay, Android's dd or our kernel's write. Coordinator 2026-12-12: option (a), the docs item osfact-carries-out-declared-install-steps (lab-tools rank 1); the three choices settled by decision 2026-12-12-ufs-step-2-root-write-and-mount (proven-4-lease's root, Android's dd as declared, read-only under an overlay).
-
-Waits
-: docs item osfact-carries-out-declared-install-steps (lab-tools, rank 1): osfact carries out the device's declared install steps
-
-Blocked by
-: walleye-ufs-topics-known-good-run-35
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-03
-
-Needs
-: build
-
-Proof
-: procedures/rw-write-on-the-pixel-2.rs (or osfact's install plan) on proven-4: dry run passes; host tests show it writes only system_other and boot_other, never bootloader partitions, GPT, erase or purge, and never marks the slot successful; the attended step is one command
-
-Rank
-: 7
-
-
 <a id="walleye-proven-image-ties-topics-to-tag-merges"></a>
 ### walleye-proven-image ties each known-good topic a proven-images.toml row names to the tag's merges, not only to its presence in [lists.proven]
 
@@ -19881,6 +19850,59 @@ Needs
 
 Proof
 : a host test failing first on today's device.toml: osfact pack now --image proven-4-lease makes the plan, its dry run lists write system_{other}, write boot_{other}, activate {other}, start {other}, the partition root entered read-only under a tmpfs overlay by switch-root, its check, and a way back that pushes walleye-reboot (its sha256) and sets Android's slot before the restart; the plan writes nothing else and never marks a slot successful
+
+Rank
+: 7
+
+
+<a id="walleye-step-2-mount-proven-in-qemu"></a>
+### proven-4-lease's ramdisk takes osfact 0.41.0's partition-root enter in QEMU: the partition mounted read-only, a tmpfs overlay at /mm with the declared options, switch-root into it, and the root's init reached
+
+Status
+: open
+
+Note
+: Coordinator 2026-12-13: before step 2's go, prove off the phone what can be (research step-2-slot-start-answers: 'busybox mount taking the overlay options: QEMU proves it before the phone'; builder #1938's not-known list). A failed mount on the phone ends in the hand step until lab-tools' osfact-way-back-from-the-image-shell (rank 4). What stays the phone's: the image answering after a start from the slot, the lease across the hand-over, the suite from the partition root, walleye-reboot reaching the bootloader.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-12
+
+Needs
+: build
+
+Proof
+: a QEMU host test beside tests/host/ufs-root-init.sh, failing first on a made-up mount option: boot.img 9cc8c10a's ramdisk with a disk image holding rootfs.img 8b06d486 as a partition named system_b; the exact commands osfact 0.41.0's dry run of pack/install-steps.toml (sha aa3fc813) sends for the enter run over its telnet, the overlay mounts with busybox's mount, switch-root reaches /sbin/init, the partition is never written (its sha256 equal after)
+
+Rank
+: 6
+
+
+<a id="walleye-ufs-step-2-prepared"></a>
+### UFS step 2 prepared as one command: proven-4's composed root written to system_other and boot to boot_other by the rw-write procedure, a one-off try falling back by itself; dry run and every safe part run first
+
+Status
+: open
+
+Note
+: Step 2's check also reads /sys/devices/platform/soc/1da4000.ufshc/rpm_lvl, spm_lvl and power/runtime_status after an idle period (research walleye-ufs-qcom-phy-link-active-not-relevant: expected 3 and 3; whether Hibern8 suspend with the PHY off resumes cleanly on MSM8998 is not known yet). The lease (#1890) lets the keeper read them live. The author's stage go (2026-12-03) covers step 2 after step 1 passed (run 35). Marking the slot successful writes GPT bits: his separate explicit yes, asked when step 2 has booted. Reuse walleye-install-rw-write-procedure's work. Also drop the host's usb0 lease first so walleye-root-dnsmasq-serves-a-lease is read. Ranked 7 by the walleye coordinator 2026-12-12: the known-good row landed (#1922), so this is the lane's next build. 2026-12-12 (walleye-builder): looked at, not built - research walleye-ufs-step-2-needs-osfact-to-carry-out-install-steps. osfact 0.39.2 types the three install steps device.toml declares but its plan only RAM-boots, pushes and enters a tmpfs; proven-4's init never mounts the card, so rw-write-on-the-pixel-2.rs cannot run on it, and only osfact keeps the lease. Next step: the coordinator's choice between (a) lab-tools' osfact carrying out write, activate and an enter from a partition - then this item is a plan, its check lines and one host test - and (b) a second install in procedures/steps (not built: it bends around osfact). Three things to settle with it: which root (proven-4 or proven-4-lease), rw or read-only under an overlay, Android's dd or our kernel's write. Coordinator 2026-12-12: option (a), the docs item osfact-carries-out-declared-install-steps (lab-tools rank 1); the three choices settled by decision 2026-12-12-ufs-step-2-root-write-and-mount (proven-4-lease's root, Android's dd as declared, read-only under an overlay). Coordinator 2026-12-13: the plan is declared and packed (#1937, #1938; research step-2-plan-packed): image boot.img 9cc8c10a, root rootfs.img 8b06d486 (proven-4-lease repacked with the deadlined check, its packages file kept), plan pack/install-steps.toml aa3fc813 in ~/Projects/walleye-build/proven-4-lease, checked by tools/walleye-proven-image --image proven-4-lease --strict (12 of 12). Before the go: the overlay mount proven in QEMU (walleye-step-2-mount-proven-in-qemu); then the go's outcomes are written, each with what it proves, and the keeper runs it under the author's stage go. The old lease plan install-lease.toml names pack/; a rerun of run 36's root must name pack-2026-12-04/.
+
+Blocked by
+: walleye-step-2-mount-proven-in-qemu
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: procedures/rw-write-on-the-pixel-2.rs (or osfact's install plan) on proven-4: dry run passes; host tests show it writes only system_other and boot_other, never bootloader partitions, GPT, erase or purge, and never marks the slot successful; the attended step is one command
 
 Rank
 : 7
