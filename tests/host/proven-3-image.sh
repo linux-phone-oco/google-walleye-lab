@@ -13,7 +13,7 @@
 #       (lab-tools parts/console/readable.toml packages: libdrm-tests). On the phone it read 62x110 mm in run 32 (research walleye-proven-2-root-run-32-composed-base-passes; before the part, run 26 said "no modetest (libdrm-tests)": research/walleye-bootimage/2026-12-02-root-health-suite-run/root.txt).
 #   6. the kernel release is exactly 7.3.0-proven-3 (Image.gz holds `Linux version 7.3.0-proven-3 ` with nothing after the mark: CONFIG_LOCALVERSION="-proven-3", CONFIG_LOCALVERSION_AUTO off), so lpoco-health 96-composed-base.sh reads N=3 (its header: the release ENDS in the mark and a number N; research walleye-run-27-composed-base-reads-the-scm-suffix);
 #   6b. the config holds CONFIG_PM_WAKELOCKS=y (the /sys/power/wake_lock lpoco-awake's wakelock check reads; research walleye-run-27-composed-base-reads-the-scm-suffix), and the root's usr/share/osfact/composition says `kernel int/walleye/proven/v7.3/3`;
-#   7. every entry of [lists.proven] in kernel/topics.toml with a tested_commit has it (eight: proven/1's six, the wakelocks topic and the q6afe topic, known-good since keeper run 34, research walleye-proven-3-root-run-34-composed-base-passes) in the history of the tag int/walleye/proven/v7.3/3 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux);
+#   7. eight tested_commits of [lists.proven] in kernel/topics.toml are in the history of this tag; one proven on a later tag (the UFS topics, tag /4) is that tag's check's to count and must be in the list's newest tag (the eight: proven/1's six, the wakelocks topic and the q6afe topic, known-good since keeper run 34, research walleye-proven-3-root-run-34-composed-base-passes) in the history of the tag int/walleye/proven/v7.3/3 in the kernel clone (KERNEL_REPO, default ~/Projects/linux-phone-oco/linux);
 #   8. the tag holds the fix: topic/q6afe-clk-vote-packett is in its history, and the change from the tag /2 to the tag /3 has the git patch-id --stable of the stable commit's own patch
 #      (captured text: research/walleye-bootimage/2026-12-03-q6afe-fix/stable-4322459cc7a1.patch.txt, from git.kernel.org stable/linux.git; research walleye-proven-3-carries-q6afe-fix) - so /3 is /2 and that one change.
 # Sources: the item's proof (data/backlog.json walleye-kernel-takes-q6afe-clk-vote-fix); the checks proven/2 passes (tests/host/proven-2-image.sh, item walleye-proven-2-release-mark-and-wakelocks); research walleye-touch-run-19-no-f12 (F12); decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass (the rename);
@@ -110,11 +110,15 @@ sha12=$(git -C "$K" rev-parse -q --verify "refs/tags/$tag^{commit}" | cut -c1-12
 [ "$(grep -vc "^insmod /lib/modules/$rel/" "$T/rd/display-modules.list")" = 0 ] || say fail "a line of /display-modules.list is not under /lib/modules/$rel/"
 cmp -s "$HOME/Projects/walleye-build/$(awk '/^\[images\.proven-3\]/{e=1;next} /^\[/{e=0} e&&$1=="path"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")" "$D/pack/boot.img" || say fail "the declared image path is not pack/boot.img"
 n=0
+newest=$(git -C "$K" tag -l "${tag%/*}/*" --sort=-v:refname | head -n 1)
+[ -n "$newest" ] || say fail "the kernel clone $K has no tag ${tag%/*}/N"
 for c in $(awk '/^\[\[lists\.proven\.entries\]\]/{e=1;next} /^\[/{e=0} e&&$1=="tested_commit"{gsub(/"/,"",$3);print $3}' "$HERE/kernel/topics.toml"); do
-	git -C "$K" merge-base --is-ancestor "$c" "$tag" 2>/dev/null || say fail "tested_commit $c of [lists.proven] is not in the history of $tag"
-	n=$((n + 1))
+	# a commit proven on a later tag of the list (the two UFS topics, tag /4, keeper run 35) is that tag's check's to count: here it must only be in the list's newest tag
+	if git -C "$K" merge-base --is-ancestor "$c" "$tag" 2>/dev/null; then n=$((n + 1)); else
+		git -C "$K" merge-base --is-ancestor "$c" "$newest" 2>/dev/null || say fail "tested_commit $c of [lists.proven] is in the history of neither $tag nor $newest"
+	fi
 done
-[ "$n" = 8 ] || say fail "[lists.proven] names $n tested commits, want 8 (board, watchdog, panel, mdss-reset, identity, touch, the wakelocks topic since keeper run 32 and the q6afe topic since keeper run 34)"
+[ "$n" = 8 ] || say fail "$n tested commits of [lists.proven] are in the history of $tag, want 8 (board, watchdog, panel, mdss-reset, identity, touch, the wakelocks topic since keeper run 32 and the q6afe topic since keeper run 34)"
 git -C "$K" merge-base --is-ancestor topic/walleye-pm-wakelocks "$tag" 2>/dev/null || say fail "topic/walleye-pm-wakelocks is not in the history of $tag"
 [ "$(git -C "$K" show "$tag:arch/arm64/configs/defconfig" | grep -cx CONFIG_PM_WAKELOCKS=y)" = 1 ] || say fail "the defconfig of $tag does not enable CONFIG_PM_WAKELOCKS"
 FIX=$HERE/research/walleye-bootimage/2026-12-03-q6afe-fix/stable-4322459cc7a1.patch.txt

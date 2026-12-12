@@ -4,9 +4,11 @@
 # named in the item's report. An image that brings nothing up has no row. A row goes when a run proves the part: the part then stands in device.toml's [[composition]] with that run.
 
 [proven-4]
-unproven_part = "ufs"   # parts/ufs.toml, named to the pack with --with ufs; its kernel topics are the trying entries of [lists.proven] in kernel/topics.toml
+unproven_part = "ufs"   # parts/ufs.toml, named to the pack with --with ufs: the root part, unproven in the packed composition until the stage ends
+topics = ["topic/ufs-match-android", "topic/walleye-ufs"]   # the part's kernel topics, entries of [lists.proven] in kernel/topics.toml: trying until a run proves the kernel half, then known-good by that run (run 35); no other entry may be trying
 plan = "research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml"   # the stage's step 1 (item walleye-ufs-on-the-base-stage-go): from memory, the card read and never written
 
 [proven-4-lease]
 unproven_part = "ufs"   # as proven-4: its root is the same composition; what this image itself brings is its ramdisk's petter (device.toml [images.proven-4-lease]), which no root part names
+topics = ["topic/ufs-match-android", "topic/walleye-ufs"]   # as proven-4: the same kernel
 plan = "research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml"   # the lease's keeper run (item walleye-ram-boot-held-by-a-host-lease): from memory, the root read past the 180 s window, then left to fall back when the plan's renewals end

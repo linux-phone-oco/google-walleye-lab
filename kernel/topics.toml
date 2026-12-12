@@ -368,14 +368,21 @@ tested_commit = "355b7ba00fde"
 
 # proven/4 (item walleye-ufs-composed-on-proven-image; the author's stage go, item walleye-ufs-on-the-base-stage-go): the proven/3 list and UFS, the ONE unproven part, made of both its topics as in
 # list ufs-on-board - topic/ufs-match-android (the driver half: the reset pad, the PHY tables, the card's quirk, the purge guard) and topic/walleye-ufs (the board half, on topic/walleye-board; it does not
-# contain the driver half). Both are trying until the stage's step 1 (the read-only RAM boot on the composed base) passes on the phone; if it fails, both leave and the next proven tag is the list without them.
+# contain the driver half). Both were trying until the stage's step 1 (the read-only RAM boot on the composed base) passed on the phone: keeper run 35 on the tag int/walleye/proven/v7.3/4
+# (research walleye-proven-4-run-35-ufs-reads-on-the-composed-base: ufs-sustained-read, composed-base and every proven check pass, the boot chain read back equal). Known-good since (item
+# walleye-ufs-topics-known-good-run-35); tested_commit is the topic's tip merged into that tag, the second parent of its merge there. Written by hand (decision 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand).
+# What run 35 shows is the kernel half reading the card; the root part ufs stays the image's one unproven part until the stage ends (tests/host/proven-images.toml names these two as its topics).
 # The tag int/walleye/proven/v7.3/4 turns the UFS storage ON: its image boots only under the stage go's procedure (tests/host/ufs-off-image.sh refuses it by design).
 [[lists.proven.entries]]
 branch = "topic/ufs-match-android"
 for = "UFS storage on the Pixel 2, the driver half: reset pin, PHY tables, the card's one quirk, the purge guard"
-state = "trying"
+state = "known-good"
+test_run = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base"
+tested_commit = "d0b0b5fe91ac"
 
 [[lists.proven.entries]]
 branch = "topic/walleye-ufs"
 for = "the board's UFS half: the host and PHY on, the card's reset line on TLMM 153, l26 always on, and defconfig's overlayfs built in"
-state = "trying"
+state = "known-good"
+test_run = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base"
+tested_commit = "f8202bcac426"
