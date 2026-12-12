@@ -14512,3 +14512,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-12-walleye-builder-ufs-step-2-looked-at-waits-on"></a>
+### walleye-builder: UFS step 2 looked at, waits on osfact carrying out install steps
+
+Entry date
+: 2026-12-12
+
+Done
+: Took walleye-ufs-step-2-prepared (rank 7), read its records, the stage go, device.toml's [install], the three install procedures and osfact 0.39.2's two schemas. Not built: osfact types the install steps walleye declares (rootfs to system_{other}, boot to boot_{other}, activate) but its plan only RAM-boots, pushes and enters a tmpfs, and proven-4's init never mounts the card - research walleye-ufs-step-2-needs-osfact-to-carry-out-install-steps. The item now waits on that, with the two ways and three open choices in its note. No phone touched, nothing built.
+
+Considered
+: Building it in procedures/steps from Install and FlashBoot plus new steps that mount the partition over the ramdisk's telnet shell and keep the lease themselves; a new ramdisk init that mounts the card.
+
+Rejected
+: Both: a second install beside osfact, which already declares these steps and keeps the lease (practice 26: a gap is raised, not bent around).
+
+About
+: walleye-bootimage
