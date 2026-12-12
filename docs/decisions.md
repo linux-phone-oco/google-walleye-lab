@@ -5960,3 +5960,31 @@ Scope
 
 Tracked by
 : walleye-ufs-topics-known-good-run-35
+
+
+<a id="2026-12-12-ufs-step-2-root-write-and-mount"></a>
+### 2026-12-12-ufs-step-2-root-write-and-mount
+
+Date
+: 2026-12-12
+
+Brief
+: UFS step 2 writes proven-4-lease's root by Android's dd (as device.toml declares), mounted read-only under an overlay; it waits on osfact carrying out the declared steps (docs item)
+
+Decision
+: The three choices #1924 left open: (1) the root is proven-4-lease's (9693053f), the image whose init the host lease is proven on (run 36), since step 2 waits on the lease (decision 2026-12-03-ufs-step-2-waits-on-the-host-lease-not-on-a); (2) the write is Android's dd of rootfs to system_{other} and fastboot of boot to boot_{other}, as device.toml's [[install.step]] rows declare and install-rootfs/install-boot proved on the phone; our kernel's UFS write path is not exercised by step 2; (3) the root on system_{other} is mounted read-only with a tmpfs overlay, so the try writes nothing to the card beyond the declared write. The build is osfact's (docs item osfact-carries-out-declared-install-steps, lab-tools rank 1; docs decision 2026-12-12-ufs-step-2-by-osfact-carrying-out-declared-steps); this lane then adds install-step-2.toml, its check lines and the host test that it names only system_{other} and boot_{other}.
+
+Why
+: Research walleye-ufs-step-2-needs-osfact-to-carry-out-install-steps (#1924): osfact types the steps but its plan only RAM-boots; only osfact keeps the lease. The author's stage go (walleye-ufs-on-the-base-stage-go) bounds step 2 to the root onto the spare slot, a one-off try falling back by itself, never bootloader/GPT/erase/purge; the declared, proven dd stays inside those bounds with the least new on the card; read-only keeps the first boot from the card a pure read, as step 1 was. The go's words 'by the rw-write procedure' name the write's shape (system_{other}, boot_{other}, set_active, fallback), which osfact's plan carries out.
+
+Rejected
+: (b) a second install in procedures/steps beside osfact: bends around a relation osfact declares (practice 26), and keeps the lease outside osfact. proven-4's root (4e48ad0a): its init has no lease. Our kernel's write: a new write path on the first boot from the card, two unknowns in one try. A read-write root: writes to the card on the first boot, not needed to prove the slot boots.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-ufs-step-2-needs-osfact-to-carry-out-install-steps
+
+Tracked by
+: walleye-ufs-step-2-prepared
