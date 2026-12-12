@@ -14494,3 +14494,21 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-12-walleye-coordinator-handover"></a>
+### Walleye coordinator hand-over, 2026-12-12 (lanes resumed)
+
+Entry date
+: 2026-12-12
+
+Done
+: State at resume (the author 2026-12-12: lanes back; phone on USB, 18d1:4ee7). Nothing of walleye's runs; phone lease free; phone on Android slot b, proven-4 the newest image. Done since 2026-12-02: proven/3 (q6afe CVE fix, run 34), proven/4 = proven/3 + UFS (both topics, purge guard read in System.map), UFS step 1 PASSED read-only (run 35, the author's witness), the host lease proven on the phone (run 36, proven-4-lease, petter + osfact 0.39.0 [install.lease.proven-4-lease]), the lease migration (#1892). Called off and dropped 2026-12-10: the kns one-boot (#1913). NEXT, in order: walleye-ufs-topics-known-good-run-35 (build), then walleye-ufs-step-2-prepared (build; blocked only by the known-good row; one command writing system_other and boot_other, a one-off try under the lease, never marking the slot successful - that mark is the author's separate yes; it reads rpm_lvl/spm_lvl/runtime_status live and the root's dnsmasq lease), then step 2's keeper run under the author's UFS stage go (2026-12-03; the go row walleye-ufs-on-the-base-stage-go carries his bounds). New since the pause, to place: research lore-2026-12-11-ufs-qcom-multi-gear-v3 (#1916, bears on ufs-match-android; beside walleye-ufs-qcom-v2-gear-per-opp-read); a v13 UFS core series touching ufshcd_pltfrm_init() may need a rebase. Queue hygiene: walleye-health-selftests-in-rust has rank null and sorts first in tad q ready - rank it (10) before the next builder. Ways learned: pins move only by rhizoid's bump (ask orchestration; never by hand, never 'first commit if no PR'); a breaking manifest release gets one release of grace since lpoco-lab 0.60.1; slot passes go straight to orchestration (SendMessage, or mcp__ccd_session_mgmt__send_message when the app pauses SendMessage); every launched session gets set_session_effort medium and an ABBR--ROLE--DOMAIN--PURPOSE title (orchestrate-agents step 6). Gaps open with lab-tools: lpoco-health-settle-declared-by-the-device, install-lease-and-hard-limit-per-image (in work), osfact-pack-pins-package-versions, the rhizoid push rejection of lpoco-bringup 0.60.0.
+
+Considered
+: Continuing this session: past renewal (one session since 2026-11-28, far over 250k).
+
+About
+: walleye-bootimage
