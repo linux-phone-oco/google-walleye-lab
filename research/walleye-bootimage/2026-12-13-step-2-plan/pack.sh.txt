@@ -1,0 +1,15 @@
+#!/bin/sh
+# proven-4-lease repacked for UFS step 2 (2026-12-13, item walleye-step-2-declared): osfact 0.41.0 on parts/ (unchanged: proven-4-lease's kernel, ramdisk, dtb), --with ufs --image proven-4-lease,
+# the commons lab-tools at tag osfact-v0.41.0 ($LT: git archive of the tag), device.toml of $HERE (google-walleye-lab with [install.partition_root], the start step and [install.way_back.to_bootloader]).
+# pack takes today's package versions and writes pack/packages; pack2 is packed with --pins pack/packages and must be equal: the pin file packs the same root again.
+# The 2026-12-04 pack (run 36's root 9693053f) is kept beside it: pack-2026-12-04, pack2-2026-12-04, their logs, SHA256SUMS.2026-12-04.
+set -eu
+HERE=${HERE:?the lab worktree}; LT=${LT:?lab-tools at osfact-v0.41.0}; B=/home/mll/Projects/walleye-build/proven-4-lease
+OS=$(sh $HERE/bin/install-osfact.sh)
+rm -rf "$B/pack" "$B/pack2"
+"$OS" pack now --device "$HERE/device.toml" --distro "$LT/osfact/distributions/alpine/distribution.toml" --commons "$LT" --built "$B/parts" --with ufs --image proven-4-lease --out "$B/pack" > "$B/pack.log" 2>&1
+"$OS" pack now --device "$HERE/device.toml" --distro "$LT/osfact/distributions/alpine/distribution.toml" --commons "$LT" --built "$B/parts" --with ufs --image proven-4-lease --pins "$B/pack/packages" --out "$B/pack2" > "$B/pack2.log" 2>&1
+for n in pack pack2; do grep -qx 'built twice: equal' "$B/$n.log"; done
+for f in rootfs.img boot.img root.tar.gz packages; do cmp "$B/pack/$f" "$B/pack2/$f"; done
+(cd $B && sha256sum kernel.config System.map petter/walleye-petter parts/kernel parts/ramdisk parts/qcom/msm8998-google-walleye.dtb pack/boot.img pack/rootfs.img pack/root.tar.gz pack/packages pack/install-steps.toml > SHA256SUMS)
+echo PACK-DONE; cat $B/SHA256SUMS

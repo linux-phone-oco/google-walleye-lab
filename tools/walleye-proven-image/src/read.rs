@@ -510,26 +510,12 @@ pub fn root_reads_never_writes(lab: &Lab) -> Found {
 }
 
 /// The plan of the device's declared steps, where the image's row names one (`steps_plan`, with osfact's
-/// dry run of it beside it as dry-run.txt): it writes the spare slot's system and boot and nothing else.
+/// dry run of it beside it as dry-run.txt, and `steps_rootfs_sha256`, the root it writes): it writes the
+/// spare slot's system and boot and nothing else, and the built pack's own plan - the one a run takes - is
+/// that plan, over the pack's own files. An image not built here is not known yet, never a pass.
 pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
     let image = need!(lab.image());
     let packed = lab.build.join("pack/install-steps.toml");
-    let reads = |plan: &Path| -> Result<String, String> {
-        let t = table(plan)?;
-        let declared = steps::plan_is_the_declarations(&t, &lab.manifest)?;
-        let reviewed = steps::plan_is_the_reviewed_one(&t)?;
-        let [_, boot] = steps::images(&t)?;
-        if boot.sha256 != image.sha256 {
-            return Err(format!(
-                "{} writes another boot image than [images.{}] declares",
-                plan.display(),
-                image.name
-            ));
-        }
-        Ok(format!(
-            "{declared}; {reviewed}; its boot is the declared image"
-        ))
-    };
     let Some(plan) = told_of(&lab.told, &image.name, "steps_plan") else {
         // A pack that made a steps plan nobody named is a plan a run could take unread.
         return if packed.is_file() {
@@ -545,32 +531,126 @@ pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
             ))
         };
     };
-    Found::of((|| {
-        let named = lab.dir.join(&plan);
-        let said = reads(&named)?;
-        let dry_run = named.with_file_name("dry-run.txt");
-        let listed = fs::read_to_string(&dry_run)
-            .map_err(|e| format!("{}: {e}", dry_run.display()))
-            .and_then(|text| steps::dry_run_is_the_plans(&table(&named)?, &text))?;
-        let built = if packed.is_file() {
-            reads(&packed)?;
-            "; the built pack's own steps plan holds the same"
-        } else {
-            " (the built pack has no steps plan to compare: a run's own plan is NOT read here)"
-        };
-        Ok(format!("{plan}: {said}; {listed}{built}"))
-    })())
+    let reviewed = match named_plan_is_the_reviewed(lab, image, &plan) {
+        Ok(said) => said,
+        Err(why) => return Found::Fail(why),
+    };
+    need!(lab.built());
+    Found::of(
+        built_pack_is_the_plan(lab, &plan, &packed)
+            .map(|built| format!("{plan}: {reviewed}; {built}")),
+    )
+}
+
+/// The plan a row names is the reviewed one, device.toml's for the image, and writes the declared boot
+/// image and the root the row names; the dry run kept beside it is that plan's.
+fn named_plan_is_the_reviewed(lab: &Lab, image: &Image, plan: &str) -> Result<String, String> {
+    let named = lab.dir.join(plan);
+    let t = table(&named)?;
+    let declared = steps::plan_is_the_declarations(&t, &lab.manifest, &image.name)?;
+    let reviewed = steps::plan_is_the_reviewed_one(&t)?;
+    let tool = steps::way_back_tool_is_the_declared(&t, &lab.manifest)?;
+    let [rootfs, boot] = steps::images(&t)?;
+    if boot.sha256 != image.sha256 {
+        return Err(format!(
+            "{plan} writes another boot image than [images.{}] declares",
+            image.name
+        ));
+    }
+    let told_root = told_of(&lab.told, &image.name, "steps_rootfs_sha256").ok_or(format!(
+        "{TOLD} names no steps_rootfs_sha256 for {}: the root the plan writes is tied to nothing",
+        image.name
+    ))?;
+    if rootfs.sha256 != told_root {
+        return Err(format!(
+            "{plan} writes the root {}, not the steps_rootfs_sha256 {TOLD} names",
+            rootfs.sha256
+        ));
+    }
+    let dry_run = named.with_file_name("dry-run.txt");
+    let kept = fs::read_to_string(&dry_run)
+        .map_err(|e| format!("{}: {e}", dry_run.display()))
+        .and_then(|text| steps::dry_run_is_the_plans(&t, &text))?;
+    Ok(format!(
+        "{declared}; {reviewed}; {tool}; its boot is the declared image and its root the named one; {kept}"
+    ))
+}
+
+/// The built pack's own plan is the named plan; the files it writes are the pack's own rootfs.img and
+/// boot.img, each of the sum the plan names, as is the way back's tool; and the pinned osfact, asked for
+/// its dry run of that plan (which runs and writes nothing), prints the reviewed one.
+fn built_pack_is_the_plan(lab: &Lab, plan: &str, packed: &Path) -> Result<String, String> {
+    let sum_of = |file: &Path| -> Result<String, String> {
+        let said = text("sha256sum", &[&file.to_string_lossy()], &lab.dir)?;
+        said.split_whitespace()
+            .next()
+            .map(str::to_string)
+            .ok_or(format!("sha256sum said nothing of {}", file.display()))
+    };
+    let t = table(&lab.dir.join(plan))?;
+    if !packed.is_file() {
+        return Err(format!(
+            "the image is built and {} is not there: a run has no plan of this pack to take",
+            packed.display()
+        ));
+    }
+    if table(packed)? != t {
+        return Err(format!(
+            "{} is not {plan}: the plan a run takes is not the one read here",
+            packed.display()
+        ));
+    }
+    let build =
+        fs::canonicalize(&lab.build).map_err(|e| format!("{}: {e}", lab.build.display()))?;
+    let [rootfs, boot] = steps::images(&t)?;
+    for (image, name) in [(&rootfs, "pack/rootfs.img"), (&boot, "pack/boot.img")] {
+        let own = build.join(name);
+        if Path::new(&image.file) != own {
+            return Err(format!(
+                "the plan writes {}, which is not the built pack's own {}",
+                image.file,
+                own.display()
+            ));
+        }
+        if sum_of(&own)? != image.sha256 {
+            return Err(format!("{} is not the sha256 the plan names", image.file));
+        }
+    }
+    let tool = steps::way_back_tool(&t).ok_or("the plan names no way back tool")?;
+    if sum_of(Path::new(&tool.file))? != tool.sha256 {
+        return Err(format!("{} is not the sha256 the plan names", tool.file));
+    }
+    let osfact = text("sh", &["bin/install-osfact.sh"], &lab.dir)?;
+    let printed = said(
+        &osfact,
+        &[
+            "install",
+            "now",
+            "--plan",
+            &packed.to_string_lossy(),
+            "--dry-run",
+        ],
+        &lab.dir,
+    )?;
+    steps::dry_run_is_the_plans(&t, &String::from_utf8_lossy(&printed))
+        .map_err(|why| format!("the pinned osfact's dry run of the built plan: {why}"))?;
+    Ok("the built pack's own plan is this plan over the pack's own rootfs.img and boot.img, each of its sum, as is the way back's tool; the pinned osfact's dry run of it is the reviewed one".to_string())
 }
 
 pub fn plan_writes_nothing(lab: &Lab) -> Found {
     let image = need!(lab.image());
     let Some(plan) = told_of(&lab.told, &image.name, "plan") else {
-        return match &image.unproven_part {
-            Some(part) => Found::Fail(format!(
+        let steps_plan = told_of(&lab.told, &image.name, "steps_plan");
+        return match (&image.unproven_part, steps_plan) {
+            (Some(_), Some(steps_plan)) => Found::Ok(format!(
+                "{} names no plan from memory: its run is the declared steps' plan {steps_plan}, which is not read here but by the check of the declared steps, below",
+                image.name
+            )),
+            (Some(part), None) => Found::Fail(format!(
                 "{} brings up {part} and {TOLD} names no plan for its first run",
                 image.name
             )),
-            None => Found::Ok(format!(
+            (None, _) => Found::Ok(format!(
                 "{} brings no part up: no first run to plan",
                 image.name
             )),

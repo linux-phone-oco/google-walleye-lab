@@ -200,6 +200,13 @@ via = "fastboot"
 activate = "{other}"
 via = "fastboot"
 
+# UFS step 2 (item walleye-step-2-declared; osfact 0.41.0, lab-tools #799, decision 2026-12-12-a-start-is-a-declared-step-and-the-way-back-reaches-the-bootloader-first in docs):
+# the phone is started from the slot just written and made active; its image (proven-4-lease's boot.img on boot_{other}) answers on [install.connection] as after a RAM boot
+# (research step-2-slot-start-answers, point 1). Never run on the phone: NOT KNOWN YET (item walleye-ufs-step-2-prepared, under the author's stage go).
+[[install.step]]
+start = "{other}"
+via = "fastboot"
+
 # What Android needs said for the declared steps to be carried out from it (osfact 0.40.0, lab-tools #796: with this table `osfact pack` writes install-steps.toml beside
 # install.toml, and `osfact install now --plan install-steps.toml` writes NAME_{other}, reads each write back, activates {other}; without it the steps above are read only).
 # stage and by_name are the proven write's own ([procedures.install-rootfs-on-the-pixel-2] stage_dir and by_name; run 2026-11-22, 16 of 16, item walleye-install-write-rootfs).
@@ -237,6 +244,19 @@ check_wait = 300                   # sshd answers at about 41 s, the service set
 # the switch the root is `/`, so the check names /sbin/init, not /mm/sbin/init (research osfact/2026-11-30-switch-root-handover). Not run on the phone yet: NOT KNOWN YET.
 how = "switch-root"
 
+# The root of step 2 (osfact 0.41.0): the partition the first step wrote, mounted read-only at /mm.lower with a tmpfs at /mm.overlay taking every write, put together at /mm and
+# entered by switch-root, so the first boot from the card writes nothing to it (decision 2026-12-12-ufs-step-2-root-write-and-mount; research step-2-slot-start-answers, point 2).
+# path, overlay_size_mib (the RAM root's size_mib), command, check and check_wait are [install.root]'s: the same root, the same init, the same read of its health suite, now with
+# parts/ufs.toml's deadlined ufs-sustained-read in it (decision 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check). Whether the ramdisk's busybox mount takes the
+# overlay's options, and whether the suite reports from this root, is NOT KNOWN YET (the keeper's run).
+[install.partition_root]
+partition = "system_{other}"
+path = "/mm"
+overlay_size_mib = 400
+command = "/sbin/init"
+check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"
+check_wait = 300
+
 # The boot lease (item walleye-ram-boot-held-by-a-host-lease; decision 2026-12-04-walleye-the-lease-is-an-uptime-deadline-read-by-a-petter-that-enters-the-root; lab-tools #767, per image since #771, decision 2026-12-04-a-boot-lease-is-one-image-s-install-lease-image in docs):
 # while a plan works, osfact writes an uptime deadline to `path` every `period` s over a second connection (the ramdisk shell, then the root's ssh), `reach` s ahead, and lets it lapse at the plan's end.
 # The reader is the image's own petter line (build/initramfs-osfact-lease/init: --window 180 --hard-limit 900 --lease-ahead 120 --root /mm, lease /run/walleye/lease by its default): reach is short of its --lease-ahead and more than
@@ -262,6 +282,17 @@ wait = 60                          # seconds sshd may take to answer after the h
 command = "sync; echo b > /proc/sysrq-trigger"   # the first half of build/initramfs-modem/window-end (it then sleeps 5 and reboot -f)
 root_command = "sync; echo b > /proc/sysrq-trigger"   # the same, told to the root over ssh once it has taken over (the telnet shell is gone)
 back_on = ["adb", "-s", "{serial}", "get-state"]  # the known good is stock Android, which answers adb (lab-tools #492: pack refuses a way back without it; osfact's walleye fixture has this line)
+
+# The way back of a start from the slot written (step 2): sysrq b above would start {other} again, so the root is first sent to its bootloader, where osfact sets Android's slot
+# back before the restart. busybox's `reboot bootloader` drops its argument; the lab's static walleye-reboot hands `bootloader` to reboot(2) RESTART2 (research step-2-slot-start-answers, point 3).
+# file and sha256 are [images.walleye-reboot]'s (its path under ~/Projects/walleye-build, the images folder; osfact wants an absolute path); to and command are
+# procedures/steps/src/reboot_tool.rs ON_PHONE and BOOTLOADER_COMMAND, the cmdline-cut way back's, in the root's /tmp (the overlay's tmpfs: nothing of it reaches the card).
+# tools/walleye-proven-image holds file's sum, to and command to those sources. Never run from an osfact plan on the phone: NOT KNOWN YET.
+[install.way_back.to_bootloader]
+file = "/home/mll/Projects/walleye-build/walleye-reboot/walleye-reboot"
+sha256 = "fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba"
+to = "/tmp/walleye-reboot"
+command = "/tmp/walleye-reboot --command bootloader"
 
 # A phone that is in Android is brought to fastboot before step 1 (osfact 0.12.0, lab-tools #587: three host commands as argv, never run through a shell; osfact stops naming the bound if fastboot never answers).
 # wait = 60: the phone was listed in fastboot 13 s after `adb reboot bootloader` (research/walleye-bootimage/2026-11-26/transport.txt) and the way back allows 60 s for the same (procedures/rootfs-boots-on-the-pixel-2.rs).

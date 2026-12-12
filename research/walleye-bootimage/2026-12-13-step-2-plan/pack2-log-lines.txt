@@ -1,0 +1,5 @@
+pins: 72 packages from /home/mll/Projects/walleye-build/proven-4-lease/pack/packages (the root installs each at its version, and no other)
+built twice: equal
+rootfs.img sha256 8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778
+boot.img sha256 9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383
+root.tar.gz sha256 6d8bec421deb5af0fd3ea2102588ceca0ae5723cf2c5527f255c1b6cc71c9577

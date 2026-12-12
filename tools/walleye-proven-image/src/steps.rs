@@ -8,11 +8,13 @@
 
 use toml::{Table, Value};
 
-/// The reviewed plan without its `[[install.image]]` rows. Source: what osfact 0.40.0's pack wrote from this
-/// lab's device.toml, research/walleye-bootimage/2026-12-12-install-steps-plan/install-steps.toml: rootfs to
-/// system_{other} by Android's dd, boot to boot_{other} by fastboot, {other} made active, and the way back.
-/// It repeats device.toml's steps on purpose: a declaration that changes is reviewed here before a plan of
-/// it passes.
+/// The reviewed plan without its `[[install.image]]` rows: UFS step 2 whole. Source: what osfact 0.41.0's
+/// pack wrote from this lab's device.toml for proven-4-lease,
+/// research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml: rootfs to system_{other} by
+/// Android's dd, boot to boot_{other} by fastboot, {other} made active, the device started from it under the
+/// lease, the root on system_{other} entered read-only under a tmpfs overlay, and the way back through the
+/// bootloader. It repeats device.toml's tables on purpose: a declaration that changes is reviewed here
+/// before a plan of it passes.
 const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 
 /// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`. Source:
@@ -69,10 +71,12 @@ pub fn images(plan: &Table) -> Result<[Image; 2], String> {
                 "the plan's sha256 `{sha256}` is not 64 lowercase hex digits"
             ));
         }
+        let plain = |c: char| c.is_ascii_alphanumeric() || "._/+-".contains(c);
         if !file.starts_with('/')
-            || file
-                .chars()
-                .any(|c| c.is_whitespace() || "`;&|$<>".contains(c))
+            || !file.chars().all(plain)
+            || file.contains("..")
+            || file.contains("//")
+            || file.ends_with('/')
         {
             return Err(format!(
                 "the plan's image file `{file}` is not one plain absolute path"
@@ -102,12 +106,17 @@ pub fn plan_is_the_reviewed_one(plan: &Table) -> Result<String, String> {
             "the plan's [install] `{key}` is not the reviewed plan's: what it writes or runs there is not known to be the spare slot's system and boot"
         ));
     }
-    Ok("but for its images the plan is the reviewed one: rootfs to system_{other}, boot to boot_{other}, {other} made active, the way back by fastboot reboot".to_string())
+    Ok("but for its images the plan is the reviewed one: rootfs to system_{other}, boot to boot_{other}, {other} made active and started from {other}, its root entered read-only under a tmpfs overlay, the way back through the bootloader by the lab's reboot tool".to_string())
 }
 
-/// The plan carries what the device declares: its [install.android], its [install.from_android] and its
-/// [[install.step]] rows, so a plan packed from another declaration is refused.
-pub fn plan_is_the_declarations(plan: &Table, manifest: &Table) -> Result<String, String> {
+/// The plan carries what the device declares for the image `name`: the tables osfact copies whole, the
+/// [[install.step]] rows, that image's lease and the way back's tool, so a plan packed from another
+/// declaration, or for another image, is refused.
+pub fn plan_is_the_declarations(
+    plan: &Table,
+    manifest: &Table,
+    name: &str,
+) -> Result<String, String> {
     let (packed, declared) = (
         install(plan, "the plan")?,
         install(manifest, "device.toml")?,
@@ -120,6 +129,9 @@ pub fn plan_is_the_declarations(plan: &Table, manifest: &Table) -> Result<String
     for (in_plan, in_manifest) in [
         ("android", "android"),
         ("from_android", "from_android"),
+        ("connection", "connection"),
+        ("root_connection", "root_connection"),
+        ("partition_root", "partition_root"),
         ("slot_step", "step"),
     ] {
         if packed.get(in_plan) != declared.get(in_manifest) {
@@ -128,10 +140,65 @@ pub fn plan_is_the_declarations(plan: &Table, manifest: &Table) -> Result<String
             ));
         }
     }
-    Ok(
-        "the plan's [install.android], [install.from_android] and steps are device.toml's"
-            .to_string(),
-    )
+    let within = |of: &'_ Table, table: &str, key: &str| -> Option<Value> {
+        of.get(table)?.as_table()?.get(key).cloned()
+    };
+    if packed.get("lease") != within(declared, "lease", name).as_ref() {
+        return Err(format!(
+            "the plan's [install.lease] is not device.toml's [install.lease.{name}]"
+        ));
+    }
+    if within(packed, "way_back", "to_bootloader") != within(declared, "way_back", "to_bootloader")
+    {
+        return Err("the plan's [install.way_back.to_bootloader] is not device.toml's".to_string());
+    }
+    Ok(format!(
+        "the plan's tables, steps, lease and way back tool are device.toml's for {name}"
+    ))
+}
+
+/// The tool the way back sends to the root is the lab's declared reboot tool: its sha256 is
+/// [images.walleye-reboot]'s and its file that image's path under the images folder. A plan without the
+/// tool has no start step to come back from, which [`plan_is_the_reviewed_one`] decides.
+pub fn way_back_tool_is_the_declared(plan: &Table, manifest: &Table) -> Result<String, String> {
+    const TOOL: &str = "walleye-reboot";
+    let text = |of: Option<&Value>, key: &str| -> Option<String> {
+        Some(of?.as_table()?.get(key)?.as_str()?.to_string())
+    };
+    let sent = install(plan, "the plan")?
+        .get("way_back")
+        .and_then(|w| w.get("to_bootloader"));
+    let declared = manifest.get("images").and_then(|i| i.get(TOOL));
+    let (Some(file), Some(sum)) = (text(sent, "file"), text(sent, "sha256")) else {
+        return Err("the plan's way back names no tool to reach the bootloader".to_string());
+    };
+    let (Some(path), Some(want)) = (text(declared, "path"), text(declared, "sha256")) else {
+        return Err(format!(
+            "device.toml has no [images.{TOOL}] with a path and a sha256"
+        ));
+    };
+    if sum != want {
+        return Err(format!(
+            "the way back's tool has the sha256 {sum}, not [images.{TOOL}]'s"
+        ));
+    }
+    if !file.ends_with(&format!("/{path}")) {
+        return Err(format!(
+            "the way back's tool `{file}` is not [images.{TOOL}]'s file {path}"
+        ));
+    }
+    Ok(format!(
+        "the way back's tool is [images.{TOOL}] by path and sha256"
+    ))
+}
+
+/// The tool the plan's way back sends to the root, as a file and its sha256.
+pub fn way_back_tool(plan: &Table) -> Option<Image> {
+    let tool = plan.get("install")?.get("way_back")?.get("to_bootloader")?;
+    Some(Image {
+        file: tool.get("file")?.as_str()?.to_string(),
+        sha256: tool.get("sha256")?.as_str()?.to_string(),
+    })
 }
 
 /// The dry run is, line for line, the reviewed one with this plan's images in it.
@@ -143,7 +210,9 @@ pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, Strin
             .replace(&format!("<<{name}.file>>"), &image.file)
             .replace(&format!("<<{name}.sha256>>"), &image.sha256);
     }
-    let (want, have): (Vec<&str>, Vec<&str>) = (want.lines().collect(), dry_run.lines().collect());
+    // split, not lines(): a carriage return or a missing last newline is a difference too
+    let (want, have): (Vec<&str>, Vec<&str>) =
+        (want.split('\n').collect(), dry_run.split('\n').collect());
     if let Some(at) = (0..want.len().max(have.len())).find(|&i| want.get(i) != have.get(i)) {
         let line: String = have
             .get(at)
@@ -158,6 +227,6 @@ pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, Strin
     }
     Ok(format!(
         "the dry run is the reviewed one's {} lines with the plan's images: the slot read two ways before a write, each write read back, the slot set back before the restart",
-        want.len()
+        REVIEWED_DRY_RUN.lines().count()
     ))
 }
