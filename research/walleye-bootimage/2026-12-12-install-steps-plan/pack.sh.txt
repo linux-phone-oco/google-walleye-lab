@@ -1,0 +1,6 @@
+# How the two packs were made (2026-12-12, osfact 0.40.0 as bin/install-osfact.sh pins it; no phone touched, nothing written but under $W).
+# LT: git archive of lab-tools at tag osfact-v0.40.0. B: proven-4-lease's built parts. before: device.toml of main 8895d7b4; after: the same with [install.android].
+# --pins B/pack/packages (the 2026-12-04 pack's versions) is refused today: Alpine's repositories moved past them (libapk 3.0.11-r0, dbus 1.16.2-r2, mdev-conf 4.10-r0 ...), so both packs take today's versions.
+O=$(sh bin/install-osfact.sh); B=~/Projects/walleye-build/proven-4-lease; W=$AGENT_BUILD/iat; LT=$W/lt
+$O pack now --device device.toml --distro $LT/osfact/distributions/alpine/distribution.toml --commons $LT --built $B/parts --with ufs --image proven-4-lease --out $W/after
+$O install now --plan $W/after/install-steps.toml --dry-run > dry-run.txt
