@@ -14596,3 +14596,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-12-walleye-builder-ufs-step-2-declared-and-packed"></a>
+### walleye-builder: UFS step 2 declared and packed; the tool holds a run's own plan
+
+Entry date
+: 2026-12-12
+
+Done
+: Item walleye-step-2-declared: device.toml's start step, [install.partition_root] and [install.way_back.to_bootloader]; proven-4-lease repacked with the deadlined UFS check into its built folder (the 2026-12-04 pack kept as pack-2026-12-04); walleye-proven-image ties the plan to the reviewed plan, device.toml, the declared boot image, the row's root sum, the reboot tool, the built pack's own files and osfact's own dry run; a second programmer review, its findings in (research step-2-plan-packed).
+
+Considered
+: A new image name for the repacked root: the boot image is the same declared one, so the root's sum went into the image's row of tests/host/proven-images.toml instead.
+
+Rejected
+: Replacing the 2026-12-04 pack in place: it is run 36's root, kept beside the new one. Passing the steps check where the image is not built: it is a skip now.
+
+About
+: walleye-bootimage

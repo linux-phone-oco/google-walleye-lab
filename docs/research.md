@@ -12486,3 +12486,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-12-install-steps-plan/
+
+
+<a id="step-2-plan-packed"></a>
+### step-2-plan-packed
+
+Date
+: 2026-12-12
+
+Brief
+: UFS step 2 is declared whole and osfact 0.41.0 packs it for proven-4-lease (rootfs 8b06d486): 4 slot steps, a read-only partition root, the way back through the bootloader; never run
+
+Question
+: Does osfact 0.41.0 pack UFS step 2 whole from walleye's device.toml for proven-4-lease, what does its dry run list, and what holds the plan a run takes to what was reviewed?
+
+Found
+: On the lab, no phone touched. device.toml gained a last [[install.step]] start = {other} via fastboot, [install.partition_root] (system_{other}, /mm, 400 MiB overlay, /sbin/init, [install.root]'s health check, 300 s) and [install.way_back.to_bootloader] ([images.walleye-reboot]'s file and sum fd73925b, /tmp/walleye-reboot --command bootloader); lpoco-lab 0.60.5 reads it. proven-4-lease's parts were repacked with --with ufs --image proven-4-lease into ~/Projects/walleye-build/proven-4-lease/pack (and pack2 with --pins pack/packages: equal): boot.img 9cc8c10a (the declared image), rootfs.img 8b06d486, root.tar.gz 6d8bec42, packages 98bde683; the root's ufs-sustained-read.sh is the lab's deadlined check byte for byte. The 2026-12-04 pack (run 36's root 9693053f) is kept beside it as pack-2026-12-04; the old lease plan still names pack/root.tar.gz, so a rerun of it must name pack-2026-12-04/. The dry run (25 lines, status 0): the slot read two ways before any write; rootfs to system_{other} by Android's dd and boot to boot_{other} by fastboot, each read back by sha256; activate {other}; start from {other}; the lease from the connection's answer; the partition found by PARTNAME, mounted -o ro at /mm.lower, a 400 MiB tmpfs overlay, switch-root /mm /sbin/init; the health check over ssh; the way back: walleye-reboot sent over ssh and checked by sha256, --command bootloader, set_active to the slot it ran from, fastboot reboot, adb get-state. tools/walleye-proven-image --image proven-4-lease --strict passes 12 of 12: the plan must be the reviewed plan key for key and device.toml's for the image, its boot the declared image, its root the row's steps_rootfs_sha256, its tool [images.walleye-reboot]; the built pack's own plan must be that plan over the pack's own two files, each summed, and the pinned osfact's dry run of it the reviewed text; unbuilt is a skip. Two programmer reviews; the second's findings are in. Not known yet: everything the phone would show (the image answering after a start from the slot, busybox mount taking the overlay options, the lease across this hand-over, the suite from the partition root, walleye-reboot sent by osfact reaching the bootloader); lab-tools' two gaps of the item's note stand. Gap: the device manifest has no key for a root's sum, so it stands in tests/host/proven-images.toml.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-13-step-2-plan/

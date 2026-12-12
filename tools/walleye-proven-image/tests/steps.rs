@@ -1,15 +1,17 @@
 //! The declared steps' plan against captured text, never typed stand-ins:
-//!  - research/walleye-bootimage/2026-12-12-install-steps-plan/install-steps.toml and dry-run.txt: what
-//!    osfact 0.40.0's `pack now` wrote from this lab's device.toml and what `install now --dry-run` printed
-//!    of it (pack.sh.txt there says how);
-//!  - this lab's own device.toml; a case is one of those texts with one line changed here.
+//!  - research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml and dry-run.txt: what osfact
+//!    0.41.0's `pack now --image proven-4-lease` wrote from this lab's device.toml into the image's built
+//!    folder, and what `install now --dry-run` printed of it (pack.sh.txt there says how);
+//!  - this lab's own device.toml and tests/host/proven-images.toml; a case is one of those texts with one
+//!    line changed here.
 
 use std::fs;
 use std::path::PathBuf;
 use toml::Table;
 use walleye_proven_image::{steps, told_of, TOLD};
 
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-12-install-steps-plan";
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-13-step-2-plan";
+const IMAGE: &str = "proven-4-lease";
 
 fn lab(path: &str) -> String {
     let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -46,56 +48,127 @@ fn plan_refused(from: &str, to: &str, key: &str) {
     );
 }
 
+/// The refusal of the captured plan against device.toml changed in one place.
+fn declaration_refused(from: &str, to: &str) -> String {
+    let manifest = with(&lab("device.toml"), from, to);
+    steps::plan_is_the_declarations(&table(&plan()), &table(&manifest), IMAGE).unwrap_err()
+}
+
 #[test]
-fn proven_4_leases_row_names_the_captured_plan() {
+fn the_images_row_names_the_captured_plan_and_its_root() {
     let told = table(&lab(TOLD));
-    let named = told_of(&told, "proven-4-lease", "steps_plan").unwrap();
+    let named = told_of(&told, IMAGE, "steps_plan").unwrap();
     assert_eq!(named, format!("{CAPTURE}/install-steps.toml"));
+    let [rootfs, boot] = steps::images(&table(&plan())).unwrap();
+    assert_eq!(
+        told_of(&told, IMAGE, "steps_rootfs_sha256").unwrap(),
+        rootfs.sha256
+    );
+    let sums = lab(&format!("{CAPTURE}/SHA256SUMS"));
+    assert!(sums.contains(&format!("{}  pack/rootfs.img", rootfs.sha256)));
+    assert!(sums.contains(&format!("{}  pack/boot.img", boot.sha256)));
+    let manifest = table(&lab("device.toml"));
+    assert_eq!(
+        manifest["images"][IMAGE]["sha256"].as_str(),
+        Some(boot.sha256.as_str())
+    );
 }
 
 #[test]
 fn the_packed_plan_is_the_reviewed_one_and_what_device_toml_declares() {
-    let plan = table(&plan());
+    let (plan, manifest) = (table(&plan()), table(&lab("device.toml")));
     let said = steps::plan_is_the_reviewed_one(&plan).unwrap();
     assert!(
-        said.contains("system_{other}") && said.contains("boot_{other}"),
+        said.contains("started from {other}") && said.contains("read-only"),
         "{said}"
     );
-    steps::plan_is_the_declarations(&plan, &table(&lab("device.toml"))).unwrap();
-    let [rootfs, boot] = steps::images(&plan).unwrap();
-    let sums = lab(&format!("{CAPTURE}/SHA256SUMS"));
-    assert!(sums.contains(&format!("{}  rootfs.img", rootfs.sha256)));
-    assert!(sums.contains(&format!("{}  boot.img", boot.sha256)));
+    steps::plan_is_the_declarations(&plan, &manifest, IMAGE).unwrap();
+    steps::way_back_tool_is_the_declared(&plan, &manifest).unwrap();
 }
 
 #[test]
-fn a_declaration_without_the_android_table_or_with_other_values_is_refused() {
-    let real = lab("device.toml");
-    let refused = |manifest: &str| {
-        steps::plan_is_the_declarations(&table(&plan()), &table(manifest)).unwrap_err()
-    };
-    let none = with(&real, "[install.android]", "[install.android-not]");
-    assert!(refused(&none).contains("no [install.android]"));
-    let staged = with(&real, "stage = \"/data/local/tmp\"", "stage = \"/sdcard\"");
-    assert!(refused(&staged).contains("`android` is not device.toml's"));
-    let other_step = with(&real, "to = \"boot_{other}\"", "to = \"boot_a\"");
-    assert!(refused(&other_step).contains("`slot_step` is not device.toml's"));
-    let erases = with(
-        &real,
-        "fastboot = [\"fastboot\", \"-s\", \"{serial}\", \"getvar\", \"product\"]",
-        "fastboot = [\"fastboot\", \"-s\", \"{serial}\", \"erase\", \"userdata\"]",
+fn a_declaration_that_differs_from_the_plan_is_refused_naming_the_table() {
+    assert!(
+        declaration_refused("[install.android]", "[install.android-not]")
+            .contains("no [install.android]")
     );
-    assert!(refused(&erases).contains("`from_android` is not device.toml's"));
+    assert!(
+        declaration_refused("stage = \"/data/local/tmp\"", "stage = \"/sdcard\"")
+            .contains("`android` is not device.toml's")
+    );
+    assert!(
+        declaration_refused("to = \"boot_{other}\"", "to = \"boot_a\"")
+            .contains("`slot_step` is not device.toml's")
+    );
+    assert!(declaration_refused("start = \"{other}\"", "start = \"a\"")
+        .contains("`slot_step` is not device.toml's"));
+    assert!(declaration_refused(
+        "fastboot = [\"fastboot\", \"-s\", \"{serial}\", \"getvar\", \"product\"]",
+        "fastboot = [\"fastboot\", \"-s\", \"{serial}\", \"erase\", \"userdata\"]"
+    )
+    .contains("`from_android` is not device.toml's"));
+    assert!(
+        declaration_refused("partition = \"system_{other}\"", "partition = \"userdata\"")
+            .contains("`partition_root` is not device.toml's")
+    );
+    assert!(
+        declaration_refused("overlay_size_mib = 400", "overlay_size_mib = 0")
+            .contains("`partition_root` is not device.toml's")
+    );
+    assert!(declaration_refused("hard_limit = 900", "hard_limit = 9000")
+        .contains("[install.lease.proven-4-lease]"));
+    assert!(declaration_refused(
+        "command = \"/tmp/walleye-reboot --command bootloader\"",
+        "command = \"/tmp/walleye-reboot --command edl\""
+    )
+    .contains("[install.way_back.to_bootloader]"));
 }
 
 #[test]
-fn a_plan_that_writes_another_partition_or_a_typed_slot_is_refused() {
+fn a_plan_packed_for_an_image_without_a_lease_is_refused() {
+    let manifest = table(&lab("device.toml"));
+    let refused =
+        steps::plan_is_the_declarations(&table(&plan()), &manifest, "proven-4").unwrap_err();
+    assert!(refused.contains("[install.lease.proven-4]"), "{refused}");
+}
+
+#[test]
+fn a_way_back_tool_of_another_sum_or_file_is_refused() {
+    let (plan, real) = (table(&plan()), lab("device.toml"));
+    let refused =
+        |manifest: &str| steps::way_back_tool_is_the_declared(&plan, &table(manifest)).unwrap_err();
+    // [images.walleye-reboot]'s own lines: its sha256 and its path
+    let sum = "sha256 = \"fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba\"\n\n# The nfc0 opener";
+    assert!(
+        refused(&with(&real, sum, &sum.replacen("fd73925b", "00000000", 1)))
+            .contains("not [images.walleye-reboot]'s")
+    );
+    let path = "path = \"walleye-reboot/walleye-reboot\"";
+    assert!(
+        refused(&with(&real, path, "path = \"walleye-reboot/other\""))
+            .contains("is not [images.walleye-reboot]'s file")
+    );
+    let without = with(
+        &self::plan(),
+        "[install.way_back.to_bootloader]",
+        "[install.way_back.to_nowhere]",
+    );
+    assert!(
+        steps::way_back_tool_is_the_declared(&table(&without), &table(&real))
+            .unwrap_err()
+            .contains("names no tool")
+    );
+}
+
+#[test]
+fn a_plan_that_writes_or_starts_another_partition_or_a_typed_slot_is_refused() {
     for (from, to) in [
         ("to = \"boot_{other}\"", "to = \"xbl_{other}\""),
         ("to = \"system_{other}\"", "to = \"system_a\""),
         ("to = \"system_{other}\"", "to = \"userdata\""),
         ("activate = \"{other}\"", "activate = \"a\""),
         ("activate = \"{other}\"", "activate = 7"),
+        ("start = \"{other}\"", "start = \"b\""),
         ("via = \"android-dd\"", "via = \"fastboot\""),
         ("write = \"boot\"", "erase = \"boot\""),
         ("write = \"boot\"", "write = [\"xbl_a\"]"),
@@ -105,7 +178,7 @@ fn a_plan_that_writes_another_partition_or_a_typed_slot_is_refused() {
 }
 
 #[test]
-fn a_plan_whose_android_table_host_commands_or_way_back_differ_is_refused() {
+fn a_plan_whose_root_way_back_lease_or_host_commands_differ_is_refused() {
     plan_refused(
         "by_name = \"/dev/block/by-name\"",
         "by_name = \"/dev/block\"",
@@ -126,12 +199,41 @@ fn a_plan_whose_android_table_host_commands_or_way_back_differ_is_refused() {
         "\"reboot\", \"recovery\"",
         "from_android",
     );
+    plan_refused(
+        "partition = \"system_{other}\"",
+        "partition = \"userdata\"",
+        "partition_root",
+    );
+    plan_refused(
+        "command = \"/sbin/init\"",
+        "command = \"/bin/dd if=/dev/zero of=/dev/sda\"",
+        "partition_root",
+    );
+    plan_refused(
+        "test -e /sbin/init && {",
+        "mkfs.ext4 /dev/sda; {",
+        "partition_root",
+    );
     plan_refused("do = \"reboot\"", "do = \"reboot-bootloader\"", "way_back");
     plan_refused(
         "back_on = [\"adb\", \"-s\", \"{serial}\", \"get-state\"]",
         "back_on = [\"fastboot\", \"-w\"]",
         "way_back",
     );
+    plan_refused(
+        "to = \"/tmp/walleye-reboot\"",
+        "to = \"/dev/block/by-name/xbl_a\"",
+        "way_back",
+    );
+    plan_refused(
+        "--command bootloader\"",
+        "--command bootloader; dd if=/dev/zero of=/dev/sda\"",
+        "way_back",
+    );
+    plan_refused("fd73925bffb8462f", "0000000000000000", "way_back");
+    plan_refused("hard_limit = 900", "hard_limit = 90000", "lease");
+    plan_refused("shell_port = 23", "shell_port = 2323", "connection");
+    plan_refused("user = \"root\"", "user = \"other\"", "root_connection");
     plan_refused("after = \"way-back\"", "after = \"stay\"", "after");
     plan_refused(
         "after = \"way-back\"",
@@ -141,19 +243,25 @@ fn a_plan_whose_android_table_host_commands_or_way_back_differ_is_refused() {
 }
 
 #[test]
-fn a_plan_with_a_fourth_step_a_missing_one_a_ram_boot_or_another_table_is_refused() {
+fn a_plan_with_a_step_more_a_step_less_a_ram_boot_or_another_table_is_refused() {
     let real = plan();
     let refused = |text: &str| steps::plan_is_the_reviewed_one(&table(text)).unwrap_err();
-    let fourth = format!("{real}\n[[install.slot_step]]\nwrite = \"boot\"\nto = \"boot_{{other}}\"\nvia = \"fastboot\"\n");
-    assert!(refused(&fourth).contains("`slot_step` is not the reviewed plan's"));
     let missing = with(
         &real,
         "[[install.slot_step]]\nactivate = \"{other}\"\nvia = \"fastboot\"\n",
         "",
     );
     assert!(refused(&missing).contains("`slot_step` is not the reviewed plan's"));
-    let ram = format!("{real}\n[[install.step]]\ndo = \"boot-from-ram\"\n");
+    let twice = with(&real, "[[install.slot_step]]\nstart =", "[[install.slot_step]]\nwrite = \"boot\"\nto = \"boot_{other}\"\nvia = \"fastboot\"\n\n[[install.slot_step]]\nstart =");
+    assert!(refused(&twice).contains("`slot_step` is not the reviewed plan's"));
+    let ram = with(
+        &real,
+        "[install.partition_root]",
+        "[[install.step]]\ndo = \"boot-from-ram\"\n\n[install.partition_root]",
+    );
     assert!(refused(&ram).contains("`step` is not the reviewed plan's"));
+    let no_root = with(&real, "[install.partition_root]", "[install.root]");
+    assert!(refused(&no_root).contains("is not the reviewed plan's"));
     let beside = format!("{real}\n[extra]\nrun = \"fastboot erase userdata\"\n");
     assert!(refused(&beside).contains("`extra` beside [install]"));
 }
@@ -163,28 +271,24 @@ fn a_plan_with_a_third_image_a_second_boot_or_a_broken_sum_or_file_is_refused() 
     let real = plan();
     let refused = |text: &str| steps::plan_is_the_reviewed_one(&table(text)).unwrap_err();
     let image = |name: &str| {
-        format!(
-            "\n[[install.image]]\nname = \"{name}\"\nfile = \"/x\"\nsha256 = \"{}\"\n",
-            "0".repeat(64)
-        )
+        format!("[[install.image]]\nname = \"{name}\"\nfile = \"/x\"\nsha256 = \"{}\"\n\n[[install.slot_step]]", "0".repeat(64))
     };
-    assert!(refused(&format!("{real}{}", image("xbl"))).contains("once each"));
-    assert!(refused(&format!("{real}{}", image("boot"))).contains("once each"));
+    let more = |name: &str| with(&real, "[[install.slot_step]]", &image(name));
+    assert!(refused(&more("xbl")).contains("once each"));
+    assert!(refused(&more("boot")).contains("once each"));
     assert!(refused(&with(&real, "name = \"rootfs\"", "name = \"boot\"")).contains("once each"));
     assert!(
         refused(&with(&real, "sha256 = \"8b06d486", "sha256 = \"8B06D486"))
             .contains("64 lowercase hex")
     );
+    assert!(
+        refused(&with(&real, "/pack/boot.img\"", "/pack/boot.img boot_a\""))
+            .contains("one plain absolute path")
+    );
     assert!(refused(&with(
         &real,
-        "/after/boot.img\"",
-        "/after/boot.img boot_a\""
-    ))
-    .contains("one plain absolute path"));
-    assert!(refused(&with(
-        &real,
-        "/after/boot.img\"",
-        "/after/boot.img\"\npartition = \"xbl_a\""
+        "/pack/boot.img\"",
+        "/pack/boot.img\"\npartition = \"xbl_a\""
     ))
     .contains("other keys"));
 }
@@ -192,7 +296,72 @@ fn a_plan_with_a_third_image_a_second_boot_or_a_broken_sum_or_file_is_refused() 
 #[test]
 fn the_captured_dry_run_is_the_reviewed_one_with_the_plans_images() {
     let said = steps::dry_run_is_the_plans(&table(&plan()), &dry_run()).unwrap();
-    assert!(said.contains("12 lines"), "{said}");
+    assert!(said.contains("25 lines"), "{said}");
+}
+
+/// Each line of the proof the item asks of the dry run is in the captured text, in this order.
+#[test]
+fn the_dry_run_lists_the_writes_the_start_the_read_only_root_and_the_way_back_through_the_bootloader(
+) {
+    let text = dry_run();
+    let mut lines = text.lines();
+    for start in [
+        "write rootfs to system_{other} (android-dd):",
+        "write boot to boot_{other} (fastboot):",
+        "activate {other} (fastboot):",
+        "start from {other} (fastboot):",
+        "the lease /run/walleye/lease:",
+        "enter the root on system_{other}: switch-root /mm /sbin/init (the partition read-only under a 400 MiB tmpfs overlay: nothing is written to it)",
+        "on the device: mount -t overlay -o lowerdir=/mm.lower,upperdir=/mm.overlay/upper,workdir=/mm.overlay/work overlay /mm",
+        "over ssh to root@172.16.43.1:22: sh -c ",
+        "way back once the device was started from {other}: over ssh to root@172.16.43.1:22, /home/mll/Projects/walleye-build/walleye-reboot/walleye-reboot sent to /tmp/walleye-reboot and its sha256 fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba checked there, `/tmp/walleye-reboot --command bootloader` run;",
+        "way back once an activation was sent: in the bootloader, `fastboot -s $WALLEYE_SERIAL set_active THE-SLOT-IT-RAN-FROM`",
+        "way back: fastboot -s $WALLEYE_SERIAL reboot",
+    ] {
+        assert!(lines.any(|l| l.starts_with(start)), "no line `{start}` at its place");
+    }
+    // and that captured text is what the tool takes for the reviewed dry run
+    steps::dry_run_is_the_plans(&table(&plan()), &text).unwrap();
+}
+
+#[test]
+fn an_image_file_that_is_not_one_plain_absolute_path_is_refused() {
+    let real = plan();
+    for file in [
+        "pack/boot.img",
+        "/x/boot.img'x",
+        "/x/*.img",
+        "/x/../boot.img",
+        "/x//boot.img",
+        "/x/boot.img/",
+        "/x/boot\u{200b}.img",
+        "/x/<<boot.file>>",
+        "/x/boot.img#",
+    ] {
+        let changed = with(
+            &real,
+            "/home/mll/Projects/walleye-build/proven-4-lease/pack/boot.img",
+            file,
+        );
+        let refused = steps::plan_is_the_reviewed_one(&table(&changed)).unwrap_err();
+        assert!(
+            refused.contains("one plain absolute path"),
+            "{file}: {refused}"
+        );
+    }
+}
+
+#[test]
+fn a_dry_run_with_carriage_returns_or_without_its_last_newline_is_refused() {
+    let (real, plan) = (dry_run(), table(&plan()));
+    let crlf = real.replace('\n', "\r\n");
+    assert!(steps::dry_run_is_the_plans(&plan, &crlf)
+        .unwrap_err()
+        .contains("line 1 is not"));
+    let cut = real.trim_end_matches('\n');
+    assert!(steps::dry_run_is_the_plans(&plan, cut)
+        .unwrap_err()
+        .contains("line 26 is not"));
 }
 
 #[test]
@@ -229,9 +398,26 @@ fn a_dry_run_changed_in_any_line_is_refused_naming_the_line() {
             4,
         ),
         (
+            "mount -o ro \"$node\" /mm.lower",
+            "mount -o rw \"$node\" /mm.lower",
+            14,
+        ),
+        ("PARTNAME=system_{other}", "PARTNAME=userdata", 14),
+        (
+            "lowerdir=/mm.lower,upperdir=/mm.overlay/upper",
+            "lowerdir=/mm.overlay/upper,upperdir=/mm.lower",
+            17,
+        ),
+        (
+            "`/tmp/walleye-reboot --command bootloader` run",
+            "`/tmp/walleye-reboot --command edl` run",
+            21,
+        ),
+        ("set_active THE-SLOT-IT-RAN-FROM", "set_active {other}", 22),
+        (
             "way back: fastboot -s $WALLEYE_SERIAL reboot",
             "way back: fastboot -s $WALLEYE_SERIAL oem off-mode-charge 0",
-            11,
+            24,
         ),
         ("bring the phone", "` bring the phone", 1),
         (
@@ -255,7 +441,7 @@ fn a_dry_run_with_a_line_more_a_line_less_or_another_plans_images_is_refused() {
     let more = format!("{real}then: `fastboot -s $WALLEYE_SERIAL erase userdata`\n");
     assert!(steps::dry_run_is_the_plans(&plan, &more)
         .unwrap_err()
-        .contains("line 13"));
+        .contains("line 26"));
     let less = with(
         &real,
         "way back once an activation was sent:",
@@ -263,7 +449,7 @@ fn a_dry_run_with_a_line_more_a_line_less_or_another_plans_images_is_refused() {
     );
     assert!(steps::dry_run_is_the_plans(&plan, &less)
         .unwrap_err()
-        .contains("line 9"));
+        .contains("line 22"));
     let swapped = with(&real, "8b06d4865d02", "000000000000");
     assert!(steps::dry_run_is_the_plans(&plan, &swapped)
         .unwrap_err()

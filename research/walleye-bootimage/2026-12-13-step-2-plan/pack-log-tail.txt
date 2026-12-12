@@ -1,0 +1,12 @@
+build 2: make the ext4 image
+built twice: equal
+rootfs.img sha256 8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778
+packages: /home/mll/Projects/walleye-build/proven-4-lease/pack/packages (every installed package and its version)
+boot image: android-bootimg from /home/mll/Projects/walleye-build/proven-4-lease/parts (kernel, ramdisk, qcom/msm8998-google-walleye.dtb) to /home/mll/Projects/walleye-build/proven-4-lease/pack/boot.img
+boot.img sha256 9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383
+root image: gzip of /home/mll/Projects/walleye-build/proven-4-lease/pack/work/tree-1.tar to /home/mll/Projects/walleye-build/proven-4-lease/pack/root.tar.gz
+root.tar.gz sha256 6d8bec421deb5af0fd3ea2102588ceca0ae5723cf2c5527f255c1b6cc71c9577
+install plan: /home/mll/Projects/walleye-build/proven-4-lease/pack/install.toml
+install: osfact install now --plan /home/mll/Projects/walleye-build/proven-4-lease/pack/install.toml
+declared steps plan: /home/mll/Projects/walleye-build/proven-4-lease/pack/install-steps.toml
+install the declared steps: osfact install now --plan /home/mll/Projects/walleye-build/proven-4-lease/pack/install-steps.toml
