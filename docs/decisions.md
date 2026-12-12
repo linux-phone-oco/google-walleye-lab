@@ -6016,3 +6016,31 @@ Scope
 
 Tracked by
 : walleye-ufs-sustained-read-has-a-deadline
+
+
+<a id="2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check"></a>
+### 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check
+
+Date
+: 2026-12-12
+
+Brief
+: UFS step 2's root is proven-4-lease repacked with #1926's deadlined ufs-sustained-read, not 9693053f as packed
+
+Decision
+: When osfact carries out the declared steps, step 2 writes a repack of proven-4-lease's root that carries parts/ufs.toml's check with its own 60 s deadline (#1926); the repack's sha is named in the item and the go, and walleye-proven-image checks it before the run.
+
+Why
+: Earlier UFS-on images went silent under sustained read; a check that waits on a hung dd leaves no report, and step 2 is the first boot from the card. 9693053f carries the old check (builder's report, #1926). The lease lives in the init and osfact, not in the check, so the repack keeps it.
+
+Rejected
+: 9693053f as packed: a hang in the read would show only as silence, not as a fail line naming the bytes.
+
+About
+: walleye-bootimage
+
+Amends
+: 2026-12-12-ufs-step-2-root-write-and-mount
+
+Tracked by
+: walleye-ufs-step-2-prepared
