@@ -19708,25 +19708,6 @@ Rank
 : 8
 
 
-<a id="walleye-health-selftests-in-rust"></a>
-### The charger and fuel-gauge health selftests (tests/host/*-selftest.sh, power-supply-root.sh) become Rust tests that make the root from the phone text
-
-Status
-: open
-
-Note
-: sign seen by patrol (daily drift round 2026-12-04): #1849 (walleye-builder.a7a5e5, 2026-12-03 18:13) added three host shell files with logic - tests/host/power-supply-root.sh (a while-read parse of the .cap phone text into a /sys root, two functions), tests/host/battery-capacity-selftest.sh (57 lines, functions want and volt, 19 cases) and tests/host/charger-online-selftest.sh (42 lines) - after the rule that a new script with logic starts in Rust (practice 21; walleye-shell-past-glue-into-rust, the one rule that stays). No item carried them. lab-tools proves its shell health checks from Rust tests that make the root (health/tests/*.rs with LPOCO_HEALTH_ROOT); the same evening the lane's proven-4 check came as a Rust tool (tools/walleye-proven-image, #1864). The health checks themselves (tests/health/base/*.sh) are the suite's own form and are not meant here.
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-04
-
-Needs
-: build
-
-
 <a id="walleye-ufs-qcom-phy-link-active-read"></a>
 ### 'scsi: ufs: qcom: Keep the PHY powered while the link is active' (Zapolskiy, 2026-12-03) read against walleye's UFS PM levels: adopt, try or not relevant, with why
 
@@ -19803,3 +19784,25 @@ Proof
 
 Rank
 : 1
+
+
+<a id="walleye-health-selftests-in-rust"></a>
+### The charger and fuel-gauge health selftests (tests/host/*-selftest.sh, power-supply-root.sh) become Rust tests that make the root from the phone text
+
+Status
+: open
+
+Note
+: sign seen by patrol (daily drift round 2026-12-04): #1849 (walleye-builder.a7a5e5, 2026-12-03 18:13) added three host shell files with logic - tests/host/power-supply-root.sh (a while-read parse of the .cap phone text into a /sys root, two functions), tests/host/battery-capacity-selftest.sh (57 lines, functions want and volt, 19 cases) and tests/host/charger-online-selftest.sh (42 lines) - after the rule that a new script with logic starts in Rust (practice 21; walleye-shell-past-glue-into-rust, the one rule that stays). No item carried them. lab-tools proves its shell health checks from Rust tests that make the root (health/tests/*.rs with LPOCO_HEALTH_ROOT); the same evening the lane's proven-4 check came as a Rust tool (tools/walleye-proven-image, #1864). The health checks themselves (tests/health/base/*.sh) are the suite's own form and are not meant here. Ranked 10 by the walleye coordinator 2026-12-12 (hand-over #1919): it had rank null and sorted first in tad q ready.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-04
+
+Needs
+: build
+
+Rank
+: 10
