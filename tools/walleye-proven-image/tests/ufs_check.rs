@@ -96,16 +96,22 @@ fn is_gone(file: &Path) -> bool {
     false
 }
 
-/// Reads 3 MiB with read(2), as dd does, then follows the file for ever; a child of it keeps the check's
-/// stdout for a while (cat would not do: it splices to /dev/null, which rchar does not count).
-const NEVER_RETURNS: &str =
-    "#!/bin/sh\necho $$ > \"$DDPID\"\nsleep 20 &\nexec tail -c +1 -f \"$BIG\" > /dev/null\n";
+/// The end of a made-up dd that never returns: the host's real dd (this folder taken off the PATH) reads
+/// $BIG whole in one read(2) and then waits for ever, writing into a pipe nobody drains (the pipe's only
+/// reader is its own descriptor). The read is dd's own, so rchar counts it on any host: cat and tail do
+/// not do - where they splice or copy_file_range to /dev/null rchar stays 0 (seen on the CI runner).
+const READS_THEN_STAYS: &str = "PATH=${PATH#*:}\n[ -p \"$BIG.never\" ] || mkfifo \"$BIG.never\"\nexec 3<> \"$BIG.never\"\nexec dd if=\"$BIG\" of=/dev/fd/3 bs=3M 2> /dev/null\n";
+
+/// A dd that never returns, a child of it keeping the check's stdout for a while.
+fn never_returns() -> String {
+    format!("#!/bin/sh\necho $$ > \"$DDPID\"\nsleep 20 &\n{READS_THEN_STAYS}")
+}
 
 #[test]
 fn a_read_that_never_returns_ends_at_the_deadline_killed_naming_what_was_read() {
     let dir = scratch("never-returns");
     fs::write(dir.join("big"), vec![0u8; 3 << 20]).expect("big");
-    let run = run_with(&dir, NEVER_RETURNS, "2");
+    let run = run_with(&dir, &never_returns(), "2");
     assert!(
         run.took < Duration::from_secs(10),
         "the check took {:?} with a 2 s deadline: it waited on its dd",
@@ -149,8 +155,10 @@ fn a_later_step_that_never_returns_is_the_one_named() {
     let dir = scratch("second-never-returns");
     fs::write(dir.join("big"), vec![0u8; 1 << 20]).expect("big");
     // the first call ends at once, every later one never returns
-    let dd = "#!/bin/sh\necho x >> \"$CALLS\"\n[ \"$(wc -l < \"$CALLS\")\" -gt 1 ] || exit 0\nexec tail -c +1 -f \"$BIG\" > /dev/null\n";
-    let run = run_with(&dir, dd, "1");
+    let dd = format!(
+        "#!/bin/sh\necho x >> \"$CALLS\"\n[ \"$(wc -l < \"$CALLS\")\" -gt 1 ] || exit 0\n{READS_THEN_STAYS}"
+    );
+    let run = run_with(&dir, &dd, "1");
     assert!(
         run.out.starts_with(
             "fail ufs-sustained-read storage-ufs first silent step 256 MiB (dd timeout after 1 s, 1 MiB read, "
@@ -213,7 +221,7 @@ fn a_read_that_fails_names_its_step_and_status() {
 fn a_deadline_that_is_no_number_fails_at_once_and_reads_nothing() {
     let dir = scratch("no-number");
     fs::write(dir.join("big"), vec![0u8; 1 << 20]).expect("big");
-    let run = run_with(&dir, NEVER_RETURNS, "abc");
+    let run = run_with(&dir, &never_returns(), "abc");
     assert!(run.took < Duration::from_secs(5), "{:?}", run.took);
     assert_eq!(
         run.out.trim(),
