@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 use toml::{Table, Value};
 use walleye_proven_image::{
     apk_version, composition_is, image, part_topics_fit, proven_list, proven_parts, release_in,
-    told_of, ufs, Entry, Image, TOLD,
+    steps, told_of, ufs, Entry, Image, TOLD,
 };
 
 /// What one check found.
@@ -506,6 +506,59 @@ pub fn root_reads_never_writes(lab: &Lab) -> Found {
         Ok(format!(
             "the part places only the lab's read-only check; {fstab}; lpoco-health {health:?}"
         ))
+    })())
+}
+
+/// The plan of the device's declared steps, where the image's row names one (`steps_plan`, with osfact's
+/// dry run of it beside it as dry-run.txt): it writes the spare slot's system and boot and nothing else.
+pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
+    let image = need!(lab.image());
+    let packed = lab.build.join("pack/install-steps.toml");
+    let reads = |plan: &Path| -> Result<String, String> {
+        let t = table(plan)?;
+        let declared = steps::plan_is_the_declarations(&t, &lab.manifest)?;
+        let reviewed = steps::plan_is_the_reviewed_one(&t)?;
+        let [_, boot] = steps::images(&t)?;
+        if boot.sha256 != image.sha256 {
+            return Err(format!(
+                "{} writes another boot image than [images.{}] declares",
+                plan.display(),
+                image.name
+            ));
+        }
+        Ok(format!(
+            "{declared}; {reviewed}; its boot is the declared image"
+        ))
+    };
+    let Some(plan) = told_of(&lab.told, &image.name, "steps_plan") else {
+        // A pack that made a steps plan nobody named is a plan a run could take unread.
+        return if packed.is_file() {
+            Found::Fail(format!(
+                "{} is packed and {TOLD} names no steps_plan for {}",
+                packed.display(),
+                image.name
+            ))
+        } else {
+            Found::Ok(format!(
+                "{TOLD} names no plan of the declared steps for {} and its pack made none: nothing of it is written to a slot",
+                image.name
+            ))
+        };
+    };
+    Found::of((|| {
+        let named = lab.dir.join(&plan);
+        let said = reads(&named)?;
+        let dry_run = named.with_file_name("dry-run.txt");
+        let listed = fs::read_to_string(&dry_run)
+            .map_err(|e| format!("{}: {e}", dry_run.display()))
+            .and_then(|text| steps::dry_run_is_the_plans(&table(&named)?, &text))?;
+        let built = if packed.is_file() {
+            reads(&packed)?;
+            "; the built pack's own steps plan holds the same"
+        } else {
+            " (the built pack has no steps plan to compare: a run's own plan is NOT read here)"
+        };
+        Ok(format!("{plan}: {said}; {listed}{built}"))
     })())
 }
 

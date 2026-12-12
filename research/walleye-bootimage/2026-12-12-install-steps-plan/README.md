@@ -11,9 +11,11 @@ Made on the lab by walleye-builder; no phone touched, nothing run on one. The pl
 | dry-run.txt | `osfact install now --plan install-steps.toml --dry-run`, status 0: the slot read two ways before any write, each write read back by sha256, the slot set back before the restart |
 | SHA256SUMS | the pack's files |
 
-**The table and the test are not on main yet**: device.toml's first line pins lpoco-lab 0.60.0, which refuses `[install.android]` (`unknown field android`; 0.60.5 reads the file), so they wait on branch `builder/install-android-table` for the mover's bump.
+The table landed later the same day, once device.toml's first line named lpoco-lab 0.60.5: 0.60.0 refuses `[install.android]` (`unknown field android`). That line was moved by hand on orchestration's recorded word (docs #1336; rhizoid has no edge for it yet, item device-toml-schema-line-moved-by-rhizoid).
 
-Test (on that branch): `tools/walleye-proven-image` (tests/steps.rs, and its twelfth check through `steps_plan` of tests/host/proven-images.toml) reads both files: the steps are exactly the three declared, the plan's table and steps are device.toml's, its boot image is `[images.proven-4-lease]`'s (9cc8c10a), every adb and fastboot command of the dry run is one of an allow-list, and no line erases, formats or marks a slot successful.
+Test: `tools/walleye-proven-image` (src/steps.rs, tests/steps.rs, and its twelfth check through `steps_plan` of tests/host/proven-images.toml) reads both files: but for its two images the plan must be the reviewed plan key for key (src/steps-plan-reviewed.toml, this capture without its images), its table, host commands and steps device.toml's, its boot image `[images.proven-4-lease]`'s (9cc8c10a), and the dry run the reviewed one line for line with the plan's images (src/steps-dry-run-reviewed.txt). Any other partition, slot, command or line is a difference and is refused.
+
+osfact 0.41.0 (main's pin since #1932), packed the same way on the landing branch: the same plan but for the out folder, the same dry run words, boot.img 9cc8c10a and rootfs.img 8b06d486 again. The files here stay 0.40.0's.
 
 ## Seen on the way
 

@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.60.0/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.60.5/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema, CI reads the file with that release.
 # This phone's manifest - the only file a new phone's lab needs to say. Every tool reads it:
 # lpoco lab (linux-phone-oco/lab-tools) finds it like cargo finds Cargo.toml, or by --device.
@@ -199,6 +199,20 @@ via = "fastboot"
 [[install.step]]
 activate = "{other}"
 via = "fastboot"
+
+# What Android needs said for the declared steps to be carried out from it (osfact 0.40.0, lab-tools #796: with this table `osfact pack` writes install-steps.toml beside
+# install.toml, and `osfact install now --plan install-steps.toml` writes NAME_{other}, reads each write back, activates {other}; without it the steps above are read only).
+# stage and by_name are the proven write's own ([procedures.install-rootfs-on-the-pixel-2] stage_dir and by_name; run 2026-11-22, 16 of 16, item walleye-install-write-rootfs).
+# wait is [boot] back_wait, the lab's bound for Android answering adb after a restart (Android was back after 31 s: research walleye-install-flash-boot-rehearsal-7-passed).
+# write_wait is a bound, not a measurement: how long the 2026-11-22 write with its read-back took was not kept (NOT KNOWN YET; the first keeper run under osfact reads it).
+# Read on the phone, the whole 2684354560-byte system_a hashed in 12 s (the same research row), so the read-back is a small part of the bound.
+# tools/walleye-proven-image (its steps check, through steps_plan of tests/host/proven-images.toml) passes a packed plan and its dry run only when they are the reviewed ones:
+# system_{other} and boot_{other} written, {other} activated, nothing else; a change of this table or of the steps above is reviewed there first.
+[install.android]
+stage = "/data/local/tmp"
+by_name = "/dev/block/by-name"
+wait = 240
+write_wait = 600
 
 [install.connection]
 address = "172.16.43.1"            # the USB gadget's address of the booted image
