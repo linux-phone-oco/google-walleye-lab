@@ -19840,10 +19840,7 @@ Status
 : open
 
 Note
-: From orchestration 2026-12-12 (lab-tools #796, docs #1331): osfact packs install-steps.toml from [[install.step]]; without [install.android] pack makes no steps plan. osfact install now --plan writes NAME_{other}, reads each write back, activates {other}, sets the slot back on the way back (proven on a stand-in phone only). Step 2's root is proven-4-lease repacked with the deadlined check (decision 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check). The start from the slot written waits on lab-tools' osfact-starts-from-the-slot-it-wrote (answers: research step-2-slot-start-answers).
-
-Waits
-: osfact pin at the release carrying lab-tools #796 (lab-tools #797, release-plz; the bump by rhizoid, asked of orchestration)
+: From orchestration 2026-12-12 (lab-tools #796, docs #1331): osfact packs install-steps.toml from [[install.step]]; without [install.android] pack makes no steps plan. osfact install now --plan writes NAME_{other}, reads each write back, activates {other}, sets the slot back on the way back (proven on a stand-in phone only). Step 2's root is proven-4-lease repacked with the deadlined check (decision 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check). The start from the slot written waits on lab-tools' osfact-starts-from-the-slot-it-wrote (answers: research step-2-slot-start-answers). Coordinator 2026-12-12: osfact 0.40.0 is pinned (#1929), so the row is ready; device.toml's lease is already the per-image form ([install.lease.proven-4-lease]). The step 2 keys (the start step, [install.partition_root], [install.way_back.to_bootloader]) are the next row, walleye-step-2-declared, after lab-tools #800's release.
 
 About
 : walleye-bootimage
@@ -19856,6 +19853,37 @@ Needs
 
 Proof
 : a host test failing first on today's pin: osfact pack now makes install-steps.toml for proven-4-lease's repack, its dry run lists the three steps, and the plan names no partition but system_{other} and boot_{other} (never bootloader partitions, GPT, erase or purge) and never marks a slot successful
+
+Rank
+: 7
+
+
+<a id="walleye-step-2-declared"></a>
+### device.toml declares UFS step 2 whole: a last [[install.step]] start = "{other}" via fastboot, [install.partition_root] for proven-4-lease's repacked root, and [install.way_back.to_bootloader] for walleye-reboot; the dry run of the plan packed --image proven-4-lease lists them
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-12 (lab-tools #799, docs #1333, #1335; decision 2026-12-12-a-start-is-a-declared-step-and-the-way-back-reaches-the-bootloader-first): (1) a last [[install.step]] start = "{other}" via fastboot, no [install.slot_start]; (2) [install.partition_root] with partition, path, overlay_size_mib, command, check, check_wait - always read-only under a tmpfs overlay, switch-root, needs [install.root_connection]; (3) [install.way_back.to_bootloader] with file, sha256, to, command (the command's first word = to); (4) pack with --image proven-4-lease for the lease. The root is proven-4-lease repacked with #1926's deadlined check (decision 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check); answers in research step-2-slot-start-answers. Known gaps, lab-tools': a failed mount or an sshd that never answers ends in the hand step (osfact-way-back-from-the-image-shell, rank 4); nothing proves from the image which slot it started from (osfact-image-proves-its-started-slot, rank 5). Then walleye-ufs-step-2-prepared is this plan, run by the keeper under the author's stage go.
+
+Waits
+: osfact pin at the release carrying lab-tools #799 (lab-tools #800, release-plz; the bump by rhizoid, asked of orchestration)
+
+Blocked by
+: walleye-install-android-table
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-12
+
+Needs
+: build
+
+Proof
+: a host test failing first on today's device.toml: osfact pack now --image proven-4-lease makes the plan, its dry run lists write system_{other}, write boot_{other}, activate {other}, start {other}, the partition root entered read-only under a tmpfs overlay by switch-root, its check, and a way back that pushes walleye-reboot (its sha256) and sets Android's slot before the restart; the plan writes nothing else and never marks a slot successful
 
 Rank
 : 7
