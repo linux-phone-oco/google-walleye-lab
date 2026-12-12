@@ -12412,3 +12412,31 @@ Sources
 
 About
 : walleye-ufs-match-android-z
+
+
+<a id="walleye-ufs-step-2-needs-osfact-to-carry-out-install-steps"></a>
+### walleye-ufs-step-2-needs-osfact-to-carry-out-install-steps
+
+Date
+: 2026-12-12
+
+Brief
+: UFS step 2 cannot be one command yet: osfact types walleye's install steps (write to system_{other}, boot_{other}, activate) but its plan only RAM-boots; proven-4's init never mounts the card
+
+Question
+: Can step 2 (proven-4's composed root on the spare slot, booted from it, one command under the lease) be built from what the lab and osfact have?
+
+Found
+: Read on main 4fd75426 with osfact 0.39.2 (bin/install-osfact.sh's pin), no phone touched.
+What walleye declares: device.toml [[install.step]] is exactly step 2 - write rootfs to system_{other} via android-dd, write boot to boot_{other} via fastboot, activate {other} via fastboot. osfact's declaration schema (osfact schema --kind declaration, InstallStep) types them: write an output to a place, or activate a slot, by a transport; {other} read at the run.
+What osfact can run: the plan (osfact schema --kind install) has three step kinds only - boot-from-ram, push, enter - and enter unpacks the pushed root into a tmpfs (how = chroot or switch-root). No plan step writes a partition, none activates a slot, none enters a root that is a partition, and a plan always starts from a RAM boot. pack reads the RAM plan from [install.connection], [install.root], [install.way_back] (docs decision 2026-11-28-osfact-ram-plan-from-three-install-tables); the declared [[install.step]] rows are read and typed, never carried out. docs' base holds no item for carrying them out (tad q find: android-dd, activate, install.step).
+What the lab has: procedures/install-rootfs (the dd from Android, run 2026-11-21), install-boot (flash boot_{other}, set_active, the switch back; run 12, 29 of 29) and rw-write (run 5, 30 of 30) are proven on the phone, but for the old image family: [images.ufs-root-booted-slot-production*], whose own init mounts walleye.root=system_a, on tag int/walleye/ufs-on/v7.3/1, the old Alpine root and the lab key. proven-4's and proven-4-lease's ramdisk init mounts nothing of the card: it raises the gadget and waits for osfact's push; the hand-over is asked from outside (walleye-switch-root ROOT INIT) and the petter reads the lease under --root /mm. So rw-write-on-the-pixel-2.rs cannot run on proven-4 as it is: flashed to boot_{other}, that image never reaches a root by itself.
+The lease that step 2 waits on (decision 2026-12-03-ufs-step-2-waits-on-the-host-lease-not-on-a) is kept only by osfact, while a plan runs (run 36: not known yet how a boot is held between plans).
+So step 2 as one command needs one of two builds, and neither is a small change of this lab:
+(a) osfact carries out what the device declares: plan steps for write-to-place and activate (with the read-back, and never a mark of success), a start from the slot's own boot beside boot-from-ram, and an enter whose root is a partition (mounted, not unpacked), under the lease it already keeps. Step 2 is then osfact install now --plan install-step-2.toml with its --dry-run, and the lab adds the plan, its check lines (rpm_lvl, spm_lvl, power/runtime_status after an idle period, the dnsmasq lease) and a host test that the plan names only system_{other} and boot_{other}. lab-tools' work.
+(b) a second install beside osfact in procedures/steps: Install and FlashBoot pointed at proven-4-lease's rootfs.img and boot.img, plus new steps that mount the partition at /mm over the ramdisk's telnet shell, ask the hand-over, keep the lease themselves and read the root's suite - or a new ramdisk init that mounts the card by itself (a new image, QEMU-proven). It repeats osfact's lease, enter and check.
+Not built: (b) bends around a relation osfact declares and does not carry out (practice 26); (a) is not this lane's to build.
+Not known yet: which root step 2 writes (proven-4's 4e48ad0a, or proven-4-lease's 9693053f, the one the lease needs); whether the card root is mounted rw or read-only under an overlay; whether the write is Android's dd (declared, proven) or our kernel's (the stage go's words: by the rw-write procedure).
+
+About
+: walleye-bootimage
