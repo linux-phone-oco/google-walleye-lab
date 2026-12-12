@@ -5929,3 +5929,34 @@ Scope
 
 Tracked by
 : walleye-ram-boot-held-by-a-host-lease
+
+
+<a id="2026-12-12-a-proven-n-image-s-row-names-its-unproven-part-s"></a>
+### 2026-12-12-a-proven-n-image-s-row-names-its-unproven-part-s
+
+Date
+: 2026-12-12
+
+Brief
+: A proven-N image's row names its unproven part's kernel topics: they may be known-good by a run while the root part stays unproven
+
+Decision
+: tests/host/proven-images.toml rows carry topics = [...]: the kernel topics of the image's unproven root part. tools/walleye-proven-image (part_topics_fit) holds: each named topic is an entry of [lists.proven], trying or known-good by its run; no other entry is trying; an image with no part names none; a known-good entry needs its tested_commit and its test_run; no entry or topic twice. With it topic/ufs-match-android (d0b0b5fe91ac) and topic/walleye-ufs (f8202bcac426) are known-good by keeper run 35, written by hand as decision 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand says, while part ufs stays proven-4's one unproven part.
+
+Why
+: Run 35 (research walleye-proven-4-run-35-ufs-reads-on-the-composed-base) proved the kernel half: the card read on the composed base, nothing written. The root part is not proven by it: proven-4's packed composition says 'part ufs unproven' (its sha is fixed) and the stage's step 2 is ahead. The old rule (an unproven part if and only if the list has trying entries) could not say that: with both topics known-good the proven-4 check failed 'no trying topic'.
+
+Rejected
+: Dropping the rows and entering ufs in [[composition]] with run 35: the packed root would no longer equal what device.toml declares, and step 1 read only. Leaving the topics trying: the list would deny what run 35 measured, and item walleye-ufs-step-2-prepared builds on a proven kernel. Inferring the part's topics from the newest list entries: a guess where a declared relation is one line. A known-good topic named by a row is only checked to exist in the list (said in the code); tying it to the tag's merges is not done.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-proven-4-run-35-ufs-reads-on-the-composed-base
+
+Scope
+: google-walleye-lab: tools/walleye-proven-image, kernel/topics.toml, builders and keepers of proven-N images
+
+Tracked by
+: walleye-ufs-topics-known-good-run-35

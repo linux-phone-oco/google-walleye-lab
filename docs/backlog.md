@@ -19787,10 +19787,10 @@ Rank
 ### topic/ufs-match-android and topic/walleye-ufs are known-good in [lists.proven] with run 35
 
 Status
-: open
+: done
 
 Note
-: From keeper run 35 (#1870): UFS step 1 passed (outcome 1 of the go). Ranked 7 by the walleye coordinator 2026-12-12 (hand-over #1919, orchestration's order): first of the lane's builds, before walleye-ufs-step-2-prepared.
+: Done 2026-12-12 (walleye-builder): both entries known-good in [lists.proven] with test_run walleye-proven-4-run-35-ufs-reads-on-the-composed-base, tested_commit d0b0b5fe91ac (topic/ufs-match-android) and f8202bcac426 (topic/walleye-ufs), the second parents of tag /4's two last merges. Proof on the lab host: tools/walleye-proven-image --image proven-4 --strict and --image proven-4-lease --strict pass 11 checks each ('10 proven commits and 0 trying topics' tips, each in int/walleye/proven/v7.3/4'); its 21 tests pass; tests/host/proven-1, -2, -3-image.sh pass. The root part ufs stays the image's one unproven part: proven-images.toml rows name its topics (decision of this day). From keeper run 35 (#1870): UFS step 1 passed (outcome 1 of the go).
 
 About
 : walleye-bootimage
