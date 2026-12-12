@@ -12440,3 +12440,27 @@ Not known yet: which root step 2 writes (proven-4's 4e48ad0a, or proven-4-lease'
 
 About
 : walleye-bootimage
+
+
+<a id="step-2-slot-start-answers"></a>
+### step-2-slot-start-answers
+
+Date
+: 2026-12-12
+
+Brief
+: walleye's answers for lab-tools' osfact-starts-from-the-slot-it-wrote: root, mount, the way to the bootloader, and the keys a device could declare them by
+
+Question
+: What lab-tools item osfact-starts-from-the-slot-it-wrote (docs #1332) waits on from walleye: which root step 2 writes; rw or read-only under an overlay; how the booted image is told to reach its bootloader; how a device declares these.
+
+Found
+: Read on google-walleye-lab main 598e0eec (device.toml [install*], procedures/steps/src/reboot_tool.rs, cmdline_cut.rs), no phone touched.
+(1) The root: proven-4-lease's root repacked with parts/ufs.toml's deadlined ufs-sustained-read (#1926) - decisions 2026-12-12-ufs-step-2-root-write-and-mount and 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check. Its boot is proven-4-lease's boot.img: the ramdisk raises the gadget, answers telnet on 172.16.43.1:23 ([install.connection]) and runs the lease petter (--root /mm, lease /run/walleye/lease, [install.lease.proven-4-lease]); so after fastboot reboot onto {other} the declared connection answers as after a RAM boot, and the lease can be kept from that answer. The write is Android's dd ([[install.step]] via android-dd).
+(2) Read-only with a tmpfs overlay: the partition mounted ro at a lower dir, a tmpfs upper and work dir, overlayfs at /mm (overlayfs is built in by topic/walleye-ufs), then switch-root into /mm as today ([install.root] how = switch-root, its check unchanged). The first boot from the card writes nothing to it beyond the declared write. The ramdisk has no udev: the partition is found by name from /sys/class/block/*/uevent (PARTNAME=system_{other}), not /dev/disk/by-partlabel.
+(3) The way to the bootloader: busybox's reboot bootloader drops its argument (a plain restart would boot {other} again). The lab's static walleye-reboot hands 'bootloader' to reboot(2) RESTART2: pushed over ssh into the root's tmpfs (/tmp of the overlay, nothing on the card), checked by sha256 on the phone, run as /tmp/walleye-reboot --command bootloader (reboot_tool.rs BOOTLOADER_COMMAND, used by the cmdline-cut way back). Then the host: fastboot set_active <Android's slot>, fastboot reboot, back_on adb get-state. Today's [install.way_back] (sysrq b) would restart into {other}: it is right only for RAM boots. If the tool cannot be sent, the way back names the hand step (power + volume-down, set_active, reboot), as cmdline_cut.rs does.
+(4) How a device could declare them (a proposal for lab-tools; the keys are osfact's to name): [install.partition_root] - partition = 'system_{other}' (by GPT name), mount = 'ro', overlay = 'tmpfs', overlay_size_mib, path = '/mm', how and check as [install.root]; [install.slot_start] - start = fastboot reboot, the connection [install.connection] with its wait, the lease from its answer; [install.way_back] gains to_bootloader = ['/tmp/walleye-reboot','--command','bootloader'] with tool = {path, sha256} pushed before it, and set_active = the slot the phone came from, before the restart.
+Not known yet: whether the ramdisk's busybox mount carries overlay options as given (QEMU proves it before the phone); whether the bootloader's retry count still falls back if the way back fails mid-way (the stage go's bound e relies on it).
+
+About
+: walleye-bootimage

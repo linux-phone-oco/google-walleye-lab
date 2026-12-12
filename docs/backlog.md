@@ -19831,3 +19831,31 @@ Needs
 
 Rank
 : 12
+
+
+<a id="walleye-install-android-table"></a>
+### device.toml declares [install.android] (stage, by_name, wait, write_wait), so osfact pack makes walleye's install-steps.toml, and a host test reads the plan: only system_{other} and boot_{other} written, {other} activated
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-12 (lab-tools #796, docs #1331): osfact packs install-steps.toml from [[install.step]]; without [install.android] pack makes no steps plan. osfact install now --plan writes NAME_{other}, reads each write back, activates {other}, sets the slot back on the way back (proven on a stand-in phone only). Step 2's root is proven-4-lease repacked with the deadlined check (decision 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check). The start from the slot written waits on lab-tools' osfact-starts-from-the-slot-it-wrote (answers: research step-2-slot-start-answers).
+
+Waits
+: osfact pin at the release carrying lab-tools #796 (lab-tools #797, release-plz; the bump by rhizoid, asked of orchestration)
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-12
+
+Needs
+: build
+
+Proof
+: a host test failing first on today's pin: osfact pack now makes install-steps.toml for proven-4-lease's repack, its dry run lists the three steps, and the plan names no partition but system_{other} and boot_{other} (never bootloader partitions, GPT, erase or purge) and never marks a slot successful
+
+Rank
+: 7
