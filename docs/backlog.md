@@ -19527,31 +19527,6 @@ Rank
 : 11
 
 
-<a id="walleye-ufs-topics-known-good-run-35"></a>
-### topic/ufs-match-android and topic/walleye-ufs are known-good in [lists.proven] with run 35
-
-Status
-: open
-
-Note
-: From keeper run 35 (#1870): UFS step 1 passed (outcome 1 of the go).
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-03
-
-Needs
-: build
-
-Proof
-: both entries known-good with test_run walleye-proven-4-run-35-ufs-reads-on-the-composed-base and their tested_commits in tag /4; the proven-4 image check counts them
-
-Rank
-: 8
-
-
 <a id="walleye-suite-reports-well-before-the-restart"></a>
 ### On a UFS image the root's suite reports well inside the init's 180 s window: why it reported only at ~150 s is read, and the read ramp and osfact's ssh wait fit with margin
 
@@ -19806,3 +19781,28 @@ Needs
 
 Rank
 : 10
+
+
+<a id="walleye-ufs-topics-known-good-run-35"></a>
+### topic/ufs-match-android and topic/walleye-ufs are known-good in [lists.proven] with run 35
+
+Status
+: open
+
+Note
+: From keeper run 35 (#1870): UFS step 1 passed (outcome 1 of the go). Ranked 7 by the walleye coordinator 2026-12-12 (hand-over #1919, orchestration's order): first of the lane's builds, before walleye-ufs-step-2-prepared.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: both entries known-good with test_run walleye-proven-4-run-35-ufs-reads-on-the-composed-base and their tested_commits in tag /4; the proven-4 image check counts them
+
+Rank
+: 7
