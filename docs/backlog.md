@@ -19859,10 +19859,10 @@ Rank
 ### proven-4-lease's ramdisk takes osfact 0.41.0's partition-root enter in QEMU: the partition mounted read-only, a tmpfs overlay at /mm with the declared options, switch-root into it, and the root's init reached
 
 Status
-: open
+: done
 
 Note
-: Coordinator 2026-12-13: before step 2's go, prove off the phone what can be (research step-2-slot-start-answers: 'busybox mount taking the overlay options: QEMU proves it before the phone'; builder #1938's not-known list). A failed mount on the phone ends in the hand step until lab-tools' osfact-way-back-from-the-image-shell (rank 4). What stays the phone's: the image answering after a start from the slot, the lease across the hand-over, the suite from the partition root, walleye-reboot reaching the bootloader.
+: Done 2026-12-13 (walleye-builder): tools/walleye-enter-qemu, a Rust tool (not a shell test: practice 21), boots boot.img 9cc8c10a's own kernel and ramdisk on QEMU's aarch64 virt board with rootfs.img 8b06d486 as system_b and sends the pinned osfact 0.41.0's dry-run lines of pack/install-steps.toml (aa3fc813) over the ramdisk's telnet: 4 of 4 checks pass (each line ended 0; system_b's node ext4 read-only under the overlay with the options sent, upper on a 400 MiB tmpfs; OpenRC reached; the partition's sha256 unchanged up to the root's init), and with a made-up overlay option the mount line ends 255 and it fails. Research step-2-enter-in-qemu holds both runs; decision 2026-12-13-the-enter-is-proven-in-qemu-on-the-image-s-own. Run: tools/walleye-enter-qemu, cargo run -- --lab ../.. --qemu "$(nix-build --no-out-link ../../build/qemu.nix)/bin/qemu-system-aarch64". Stays the phone's: the gadget and UFS themselves, the image answering after a start from the slot, the lease across the hand-over, the suite from the partition root, walleye-reboot reaching the bootloader.
 
 About
 : walleye-bootimage

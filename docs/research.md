@@ -12508,3 +12508,30 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-13-step-2-plan/
+
+
+<a id="step-2-enter-in-qemu"></a>
+### step-2-enter-in-qemu
+
+Date
+: 2026-12-13
+
+Brief
+: In QEMU, proven-4-lease's own kernel and ramdisk take osfact 0.41.0's partition-root enter: busybox mounts the overlay as sent, OpenRC is reached, system_b's sha256 unchanged
+
+Question
+: Before the phone: does boot.img 9cc8c10a's ramdisk take the lines osfact 0.41.0 sends to enter the root on system_{other} - busybox's mount with the overlay's options, the hand-over to /sbin/init - without writing the partition?
+
+Found
+: On the lab host, no phone touched, by tools/walleye-enter-qemu (new). QEMU 11.1.2's aarch64 virt board (build/qemu.nix, the lab's nixpkgs pin; TCG, cortex-a72) boots boot.img 9cc8c10a's own kernel (7.3.0-proven-4: virtio, ext4 and overlayfs are built in) and its ramdisk, with rootfs.img 8b06d486 as the GPT partition system_b of a writable virtio disk behind an 8 MiB decoy. The lines are the pinned osfact's (0.41.0) dry run of ~/Projects/walleye-build/proven-4-lease/pack/install-steps.toml (sha256 aa3fc813), {other} = b, sent over the ramdisk's telnet one after the other's answer: the lease line, the enter's six, and before the hand-over the tool's own two reads (the node carrying PARTNAME=system_b; cat /proc/mounts).
+Found (pass/): the 8 lines before the hand-over each ended 0. PARTNAME=system_b names one node, vda2; /dev/vda2 is mounted ext4 ro at /mm.lower; tmpfs size=409600k (400 MiB) at /mm.overlay; busybox 1.37.0's mount took -t overlay -o lowerdir=/mm.lower,upperdir=/mm.overlay/upper,workdir=/mm.overlay/work as given (the kernel shows those three options and uuid=on). setsid switch_root /mm /sbin/init went through walleye-switch-root and PID 1's walleye-handover; the console then shows 'OpenRC 0.63.2 is starting up Linux 7.3.0-proven-4 (aarch64)'. system_b's sha256 over its range of the disk is 8b06d486... before the machine started and when it was ended, which is at that first line of the root's init: the read-only ext4 mount and the hand-over wrote nothing. What the root does after its first line is not in the sum, nor a write the machine had not yet put on its disk.
+Failing first (made-up-option/): with ,walleye-made-up added to the overlay options the line ends 255, 'mount: mounting overlay on /mm failed: Invalid argument'; the tool stops sending and fails 3 of 4 checks (the partition is still unwritten).
+In the first hand try (not kept, no lease sent) the root went on to networking on usb0, dnsmasq, sshd and 'Scheduling lpoco-health after boot', and the petter restarted the machine at 181 s by sysrq: the 180 s window holds after the hand-over, with no watchdog device.
+What stands in for the phone, so is NOT shown here: the USB gadget and its cable (QEMU's network card is renamed usb0 by an added /qemu-init, rdinit=, before the image's unchanged /init runs; no file of the ramdisk is replaced; the init waits its 30 s for a UDC first, so telnet answers at about 35 s, not as on the phone); UFS and its GPT (a virtio disk: the node is vda2, not sdaN); the SoC watchdog (none on the board: the petter says so and keeps its deadline); the phone's dtb. Not known yet, the phone's: the image answering after a start from the slot, the lease across the hand-over, the suite from the partition root, walleye-reboot reaching the bootloader; whether osfact itself stops at a failing line as this tool does.
+A programmer review's findings are in: the read-only mount is tied to the partition's own node and file system, the mounts are read only from the answer to their read, the hand-over's own answer is not waited on (the shell it was typed in is stopped by it), the check's name says up to where the sum holds.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-13-step-2-enter-in-qemu/

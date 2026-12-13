@@ -1,0 +1,7 @@
+#!/bin/busybox sh
+# The one thing QEMU's machine lacks for the image's init: the USB cable. The init waits for an interface
+# called usb0 (on the phone the gadget's ECM function) and answers telnet on it; here QEMU's network card
+# takes that name before the image's own /init runs, unchanged, as PID 1. Added to the ramdisk as a second
+# archive and named by rdinit=: no file of the image's ramdisk is replaced.
+/bin/busybox ip link set eth0 name usb0
+exec /init

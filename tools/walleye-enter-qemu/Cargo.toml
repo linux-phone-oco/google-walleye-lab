@@ -1,0 +1,28 @@
+[package]
+name = "walleye-enter-qemu"
+version = "0.1.0"
+edition = "2021"
+description = "Off the phone, in QEMU: an image's own kernel and ramdisk take the lines osfact sends to enter a root on a partition - mounted read-only under a tmpfs overlay, switch-root, the root's init reached, the partition never written"
+license = "0BSD"
+publish = false
+
+[lib]
+name = "walleye_enter_qemu"
+
+[[bin]]
+name = "walleye-enter-qemu"
+path = "src/main.rs"
+
+[dependencies]
+# the command line is declared once (argenv), not parsed by hand
+argenv-resolve = "0.4"
+toml = "0.8"
+# the partition's sum over its own range of the disk; the kernel out of the image's gzip member
+sha2 = "0.10"
+flate2 = "1"
+
+# 512 MiB are summed three times a run and 42 MiB inflated: not at the speed of an unoptimised build
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.miniz_oxide]
+opt-level = 3

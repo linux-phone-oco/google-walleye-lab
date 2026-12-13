@@ -6044,3 +6044,34 @@ Amends
 
 Tracked by
 : walleye-ufs-step-2-prepared
+
+
+<a id="2026-12-13-the-enter-is-proven-in-qemu-on-the-image-s-own"></a>
+### 2026-12-13-the-enter-is-proven-in-qemu-on-the-image-s-own
+
+Date
+: 2026-12-13
+
+Brief
+: The enter is proven in QEMU on the image's own kernel and ramdisk by a Rust tool; only the cable is stood in (usb0 by an added rdinit), no ramdisk file replaced
+
+Decision
+: tools/walleye-enter-qemu boots the plan's boot.img itself - its kernel and its ramdisk, unpacked from the image - on QEMU's aarch64 virt board (build/qemu.nix from the lab's nixpkgs pin), the plan's rootfs.img as the named GPT partition of a writable virtio disk, and sends the lines the pinned osfact's dry run of the built plan prints, over the ramdisk's own telnetd. The one stand-in is the cable: a second cpio archive adds /qemu-init, named by rdinit=, which renames QEMU's network card to usb0 and execs the image's /init unchanged. The partition's sha256 is taken over its range of the disk before and after.
+
+Why
+: The item asks for the image's ramdisk and osfact's exact commands. The image's kernel has virtio, ext4 and overlayfs built in, so the same kernel that will mount the overlay on the phone mounts it here; its busybox is aarch64, so the mount that takes the options is the phone's own binary. A writable disk makes an unwanted write show in the sum, where a read-only one would only refuse it.
+
+Rejected
+: A shell test beside tests/host/ufs-root-init.sh as the item's proof words say: a check with logic starts in Rust (practice 21), and that test runs the host's x86 kernel and an x86 busybox with a stand-in init - not this ramdisk. Replacing a ramdisk file (/bin/display-load runs early) to bring a network up: it changes the image under test. QEMU's usb-net to get a real usb0: the image's kernel has USB_NET_CDCETHER as a module the ramdisk does not carry. Sending the lines over the serial console: the image's command loop is on ttyGS0, the gadget's port, which QEMU's board has not. The reviewed dry-run.txt as the lines' source: the pinned osfact is asked each run, so a moved pin is read, not a kept copy (the tests tie the kept run's lines to the reviewed text). A disk read-only to QEMU: see why.
+
+About
+: walleye-bootimage
+
+Research
+: step-2-enter-in-qemu
+
+Scope
+: google-walleye-lab: builders, the keeper before step 2
+
+Tracked by
+: walleye-step-2-mount-proven-in-qemu
