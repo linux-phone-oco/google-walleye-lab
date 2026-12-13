@@ -118,6 +118,18 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo run --locked -q -- --device ../../device.toml --outside ../../tests/host/images-outside-test.toml
+  enter-qemu:
+    name: the enter of a root on a partition is judged from what a QEMU run left
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the judge on the two kept runs (as osfact sends it, and a made-up overlay option), fmt, clippy; the machine itself runs on the lab host (the built pack and an aarch64 QEMU are not in CI - not known yet, exit 2)
+        run: |
+          cd tools/walleye-enter-qemu
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo run --locked -q -- --lab ../.. || [ $? = 2 ]
   proven-image:
     name: a proven-N image that brings one unproven part up is read whole (its tag, the part's guard, the root's composition, the first run's plan)
     runs-on: ubuntu-latest

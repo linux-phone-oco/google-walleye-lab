@@ -14617,3 +14617,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-13-walleye-builder-step-2-s-enter-proven-in-qemu-on"></a>
+### walleye-builder: step 2's enter proven in QEMU on the image's own kernel and ramdisk
+
+Entry date
+: 2026-12-13
+
+Done
+: Item walleye-step-2-mount-proven-in-qemu: tools/walleye-enter-qemu (Rust, argenv), build/qemu.nix (qemu-system-aarch64 from the lab's nixpkgs pin), a CI job for its judge, research step-2-enter-in-qemu with two kept runs (pass; a made-up overlay option fails at its line). 22 judge tests on the kept runs, the QEMU test passes on the lab (40 s, both cases). No phone touched. A programmer review's ten findings were taken in before landing.
+
+Considered
+: Waiting past OpenRC's first line before ending the machine, so later writes by the root would show in the sum: left out, the check's name says where it ends; the phone's run reads the suite from the partition root. A QEMU-side watchdog device so the petter finds one: the image's kernel has none of QEMU's built in.
+
+Rejected
+: A shell test beside ufs-root-init.sh; replacing a ramdisk file to bring the network up; a read-only disk (decision 2026-12-13-the-enter-is-proven-in-qemu-on-the-image-s-own).
+
+About
+: walleye-bootimage
