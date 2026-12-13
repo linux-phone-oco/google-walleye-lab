@@ -1,0 +1,25 @@
+Run 38 (walleye-keeper, 2026-12-13 20:02:33 to 20:07:34 +01:00): osfact 0.41.0 install now --plan ~/Projects/walleye-build/proven-4-lease/pack/install-steps.toml (sha256 aa3fc813), status 0.
+Item walleye-ufs-on-the-base-stage-go, step 2 (run 2 of the stage go), under the author's go of 2026-12-13 ('Yes, after reboot'; the lab machine up since 19:52:33). Used by run 38.
+Before: tools/walleye-proven-image --image proven-4-lease --strict passed 12 of 12; the dry run equal to run 37's lines; Android on slot b, so {other} = a (before.txt).
+
+The outcomes were written before the run, on the item. What the log counts (install.log.txt, from its second 'open a second connection' on; the first 19 lines are run 37's):
+- system_a written by Android's dd and read back 8b06d486... (equal), 6.7 s for 536870912 bytes; the staged copy removed.
+- boot_a written by fastboot and read back in Android 9cc8c10a... (equal).
+- set_active a read back current-slot a; started from a; the ramdisk's telnet answered 21 s after the reboot.
+- the lease written 5 times (once over telnet, four over ssh), each status 0.
+- the enter: every line status 0 (system_a by PARTNAME mounted read-only, tmpfs 400m, overlay, switch_root); the root's sshd answered 11.5 s later.
+- the check: two tries ended status 1 (no report yet within their 40 s); the third had the report: lpoco-health 0.60.5-r0, run 19700101-000218, 40 checks: 19 pass, 11 skip, 10 fail.
+  ufs-sustained-read pass, composed-base pass (kernel int/walleye/proven/v7.3/4; parts console/readable core health/awake health/suite lab/health lab/usb-access ufs), kernel-from-proven-list pass, panel-connected, backlight, console-readable, touch-device, touch-axes, awake-wakelock-held, awake-service-active pass.
+  The 10 failing are the same ten, by name and detail, as runs 35 and 36 on this kernel (root-has-room '/ is % full', wifi-interface, bt-controller, vibrator, nfc-device, usb-role, image-sensor twice, motion-and-light, proximity-reads): parts not brought up, and root-has-room's own reading of df - not this run's to judge new.
+  rc-status: dbus, lpoco-console-scale, dnsmasq, sshd, lpoco-awake, udev-postmount, lpoco-health, udev, udev-trigger, udev-settle, networking started.
+- the way back: walleye-reboot sent, sha256 fd73925b... checked on the phone, --command bootloader; fastboot answered 6 s later; set_active b read back current-slot b; reboot; adb answered at 300.5 s. No hand step.
+
+This is the item's first outcome: our root boots from the spare slot's UFS partition on the composed base under the lease.
+
+Read after the run (not by osfact):
+- slots-after.txt: current-slot b; slot a not marked successful, retry count 0, not unbootable; slot b successful.
+- android-back.txt: Android on _b, boot_completed 1, bootreason reboot; idle-android.txt: pass.
+- read-back-after.txt: system_a still 8b06d486... and boot_a still 9cc8c10a... after the root ran from system_a: the root wrote nothing to its partition.
+
+Not known yet: a failed boot returning to Android by the bootloader's retry count (no boot failed; slot a's retry count reads 0 after one start and the set_active back); /tmp/ramp.log's steps (not read by the plan); why the report took until the third try (uptime 138 s at the suite's stamp).
+Not done, and not this run's: marking slot a successful (GPT attribute bits: the author's separate yes).

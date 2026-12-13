@@ -1,0 +1,8 @@
+In the bootloader after the run, 2026-12-13T20:08:25+01:00 (lpoco lab fastboot getvar, read only), in this order:
+current-slot: b
+slot-successful:a: no
+slot-retry-count:a: 0
+slot-unbootable:a: no
+slot-successful:b: yes
+slot-retry-count:b: 0
+slot-unbootable:b: no
