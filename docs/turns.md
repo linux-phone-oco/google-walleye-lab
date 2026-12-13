@@ -176,3 +176,19 @@ Text
 
 About
 : walleye-suite-reports-well-before-the-restart
+
+
+<a id="2026-12-13-193500"></a>
+### 2026-12-13-193500
+
+At
+: 2026-12-13T19:35:00+01:00
+
+By
+: author
+
+Text
+: Yes, after reboot
+
+About
+: walleye-ufs-on-the-base-stage-go
