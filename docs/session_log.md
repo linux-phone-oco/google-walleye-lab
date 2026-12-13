@@ -14695,3 +14695,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-13-walleye-builder-the-retry-count-fall-back"></a>
+### walleye-builder: the retry-count fall-back prepared as one command
+
+Entry date
+: 2026-12-13
+
+Done
+: Prepared the deliberately failed start of the spare slot as one command: procedures/slot-fallback-on-the-pixel-2.rs with procedures/steps/src/slot_fallback.rs, [procedures.slot-fallback-on-the-pixel-2] in device.toml and the reviewed dry run of the derived plan as a fixture. Looked around first: runs 4 and 8 fell back by themselves, set_active gives one try, osfact takes step 2's plan without its hand-over and stays, and refuses the plan split in two. 18 host tests on text the phone printed and on stand-in programs; four mutants tried by hand, the one that survived mended in its test; the crate's 714 tests, clippy, fmt and bin/attended check (36 procedures) pass; the procedure's dry run walks 11 steps. A programmer review found the way back not armed before the first restart to the bootloader (the touched marker came only at the osfact step), a weaker bootloader leg than the lab's own, and four smaller things: all taken in, with tests. The item's note carries the run's outcomes; the item is on the keeper's queue. Never run on the phone.
+
+Considered
+: walleye-proven-image --strict as the run's gate; an osfact option; reading the tries at the run
+
+Rejected
+: Each for the reason in decision 2026-12-14-the-fall-back-is-step-2-s-plan-without-its-hand-over
+
+About
+: walleye-bootimage
