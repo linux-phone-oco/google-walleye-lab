@@ -12598,3 +12598,22 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="slot-fallback-run-39"></a>
+### slot-fallback-run-39
+
+Date
+: 2026-12-14
+
+Brief
+: Run 39: a failed boot from slot a fell back to Android b by the retry count - Android back by itself 205 s after our image's start, slot a unbootable, retry 0; 11 of 11 steps
+
+Question
+: Does a boot from the spare slot that is left to fail come back to Android by the bootloader's retry count alone, with the flags read before and after in one run?
+
+Found
+: On the phone, walleye-keeper run 39, item walleye-step-2-fallback-by-retry-count, the one prepared command bin/attended run slot-fallback-on-the-pixel-2 (host test cargo test --locked slot_fallback 18 of 18 and the dry run's 11 steps first). Try 1 (00:15:54 to 00:16:45 +01:00, ~/lab-material/walleye/slot-fallback-20261214-001555/) stopped at step 7 before anything was written: 'osfact: install now needs the device's serial in $WALLEYE_SERIAL' - the procedure does not set the variable device.toml names (serial_env), and the host tests' stand-in osfact does not ask for it; the flags read in check 5 were as run 38 left them; phone back on Android b. Try 2, the same command with WALLEYE_SERIAL set from device.toml [fastboot] serial in the command's environment (00:17:13 to 00:24:33 +01:00, ~/lab-material/walleye/slot-fallback-20261214-001713/): all 11 steps passed, exit 0. Before (slots-before.txt): current b; a retry 0, not successful, not unbootable; b retry 0, successful, bootable. osfact wrote system_a (8b06d486, read back) and boot_a (9cc8c10a, read back), set a active, started it, heard the image answer, stayed. Then nothing was sent: Android answered adb by itself 205 s after our image's start (bound 420 s), our image seen started 1 time of 1 tries, ro.boot.slot_suffix=_b, boot complete, ro.boot.bootreason=watchdog (android-back.txt). After (slots-after.txt): current b; a retry 0, not successful, UNBOOTABLE yes; b retry 0, successful, bootable. verdict.txt: pass. This is the item's first outcome: the stage go's bound (e). After the run: tests/host/phone-state.sh verdict android, idle-android pass. Not known yet: why Android names the boot reason watchdog when the image ended its own boot at its 180 s window (which reset the image's end takes); what the 25 s between the window's end and adb is made of; whether a slot now marked unbootable is started again by a later set_active (run 4 and the runs after it suggest so, not read here). No docs bring-up step names this proof (update-rolls-back's is update-rollback, another proof): no step claimed.
+
+About
+: walleye-bootimage
