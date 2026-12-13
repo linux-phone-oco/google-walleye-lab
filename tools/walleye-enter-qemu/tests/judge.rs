@@ -1,7 +1,8 @@
-//! The judge on what two real runs left (research/walleye-bootimage/2026-12-13-step-2-enter-in-qemu: `pass`,
-//! the enter as osfact 0.41.0 sends it, and `made-up-option`, the overlay line with `walleye-made-up` added),
-//! and the readers on what they read on the lab: the reviewed plan and its dry run
-//! (research/walleye-bootimage/2026-12-13-step-2-plan). Each failing case is the passing run with one thing
+//! The judge on what three real runs left (research/walleye-bootimage/2026-12-13-switch-root-foreground: `pass`,
+//! the enter as the pinned osfact sends it, its hand-over line in the foreground; `made-up-option`, the overlay
+//! line with `walleye-made-up` added; `no-root-init`, the root's init removed from the overlay before the
+//! hand-over is asked), and the readers on what they read on the lab: the reviewed plan
+//! and the pinned osfact's dry run of it, both in that folder. Each failing case is the passing run with one thing
 //! of its text changed, named in the test. No QEMU here: tests/in_qemu.rs runs the machine, and with it
 //! the readers of the real boot image.
 
@@ -9,32 +10,34 @@ use walleye_enter_qemu::{
     answers, archive_of, boot_parts, judge, telnet_text, Declared, Enter, Seen, HAND_OVER_STAYED,
 };
 
-const PLAN: &str =
-    include_str!("../../../research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml");
-const DRY_RUN: &str =
-    include_str!("../../../research/walleye-bootimage/2026-12-13-step-2-plan/dry-run.txt");
+const PLAN: &str = include_str!(
+    "../../../research/walleye-bootimage/2026-12-13-switch-root-foreground/install-steps.toml"
+);
+const DRY_RUN: &str = include_str!(
+    "../../../research/walleye-bootimage/2026-12-13-switch-root-foreground/dry-run.txt"
+);
 
 macro_rules! left_by {
     ($run:literal) => {
         (
             include_str!(concat!(
-                "../../../research/walleye-bootimage/2026-12-13-step-2-enter-in-qemu/",
+                "../../../research/walleye-bootimage/2026-12-13-switch-root-foreground/",
                 $run,
                 "/sent.txt"
             )),
             seen(
                 include_str!(concat!(
-                    "../../../research/walleye-bootimage/2026-12-13-step-2-enter-in-qemu/",
+                    "../../../research/walleye-bootimage/2026-12-13-switch-root-foreground/",
                     $run,
                     "/telnet.txt"
                 )),
                 include_str!(concat!(
-                    "../../../research/walleye-bootimage/2026-12-13-step-2-enter-in-qemu/",
+                    "../../../research/walleye-bootimage/2026-12-13-switch-root-foreground/",
                     $run,
                     "/console.txt"
                 )),
                 include_str!(concat!(
-                    "../../../research/walleye-bootimage/2026-12-13-step-2-enter-in-qemu/",
+                    "../../../research/walleye-bootimage/2026-12-13-switch-root-foreground/",
                     $run,
                     "/partition.txt"
                 )),
@@ -70,6 +73,7 @@ fn enter() -> Enter {
 
 const LINES: &str = "every line osfact sends for the enter ends 0 in the ramdisk's shell";
 const MOUNTS: &str = "the partition is mounted read-only and the overlay with the declared options";
+const HAND_OVER: &str = "the hand-over line ends 0 in the ramdisk's shell, or is never answered";
 const INIT: &str = "the root's init is reached";
 const WRITTEN: &str = "the partition is not written up to the root's init";
 
@@ -117,10 +121,7 @@ fn the_enter_is_the_dry_runs_lines_with_the_slot_in_them() {
     assert_eq!(enter.lines.len(), 6);
     assert_eq!(enter.lines[0], "mkdir -p /mm.lower /mm.overlay /mm");
     assert!(enter.lines[1].contains("PARTNAME=system_b") && !enter.lines[1].contains("{other}"));
-    assert_eq!(
-        enter.lines[5],
-        "setsid switch_root /mm /sbin/init > /dev/null 2>&1 &"
-    );
+    assert_eq!(enter.lines[5], "switch_root /mm /sbin/init");
     assert_eq!(
         enter.lease,
         "mkdir -p /run/walleye && echo $(( $(cut -d. -f1 /proc/uptime) + 90 )) > /run/walleye/lease"
@@ -147,11 +148,19 @@ fn a_made_up_overlay_option_fails_at_its_line() {
     assert_eq!(sent.lines().collect::<Vec<_>>(), enter.asked(&declared()));
     let failing = failing(&enter, &seen);
     let names: Vec<&str> = failing.iter().map(|(name, _)| *name).collect();
-    assert_eq!(names, [LINES, MOUNTS, INIT]);
+    assert_eq!(names, [LINES, MOUNTS, HAND_OVER, INIT]);
     let why = &failing[0].1;
     assert!(
         why.starts_with("ended 255: `mount -t overlay ") && why.contains(",walleye-made-up "),
         "{why}"
+    );
+    // nothing after the failing line was sent: the hand-over was never asked, which is no pass
+    assert!(
+        failing[2]
+            .1
+            .starts_with("`switch_root /mm /sbin/init` was not asked"),
+        "{}",
+        failing[2].1
     );
 }
 
@@ -222,7 +231,12 @@ fn mounts_that_were_never_read_fail() {
         failing,
         [
             (LINES, "never answered: `cat /proc/mounts`".to_string()),
-            (MOUNTS, "never answered: `cat /proc/mounts`".to_string())
+            (MOUNTS, "never answered: `cat /proc/mounts`".to_string()),
+            (
+                HAND_OVER,
+                "`switch_root /mm /sbin/init` was not asked: a line before it did not end 0 or was never answered"
+                    .to_string()
+            )
         ]
     );
 }
@@ -279,6 +293,41 @@ fn a_hand_over_that_stayed_fails() {
         ))
     });
     fails_only(&seen, INIT, "the hand-over stayed in the ramdisk");
+}
+
+#[test]
+fn a_root_without_its_init_fails_at_the_hand_over_line_with_the_images_reason() {
+    let (sent, seen) = left_by!("no-root-init");
+    let enter = enter().without_the_roots_init().unwrap();
+    assert_eq!(enter.made_up.as_deref(), Some("rm /mm/sbin/init"));
+    assert_eq!(sent.lines().collect::<Vec<_>>(), enter.asked(&declared()));
+    let failing = failing(&enter, &seen);
+    let names: Vec<&str> = failing.iter().map(|(name, _)| *name).collect();
+    assert_eq!(names, [HAND_OVER, INIT]);
+    // the reason is the image's own words (build/initramfs-osfact-display/walleye-switch-root, its `say`)
+    assert_eq!(
+        failing[0].1,
+        "ended 2: `switch_root /mm /sbin/init`: walleye-switch-root: /mm/sbin/init is not an executable of the root (/mm/sbin/init)"
+    );
+    // the made-up line itself ended 0 and is said with the lines sent, and the partition was not written by it
+    let judged = judge(&enter, &declared(), &seen);
+    assert!(judged
+        .iter()
+        .any(|(name, found)| *name == WRITTEN && found.is_ok()));
+    let lines = judged.iter().find(|(name, _)| *name == LINES).unwrap();
+    assert_eq!(
+        lines.1.as_deref(),
+        Ok("9 lines, each ended 0: the lease, the enter's 5 before the hand-over, this tool's two reads and its made-up `rm /mm/sbin/init`")
+    );
+}
+
+#[test]
+fn a_hand_over_line_that_ends_with_another_status_fails_though_the_console_shows_the_init() {
+    let seen = pass_with(|seen| {
+        let cut = seen.telnet.rfind("walleye-enter-end 0").unwrap();
+        seen.telnet.replace_range(cut.., "walleye-enter-end 1\n");
+    });
+    fails_only(&seen, HAND_OVER, "ended 1: `switch_root /mm /sbin/init`");
 }
 
 #[test]

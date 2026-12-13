@@ -6097,3 +6097,34 @@ Rejected
 
 About
 : walleye-ufs-on-the-base-stage-go
+
+
+<a id="2026-12-13-the-shim-s-comment-is-corrected-and-the-ramdisk-checks"></a>
+### 2026-12-13-the-shim-s-comment-is-corrected-and-the-ramdisk-checks
+
+Date
+: 2026-12-13
+
+Brief
+: walleye-switch-root's comment names the foreground line; ramdisk checks hold the hand-over files equal in every line that is no comment; no image rebuilt
+
+Decision
+: build/initramfs-osfact-display/walleye-switch-root's comment says what the plan does with its line today (run in the foreground, its status and words read), and the two by-hand ramdisk checks (tests/host/osfact-display-ramdisk.sh, osfact-display-nfc-ramdisk.sh) hold a ramdisk's walleye-switch-root and walleye-handover equal to the lab's files in every line that is no comment. No image is rebuilt for the comment: the ramdisks of every composed image (touch-composed, proven-1 to proven-4, proven-4-lease, osfact-display-nfc) keep the file as built, the same program.
+
+Why
+: The comment said the plan sends the shell's output to /dev/null and that nothing reads it; since osfact runs the line in the foreground that is false, and it is what the next person changing the shim reads first (orchestration's item walleye-switch-root-follow-ups-0-41-2 names it). The file is packed into every composed image's ramdisk, and each later ramdisk copies it from the earlier one's unpacked files (research/walleye-bootimage/2026-12-04-proven-4-lease/ramdisk-steps.sh.txt), so a rebuild of a declared image stays byte-equal whatever the lab's comment says; only the two by-hand checks compared the lab's file with a ramdisk's byte for byte.
+
+Rejected
+: Leaving the comment and correcting it only in a README: the false sentence stays in the file itself. Rebuilding the ramdisks for a comment: new sums for images proven on the phone, for no change of behaviour. Keeping the byte compare in the two checks: they would fail on every ramdisk built before today, for a comment.
+
+About
+: walleye-bootimage
+
+Research
+: switch-root-foreground-read
+
+Scope
+: google-walleye-lab: build/initramfs-osfact-display, tests/host ramdisk checks
+
+Tracked by
+: walleye-switch-root-follow-ups-0-41-2

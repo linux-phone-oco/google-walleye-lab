@@ -22,6 +22,7 @@ struct Call {
     work: Option<PathBuf>,
     capture: Option<PathBuf>,
     overlay_option_added: Option<String>,
+    root_init_removed: bool,
 }
 
 fn main() {
@@ -46,6 +47,7 @@ fn main() {
         work: C::WORK.get_from(&r).map(PathBuf::from),
         capture: C::CAPTURE.get_from(&r).map(PathBuf::from),
         overlay_option_added: C::OVERLAY_OPTION_ADDED.get_from(&r),
+        root_init_removed: C::ROOT_INIT_REMOVED.get_from(&r).unwrap_or(false),
     };
     let plan = call.plan.display();
     match run(&call) {
@@ -166,11 +168,14 @@ fn enter_osfact_sends(call: &Call) -> Result<Enter, Stop> {
         osfact.trim(),
         &["install", "now", "--plan", &plan, "--dry-run"],
     )?;
-    let enter = Enter::of(&dry_run, &call.slot).map_err(Stop::Wrong)?;
-    match &call.overlay_option_added {
-        Some(word) => enter.with_overlay_option(word).map_err(Stop::Wrong),
-        None => Ok(enter),
+    let mut enter = Enter::of(&dry_run, &call.slot).map_err(Stop::Wrong)?;
+    if let Some(word) = &call.overlay_option_added {
+        enter = enter.with_overlay_option(word).map_err(Stop::Wrong)?;
     }
+    if call.root_init_removed {
+        enter = enter.without_the_roots_init().map_err(Stop::Wrong)?;
+    }
+    Ok(enter)
 }
 
 fn captured(folder: &Path, sent: &[String], seen: &Seen) -> Result<(), String> {

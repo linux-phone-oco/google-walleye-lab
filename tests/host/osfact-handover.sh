@@ -1,7 +1,7 @@
 #!/bin/sh
 # walleye-osfact-handover, run on the lab host: does the osfact image's PID 1 hand over to the pushed root when the plan's enter line asks (item walleye-osfact-switch-root-handover)?
-# Source of the enter line: lab-tools osfact/src/install.rs (Enter::SwitchRoot), `setsid switch_root ROOT COMMAND > /dev/null 2>&1 &`, the tag bin/install-osfact.sh pins (its version line); the test runs that line's
-# command part (`switch_root /mm /sbin/init`) in the shim, then the init's loop's exec as the handover script, with busybox, killall, mountpoint and the kernel log replaced by stand-ins that write
+# Source of the enter line: lab-tools osfact/src/install.rs (Enter::SwitchRoot), `switch_root ROOT COMMAND` in the foreground, the tag bin/install-osfact.sh pins (its version line); the test runs that line
+# (`switch_root /mm /sbin/init`) in the shim, then the init's loop's exec as the handover script, with busybox, killall, mountpoint and the kernel log replaced by stand-ins that write
 # the order of their calls. Holds: (1) the shim, given ROOT and COMMAND, writes exactly "ROOT COMMAND" to the request and refuses a non-mount, a missing command, a relative path, odd characters
 # and a wrong argument count (each ends 2, no request); (2) the handover calls killall udhcpd, killall telnetd, mount --move of /proc /sys /dev into ROOT (osfact refuses binds on a switch-root plan: the pinned tag's install.rs, "binds belong to a chroot"), THEN busybox switch_root ROOT COMMAND, nothing after; (3) the init links /bin/switch_root to
 # the shim after busybox's own links, loops on the request and execs the handover with it, and the old `sleep 3600` loop is gone; (4) the ramdisk specs carry both files, mode 755.

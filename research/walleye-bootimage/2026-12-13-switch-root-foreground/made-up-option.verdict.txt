@@ -1,0 +1,6 @@
+FAIL every line osfact sends for the enter ends 0 in the ramdisk's shell: ended 255: `mount -t overlay -o lowerdir=/mm.lower,upperdir=/mm.overlay/upper,workdir=/mm.overlay/work,walleye-made-up overlay /mm`
+FAIL the partition is mounted read-only and the overlay with the declared options: never answered: `grep -lxF PARTNAME=system_b /sys/class/block/*/uevent`
+FAIL the hand-over line ends 0 in the ramdisk's shell, or is never answered: `switch_root /mm /sbin/init` was not asked: a line before it did not end 0 or was never answered
+FAIL the root's init is reached: the console never shows the root's init (OpenRC's `is starting up Linux` line)
+ok the partition is not written up to the root's init: system_b's sha256 is 8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778 before the machine started and when it was ended, the plan's rootfs
+fail walleye-enter-qemu host /home/mll/Projects/walleye-build/proven-4-lease/pack/install-steps.toml: 4 of 5 checks failed

@@ -1,0 +1,6 @@
+ok every line osfact sends for the enter ends 0 in the ramdisk's shell: 9 lines, each ended 0: the lease, the enter's 5 before the hand-over, this tool's two reads and its made-up `rm /mm/sbin/init`
+ok the partition is mounted read-only and the overlay with the declared options: system_b is /dev/vda2, ext4 read-only at /mm.lower; /mm is an overlay with lowerdir=/mm.lower,upperdir=/mm.overlay/upper,workdir=/mm.overlay/work; its upper is on a tmpfs of size=409600k
+FAIL the hand-over line ends 0 in the ramdisk's shell, or is never answered: ended 2: `switch_root /mm /sbin/init`: walleye-switch-root: /mm/sbin/init is not an executable of the root (/mm/sbin/init)
+FAIL the root's init is reached: the console never shows the root's init (OpenRC's `is starting up Linux` line)
+ok the partition is not written up to the root's init: system_b's sha256 is 8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778 before the machine started and when it was ended, the plan's rootfs
+fail walleye-enter-qemu host /home/mll/Projects/walleye-build/proven-4-lease/pack/install-steps.toml: 2 of 5 checks failed

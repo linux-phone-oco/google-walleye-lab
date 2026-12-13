@@ -26,7 +26,8 @@ want_bb=$(sed -n 's/^\([0-9a-f]\{64\}\)  busybox-arm64$/\1/p' "$HERE/build/initr
 [ -n "$want_bb" ] && [ "$(sum "$T/ours/bin/busybox")" = "$want_bb" ] || say fail "/bin/busybox is not the recorded arm64 build"
 cmp -s "$T/ours/init" "$HERE/build/initramfs-osfact-display/init" || say fail "/init differs from build/initramfs-osfact-display/init"
 cmp -s "$T/ours/bin/display-load" "$HERE/build/initramfs-osfact-display/display-load" || say fail "/bin/display-load differs from build/initramfs-osfact-display/display-load"
-for f in walleye-switch-root walleye-handover; do cmp -s "$T/ours/bin/$f" "$HERE/build/initramfs-osfact-display/$f" || say fail "/bin/$f differs from build/initramfs-osfact-display/$f"; done
+# the two hand-over files are held equal in every line the shell runs: a ramdisk built before a comment of the lab's file was corrected (decision 2026-12-13-the-shim-s-comment-is-corrected-and-the-ramdisk-checks) keeps its old comment and is the same program
+for f in walleye-switch-root walleye-handover; do [ "$(grep -v '^#[^!]' "$T/ours/bin/$f")" = "$(grep -v '^#[^!]' "$HERE/build/initramfs-osfact-display/$f")" ] || say fail "/bin/$f differs from build/initramfs-osfact-display/$f in a line that is no comment"; done
 cmp -s "$T/ours/etc/udhcpd.conf" "$HERE/build/initramfs-slpi/udhcpd.conf" || say fail "/etc/udhcpd.conf differs from build/initramfs-slpi/udhcpd.conf"
 cmp -s "$T/ours/bin/walleye-nfc-up" "$T/nfc/bin/walleye-nfc-up" || say fail "/bin/walleye-nfc-up is not the proven NFC ramdisk's, byte for byte"
 cmp -s "$T/ours/display-delay" "$T/id/display-delay" || say fail "/display-delay differs from the identity-list image's"
