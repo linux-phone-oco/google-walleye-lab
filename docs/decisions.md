@@ -6075,3 +6075,25 @@ Scope
 
 Tracked by
 : walleye-step-2-mount-proven-in-qemu
+
+
+<a id="2026-12-13-slot-a-stays-unmarked"></a>
+### 2026-12-13-slot-a-stays-unmarked
+
+Date
+: 2026-12-13
+
+Brief
+: Slot a stays unmarked after run 38; marking a slot successful is raised again only when our root is meant to become the phone's default boot
+
+Decision
+: No slot is marked successful while each try is a one-off the way back undoes. The question goes to the author again only when our root is to be the phone's default; until then it is not carried as an open question.
+
+Why
+: Run 38 (#1948) passed with slot a unmarked (retry count 0, not unbootable); nothing next needs a kept boot. The coordinator recommended not marking; the author, asked via the Top 2026-12-13: 'why asking me then ? the choice seems to be clear.' - a clear choice is the lane's to make, not his to be asked.
+
+Rejected
+: Marking slot a now: writes GPT attribute bits for a boot nothing uses; asking him at each passed step: he named the choice clear.
+
+About
+: walleye-ufs-on-the-base-stage-go
