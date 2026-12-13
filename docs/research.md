@@ -12579,3 +12579,22 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-13-switch-root-foreground/
+
+
+<a id="slot-fallback-prepared"></a>
+### slot-fallback-prepared
+
+Date
+: 2026-12-13
+
+Brief
+: The deliberately failed start of the spare slot is one command: step 2's plan without its hand-over, osfact stays, nothing sent, Android within 420 s, flags read before and after; never run
+
+Question
+: How is a boot from the spare slot left to fail so that the bootloader's retry count alone brings Android back, as one command, and what do earlier runs already say of that count?
+
+Found
+: On the lab, no phone touched. What is: run 38 left slot a written (system_a 8b06d486, boot_a 9cc8c10a), retry count 0, not unbootable, not successful. What earlier runs showed: on this phone set_active gives a slot ONE try (retry count 1, not Qualcomm's 7: research walleye-stage2-forced-way-back-argument-finding; the flags after run 9's set_active), and twice the phone fell back to Android b by itself from an unconfirmed slot a - run 4 after a watchdog reset (a then unbootable yes, retry 0) and run 8 after the debug image's hold - never with the flags read before and after in one run, never on the composed image, never from the image's own end at its window. What osfact takes: step 2's plan without [install.lease], [install.root_connection], [install.partition_root] and [install.way_back.to_bootloader], with after = "stay", is accepted by osfact 0.41.2 (dry run status 0, 15 lines: the same two writes read back, the activation read back, the start, the wait for the image's answer, then `the device stays in the image of the slot written`); a plan split in two (writes and activation, then the start alone) is refused both ways, so the retry count cannot be read between set_active and the start by the host. Built: procedures/slot-fallback-on-the-pixel-2.rs (bin/attended run slot-fallback-on-the-pixel-2), 11 steps: battery; the plan made from the built pack's own plan (procedures/steps/src/slot_fallback.rs fallback_plan), its boot image held to [images.proven-4-lease] and its root to tests/host/proven-images.toml's steps_rootfs_sha256, the pinned osfact's dry run of it held line for line to procedures/steps/fixtures/slot-fallback-dry-run-reviewed.txt; the outcomes said; Android's slot by adb; the flags before in the bootloader (Android's slot must be current, successful, bootable); back to Android; osfact install now of the plan; then nothing sent - tests/host/phone-state.sh looked at every 5 s until Android answers adb, within tries x window + fallback_wait = 1 x 180 + 240 = 420 s; Android on its own slot; the flags after in the bootloader; the verdict (started slot: retry count 0, unbootable yes, successful no; Android's slot current and good). With no lease the image ends its boot at 180 s of uptime (device.toml [images.proven-4-lease]). The way back sends a phone on Android nothing, sets a bootloader back to Android's slot, and otherwise waits the bound before the lab's own way back. Host tests (18, on the flags the phone printed after run 38, after run 9's set_active and in the fallen-back state, on step 2's plan and on stand-in adb, fastboot, osfact and phone-state): pass; the dry run walks 11 steps. Not known yet: that the image's own end at its window is a boot the bootloader counts as failed; the seconds the fall-back takes; whether phone-state sees our gadget between the image's start and its end (a silent tty reads as ours all the same).
+
+About
+: walleye-bootimage

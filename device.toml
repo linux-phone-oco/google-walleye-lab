@@ -1529,6 +1529,16 @@ check_wait = 20                     # seconds each command of the health checks 
 root_poll = 10                      # seconds between two reads of the root's own suite, until its report is there or the window is nearly over
 root_slack = 30                     # the last read of the root is made this many seconds before the image's self_reboot_window ends (the init counts from its own start, the uptime from the kernel's)
 
+# The slot fall-back as ONE command (procedures/slot-fallback-on-the-pixel-2.rs; item walleye-step-2-fallback-by-retry-count; the stage go walleye-ufs-on-the-base-stage-go, bound (e)): UFS step 2's own packed plan
+# without its hand-over (no lease, no root entered, no host way back; after = "stay"), carried out by the pinned osfact - the same two writes, the activation, the start - and then NOTHING is sent: the image ends its boot at
+# its self_reboot_window, the bootloader finds the slot's tries spent and starts Android's slot. The host only looks (tests/host/phone-state.sh) until Android answers, then reads the slots' flags. A keeper runs it under the stage go.
+[procedures.slot-fallback-on-the-pixel-2]
+image = "proven-4-lease"            # the image step 2's plan puts on boot_{other}: named for its [images.NAME] self_reboot_window (with no lease its boot ends there) and for tools/walleye-proven-image --image
+plan = "~/Projects/walleye-build/proven-4-lease/pack/install-steps.toml"   # step 2's plan as osfact pack wrote it (run 38 took it, sha256 aa3fc813); the fall-back plan is made from it at the run, into the run's folder
+tries = 1                           # the tries this phone's bootloader gives a slot at set_active: retry count 1, not the 7 of Qualcomm's source (research walleye-stage2-forced-way-back-argument-finding; procedures/steps/fixtures/stage2-run9-slots-after-switch.txt)
+start_wait = 60                     # seconds from a restart to our image's answer, between two tries of the slot ([install.connection] wait; 21 s in run 38): counted only where tries is more than 1
+fallback_wait = 240                 # seconds from the image's own end of its last try to Android answering adb ([boot] back_wait's 240; run 38's restart to adb took under 60 s; run 4's fall-back came through a watchdog reset in 3 to 4 minutes, this image restarts by itself)
+
 [images.wdt2-hard]
 path = "images-wdt2/boot-wdt2-hard.img"
 kernel_tag = "int/walleye/ufs-off-wdt2/v7.3/1"

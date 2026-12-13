@@ -6128,3 +6128,34 @@ Scope
 
 Tracked by
 : walleye-switch-root-follow-ups-0-41-2
+
+
+<a id="2026-12-14-the-fall-back-is-step-2-s-plan-without-its-hand-over"></a>
+### 2026-12-14-the-fall-back-is-step-2-s-plan-without-its-hand-over
+
+Date
+: 2026-12-13
+
+Brief
+: The retry-count fall-back is shown by step 2's own plan without its hand-over, carried out by osfact, then nothing sent; tries a declared 1; the run's gate on the plan is its own
+
+Decision
+: The fall-back by the retry count is shown by a procedure of the lab (procedures/slot-fallback-on-the-pixel-2.rs) that makes its plan from step 2's own packed plan - the hand-over's tables taken out, after = "stay" - and lets the pinned osfact carry it out; after osfact's end the host sends nothing and only looks (tests/host/phone-state.sh) until Android answers, then reads the flags. The tries of the slot are a declared value (device.toml [procedures.slot-fallback-on-the-pixel-2] tries = 1, from the flags the phone printed after a set_active), not read at the run: the bound is tries x the image's window + fallback_wait, and a start of our image seen once more than the tries ends the wait as a failure. The run's gate on the plan is its own: the boot image's sum is [images.proven-4-lease]'s, the root's sum the lab's steps_rootfs_sha256, the dry run the reviewed text line for line.
+
+Why
+: osfact already holds the writes, their read-backs, the activation and the start (run 38 took exactly these); it accepts the plan without the hand-over and stays, so nothing of it is copied. What is new is only what osfact does not model - leaving the phone alone and judging the flags - and the lab's procedure crate already has those pieces (the slot flags' reader, the safe-way-back check, the watching parent). osfact refuses a start without its activation in the same plan, so no host read fits between set_active and the start; the count the phone gives is known from its own printed flags (retry count 1 after set_active, three reads).
+
+Rejected
+: An osfact option (start and stay, or read the flags after the activation): lab-tools' to build, and the item's proof allows a plan; named in the report as a gap a second device would share. A hand-written plan file in the lab: a second copy of step 2's plan that drifts from the pack. A new tool crate beside the procedures: the flags' reader, the way back and the stand-in bench would be written again. tools/walleye-proven-image --strict as this run's gate: it holds the hand-over's lines, which this plan never sends, and would have stopped the run on a change that does not touch it. Reading the tries by a second visit to the bootloader after set_active: a restart between the activation and the start, which may itself spend the try. A lease kept and then dropped: the image's window ends the boot without any lease; a lease adds a second cause.
+
+About
+: walleye-bootimage
+
+Research
+: slot-fallback-prepared
+
+Scope
+: google-walleye-lab: procedures, the walleye keeper
+
+Tracked by
+: walleye-step-2-fallback-by-retry-count

@@ -16,6 +16,7 @@
 //! | the PON control read's values | `[procedures.pon-control-read-on-the-pixel-2] off_wait`, `hold_wait` (image `[images.pon-read]`) |
 //! | the named image boot's values | `[procedures.boot-image-on-the-pixel-2] read_wait`; the image is the environment variable `WALLEYE_BOOT_IMAGE`, one of `[kernels] test`, its `[images.NAME]` `path` and `sha256` |
 //! | the proven health run's values | `[procedures.proven-1-health-on-the-pixel-2]` `image` (its `[images.NAME]`: `path`, `sha256`, `self_reboot_window`), `read_wait`, `root_poll`, `root_slack` |
+//! | the slot fall-back's values | `[procedures.slot-fallback-on-the-pixel-2]` `image` (its `[images.NAME]`: `self_reboot_window`), `plan`, `tries`, `start_wait`, `fallback_wait` |
 //! | the display try's values | `[images.l7]`, `[procedures.display-stripes-on-the-pixel-2] hold`, `module_pause` |
 //! | the UFS try's values | `[images.ufs-match]` (`path`, `sha256`), `[procedures.ufs-matched-image-on-the-pixel-2]` `dtb`, `kernel_tree`, `go_item`, `lun`, `load_mb`, `load_limit`, `luns`, `ramp_mb`, `devfreq` |
 //! | the install write's values | `[images.alpine-rootfs]` (`path`, `sha256`), `[procedures.install-rootfs-on-the-pixel-2]` `backup`, `stage_dir`, `by_name` |
@@ -104,6 +105,7 @@ pub const WAY_BACK_PROCEDURE: &str = "way back on the Pixel 2";
 pub const PON_CONTROL_PROCEDURE: &str = "PON control read on the Pixel 2";
 pub const BOOT_IMAGE_PROCEDURE: &str = "boot image on the Pixel 2";
 pub const PROVEN_HEALTH_PROCEDURE: &str = "proven 1 health on the Pixel 2";
+pub const SLOT_FALLBACK_PROCEDURE: &str = "slot fallback on the Pixel 2";
 
 /// The image of the root boot: the name of its `[images.NAME]` table.
 pub const ROOT_IMAGE: &str = "ufs-root";
@@ -138,6 +140,7 @@ pub enum Try {
     PonControl,
     BootImage,
     ProvenHealth,
+    SlotFallback,
 }
 
 /// One image of the delay bisect: the seconds of uptime its init waits, its file and the sha256 `device.toml` records.
@@ -245,6 +248,10 @@ pub struct Settings {
     /// stage 2: the partitions the flash may name (`boot_a boot_b`; the run picks the one that is not Android's) and the command that takes our slot's root to the bootloader
     pub flash_allow: String,
     pub to_bootloader: String,
+    /// the slot fall-back: step 2's packed plan (osfact pack's install-steps.toml), the tries the bootloader gives a slot it is told to start from, and the seconds a restart takes until our image answers
+    pub steps_plan: PathBuf,
+    pub tries: u64,
+    pub start_wait: u64,
     /// where a try saves what it reads when a test named one, by the try's name
     pub out_given: Option<PathBuf>,
     pub day: String,
@@ -506,6 +513,13 @@ impl Settings {
         )
     }
 
+    /// The slot fall-back's settings (item walleye-step-2-fallback-by-retry-count), read from the device's `device.toml` (call after `procedure(...)`).
+    pub fn for_slot_fallback() -> Settings {
+        Settings::read_linked(Try::SlotFallback, &|k| dev(k).to_string(), &|k| {
+            proc(k).to_string()
+        })
+    }
+
     /// The named image boot's settings (item walleye-boot-named-image-procedure), read from the device's `device.toml` (call after `procedure(...)`): the image is `[images.NAME]`, its path and sha256 declared there.
     pub fn for_boot_image(name: &str) -> Settings {
         let mut s = Settings::read_linked(Try::BootImage, &|k| dev(k).to_string(), &|k| {
@@ -628,6 +642,9 @@ impl Settings {
             rootfs_sha256: String::new(),
             flash_allow: String::new(),
             to_bootloader: String::new(),
+            steps_plan: PathBuf::new(),
+            tries: 0,
+            start_wait: 0,
             out_given: None,
             day: today(),
         };
@@ -669,6 +686,25 @@ impl Settings {
                 s.root_poll = number("root_poll", proc("root_poll"));
                 s.root_slack = number("root_slack", proc("root_slack"));
                 s.out = s.out_dir("proven-health");
+            }
+            Try::SlotFallback => {
+                // the slot fall-back: step 2's own packed plan, started without its hand-over; the image is named for its window and its sha256 (the plan names the files)
+                let name = proc("image");
+                s.image_name = name.clone();
+                s.image_sha256 = dev(&format!("images.{name}.sha256"));
+                s.self_reboot_window = number(
+                    "self_reboot_window",
+                    dev(&format!("images.{name}.self_reboot_window")),
+                );
+                s.steps_plan = home_path(&proc("plan"));
+                s.tries = number("tries", proc("tries"));
+                s.start_wait = number("start_wait", proc("start_wait"));
+                s.fallback_wait = number("fallback_wait", proc("fallback_wait"));
+                assert!(
+                    (1..=7).contains(&s.tries) && s.self_reboot_window > 0,
+                    "tries in device.toml is 1 to 7 (the bootloader's count) and the image declares its self_reboot_window"
+                );
+                s.out = s.out_dir("slot-fallback");
             }
             Try::PonControl => {
                 s.image = image(crate::pon_control::KERNEL);
@@ -1105,6 +1141,9 @@ impl Settings {
             ("fallback_wait", "420"),
             ("write_mib", "16"),
             ("usb_log_match", "3-2"),
+            ("plan", "~/pack/install-steps.toml"),
+            ("tries", "1"),
+            ("start_wait", "60"),
         ]
         .into_iter()
         .collect();
@@ -1341,6 +1380,7 @@ mod tests {
             (Try::PonControl, PON_CONTROL_PROCEDURE),
             (Try::BootImage, BOOT_IMAGE_PROCEDURE),
             (Try::ProvenHealth, PROVEN_HEALTH_PROCEDURE),
+            (Try::SlotFallback, SLOT_FALLBACK_PROCEDURE),
             (Try::Display, DISPLAY_PROCEDURE),
             (Try::DisplayBoot, DISPLAY_BOOT_PROCEDURE),
             (Try::Ufs, UFS_PROCEDURE),

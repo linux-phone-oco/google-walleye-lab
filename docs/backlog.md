@@ -19919,6 +19919,16 @@ Status
 
 Note
 : From run 38 (#1948, research step-2-run-38-root-boots): step 2 passed (outcome 1), but the stage go's proof ends 'a failed boot returns to Android on the other slot', and bound (e) (every boot falls back by itself) rests on it; run 38 left slot a with retry count 0, not unbootable, not successful. Walleye coordinator 2026-12-13: walleye-ufs-on-the-base-stage-go stays open until this is shown.
+PREPARED 2026-12-14 (builder; research slot-fallback-prepared, decision 2026-12-14-the-fall-back-is-step-2-s-plan-without-its-hand-over), never run. ONE COMMAND, in a worktree at main with build/images linked: bin/attended run slot-fallback-on-the-pixel-2 (dry run: add --dry-run; host test: cd procedures/steps && cargo test --locked slot_fallback). It writes only system_{other} and boot_{other} (step 2's own images, read back), sets {other} active and starts it through the pinned osfact, then sends NOTHING; it never marks a slot successful, never touches a bootloader partition, the GPT by our code, erase or purge. Its files are in ~/lab-material/walleye/slot-fallback-DAY/ (fallback-steps.toml, dry-run.txt, slots-before.txt, install.log.txt, fallback-wait.txt, android-back.txt, slots-after.txt, verdict.txt).
+OUTCOMES of the run:
+if Android answers adb by itself within 420 s of our image's start (1 try x the image's 180 s window + 240 s), runs from its own slot, and the flags read after say slot {other} has retry count 0, is unbootable and not successful while Android's slot is current, successful and bootable, then it proves a failed boot from the spare slot falls back to Android by the bootloader's retry count - the stage go's bound (e), and this item is done;
+if Android answers by itself but the flags differ (check 11 fails and prints them), then it proves the phone comes back, not by the count as known: read slots-after.txt against slots-before.txt before anything else; not a pass;
+if our image is seen started a second time (check 8 fails at once), then it proves the count did not end the slot's one try: the way back waits 420 s more, then restarts the image over its shell; if our image still starts, the hand step is power and volume-down to the bootloader, then fastboot set_active ANDROIDS-SLOT && fastboot reboot;
+if the phone is found in the bootloader during the wait, then it proves the bootloader started no slot: the way back keeps the flags (slots-way-back.txt), sets Android's slot active and starts it, no hand;
+if nothing answers within 420 s, then nothing is proven (not known yet): sh tests/host/phone-state.sh says where the phone is; the way back as for a second start;
+if osfact stops before the start (a write's read-back differs, the activation is not read back), then it proves the write path failed, not the fall-back: nothing was started, osfact's own way back set the slot back;
+if a check before the osfact step fails (battery, the plan or its dry run not the reviewed ones, Android's slot not current, successful and bootable), nothing was written; from check 5 on the way back brings the phone out of the bootloader.
+In every case the phone ends on Android on the slot it ran from, idle-android passes, and slot {other} is left unmarked.
 
 About
 : walleye-bootimage
@@ -19927,10 +19937,10 @@ Opened
 : 2026-12-13
 
 Needs
-: build
+: phone
 
 Proof
-: a plan (or osfact option) that starts {other} and lets the boot fail on purpose (no hand-over, the lease left to lapse) with no host reboot or set_active after; the phone is back in Android on its own slot within a bound read from the bootloader's retry count; fastboot getvar slot-retry-count:{other} read before and after; dry run and host test first
+: bin/attended run slot-fallback-on-the-pixel-2 ends 0 on the phone: verdict.txt says pass (Android back by itself within 420 s on its own slot, no host reboot or set_active before it; slot {other} retry count 0, unbootable, not successful after; slots-before.txt and slots-after.txt kept); the dry run and cargo test --locked slot_fallback pass first
 
 Rank
 : 7
