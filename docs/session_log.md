@@ -14674,3 +14674,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-13-walleye-builder-the-switch-root-follow-ups-for"></a>
+### walleye-builder: the switch-root follow-ups for the foreground hand-over
+
+Entry date
+: 2026-12-13
+
+Done
+: Captured osfact 0.41.2's dry run of step 2's plan (one line differs: the hand-over in the foreground) and three QEMU runs of tools/walleye-enter-qemu (as sent; a made-up overlay option; the root's init removed) into research/walleye-bootimage/2026-12-13-switch-root-foreground. The tool gained --root-init-removed and a fifth check, the hand-over line's status with the image's own words; its judge tests read the new captures, the new ones seen failing before the check existed. walleye-proven-image's reviewed dry run renewed from the capture: --image proven-4-lease --strict passes 12 of 12 again (it failed on main at line 18 since the pin moved). The shim's comment, tests/host/osfact-handover.sh's and the petter's stand-in init name the foreground line; git grep finds the old line only in research. Checks run: osfact-handover.sh pass; walleye-petter, walleye-proven-image and walleye-enter-qemu tests, fmt and clippy, the last with QEMU required.
+
+Considered
+: Renewing dry-run.txt in the step-2-plan folder in place
+
+Rejected
+: That folder's dry run is what run 38 took: history. The new capture has its own folder, with the plan beside it as the tool reads it
+
+About
+: walleye-bootimage

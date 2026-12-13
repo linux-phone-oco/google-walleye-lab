@@ -1,7 +1,7 @@
 //! The tool's own check of the declared steps' plan, run as the program: what it says where the image is
 //! not built, where it is built without its plan, and where the plan's files are not the pack's own.
 //! The lab is this repository (its device.toml, tests/host/proven-images.toml and the captured plan of
-//! research/walleye-bootimage/2026-12-13-step-2-plan); the built folder is made up in a temporary folder
+//! research/walleye-bootimage/2026-12-13-switch-root-foreground); the built folder is made up in a temporary folder
 //! and holds no real image, so only this one check's line is read - the others skip or fail as they must.
 
 use std::fs;
@@ -10,7 +10,7 @@ use std::process::Command;
 
 const CHECK: &str =
     "the plan of the declared steps writes the spare slot's system and boot and nothing else";
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-13-step-2-plan";
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-13-switch-root-foreground";
 const BUILT: &str = "/home/mll/Projects/walleye-build/proven-4-lease";
 
 fn lab() -> PathBuf {

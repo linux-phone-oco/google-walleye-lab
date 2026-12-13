@@ -19940,10 +19940,10 @@ Rank
 ### After osfact 0.41.2's foreground switch_root: the reviewed dry run renewed for the new handover line, walleye-switch-root's comment names it, and tools/walleye-enter-qemu judges the handover line's status
 
 Status
-: open
+: done
 
 Note
-: From orchestration 2026-12-13 (lab-tools #807, osfact 0.41.2 #808, docs #1355; pin #1954): switch_root now runs in the foreground, so a missing init ends with status 2 and its reason. The pin bump changes the dry run's handover line; walleye-switch-root's comment still names the old line; walleye-enter-qemu does not judge the handover line's status.
+: Done 2026-12-13 (builder; research switch-root-foreground-read, decision 2026-12-13-the-shim-s-comment-is-corrected-and-the-ramdisk-checks): walleye-proven-image --image proven-4-lease --strict passes 12 of 12 on the pinned osfact with the dry run renewed from a new capture; walleye-enter-qemu --root-init-removed fails at the hand-over line (ended 2, the image's reason) and the run as sent passes 5 of 5 on rootfs.img 8b06d486; no live file names the old handover line - git grep finds it only in research, docs and data, the history of earlier runs. Not known yet: the line's answer on the phone.
 
 About
 : walleye-bootimage

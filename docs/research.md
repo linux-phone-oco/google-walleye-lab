@@ -12557,3 +12557,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-13-proven-4-lease-run-38-step-2/
+
+
+<a id="switch-root-foreground-read"></a>
+### switch-root-foreground-read
+
+Date
+: 2026-12-13
+
+Brief
+: osfact 0.41.2 sends step 2's hand-over in the foreground: in QEMU the image's shim answers 0 and hands over, and ends 2 naming the reason when the root has no init; the reviewed dry run renewed
+
+Question
+: What does the pinned osfact send for step 2's hand-over since switch_root runs in the foreground, and what does proven-4-lease's ramdisk answer, with and without the root's init?
+
+Found
+: On the lab, no phone touched. osfact 0.41.2's dry run of step 2's packed plan (aa3fc813, unchanged) differs from run 38's in one line, 18: `on the device: switch_root /mm /sbin/init` (was `setsid switch_root /mm /sbin/init > /dev/null 2>&1 &`). In QEMU on proven-4-lease's own kernel and ramdisk (boot.img 9cc8c10a, rootfs.img 8b06d486 as system_b) the line is answered: the image's shim says `walleye-switch-root: asked PID 1 to hand over to /mm /sbin/init` and ends 0, then PID 1 hands over and OpenRC starts; with the root's init removed from the overlay (the tool's own `rm /mm/sbin/init`, --root-init-removed) the line ends 2 with `walleye-switch-root: /mm/sbin/init is not an executable of the root (/mm/sbin/init)`, no init is reached, and the partition's sum is unchanged. tools/walleye-enter-qemu judges that line now (a fifth check: ended 0, or never answered and left to the console; any other status fails with the image's words) and no longer waits for the root's init after a refusal. tools/walleye-proven-image --image proven-4-lease --strict passes 12 of 12 on osfact 0.41.2 with the reviewed dry run renewed from this capture; tests/host/proven-images.toml names the plan in this folder, beside its dry run. The shim's code is unchanged: it already ended 2 with its reason; only its comment named the old line. Not known yet: the line's answer on the phone (whether the telnet shell prints the status before the hand-over stops it; in QEMU it did, three runs).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-13-switch-root-foreground/

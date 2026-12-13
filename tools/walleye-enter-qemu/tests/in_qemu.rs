@@ -26,11 +26,17 @@ fn tool(arguments: &[&str]) -> (Option<i32>, String) {
 }
 
 #[test]
-fn the_enter_passes_as_sent_and_fails_with_a_made_up_overlay_option() {
-    let (as_sent, made_up) = std::thread::scope(|s| {
+fn the_enter_passes_as_sent_and_fails_with_a_made_up_overlay_option_or_a_root_without_its_init() {
+    let (as_sent, made_up, no_init) = std::thread::scope(|s| {
         let as_sent = s.spawn(|| tool(&[]));
         let made_up = s.spawn(|| tool(&["--overlay-option-added", "walleye-made-up"]));
-        (as_sent.join().unwrap(), made_up.join().unwrap())
+        // three arguments, so its work folder is its own (the folder is named by their number)
+        let no_init = s.spawn(|| tool(&["--root-init-removed", "--slot", "b"]));
+        (
+            as_sent.join().unwrap(),
+            made_up.join().unwrap(),
+            no_init.join().unwrap(),
+        )
     });
     if as_sent.0 == Some(2) {
         assert!(
@@ -53,5 +59,12 @@ fn the_enter_passes_as_sent_and_fails_with_a_made_up_overlay_option() {
             && made_up.1.contains("ok the partition is not written up to the root's init"),
         "{}",
         made_up.1
+    );
+    assert_eq!(no_init.0, Some(1), "{}", no_init.1);
+    assert!(
+        no_init.1.contains("FAIL the hand-over line ends 0 in the ramdisk's shell, or is never answered: ended 2: `switch_root /mm /sbin/init`: walleye-switch-root: /mm/sbin/init is not an executable of the root")
+            && no_init.1.contains("ok the partition is not written up to the root's init"),
+        "{}",
+        no_init.1
     );
 }

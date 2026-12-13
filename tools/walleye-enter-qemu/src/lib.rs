@@ -5,8 +5,10 @@
 //! Sources of what is expected: the lines sent are the pinned osfact's dry run of the plan (its `on the
 //! device:` lines after `enter the root on`, and its lease line); the mounts are judged against those same
 //! lines and the plan's `[install.partition_root]`; the root's init is known by OpenRC's first line, as the
-//! root printed it in research/walleye-bootimage/2026-12-13-step-2-enter-in-qemu/pass/console.txt; a
-//! hand-over that failed by the words build/initramfs-osfact-display/walleye-handover's `stay` writes.
+//! root printed it in research/walleye-bootimage/2026-12-13-switch-root-foreground/pass/console.txt; a
+//! hand-over that failed by the words build/initramfs-osfact-display/walleye-handover's `stay` writes; a
+//! hand-over line refused by its status and the image's own words, as `no-root-init/telnet.txt` of that
+//! folder holds them (build/initramfs-osfact-display/walleye-switch-root ends 2 and says why).
 
 pub mod cli;
 pub mod machine;
@@ -201,9 +203,13 @@ impl Declared {
 pub struct Enter {
     /// The lease's line: sent first, as osfact keeps the lease from the connection's answer.
     pub lease: String,
-    /// The enter's lines in order. The last hands over in the background: its status says nothing, and the
-    /// shell may be stopped by the hand-over before it answers at all.
+    /// The enter's lines in order. The last asks for the hand-over in the foreground: its status says whether
+    /// the image took the ask (0), or refused it and why (the image's `switch_root` ends 2 with its reason);
+    /// the hand-over itself stops the shell it was typed in, so a line never answered is the console's to judge.
     pub lines: Vec<String>,
+    /// A line of this tool's own sent right before the hand-over, to see the enter fail: the root's init
+    /// removed from the overlay ([`Enter::without_the_roots_init`]).
+    pub made_up: Option<String>,
 }
 
 impl Enter {
@@ -228,7 +234,25 @@ impl Enter {
             .and_then(|(_, rest)| rest.split_once(" (then the lease lapses"))
             .map(|(line, _)| line.to_string())
             .ok_or("the dry run has no lease line with its command")?;
-        Ok(Enter { lease, lines })
+        Ok(Enter {
+            lease,
+            lines,
+            made_up: None,
+        })
+    }
+
+    /// The same enter into a made-up root without its init: the file the hand-over line names is removed
+    /// from the overlay (its upper is a tmpfs: the partition is not written) before the hand-over is asked.
+    /// How the hand-over line's refusal is seen.
+    pub fn without_the_roots_init(mut self) -> Result<Enter, String> {
+        let hand_over = self.lines.last().expect("an enter has lines");
+        let [_, root, command] = hand_over.split_whitespace().collect::<Vec<_>>()[..] else {
+            return Err(format!(
+                "the hand-over line is not `switch_root ROOT COMMAND`: `{hand_over}`"
+            ));
+        };
+        self.made_up = Some(format!("rm {root}{command}"));
+        Ok(self)
     }
 
     /// The same enter with a word added to the overlay's options: how the check is seen to fail.
@@ -246,13 +270,14 @@ impl Enter {
     }
 
     /// Every line in the order it is sent: the lease, the enter up to the overlay, this tool's two reads (the
-    /// partition's node, the mounts), then the hand-over.
+    /// partition's node, the mounts), its made-up line when it has one, then the hand-over.
     pub fn asked(&self, declared: &Declared) -> Vec<String> {
         let (last, before) = self.lines.split_last().expect("an enter has lines");
         std::iter::once(&self.lease)
             .chain(before)
             .cloned()
             .chain([node_read(&declared.partition), MOUNTS_READ.into()])
+            .chain(self.made_up.clone())
             .chain([last.clone()])
             .collect()
     }
@@ -340,6 +365,10 @@ pub fn judge(enter: &Enter, declared: &Declared, seen: &Seen) -> Vec<Check> {
             "the partition is mounted read-only and the overlay with the declared options",
             mounted_as_declared(enter, declared, seen),
         ),
+        (
+            "the hand-over line ends 0 in the ramdisk's shell, or is never answered",
+            hand_over_taken(enter, declared, seen),
+        ),
         ("the root's init is reached", root_init_reached(seen)),
         (
             "the partition is not written up to the root's init",
@@ -348,8 +377,37 @@ pub fn judge(enter: &Enter, declared: &Declared, seen: &Seen) -> Vec<Check> {
     ]
 }
 
-/// Every line before the hand-over ended 0. The hand-over's own line is not asked for here: it runs in the
-/// background, and whether it handed over is the console's to say.
+/// The hand-over line, asked in the foreground, was taken: it ended 0, or the shell was stopped by the
+/// hand-over before it answered (then the console says whether PID 1 handed over). Any other status is the
+/// image's refusal, given with the reason the image printed. A line never asked - an earlier one was not
+/// answered with 0, so nothing after it was sent - is no pass.
+fn hand_over_taken(enter: &Enter, declared: &Declared, seen: &Seen) -> Result<String, String> {
+    let line = enter.lines.last().expect("an enter has lines");
+    let before = enter.asked(declared).len() - 1;
+    let mut answered = answers(&seen.telnet);
+    if answered.len() < before {
+        return Err(format!(
+            "`{line}` was not asked: a line before it did not end 0 or was never answered"
+        ));
+    }
+    if answered.len() == before {
+        return Ok(format!(
+            "`{line}` was not answered: the console says whether it handed over"
+        ));
+    }
+    let (status, said) = answered.swap_remove(before);
+    // what the shell printed for the line: not its prompt lines, which echo what was typed
+    let said: Vec<&str> = said
+        .into_iter()
+        .filter(|line| !line.starts_with("~ # ") && !line.trim().is_empty())
+        .collect();
+    match status {
+        0 => Ok(format!("`{line}` ended 0: {}", said.join("; "))),
+        _ => Err(format!("ended {status}: `{line}`: {}", said.join("; "))),
+    }
+}
+
+/// Every line before the hand-over ended 0. The hand-over's own line is [`hand_over_taken`]'s.
 fn every_line_ended_0(enter: &Enter, declared: &Declared, seen: &Seen) -> Result<String, String> {
     let asked = enter.asked(declared);
     let before_the_hand_over = &asked[..asked.len() - 1];
@@ -362,9 +420,13 @@ fn every_line_ended_0(enter: &Enter, declared: &Declared, seen: &Seen) -> Result
     match before_the_hand_over.get(answered.len()) {
         Some(line) => Err(format!("never answered: `{line}`")),
         None => Ok(format!(
-            "{} lines, each ended 0: the lease, the enter's {} before the hand-over, this tool's two reads",
+            "{} lines, each ended 0: the lease, the enter's {} before the hand-over, this tool's two reads{}",
             before_the_hand_over.len(),
-            enter.lines.len() - 1
+            enter.lines.len() - 1,
+            enter
+                .made_up
+                .as_ref()
+                .map_or(String::new(), |line| format!(" and its made-up `{line}`"))
         )),
     }
 }

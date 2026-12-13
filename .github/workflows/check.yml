@@ -123,7 +123,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: the judge on the two kept runs (as osfact sends it, and a made-up overlay option), fmt, clippy; the machine itself runs on the lab host (the built pack and an aarch64 QEMU are not in CI - not known yet, exit 2)
+      - name: the judge on the three kept runs (as osfact sends it, a made-up overlay option, a root without its init), fmt, clippy; the machine itself runs on the lab host (the built pack and an aarch64 QEMU are not in CI - not known yet, exit 2)
         run: |
           cd tools/walleye-enter-qemu
           cargo test --locked

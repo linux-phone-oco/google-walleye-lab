@@ -1,9 +1,10 @@
 #!/bin/sh
 # What `switch_root` means in this image's shell (init links /bin/switch_root to this file). osfact's enter line is
-# `setsid switch_root ROOT COMMAND > /dev/null 2>&1 &` (lab-tools osfact install.rs, Enter::SwitchRoot), run by the telnet shell, which is a child of
+# `switch_root ROOT COMMAND` (lab-tools osfact install.rs, Enter::SwitchRoot), run in the foreground by the telnet shell, which is a child of
 # the init; busybox's switch_root works only as PID 1. So this asks PID 1: it checks ROOT is a mount point holding COMMAND and writes "ROOT COMMAND" to
 # /tmp/handover.req; the init's loop (build/initramfs-osfact-display/init) execs /bin/walleye-handover with it. It never switches by itself.
-# A refusal says why on the kernel log (nothing else reads this shell's output: the plan sends it to /dev/null) and ends 2; the plan's ssh check then fails and the way back runs.
+# The plan reads this line's status and what it says: an ask that was taken ends 0 (the hand-over then stops the shell), a refusal says why on the kernel log and on
+# standard error and ends 2, so the plan stops at the enter with that reason and the way back runs (tools/walleye-enter-qemu shows both off the phone).
 say() { echo "<3>walleye-switch-root: $*" > /dev/kmsg 2>/dev/null; echo "walleye-switch-root: $*" >&2; }
 [ $# -eq 2 ] || { say "wants ROOT and COMMAND, got $# arguments"; exit 2; }
 root=$1; cmd=$2

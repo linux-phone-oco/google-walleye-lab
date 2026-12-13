@@ -28,7 +28,8 @@ removed=$(diff "$HERE/build/initramfs-slpi/init" "$T/ours/init" | grep '^<')
 [ "$removed" = "< while :; do sleep 3600; done" ] && diff "$HERE/build/initramfs-slpi/init" "$T/ours/init" | grep -q '^> /bin/display-load &' || say fail "/init is not slpi's init plus the display-load line and the hand-over loop"
 cmp -s "$T/ours/init" "$HERE/build/initramfs-osfact-display/init" || say fail "/init differs from build/initramfs-osfact-display/init"
 cmp -s "$T/ours/bin/display-load" "$HERE/build/initramfs-osfact-display/display-load" || say fail "/bin/display-load differs from the file in build/initramfs-osfact-display"
-for f in walleye-switch-root walleye-handover; do cmp -s "$T/ours/bin/$f" "$HERE/build/initramfs-osfact-display/$f" || say fail "/bin/$f differs from the file in build/initramfs-osfact-display"; done
+# the two hand-over files are held equal in every line the shell runs: a ramdisk built before a comment of the lab's file was corrected (decision 2026-12-13-the-shim-s-comment-is-corrected-and-the-ramdisk-checks) keeps its old comment and is the same program
+for f in walleye-switch-root walleye-handover; do [ "$(grep -v '^#[^!]' "$T/ours/bin/$f")" = "$(grep -v '^#[^!]' "$HERE/build/initramfs-osfact-display/$f")" ] || say fail "/bin/$f differs from the file in build/initramfs-osfact-display in a line that is no comment"; done
 for f in display-delay display-modules.list; do cmp -s "$T/ours/$f" "$T/b-a5/$f" || say fail "/$f is not b-a5's"; done
 n=0   # 13: device.toml [procedures.display-at-boot-on-the-pixel-2] modules
 while IFS= read -r line; do

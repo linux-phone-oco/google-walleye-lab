@@ -1,7 +1,8 @@
 //! The declared steps' plan against captured text, never typed stand-ins:
-//!  - research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml and dry-run.txt: what osfact
-//!    0.41.0's `pack now --image proven-4-lease` wrote from this lab's device.toml into the image's built
-//!    folder, and what `install now --dry-run` printed of it (pack.sh.txt there says how);
+//!  - research/walleye-bootimage/2026-12-13-switch-root-foreground/install-steps.toml and dry-run.txt: what
+//!    osfact's `pack now --image proven-4-lease` wrote from this lab's device.toml into the image's built
+//!    folder (the plan of 2026-12-13-step-2-plan byte for byte; pack.sh.txt there says how), and what the
+//!    pinned osfact's `install now --dry-run` printed of it with the hand-over line in the foreground;
 //!  - this lab's own device.toml and tests/host/proven-images.toml; a case is one of those texts with one
 //!    line changed here.
 
@@ -10,7 +11,7 @@ use std::path::PathBuf;
 use toml::Table;
 use walleye_proven_image::{steps, told_of, TOLD};
 
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-13-step-2-plan";
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-13-switch-root-foreground";
 const IMAGE: &str = "proven-4-lease";
 
 fn lab(path: &str) -> String {
@@ -64,7 +65,13 @@ fn the_images_row_names_the_captured_plan_and_its_root() {
         told_of(&told, IMAGE, "steps_rootfs_sha256").unwrap(),
         rootfs.sha256
     );
-    let sums = lab(&format!("{CAPTURE}/SHA256SUMS"));
+    // the pack's own record (its sums, how it was packed) stays where the pack was recorded, and the plan
+    // kept beside the new dry run is that folder's plan byte for byte
+    let sums = lab("research/walleye-bootimage/2026-12-13-step-2-plan/SHA256SUMS");
+    assert_eq!(
+        plan(),
+        lab("research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml")
+    );
     assert!(sums.contains(&format!("{}  pack/rootfs.img", rootfs.sha256)));
     assert!(sums.contains(&format!("{}  pack/boot.img", boot.sha256)));
     let manifest = table(&lab("device.toml"));

@@ -15,7 +15,7 @@ on the device: ( node=$(for u in /sys/class/block/*/uevent; do if grep -qxF PART
 on the device: mount -t tmpfs -o size=400m tmpfs /mm.overlay
 on the device: mkdir -p /mm.overlay/upper /mm.overlay/work
 on the device: mount -t overlay -o lowerdir=/mm.lower,upperdir=/mm.overlay/upper,workdir=/mm.overlay/work overlay /mm
-on the device: setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+on the device: switch_root /mm /sbin/init
 wait for the root's sshd at root@172.16.43.1:22 (60 s)
 over ssh to root@172.16.43.1:22: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"'" (tried every second for 300 s)
 way back once the device was started from {other}: over ssh to root@172.16.43.1:22, /home/mll/Projects/walleye-build/walleye-reboot/walleye-reboot sent to /tmp/walleye-reboot and its sha256 fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba checked there, `/tmp/walleye-reboot --command bootloader` run; then wait for `fastboot -s $WALLEYE_SERIAL getvar product` (until status 0, 240 s); where the root has not taken over or the bootloader does not answer nothing is restarted, and the error says the hand step

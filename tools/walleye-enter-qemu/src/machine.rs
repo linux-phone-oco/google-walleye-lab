@@ -37,8 +37,8 @@ pub fn seen(parts: &Parts, declared: &Declared, enter: &Enter) -> Result<Seen, S
     let sum_before = disk.partition_sum()?;
     let port = free_port()?;
     let mut machine = Machine::started(parts, &kernel, &ramdisk, &disk.file, port)?;
-    let (telnet, hand_over_sent) = asked_over_telnet(&enter.asked(declared), port, &mut machine);
-    if hand_over_sent {
+    let (telnet, hand_over_taken) = asked_over_telnet(&enter.asked(declared), port, &mut machine);
+    if hand_over_taken {
         machine.waits_for_the_root_init();
     }
     let console = machine.ended();
@@ -223,7 +223,8 @@ impl Drop for Machine {
 
 /// Send the lines over the image's telnet, each after the last one's answer, stopping at the first that does
 /// not end 0. The last line is the hand-over, which stops the shell it was typed in: it is sent, and its
-/// answer is not waited on for long. Returns the shell's text and whether the hand-over line was sent.
+/// answer is not waited on for long. Returns the shell's text and whether the hand-over was asked and not
+/// refused (the line ended 0 or was never answered): only then is the root's init worth waiting for.
 fn asked_over_telnet(asked: &[String], port: u16, machine: &mut Machine) -> (String, bool) {
     let (hand_over, before) = asked.split_last().expect("an enter has lines");
     let Some(mut shell) = Shell::answering(port, &before[0], machine) else {
@@ -232,10 +233,9 @@ fn asked_over_telnet(asked: &[String], port: u16, machine: &mut Machine) -> (Str
     let all_ended_0 = before[1..]
         .iter()
         .all(|line| shell.ask(line, LINE_WITHIN) == Some(0));
-    if all_ended_0 {
-        let _ = shell.ask(hand_over, Duration::from_secs(5));
-    }
-    (telnet_text(&shell.heard), all_ended_0)
+    let taken =
+        all_ended_0 && matches!(shell.ask(hand_over, Duration::from_secs(5)), None | Some(0));
+    (telnet_text(&shell.heard), taken)
 }
 
 struct Shell {
