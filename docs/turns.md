@@ -192,3 +192,19 @@ Text
 
 About
 : walleye-ufs-on-the-base-stage-go
+
+
+<a id="2026-12-13-203153"></a>
+### 2026-12-13-203153
+
+At
+: 2026-12-13T20:31:53+01:00
+
+By
+: author
+
+Text
+: why asking me then ? the choice seems to be clear.
+
+About
+: walleye-ufs-on-the-base-stage-go
