@@ -18057,7 +18057,7 @@ Rank
 ### The author's stage go for UFS on the rolling base: [lists.proven] + topic/ufs-match-android RAM-booted with UFS read-only and the suite passing, then our root written to the spare slot's system partition by the rw-write procedure, A/B retry falling back to Android
 
 Status
-: open
+: done
 
 Note
 : Step 1 on the glass, the author's witness 2026-12-03 (via the Top, turn recorded): 'nice, i see the output on the screen. scale is right everything looks nice' - beside the suite's report, which the keeper reads. Step 1 is ready (#1864, research walleye-proven-4-ufs-image-built): image proven-4 (tag int/walleye/proven/v7.3/4, boot.img bfc323a9, root c17baf78, lpoco-health 0.59.40; ufshcd_purge_refused in System.map, read by the coordinator). Before the run: cd tools/walleye-proven-image && cargo run --locked -q -- --image proven-4 --lab ../.. --strict. The run: osfact install now --plan research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml (read-only UFS lines; dry run passes). Not known yet: how long the suite's 1344 MiB read ramp takes; the plan waits 100 s for the report, the init restarts at 180 s; earlier UFS-on images went silent under sustained read - the outcomes of the go tell these apart. Step 1 also reads walleye-root-dnsmasq-serves-a-lease (host drops its lease first) and closes it. THE AUTHOR'S GO, 2026-12-03 (via the Top, turn recorded): 'on ufs if its done properly as we talked before, then yes, go'. Bounds: (a) UFS as topic/walleye-ufs composed onto the proven base, the one unproven part (walleye-ufs-composed-on-proven-image); (b) after proven/3 is proved on the phone; (c) step 1, the read-only RAM boot reading the UFS and its partitions, writing nothing; step 2 only after step 1 passes: the root onto the spare slot; (d) never bootloader, GPT, erase or purge - marking a slot successful writes GPT bits and needs his separate explicit yes; (e) every boot a one-off try that falls back by itself, under the lease; health and watch say well after; (f) unattended unless a step needs his eyes. Each step's result goes to the Top. Was waiting on walleye-composed-base-watch-run: watch is run with step 1 instead. docs decision 2026-12-01-bringup-on-the-composed-base point 6. One go for the stage (per stage, not per step); never the bootloader partitions, a GPT written by our code, erase or purge. Two runs under it: (1) the composed base plus UFS from RAM, read-only: ufs-sustained-read, composed-base and every proven check pass, the bootchain read-back equal; (2) procedures/rw-write-on-the-pixel-2.rs writes our root to system_{other} and boot to boot_{other}, set_active tries it, the bootloader's retry count falls back to Android by itself. Marking the slot successful writes GPT attribute bits: a separate yes from the author, asked when (2) has booted.
@@ -18075,6 +18075,7 @@ if the root passes but walleye-reboot does not bring the phone to fastboot withi
 In every case: the run ends in Android on the slot it started from, idle-android passes, and fastboot getvar of {other} shows it not marked successful. HAND STEP (the author at the bench, only if the keeper asks): hold power and volume-down until the bootloader screen shows, then fastboot set_active <Android's slot> and fastboot reboot. Sources: the author's stage go 2026-12-03 (this row), research step-2-plan-packed, step-2-enter-in-qemu, step-2-slot-start-answers; lab-tools #799, #803; decisions 2026-12-12-ufs-step-2-root-write-and-mount, -root-repacked-with-the-deadlined-check, 2026-12-12-a-start-is-a-declared-step-and-the-way-back-reaches-the-bootloader-first.
 THE AUTHOR'S GO ON STEP 2, 2026-12-13 (via the Top, turn 2026-12-13-193500): 'Yes, after reboot' - step 2's phone run under this go, after the lab machine's reboot (up since 19:52 UTC); the two bench limits are accepted for this run: a failed enter's way back is the hand step (osfact-way-back-from-the-image-shell), and a failing switch_root shows only as the root's sshd silent (osfact-a-failing-switch-root-says-nothing). Run 37 was held before any write (#1944); the go's window runs until 2026-12-14T03:27.
 go until 2026-12-13T20:10:11+01:00, outcomes: used by run 38 (step-2-run-38-root-boots): step 2 passed - outcome 1 (writes read back equal, a started, telnet, lease kept, enter, sshd, the suite's report with ufs-sustained-read, composed-base and the proven parts' checks passing, way back to Android b with no hand; slot a not marked successful). Not shown: a failed boot's fall-back by the retry count. The author is to be asked about marking the slot successful.
+DONE 2026-12-14 (walleye coordinator): both runs of the stage proven. Run 1: run 35 (UFS reads on the composed base, read-only). Run 2: run 38 (#1948, research step-2-run-38-root-boots: our root boots from system_a read-only under the overlay, suite reports, way back with no hand) and run 39 (#1960, research slot-fallback-run-39: slot a's failed boot fell back to Android b by the retry count, 205 s, slot a unbootable and not successful). No slot marked successful (decision 2026-12-13-slot-a-stays-unmarked). Not known yet: why Android's boot reason reads watchdog; whether the now-unbootable slot a starts again after a later set_active.
 
 Blocked by
 : walleye-ufs-step-2-prepared
@@ -19956,6 +19957,31 @@ Needs
 
 Proof
 : tools/walleye-proven-image --image proven-4-lease --strict passes on osfact 0.41.2 with the dry run renewed from a new capture; walleye-enter-qemu fails first on a made-up root with no /sbin/init (the handover line ends 2 and names the reason) and passes on rootfs.img 8b06d486; git grep finds the old handover line nowhere
+
+Rank
+: 8
+
+
+<a id="walleye-slot-fallback-sets-its-serial"></a>
+### slot-fallback-on-the-pixel-2 sets WALLEYE_SERIAL from device.toml [fastboot] serial itself, and the host test's stand-in osfact refuses an install without it
+
+Status
+: open
+
+Note
+: From keeper run 39 (#1960): try 1 stopped at step 7 with nothing written ('osfact: install now needs the device's serial in $WALLEYE_SERIAL'); the keeper set it by hand for try 2. The one command was not yet one.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-13
+
+Needs
+: build
+
+Proof
+: cargo test --locked slot_fallback fails first with the stand-in refusing an unset WALLEYE_SERIAL, then passes with the procedure setting it from device.toml; the dry run names the serial's source
 
 Rank
 : 8
