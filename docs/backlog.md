@@ -19918,3 +19918,28 @@ Proof
 
 Rank
 : 7
+
+
+<a id="walleye-step-2-fallback-by-retry-count"></a>
+### A failed boot from the spare slot falls back to Android by the bootloader's retry count, shown once: the plan prepared as one command, its outcomes written, then a keeper run
+
+Status
+: open
+
+Note
+: From run 38 (#1948, research step-2-run-38-root-boots): step 2 passed (outcome 1), but the stage go's proof ends 'a failed boot returns to Android on the other slot', and bound (e) (every boot falls back by itself) rests on it; run 38 left slot a with retry count 0, not unbootable, not successful. Walleye coordinator 2026-12-13: walleye-ufs-on-the-base-stage-go stays open until this is shown.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-13
+
+Needs
+: build
+
+Proof
+: a plan (or osfact option) that starts {other} and lets the boot fail on purpose (no hand-over, the lease left to lapse) with no host reboot or set_active after; the phone is back in Android on its own slot within a bound read from the bootloader's retry count; fastboot getvar slot-retry-count:{other} read before and after; dry run and host test first
+
+Rank
+: 7
