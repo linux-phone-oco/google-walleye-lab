@@ -14716,3 +14716,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-14-0030-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-14
+
+Done
+: walleye-keeper run 39, item walleye-step-2-fallback-by-retry-count (ready, no witness): bin/attended run slot-fallback-on-the-pixel-2, try 1 stopped at step 7 with nothing written (WALLEYE_SERIAL not set), try 2 with it set from device.toml passed 11 of 11 - research slot-fallback-run-39; item done. Phone now: Android slot b, stock kept, boot complete, adb device, idle-android pass; slot b current, successful, bootable; slot a holds our root (system_a 8b06d486) and boot (boot_a 9cc8c10a), retry count 0, UNBOOTABLE yes, not successful - left unmarked as decision 2026-12-13-slot-a-stays-unmarked says. Suite not read on Android: no login. Nothing of the keeper's left running.
+
+Considered
+: next: the coordinator's - walleye-ufs-on-the-base-stage-go's proof's last clause is now shown, so whether it closes. Gap for the builder: the slot-fallback procedure (and any that calls osfact install now) should set WALLEYE_SERIAL itself from device.toml, and the host test's stand-in osfact should refuse without it, so the one command is one command. Not known yet: why the boot reason reads watchdog; whether an unbootable slot a starts again after a later set_active (a next step-2 run would show it at its activation's read-back and start).
+
+About
+: walleye-bootimage
