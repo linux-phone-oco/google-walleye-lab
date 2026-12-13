@@ -1,0 +1,17 @@
+before the run, 2026-12-13T20:02:28+01:00
+lab machine up since 2026-12-13 19:52:33
+Android slot: _b
+boot_completed: 1
+reboot
+1571.13 12226.66
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Dock powered: false
+  level: 100
+  temperature: 300
+  Capacity level: -1
+aa3fc813b27c056cf0295d2a5647433e4c0e2b43284433ae47155316b162c530  /home/mll/Projects/walleye-build/proven-4-lease/pack/install-steps.toml
+8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778  /home/mll/Projects/walleye-build/proven-4-lease/pack/rootfs.img
+9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383  /home/mll/Projects/walleye-build/proven-4-lease/pack/boot.img
+fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba  /home/mll/Projects/walleye-build/walleye-reboot/walleye-reboot

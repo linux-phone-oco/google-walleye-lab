@@ -1538,27 +1538,6 @@ Updated
 ### Row 109
 
 Step
-: rootfs-boots
-
-Status
-: unknown
-
-Proof
-: procedures/rootfs-boots-on-the-pixel-2.rs
-
-Run
-: walleye-rootfs-boots-run-6-passed-bootloader-not-reached
-
-Notes
-: Earlier proof was on a one-off image; not run on the composed base (decision 2026-12-01-bringup-on-the-composed-base), so not known yet. Its proof ran on a one-off root image with UFS on; the base has UFS off until walleye-ufs-on-the-base-stage-go.
-
-Updated
-: 2026-12-01
-
-
-### Row 110
-
-Step
 : kernel-reaches-init
 
 Status
@@ -1583,7 +1562,7 @@ Updated
 : 2026-12-01
 
 
-### Row 111
+### Row 110
 
 Step
 : gadget-enumerates
@@ -1607,7 +1586,7 @@ Updated
 : 2026-12-01
 
 
-### Row 112
+### Row 111
 
 Step
 : usb-network
@@ -1631,7 +1610,7 @@ Updated
 : 2026-12-01
 
 
-### Row 113
+### Row 112
 
 Step
 : shell-on-console
@@ -1655,7 +1634,7 @@ Updated
 : 2026-12-01
 
 
-### Row 114
+### Row 113
 
 Step
 : dmesg-clean
@@ -1679,7 +1658,7 @@ Updated
 : 2026-12-01
 
 
-### Row 115
+### Row 114
 
 Step
 : dtbo-accepted
@@ -1703,7 +1682,7 @@ Updated
 : 2026-12-01
 
 
-### Row 116
+### Row 115
 
 Step
 : touch-input
@@ -1727,7 +1706,7 @@ Updated
 : 2026-12-03
 
 
-### Row 117
+### Row 116
 
 Step
 : storage-readonly
@@ -1749,3 +1728,27 @@ Notes
 
 Updated
 : 2026-12-03
+
+
+### Row 117
+
+Step
+: rootfs-boots
+
+Status
+: partial
+
+Proof
+: ufs-sustained-read
+
+Run
+: research step-2-run-38-root-boots
+
+Proven on
+: proven-4-lease boot.img 9cc8c10a, rootfs.img 8b06d486
+
+Notes
+: Run 38: on the composed base (int/walleye/proven/v7.3/4) the root on system_a, read-only under a tmpfs overlay, reached OpenRC, sshd and the suite's report from the phone's own UFS. Partial: the step's own procedure (procedures/rootfs-boots-on-the-pixel-2.rs) was not run, and the root is entered from the lab's ramdisk by osfact, not by the image itself.
+
+Updated
+: 2026-12-13

@@ -12535,3 +12535,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-13-step-2-enter-in-qemu/
+
+
+<a id="step-2-run-38-root-boots"></a>
+### step-2-run-38-root-boots
+
+Date
+: 2026-12-13
+
+Brief
+: Run 38: our root booted from system_a on the composed base under the lease; writes read back equal, suite report as run 35, back on Android b with no hand
+
+Question
+: Step 2 of the UFS stage go: does our root boot from the spare slot's UFS partition, written by Android's dd and fastboot, and does the way back end in Android?
+
+Found
+: osfact 0.41.0 install now with pack/install-steps.toml (aa3fc813) ended 0 in 300 s. system_a (rootfs.img 8b06d486, Android's dd) and boot_a (boot.img 9cc8c10a, fastboot) read back equal; set_active a, started from a, telnet answered after 21 s; lease written 5 times; every enter line 0 (system_a by PARTNAME read-only under a 400m tmpfs overlay, switch_root); the root's sshd answered 11.5 s later; the report came on the third check try: 40 checks, 19 pass, 11 skip, 10 fail - ufs-sustained-read, composed-base, kernel-from-proven-list and the proven parts' checks pass; the 10 failing are the same ten as runs 35 and 36 (parts not brought up, and root-has-room's df reading). Way back by walleye-reboot to the bootloader in 6 s, set_active b, Android answered: no hand step. After: slot a not marked successful (retry count 0, not unbootable), slot b successful and active, idle-android pass, system_a and boot_a still their sums after the root ran from system_a. The item's first outcome. Not known yet: the retry count's fall-back on a failed boot (none failed); ramp.log's steps; why the report needed the third try.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-13-proven-4-lease-run-38-step-2/

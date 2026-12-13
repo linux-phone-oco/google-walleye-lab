@@ -14656,3 +14656,21 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-13-2015-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-13
+
+Done
+: walleye-keeper run 38, item walleye-ufs-on-the-base-stage-go step 2, under the author's go 'Yes, after reboot' (used by run 38; the go ended in this landing): tools/walleye-proven-image --image proven-4-lease --strict 12 of 12, then osfact 0.41.0 install now with pack/install-steps.toml (aa3fc813), 20:02:33 to 20:07:34, status 0 - the item's first outcome (research step-2-run-38-root-boots): system_a and boot_a written and read back equal, slot a started, our root entered read-only under the overlay, sshd and the suite's report (ufs-sustained-read, composed-base and the proven parts' checks pass; the same ten failing as runs 35 and 36), way back with no hand. Phone now: Android slot b, stock kept, boot_completed, adb device, idle-android pass; slot a holds our root (system_a 8b06d486) and boot (boot_a 9cc8c10a), not marked successful, retry count 0, not unbootable; slot b successful and active. Suite not read on Android: no login. Step rootfs-boots claimed partial. Nothing of the keeper's left running.
+
+Considered
+: next: the coordinator's - the author asked about marking slot a successful (GPT attribute bits, his separate yes); whether the item closes or waits on its proof's last clause, a failed boot returning to Android by the retry count, which no run has shown (slot a's retry count reads 0 after one start). Not known yet: /tmp/ramp.log's steps; why the suite's report took until the third check try. The pack's install.log is appended across runs: run 38's copy holds run 37's 19 lines first.
+
+About
+: walleye-bootimage

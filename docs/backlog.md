@@ -18074,6 +18074,7 @@ if sshd answers but no report arrives within check_wait 300 s, then the suite ou
 if the root passes but walleye-reboot does not bring the phone to fastboot within the wait, then it proves the reboot tool (reboot(2) RESTART2 bootloader) fails from this root; hand step.
 In every case: the run ends in Android on the slot it started from, idle-android passes, and fastboot getvar of {other} shows it not marked successful. HAND STEP (the author at the bench, only if the keeper asks): hold power and volume-down until the bootloader screen shows, then fastboot set_active <Android's slot> and fastboot reboot. Sources: the author's stage go 2026-12-03 (this row), research step-2-plan-packed, step-2-enter-in-qemu, step-2-slot-start-answers; lab-tools #799, #803; decisions 2026-12-12-ufs-step-2-root-write-and-mount, -root-repacked-with-the-deadlined-check, 2026-12-12-a-start-is-a-declared-step-and-the-way-back-reaches-the-bootloader-first.
 THE AUTHOR'S GO ON STEP 2, 2026-12-13 (via the Top, turn 2026-12-13-193500): 'Yes, after reboot' - step 2's phone run under this go, after the lab machine's reboot (up since 19:52 UTC); the two bench limits are accepted for this run: a failed enter's way back is the hand step (osfact-way-back-from-the-image-shell), and a failing switch_root shows only as the root's sshd silent (osfact-a-failing-switch-root-says-nothing). Run 37 was held before any write (#1944); the go's window runs until 2026-12-14T03:27.
+go until 2026-12-13T20:10:11+01:00, outcomes: used by run 38 (step-2-run-38-root-boots): step 2 passed - outcome 1 (writes read back equal, a started, telnet, lease kept, enter, sshd, the suite's report with ufs-sustained-read, composed-base and the proven parts' checks passing, way back to Android b with no hand; slot a not marked successful). Not shown: a failed boot's fall-back by the retry count. The author is to be asked about marking the slot successful.
 
 Blocked by
 : walleye-ufs-step-2-prepared
@@ -18097,10 +18098,7 @@ Witness
 : person
 
 Go until
-: 2026-12-14T03:27:08+01:00
-
-Image sha256
-: 9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383
+: 2026-12-13T20:10:11+01:00
 
 
 <a id="walleye-composed-base-check-from-lpoco-health"></a>
