@@ -208,3 +208,35 @@ Text
 
 About
 : walleye-ufs-on-the-base-stage-go
+
+
+<a id="2026-12-13-231248"></a>
+### 2026-12-13-231248
+
+At
+: 2026-12-13T23:12:48+01:00
+
+By
+: author
+
+Text
+: lets work one agent at the time
+
+About
+: walleye-bootimage
+
+
+<a id="2026-12-13-231249"></a>
+### 2026-12-13-231249
+
+At
+: 2026-12-13T23:12:49+01:00
+
+By
+: author
+
+Text
+: please dont let walleye lane to stop on some questions or cards, that can be clearly rulled out without me, by proper research,lookaround, design and so on, where needed
+
+About
+: walleye-bootimage
