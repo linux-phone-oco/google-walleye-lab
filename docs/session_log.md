@@ -14638,3 +14638,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-13-1940-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-13
+
+Done
+: walleye-keeper run 37, item walleye-ufs-on-the-base-stage-go step 2 (NOT run to a write; the go not used, left open): tools/walleye-proven-image --image proven-4-lease --strict passed 12 of 12; osfact 0.41.0 install now with pack/install-steps.toml (aa3fc813) was started at 19:35:50 and ended by the keeper (TERM, rc 143) 17 s in, on the lane coordinator's hold (the author's go is 'after reboot' of the lab machine). By then osfact had only taken the phone to the bootloader, read current-slot b (so {other} = a) and sent its own fastboot reboot to read the slot in Android; no push, dd, flash or set_active was sent (research/walleye-bootimage/2026-12-13-proven-4-lease-run-37-step-2: before.txt, run.txt, install.log.txt - 19 lines). Phone on Android slot b, stock kept, boot_completed, adb device, idle-android pass. Suite not read on Android: no login. No bring-up step claimed: nothing was proven or failed.
+
+Considered
+: next: step 2 as prepared, one command, after the lab machine's reboot and under the go (open until 2026-12-14T03:27, or a new one). Seen for the run: Android is on b, so the writes go to system_a and boot_a (slot a has held our images since 2026-11-23; the item's '(b today' reads as Android's slot). Not known yet: everything step 2 would show on the phone.
+
+About
+: walleye-bootimage
