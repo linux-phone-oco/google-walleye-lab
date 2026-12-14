@@ -14734,3 +14734,21 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-14-walleye-coordinator-handover-pause"></a>
+### Walleye coordinator hand-over, 2026-12-14 (lanes paused at a stable point)
+
+Entry date
+: 2026-12-14
+
+Done
+: State at the pause: nothing of walleye's runs; phone on USB, Android slot b, idle-android pass; lease free; slot a written (system_a 8b06d486, boot_a 9cc8c10a), marked unbootable by run 39's spent try, never marked successful. Done this run: UFS stage go DONE (#1961): run 38 (#1948) our root boots from system_a read-only under the overlay; run 39 (#1960) a failed start falls back to Android by the retry count in 205 s; run 37 (#1944) held before any write for the lab reboot. Built: [install.android] (#1937), step 2 declared whole (#1938), the enter proven in QEMU (#1941), switch-root follow-ups on osfact 0.41.2 (#1958), the fall-back as one command (#1959). Decisions: 2026-12-12-ufs-step-2-root-write-and-mount, -root-repacked-with-the-deadlined-check, 2026-12-13-slot-a-stays-unmarked (marking is raised only when our root is to be the default). The story of the run: linux-phone-oco/docs #1361 (docs/stories/). Pins now: osfact 0.42.0, lpoco-bringup 0.60.8, lpoco-lab 0.60.8 (device.toml's #:schema line has no rhizoid edge yet: docs item device-toml-schema-line-moved-by-rhizoid). NEXT after the pause, in order: walleye-slot-fallback-sets-its-serial (build, small), walleye-slot-fallback-takes-the-hand-over-false-plan (build, osfact 0.42.0), then the kernel-ide rows (unblocked #1950), walleye-health-selftests-in-rust, walleye-ufs-qcom-v2-gear-per-opp-read. Not known yet: why Android's boot reason reads watchdog after the fall-back; whether slot a starts again after a later write and set_active. Ways learned: a renamed finished keeper keeps the launcher's one-keeper check (3 h, by title) from refusing the next; the author's standing words (#1957): one agent at a time, and questions research can settle are settled, only a stage go, money, public exposure or an irreversible device step reach him.
+
+Considered
+: Continuing past the pause: the author asked to wrap at a stable point (turn 2026-12-14-004000).
+
+About
+: walleye-bootimage
