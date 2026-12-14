@@ -240,3 +240,76 @@ Text
 
 About
 : walleye-bootimage
+
+
+<a id="2026-12-14-004000"></a>
+### 2026-12-14-004000
+
+At
+: 2026-12-14T00:40:00+01:00
+
+By
+: author
+
+Text
+: can we wrap to another pause the linux phone lanes, when it will be best ? i mean naturally finish on some working stable state. and let lane coordinator write a story in .md of what we have acheived this run, in simple general words for wide audience to understand, yet with details and links to speciffics where possible, and infographics where it would suit (no overdoing it) and the stories to be placed somewhere like docs/progress_log_stories or something, fill the gaps of what i may have missed or dont know or dont understand ? what do you think ?
+
+About
+: walleye-bootimage
+
+
+<a id="2026-12-14-005000"></a>
+### 2026-12-14-005000
+
+At
+: 2026-12-14T00:50:00+01:00
+
+By
+: author
+
+Text
+: oh, lets also post this resulting md at my gists, groupped into something if there is groupping in gists, with some tags or placks of github for discoverability if there are such
+
+About
+: walleye-bootimage
+
+After
+: 2026-12-14-004000
+
+
+<a id="2026-12-14-005500"></a>
+### 2026-12-14-005500
+
+At
+: 2026-12-14T00:55:00+01:00
+
+By
+: author
+
+Text
+: not  "linux-phone-oco: progress stories" , just "Smartphones On Linux" or something
+
+About
+: walleye-bootimage
+
+After
+: 2026-12-14-005000
+
+
+<a id="2026-12-14-010000"></a>
+### 2026-12-14-010000
+
+At
+: 2026-12-14T01:00:00+01:00
+
+By
+: author
+
+Text
+: doesnt markdown has some native diagrams support ? i've seen that a text can be selected in some diagrams, meaning they arent just embeded images
+
+About
+: walleye-bootimage
+
+After
+: 2026-12-14-005500

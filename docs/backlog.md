@@ -19985,3 +19985,28 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-slot-fallback-takes-the-hand-over-false-plan"></a>
+### slot-fallback-on-the-pixel-2 takes osfact 0.42.0's plan with a start step hand_over = false, instead of stripping step 2's plan of its hand-over tables
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-14 (lab-tools #811, osfact 0.42.0 #812, docs #1360; pin #1962): after set_active osfact says slot-retry-count, unbootable and successful; a start step with hand_over = false starts the slot and sends nothing. For after the pause; beside walleye-slot-fallback-sets-its-serial.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-14
+
+Needs
+: build
+
+Proof
+: the procedure's host test fails first on today's stripped plan, then passes on a plan packed from a device.toml start step with hand_over = false; the dry run lists the start with no hand-over; the retry count osfact now says after set_active replaces the declared tries
+
+Rank
+: 9
