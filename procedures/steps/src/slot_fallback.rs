@@ -44,7 +44,9 @@ const TOLD: &str = "tests/host/proven-images.toml";
 /// The tables of step 2's plan that are its hand-over: the lease the host keeps, the root's own connection and the root on the partition.
 const HAND_OVER: [&str; 3] = ["lease", "root_connection", "partition_root"];
 
-/// The dry run osfact printed (its release: research switch-root-foreground-read) of the fall-back plan made from the reviewed step 2 plan, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`.
+/// The dry run the pinned osfact printed (its release: research fallback-on-the-pin, its dry-run-stripped-plan.txt) of the fall-back plan made from the reviewed step 2 plan, the images' files and
+/// sums as `<<NAME.file>>` and `<<NAME.sha256>>`. Its line 9 came with that release (lab-tools #811, osfact/src/slot.rs): after the activation's read back osfact asks the bootloader the
+/// activated slot's three flags (`getvar slot-retry-count`, `slot-unbootable`, `slot-successful`), says them and never judges them - reads only, before the start.
 const REVIEWED_DRY_RUN: &str = include_str!("../fixtures/slot-fallback-dry-run-reviewed.txt");
 
 /// Seconds between two looks at the phone while it is left alone (a look itself takes up to about 25 s: tests/host/phone-state.sh).
@@ -706,7 +708,7 @@ mod tests {
         assert!(fallback_plan("x = 1").unwrap_err().contains("no [install]"));
     }
 
-    /// The reviewed dry run with step 2's own images in it, as osfact printed it (research switch-root-foreground-read).
+    /// The reviewed dry run with step 2's own images in it, as the pinned osfact printed it (research fallback-on-the-pin).
     fn printed() -> String {
         REVIEWED_DRY_RUN
             .replace(
@@ -725,6 +727,32 @@ mod tests {
                 "<<boot.sha256>>",
                 "9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383",
             )
+    }
+
+    /// What the pinned osfact printed of the fall-back plan, and that plan: research fallback-on-the-pin, captured on the lab host with no phone.
+    const PIN_DRY_RUN: &str = include_str!(
+        "../../../research/walleye-bootimage/2026-12-20-slot-fallback-on-the-pin/dry-run-stripped-plan.txt"
+    );
+    const PIN_PLAN: &str = include_str!(
+        "../../../research/walleye-bootimage/2026-12-20-slot-fallback-on-the-pin/stripped-plan.toml.txt"
+    );
+
+    #[test]
+    fn the_pinned_osfacts_own_dry_run_is_the_reviewed_one() {
+        dry_run_is_the_reviewed_one(PIN_PLAN, PIN_DRY_RUN).unwrap();
+        // the capture is of the plan this file makes from step 2's: the same tables, key for key
+        let made: toml::Table = fallback_plan(STEP_2_PLAN).unwrap().parse().unwrap();
+        assert_eq!(made, PIN_PLAN.parse::<toml::Table>().unwrap());
+        // the line the pin added (lab-tools osfact/src/slot.rs, #811, after the activation's read back): three getvars of the activated slot's
+        // flags, read and said, never judged and never a write - the reviewed text holds it at its place, between the activation's read back and the start
+        let lines: Vec<&str> = REVIEWED_DRY_RUN.lines().collect();
+        assert!(lines[7].starts_with(
+            "read back: `fastboot -s $WALLEYE_SERIAL getvar current-slot` names {other}"
+        ));
+        assert!(
+            lines[8].starts_with("the tries the bootloader gives {other}, said and never judged:")
+        );
+        assert!(lines[9].starts_with("start from {other} (fastboot):"));
     }
 
     #[test]
@@ -748,7 +776,16 @@ mod tests {
         );
         assert!(dry_run_is_the_reviewed_one(&plan, &lease)
             .unwrap_err()
-            .contains("line 16"));
+            .contains("line 17"));
+        // the text reviewed before the pin (no line for the tries asked after the activation) is a line less: refused where the pin says them
+        let before_the_pin = printed()
+            .lines()
+            .filter(|l| !l.starts_with("the tries the bootloader gives"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(dry_run_is_the_reviewed_one(&plan, &before_the_pin)
+            .unwrap_err()
+            .contains("line 9"));
         let erased = printed().replace("set_active {other}", "erase system_{other}");
         assert!(dry_run_is_the_reviewed_one(&plan, &erased)
             .unwrap_err()

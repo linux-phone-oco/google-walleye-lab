@@ -14794,3 +14794,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-20-the-slot-fall-back-s-reviewed-dry-run-renewed"></a>
+### The slot fall-back's reviewed dry run renewed for osfact 0.42.0
+
+Entry date
+: 2026-12-20
+
+Done
+: Item walleye-slot-fallback-reviewed-dry-run-on-the-pin: the reviewed dry-run text takes the one line the pin added (line 9, the tries asked of the bootloader after the activation), from the capture of research fallback-on-the-pin; a test holds that capture and its plan to the gate, failing first on the old text; the pinned osfact's dry run re-made on the host equals the capture; the procedure's dry run exits 0. No phone was touched.
+
+Considered
+: Reading the new line in osfact's source at osfact-v0.42.0 before taking it: three getvars of the activated slot's flags, before the start, said and not judged.
+
+Rejected
+: Making the gate skip or pattern-match the new line: the gate is the reviewed text line for line, so the text is renewed, not the comparison loosened.
+
+About
+: walleye-bootimage
