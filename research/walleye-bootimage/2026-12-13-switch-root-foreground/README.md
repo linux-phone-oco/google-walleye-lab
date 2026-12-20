@@ -18,4 +18,5 @@ Each run folder: `sent.txt`, `telnet.txt`, `console.txt`, `partition.txt`, as `.
 says them. QEMU 11.1.2 (`build/qemu.nix`), boot.img 9cc8c10a, rootfs.img 8b06d486 as `system_b`.
 
 The tool's tests (`tools/walleye-enter-qemu/tests/judge.rs`) judge these files; `tools/walleye-proven-image` holds
-the pinned osfact's dry run of the built plan to `dry-run.txt` line for line.
+the pinned osfact's dry run of the built plan to `dry-run.txt` line for line (until 2026-12-20: since osfact 0.42.0 to
+`../2026-12-20-step-2-on-the-pin/dry-run.txt`, which has one line more).
