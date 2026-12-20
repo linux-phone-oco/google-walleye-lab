@@ -12809,3 +12809,25 @@ Sources
 
 About
 : modem-calls
+
+
+<a id="slot-fallback-left-to-itself"></a>
+### slot-fallback-left-to-itself
+
+Date
+: 2026-12-20
+
+Brief
+: osfact 0.43.0 packs the fall-back's plan beside step 2's from one device.toml (also_left_to_itself on the start); images and step 2's plan unchanged; its dry run says no hand-over
+
+Question
+: Does the pinned osfact pack, from this lab's one device.toml, a plan for the start left to itself that the slot fall-back can take as it is, with step 2's plan and images unchanged - and where does a run say the slot's tries?
+
+Found
+: 1. With `also_left_to_itself = true` on device.toml's start step, one `osfact pack now` (0.43.0, packages pinned to the 2026-12-13 pack's) writes install-steps.toml and install-steps-left-to-itself.toml into ~/Projects/walleye-build/proven-4-lease/pack. boot.img 9cc8c10a, rootfs.img 8b06d486, root.tar.gz 6d8bec42, packages 98bde683 and install-steps.toml aa3fc813 are byte for byte the 2026-12-13 pack's (run 38's and run 39's); two packs equal. The second plan's sha256 is 84f60a07. 2. That plan is step 2's without `after`, [install.root_connection], [install.lease], [install.partition_root] and [install.way_back.to_bootloader], its start saying hand_over = false; against the plan run 39 took (cut by hand) it differs only in that word and in writing no `after`. 3. The pinned osfact's dry run of it has 17 lines: the 16 reviewed before with line 10 saying the start 'with no hand-over', a new line 12 ('no hand-over (hand_over = false): no lease is kept, no root is entered and nothing is sent to the started image; it is left to itself') and line 13 naming that as why the way back sends nothing; its last-step line still says after = "stay". 4. After the activation's read back osfact asks the bootloader the slot's retry count, unbootable and successful and says `slot X after set_active: retry count N, unbootable .., successful ..` (lab-tools osfact/src/slot.rs flags_said at the release's tag, and the two lines its tests hold a run to: quoted in osfact-says-the-tries.txt; the pinned binary holds the line's fixed part). Not known yet: that line in a phone's own run - no run was made on this release. 5. tools/walleye-proven-image compared device.toml's [[install.step]] with step 2's slot_step as text and refused the new word; it now leaves `also_left_to_itself` out of that one comparison. Asking osfact's library for the plan a declaration packs (steps_plan_text_for_image, left_to_itself_plan_text) would replace both text comparisons; it needs osfact as a pinned dependency of that tool, which is orchestration's to add.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself/

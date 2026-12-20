@@ -114,6 +114,22 @@ pub fn plan_is_the_reviewed_one(plan: &Table) -> Result<String, String> {
     Ok("but for its images the plan is the reviewed one: rootfs to system_{other}, boot to boot_{other}, {other} made active and started from {other}, its root entered read-only under a tmpfs overlay, the way back through the bootloader by the lab's reboot tool".to_string())
 }
 
+/// The declared `[[install.step]]` rows as this plan carries them: each row whole but for `also_left_to_itself`, the start step's word for the device's second install - osfact
+/// packs that one into a plan of its own (install-steps-left-to-itself.toml) and writes the word into neither (docs decision 2026-12-20-osfact-a-device-s-second-install-its-start-left;
+/// held here against the plan osfact packed from this lab's device.toml, tests/steps.rs). Anything that is not a list of tables is given back as it is, and so differs from a plan's.
+fn steps_of_this_plan(declared: Option<&Value>) -> Option<Value> {
+    let Some(Value::Array(rows)) = declared else {
+        return declared.cloned();
+    };
+    let rows = rows.iter().cloned().map(|mut row| {
+        if let Value::Table(step) = &mut row {
+            step.remove("also_left_to_itself");
+        }
+        row
+    });
+    Some(Value::Array(rows.collect()))
+}
+
 /// The plan carries what the device declares for the image `name`: the tables osfact copies whole, the
 /// [[install.step]] rows, that image's lease and the way back's tool, so a plan packed from another
 /// declaration, or for another image, is refused.
@@ -137,13 +153,17 @@ pub fn plan_is_the_declarations(
         ("connection", "connection"),
         ("root_connection", "root_connection"),
         ("partition_root", "partition_root"),
-        ("slot_step", "step"),
     ] {
         if packed.get(in_plan) != declared.get(in_manifest) {
             return Err(format!(
                 "the plan's [install] `{in_plan}` is not device.toml's [install] `{in_manifest}`"
             ));
         }
+    }
+    if packed.get("slot_step") != steps_of_this_plan(declared.get("step")).as_ref() {
+        return Err(
+            "the plan's [install] `slot_step` is not device.toml's [install] `step`".to_string(),
+        );
     }
     let within = |of: &'_ Table, table: &str, key: &str| -> Option<Value> {
         of.get(table)?.as_table()?.get(key).cloned()

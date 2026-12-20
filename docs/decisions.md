@@ -6271,3 +6271,34 @@ Scope
 
 Tracked by
 : walleye-modem-image-whole-logs-tqftp
+
+
+<a id="2026-12-20-the-slot-fall-back-takes-the-plan-osfact-packs"></a>
+### 2026-12-20-the-slot-fall-back-takes-the-plan-osfact-packs
+
+Date
+: 2026-12-20
+
+Brief
+: The slot fall-back takes the plan osfact packs for a start left to itself, and reads the slot's tries from what osfact says in the run; the lab cuts no plan and declares no tries
+
+Decision
+: device.toml's start step says also_left_to_itself = true; procedures/slot-fallback-on-the-pixel-2.rs takes the pack's install-steps-left-to-itself.toml as it is (read, found to hand nothing over, held to its reviewed dry run) and bounds its wait by the retry count osfact says after set_active (1 to 7; anything else is no count). [procedures.slot-fallback-on-the-pixel-2] tries is gone. A run whose output does not say the count stops at the step that reads it and sends nothing more; its way back, not knowing the count, leaves the phone alone as long as 7 tries could last before the lab's way back restarts an image that answers.
+
+Why
+: One declaration, one pack: the plan a run takes is the one osfact wrote, so a change of osfact's plan form reaches the dry-run gate and not a cutter of our own (the gate stopped the procedure on 0.42.0 for that). The tries are the bootloader's own; the lab held a copy of what the phone printed once (1), which the phone itself now says in each run.
+
+Rejected
+: Keeping the cutter beside the packed plan (two makers of one plan). Keeping tries in device.toml as a fall-back when osfact does not say the count: a guess where a run should stop and be read. Waiting one try's bound in a way back that does not know the count (the programmer review's finding 1): the shortest wait, and a restart sent between two tries is not the phone's own fall-back. Judging the count against 1: osfact says it and never judges it, and the wait holds for any count a bootloader gives. Making tools/walleye-proven-image ask osfact's library for the plan a declaration packs, in this change: it needs osfact as a pinned dependency of that tool, a new edge that is orchestration's to add - named as a follow-up; until then that tool leaves the one word out of its text comparison.
+
+About
+: walleye-bootimage
+
+Research
+: slot-fallback-left-to-itself
+
+Scope
+: walleye's slot fall-back procedure and its builders
+
+Tracked by
+: walleye-slot-fallback-takes-the-hand-over-false-plan

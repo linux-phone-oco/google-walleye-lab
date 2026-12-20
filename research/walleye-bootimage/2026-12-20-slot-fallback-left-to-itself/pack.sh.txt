@@ -1,0 +1,18 @@
+#!/bin/sh
+# proven-4-lease repacked for its second install (2026-12-20, item walleye-slot-fallback-takes-the-hand-over-false-plan): osfact 0.43.0 on parts/ (unchanged: proven-4-lease's kernel, ramdisk, dtb), --with ufs --image proven-4-lease,
+# the commons lab-tools at tag osfact-v0.43.0 ($LT: git archive of the tag), device.toml of $HERE (google-walleye-lab, its start step saying also_left_to_itself = true), the packages pinned to the 2026-12-13 pack's
+# (pack-2026-12-13/packages), so the root and the boot image are that pack's bytes. pack writes install-steps.toml (UFS step 2) and install-steps-left-to-itself.toml (the slot fall-back) from the one declaration;
+# pack2 is packed the same way and must be equal.
+# Kept beside it: the 2026-12-13 pack (run 38's; pack-2026-12-13, pack2-2026-12-13, their logs, pack-2026-12-13.sh, SHA256SUMS.2026-12-13) and the 2026-12-04 pack (run 36's root 9693053f).
+set -eu
+HERE=${HERE:?the lab worktree}; LT=${LT:?lab-tools at osfact-v0.43.0}; B=/home/mll/Projects/walleye-build/proven-4-lease
+OS=$(sh $HERE/bin/install-osfact.sh)
+rm -rf "$B/pack" "$B/pack2"
+for n in pack pack2; do
+  "$OS" pack now --device "$HERE/device.toml" --distro "$LT/osfact/distributions/alpine/distribution.toml" --commons "$LT" --built "$B/parts" --with ufs --image proven-4-lease --pins "$B/pack-2026-12-13/packages" --out "$B/$n" > "$B/$n.log" 2>&1
+  grep -qx 'built twice: equal' "$B/$n.log"
+done
+for f in rootfs.img boot.img root.tar.gz packages; do cmp "$B/pack/$f" "$B/pack2/$f"; cmp "$B/pack/$f" "$B/pack-2026-12-13/$f"; done
+cmp "$B/pack/install-steps.toml" "$B/pack-2026-12-13/install-steps.toml"
+(cd $B && sha256sum kernel.config System.map petter/walleye-petter parts/kernel parts/ramdisk parts/qcom/msm8998-google-walleye.dtb pack/boot.img pack/rootfs.img pack/root.tar.gz pack/packages pack/install-steps.toml pack/install-steps-left-to-itself.toml > SHA256SUMS)
+echo PACK-DONE; cat $B/SHA256SUMS

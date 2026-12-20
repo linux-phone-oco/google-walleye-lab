@@ -14936,3 +14936,24 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-20-walleye-builder-the-slot-fall-back-takes-osfact"></a>
+### walleye-builder: the slot fall-back takes osfact's packed plan
+
+Entry date
+: 2026-12-20
+
+Done
+: Item walleye-slot-fallback-takes-the-hand-over-false-plan. device.toml's start step says also_left_to_itself = true; proven-4-lease repacked in place with the pinned osfact (images and step 2's plan byte for byte the 2026-12-13 pack's, kept beside it; the new install-steps-left-to-itself.toml 84f60a07). The procedure takes that plan as packed (plan_leaves_the_start_to_itself refuses step 2's plan and the plan cut by hand), its reviewed dry run renewed from the pinned osfact's (17 lines), and reads the slot's tries from osfact's line after set_active (new check 8; tries gone from device.toml and Settings). tools/walleye-proven-image leaves also_left_to_itself out of its step comparison. Checks: procedures/steps 722 tests, clippy; bin/attended check; walleye-proven-image --image proven-4-lease 12 of 12; walleye-version-words. Programmer review: three findings fixed (unknown tries in the way back wait 7 tries' bound, not 1; a count above 7 is refused; tries.txt cleared before each start), tests added. Nothing run on a phone; the keeper's run is item walleye-slot-fallback-run-on-the-packed-plan.
+
+Considered
+: Whether the stand-in line for osfact's tries is captured text: it is quoted from osfact's source and its own tests (osfact-says-the-tries.txt), not printed by a phone - said as not known yet, and the first keeper run's install.log.txt is the capture.
+
+Rejected
+: Packing into a second folder (two copies of the images, two paths in two plans); a typed default for the tries.
+
+About
+: walleye-bootimage
