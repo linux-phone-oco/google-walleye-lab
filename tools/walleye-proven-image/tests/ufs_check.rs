@@ -8,7 +8,7 @@
 //! or more is not driven either (the check's older line, unchanged).
 //! Sources of what is expected: the check's own lines; `rchar` of /proc/PID/io (the kernel's
 //! Documentation/filesystems/proc.rst, "3.3 /proc/<pid>/io": bytes the task caused to be read). The two
-//! words of the suite's library are a stand-in, as tests/host/power-supply-root.sh's health_words writes
+//! words of the suite's library are a stand-in, as tools/walleye-health-roots' HEALTH_WORDS writes
 //! them: the line's form here is the stand-in's, not lab-tools' lib.sh's.
 
 use std::fs;

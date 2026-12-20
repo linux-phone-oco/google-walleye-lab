@@ -14857,3 +14857,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-20-walleye-builder-health-selftests-in-rust"></a>
+### walleye-builder: the charger and fuel gauge selftests are Rust tests
+
+Entry date
+: 2026-12-20
+
+Done
+: Item walleye-health-selftests-in-rust: its proof named first, then tools/walleye-health-roots (a library and 24 tests) in place of tests/host/power-supply-root.sh, battery-capacity-selftest.sh and charger-online-selftest.sh; CI runs the crate. The programmer review found seven assertions that had lost the shell patterns' anchoring (a detail with junk before it passed); each now holds its first words at the line's start, and its three mutants fail.
+
+Considered
+: A place in tools/walleye-proven-image, which already proves one health check: that crate is about a proven-N image, and these two checks belong to no image yet.
+
+Rejected
+: A program with a command line: nothing runs it but cargo test, so the crate declares no invocation surface. Sharing the stand-in words with ufs_check.rs across crates: two copies of two lines cost less than a dependency between tools.
+
+About
+: walleye-bootimage
