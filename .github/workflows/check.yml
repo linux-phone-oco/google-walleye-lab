@@ -249,8 +249,10 @@ jobs:
         run: sh tests/host/touch-axes-selftest.sh
       - name: the on-phone charger and fuel gauge checks pass the supplies our kernel printed (ufs-root, fg1) and fail Android's and a phone with none (docs decision 2026-12-01-bringup-on-the-composed-base, point 6)
         run: |
-          sh tests/host/charger-online-selftest.sh
-          sh tests/host/battery-capacity-selftest.sh
+          cd tools/walleye-health-roots
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
   attended-tries:
     name: the attended tries prove themselves
     runs-on: ubuntu-latest

@@ -1,0 +1,10 @@
+[package]
+name = "walleye-health-roots"
+version = "0.1.0"
+edition = "2021"
+description = "Roots made from text the phone printed, for proving walleye's own health checks on the host: a power-supply-facts capture laid out as /sys/class/power_supply, and the check run on it"
+license = "0BSD"
+publish = false
+
+[lib]
+name = "walleye_health_roots"
