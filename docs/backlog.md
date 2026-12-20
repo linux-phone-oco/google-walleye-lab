@@ -20038,3 +20038,53 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-slot-fallback-reviewed-dry-run-on-the-pin"></a>
+### slot-fallback-on-the-pixel-2's reviewed dry-run text is renewed for the osfact pin, so the fall-back runs again on 0.42.0
+
+Status
+: done
+
+Note
+: Done 2026-12-20 (walleye-builder): procedures/steps/fixtures/slot-fallback-dry-run-reviewed.txt has the pin's line 9 (the activated slot's three flags asked of the bootloader after the activation's read back, said and never judged: lab-tools #811, osfact/src/slot.rs at osfact-v0.42.0), taken from research fallback-on-the-pin's capture; with the image placeholders put back the text equals that capture, and nothing else changed. Proof: cargo test --locked slot_fallback failed first on the old text (line 9), 20 pass with the renewed one - the new test holds the capture and its plan to the gate, and the old 15-line text is refused at line 9; osfact 0.42.0 install now --dry-run of the stripped plan exits 0 and equals the capture; bin/attended run slot-fallback-on-the-pixel-2 --dry-run exits 0 (11 steps, nothing done). Not shown: the fall-back on the phone on this pin - the keeper's run.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-20
+
+Needs
+: build
+
+Proof
+: cargo test --locked slot_fallback fails first on today's reviewed text against a 0.42.0 dry-run capture, then passes with the renewed text; the procedure's dry run on the pin exits 0
+
+Rank
+: 8
+
+
+<a id="walleye-step-2-reviewed-dry-run-on-the-pin"></a>
+### tools/walleye-proven-image's reviewed step 2 dry run is renewed for the osfact pin, so the steps check passes again on 0.42.0
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-20 (item walleye-slot-fallback-reviewed-dry-run-on-the-pin, its programmer review): osfact 0.42.0 install now --dry-run of step 2's packed plan (~/Projects/walleye-build/proven-4-lease/pack/install-steps.toml) prints 26 lines, exit 0, one of them the tries asked of the bootloader after the activation (lab-tools #811); tools/walleye-proven-image/src/steps-dry-run-reviewed.txt has 25 and no such line, so the tool's dry-run gate (src/read.rs, the pinned osfact held to that text) is expected to refuse at that line. The tool itself was not run. Same renewal as the fall-back's: a capture made with the pin in a research folder, the line read, tests/steps.rs's 25 lines moved with it. Rank 8 is the builder's, beside the fall-back's: the coordinator's to change.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-20
+
+Needs
+: build
+
+Proof
+: the tool's test fails first on today's reviewed text against a 0.42.0 capture of step 2's dry run, then passes with the renewed text; walleye-proven-image --image proven-4-lease --strict passes on the pin
+
+Rank
+: 8

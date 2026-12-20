@@ -6,6 +6,7 @@ write boot to boot_{other} (fastboot): in the bootloader, `fastboot -s $WALLEYE_
 read back: the device is taken to Android (`fastboot -s $WALLEYE_SERIAL reboot`), where /dev/block/by-name/boot_{other} is read as root over the image's length, and its sha256 is <<boot.sha256>> or the step fails
 activate {other} (fastboot): in the bootloader, `fastboot -s $WALLEYE_SERIAL set_active {other}`
 read back: `fastboot -s $WALLEYE_SERIAL getvar current-slot` names {other} or the step fails
+the tries the bootloader gives {other}, said and never judged: `fastboot -s $WALLEYE_SERIAL getvar slot-retry-count:{other}`, `fastboot -s $WALLEYE_SERIAL getvar slot-unbootable:{other}`, `fastboot -s $WALLEYE_SERIAL getvar slot-successful:{other}` (what it does not name is said not known)
 start from {other} (fastboot): in the bootloader, once `fastboot -s $WALLEYE_SERIAL getvar current-slot` names {other}, `fastboot -s $WALLEYE_SERIAL reboot`
 wait for the connection 172.16.43.1:23 (60 s): the image of the slot written answers there
 way back once the device was started from {other}: no [install.way_back.to_bootloader] is declared, so the device is brought to its bootloader by hand; nothing is restarted before the slot is set back
