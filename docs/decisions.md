@@ -6237,3 +6237,37 @@ Scope
 
 Tracked by
 : walleye-modem-diag-router-in-image
+
+
+<a id="2026-12-20-walleye-modem-tqftpserv-and-whole-logs"></a>
+### 2026-12-20-walleye-modem-tqftpserv-and-whole-logs
+
+Date
+: 2026-12-20
+
+Brief
+: Next modem image: tqftpserv past the short-WRQ fix and every daemon's log whole; diag-router stays as it is, packet 28 is not answered; a run is judged by its first boot only
+
+Decision
+: The next image change is one behaviour change and one instrument repair, in one image: (a) tqftpserv from the pin 408ca1ed to eb4b9a0, which has 9ef11c0 (a short last DATA block of a WRQ is written and ACKed) and b3f1bf4; (b) stdout line-buffered in all four daemons and diag-router printing a failed write to the modem, so the logs are whole. diag-router stays at 29277ef and gets no handler for control packet 28. The run's verdict is read from the FIRST boot only (the read before the first recovery, or the first 'fatal error' line's distance from the first 'now up'): after a recovery the AP's services are not announced to the modem, so later boots prove nothing. The outcomes the run tells apart: 1. no DOG_HB past 120 s and mcfg.tmp written once - the tftp write loop was the starving task; diag-router stays, the item is done. 2. DOG_HB stays and the mcfg.tmp loop is gone - not tftp; the whole diag-router log now shows packet 28's bytes, whether the CMD socket connected and whether a write failed, and the next step is read from it (then ADSP and SLPI before the modem as stock, then the wlan protection domain's MSA-ready question of msm8998-mainline issue 15). 3. DOG_HB stays and the loop stays - the whole tqftpserv log shows the options and the failing step of the write. 4. a daemon is gone at the read - its log's last lines say why.
+
+Why
+: Stock Android's own diag driver has no id 28 and ignores unknown ids, as diag-router does (src-wahoo-44-diag), so 28 is not the cause and no patch for it has a source. The first boot died 16.04 s after up exactly as without diag-router, with DIAG connected; what is left visible in it is the mcfg.tmp loop, and our tqftpserv pin sits between the commit that brought write windows and the one that fixed their short last block - a fault reported with a modem crash elsewhere (issue 38). The loop counts recorded so far were buffer flushes, and diag-router's own words after its first line never reached the file: an instrument that was never proven. One image settles the cheapest candidate and repairs the instrument, so whichever way it goes the next read is of whole logs.
+
+Rejected
+: A diag-router handler for packet 28, or a later diag commit: no kernel or router source defines 28, stock skips it, and the six commits after 29277ef do not touch control packets; pmaports runs our very commit. Diag over rpmsg (RPMSG_CHAR + udev): the firmware's mask says SOCKETS and it did connect over QRTR 4097. A peripheral-specific setting: none found in any source. ADSP and SLPI before the modem now: no source ties them to this line (Bjorn had ADSP up and starved), far more image work; kept as outcome 2's second step. The logs repaired alone, tqftpserv left: a whole run spent to learn only what the same run with the bump also shows. tqftpserv bumped alone, logs left: outcome 2 or 3 would again end in a cut log. Fixing the name service's failed announce after recovery first: it only affects boots after the first; filed as its own item.
+
+About
+: modem-calls
+
+Research
+: modem-diag-packet-read
+
+Amends
+: 2026-12-20-walleye-modem-diag-router-first
+
+Scope
+: walleye lane: its builders, its keeper
+
+Tracked by
+: walleye-modem-image-whole-logs-tqftp

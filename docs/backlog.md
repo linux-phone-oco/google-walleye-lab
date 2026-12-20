@@ -20169,10 +20169,13 @@ Status
 : open
 
 Note
-: RUN MADE 2026-12-20 (walleye-keeper, research modem-diag-router-run, run modem-boot-20261220-142459, image 02be1bdc as the go named): outcome 2 - DOG_HB stays (43 s and 85 s), diag-router runs, the AP serves QRTR 4097, diag-router got the modem's feature mask and logged 'unsupported control packet: 28'; ota_firewall/ruleset is no longer refused. The proof did not pass; the go (walleye coordinator 2026-12-20) is used by this run. Next is the coordinator's: research reads the logs (control packet 28, /dev/ffs-diag absent, the 40 s second interval) before the tqftpserv bump and ADSP/SLPI-first; no further run of this item without a new go.
+: Run 40 (modem-boot-20261220-142459) was outcome 2 and is read (research modem-diag-packet-read): packet 28 is ignored by stock too, the second boot was blind, the logs were cut. Next run by decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs: the image with tqftpserv eb4b9a0 and whole logs; the verdict from the FIRST boot only (a read before 40 s after the first 'now up' as well as the one after 120 s), the four outcomes as that decision names them. No run without a new go.
 
 Waits
-: research: read run modem-boot-20261220-142459's logs (research modem-diag-router-run) before any next modem run
+: the image of walleye-modem-image-whole-logs-tqftp, then a new go
+
+Blocked by
+: walleye-modem-image-whole-logs-tqftp
 
 About
 : modem-calls
@@ -20188,3 +20191,78 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-modem-diag-control-packet-read"></a>
+### Read run 40's logs (modem-boot-20261220-142459): what diag-router's 'unsupported control packet: 28' means, and why the DOG_HB stays while the AP serves QRTR 4097
+
+Status
+: done
+
+Note
+: Done 2026-12-20: research modem-diag-packet-read, decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs; next is the build item walleye-modem-image-whole-logs-tqftp, then the keeper's run.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-20
+
+Needs
+: research
+
+Proof
+: a research row naming control packet 28 from diag-router's source or Qualcomm's protocol with sources, and a decision on the next image change; or not known yet, with what was read
+
+Rank
+: 9
+
+
+<a id="walleye-modem-image-whole-logs-tqftp"></a>
+### Modem image: tqftpserv at eb4b9a0 (past 9ef11c0, the short-WRQ fix), every daemon's stdout line-buffered, diag-router printing each failed write to the modem
+
+Status
+: open
+
+Note
+: From research modem-diag-packet-read, decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs. In build/modem-tools.nix: tqftpserv from linux-msm/tqftpserv eb4b9a0 (check nixpkgs' version first; an override of src if older); stdout line-buffered in diag-router, tqftpserv, rmtfs, qrtr-ns (a setvbuf(stdout, NULL, _IOLBF, 0) at main's start as a small patch, or all of them run under one line-buffering wrapper - the builder's choice, proven by the host test); diag-router: in watch.c's aio completion print fd and res when res is below 0. diag-router's commit stays 29277ef (the six later commits do not touch the control path). modem-up unchanged otherwise. Then the keeper's run: walleye-modem-run-with-diag-router.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-20
+
+Needs
+: build
+
+Proof
+: tests/host/modem-ramdisk.sh passes with tools.sha256 naming the new tqftpserv, and a host test (to write) that runs each of the four daemons with stdout to a file and finds its second stdout line there while the daemon still runs
+
+Rank
+: 9
+
+
+<a id="walleye-qrtr-announce-after-recovery"></a>
+### After a modem recovery the AP's QRTR services are not announced to it ('failed to announce new service', 'failed while handling packet from 0:-2'): find the failing send and whether upstream knows
+
+Status
+: open
+
+Note
+: From research modem-diag-packet-read (run modem-boot-20261220-142459, dmesg 44.660 s). Until it is answered a modem run counts its first boot only. Also for the coordinator to file upstream: linux-msm/tqftpserv's log_info prints to stdout and flushes stderr; linux-msm/diag's watch.c never reads an aio write's failed result.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-20
+
+Needs
+: research
+
+Proof
+: a research row naming the error kernel_sendmsg returns in announce_servers on walleye after a recovery (read from net/qrtr at the lab's kernel version and lore), and an upstream item or a carried fix when it is a kernel fault
+
+Rank
+: 40

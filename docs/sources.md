@@ -2413,3 +2413,87 @@ Year
 
 Takes
 : the diff of ufs_qcom_freq_to_gear_speed (opp-level read as the HS gear), the hamoa and talos opp-level values, sashiko-bot's open findings on 1/3
+
+
+<a id="src-wahoo-44-diag"></a>
+### kernel/msm android-msm-wahoo-4.4-android11 @52750b8f: drivers/char/diag (diagfwd_cntl.h, diagfwd_cntl.c, diagfwd_socket.c, diag_masks.c)
+
+Url
+: https://android.googlesource.com/kernel/msm/+/52750b8f/drivers/char/diag/
+
+Year
+: 2020
+
+By
+: Qualcomm, Google
+
+Takes
+: control ids 1-31 with no 28; diag_cntl_process_read_data's default case only pr_debug's an unknown id; socket instances CNTL 0, CMD 1, DATA 2, DCI_CMD 3, DCI 4, the AP server for CNTL, DATA, DCI; what the AP sends at open (diag_send_updates_peripheral)
+
+
+<a id="lineage-sm8250-diag-cntl"></a>
+### LineageOS android_kernel_qcom_sm8250 lineage-20: drivers/char/diag/diagfwd_cntl.h (msm-4.19)
+
+Url
+: https://raw.githubusercontent.com/LineageOS/android_kernel_qcom_sm8250/lineage-20/drivers/char/diag/diagfwd_cntl.h
+
+By
+: Qualcomm
+
+Takes
+: a later vendor kernel has no control id 28 either: DEREG 27, DCI_HANDSHAKE 29, PD_STATUS 30, TIME_SYNC 31, DIAGID 33, PASSTHRU 35
+
+
+<a id="tqftpserv-9ef11c0"></a>
+### linux-msm/tqftpserv 9ef11c0 (2026-04-22): tftp: ACK short DATA packets in WRQ window mode
+
+Url
+: https://github.com/linux-msm/tqftpserv/commit/9ef11c09024183156ce15916da78713105909f8d
+
+Author
+: Bhaskar Valaboju
+
+Year
+: 2026
+
+Takes
+: before it a WRQ whose last DATA is shorter than blksize is written and ACKed only when block % wsize == 0: with wsize above 1 the write never completes; our pin 408ca1ed (the merge that brought wsize) is before it
+
+
+<a id="linux-qrtr-ns"></a>
+### Linux net/qrtr/ns.c (read at v7.1-rc3): announce_servers, ctrl_cmd_hello, the worker's error line
+
+Url
+: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/net/qrtr/ns.c
+
+Takes
+: 'failed to announce new service' followed by 'failed while handling packet from 0:-2' is announce_servers stopping at the first failed send while answering a remote node's HELLO: the servers after it are never announced to that node
+
+
+<a id="lkml-bjorn-2021-qdss"></a>
+### Bjorn Andersson, 2021-03, Pixel 2 XL dts thread: why diag-router helps
+
+Url
+: https://lkml.indiana.edu/2103.0/09882.html
+
+Author
+: Bjorn Andersson
+
+Year
+: 2021
+
+Takes
+: diag-router 'would cause something on the modem side to keep the debug subsystem clock on'; RPM_SMD_QDSS_CLK as 'qdss' suggested instead; mainline msm8998.dtsi's mss node already names qdss
+
+
+<a id="pmaports-qcom-diag"></a>
+### postmarketOS pmaports modem/qcom-diag and soc-qcom-msm8998
+
+Url
+: https://gitlab.postmarketos.org/postmarketOS/pmaports/-/commit/8ed8d070431aa12e71ef703671b91ec116896e0b
+
+By
+: postmarketOS (Jami Kettunen)
+
+Takes
+: qcom-diag is linux-msm/diag at 29277ef - our commit - run with no arguments, before rmtfs, at boot
