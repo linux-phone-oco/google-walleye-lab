@@ -1,8 +1,11 @@
 //! The declared steps' plan against captured text, never typed stand-ins:
-//!  - research/walleye-bootimage/2026-12-13-switch-root-foreground/install-steps.toml and dry-run.txt: what
+//!  - research/walleye-bootimage/2026-12-20-step-2-on-the-pin/install-steps.toml and dry-run.txt: what
 //!    osfact's `pack now --image proven-4-lease` wrote from this lab's device.toml into the image's built
 //!    folder (the plan of 2026-12-13-step-2-plan byte for byte; pack.sh.txt there says how), and what the
-//!    pinned osfact's `install now --dry-run` printed of it with the hand-over line in the foreground;
+//!    pinned osfact's `install now --dry-run` printed of it, the tries asked of the bootloader after the
+//!    activation among its lines (lab-tools #811);
+//!  - research/walleye-bootimage/2026-12-13-switch-root-foreground/dry-run.txt: the same plan's dry run
+//!    before that line, which the tool refuses;
 //!  - this lab's own device.toml and tests/host/proven-images.toml; a case is one of those texts with one
 //!    line changed here.
 
@@ -11,7 +14,9 @@ use std::path::PathBuf;
 use toml::Table;
 use walleye_proven_image::{steps, told_of, TOLD};
 
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-13-switch-root-foreground";
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-20-step-2-on-the-pin";
+const BEFORE_THE_TRIES_LINE: &str =
+    "research/walleye-bootimage/2026-12-13-switch-root-foreground/dry-run.txt";
 const IMAGE: &str = "proven-4-lease";
 
 fn lab(path: &str) -> String {
@@ -303,7 +308,23 @@ fn a_plan_with_a_third_image_a_second_boot_or_a_broken_sum_or_file_is_refused() 
 #[test]
 fn the_captured_dry_run_is_the_reviewed_one_with_the_plans_images() {
     let said = steps::dry_run_is_the_plans(&table(&plan()), &dry_run()).unwrap();
-    assert!(said.contains("25 lines"), "{said}");
+    assert!(said.contains("26 lines"), "{said}");
+}
+
+/// After the activation's read back the pinned osfact asks the bootloader the activated slot's three
+/// flags and says them (line 9 of the capture); the same plan's dry run without that line is refused there.
+#[test]
+fn the_dry_run_asks_the_tries_after_the_activation_and_one_without_that_line_is_refused() {
+    let text = dry_run();
+    let line = text.lines().nth(8).unwrap();
+    assert!(line.starts_with("the tries the bootloader gives {other}, said and never judged:"));
+    let before = lab(BEFORE_THE_TRIES_LINE);
+    assert_eq!(with(&text, &format!("{line}\n"), ""), before);
+    let refused = steps::dry_run_is_the_plans(&table(&plan()), &before).unwrap_err();
+    assert!(
+        refused.contains("line 9 is not the reviewed dry run's: `start from {other} (fastboot)"),
+        "{refused}"
+    );
 }
 
 /// Each line of the proof the item asks of the dry run is in the captured text, in this order.
@@ -368,7 +389,7 @@ fn a_dry_run_with_carriage_returns_or_without_its_last_newline_is_refused() {
     let cut = real.trim_end_matches('\n');
     assert!(steps::dry_run_is_the_plans(&plan, cut)
         .unwrap_err()
-        .contains("line 26 is not"));
+        .contains("line 27 is not"));
 }
 
 #[test]
@@ -407,24 +428,25 @@ fn a_dry_run_changed_in_any_line_is_refused_naming_the_line() {
         (
             "mount -o ro \"$node\" /mm.lower",
             "mount -o rw \"$node\" /mm.lower",
-            14,
+            15,
         ),
-        ("PARTNAME=system_{other}", "PARTNAME=userdata", 14),
+        ("PARTNAME=system_{other}", "PARTNAME=userdata", 15),
+        ("getvar slot-retry-count:{other}`", "set_active:{other}`", 9),
         (
             "lowerdir=/mm.lower,upperdir=/mm.overlay/upper",
             "lowerdir=/mm.overlay/upper,upperdir=/mm.lower",
-            17,
+            18,
         ),
         (
             "`/tmp/walleye-reboot --command bootloader` run",
             "`/tmp/walleye-reboot --command edl` run",
-            21,
+            22,
         ),
-        ("set_active THE-SLOT-IT-RAN-FROM", "set_active {other}", 22),
+        ("set_active THE-SLOT-IT-RAN-FROM", "set_active {other}", 23),
         (
             "way back: fastboot -s $WALLEYE_SERIAL reboot",
             "way back: fastboot -s $WALLEYE_SERIAL oem off-mode-charge 0",
-            24,
+            25,
         ),
         ("bring the phone", "` bring the phone", 1),
         (
@@ -448,7 +470,7 @@ fn a_dry_run_with_a_line_more_a_line_less_or_another_plans_images_is_refused() {
     let more = format!("{real}then: `fastboot -s $WALLEYE_SERIAL erase userdata`\n");
     assert!(steps::dry_run_is_the_plans(&plan, &more)
         .unwrap_err()
-        .contains("line 26"));
+        .contains("line 27"));
     let less = with(
         &real,
         "way back once an activation was sent:",
@@ -456,7 +478,7 @@ fn a_dry_run_with_a_line_more_a_line_less_or_another_plans_images_is_refused() {
     );
     assert!(steps::dry_run_is_the_plans(&plan, &less)
         .unwrap_err()
-        .contains("line 22"));
+        .contains("line 23"));
     let swapped = with(&real, "8b06d4865d02", "000000000000");
     assert!(steps::dry_run_is_the_plans(&plan, &swapped)
         .unwrap_err()

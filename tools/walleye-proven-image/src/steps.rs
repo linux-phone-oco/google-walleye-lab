@@ -18,10 +18,12 @@ use toml::{Table, Value};
 const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 
 /// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`. Source:
-/// research/walleye-bootimage/2026-12-13-switch-root-foreground/dry-run.txt, what the pinned osfact's
-/// `install now --plan ... --dry-run` printed of that plan once its hand-over line ran in the foreground
-/// (`switch_root ROOT COMMAND`, its status and words read by the plan; the older folder's dry-run.txt is
-/// run 38's, whose line 18 sent it to the background).
+/// research/walleye-bootimage/2026-12-20-step-2-on-the-pin/dry-run.txt, what the pinned osfact's
+/// `install now --plan ... --dry-run` printed of that plan once it asked the bootloader the activated
+/// slot's tries after the activation's read back (line 9, said and never judged; lab-tools #811). Before
+/// it: 2026-12-13-switch-root-foreground/dry-run.txt, the hand-over line in the foreground
+/// (`switch_root ROOT COMMAND`, its status and words read by the plan), and run 38's in the older folder,
+/// which sent that line to the background.
 const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
 
 /// The images a steps plan carries, in the order the reviewed plan has them.

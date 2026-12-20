@@ -20069,10 +20069,10 @@ Rank
 ### tools/walleye-proven-image's reviewed step 2 dry run is renewed for the osfact pin, so the steps check passes again on 0.42.0
 
 Status
-: open
+: done
 
 Note
-: From walleye's builder 2026-12-20 (item walleye-slot-fallback-reviewed-dry-run-on-the-pin, its programmer review): osfact 0.42.0 install now --dry-run of step 2's packed plan (~/Projects/walleye-build/proven-4-lease/pack/install-steps.toml) prints 26 lines, exit 0, one of them the tries asked of the bootloader after the activation (lab-tools #811); tools/walleye-proven-image/src/steps-dry-run-reviewed.txt has 25 and no such line, so the tool's dry-run gate (src/read.rs, the pinned osfact held to that text) is expected to refuse at that line. The tool itself was not run. Same renewal as the fall-back's: a capture made with the pin in a research folder, the line read, tests/steps.rs's 25 lines moved with it. Rank 8 is the builder's, beside the fall-back's: the coordinator's to change.
+: Done 2026-12-20 (walleye-builder): research step-2-on-the-pin holds the pin's capture (26 lines; line 9 the tries asked of the bootloader, lab-tools #811); the tool's tests failed first on the old reviewed text at line 9 (6 of 16 in tests/steps.rs), pass with the renewed text; walleye-proven-image --image proven-4-lease --strict passes 12 checks on osfact 0.42.0. tools/walleye-enter-qemu still reads 2026-12-13-switch-root-foreground, whose QEMU runs its tests judge.
 
 About
 : walleye-bootimage

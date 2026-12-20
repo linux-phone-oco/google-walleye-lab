@@ -12661,3 +12661,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-20-slot-fallback-on-the-pin/
+
+
+<a id="step-2-on-the-pin"></a>
+### step-2-on-the-pin
+
+Date
+: 2026-12-20
+
+Brief
+: On osfact 0.42.0 UFS step 2's dry run of the packed plan has 26 lines: the 25 of 0.41.2 and one more, line 9, the tries asked of the bootloader after the activation
+
+Question
+: What does the pinned osfact 0.42.0 print for install now --dry-run of step 2's packed plan, and how does it differ from the text tools/walleye-proven-image holds it to?
+
+Found
+: osfact 0.42.0 (bin/install-osfact.sh) install now --plan ~/Projects/walleye-build/proven-4-lease/pack/install-steps.toml --dry-run on the lab host: exit 0, nothing on stderr, 26 lines (dry-run.txt). Against 2026-12-13-switch-root-foreground/dry-run.txt (0.41.2, 25 lines) diff says 8a9 and nothing else: line 9, the tries the bootloader gives {other}, said and never judged - three fastboot getvar reads (slot-retry-count, slot-unbootable, slot-successful) after the activation's read back (lab-tools #811). The plan is byte for byte the one of the older folders (cmp). On the reviewed text before the renewal the tool's tests refuse the capture at line 9 (6 of 16 tests of tests/steps.rs fail); with the line taken into src/steps-dry-run-reviewed.txt they pass and walleye-proven-image --image proven-4-lease --strict passes 12 checks. No phone was touched.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-20-step-2-on-the-pin/

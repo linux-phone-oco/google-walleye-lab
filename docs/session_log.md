@@ -14815,3 +14815,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-20-step-2-s-reviewed-dry-run-renewed"></a>
+### Step 2's reviewed dry run renewed for osfact 0.42.0
+
+Entry date
+: 2026-12-20
+
+Done
+: Item walleye-step-2-reviewed-dry-run-on-the-pin: a capture of step 2's dry run made with the pin (research step-2-on-the-pin, 26 lines, its plan byte-equal beside it); the tool's tests moved to it and seen failing on the old reviewed text at line 9; src/steps-dry-run-reviewed.txt takes that one line; tests/host/proven-images.toml's steps_plan names the new folder; a test refuses the 0.41.2 dry run at line 9. cargo fmt, clippy and test pass; walleye-proven-image --image proven-4-lease --strict passes 12 checks on the pin. No phone was touched.
+
+Considered
+: Leaving tools/walleye-enter-qemu on the 2026-12-13 folder: its tests judge that folder's own QEMU runs, and the enter's lines did not change.
+
+Rejected
+: Editing the old capture in place: a capture is what a release printed, so the pin's text is a new folder and the old one stays as the text the gate now refuses.
+
+About
+: walleye-bootimage
