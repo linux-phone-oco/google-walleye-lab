@@ -4,8 +4,8 @@
 #   [MODROOT=DIR] build-modem-ramdisk.sh WORK_DIR OUT_CPIO_XZ OUT_FIRMWARE_TAR
 # MODROOT (the modules image, item walleye-modem-image): a folder holding lib/modules/VERSION (the pruned tree of the modules, with its depmod files) and modules.list (one /lib/modules/... path per line, dependency order); the ramdisk carries them and the init loads them (build/initramfs-modem/modules-load); without it the drivers are =y in the kernel (the old image).
 # WORK_DIR is a folder of your own (mode 700) that this script fills and the cpio spec names; ENV: MATERIAL (default ~/lab-material/walleye/modem-2026-11-19, the phone's reads
-# with its sha256sums), BUSYBOX (default ~/Projects/walleye-build/busybox-arm64), RMTFS, QRTR_NS, QRTR_LOOKUP, TQFTPSERV, QMICLI (the nix outputs of build/modem-tools.nix:
-# `nix build -f build/modem-tools.nix NAME -o OUT-NAME` for NAME rmtfs, qrtr, tqftpserv and qmicli: the binaries are OUT-NAME/bin/rmtfs, qrtr-ns, qrtr-lookup, tqftpserv, qmicli). The partitions' contents stay in WORK_DIR and the ramdisk, never in git.
+# with its sha256sums), BUSYBOX (default ~/Projects/walleye-build/busybox-arm64), RMTFS, QRTR_NS, QRTR_LOOKUP, TQFTPSERV, QMICLI, DIAG_ROUTER (the nix outputs of build/modem-tools.nix:
+# `nix build -f build/modem-tools.nix NAME -o OUT-NAME` for NAME rmtfs, qrtr, tqftpserv, qmicli and diag-router: the binaries are OUT-NAME/bin/rmtfs, qrtr-ns, qrtr-lookup, tqftpserv, qmicli, diag-router). The partitions' contents stay in WORK_DIR and the ramdisk, never in git.
 # Every check stops the build (docs practice 24): a source whose sha256 is not the recorded one, a missing firmware file, a ramdisk that differs on a second pack.
 set -eu
 W=${1:?usage: build-modem-ramdisk.sh WORK_DIR OUT_CPIO_XZ OUT_FIRMWARE_TAR}
@@ -25,7 +25,7 @@ want() { sed -n "s/^\([0-9a-f]\{64\}\)  $1\$/\1/p" "$TOOLS"; }
 sum() { sha256sum "$1" | cut -d' ' -f1; }
 mkdir -p "$W/firmware" "$W/storage"
 if [ -n "${MODROOT:-}" ]; then rm -rf "$W/modroot"; [ -s "$MODROOT/modules.list" ] && [ -d "$MODROOT/lib/modules" ] || { echo "build-modem-ramdisk: MODROOT has no modules.list or no lib/modules" >&2; exit 1; }; cp -r "$MODROOT" "$W/modroot"; fi
-for t in rmtfs qrtr-ns qrtr-lookup tqftpserv qmicli; do
+for t in rmtfs qrtr-ns qrtr-lookup tqftpserv qmicli diag-router; do
   var=$(printf '%s' "$t" | tr 'a-z-' 'A-Z_'); eval "src=\${$var:?$var: set to the nix output binary}"
   ck "$t is the recorded static build (tools.sha256)" "$(sum "$src")" "$(want "$t")"
   cp "$src" "$W/$t"; chmod 755 "$W/$t"
@@ -80,7 +80,7 @@ rm -f "$TAR.again"
   for d in /bin /sbin /etc /dev /proc /sys /tmp /run /lib /lib/firmware /lib/firmware/qcom /lib/firmware/qcom/msm8998 /lib/firmware/qcom/msm8998/google /lib/firmware/qcom/msm8998/google/walleye /rmtfs; do echo "dir $d 755 0 0"; done
   echo "slink /bin/sh busybox 777 0 0"
   echo "nod /dev/console 600 0 0 c 5 1"; echo "nod /dev/null 666 0 0 c 1 3"
-  for b in busybox rmtfs qrtr-ns qrtr-lookup tqftpserv qmicli modem-up firmware-recv rootfs-recv mm-up; do echo "file /bin/$b $b 755 0 0"; done
+  for b in busybox rmtfs qrtr-ns qrtr-lookup tqftpserv qmicli diag-router modem-up firmware-recv rootfs-recv mm-up; do echo "file /bin/$b $b 755 0 0"; done
   echo "file /init init 755 0 0"; echo "file /etc/udhcpd.conf udhcpd.conf 644 0 0"
   for f in modem_fs1 modem_fs2 modem_fsg modem_fsc; do echo "file /rmtfs/$f storage/$f 444 0 0"; done
   if [ -n "${MODROOT:-}" ]; then   # parents before children: the kernel unpacks an entry at a time with a plain mkdir (research walleye-nfc-ramdisk-spec-folder-order)

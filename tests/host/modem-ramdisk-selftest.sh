@@ -22,6 +22,7 @@ cp -a "$W/tree" "$W/stray"; : > "$W/stray/modem_b.img";                         
 cp -a "$W/tree" "$W/tool";   printf x >> "$W/tool/bin/rmtfs";                       want "a tool changed" "/bin/rmtfs is not the recorded" tool
 cp -a "$W/tree" "$W/qmi";    printf x >> "$W/qmi/bin/qmicli";                        want "qmicli changed" "/bin/qmicli is not the recorded" qmi
 cp -a "$W/tree" "$W/noqmi";  rm "$W/noqmi/bin/qmicli";                               want "qmicli missing" "/bin/qmicli is not the recorded" noqmi
+cp -a "$W/tree" "$W/nodiag"; rm "$W/nodiag/bin/diag-router";                         want "diag-router missing" "/bin/diag-router is not the recorded" nodiag
 cp -a "$W/tree" "$W/up";     printf '#x\n' >> "$W/up/bin/modem-up";                  want "modem-up changed" "/bin/modem-up differs" up
 cp -a "$W/tree" "$W/fw";     : > "$W/fw/lib/firmware/qcom/msm8998/google/walleye/mba.mbn"; want "a firmware file inside" "firmware files are in the ramdisk" fw
 cp -a "$W/tree" "$W/init";   printf '#x\n' >> "$W/init/init";                        want "init changed" "/init differs from the derivation" init

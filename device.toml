@@ -557,14 +557,15 @@ boot_wait = 10   # as proven-4
 # Ramdisk 9964aae5: the old modem image's (build/build-modem-ramdisk.sh: slpi's init with the modem window end, busybox, the five static tools, the phone's four storage copies) with the tag's three drivers as modules - rmtfs_mem, qcom_q6v5_mss, ipa, in /modules.list order - their depmod files,
 # and the init's modules-load line (build/initramfs-modem/modules-load) before the USB gadget. The firmware tar is the old image's, unchanged (9073e47e). Header, command line, size and AVB footer are the slpi image's.
 # No [recipe]: the ramdisk holds the phone's modem storage, so the image never enters the Nix store; it lives in ~/Projects/walleye-build/images-modem-defconfig (mode 700; parts/ holds the kernel and dtb, kernel.config the built config). Swapped twice equal and every check of build/build-modem-image.sh (MODULES=1 STUBBED=1) passes.
-# Booted once, run 22 (research walleye-modem-defconfig-image-run-ipa-bound-modem-crashes-at-40s): the modules load, ipa binds, remoteproc_mss runs at 23 s, the way back equal; the modem then stops with DOG_HB at 40 s, as on the old image since run 7.
+# 2026-12-20 (item walleye-modem-diag-router-in-image, decision 2026-12-20-walleye-modem-diag-router-first): ramdisk 04cc37c1 - the same parts with a sixth static tool, diag-router (linux-msm/diag 29277ef, build/modem-tools.nix, e137ce00), and a modem-up that starts it after qrtr-ns and makes /tmp/tqftpserv/ota_firewall/ruleset before tqftpserv; kernel, dtb and firmware tar unchanged. NOT KNOWN YET: that diag-router runs on the phone and that the DOG_HB ends (one keeper run).
+# The image before it (02508b7c) booted once, run 22 (research walleye-modem-defconfig-image-run-ipa-bound-modem-crashes-at-40s): the modules load, ipa binds, remoteproc_mss runs at 23 s, the way back equal; the modem then stops with DOG_HB at 40 s, as on the old image since run 7.
 # The image it replaced ([images.modem], tag int/walleye/ufs-off-modem/v7.3/1 with build/walleye-modem.config and dt/msm8998-google-walleye-modem.dts) was retired 2026-12-03 with its fragment, dts, [kernel_builds] row and list (in git history;
 # item walleye-parts-into-topics). The firmware and rootfs tars both images take stay in ~/Projects/walleye-build/images-modem (mode 700; the modem boot's procedure tables name them); the firmware (61 MB) does not fit the 32 MiB boot partition
 # with the kernel, so the host pushes it (decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed).
 [images.modem-defconfig]
 path = "images-modem-defconfig/boot-modem-defconfig.img"
 kernel_tag = "int/walleye/ufs-off-modem-part/v7.3/1"
-sha256 = "02508b7c406a4eac4e7f6a8ed0eea319adc88ca8c7ffe74440a533302a970b4d"
+sha256 = "02be1bdc40c79cb0a74fa4766b4bfb8dda42478f63bd1212470bfd68f0d1889f"   # was 02508b7c (ramdisk 9964aae5, no diag-router: runs to 22), kept beside it as boot-modem-defconfig.img.02508b7c
 self_reboot_window = 180   # slpi's init pets 90 times 2 s (build/initramfs-slpi/init:32) and the modem image only replaces its end line (build/initramfs-modem/window-end); modem_boot.rs INIT_WINDOW_S counts the same
 
 # The board topic's UFS-off image (item walleye-board-image-from-tag): z21 with the kernel of [kernel_builds.walleye-ufs-off-board] (tag int/walleye/ufs-off/v7.3/2: topic/walleye-board first, then the pmic-wdt topic) and the dtb of

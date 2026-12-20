@@ -1,6 +1,6 @@
 #!/usr/bin/env rust-script
 //! The modem boot as ONE command (item walleye-modem-firmware-push-procedure, for the try walleye-try-modem-mss; research walleye-modem-image-built; decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed):
-//! from Android the phone is taken to its bootloader and the modem image ([images.modem-defconfig]: UFS off by the gate, the modem drivers as modules, static rmtfs, qrtr-ns and tqftpserv, the modem's storage copies, no firmware) is booted ONCE
+//! from Android the phone is taken to its bootloader and the modem image ([images.modem-defconfig]: UFS off by the gate, the modem drivers as modules, static rmtfs, qrtr-ns, diag-router and tqftpserv, the modem's storage copies, no firmware) is booted ONCE
 //! from memory - nothing flashed, no slot changed. Over the image's USB network (172.16.43.1) the lab starts `firmware-recv` on its telnet, pushes the firmware tar (the procedure table's firmware, its sha256 checked
 //! first) to port 9000, runs `modem-up`, and reads every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, all inside the init's 180 s window; the answer, whatever it is, is kept in the
 //! run's folder (push.txt, modem-up.txt, read.txt, dmesg.txt, daemon-logs.txt, verdict.txt) for the research row. Then the way back is the shared one (`reboot -f` on the image's shell, `fastboot reboot`); the card,
@@ -42,7 +42,7 @@ fn main() {
     step(&format!("boot {} once from memory, nothing flashed", b.kernel()), b.boot_the_image());
     check_from("the gadget is up and the shell answers", "research:walleye-modem-image-built", b.the_gadget_is_up());
     check_from("the firmware tar is pushed and the phone unpacked it", "research:walleye-modem-image-built", b.the_firmware_is_pushed());
-    check_from("modem-up checks the set and starts qrtr-ns, tqftpserv and rmtfs", "research:walleye-modem-image-built", b.the_modem_is_started());
+    check_from("modem-up checks the set and starts qrtr-ns, diag-router, tqftpserv and rmtfs", "research:walleye-modem-image-built", b.the_modem_is_started());
     check_from("the rootfs tar is pushed and the phone unpacked it", "research:walleye-modem-mm-scripts-fit-the-image", b.the_rootfs_is_pushed());
     check_from("mm-up runs dbus and ModemManager in the rootfs", "research:walleye-modem-mm-runs-where-research", b.the_modemmanager_is_started());
     check_from("ModemManager is asked what it lists (mmcli -L, -m 0), ids masked, and the answer is kept", "research:walleye-mmcli-list-words", b.modemmanager_lists_the_modem());
