@@ -5,7 +5,7 @@
 # MODROOT (the modules image, item walleye-modem-image): a folder holding lib/modules/VERSION (the pruned tree of the modules, with its depmod files) and modules.list (one /lib/modules/... path per line, dependency order); the ramdisk carries them and the init loads them (build/initramfs-modem/modules-load); without it the drivers are =y in the kernel (the old image).
 # WORK_DIR is a folder of your own (mode 700) that this script fills and the cpio spec names; ENV: MATERIAL (default ~/lab-material/walleye/modem-2026-11-19, the phone's reads
 # with its sha256sums), BUSYBOX (default ~/Projects/walleye-build/busybox-arm64), RMTFS, QRTR_NS, QRTR_LOOKUP, TQFTPSERV, QMICLI, DIAG_ROUTER (the nix outputs of build/modem-tools.nix:
-# `nix build -f build/modem-tools.nix NAME -o OUT-NAME` for NAME rmtfs, qrtr, tqftpserv, qmicli and diag-router: the binaries are OUT-NAME/bin/rmtfs, qrtr-ns, qrtr-lookup, tqftpserv, qmicli, diag-router). The partitions' contents stay in WORK_DIR and the ramdisk, never in git.
+# `nix build -f build/modem-tools.nix NAME -o OUT-NAME` for NAME rmtfs, qrtr, tqftpserv, qmicli and diag-router: the binaries are OUT-NAME/bin/rmtfs, qrtr-ns, qrtr-lookup, tqftpserv, qmicli, diag-router). QEMU_AARCH64 (the emulator the logs-whole check runs the four daemons under; default the pinned build/qemu.nix). The partitions' contents stay in WORK_DIR and the ramdisk, never in git.
 # Every check stops the build (docs practice 24): a source whose sha256 is not the recorded one, a missing firmware file, a ramdisk that differs on a second pack.
 set -eu
 W=${1:?usage: build-modem-ramdisk.sh WORK_DIR OUT_CPIO_XZ OUT_FIRMWARE_TAR}
@@ -31,6 +31,9 @@ for t in rmtfs qrtr-ns qrtr-lookup tqftpserv qmicli diag-router; do
   cp "$src" "$W/$t"; chmod 755 "$W/$t"
 done
 "$HERE/check-qmicli-qrtr.sh" "$W/qmicli" >&2 || total=$((total+1))
+# Each daemon's stdout is line-buffered, read on the very files packed (tools/walleye-modem-logs-whole; research modem-diag-packet-read, 3: the logs of run modem-boot-20261220-142459 ended mid-line).
+[ -n "${QEMU_AARCH64:-}" ] || QEMU_AARCH64=$(nix-build --no-out-link "$HERE/qemu.nix")/bin/qemu-aarch64
+cargo run --locked -q --manifest-path "$HERE/../tools/walleye-modem-logs-whole/Cargo.toml" -- --qemu "$QEMU_AARCH64" --rmtfs "$W/rmtfs" --qrtr-ns "$W/qrtr-ns" --tqftpserv "$W/tqftpserv" --diag-router "$W/diag-router" >&2 || total=$((total+1))
 ck "busybox is the recorded arm64 build" "$(sum "$BUSYBOX")" "$(want busybox-arm64)"
 cp "$BUSYBOX" "$W/busybox"; chmod 755 "$W/busybox"
 # The modem image's init is slpi's with ONE line replaced, the end of its 180 s window (build/initramfs-modem/window-end): sync and sysrq b first, because with ipa bound

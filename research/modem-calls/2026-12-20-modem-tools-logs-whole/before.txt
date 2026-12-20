@@ -1,0 +1,11 @@
+# walleye-modem-logs-whole on main's daemons (build/modem-tools.nix at e06ad738, rebuilt to the recorded sums: rmtfs 6d8bbdc0, qrtr-ns f13efba7, tqftpserv dfdabc5a, diag-router e137ce00), under qemu-aarch64 of build/qemu.nix, lab host, 2026-12-20, --wait-ms 3000
+FAIL rmtfs line-buffered: no probe line in the file after it had ended, the probe never said ready; it said: failed to open /dev/qcom_rmtfs_mem1: No such file or directory
+FAIL rmtfs libc-default: no probe line in the file after it had ended, the probe never said ready; it said: failed to open /dev/qcom_rmtfs_mem1: No such file or directory
+FAIL qrtr-ns line-buffered: no probe line in the file after it had ended, the probe never said ready; it said: ERROR qrtr-ns: bind control socket: Permission denied
+FAIL qrtr-ns libc-default: no probe line in the file after it had ended, the probe never said ready; it said: ERROR qrtr-ns: bind control socket: Permission denied
+FAIL tqftpserv line-buffered: no probe line in the file while it ran, the probe never said ready
+FAIL tqftpserv libc-default: no probe line in the file while it ran, the probe never said ready
+FAIL diag-router line-buffered: no probe line in the file after it had ended, the probe never said ready; it said: diag-router: cannot open device folder /dev/ffs-diag: No such file or directory
+FAIL diag-router libc-default: no probe line in the file after it had ended, the probe never said ready; it said: diag-router: cannot open device folder /dev/ffs-diag: No such file or directory
+fail walleye-modem-logs-whole host a daemon's stdout is not line-buffered, or the probe could not tell (the FAIL lines above)
+exit 1

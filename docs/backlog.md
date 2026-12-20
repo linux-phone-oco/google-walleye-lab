@@ -20169,10 +20169,10 @@ Status
 : open
 
 Note
-: Run 40 (modem-boot-20261220-142459) was outcome 2 and is read (research modem-diag-packet-read): packet 28 is ignored by stock too, the second boot was blind, the logs were cut. Next run by decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs: the image with tqftpserv eb4b9a0 and whole logs; the verdict from the FIRST boot only (a read before 40 s after the first 'now up' as well as the one after 120 s), the four outcomes as that decision names them. No run without a new go.
+: Run 40 (modem-boot-20261220-142459) was outcome 2 and is read (research modem-diag-packet-read): packet 28 is ignored by stock too, the second boot was blind, the logs were cut. Next run by decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs: the image is built - modem-defconfig cf372406a090ef10e733cccd0d5e2f4b6e647c1350dad15afab997e2eef42528 (research modem-logs-whole-built); the verdict from the FIRST boot only (a read before 40 s after the first 'now up' as well as the one after 120 s), the four outcomes as that decision names them. tqftpserv's log words are new ('FILE opened for writing from N:P'): the write loop is counted by reading tqftpserv.log, tests/host/modem-tqftpserv-clean.sh skips on it. No run without a new go.
 
 Waits
-: the image of walleye-modem-image-whole-logs-tqftp, then a new go
+: a new go
 
 Blocked by
 : walleye-modem-image-whole-logs-tqftp
@@ -20222,10 +20222,10 @@ Rank
 ### Modem image: tqftpserv at eb4b9a0 (past 9ef11c0, the short-WRQ fix), every daemon's stdout line-buffered, diag-router printing each failed write to the modem
 
 Status
-: open
+: done
 
 Note
-: From research modem-diag-packet-read, decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs. In build/modem-tools.nix: tqftpserv from linux-msm/tqftpserv eb4b9a0 (check nixpkgs' version first; an override of src if older); stdout line-buffered in diag-router, tqftpserv, rmtfs, qrtr-ns (a setvbuf(stdout, NULL, _IOLBF, 0) at main's start as a small patch, or all of them run under one line-buffering wrapper - the builder's choice, proven by the host test); diag-router: in watch.c's aio completion print fd and res when res is below 0. diag-router's commit stays 29277ef (the six later commits do not touch the control path). modem-up unchanged otherwise. Then the keeper's run: walleye-modem-run-with-diag-router.
+: Done 2026-12-20 (builder, research modem-logs-whole-built): image modem-defconfig cf372406a090ef10e733cccd0d5e2f4b6e647c1350dad15afab997e2eef42528 (ramdisk c8fe7f71; kernel, dtb, firmware tar unchanged). tqftpserv eb4b9a0 with /readwrite kept at /tmp/tqftpserv; one linked object sets stdout line-buffered in the four daemons (the builder's choice over a patch in each main), proven on each built file by tools/walleye-modem-logs-whole (seen failing on main's daemons), which the ramdisk build runs; diag-router prints each aio result below 0. The proof's 'second stdout line' is the probe's, not the daemon's own: none of the four prints two stdout lines without a modem, and qrtr-ns prints to stderr only.
 
 About
 : modem-calls
@@ -20291,3 +20291,59 @@ Proof
 
 Rank
 : 20
+
+
+<a id="walleye-proven-image-asks-osfact-library"></a>
+### tools/walleye-proven-image asks osfact's library for the packed plan's steps, instead of comparing declared steps with the plan as text
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-20 (#1996, decision 2026-12-20-the-slot-fall-back-takes-the-plan-osfact-packs): the tool compares the steps as text and now skips one word. Orchestration 2026-12-20: osfact is not on crates.io but has a [lib] target; the tool can take osfact = { git = https://github.com/linux-phone-oco/lab-tools, tag = osfact-v<version> }, and rhizoid moves it once docs has a second osfact [[tool]] edge (dependencies.osfact.tag, value osfact-v{version}, a cargo-check gate, Cargo.lock as also) - orchestration adds that edge when told the manifest path (tools/walleye-proven-image/Cargo.toml). Waits by the walleye coordinator's choice 2026-12-20: osfact's library API is not stable yet (0.43.0 was flagged API-breaking) and the git dependency pulls in osfact's whole tree, while the text comparison works and its tests hold; take it when osfact says its library API is stable, or when the text comparison breaks on a bump.
+
+Waits
+: osfact's library API declared stable by lab-tools, or the text comparison failing on an osfact bump
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-20
+
+Needs
+: build
+
+Proof
+: the tool's tests pass with the steps read through osfact's library; a made-up step mismatch is refused by the library read; rhizoid's osfact edge moves the Cargo tag on the next bump
+
+Rank
+: 30
+
+
+<a id="walleye-modem-tqftpserv-clean-reads-the-new-words"></a>
+### tests/host/modem-tqftpserv-clean.sh reads tqftpserv eb4b9a0's log words, from the first run's captured log
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-20 (research modem-logs-whole-built, 3c): tqftpserv eb4b9a0 prints 'FILE opened for writing from N:P' and no '[TQFTP] WRQ:', its errors on stderr; the check skips on such a log. Renew it only from text the phone printed (the keeper's run of walleye-modem-run-with-diag-router keeps tqftpserv.log), never from a typed line. Until then the run's write loop is counted by reading the log.
+
+Blocked by
+: walleye-modem-run-with-diag-router
+
+About
+: modem-calls
+
+Opened
+: 2026-12-20
+
+Needs
+: build
+
+Proof
+: the check and its selftest judge a capture of a run with image cf372406 or later (tests/fixtures/phone-text): refused requests and a /readwrite write loop are found in the new words; the old capture still judged
+
+Rank
+: 12

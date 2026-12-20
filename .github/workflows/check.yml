@@ -205,6 +205,17 @@ jobs:
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
+  modem-logs-whole:
+    name: the modem daemons' stdout probe is read whole while the program runs, and a cut one is seen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the check proves itself on programs built from build/modem-tools-stdout-line-buffered.c with the runner's cc (with the object, without it, without the line buffering, ended); the arm64 daemons are read on the lab host by build/build-modem-ramdisk.sh
+        run: |
+          cd tools/walleye-modem-logs-whole
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
   version-words:
     name: no live file names an osfact version - the pin is in one place
     runs-on: ubuntu-latest

@@ -1,0 +1,18 @@
+[package]
+name = "walleye-modem-logs-whole"
+version = "0.1.0"
+edition = "2021"
+description = "The check that each daemon of the modem image writes its stdout a line at a time, so its log file is whole while it runs"
+license = "0BSD"
+publish = false
+
+[lib]
+name = "walleye_modem_logs_whole"
+
+[[bin]]
+name = "walleye-modem-logs-whole"
+path = "src/main.rs"
+
+[dependencies]
+# the command line is declared once (argenv), not parsed by hand
+argenv-resolve = "0.4"
