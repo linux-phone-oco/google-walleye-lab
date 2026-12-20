@@ -12708,3 +12708,56 @@ Material
 
 Supersedes
 : walleye-charger-fg-not-on-the-base-yet
+
+
+<a id="modem-dog-hb-needs-diag"></a>
+### modem-dog-hb-needs-diag
+
+Date
+: 2026-12-20
+
+Brief
+: The modem's DOG_HB ~17 s after up is, by others' measure on msm8998, no DIAG server on the AP: diag-router before the modem; pd-mapper did run, fsg_oem has no partition, UFS not needed
+
+Question
+: Read against stock Android: why does walleye's modem die with DOG_HB ~17 s after it is up, what must run before it, and does its proof need UFS first or pd-mapper first?
+
+Found
+: Counted from the kept runs (~/lab-material/walleye/modem-boot-*, 16 runs): every run whose dmesg goes past 40 s (12 of them) has the DOG_HB; it comes 16.7 s or 20.7 s after 'now up' (first up 22.6-23.2 s, fault 39.3-43.9 s), and again after recovery. The four runs once called clean (104225, 112433, 120932, 124252) end their dmesg at the 'now up' line, ~22.6 s: they were never watched to 40 s, so 'ran clean before ModemManager' is not known, not measured. The fault is there without ModemManager (151057, 162502), without IPA (five runs), and with wlanmdsp.mbn served or refused: none of those is its cause.
+pd-mapper was NOT absent in run 22: qrtr-lookup lists service 64 (servreg locator) on node 1, the AP - the kernel's own (CONFIG_QCOM_PD_MAPPER=y; qcom_q6v5_mss adds the pdm subdev; qcom_pd_mapper.c msm8998_domains = mpss_root_pd, mpss_wlan_pd). Also on the AP: 14 (rmtfs), 4096 (tqftpserv), 49 (ipa). No service 4097 (DIAG) on the AP.
+fsg_oem: the phone's by-name table (bootchain-2026-11-19) has only fsc, fsg, modemst1, modemst2 - no partition an fsg_oem_1/2 could map to; AOSP wahoo's file_contexts label the same four only; rmtfs v1.3 has no such name in its table. Others' mainline rmtfs rejects the same opens. What stock rmt_storage answers is not known yet (no Pixel 2 logcat found). The ramdisk's /rmtfs files are the dd copies of the phone's own four partitions (modem-2026-11-19, read-only -r shadow): the copy is whole against what the phone has, so the modem's proof does not need UFS on the base.
+Stock Android (AOSP wahoo init.hardware.rc): qseecomd on init; ADSP and SLPI booted on late-fs (boot_adsp, boot_slpi) before the modem; time_daemon; IPA firmware by 'echo 1 > /dev/ipa' once qseecomd's listeners are registered; class core in order per_mgr (pm-service, which opens /dev/subsys_modem), rmt_storage, tftp_server, pd_mapper. tftp's /readwrite is /persist/rfs/msm/mpss (persistent; server_check.txt removed at boot), so mcfg.tmp, server_check.txt and ota_firewall/ruleset live on /persist; nothing open pre-creates ota_firewall.
+Others, same symptom: Bjorn Andersson 2019 on msm8998 - the same dog_hb.c:266 line, 'this version of the modem firmware requires diag to be present. So after launching diag-router the modem is up and running' (ADSP was up and it still starved; a clock patch changed nothing). msm8998-mainline issues 15 and 28 (OnePlus 5): 16.04 s after each up, 'keeps crashing unless diag-router is ran'. pmaports' msm8998 SoC package enables diag-router at boot, before rmtfs. porthole's taimen (Pixel 2 XL) notes: without diag-router the diag task starves and dog_hb kills every ~19 s; IPA order measured both ways, same cadence; they make ota_firewall/ruleset on tmpfs each boot.
+tqftpserv: our pin 408ca1ed (2025-08-01) predates issue 38 (short writes mishandled, a modem crash on qcm6490) and commit b3f1bf4 (zero tsize/seek in OACK); the mcfg.tmp WRQ/stat loop (9-19 times a run) may be that, and is reported harmless elsewhere - not tied to DOG_HB by any source.
+Not known yet: that diag-router ends the fault on walleye (nothing was run); which transport this firmware's diag uses (QRTR service 4097 or the rpmsg DIAG channels, which need RPMSG_CHAR and udev); which task starves (the address changes per boot); why 16.7 or 20.7 s; whether the mcfg.tmp loop ends once diag is served.
+
+Sources
+: lkml-bjorn-msm8998-diag-2019,msm8998-mainline-issue-15,msm8998-mainline-issue-28,porthole-pmaports-taimen-modem-bringup,linux-msm-diag,aosp-wahoo-init-hardware-rc,walleye-stock-vendor-dump-rfs,tqftpserv-issue-38,ath10k-list-2024-fsg-oem
+
+About
+: modem-calls
+
+Supersedes
+: walleye-modem-run-22-last-words
+
+
+<a id="walleye-ufs-gear-per-opp-not-relevant"></a>
+### walleye-ufs-gear-per-opp-not-relevant
+
+Date
+: 2026-12-20
+
+Brief
+: ufs-qcom gear-per-OPP (v2, v3 on lore) changes only the OPP path walleye does not use: not relevant now, not carried; the legacy freq-table decision holds
+
+Question
+: Does the ufs-qcom series 'Add specified gear support for multi gear scaling' (v2 1/3) change the ufs_qcom_freq_to_gear_speed path that research walleye-ufs-opp-g3-needs-201mhz found, and does decision 2026-11-26-walleye-ufs-stays-on-the-legacy-freq-table still hold: adopt it, or not relevant?
+
+Found
+: Read from lore (both threads as mbox, 2026-12-20): v2 of 2026-12-02 and v3 of 2026-12-09, three patches; v3 differs from v2 in 1/3 only by declaration order and authorship (Ziqi Chen). Patch 1/3 touches exactly the function the earlier research read, and only below its 'if (!hba->use_pm_opp) return gear' guard: it looks up the OPP of the frequency, reads its opp-level as the HS gear, returns it when set and not above the card's max rx gear, and otherwise falls to the old core_clk_unipro switch (403 MHz G5, 300 G4, 201.5 G3, 150/100 G2, 75/37.5 G1) unchanged. 2/3 and 3/3 give hamoa opp-level 1/3/5 and talos 1/1/3. Checked in a mainline tree (~/kernel-send): hamoa's opp-150000000 has core_clk_unipro 150 MHz, so the series itself declares G3 at a 150 MHz unipro clock there, while talos gives G1 at 150 MHz and G3 at 300 MHz: the clock-to-gear relation is per platform, which is the series' reason. For walleye: (1) msm8998's ufshc has freq-table-hz and no operating-points-v2 (msm8998.dtsi line 1040), so use_pm_opp is false and none of the changed lines run; the legacy path's behaviour is the measured one (run 10: idle HS-G1 at 50 MHz, HS-G3 two lanes at 200 MHz core under load, reads rc=0). Carrying the series changes nothing on the phone. (2) What it changes is the reason of the decision's rejected way (a): with it, an msm8998 OPP table could name G3 at its top point (200 MHz core, 150 MHz unipro) by opp-level = <3> in the dts, with no per-SoC driver change; and that the PHY carries G3 at those clocks is no longer unmeasured, run 10 measured it on the legacy path. (3) It is not merged and not acked: the only human replies are style and sign-off on v2; sashiko-bot's finding on v3 1/3 stands unanswered - opp-level is the OPP core's performance level, _set_opp() applies it to the device's power domain after required-opps, so a raw gear number 1..5 may be voted as the domain's performance state, and the binding does not say opp-level means gear here; a second finding: a level of 0 is not rejected. Whether that vote matters on msm8998 (power-domains = gcc UFS_GDSC, no required-opps, no rpmpd parent read) is not known yet. Verdict: NOT RELEVANT now, not adopted, no topic carries it. Decision 2026-11-26-walleye-ufs-stays-on-the-legacy-freq-table holds as written: an OPP table gains walleye nothing the legacy path lacks (it already idles at G1 and loads at G3), and the mechanism that would allow it is unmerged with an open finding on its use of opp-level. To read again only if the series lands in mainline: then an msm8998 operating-points-v2 table with gear levels becomes an upstream candidate for the upstreams lane (it would move msm8998 off the deprecated freq-table-hz), measured against run 10; the drift round's lore watch (research lore-2026-12-11-ufs-qcom-multi-gear-v3) already sees a v4 or a merge.
+
+Sources
+: lore-ufs-qcom-gear-per-opp-v2,lore-ufs-qcom-gear-per-opp-v3
+
+About
+: walleye-ufs-match-android-z

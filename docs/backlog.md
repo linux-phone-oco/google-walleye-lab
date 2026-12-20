@@ -15128,10 +15128,10 @@ Rank
 ### Why the modem crashed once at 40 s with DOG_HB task starvation in the IPA run, and whether IPA causes it
 
 Status
-: open
+: done
 
 Note
-: Coordinator 2026-11-27 from PR 1323's side finding: DOG_HB at 39-43 s is in every ModemManager run with and without IPA, so IPA is not its cause; read what ModemManager (or the services it starts, tqftpserv's mcfg.tmp loop, pd-mapper absent) asks of the modem near 40 s, against the runs before MM (1042, 112433) which ran clean, with stock Android's logs as the reference (decision 2026-11-27-walleye-modem-stock-android-reference-no-sim-goal). | From research walleye-modem-mm-first-try-run-7-ipa-bound-net-port-not-candidate (coordinator 2026-11-27). The modem restarted and ran again; nothing on the phone changed.
+: Answered by research modem-dog-hb-needs-diag (2026-12-20): the DOG_HB is in every run watched past 40 s, with and without IPA and ModemManager; the four 'clean' runs ended their dmesg at 22.6 s and were never watched that far. IPA is not its cause; the likely cause is no DIAG server (decision 2026-12-20-walleye-modem-diag-router-first).
 
 About
 : modem-calls
@@ -18035,7 +18035,7 @@ Note
 : 2026-12-03 (builder): first half done - tests/health/base/charger-online.sh and battery-capacity.sh with host selftests in CI (charger-online-selftest.sh, battery-capacity-selftest.sh, roots from the ufs-root, fg1 and Android captures). Second half not done: the proven kernel builds no charger driver, topic/walleye-fuel-gauge-rfc has no board enable or defconfig line, and its upstream-item row is this lab's while the proven topics' are docs' (research walleye-charger-fg-not-on-the-base-yet). The checks are not in parts/lab/health.toml yet: each enters the root with its part. Before: docs decision 2026-12-01-bringup-on-the-composed-base point 6; the charger rides topic/walleye-board's dts (node, battery, TPS61099 boost pin); then lpoco bringup kernel propose topic/walleye-fuel-gauge-rfc onto [lists.proven] with the next composed run's health csv.
 
 Blocked by
-: walleye-charger-defconfig-topic,walleye-fuel-gauge-board-enable
+: walleye-charger-online-on-the-proven-root,walleye-fuel-gauge-board-enable
 
 About
 : walleye-bootimage
@@ -18387,10 +18387,10 @@ Rank
 ### The modem's DOG_HB at 40 s read against stock Android: what runs before the modem boots (pd-mapper/servreg, tftp, rmt_storage with fsg_oem), then the modem proven on the composed base with those services
 
 Status
-: open
+: done
 
 Note
-: From research walleye-modem-run-22-last-words and the Top's pointer (2026-12-01). Read stock Android first (its init rc for pd_mapper / tftp_server / rmt_storage, their start order against the modem's subsys, and which partitions rmt_storage maps for modem_fsg_oem_1/2 on walleye), before treating it as a kernel problem. Joins docs step pd-mapper-before-remoteproc and walleye-root-syslog-and-qrtr-order (tqftpserv at boot). Prove the modem on the composed base where the root's services run (decision 2026-12-01-bringup-on-the-composed-base). | The order question (the Top, 2026-12-01): does the modem's proof depend on UFS on the base? rmtfs serves the EFS from modemst1/modemst2/fsg/fsc by partlabel on UFS, and the ufs-off-* images have no UFS. Measured in run 22 against that: rmtfs DID open modem_fs1, modem_fs2, modem_fsg and modem_fsc (handles 0-3) and read them, with UFS off - served from the copy the modem image's ramdisk holds (rmtfs from files; read how the init starts it: -o dir or -P, and what the copy is). Only modem_fsg_oem_1/2 were refused. So decide: (a) is the ramdisk copy complete and the same as the phone's partitions (fsg_oem_1/2 missing from it?), (b) does Android's rmt_storage serve fsg_oem from a partition walleye's UFS has, (c) is UFS read-only on the base (walleye-ufs-topic-on-the-board, then the UFS stage go) the right way ahead of more modem work, rather than more copied files. Copying the modem's EFS out of the phone is a change to weigh carefully; prefer UFS read-only. The research decides the order: UFS first, or pd-mapper first.
+: Answered by research modem-dog-hb-needs-diag and decision 2026-12-20-walleye-modem-diag-router-first: by three msm8998 sources the fault is no DIAG server on the AP; the kernel pd-mapper did run, fsg_oem has no partition, UFS is not needed. Carried on by walleye-modem-diag-router-in-image (build) and walleye-modem-run-with-diag-router (phone).
 
 About
 : modem-calls
@@ -19179,10 +19179,10 @@ Rank
 ### ufs-qcom v2 1/3 (gear per OPP) read against walleye's UFS: adopt it, or mark it not relevant with why
 
 Status
-: open
+: done
 
 Note
-: From the drift round 2026-12-03 (docs #1228, relayed by orchestration lab-tools #748): the series touches walleye-ufs and ufs-match-android. Walleye's UFS stays on the legacy freq-table (no OPP) by decision 2026-11-26; the UFS stage go is still the author's.
+: Read 2026-12-20: research walleye-ufs-gear-per-opp-not-relevant - the series changes only the use_pm_opp path, walleye is on freq-table-hz; not relevant now, not carried; decision 2026-11-26 holds. Read again only if it lands in mainline (then an msm8998 OPP table with gear levels is an upstream candidate).
 
 About
 : walleye-ufs-match-android-z
@@ -19253,34 +19253,6 @@ Rank
 : 12
 
 
-<a id="walleye-charger-defconfig-topic"></a>
-### A defconfig topic builds the charger's drivers (CHARGER_QCOM_SMB2, QCOM_SPMI_RRADC as modules) and the proven root carries them, so charger-online can pass on the base
-
-Status
-: open
-
-Note
-: 2026-12-20 (builder, research charger-built-in): the premise does not hold - every proven kernel (1-4) builds both drivers IN (=y) through walleye-without-rmi4.config (build/walleye.config's lines 29-30), read from each built kernel.config and proven-4's System.map; only the fork's defconfig names neither symbol. So the proof's first clause (a config check failing on proven/2) cannot be made, and charger-online does not wait on the kernel's config. Made: topic/walleye-charger-defconfig 443eac32cb60 on v7.3 (one commit, both =m, pushed), upstream-item walleye-charger-defconfig (draft); in no list, no tag cut, no image built. Two ways, the coordinator's to choose: (A) no kernel change - a root part carries tests/health/base/charger-online.sh on the newest proven image's root and one keeper run reads whether pmi8998-charger appears (not known yet; walleye-try-c4 asks the same of the tps61099 supplier); (B) retire the fragment's two =y lines for the topic (parts-into-topics, as touch did): proven/5 with qcom_smbx.ko and qcom-spmi-rradc.ko in the ramdisk's module list - it moves [layer.kernel] tag, after which tools/walleye-proven-image refuses proven-4-lease (step 2, the slot fall-back), and a trying list entry needs its row in tests/host/proven-images.toml or proven-4's gate fails. Also wrong since: the comment in tests/health/base/charger-online.sh ('Fails on the proven kernel until its defconfig builds ...'). Before: unblocked 2026-12-03 (lab-tools #759, decision 2026-12-03-a-carried-topic-s-upstream-item-row-lives-where); from #1849, research walleye-charger-fg-not-on-the-base-yet (superseded in its point 1).
-
-Waits
-: the walleye coordinator's choice between the two ways in the note (research charger-built-in)
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-03
-
-Needs
-: build
-
-Proof
-: kernel config check failing first on proven/2's config (neither symbol), passing on the topic's; the next proven tag carries the topic and its root the two modules; a keeper root run shows charger-online pass
-
-Rank
-: 10
-
-
 <a id="walleye-fuel-gauge-board-enable"></a>
 ### The fuel gauge is enabled on walleye's board (&pmi8998_fg okay with the battery) and BATTERY_PMI8998_FG built, on top of topic/walleye-fuel-gauge-rfc
 
@@ -19289,9 +19261,6 @@ Status
 
 Note
 : Unblocked 2026-12-03 (orchestration, lab-tools #759; decision 2026-12-03-a-carried-topic-s-upstream-item-row-lives-where): lpoco-bringup 0.59.38 reads both bases - run kernel assemble/propose with --records docs:google-walleye-lab (or LPOCO_RECORDS). The lpoco-bringup pin moves to 0.59.38 by the mover's chore(deps) PR; if none is open, take the bump as the first commit and say so. From walleye's builder 2026-12-03 (#1849): topic/walleye-fuel-gauge-rfc is binding + driver + a disabled dtsi node; no topic enables it on the board or names its symbol, so proposing it alone proves nothing. Its upstream-item row is this lab's (FROMLIST).
-
-Blocked by
-: walleye-charger-defconfig-topic
 
 About
 : walleye-bootimage
@@ -20119,3 +20088,106 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-charger-online-on-the-proven-root"></a>
+### charger-online runs on the newest proven root: a root part carries tests/health/base/charger-online.sh, its comment says the kernel builds the charger in, and one keeper run reads it
+
+Status
+: open
+
+Note
+: Decision 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check (way A of research charger-built-in, #1978). No kernel change: the proven kernels build CHARGER_QCOM_SMB2 and QCOM_SPMI_RRADC =y. Build half: the check enters the root with its part (parts/lab/health.toml) on the newest proven image, the stale comment ('Fails on the proven kernel until its defconfig builds ...') corrected, host selftest still passing. Phone half, the keeper's after: one root run of that image reads charger-online; whether pmi8998-charger appears is not known yet (walleye-try-c4 asks the same of the tps61099 supplier).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-20
+
+Needs
+: build
+
+Proof
+: host: the root built for the newest proven image lists charger-online.sh and charger-online-selftest.sh passes; phone: a keeper root run's health csv has a charger-online line, pass or a named fail
+
+Rank
+: 10
+
+
+<a id="walleye-charger-defconfig-topic"></a>
+### A defconfig topic builds the charger's drivers (CHARGER_QCOM_SMB2, QCOM_SPMI_RRADC as modules) and the proven root carries them, so charger-online can pass on the base
+
+Status
+: dropped
+
+Note
+: Dropped 2026-12-20 by the walleye coordinator, decision 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check: its premise does not hold (research charger-built-in, #1978) - every proven kernel 1-4 already builds both drivers in through build/walleye.config lines 29-30. Its work goes on as walleye-charger-online-on-the-proven-root. Kept from it: topic/walleye-charger-defconfig 443eac32cb60 (in no list) and the upstream-item draft walleye-charger-defconfig, for when the fragment's =y lines retire as a whole.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: kernel config check failing first on proven/2's config (neither symbol), passing on the topic's; the next proven tag carries the topic and its root the two modules; a keeper root run shows charger-online pass
+
+Rank
+: 10
+
+
+<a id="walleye-modem-diag-router-in-image"></a>
+### diag-router in the modem image: built static by build/modem-tools.nix (linux-msm/diag, pinned), started by modem-up before rmtfs; modem-up also makes /tmp/tqftpserv/ota_firewall/ruleset
+
+Status
+: open
+
+Note
+: From decision 2026-12-20-walleye-modem-diag-router-first (research modem-dog-hb-needs-diag). diag at 29277ef needs libudev for its rpmsg peripheral (libudev-zero stands in, as for rmtfs) and qrtr; it serves QRTR service 4097. Its log goes to /tmp/diag-router.log and into daemon-logs. The check's logic in Rust beside the modem-up check, not a shell twin.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-20
+
+Needs
+: build
+
+Proof
+: a failing check first: the modem-up check (procedures/steps modem_boot) fails while diag-router is not among the running daemons; then the image builds with diag-router in /bin, packed twice equal
+
+Rank
+: 9
+
+
+<a id="walleye-modem-run-with-diag-router"></a>
+### One modem run with diag-router: remoteproc up past 120 s with no DOG_HB; qrtr-lookup read for service 4097 on the AP, diag-router's and tqftpserv's logs kept
+
+Status
+: open
+
+Note
+: RAM-booted modem image only, nothing flashed, the way back measured as every modem run. If DOG_HB stays: the run's logs say whether diag-router saw the modem (QRTR 4097 or no peripheral: then rpmsg DIAG channels, RPMSG_CHAR + udev), and research reads it before the tqftpserv bump (past b3f1bf4) and ADSP/SLPI-first.
+
+Blocked by
+: walleye-modem-diag-router-in-image
+
+About
+: modem-calls
+
+Opened
+: 2026-12-20
+
+Needs
+: phone
+
+Proof
+: the modem run's verdict (it says CRASHED today, run modem-boot-20261201-205923) passes: no 'fatal error received' line in a dmesg read after 120 s
+
+Rank
+: 9
