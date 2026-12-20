@@ -1,5 +1,5 @@
 #:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/main/osfact/schema/part.schema.json
-# What the lab adds to the commons part health/suite (lpoco-health and its OpenRC after-boot service, from our signed repository, osfact 0.26.4): this phone's own
+# What the lab adds to the commons part health/suite (lpoco-health and its OpenRC after-boot service, from our signed repository): this phone's own
 # checks and the manifest's [health] as health.env, so the root runs the suite after every boot (item walleye-composed-base-health-in-root; docs decision
 # 2026-12-01-bringup-on-the-composed-base, point 3). Name it with health/suite: --with health/suite,lab/health.
 # Sources: the folder and the words of the files are lab-tools devlab/src/suite.rs (device_checks: usr/lib/lpoco-health/device/LAYER/NAME.sh; `suite put`'s health.env) and

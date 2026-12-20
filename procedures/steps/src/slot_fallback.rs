@@ -44,7 +44,7 @@ const TOLD: &str = "tests/host/proven-images.toml";
 /// The tables of step 2's plan that are its hand-over: the lease the host keeps, the root's own connection and the root on the partition.
 const HAND_OVER: [&str; 3] = ["lease", "root_connection", "partition_root"];
 
-/// The dry run osfact 0.41.2 printed of the fall-back plan made from the reviewed step 2 plan, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`.
+/// The dry run osfact printed (its release: research switch-root-foreground-read) of the fall-back plan made from the reviewed step 2 plan, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`.
 const REVIEWED_DRY_RUN: &str = include_str!("../fixtures/slot-fallback-dry-run-reviewed.txt");
 
 /// Seconds between two looks at the phone while it is left alone (a look itself takes up to about 25 s: tests/host/phone-state.sh).
@@ -634,7 +634,7 @@ mod tests {
         include_str!("../../../research/walleye-bootimage/2026-11-23/rehearsal-6-slots-before.txt");
     /// The flags the phone printed right after `set_active a` (run 9): a current with one try.
     const AFTER_SET_ACTIVE: &str = include_str!("../fixtures/stage2-run9-slots-after-switch.txt");
-    /// What osfact 0.41.2 printed on run 39's try 1, asked to install with the plan's `serial_env` variable unset (research slot-fallback-run-39; the keeper's
+    /// What osfact printed on run 39's try 1, asked to install with the plan's `serial_env` variable unset (research slot-fallback-run-39; the keeper's
     /// ~/lab-material/walleye/slot-fallback-20261214-001555/install.log.txt): the plan's lines, then its refusal, nothing written.
     const REFUSED_WITHOUT_A_SERIAL: &str =
         include_str!("../fixtures/slot-fallback-run39-try1-install-refused.txt");
@@ -706,7 +706,7 @@ mod tests {
         assert!(fallback_plan("x = 1").unwrap_err().contains("no [install]"));
     }
 
-    /// The reviewed dry run with step 2's own images in it, as osfact 0.41.2 printed it.
+    /// The reviewed dry run with step 2's own images in it, as osfact printed it (research switch-root-foreground-read).
     fn printed() -> String {
         REVIEWED_DRY_RUN
             .replace(

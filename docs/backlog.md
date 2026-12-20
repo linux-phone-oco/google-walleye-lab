@@ -19591,7 +19591,7 @@ Status
 : open
 
 Note
-: From walleye's builder 2026-12-04 (#1879): the test fails on every pin after 0.18.1.
+: From walleye's builder 2026-12-04 (#1879): the test fails on every pin after 0.18.1. 2026-12-20 (builder, research version-words-moved): the demanded release is now read from research/osfact/2026-11-30-install-from-android/checked-with.txt; on the pin 0.42.0 the dry run differs from the capture in two lines (switch_root sent in the foreground; the ssh read's quoting), so following the pin needs a new capture made with the pinned release, and device.toml no longer passes 0.18.1's check.
 
 About
 : walleye-bootimage
@@ -19613,10 +19613,10 @@ Rank
 ### Live comments name no osfact version: device.toml and tests/host comments carry it in the image's or part's record instead, so only bin/install-osfact.sh names one
 
 Status
-: open
+: done
 
 Note
-: From orchestration 2026-12-04: rhizoid finds a pin copy by tag name in any file (its row pin-copy-refusal-tells-history-apart decided against parsing comments). Lines today: device.toml:104, 459, 471, 486 (and the lease image's 226, 498), tests/host/osfact-alpine-profile.sh:37, osfact-pack-env.sh:7, proven-parts-one-list.sh, procedures/steps/src/reboot_hold.rs:371. Pins move only by rhizoid's bump.
+: Done 2026-12-20 (walleye-builder): tools/walleye-version-words in CI (job version-words), failing first on main 2716f2e7 (57 lines in 15 files), passing after 51 were reworded; the lines whole in research version-words-moved. Allowed with a why: tests/ci/install-osfact.sh (made-up 9.8.x releases) and the 0.26.4 floor proven-1/2/3-image.sh hold as code.
 
 About
 : walleye-bootimage
@@ -19994,7 +19994,10 @@ Status
 : open
 
 Note
-: From orchestration 2026-12-14 (lab-tools #811, osfact 0.42.0 #812, docs #1360; pin #1962): after set_active osfact says slot-retry-count, unbootable and successful; a start step with hand_over = false starts the slot and sends nothing. For after the pause; beside walleye-slot-fallback-sets-its-serial.
+: From orchestration 2026-12-14 (lab-tools #811, osfact 0.42.0 #812, docs #1360; pin #1962): after set_active osfact says slot-retry-count, unbootable and successful; a start step with hand_over = false starts the slot and sends nothing. 2026-12-20 (walleye-builder, research fallback-on-the-pin): not built - a real pack of device.toml with hand_over = false on its start step is refused ([install.partition_root] is declared: the step list is step 2's), so the plan the proof asks cannot be packed from this lab's one device.toml; raised as a gap in osfact's model. Also seen: on the pin the procedure stops at its dry-run gate (osfact 0.42.0's dry run has one line more than the reviewed text), before the phone is touched - the fall-back cannot be run again until this item or a renewed reviewed text lands. Not waiting: reading the retry count from osfact's install log in place of the declared tries (it needs the renewed dry run too).
+
+Waits
+: lab-tools: osfact packs a hand_over = false plan from a device.toml that also declares step 2's hand-over (research fallback-on-the-pin)
 
 About
 : walleye-bootimage
@@ -20010,3 +20013,28 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-lab-old-local-branches-swept"></a>
+### The shared clone's old local branches are swept: each of the ~1879 local branches is gone, or kept with its owner and end named
+
+Status
+: open
+
+Note
+: From the Top Coordinator 2026-12-20, after decision 2026-12-20-walleye-stale-builder-work-is-covered-by-main (#1971): ~/Projects/linux-phone-oco/google-walleye-lab holds 1879 local branches (build/docs-*, build/ideal-knowledge-base-*, build/idealkb-*, builder/*, others); 66 are merged into origin/main. Those merged, or squash-landed (their PR merged), go; for each other, find its item (tad q find) and keep it only if its work is not on main, else save its patch outside git first and remove it, the way #1971 did. Never a branch a live session's worktree holds (git worktree list). Take it after walleye-ufs-qcom-v2-gear-per-opp-read.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-20
+
+Needs
+: build
+
+Proof
+: git branch in the shared clone lists only main and the branches live worktrees hold, or ones named in this item's note with their owner; the sweep's decision row lists what went and how each was found covered
+
+Rank
+: 11

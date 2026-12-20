@@ -14773,3 +14773,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-20-walleye-builder-live-files-name-no-osfact"></a>
+### walleye-builder: live files name no osfact version
+
+Entry date
+: 2026-12-20
+
+Done
+: tools/walleye-version-words (Rust, argenv): fails any tracked file that names an osfact release (the name, then a release N.N.N as the first number within 24 characters) unless git marks it rhizoid-records or tests/host/version-words-allowed.toml allows that file those releases with a why; a row allowing nothing fails. Seen failing first on main 2716f2e7 (57 lines in 15 files), passing after 51 were reworded; in CI as job version-words. The lines are whole in research version-words-moved. The allowed table names a schema generated from its types. Programmer review taken: the pattern widened (it had missed a release after 'osfact pack now' and 'pins'), the records mark read as rhizoid reads it (own attributes only, a mark taken back is none), an allowed row bound to its releases, pointers given a table.
+
+Considered
+: Asking rhizoid itself (status's one-place finding): it matches only the current pin's tag, osfact-vN, so a bare 'osfact N.N.N' and older tags pass it; the item asks for no version word at all. A shell git grep: a check with logic (records paths, an allowed list) is Rust.
+
+Rejected
+: Making osfact-install-from-android.sh follow the pin here: its dry run differs from the capture on 0.42.0, which is the other item's work. Taking the 0.26.4 floor out of proven-N-image.sh: it is a check's code; allowed by a row until the copies retire into the Rust tool. Allowing the pin file by a row: it names no version word (the bare number only), and the stale-row rule refused the row.
+
+About
+: walleye-bootimage

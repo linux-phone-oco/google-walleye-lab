@@ -12617,3 +12617,47 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="version-words-moved"></a>
+### version-words-moved
+
+Date
+: 2026-12-20
+
+Brief
+: The 57 live lines that named an osfact release on main 2716f2e7 are kept whole in one file; 51 name none now, 6 are an allowed floor, and a Rust check holds it
+
+Question
+: Which osfact release did each live comment, message and check of the lab name, before the lab stopped naming versions outside the pin?
+
+Found
+: On main at 2716f2e7, 57 lines in 15 live files (device.toml 19, tests/host 32, parts 2, two Rust files 4) named an osfact release or its tag; each is in lines-on-main-2716f2e7.txt as FILE:LINE: text, and the folder's README says per place which release it was. rhizoid takes a tag name in any file git does not mark rhizoid-records for a second pin (git-rhizoid pins.rs copies), and a bare 'osfact N.N.N' goes stale the same way. 51 lines were reworded. Six stay, allowed with their reason in tests/host/version-words-allowed.toml: the floor proven-1/2/3-image.sh hold as code (the pin at least 0.26.4, the first release with health/suite). One line was code of another kind: tests/host/osfact-install-from-android.sh demanded osfact 0.18.1; the release now stands in its capture, research/osfact/2026-11-30-install-from-android/checked-with.txt. Seen on the way: on the pin (0.42.0) that test's dry run differs from the capture in two lines (the switch_root line is sent in the foreground; the ssh read is quoted otherwise), so following the pin needs a new capture. bin/install-osfact.sh itself holds the bare number, no tool name before it.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-20-version-words/
+
+
+<a id="fallback-on-the-pin"></a>
+### fallback-on-the-pin
+
+Date
+: 2026-12-20
+
+Brief
+: On osfact 0.42.0 the slot fall-back stops at its own dry-run gate (one new line), and pack refuses hand_over = false beside step 2's declared hand-over: one device.toml, one start
+
+Question
+: Can slot-fallback-on-the-pixel-2 take a plan osfact 0.42.0 packs from device.toml with a start step hand_over = false, and does the procedure still run on the pin?
+
+Found
+: 1. On the pin the procedure does not reach the phone: osfact 0.42.0's dry run of the stripped plan has one line more than the reviewed text (line 9, the tries asked of the bootloader after the activation), so dry_run_is_the_reviewed_one refuses. Safe, and the fall-back cannot be shown again until the reviewed text is renewed. 2. hand_over = false written into the plan's start slot step is accepted by osfact (dry run exit 0, lists 'no hand-over'). 3. hand_over = false written into this lab's device.toml start step is refused by a real pack (exit 2): [install.partition_root] is declared - and [install.way_back.to_bootloader] would be next - because the same [[install.step]] list is step 2's, which hands over. check and pack --dry-run accept it; only the real pack refuses, after about 20 s. So the item's proof ('a plan packed from a device.toml start step with hand_over = false') needs a second declaration: either a file beside device.toml (a copy that drifts; AGENTS.md: everything about the phone is in device.toml) or one made by a program that takes the hand-over's tables out of device.toml - today's stripping moved from the plan to the declaration. The gap is osfact's model: a declaration cannot say two installs of one device (step 2, and its start left to itself). Ways, for lab-tools to choose: pack takes the choice (an option that packs the declared start with no hand-over and leaves the hand-over's tables out of that plan), or the declaration names its installs. Not built here.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-20-slot-fallback-on-the-pin/

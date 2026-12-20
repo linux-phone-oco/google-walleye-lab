@@ -7,7 +7,7 @@
 #      i2c@c179000 would merge into it by name: decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass), and no node i2c@c179000 is left;
 #   4. the kernel config has the display (DRM_MSM, DRM_PANEL_SAMSUNG_S6E3FA5 as m or y) and touch (RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y);
 #   5. the root is the osfact root: /sbin/init present, /etc/inittab has a getty on tty1, and usr/sbin/setfont and usr/share/consolefonts/ter-v32n.psf.gz are in it (the font the guided test sets; item walleye-touch-composed-root-with-console-font).
-#   5b. the root carries the health suite (osfact 0.26.4, commons health/suite + parts/lab/health): /usr/bin/lpoco-health, its lib.sh, /etc/init.d/lpoco-health linked into the default runlevel, the composition file and health.env;
+#   5b. the root carries the health suite (commons health/suite + parts/lab/health): /usr/bin/lpoco-health, its lib.sh, /etc/init.d/lpoco-health linked into the default runlevel, the composition file and health.env;
 #       bin/install-osfact.sh pins 0.26.4 or later (the first release with health/suite); device.toml's [images.proven-2] comment names this pack's root.tar.gz sha256 (first 8 hex). Source: research 2026-12-02-builder-health-in-root, tests/host/osfact-health-in-root.sh.
 #   5c. the root holds usr/bin/modetest (item walleye-console-root-with-modetest): the health check console-readable reads the panel's size in mm from `modetest -c` (lab-tools health/suite/checks/base/81-console-readable.sh); it comes with the commons part console/readable
 #       (lab-tools parts/console/readable.toml packages: libdrm-tests). On the phone it read 62x110 mm in run 32 (research walleye-proven-2-root-run-32-composed-base-passes; before the part, run 26 said "no modetest (libdrm-tests)": research/walleye-bootimage/2026-12-02-root-health-suite-run/root.txt).
@@ -84,7 +84,7 @@ for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz ./bin/base6
 done
 grep -qxF './usr/bin/modetest' "$T/root.list" || say fail "the root has no ./usr/bin/modetest (the commons part console/readable: libdrm-tests; the health check console-readable reads the panel's mm with it: item walleye-console-root-with-modetest)"
 for b in ./usr/bin/lpoco-health ./usr/lib/lpoco-health/lib.sh ./etc/init.d/lpoco-health ./usr/share/osfact/composition ./etc/lpoco-health/health.env; do
-	grep -qxF "$b" "$T/root.list" || say fail "the root has no $b (osfact 0.26.4's commons part health/suite and lab/health: item walleye-proven-2-root-with-health)"
+	grep -qxF "$b" "$T/root.list" || say fail "the root has no $b (osfact's commons part health/suite and lab/health: item walleye-proven-2-root-with-health)"
 done
 tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/runlevels/default/lpoco-health 2>/dev/null
 [ "$(readlink "$T/x/etc/runlevels/default/lpoco-health")" = /etc/init.d/lpoco-health ] || say fail "lpoco-health is not linked into the default runlevel of the root"

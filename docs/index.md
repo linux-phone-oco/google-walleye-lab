@@ -2,14 +2,14 @@
 
 # Index
 
-- [Backlog](backlog.md): 772
-- [Decisions](decisions.md): 225
+- [Backlog](backlog.md): 773
+- [Decisions](decisions.md): 226
 - [Devices](devices.md): 0
 - [Hardware](hardware.md): 4
 - [Kinds](kinds.md): 7
 - [Parts](parts.md): 22
-- [Research](research.md): 594
-- [Session Log](session_log.md): 765
+- [Research](research.md): 596
+- [Session Log](session_log.md): 766
 - [Sources](sources.md): 170
 - [Steps](steps.md): 117
 - [Summaries](summaries.md): 1

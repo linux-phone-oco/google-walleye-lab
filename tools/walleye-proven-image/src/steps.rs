@@ -8,7 +8,7 @@
 
 use toml::{Table, Value};
 
-/// The reviewed plan without its `[[install.image]]` rows: UFS step 2 whole. Source: what osfact 0.41.0's
+/// The reviewed plan without its `[[install.image]]` rows: UFS step 2 whole. Source: what osfact's
 /// pack wrote from this lab's device.toml for proven-4-lease,
 /// research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml: rootfs to system_{other} by
 /// Android's dd, boot to boot_{other} by fastboot, {other} made active, the device started from it under the

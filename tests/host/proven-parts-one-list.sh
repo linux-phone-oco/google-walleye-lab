@@ -1,14 +1,14 @@
 #!/bin/sh
 # walleye-proven-parts-name-their-runs (was walleye-proven-2-repack-awake-and-mark), run on the lab host: does the newest proven image's root compose exactly the parts device.toml's [[composition]] declares, each naming its run?
 # Passes only when the newest proven image - the N of device.toml's [layer.kernel] tag int/walleye/proven/v7.3/N, built in WALLEYE_BUILD/proven-N - has
-#   1. a pack.log whose line "image: alpine parts: ..." is, word for word, the line `osfact pack now --dry-run` prints from device.toml alone (osfact 0.31.0: the [[composition]] of distribution alpine is
+#   1. a pack.log whose line "image: alpine parts: ..." is, word for word, the line `osfact pack now --dry-run` prints from device.toml alone (the [[composition]] of distribution alpine is
 #      the one place the parts of a proven image are named, each with its run; no --with, no pack.sh of a proven image types its own),
 #   2. a root whose usr/share/osfact/composition has one "part NAME RUN" line for each of those parts, no other, RUN the run below (a run for every part, none "unproven"), and no nfc, modem or qcom/modem-userland (they come back one at a time, each when its run proves it), and
 #   3. a health.env in that root whose COMPOSED_KERNEL_MARK is device.toml's [health] composed_kernel_mark (lpoco-health's 96-composed-base.sh reads it), with walleye's own
 #      composed-base.sh gone (no tests/health/base/composed-base.sh, no copy in parts/lab/health.toml).
 # Sources: the item's proof (data/backlog.json walleye-proven-2-repack-awake-and-mark); run 28 (proven/2's pack typed its own --with and lacked health/awake; research walleye-run-27-composed-base-reads-the-scm-suffix);
-# the dry run's line from osfact 0.31.0 pack (captured text: ~/Projects/walleye-build/proven-2/pack.log, line 2); lab-tools health/suite/checks/base/96-composed-base.sh (the mark's reader).
-# Environment: OSFACT (osfact 0.31.0 or newer: it reads [[composition]]), LAB_TOOLS (a lab-tools checkout whose parts/ holds console/readable and health/awake), WALLEYE_BUILD (default ~/Projects/walleye-build), OUT (a new or empty folder).
+# the dry run's line from osfact pack (captured text: ~/Projects/walleye-build/proven-2/pack.log, line 2); lab-tools health/suite/checks/base/96-composed-base.sh (the mark's reader).
+# Environment: OSFACT (an osfact that reads [[composition]]; the first release that did: research version-words-moved), LAB_TOOLS (a lab-tools checkout whose parts/ holds console/readable and health/awake), WALLEYE_BUILD (default ~/Projects/walleye-build), OUT (a new or empty folder).
 # Prints `pass|fail|skip walleye-proven-parts-one-list host DETAIL`; exit 0 only on pass. Read-only on the lab; writes only under OUT.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-proven-parts-one-list host $2"; [ "$1" = pass ]; exit $?; }
