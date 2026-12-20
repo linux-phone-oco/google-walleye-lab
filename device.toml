@@ -10,7 +10,7 @@
 [device]
 codename = "google-walleye"        # the Pixel 2; fastboot serial FA81N1A00790; until Linux runs it speaks only fastboot
 arch = "aarch64"                    # the machine kind of the Pixel 2's packages (osfact reads it; lab-tools 0.54.3 osfact/tests/fixtures/google-walleye/device.toml, the MSM8998 is a 64-bit ARM SoC)
-serial_env = "WALLEYE_SERIAL"       # the environment variable of the phone's fastboot serial (lab-tools 0.54.3 osfact/tests/fixtures/google-walleye/device.toml; nothing in this lab reads it yet: the serial is [fastboot] serial)
+serial_env = "WALLEYE_SERIAL"       # the environment variable of the phone's fastboot serial (lab-tools 0.54.3 osfact/tests/fixtures/google-walleye/device.toml; osfact's pack writes the name into a plan, and a procedure that asks osfact to install sets the variable from [fastboot] serial: procedures/steps/src/slot_fallback.rs)
 
 [connection]
 user = "user"                      # the phone's user

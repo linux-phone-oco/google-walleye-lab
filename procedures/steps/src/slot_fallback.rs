@@ -88,6 +88,19 @@ pub fn fallback_plan(step_2: &str) -> Result<String, String> {
     toml::to_string(&plan).map_err(|e| format!("the fall-back plan cannot be written: {e}"))
 }
 
+/// The name of the environment variable the plan says osfact reads the device's serial from (`[install] serial_env`, from device.toml's `[device] serial_env`).
+fn serial_env_of(plan: &str) -> Result<String, String> {
+    let plan: toml::Table = plan
+        .parse()
+        .map_err(|e| format!("the fall-back plan is not TOML: {e}"))?;
+    plan.get("install")
+        .and_then(|i| i.get("serial_env"))
+        .and_then(Value::as_str)
+        .filter(|name| !name.is_empty())
+        .map(str::to_string)
+        .ok_or_else(|| "the plan's [install] names no serial_env: osfact would be given no serial, nothing is done".into())
+}
+
 /// The file and the sha256 of the plan's image `name`.
 fn image_of(plan: &toml::Table, name: &str) -> Result<(String, String), String> {
     let row = plan
@@ -347,10 +360,17 @@ impl SlotFallback {
     }
 
     /// `osfact install now --plan` of this run's plan, with `--dry-run` or not; what it printed and whether it ended 0.
+    /// osfact reads the phone's serial from the variable the plan names (`serial_env`): it is set here, from device.toml's `[fastboot] serial`, whatever the
+    /// caller's environment holds - run 39's try 1 stopped at this step with the variable unset (research slot-fallback-run-39).
     fn install(&self, dry_run: bool) -> Result<host::Said, String> {
+        let plan = self.s.out.join(PLAN_FILE);
+        let serial_env = std::fs::read_to_string(&plan)
+            .map_err(|e| format!("{}: {e}", plan.display()))
+            .and_then(|text| serial_env_of(&text))?;
         let mut c = Command::new(self.osfact()?);
         c.args(["install", "now", "--plan"])
-            .arg(self.s.out.join(PLAN_FILE));
+            .arg(plan)
+            .env(serial_env, self.lab.serial()?);
         if dry_run {
             c.arg("--dry-run");
         }
@@ -614,6 +634,10 @@ mod tests {
         include_str!("../../../research/walleye-bootimage/2026-11-23/rehearsal-6-slots-before.txt");
     /// The flags the phone printed right after `set_active a` (run 9): a current with one try.
     const AFTER_SET_ACTIVE: &str = include_str!("../fixtures/stage2-run9-slots-after-switch.txt");
+    /// What osfact 0.41.2 printed on run 39's try 1, asked to install with the plan's `serial_env` variable unset (research slot-fallback-run-39; the keeper's
+    /// ~/lab-material/walleye/slot-fallback-20261214-001555/install.log.txt): the plan's lines, then its refusal, nothing written.
+    const REFUSED_WITHOUT_A_SERIAL: &str =
+        include_str!("../fixtures/slot-fallback-run39-try1-install-refused.txt");
 
     fn install_of(plan: &str) -> toml::Table {
         let plan: toml::Table = plan.parse().unwrap();
@@ -927,7 +951,8 @@ mod tests {
         let at = d.display();
         executable(&d.join("adb"), &format!("#!/bin/sh\necho \"$@\" >> {at}/adb.calls\ncase \"$3 $4\" in 'get-state '*) [ -e {at}/android-up ] && echo device || exit 1;; 'shell getprop ro.boot.slot_suffix') echo {suffix};; 'shell getprop ro.boot.bootreason') echo reboot;; 'shell getprop sys.boot_completed') echo 1;; 'reboot bootloader') rm -f {at}/android-up; touch {at}/in-fastboot;; esac\n"));
         executable(&d.join("fastboot"), &format!("#!/bin/sh\necho \"$@\" >> {at}/fastboot.calls\ncase \"$1 $3\" in devices*) [ -e {at}/in-fastboot ] && printf 'SER1\\tfastboot\\n';; '-s getvar') cat {at}/flags.txt >&2;; '-s reboot') rm -f {at}/in-fastboot; touch {at}/android-up;; esac\nexit 0\n"));
-        executable(&d.join("osfact"), &format!("#!/bin/sh\necho \"$@\" >> {at}/osfact.calls\ncase \"$*\" in *--dry-run) cat {at}/dry-run.txt;; *) echo 'wait for the connection 172.16.43.1:23: answered'; exit {install_ends};; esac\n"));
+        std::fs::write(d.join("refused.txt"), REFUSED_WITHOUT_A_SERIAL).unwrap();
+        executable(&d.join("osfact"), &format!("#!/bin/sh\necho \"$@\" >> {at}/osfact.calls\ncase \"$*\" in *--dry-run) cat {at}/dry-run.txt;; *) name=$(sed -n 's/^serial_env = \"\\(.*\\)\"$/\\1/p' \"$4\"); eval \"serial=\\${{$name:-}}\"; [ -n \"$serial\" ] || {{ cat {at}/refused.txt; exit 1; }}; echo \"$serial\" > {at}/osfact.serial; echo 'wait for the connection 172.16.43.1:23: answered'; exit {install_ends};; esac\n"));
         executable(
             &d.join("tests/host/phone-state.sh"),
             &format!("#!/bin/sh\necho look >> {at}/looks.calls\ncat {at}/state.txt\n"),
@@ -989,6 +1014,11 @@ mod tests {
                 "install now --plan {p} --dry-run\ninstall now --plan {p}\n",
                 p = plan.display()
             )
+        );
+        // osfact was given the phone's serial as device.toml says it, whatever the caller's environment held
+        assert_eq!(
+            std::fs::read_to_string(d.join("osfact.serial")).unwrap(),
+            "SER1\n"
         );
         // no set_active by the host, and the only fastboot restarts are the two that leave the bootloader after a read of the flags
         let fb = calls(&d, "fastboot");
@@ -1121,6 +1151,35 @@ mod tests {
         let why = (f.the_flags_are_read_before())().unwrap_err();
         assert!(why.contains("current slot is not a"), "{why}");
         assert_eq!(calls(&d, "osfact"), "");
+    }
+
+    #[test]
+    fn the_serial_is_given_in_the_variable_the_plan_names_and_a_lab_without_one_stops_at_the_plan()
+    {
+        assert_eq!(
+            serial_env_of(&fallback_plan(STEP_2_PLAN).unwrap()).unwrap(),
+            "WALLEYE_SERIAL"
+        );
+        let why = serial_env_of("[install]\ndevice = \"google-walleye\"\n").unwrap_err();
+        assert!(why.contains("names no serial_env"), "{why}");
+        // a device.toml that names no serial stops the plan's check, before osfact is asked anything and before the phone is touched
+        let (f, d) = bench("no-serial", "_b", 0);
+        std::fs::write(d.join("device.toml"), "[fastboot]\n").unwrap();
+        let why = (f.the_plan_is_step_2s_without_the_hand_over())().unwrap_err();
+        assert!(why.contains("no serial in"), "{why}");
+        assert_eq!(calls(&d, "osfact"), "");
+        // the name is the plan's, not this code's: a plan that names another variable has the serial given in that one (the stand-in reads the name as osfact does, from the plan)
+        let (f, d) = bench("other-name", "_b", 0);
+        std::fs::create_dir_all(d.join("out")).unwrap();
+        let other = fallback_plan(STEP_2_PLAN)
+            .unwrap()
+            .replace("\"WALLEYE_SERIAL\"", "\"SPARE_PHONE_SERIAL\"");
+        std::fs::write(d.join("out").join(PLAN_FILE), other).unwrap();
+        assert!(f.install(false).unwrap().ok);
+        assert_eq!(
+            std::fs::read_to_string(d.join("osfact.serial")).unwrap(),
+            "SER1\n"
+        );
     }
 
     #[test]

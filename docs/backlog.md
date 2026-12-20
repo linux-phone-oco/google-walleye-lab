@@ -19966,10 +19966,10 @@ Rank
 ### slot-fallback-on-the-pixel-2 sets WALLEYE_SERIAL from device.toml [fastboot] serial itself, and the host test's stand-in osfact refuses an install without it
 
 Status
-: open
+: done
 
 Note
-: From keeper run 39 (#1960): try 1 stopped at step 7 with nothing written ('osfact: install now needs the device's serial in $WALLEYE_SERIAL'); the keeper set it by hand for try 2. The one command was not yet one.
+: DONE 2026-12-20 (walleye builder): the procedure's osfact call (procedures/steps/src/slot_fallback.rs, install) sets the variable the plan names in [install] serial_env from device.toml [fastboot] serial, for the dry run and the install, over whatever the caller's environment holds; a plan naming no serial_env or a device.toml with no serial stops at check 2, before the phone is touched. Proof: cargo test --locked slot_fallback failed first (17 of 18, the walk stopped at the install with run 39's own line 'osfact: install now needs the device's serial in $WALLEYE_SERIAL', printed by the stand-in from the captured fixtures/slot-fallback-run39-try1-install-refused.txt), then 19 of 19 with WALLEYE_SERIAL unset and with it set to a wrong value; the stand-in reads the variable's name from the plan as osfact does, and a plan naming another variable gets the serial there. bin/attended run slot-fallback-on-the-pixel-2 --dry-run names the source at step 7; bin/attended check passes. Not run on the phone: the next keeper run of the procedure shows it with the variable unset. From keeper run 39 (#1960).
 
 About
 : walleye-bootimage

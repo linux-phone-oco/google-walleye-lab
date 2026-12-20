@@ -34,7 +34,7 @@ fn main() {
     step("the slot Android runs from is read by adb", f.androids_slot_is_read());
     check_from("in the bootloader the slots' flags are kept, and Android's slot is current, successful and bootable: it is what the phone falls back to", "research:step-2-run-38-root-boots", f.the_flags_are_read_before());
     step("the phone goes back to Android, where osfact starts", f.android_runs_again());
-    step("osfact writes the spare slot, makes it active, starts it, hears the image answer - and stays", f.osfact_starts_the_other_slot_and_stays());
+    step("osfact, given the phone's serial from device.toml [fastboot] serial in the variable the plan names (serial_env), writes the spare slot, makes it active, starts it, hears the image answer - and stays", f.osfact_starts_the_other_slot_and_stays());
     check_from("nothing is sent: Android answers by itself within the bound of the slot's tries", "research:walleye-stage2-run4-stops-at-step-21-no-ssh-from-slot-a", f.android_answers_by_itself());
     check_from("Android runs from the slot it ran from before, its boot complete", "research:step-2-run-38-root-boots", f.android_runs_from_its_own_slot());
     step("the slots' flags are read in the bootloader after, and the phone is back on Android", f.the_flags_are_read_after());

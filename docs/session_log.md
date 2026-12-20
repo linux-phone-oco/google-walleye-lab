@@ -14752,3 +14752,24 @@ Considered
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-20-slot-fallback-sets-its-serial"></a>
+### The slot fall-back gives osfact the phone's serial itself
+
+Entry date
+: 2026-12-20
+
+Done
+: Item walleye-slot-fallback-sets-its-serial, on the lab, no phone touched. slot_fallback.rs's install sets the plan's serial_env variable from device.toml [fastboot] serial on every osfact call; the host test's stand-in osfact now refuses an install without it, with the text osfact printed on run 39's try 1 (kept as fixtures/slot-fallback-run39-try1-install-refused.txt, equal to the keeper's install.log.txt). Seen failing first (17 of 18), then 19 of 19; the crate's 715 tests, fmt, clippy and bin/attended check pass; the dry run's step 7 names the serial's source; device.toml's serial_env comment says who reads it now. Programmer review: no blocking finding; its two points taken (the stand-in reads the variable's name from the plan and a plan naming another variable is tested; serial_env_of private).
+
+Considered
+: Checked with the pinned osfact 0.42.0: its dry run of step 2's plan prints the same lines with the variable unset or set, so setting it for the dry run too cannot move the reviewed dry run. No other program in this repository asks osfact for a real install (walleye-enter-qemu, walleye-proven-image and tests/host are dry runs). Not known yet: the procedure on the phone with the variable unset - the next keeper run of it shows that.
+
+Rejected
+: Setting the variable only for the real install: a lab with no serial would then stop at step 7, after the bootloader was entered, instead of at check 2. Hard-coding WALLEYE_SERIAL: the name is device.toml's, carried by the plan.
+
+About
+: walleye-bootimage
