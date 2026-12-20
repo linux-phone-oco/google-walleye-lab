@@ -14957,3 +14957,23 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-20-walleye-builder-tqftpserv-eb4b9a0-and-whole"></a>
+### walleye-builder: tqftpserv eb4b9a0 and whole daemon logs in the modem image
+
+Entry date
+: 2026-12-20
+
+Done
+: Item walleye-modem-image-whole-logs-tqftp (decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs; research modem-logs-whole-built). Look-around first, from source: tqftpserv eb4b9a0 moved /readwrite to /var/lib/tqftpserv (no such folder in the ramdisk, mkdir without parents) and changed its log words; none of the four daemons prints two stdout lines without a modem and qrtr-ns prints to stderr only, so the item's proof as worded ('its second stdout line') cannot be drawn from the daemons on a host. Built: build/modem-tools.nix takes tqftpserv at eb4b9a0 with /readwrite kept at /tmp/tqftpserv, links one object (build/modem-tools-stdout-line-buffered.c) into rmtfs, qrtr-ns, tqftpserv and diag-router that sets stdout line-buffered before main and carries a probe, and patches diag-router to print each aio result below 0. The check first, failing: tools/walleye-modem-logs-whole (Rust, argenv) failed on main's daemons (no probe), then passed on the new ones - both lines in the file while the program runs, and with the probe's libc-default mode the first line only, musl's fault reproduced on each file. build/build-modem-ramdisk.sh runs it on the files it packs; CI runs its 12 tests. Ramdisk c8fe7f71 packed twice equal (33 checks), image modem-defconfig cf372406 swapped twice equal (25 checks, MODULES=1 STUBBED=1), kernel blob byte-equal to the image before, firmware tar 9073e47e unchanged; the image before is kept as boot-modem-defconfig.img.02be1bdc.
+From the programmer review: the libc-default control could pass with nothing measured (a program with no probe that merely ran), so the probe now says 'ready' past stdio and no reading is good without it; only the two exact values are a probe (an empty or other value used to stop the program before main); a line counts only with its newline; the stdout file is made new, and a program's first stderr line is in its FAIL line. The tools were rebuilt after it (the first build's sums are not the recorded ones).
+Not known yet: what the modem's first boot does with the image (walleye-modem-run-with-diag-router, waits on a new go); whether the modem asks a wsize above 1 (eb4b9a0 prints a WRQ's options nowhere). Follow-up filed: walleye-modem-tqftpserv-clean-reads-the-new-words. The failing-first run left the lab host's qrtr module loaded.
+
+Rejected
+: A setvbuf patch in each daemon's main: four patches to carry across source bumps and no way to prove each on the built file; one linked object with a probe does both. A line-buffering wrapper (a pty): static files take no preload, and a pty needs devpts and adds carriage returns. Running the daemons to their own second stdout line on the host: needs a modem's requests (and qrtr-ns has no stdout). modem-up making /var/lib/tqftpserv: the item keeps modem-up unchanged and the reads look in /tmp/tqftpserv. tqftpserv -d: modem-up unchanged, and it prints no WRQ options either. Renewing modem-tqftpserv-clean.sh for the new words now: no text the phone printed yet.
+
+About
+: modem-calls

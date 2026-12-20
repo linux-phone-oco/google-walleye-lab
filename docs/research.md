@@ -12831,3 +12831,31 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself/
+
+
+<a id="modem-logs-whole-built"></a>
+### modem-logs-whole-built
+
+Date
+: 2026-12-20
+
+Brief
+: Modem tools rebuilt: tqftpserv eb4b9a0 (readwrite kept at /tmp/tqftpserv), four daemons line-buffered and proven per file, image modem-defconfig cf372406; tqftpserv's log words changed
+
+Question
+: Does the modem image build with tqftpserv eb4b9a0 and whole daemon logs, and how is a whole log proven on the host?
+
+Found
+: Built and measured on the lab host, nothing on the phone. Files: research/modem-calls/2026-12-20-modem-tools-logs-whole/ (before.txt, after.txt: the check's own output on main's daemons and on the new ones).
+1. THE FAULT REPRODUCED ON THE BUILT FILES (measured): each of the four new daemons, run under qemu-aarch64 (build/qemu.nix) with stdout in a file and WALLEYE_STDOUT_PROBE=libc-default, leaves line 1 in the file and holds line 2 back while it runs (the probe then says ready past stdio, so the reading is of a probe at its wait) - musl's first line at once, the rest block-buffered, as research modem-diag-packet-read (3) read it from run 40's logs. With WALLEYE_STDOUT_PROBE=line-buffered (the state the image runs in: setvbuf(stdout, NULL, _IOLBF, 0) in a constructor) both lines are in the file while it runs. Main's daemons (rmtfs 6d8bbdc0, qrtr-ns f13efba7, tqftpserv dfdabc5a, diag-router e137ce00, rebuilt from main to the recorded sums) fail the check: no probe line, and their own first stderr line is in the FAIL line.
+2. WHAT THE CHECK DOES NOT READ: the daemons' own lines. None prints two stdout lines without a modem: rmtfs stops at /dev/qcom_rmtfs_mem1 (sharedmem.c), tqftpserv prints on a request only, diag-router on a peripheral's packets, and qrtr-ns prints to stderr only (qrtr lib/logging.c: fprintf(stderr)) - its log was never cut. So the proof is of the stream's state in each built file, by a probe in the linked object; the daemons' own whole lines are the phone run's to show.
+3. TQFTPSERV eb4b9a0 AGAINST THE PIN 408ca1ed (read from source, git diff of linux-msm/tqftpserv): (a) /readwrite moved from /tmp/tqftpserv to /var/lib/tqftpserv, made by a mkdir without parents - the ramdisk has no /var/lib, so every /readwrite request would have been refused; the build substitutes it back to /tmp/tqftpserv (strings of the built file: /tmp/tqftpserv, no /var/lib). (b) it now also serves /readonly/vendor/firmware/ and /readonly/vendor/firmware_mnt/image/, the prefix the pin refused for wlanmdsp.mbn. (c) its log words changed: no '[TQFTP]' prefix; a write is 'FILE opened for writing from N:P', a read 'FILE opened for reading from N:P', 'Reader received end of transfer from N:P'; errors go to stderr. A WRQ's options (wsize) are printed nowhere, not even with -d; -d (not set by modem-up) adds per-block lines. tests/host/modem-tqftpserv-clean.sh reads the old words and skips on a new log.
+4. BUILT: tqftpserv 1560073e, rmtfs 17dae031, qrtr-ns 2f67d56c, qrtr-lookup 5c59975a (links the object too), diag-router 3b3c667e (carries 'aio %s on fd %d failed'), qmicli unchanged acd5b8b5. Ramdisk c8fe7f71 packed twice equal (33 checks); image modem-defconfig cf372406 swapped twice equal, 25 checks of build/build-modem-image.sh (MODULES=1 STUBBED=1); its kernel blob is byte-equal to the image before (02be1bdc), firmware tar unchanged 9073e47e, the three modules taken from the image before.
+5. A SIDE EFFECT ON THE LAB HOST: running main's daemons under qemu-aarch64 (the failing-first run: they have no probe, so their main ran - tqftpserv stayed up until ended, qrtr-ns was refused its bind) opened AF_QIPCRTR sockets, and the host's qrtr module is loaded since (lsmod: none before, one after). The new files never reach main under the probe, so the check itself opens none.
+NOT KNOWN YET: what the modem's first boot does with this image; whether walleye's modem asks a wsize above 1.
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-20-modem-tools-logs-whole/

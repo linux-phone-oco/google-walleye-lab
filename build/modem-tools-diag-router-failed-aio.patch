@@ -1,0 +1,18 @@
+Print every failed aio result (item walleye-modem-image-whole-logs-tqftp, research modem-diag-packet-read, 3):
+the completion never looked at a result below 0, so whether diag-router's writes reached the modem was not measured.
+To stderr, which is unbuffered; -EAGAIN included, since its mbuf stays pending.
+
+--- a/router/watch.c
++++ b/router/watch.c
+@@ -403,6 +403,11 @@
+ 			if (iocb->aio_fildes == w->fd) {
+ 				assert(w->pending_aio);
+ 
++				if (ev[i].res < 0)
++					fprintf(stderr, "aio %s on fd %d failed: %lld (%s)\n",
++						w->is_write ? "write" : "read", w->fd,
++						(long long)ev[i].res, strerror(-ev[i].res));
++
+ 				if (ev[i].res == -EAGAIN)
+ 					continue;
+ 

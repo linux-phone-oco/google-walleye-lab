@@ -1,0 +1,11 @@
+# walleye-modem-logs-whole on this change's daemons (rmtfs 17dae031, qrtr-ns 2f67d56c, tqftpserv 1560073e, diag-router 3b3c667e, ), under qemu-aarch64 of build/qemu.nix, lab host, 2026-12-20
+ok   rmtfs line-buffered: both probe lines in the file while it ran, the probe at its wait
+ok   rmtfs libc-default: the first probe line only in the file while it ran, the probe at its wait
+ok   qrtr-ns line-buffered: both probe lines in the file while it ran, the probe at its wait
+ok   qrtr-ns libc-default: the first probe line only in the file while it ran, the probe at its wait
+ok   tqftpserv line-buffered: both probe lines in the file while it ran, the probe at its wait
+ok   tqftpserv libc-default: the first probe line only in the file while it ran, the probe at its wait
+ok   diag-router line-buffered: both probe lines in the file while it ran, the probe at its wait
+ok   diag-router libc-default: the first probe line only in the file while it ran, the probe at its wait
+pass walleye-modem-logs-whole host every daemon's stdout file held both probe lines while it ran, and not the second without the line buffering
+exit 0
