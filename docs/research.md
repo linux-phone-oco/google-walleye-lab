@@ -12761,3 +12761,22 @@ Sources
 
 About
 : walleye-ufs-match-android-z
+
+
+<a id="modem-diag-router-run"></a>
+### modem-diag-router-run
+
+Date
+: 2026-12-20
+
+Brief
+: Run modem-boot-20261220-142459 with diag-router: outcome 2 - DOG_HB stays (43 s, 85 s) while diag-router runs and the AP serves QRTR 4097; it logged 'unsupported control packet: 28'
+
+Question
+: With diag-router started before the modem (image 02be1bdc, ramdisk 04cc37c1), does the modem's DOG_HB end - and if not, did diag-router see the modem?
+
+Found
+: MEASURED, keeper run of 2026-12-20 14:24-14:30, bin/attended run modem-boot-on-the-pixel-2, 26 of 26 steps pass, image [images.modem-defconfig] sha256 02be1bdc (checked before the boot), RAM boot only, nothing flashed; files in ~/lab-material/walleye/modem-boot-20261220-142459 (verdict.txt, read.txt, dmesg.txt, daemon-logs.txt, modem-up.txt). Verdict: remoteproc modem CRASHED, read at 90 s of the 180 s. dmesg: modem up 27.23 s, 'fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x7b057510' at 43.26 s (16 s after up, as before); recovered, up again 44.66 s, the same DOG_HB (same task 0x7b057510) at 84.67 s - 40 s after the second up, not 16. Two fatal lines in the read. diag-router: runs at the read (---daemons: qrtr-ns, diag-router, tqftpserv, rmtfs all run), so not outcome 4. Its whole log, three lines: 'cannot open device folder /dev/ffs-diag: No such file or directory'; '[modem] mask: FEATURE_MASK_SUPPORT DIAG_MASTER_SETS_COMMON_MASK LOG_ON_DEMAND REQ_RSP APPS_HDLC_ENCODE STM PERIPHERAL-BUFFERING MASK-CENTERALIZATION SOCKETS (0x6ef7)'; '[modem] unsupported control packet: 28'. So the modem connected to it over QRTR and sent its feature mask: the firmware's diag IS on QRTR, not outcome 3. qrtr-lookup: 24 services; service 4097 served on node 1 (the AP) 18 times - MODEM, LPASS, WCNSS, SENSORS, CDSP, WDSP, each CNTL/DATA/DCI; also node 0: 66 service registry notification, 43 subsystem control; node 1: 14 rmtfs, 49 IPA control, 4096 TFTP, 64 service registry locator. No NAS 3, WDS 1, voice 9, no services 2 and 21 (modem-up-check: modem-qrtr-services fail). tqftpserv: 'failed to open mcfg.tmp', ota_firewall/ruleset now read ('END OF TRANSFER') and written - no longer refused - and mcfg.tmp read/written in a loop as in run 11. mmcli -L: No modems were found; qmicli ids: an error (1 line, kept private). Way back: fastboot reboot, Android after 30 s; card (6 disks, system_a), boot chain and both slots' flags equal before and after. This is the go's outcome 2: diag-router serves over QRTR and the firmware wants more. NOT KNOWN YET (not measured): what control packet 28 is and whether leaving it unanswered starves the task; whether the absent /dev/ffs-diag matters; why the second DOG_HB took 40 s; which task 0x7b057510 is. INFERRED only: the longer second interval may be diag-router already connected at the second start.
+
+About
+: modem-calls

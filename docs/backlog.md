@@ -20137,6 +20137,31 @@ Rank
 : 9
 
 
+<a id="walleye-slot-fallback-takes-the-hand-over-false-plan"></a>
+### slot-fallback-on-the-pixel-2 takes osfact's plan with a start step hand_over = false, instead of stripping step 2's plan of its hand-over tables
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-14 (lab-tools #811, osfact 0.42.0 #812, docs #1360; pin #1962): after set_active osfact says slot-retry-count, unbootable and successful; a start step with hand_over = false starts the slot and sends nothing. 2026-12-20 (walleye-builder, research fallback-on-the-pin): not built - a real pack of device.toml with hand_over = false on its start step is refused ([install.partition_root] is declared: the step list is step 2's), so the plan the proof asks cannot be packed from this lab's one device.toml; raised as a gap in osfact's model. Also seen: on the pin the procedure stops at its dry-run gate (osfact 0.42.0's dry run has one line more than the reviewed text), before the phone is touched - the fall-back cannot be run again until this item or a renewed reviewed text lands. Not waiting: reading the retry count from osfact's install log in place of the declared tries (it needs the renewed dry run too). Unblocked 2026-12-20: osfact 0.43.0 (lab-tools #817, release #818, docs item osfact-packs-a-start-left-to-itself) packs step 2's hand-over and a start left to itself from one declaration; walleye's pin is 0.43.0 (#1983). The fall-back's reviewed dry run was renewed meanwhile (#1975) and held on 0.43.0. How, from orchestration 2026-12-20 (decision 2026-12-20-osfact-a-device-s-second-install-its-start-left, docs base): device.toml's start step takes also_left_to_itself = true, and osfact pack then writes OUT/install-steps-left-to-itself.toml beside install-steps.toml; lpoco-manifest 0.65.8 carries the schema (if the lab's pin is older, ask orchestration for the bump). Pins now: lpoco-bringup 0.61.0, lpoco-lab 0.61.0, lpoco-attended 0.47.41 (#1985-#1989).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-14
+
+Needs
+: build
+
+Proof
+: the procedure's host test fails first on today's stripped plan, then passes on install-steps-left-to-itself.toml packed from device.toml's start step (also_left_to_itself = true); the dry run lists the start with no hand-over; the retry count osfact now says after set_active replaces the declared tries
+
+Rank
+: 9
+
+
 <a id="walleye-modem-run-with-diag-router"></a>
 ### One modem run with diag-router: remoteproc up past 120 s with no DOG_HB; qrtr-lookup read for service 4097 on the AP, diag-router's and tqftpserv's logs kept
 
@@ -20144,10 +20169,10 @@ Status
 : open
 
 Note
-: RAM-booted modem image only, nothing flashed, the way back measured as every modem run. If DOG_HB stays: the run's logs say whether diag-router saw the modem (QRTR 4097 or no peripheral: then rpmsg DIAG channels, RPMSG_CHAR + udev), and research reads it before the tqftpserv bump (past b3f1bf4) and ADSP/SLPI-first.
+: RUN MADE 2026-12-20 (walleye-keeper, research modem-diag-router-run, run modem-boot-20261220-142459, image 02be1bdc as the go named): outcome 2 - DOG_HB stays (43 s and 85 s), diag-router runs, the AP serves QRTR 4097, diag-router got the modem's feature mask and logged 'unsupported control packet: 28'; ota_firewall/ruleset is no longer refused. The proof did not pass; the go (walleye coordinator 2026-12-20) is used by this run. Next is the coordinator's: research reads the logs (control packet 28, /dev/ffs-diag absent, the 40 s second interval) before the tqftpserv bump and ADSP/SLPI-first; no further run of this item without a new go.
 
-Blocked by
-: walleye-modem-diag-router-in-image
+Waits
+: research: read run modem-boot-20261220-142459's logs (research modem-diag-router-run) before any next modem run
 
 About
 : modem-calls
@@ -20160,31 +20185,6 @@ Needs
 
 Proof
 : the modem run's verdict (it says CRASHED today, run modem-boot-20261201-205923) passes: no 'fatal error received' line in a dmesg read after 120 s
-
-Rank
-: 9
-
-
-<a id="walleye-slot-fallback-takes-the-hand-over-false-plan"></a>
-### slot-fallback-on-the-pixel-2 takes osfact's plan with a start step hand_over = false, instead of stripping step 2's plan of its hand-over tables
-
-Status
-: open
-
-Note
-: From orchestration 2026-12-14 (lab-tools #811, osfact 0.42.0 #812, docs #1360; pin #1962): after set_active osfact says slot-retry-count, unbootable and successful; a start step with hand_over = false starts the slot and sends nothing. 2026-12-20 (walleye-builder, research fallback-on-the-pin): not built - a real pack of device.toml with hand_over = false on its start step is refused ([install.partition_root] is declared: the step list is step 2's), so the plan the proof asks cannot be packed from this lab's one device.toml; raised as a gap in osfact's model. Also seen: on the pin the procedure stops at its dry-run gate (osfact 0.42.0's dry run has one line more than the reviewed text), before the phone is touched - the fall-back cannot be run again until this item or a renewed reviewed text lands. Not waiting: reading the retry count from osfact's install log in place of the declared tries (it needs the renewed dry run too). Unblocked 2026-12-20: osfact 0.43.0 (lab-tools #817, release #818, docs item osfact-packs-a-start-left-to-itself) packs step 2's hand-over and a start left to itself from one declaration; walleye's pin is 0.43.0 (#1983). The fall-back's reviewed dry run was renewed meanwhile (#1975) and held on 0.43.0.
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-14
-
-Needs
-: build
-
-Proof
-: the procedure's host test fails first on today's stripped plan, then passes on a plan packed from device.toml's start left to itself (hand_over = false); the dry run lists the start with no hand-over; the retry count osfact now says after set_active replaces the declared tries
 
 Rank
 : 9

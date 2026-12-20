@@ -14897,3 +14897,21 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-20-1435-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-20
+
+Done
+: walleye-keeper run 40, item walleye-modem-run-with-diag-router (ready, no witness): bin/attended run modem-boot-on-the-pixel-2, 26 of 26 steps, image 02be1bdc checked before the boot, RAM boot only. Outcome 2 of the go: DOG_HB stays (43 s, 85 s) while diag-router runs and the AP serves QRTR 4097 - research modem-diag-router-run; the item stays open, waiting on research; step modem-seen claimed failing. Phone now: Android slot b, stock kept, adb device; way back by fastboot reboot in 30 s; card, boot chain and both slots' flags equal before and after; slot a as run 39 left it (unmarked). Suite not read on Android: no login. Nothing of the keeper's left running.
+
+Considered
+: next: the coordinator's - research reads the run's logs (diag-router's 'unsupported control packet: 28', /dev/ffs-diag absent, the second DOG_HB 40 s after up instead of 16) before the tqftpserv bump and ADSP/SLPI-first. Ready after this: walleye-root-dnsmasq-serves-a-lease, which rides the next keeper root run (not a run of its own). Seen: the keeper brief's start has no line for the images link - bin/attended's dry run made build/images itself, and ~/Projects/walleye-build/walleye-build is a link to itself left on 2026-11-26 by an ln into the existing link.
+
+About
+: modem-calls
