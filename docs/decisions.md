@@ -6181,3 +6181,59 @@ Rejected
 
 About
 : walleye-bootimage
+
+
+<a id="2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check"></a>
+### 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check
+
+Date
+: 2026-12-20
+
+Brief
+: Walleye's charger stays built in (way A): no kernel change; a root part carries charger-online on the newest proven root and one keeper run reads it
+
+Decision
+: Way A of research charger-built-in. The proven kernels keep CHARGER_QCOM_SMB2 and QCOM_SPMI_RRADC =y (build/walleye.config lines 29-30). Item walleye-charger-defconfig-topic is dropped; new item walleye-charger-online-on-the-proven-root carries tests/health/base/charger-online.sh (its stale comment corrected) in a root part on the newest proven image, and a keeper run then reads whether pmi8998-charger appears. topic/walleye-charger-defconfig (443eac32cb60) stays out of every list; its upstream-item draft walleye-charger-defconfig stays a draft, for when the fragment's =y lines retire with the parts-into-topics work.
+
+Why
+: Read by walleye's builder 2026-12-20 (#1978): every proven kernel 1-4 builds both drivers in, from each built kernel.config (sum-checked) and proven-4's System.map (smb_probe, rradc_probe); the 2026-12-03 research read only the fork's defconfig. So charger-online does not wait on the kernel's config, and what is not known yet is whether the charger probes on a proven kernel - a root check answers that with no kernel change. Way B would move [layer.kernel]'s tag, after which tools/walleye-proven-image refuses proven-4-lease, the image of step 2 and of the slot fall-back, our way back to Android.
+
+Rejected
+: Way B (retire the two =y lines for the topic, proven/5 with qcom_smbx.ko and qcom-spmi-rradc.ko in the ramdisk): it spends a new proven tag and the way back's image to answer a question the root check answers first; it stays the path for when the fragment retires as a whole.
+
+About
+: walleye-bootimage
+
+Research
+: charger-built-in
+
+
+<a id="2026-12-20-walleye-modem-diag-router-first"></a>
+### 2026-12-20-walleye-modem-diag-router-first
+
+Date
+: 2026-12-20
+
+Brief
+: walleye's modem gets a DIAG server first: diag-router started before the remoteproc in the modem image; neither UFS nor a userspace pd-mapper comes before it
+
+Decision
+: The next modem step is diag-router (linux-msm/diag, static, by build/modem-tools.nix) in the modem image, started by modem-up before rmtfs starts the remoteproc; one run decides it: remoteproc up past 120 s with no DOG_HB. In the same image modem-up makes /tmp/tqftpserv/ota_firewall/ruleset (empty) before tqftpserv, as stock keeps it on /persist. If the fault stays: read which transport diag wants (rpmsg DIAG channels: RPMSG_CHAR + udev), then tqftpserv past b3f1bf4, then ADSP and SLPI up before the modem as stock does. The order question is answered: neither UFS first nor pd-mapper first.
+
+Why
+: Three independent msm8998 sources name the same line and the same cure (Bjorn Andersson 2019; msm8998-mainline issues 15, 28; pmaports' SoC package), and the sibling Pixel 2 XL measured it. Our own runs rule out ModemManager, IPA and wlanmdsp; run 22's qrtr-lookup shows the kernel pd-mapper serving (64 on node 1) and no DIAG service on the AP; the phone has no fsg_oem partition and the ramdisk already holds its four modem partitions. One package and one run settle the biggest unknown; nothing is copied off or written to the phone.
+
+Rejected
+: UFS read-only on the base first: the four partitions rmtfs needs are already served whole from the ramdisk and fsg_oem exists on no partition, so UFS adds nothing to this proof and waits on the author's stage go. A userspace pd-mapper first: the kernel's already answered in run 22. Patching rmtfs to answer fsg_oem: nothing on the phone to serve, others run with the same rejects. IPA before the modem: measured both ways here and on taimen, same cadence. tqftpserv bump first: no source ties the mcfg.tmp loop to DOG_HB; kept as the second step. ADSP/SLPI before the modem first: Bjorn had ADSP up and still starved; kept as the third. Remoteproc coredump to name the task: far more work than one run with diag-router.
+
+About
+: modem-calls
+
+Research
+: modem-dog-hb-needs-diag
+
+Scope
+: walleye lane: its builders, its keeper
+
+Tracked by
+: walleye-modem-diag-router-in-image

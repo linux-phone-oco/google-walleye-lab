@@ -2255,3 +2255,161 @@ By
 
 Takes
 : a device on qcom_smmu_client_of_match gets IOMMU_DOMAIN_IDENTITY as default; sdm845-mdss and sdm670-mdss are on it, msm8998-mdss is not
+
+
+<a id="lkml-bjorn-msm8998-diag-2019"></a>
+### Re: [PATCH v2 5/5] arm64: dts: qcom: msm8998: Add ADSP, MPSS and SLPI nodes
+
+Url
+: https://lkml.iu.edu/hypermail/linux/kernel/1912.2/07636.html
+
+Author
+: Bjorn Andersson
+
+Year
+: 2019
+
+Takes
+: On msm8998 the same dog_hb.c:266 starvation, repeatedly; 'this version of the modem firmware requires diag to be present. So after launching diag-router the modem is up and running'
+
+
+<a id="msm8998-mainline-issue-15"></a>
+### msm8998-mainline/linux issue 15: modem DOG_HB starvation (OnePlus 5/5T, 5.17.1, IPA bound)
+
+Url
+: https://gitlab.com/msm8998-mainline/linux/-/work_items/15
+
+Author
+: deathmist
+
+Year
+: 2022
+
+Takes
+: now up at 19.5 s, fatal at 35.5 s, again 16.04 s after the second up; the task address differs each crash
+
+
+<a id="msm8998-mainline-issue-28"></a>
+### msm8998-mainline/linux issue 28: modem keeps crashing unless diag-router is run
+
+Url
+: https://gitlab.com/msm8998-mainline/linux/-/issues/28
+
+Author
+: deathmist
+
+Year
+: 2022
+
+Takes
+: 'the modem firmware still keeps crashing unless diag-router is ran'; the QDSS clock did not help
+
+
+<a id="porthole-pmaports-taimen-modem-bringup"></a>
+### porthole-dev/pmaports @0d62af2: device-google-taimen/taimen-modem-bringup, soc-qcom-msm8998 post-install, modem/qcom-diag
+
+Url
+: https://github.com/porthole-dev/pmaports
+
+Year
+: 2026
+
+By
+: Pixel 2 XL (taimen), walleye's sibling
+
+Takes
+: 'diag-router drains the DIAG QRTR channel. Without it the modem's diag task starves and dog_hb kills the WLAN PD every ~19 s'; IPA order measured both ways 2026-07-28, same cadence; ota_firewall/ruleset made on tmpfs each boot; diag-router before rmtfs; linux-msm/diag pinned at 29277ef
+
+
+<a id="linux-msm-diag"></a>
+### linux-msm/diag: diag-router (router/peripheral-qrtr.c publishes QRTR service 4097; peripheral-rpmsg.c for DIAG rpmsg channels)
+
+Url
+: https://github.com/linux-msm/diag
+
+Takes
+: the DIAG server on the AP; at 29277ef it serves over QRTR service 4097 and over rpmsg (through libudev)
+
+
+<a id="aosp-wahoo-init-hardware-rc"></a>
+### AOSP device/google/wahoo android11-release: init.hardware.rc, init.qcom.devstart.sh, init.qcom.ipastart.sh, sepolicy
+
+Url
+: https://android.googlesource.com/device/google/wahoo/+/refs/heads/android11-release/
+
+By
+: Google
+
+Takes
+: stock order: qseecomd, ADSP and SLPI booted on late-fs, time_daemon, IPA firmware by 'echo 1 > /dev/ipa', then class core per_mgr, rmt_storage, tftp_server, pd_mapper; file_contexts name only fsc, fsg, modemst1/2 as modem storage
+
+
+<a id="walleye-stock-vendor-dump-rfs"></a>
+### google_walleye_dump (RP1A.201005.004.A1): vendor/rfs/msm/mpss symlinks
+
+Url
+: https://github.com/leddaz-dump-stash/google_walleye_dump
+
+Takes
+: readwrite -> /persist/rfs/msm/mpss, shared -> /persist/rfs/shared, hlos -> /persist/hlos_rfs/shared, ramdumps -> /data/vendor/tombstones/rfs/modem
+
+
+<a id="tqftpserv-issue-38"></a>
+### linux-msm/tqftpserv issue 38: writes shorter than blksize not handled, modem crash (qcm6490); commit b3f1bf4 2026-09-15 echoes zero tsize/seek in OACK
+
+Url
+: https://github.com/linux-msm/tqftpserv/issues/38
+
+Year
+: 2026
+
+Takes
+: our pin 408ca1ed (2025-08-01) predates both
+
+
+<a id="ath10k-list-2024-fsg-oem"></a>
+### ath10k list 2024-03: rmtfs 'request for unknown partition /boot/modem_fsg_oem_1, rejecting' on mainline
+
+Url
+: https://lists.infradead.org/pipermail/ath10k/2024-March/015397.html
+
+Author
+: Marc Gonzalez
+
+Year
+: 2024
+
+Takes
+: others' mainline rmtfs rejects the same fsg_oem opens; board not confirmed as msm8998
+
+
+<a id="lore-ufs-qcom-gear-per-opp-v2"></a>
+### [PATCH v2 0/3] ufs-qcom: Add specified gear support for multi gear scaling
+
+Url
+: https://lore.kernel.org/all/20261202-b4-ufs-qcom-multi-gear-scaling-v2-0-e2fe4cbce19d@oss.qualcomm.com/
+
+Author
+: Giri Prasad Goriparthi (patch 1/3 by Ziqi Chen)
+
+Year
+: 2026
+
+Takes
+: v2 of the series and its replies: Konrad Dybcio (declaration order), Bjorn Andersson (sign-off chain), sashiko-bot
+
+
+<a id="lore-ufs-qcom-gear-per-opp-v3"></a>
+### [PATCH v3 0/3] ufs-qcom: Add specified gear support for multi gear scaling
+
+Url
+: https://lore.kernel.org/all/20261209-b4-ufs-qcom-multi-gear-scaling-v3-0-8811e1b91326@oss.qualcomm.com/
+
+Author
+: Giri Prasad Goriparthi (patch 1/3 by Ziqi Chen)
+
+Year
+: 2026
+
+Takes
+: the diff of ufs_qcom_freq_to_gear_speed (opp-level read as the HS gear), the hamoa and talos opp-level values, sashiko-bot's open findings on 1/3
