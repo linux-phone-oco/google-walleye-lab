@@ -14836,3 +14836,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-20-walleye-builder-charger-built-in"></a>
+### walleye-builder: the charger's drivers are already in the proven kernels
+
+Entry date
+: 2026-12-20
+
+Done
+: Item walleye-charger-defconfig-topic taken (first ready row). Cut topic/walleye-charger-defconfig on v7.3 (443eac32cb60: both symbols =m, placed by savedefconfig, pushed, read back by ls-remote) and its upstream-item row. Then read the built kernels before adding a list entry: proven-1 to proven-4 all have CHARGER_QCOM_SMB2=y and QCOM_SPMI_RRADC=y from walleye-without-rmi4.config, and proven-4's System.map holds both probes. Recorded as research charger-built-in with the captured lines; the item stays open, waiting on the coordinator's choice of way. No tag cut, no image built, no list or device.toml line changed.
+
+Considered
+: Going on to proven/5 with the two modules in the ramdisk: it would move [layer.kernel] tag off proven-4-lease's (step 2 and the slot fall-back name that image) for a kernel that already has the drivers.
+
+Rejected
+: Adding the topic to [lists.proven] as trying: tools/walleye-proven-image then fails proven-4 (a trying topic no image row names), and with the fragment's =y lines the entry would change no build. A config check 'failing on proven/2': it would pass there, the proof as written cannot be made.
+
+About
+: walleye-bootimage

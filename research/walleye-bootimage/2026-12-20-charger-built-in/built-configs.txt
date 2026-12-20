@@ -1,0 +1,22 @@
+# Captured 2026-12-20 on the lab host by walleye-builder: the charger and RRADC lines of each proven image's built kernel config (grep -n of WB/proven-N/kernel.config, WB = ~/Projects/walleye-build),
+# each file's sha256, and whether its SHA256SUMS line holds.
+## proven-1
+87f2d2d0bcf3491113c80ffa93318da8f61c58c41bf099f7291accb8ae940039  proven-1/kernel.config
+kernel.config: OK
+4750:CONFIG_CHARGER_QCOM_SMB2=y
+9985:CONFIG_QCOM_SPMI_RRADC=y
+## proven-2
+88d3277046b14d67306df20db40172bfe74ee45398a0a3a7cb4ff1957779eb75  proven-2/kernel.config
+kernel.config: OK
+4752:CONFIG_CHARGER_QCOM_SMB2=y
+9987:CONFIG_QCOM_SPMI_RRADC=y
+## proven-3
+c9fc6187f513c2dd774cb06a34fa5fb4d8e415a1a84a4292ccd074bf152bfba0  proven-3/kernel.config
+kernel.config: OK
+4752:CONFIG_CHARGER_QCOM_SMB2=y
+9987:CONFIG_QCOM_SPMI_RRADC=y
+## proven-4
+f240b7a72a5f2640b525dd08b966f40db8e03b2145bf802c0274f1d43ebc9400  proven-4/kernel.config
+kernel.config: OK
+4752:CONFIG_CHARGER_QCOM_SMB2=y
+9987:CONFIG_QCOM_SPMI_RRADC=y

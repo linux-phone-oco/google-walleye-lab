@@ -1,0 +1,9 @@
+# Captured 2026-12-20: the same two symbols in arm64 defconfig of each proven tag and of the topic (git grep -n in the kernel clone; a tag with no line under it names neither symbol), then what 'make ARCH=arm64 LLVM=1 defconfig' gives on the topic's tree.
+## int/walleye/proven/v7.3/2 34ea9c19e982
+## int/walleye/proven/v7.3/4 1beffe6e1dd8
+## topic/walleye-charger-defconfig 443eac32cb60
+arch/arm64/configs/defconfig:761:CONFIG_CHARGER_QCOM_SMB2=m
+arch/arm64/configs/defconfig:1701:CONFIG_QCOM_SPMI_RRADC=m
+## .config of make defconfig on topic/walleye-charger-defconfig (443eac32cb60)
+4736:CONFIG_CHARGER_QCOM_SMB2=m
+9970:CONFIG_QCOM_SPMI_RRADC=m

@@ -1,0 +1,5 @@
+# Captured 2026-12-20: the probe symbols of the two drivers in proven-4's System.map (sum-checked against its SHA256SUMS), and their compatible strings in the decompressed parts/kernel (90c13323). smb_probe is static in drivers/power/supply/qcom_smbx.c, rradc_probe in drivers/iio/adc/qcom-spmi-rradc.c (v7.3).
+ffff800080d8bbd4 t smb_probe
+ffff800080efce38 t rradc_probe
+qcom,pmi8998-charger
+qcom,pmi8998-rradc

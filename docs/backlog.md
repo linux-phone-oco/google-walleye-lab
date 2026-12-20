@@ -19260,7 +19260,10 @@ Status
 : open
 
 Note
-: Unblocked 2026-12-03 (orchestration, lab-tools #759; decision 2026-12-03-a-carried-topic-s-upstream-item-row-lives-where): lpoco-bringup 0.59.38 reads both bases - run kernel assemble/propose with --records docs:google-walleye-lab (or LPOCO_RECORDS). The lpoco-bringup pin moves to 0.59.38 by the mover's chore(deps) PR; if none is open, take the bump as the first commit and say so. From walleye's builder 2026-12-03 (#1849, research walleye-charger-fg-not-on-the-base-yet): v7.3's defconfig and proven/2 have neither symbol - they were only in the retired build/walleye.config. One 'arm64: defconfig: Enable ...' commit on its own topic (as topic/walleye-pm-wakelocks), proposed onto [lists.proven] with the q6afe topic in proven/3.
+: 2026-12-20 (builder, research charger-built-in): the premise does not hold - every proven kernel (1-4) builds both drivers IN (=y) through walleye-without-rmi4.config (build/walleye.config's lines 29-30), read from each built kernel.config and proven-4's System.map; only the fork's defconfig names neither symbol. So the proof's first clause (a config check failing on proven/2) cannot be made, and charger-online does not wait on the kernel's config. Made: topic/walleye-charger-defconfig 443eac32cb60 on v7.3 (one commit, both =m, pushed), upstream-item walleye-charger-defconfig (draft); in no list, no tag cut, no image built. Two ways, the coordinator's to choose: (A) no kernel change - a root part carries tests/health/base/charger-online.sh on the newest proven image's root and one keeper run reads whether pmi8998-charger appears (not known yet; walleye-try-c4 asks the same of the tps61099 supplier); (B) retire the fragment's two =y lines for the topic (parts-into-topics, as touch did): proven/5 with qcom_smbx.ko and qcom-spmi-rradc.ko in the ramdisk's module list - it moves [layer.kernel] tag, after which tools/walleye-proven-image refuses proven-4-lease (step 2, the slot fall-back), and a trying list entry needs its row in tests/host/proven-images.toml or proven-4's gate fails. Also wrong since: the comment in tests/health/base/charger-online.sh ('Fails on the proven kernel until its defconfig builds ...'). Before: unblocked 2026-12-03 (lab-tools #759, decision 2026-12-03-a-carried-topic-s-upstream-item-row-lives-where); from #1849, research walleye-charger-fg-not-on-the-base-yet (superseded in its point 1).
+
+Waits
+: the walleye coordinator's choice between the two ways in the note (research charger-built-in)
 
 About
 : walleye-bootimage
@@ -20088,3 +20091,28 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-enter-qemu-names-its-dry-run-by-record"></a>
+### tools/walleye-enter-qemu's comments name its dry-run capture by its record (2026-12-13-switch-root-foreground), not as 'the pinned osfact's'
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-20 (#1976): two comments in tools/walleye-enter-qemu call the 2026-12-13-switch-root-foreground dry run (osfact 0.41.2) 'the pinned osfact's'; the pin is 0.42.0 and the lines that tool judges did not change. Only the wording is behind. Take it with the dry-run renewals after the next osfact pin bump (osfact-packs-a-start-left-to-itself), when the capture is renewed or kept with its why; the pin bump itself is rhizoid's PR and edits no comments.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-20
+
+Needs
+: build
+
+Proof
+: the comments name the capture by its research id and say which osfact made it; walleye-version-words passes; the tool's tests pass unchanged
+
+Rank
+: 11
