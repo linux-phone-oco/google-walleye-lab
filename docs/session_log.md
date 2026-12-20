@@ -14915,3 +14915,24 @@ Considered
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-20-walleye-research-diag-packet-read"></a>
+### walleye-research: run 40's logs read
+
+Entry date
+: 2026-12-20
+
+Done
+: Read run modem-boot-20261220-142459 against diag-router's source, the stock kernel's GPL diag driver, tqftpserv's history and the kernel's qrtr name service; one read-only researcher for the web. Recorded research modem-diag-packet-read with six new sources, decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs, the build item walleye-modem-image-whole-logs-tqftp, the item walleye-qrtr-announce-after-recovery; walleye-modem-run-with-diag-router now waits on the build item.
+
+Considered
+: Whether the starving task is tftp's mcfg.tmp loop: inferred only, so the decision is one run that tells it apart from the rest. The flow's gap that let run 40 through: daemon logs never proven whole, and a verdict that counted boots after a recovery.
+
+Rejected
+: A handler for packet 28; diag over rpmsg; ADSP/SLPI first - each with its reason in the decision.
+
+About
+: modem-calls

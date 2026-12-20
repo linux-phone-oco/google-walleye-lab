@@ -12780,3 +12780,32 @@ Found
 
 About
 : modem-calls
+
+
+<a id="modem-diag-packet-read"></a>
+### modem-diag-packet-read
+
+Date
+: 2026-12-20
+
+Brief
+: Control packet 28 is defined nowhere and stock ignores it too; run 40's second boot was blind; both daemon logs are cut by stdout buffering; tqftpserv's pin predates the short-WRQ fix
+
+Question
+: What is diag-router's 'unsupported control packet: 28', and why does the DOG_HB stay while the AP serves QRTR 4097 (run modem-boot-20261220-142459)?
+
+Found
+: Read only, nothing on the phone: the run's files in ~/lab-material/walleye/modem-boot-20261220-142459, linux-msm/diag at 29277ef and at its head 23c12c1, the stock kernel's GPL diag driver at 52750b8f, tqftpserv at our pin 408ca1ed and at eb4b9a0, net/qrtr/ns.c.
+1. PACKET 28 (read from source): diag-router handles control ids 1, 8, 12, 27, 33 and skips any other with that warning, moving on to the next packet in the buffer (diag_cntl.c diag_cntl_recv) - nothing is dropped after it. The stock kernel defines ids 1-4, 8-20, 22-25, 27, 29-31: no 28, and its reader's default case only pr_debug's 'Control packet %d not supported'. msm-4.19 has no 28 either. diag's six commits after our pin touch dm, usb, unix and SoCCP, not the control ids. So stock Android ignores 28 exactly as diag-router does: it is not what starves the task. What 28 carries: not known yet - no public name; its hex dump was printed but never reached the log (3).
+2. THE SECOND BOOT WAS BLIND (measured from the run's own text): dmesg 44.660 s, 1.3 ms after the second 'now up': 'failed to announce new service' then 'failed while handling packet from 0:-2'. In ns.c that pair is announce_servers stopping at the first failed send while answering the modem's HELLO: the AP's servers were not all announced to the recovered modem. rmtfs.log has each of its six opens once, tqftpserv.log has server_check.txt once, diag-router has one mask line and one packet-28 line - one boot's worth for two boots. So the 40 s to the second DOG_HB is a modem that could not find rmtfs, tftp and DIAG, not diag-router 'already connected'; only a run's FIRST boot measures anything. Why the send failed: not known yet.
+3. THE DAEMON LOGS ARE CUT (measured + read): musl's stdout to a file writes its first line at once and block-buffers the rest. diag-router's log holds its first printf line and its stderr lines only - the hex dump of packet 28 and any 'Connecting CMD socket to N:P' line sat in the buffer. tqftpserv's log ends mid-line ('WRQ: /readwrite/mcfg.tmp' with no '(octet)'), 1110 bytes of stdout; run 11's is 2271. So 'mcfg.tmp written 9 times' (run 11) and '5 times' (here) count buffer flushes, not the loop: how long the loop runs is not known - it may run until the dog. diag-router also drops the result of every write to the modem unread (watch.c: aio completion never looks at res below 0), so that its replies reached the modem is not measured either.
+4. THE FIRST BOOT (measured): up 27.228 s, DOG_HB 43.264 s = 16.04 s, the same as every run without diag-router, with the modem connected to DIAG over QRTR and its feature mask answered. The visible thing left in that boot is the mcfg.tmp loop: RRQ (size query) - 'END OF TRANSFER' - WRQ, again and again.
+5. TQFTPSERV (read from source): our pin 408ca1ed is the merge that brought the write window (wsize); until 9ef11c0 (2026-04) a WRQ's last, short DATA block is written and ACKed only when block % wsize == 0 - with a negotiated wsize above 1 the modem's write never completes. Issue 38 is that fault with a modem crash on qcm6490. The pin does not print a WRQ's options, so whether walleye's modem asks wsize above 1 is not known yet; the default is 1, where the fault does not bite. INFERRED, not measured: the task that starves may be the one looping on mcfg.tmp. Current tqftpserv (eb4b9a0, v1.3+4) still block-buffers: its log_info prints to stdout and flushes stderr.
+6. OTHERS: pmaports runs the same diag commit, no arguments, before rmtfs; nobody reports 'unsupported control packet'. msm8998-mainline issue 15 (OnePlus 5, open) is the same dog_hb line 16 s after up with no fix recorded. Bjorn Andersson 2021: diag-router helps because the modem then keeps the debug clock on - mainline's mss node already names qdss; that rpmcc gives it on walleye is not measured.
+NOT KNOWN YET: what 28 is; which task 0x7b057510 is; whether diag-router's replies arrive; whether the mcfg.tmp loop ever ends; the wsize the modem asks; why the HELLO answer failed after recovery.
+
+Sources
+: linux-msm-diag,src-wahoo-44-diag,lineage-sm8250-diag-cntl,linux-msm-tqftpserv,tqftpserv-9ef11c0,tqftpserv-issue-38,linux-qrtr-ns,lkml-bjorn-2021-qdss,pmaports-qcom-diag,msm8998-mainline-issue-15,msm8998-mainline-issue-28
+
+About
+: modem-calls
