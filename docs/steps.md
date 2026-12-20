@@ -743,7 +743,7 @@ Updated
 ### Row 52
 
 Step
-: modem-seen
+: bt-pairs-carries-audio
 
 Status
 : open
@@ -755,7 +755,7 @@ Updated
 ### Row 53
 
 Step
-: bt-pairs-carries-audio
+: sensor-hub-stable
 
 Status
 : open
@@ -767,7 +767,7 @@ Updated
 ### Row 54
 
 Step
-: sensor-hub-stable
+: suspend-wakes-quiet
 
 Status
 : open
@@ -779,7 +779,7 @@ Updated
 ### Row 55
 
 Step
-: suspend-wakes-quiet
+: radios-survive-suspend
 
 Status
 : open
@@ -791,7 +791,7 @@ Updated
 ### Row 56
 
 Step
-: radios-survive-suspend
+: shell-runs-with-hardware
 
 Status
 : open
@@ -803,7 +803,7 @@ Updated
 ### Row 57
 
 Step
-: shell-runs-with-hardware
+: update-applies
 
 Status
 : open
@@ -815,7 +815,7 @@ Updated
 ### Row 58
 
 Step
-: update-applies
+: kernel-upgrade-keeps-steps
 
 Status
 : open
@@ -827,7 +827,7 @@ Updated
 ### Row 59
 
 Step
-: kernel-upgrade-keeps-steps
+: linux-runs
 
 Status
 : open
@@ -839,7 +839,7 @@ Updated
 ### Row 60
 
 Step
-: linux-runs
+: off-mode-charging
 
 Status
 : open
@@ -851,7 +851,7 @@ Updated
 ### Row 61
 
 Step
-: off-mode-charging
+: mic-hears-speaker
 
 Status
 : open
@@ -863,7 +863,7 @@ Updated
 ### Row 62
 
 Step
-: mic-hears-speaker
+: sim-ready
 
 Status
 : open
@@ -875,7 +875,7 @@ Updated
 ### Row 63
 
 Step
-: sim-ready
+: emergency-numbers-known
 
 Status
 : open
@@ -887,7 +887,7 @@ Updated
 ### Row 64
 
 Step
-: emergency-numbers-known
+: sensors-exposed
 
 Status
 : open
@@ -899,7 +899,7 @@ Updated
 ### Row 65
 
 Step
-: sensors-exposed
+: gnss-fix
 
 Status
 : open
@@ -911,7 +911,7 @@ Updated
 ### Row 66
 
 Step
-: gnss-fix
+: fingerprint-unlocks
 
 Status
 : open
@@ -923,7 +923,7 @@ Updated
 ### Row 67
 
 Step
-: fingerprint-unlocks
+: photo-taken
 
 Status
 : open
@@ -935,7 +935,7 @@ Updated
 ### Row 68
 
 Step
-: photo-taken
+: soc-floor-reached
 
 Status
 : open
@@ -947,7 +947,7 @@ Updated
 ### Row 69
 
 Step
-: soc-floor-reached
+: on-screen-keyboard
 
 Status
 : open
@@ -959,7 +959,7 @@ Updated
 ### Row 70
 
 Step
-: on-screen-keyboard
+: lock-and-unlock
 
 Status
 : open
@@ -971,7 +971,7 @@ Updated
 ### Row 71
 
 Step
-: lock-and-unlock
+: update-rolls-back
 
 Status
 : open
@@ -983,7 +983,7 @@ Updated
 ### Row 72
 
 Step
-: update-rolls-back
+: modem-registered
 
 Status
 : open
@@ -995,7 +995,7 @@ Updated
 ### Row 73
 
 Step
-: modem-registered
+: proximity-reads
 
 Status
 : open
@@ -1007,7 +1007,7 @@ Updated
 ### Row 74
 
 Step
-: proximity-reads
+: auto-rotate-follows
 
 Status
 : open
@@ -1019,7 +1019,7 @@ Updated
 ### Row 75
 
 Step
-: auto-rotate-follows
+: brightness-follows-light
 
 Status
 : open
@@ -1031,7 +1031,7 @@ Updated
 ### Row 76
 
 Step
-: brightness-follows-light
+: video-recorded
 
 Status
 : open
@@ -1043,7 +1043,7 @@ Updated
 ### Row 77
 
 Step
-: video-recorded
+: sensors-across-suspend
 
 Status
 : open
@@ -1055,7 +1055,7 @@ Updated
 ### Row 78
 
 Step
-: sensors-across-suspend
+: sms-both-ways
 
 Status
 : open
@@ -1067,7 +1067,7 @@ Updated
 ### Row 79
 
 Step
-: sms-both-ways
+: mobile-data
 
 Status
 : open
@@ -1079,7 +1079,7 @@ Updated
 ### Row 80
 
 Step
-: mobile-data
+: call-audio-path
 
 Status
 : open
@@ -1091,7 +1091,7 @@ Updated
 ### Row 81
 
 Step
-: call-audio-path
+: resume-without-stall
 
 Status
 : open
@@ -1103,7 +1103,7 @@ Updated
 ### Row 82
 
 Step
-: resume-without-stall
+: coprocessor-restart-recovers
 
 Status
 : open
@@ -1115,7 +1115,7 @@ Updated
 ### Row 83
 
 Step
-: coprocessor-restart-recovers
+: mms-both-ways
 
 Status
 : open
@@ -1127,7 +1127,7 @@ Updated
 ### Row 84
 
 Step
-: mms-both-ways
+: voice-call-both-ways
 
 Status
 : open
@@ -1139,7 +1139,7 @@ Updated
 ### Row 85
 
 Step
-: voice-call-both-ways
+: hotspot-shares-data
 
 Status
 : open
@@ -1151,7 +1151,7 @@ Updated
 ### Row 86
 
 Step
-: hotspot-shares-data
+: real-suspend-under-shell
 
 Status
 : open
@@ -1163,7 +1163,7 @@ Updated
 ### Row 87
 
 Step
-: real-suspend-under-shell
+: notifications-arrive
 
 Status
 : open
@@ -1175,7 +1175,7 @@ Updated
 ### Row 88
 
 Step
-: notifications-arrive
+: cycles-repeat-clean
 
 Status
 : open
@@ -1187,7 +1187,7 @@ Updated
 ### Row 89
 
 Step
-: cycles-repeat-clean
+: proximity-blanks-in-call
 
 Status
 : open
@@ -1199,7 +1199,7 @@ Updated
 ### Row 90
 
 Step
-: proximity-blanks-in-call
+: volte-call
 
 Status
 : open
@@ -1211,7 +1211,7 @@ Updated
 ### Row 91
 
 Step
-: volte-call
+: call-wakes-from-sleep
 
 Status
 : open
@@ -1223,7 +1223,7 @@ Updated
 ### Row 92
 
 Step
-: call-wakes-from-sleep
+: standby-current
 
 Status
 : open
@@ -1235,7 +1235,7 @@ Updated
 ### Row 93
 
 Step
-: standby-current
+: alarm-wakes-from-sleep
 
 Status
 : open
@@ -1247,7 +1247,7 @@ Updated
 ### Row 94
 
 Step
-: alarm-wakes-from-sleep
+: all-day-battery
 
 Status
 : open
@@ -1259,7 +1259,7 @@ Updated
 ### Row 95
 
 Step
-: all-day-battery
+: days-without-reboot
 
 Status
 : open
@@ -1271,7 +1271,7 @@ Updated
 ### Row 96
 
 Step
-: days-without-reboot
+: daily-usable-phone
 
 Status
 : open
@@ -1283,18 +1283,6 @@ Updated
 ### Row 97
 
 Step
-: daily-usable-phone
-
-Status
-: open
-
-Updated
-: 2026-11-18
-
-
-### Row 98
-
-Step
 : complete-phone
 
 Status
@@ -1304,7 +1292,7 @@ Updated
 : 2026-11-18
 
 
-### Row 99
+### Row 98
 
 Step
 : haptics-buzz
@@ -1328,7 +1316,7 @@ Updated
 : 2026-11-19
 
 
-### Row 100
+### Row 99
 
 Step
 : watchdog-way-back
@@ -1352,7 +1340,7 @@ Updated
 : 2026-11-19
 
 
-### Row 101
+### Row 100
 
 Step
 : display-any-order
@@ -1376,7 +1364,7 @@ Updated
 : 2026-11-23
 
 
-### Row 102
+### Row 101
 
 Step
 : storage-full-speed
@@ -1400,7 +1388,7 @@ Updated
 : 2026-11-24
 
 
-### Row 103
+### Row 102
 
 Step
 : test-layer-boots
@@ -1415,7 +1403,7 @@ Updated
 : 2026-11-26
 
 
-### Row 104
+### Row 103
 
 Step
 : display-boots-any-order
@@ -1436,7 +1424,7 @@ Updated
 : 2026-11-26
 
 
-### Row 105
+### Row 104
 
 Step
 : remoteprocs-running
@@ -1460,7 +1448,7 @@ Updated
 : 2026-11-27
 
 
-### Row 106
+### Row 105
 
 Step
 : panel-lit
@@ -1487,7 +1475,7 @@ Updated
 : 2026-12-01
 
 
-### Row 107
+### Row 106
 
 Step
 : battery-gauge-reads
@@ -1511,7 +1499,7 @@ Updated
 : 2026-12-01
 
 
-### Row 108
+### Row 107
 
 Step
 : pmic-bound
@@ -1535,7 +1523,7 @@ Updated
 : 2026-12-01
 
 
-### Row 109
+### Row 108
 
 Step
 : kernel-reaches-init
@@ -1562,7 +1550,7 @@ Updated
 : 2026-12-01
 
 
-### Row 110
+### Row 109
 
 Step
 : gadget-enumerates
@@ -1586,7 +1574,7 @@ Updated
 : 2026-12-01
 
 
-### Row 111
+### Row 110
 
 Step
 : usb-network
@@ -1610,7 +1598,7 @@ Updated
 : 2026-12-01
 
 
-### Row 112
+### Row 111
 
 Step
 : shell-on-console
@@ -1634,7 +1622,7 @@ Updated
 : 2026-12-01
 
 
-### Row 113
+### Row 112
 
 Step
 : dmesg-clean
@@ -1658,7 +1646,7 @@ Updated
 : 2026-12-01
 
 
-### Row 114
+### Row 113
 
 Step
 : dtbo-accepted
@@ -1682,7 +1670,7 @@ Updated
 : 2026-12-01
 
 
-### Row 115
+### Row 114
 
 Step
 : touch-input
@@ -1706,7 +1694,7 @@ Updated
 : 2026-12-03
 
 
-### Row 116
+### Row 115
 
 Step
 : storage-readonly
@@ -1730,7 +1718,7 @@ Updated
 : 2026-12-03
 
 
-### Row 117
+### Row 116
 
 Step
 : rootfs-boots
@@ -1752,3 +1740,27 @@ Notes
 
 Updated
 : 2026-12-13
+
+
+### Row 117
+
+Step
+: modem-seen
+
+Status
+: failing
+
+Proof
+: modem-qrtr-services
+
+Run
+: modem-diag-router-run
+
+Proven on
+: modem image 02be1bdc (kernel int/walleye/ufs-off-modem-part/v7.3/1)
+
+Notes
+: run modem-boot-20261220-142459: modem crashes with DOG_HB at 43 s and 85 s though diag-router serves QRTR 4097; services 2 and 21, NAS, WDS, voice absent; mmcli lists no modem
+
+Updated
+: 2026-12-20
