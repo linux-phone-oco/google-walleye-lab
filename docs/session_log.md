@@ -14878,3 +14878,22 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-20-walleye-builder-diag-router-in-the-modem-image"></a>
+### walleye-builder: diag-router in the modem image
+
+Entry date
+: 2026-12-20
+
+Done
+: Item walleye-modem-diag-router-in-image (decision 2026-12-20-walleye-modem-diag-router-first). The failing checks first: two Rust tests in procedures/steps/src/modem_boot.rs failed on the three-daemon modem-up (up_says took the old done words; DAEMONS had no diag-router), and tests/host/modem-ramdisk.sh failed on the old ramdisk 9964aae5 with '/bin/diag-router is not the recorded static build'. Then: build/modem-tools.nix builds diag-router static (linux-msm/diag 29277ef0, libudev-zero and our static qrtr; sha256 e137ce00, in build/initramfs-modem/tools.sha256); modem-up starts it after qrtr-ns and before tqftpserv and rmtfs (log /tmp/diag-router.log, which the read's logs part prints), makes the empty /tmp/tqftpserv/ota_firewall/ruleset before tqftpserv, and its done words name four daemons (UP_DONE, DAEMONS; the tests read the script itself). Ramdisk 04cc37c1 packed twice equal; image modem-defconfig 02be1bdc swapped twice equal, all 25 checks of build/build-modem-image.sh ok (MODULES=1 STUBBED=1); kernel 2627fb91, dtb 38b60632 and the firmware tar 9073e47e unchanged; modules taken from the image before it (the same three). The other four tools rebuilt from the pin give the recorded sums (rmtfs, qrtr-ns, qrtr-lookup, tqftpserv, qmicli). 720 step tests pass; the ramdisk selftest has a diag-router-missing case. The image before it is kept as boot-modem-defconfig.img.02508b7c. Not known yet: that diag-router stays up on the phone (no udevd, no /dev/ffs-diag), which transport the firmware's diag takes, and that the DOG_HB ends - item walleye-modem-run-with-diag-router, the keeper's one run.
+From the programmer review: modem-up looks at each daemon about a second after its start, before the modem is up, so the read now has a daemons part (pidof of each) and the verdict names a daemon that ended later; the order test reads the order from the script; stale words in the procedure's head and the ipa-order check's comment follow. The ruleset file is a second change in the same image: if the DOG_HB ends, the run alone does not say which of the two did it.
+
+Rejected
+: A new image row beside modem-defconfig: the old image would be named by no procedure and need retiring in the same change; the row is renewed in place and the old file kept by its hash, as images-modem did. diag's newest commit (23c12c1): the research read 29277ef, so that is the pin. A shell twin of the order check: the order and the done words are judged in Rust from the script's own text.
+
+About
+: modem-calls

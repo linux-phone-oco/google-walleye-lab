@@ -1,8 +1,8 @@
 //! The modem boot (item walleye-modem-firmware-push-procedure, for the try walleye-try-modem-mss; decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed): the modem image
-//! ([images.modem-defconfig]: UFS off by the gate, the modem drivers as modules, the static rmtfs, qrtr-ns and tqftpserv, copies of the modem's storage, NO firmware) is booted ONCE from fastboot, from memory (nothing
+//! ([images.modem-defconfig]: UFS off by the gate, the modem drivers as modules, the static rmtfs, qrtr-ns, diag-router and tqftpserv, copies of the modem's storage, NO firmware) is booted ONCE from fastboot, from memory (nothing
 //! flashed, no slot touched). Over the image's USB network (172.16.43.1) the lab then
 //!   1. starts `firmware-recv` on the phone's telnet and pushes the firmware tar to its port ([`PUSH_PORT`]) - in Rust, with no `nc` on the host: the tar is 61 MB, it does not fit the boot image;
-//!   2. waits for `firmware-recv: done` (the phone unpacked it), then runs `modem-up` (which checks the tar's own SHA256SUMS before it starts qrtr-ns, tqftpserv and rmtfs);
+//!   2. waits for `firmware-recv: done` (the phone unpacked it), then runs `modem-up` (which checks the tar's own SHA256SUMS before it starts qrtr-ns, diag-router, tqftpserv and rmtfs);
 //!      Then (item walleye-modem-mm-push-in-procedure) it pushes the ModemManager rootfs tar to port 9001 (`rootfs-recv`, sha256 checked first), then `mm-up` runs dbus and ModemManager chrooted; its log is in the read of step 3;
 //!   3. reads the remoteproc states, the kernel's modem lines, the daemons' logs and `qrtr-lookup`, and keeps them in the run's folder.
 //!   4. asks `qmicli -d qrtr://0 --dms-get-ids` (read only), and keeps the answer, which holds the IMEI, only in the run's folder under ~/lab-material (item walleye-modem-qmicli-in-image).
@@ -13,7 +13,7 @@
 //!  - the remoteproc's name is the device's name, `4080000.remoteproc`: qcom_q6v5_mss.c line 2091 `devm_rproc_alloc(&pdev->dev, pdev->name, ...)` and msm8998.dtsi `remoteproc_mss: remoteproc@4080000` (Linux 7.2.2 tree of ~/Projects/walleye-build/porthole);
 //!  - `auto_boot = false` (qcom_q6v5_mss.c line 2098): nothing starts at boot, so state `offline` before `modem-up` is the expected one;
 //!  - `powering up NAME` and `remote processor NAME is now up`: remoteproc_core.c lines 1935 and 1308;
-//!  - the words `firmware-recv: done` and `modem-up: qrtr-ns, tqftpserv and rmtfs run`: the scripts build/initramfs-modem/firmware-recv and modem-up, whose text the image's ramdisk holds;
+//!  - the words `firmware-recv: done` and `modem-up: qrtr-ns, diag-router, tqftpserv and rmtfs run`: the scripts build/initramfs-modem/firmware-recv and modem-up, whose text the image's ramdisk holds;
 //!  - the port 9000 and the folder: the same firmware-recv script.
 
 use crate::host;
@@ -55,16 +55,18 @@ pub const ROOTFS_LOG: &str = "/tmp/rootfs-recv.log";
 pub fn recv_command(receiver: &str, log: &str) -> String {
     format!("{receiver} > {log} 2>&1")
 }
-/// What the receiver prints when the set is unpacked, and what `modem-up` prints when the three daemons run.
+/// What the receiver prints when the set is unpacked, and what `modem-up` prints when the daemons run.
 pub const RECV_DONE: &str = "firmware-recv: done";
-pub const UP_DONE: &str = "modem-up: qrtr-ns, tqftpserv and rmtfs run";
+pub const UP_DONE: &str = "modem-up: qrtr-ns, diag-router, tqftpserv and rmtfs run";
+/// The daemons `modem-up` starts, in its order: the name service, the DIAG server the modem's firmware waits for (decision 2026-12-20-walleye-modem-diag-router-first), the file server, and rmtfs, which starts the remoteproc.
+pub const DAEMONS: [&str; 4] = ["qrtr-ns", "diag-router", "tqftpserv", "rmtfs"];
 /// The port `rootfs-recv` listens on (build/initramfs-modem/rootfs-recv: `MM_PORT` defaults to 9001), the command that starts it, and the words it and `mm-up` end on (the scripts' own).
 pub const ROOTFS_PORT: u16 = 9001;
 pub const ROOTFS_DONE: &str = "rootfs-recv: done";
 pub const MM_DONE: &str = "mm-up: dbus and ModemManager run";
 /// The init's self-reboot, in seconds from the watchdog's open (build/initramfs-slpi/init: 90 beats of 2 s). Every step must end before it.
 pub const INIT_WINDOW_S: u64 = 180;
-/// Seconds the three daemons are given after `modem-up` before the read (rmtfs writes `start` to the remoteproc once it is ready).
+/// Seconds the daemons are given after `modem-up` before the read (rmtfs writes `start` to the remoteproc once it is ready).
 pub const SETTLE_S: u64 = 8;
 /// Seconds each phase may need from its start (its own bounds are longer; these are the usual costs), so a step can say whether it and all after it fit.
 pub const UP_S: u64 = 20 + SETTLE_S;
@@ -116,7 +118,30 @@ pub fn mmcli_command_on(cover_s: u64, uptime_file: &str) -> String {
 }
 
 /// The one read over telnet: every remoteproc's name and state, the kernel's modem lines, the daemons' logs, qrtr-lookup's list; marks between the parts.
-pub const READ_COMMAND: &str = "echo ---remoteproc; for d in /sys/class/remoteproc/*; do [ -e $d/name ] || continue; echo \"$(cat $d/name) $(cat $d/state)\"; done; echo ---dmesg; dmesg | grep -i -e remoteproc -e remote.processor -e q6v5 -e mss -e rmtfs -e qrtr -e glink -e sysmon -e modem; echo ---logs; for f in /tmp/*.log; do echo \"== $f\"; cat $f; done; echo ---qrtr; qrtr-lookup 2>&1; echo ---end";
+pub const READ_COMMAND: &str = "echo ---remoteproc; for d in /sys/class/remoteproc/*; do [ -e $d/name ] || continue; echo \"$(cat $d/name) $(cat $d/state)\"; done; echo ---dmesg; dmesg | grep -i -e remoteproc -e remote.processor -e q6v5 -e mss -e rmtfs -e qrtr -e glink -e sysmon -e modem; echo ---logs; for f in /tmp/*.log; do echo \"== $f\"; cat $f; done; echo ---daemons; for p in qrtr-ns diag-router tqftpserv rmtfs; do if pidof $p > /dev/null; then echo \"$p runs\"; else echo \"$p gone\"; fi; done; echo ---qrtr; qrtr-lookup 2>&1; echo ---end";
+
+/// The daemons of `modem-up` that the read found gone (its `---daemons` part: `NAME runs` or `NAME gone`, one line each). `modem-up` looks only a second after each start, before the modem is up;
+/// a daemon that ended later - diag-router once the modem talks to it - is seen here. A read without the part is an error: nothing is concluded.
+pub fn daemons_gone_in(text: &str) -> Result<Vec<String>, String> {
+    let lines = section(text, "daemons").ok_or("the read has no daemons part")?;
+    Ok(lines
+        .into_iter()
+        .filter_map(|l| l.trim().strip_suffix(" gone"))
+        .map(str::to_string)
+        .collect())
+}
+
+/// The sentence of the verdict about the daemons at the read.
+pub fn daemons_say(text: &str) -> String {
+    match daemons_gone_in(text) {
+        Ok(gone) if gone.is_empty() => "every daemon of modem-up still runs".to_string(),
+        Ok(gone) => format!(
+            "no longer running at the read: {} (its log is in daemon-logs.txt)",
+            gone.join(", ")
+        ),
+        Err(e) => format!("not known yet whether the daemons still run: {e}"),
+    }
+}
 
 /// What a modem boot read, whole.
 #[derive(Debug, PartialEq)]
@@ -303,7 +328,7 @@ pub fn mmcli_says(text: &str) -> String {
     }
 }
 
-/// `modem-up`'s answer: the three daemons run, or the line that says why not (its text is the whole answer).
+/// `modem-up`'s answer: the daemons run, or the line that says why not (its text is the whole answer).
 pub fn up_says(text: &str) -> Done {
     if text.lines().any(|l| l.trim_start().starts_with(UP_DONE)) {
         Ok(())
@@ -313,6 +338,15 @@ pub fn up_says(text: &str) -> Done {
             text.trim()
         ))
     }
+}
+
+/// The daemons a `modem-up` script starts, in its order: each is one `setsid NAME ...` line of its own session (build/initramfs-modem/modem-up).
+pub fn daemons_started_by(script: &str) -> Vec<&str> {
+    script
+        .lines()
+        .filter_map(|l| l.strip_prefix("setsid "))
+        .filter_map(|l| l.split_whitespace().next())
+        .collect()
 }
 
 /// Seconds a push of `bytes` takes at `PUSH_BYTES_PER_S` (rounded up).
@@ -649,7 +683,7 @@ impl ModemBoot {
         Ok(text)
     }
 
-    /// `modem-up` runs once and says the three daemons run; its words are kept (modem-up.txt).
+    /// `modem-up` runs once and says the daemons run; its words are kept (modem-up.txt).
     pub fn the_modem_is_started(&self) -> impl FnOnce() -> Done + 'static {
         let u = self.clone();
         move || {
@@ -670,7 +704,7 @@ impl ModemBoot {
             let mut sh = u.lab.shell_when_up()?;
             time_left_covers(u.elapsed()?, READ_S + IDS_S)?;
             let text = u.keep_the_read(&mut sh)?;
-            let said = judge(&text)?.said();
+            let said = format!("{}; {}", judge(&text)?.said(), daemons_say(&text));
             u.lab.save(
                 "verdict.txt",
                 &format!(
@@ -845,13 +879,103 @@ mod tests {
 
     #[test]
     fn modem_up_is_said_by_its_own_last_line_and_stops_say_why() {
-        assert!(up_says("modem-up: qrtr-ns, tqftpserv and rmtfs run (logs in /tmp/*.log)").is_ok());
+        assert!(up_says(
+            "modem-up: qrtr-ns, diag-router, tqftpserv and rmtfs run (logs in /tmp/*.log)"
+        )
+        .is_ok());
         let e = up_says(
             "modem-up: the pushed set does not match its SHA256SUMS (see /tmp/firmware-sums.log)",
         )
         .unwrap_err();
         assert!(e.contains("does not match its SHA256SUMS"), "{e}");
         assert!(up_says("").is_err());
+    }
+
+    /// The image's own script (build/initramfs-modem/modem-up, packed into the ramdisk as /bin/modem-up): the text every expectation below is read from.
+    const MODEM_UP: &str = include_str!("../../../build/initramfs-modem/modem-up");
+    /// The last line `modem-up` printed before diag-router was started (the script on main 231a6a5a; the kept runs' modem-up.txt hold the same words): a modem with no DIAG server on the AP.
+    const UP_DONE_WITHOUT_DIAG: &str =
+        "modem-up: qrtr-ns, tqftpserv and rmtfs run (logs in /tmp/*.log)";
+
+    /// Item walleye-modem-diag-router-in-image: an image whose modem-up starts no diag-router is not taken as up (decision 2026-12-20-walleye-modem-diag-router-first).
+    #[test]
+    fn modem_up_without_diag_router_among_the_daemons_is_refused() {
+        let e = up_says(UP_DONE_WITHOUT_DIAG).unwrap_err();
+        assert!(e.contains("did not start the daemons"), "{e}");
+    }
+
+    /// The read asks after every daemon modem-up starts, and a daemon that ended after modem-up's own look is named.
+    #[test]
+    fn the_read_names_a_daemon_that_ended_after_modem_up() {
+        for d in DAEMONS {
+            assert!(READ_COMMAND.contains(&format!(" {d} ")), "{d}");
+        }
+        let read = "---logs\n== /tmp/diag-router.log\n---daemons\nqrtr-ns runs\ndiag-router gone\ntqftpserv runs\nrmtfs runs\n---qrtr\n---end";
+        assert_eq!(daemons_gone_in(read).unwrap(), ["diag-router"]);
+        assert!(daemons_say(read).contains("no longer running at the read: diag-router"));
+        assert!(daemons_gone_in("---qrtr\n---end").is_err());
+        assert!(daemons_say("---qrtr\n---end").starts_with("not known yet"));
+    }
+
+    /// The script says the words the step waits for, as its last line, and checks the daemons it names there.
+    #[test]
+    fn the_scripts_last_line_is_the_done_words_and_names_every_daemon_it_starts() {
+        let last = MODEM_UP.lines().last().unwrap();
+        assert!(last.starts_with(&format!("echo \"{UP_DONE}")), "{last}");
+        assert_eq!(daemons_started_by(MODEM_UP), DAEMONS);
+        for d in DAEMONS {
+            assert!(UP_DONE.contains(d), "{UP_DONE} does not name {d}");
+        }
+        let lists = format!("for p in {}; do", DAEMONS.join(" "));
+        assert_eq!(
+            MODEM_UP.lines().filter(|l| *l == lists).count(),
+            2,
+            "the already-runs guard and the runs check both go over {DAEMONS:?}"
+        );
+    }
+
+    /// diag-router publishes QRTR service 4097 (linux-msm/diag router/peripheral-qrtr.c at 29277ef: qrtr_publish on DIAG_SERVICE_ID), so it comes after the name service; and before rmtfs, whose -s starts the remoteproc (research modem-dog-hb-needs-diag).
+    /// tqftpserv serves /readwrite from /tmp/tqftpserv (research walleye-modem-tqftpserv-serves), so the empty ota_firewall/ruleset is made before it starts.
+    #[test]
+    fn the_script_starts_diag_router_after_the_name_service_and_before_the_remoteproc() {
+        let started = daemons_started_by(MODEM_UP);
+        let at = |name: &str| {
+            started
+                .iter()
+                .position(|d| *d == name)
+                .unwrap_or_else(|| panic!("modem-up does not start {name}"))
+        };
+        assert!(at("qrtr-ns") < at("diag-router"));
+        assert!(at("diag-router") < at("rmtfs"));
+        let line = |starts: &str| {
+            MODEM_UP
+                .lines()
+                .position(|l| l.starts_with(starts))
+                .unwrap_or_else(|| panic!("no line starts with {starts}"))
+        };
+        assert!(
+            MODEM_UP
+                .lines()
+                .any(|l| l == "setsid diag-router > /tmp/diag-router.log 2>&1 &"),
+            "diag-router's words go to /tmp/diag-router.log, which the read's ---logs part prints"
+        );
+        let ruleset = line(
+            "{ mkdir -p /tmp/tqftpserv/ota_firewall && : > /tmp/tqftpserv/ota_firewall/ruleset; } || {",
+        );
+        assert!(ruleset < line("setsid tqftpserv"));
+    }
+
+    #[test]
+    fn a_script_with_a_daemon_left_out_is_seen() {
+        let without: String = MODEM_UP
+            .lines()
+            .filter(|l| !l.starts_with("setsid diag-router"))
+            .map(|l| format!("{l}\n"))
+            .collect();
+        assert_eq!(
+            daemons_started_by(&without),
+            ["qrtr-ns", "tqftpserv", "rmtfs"]
+        );
     }
 
     #[test]

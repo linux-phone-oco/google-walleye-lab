@@ -19962,34 +19962,6 @@ Rank
 : 8
 
 
-<a id="walleye-slot-fallback-takes-the-hand-over-false-plan"></a>
-### slot-fallback-on-the-pixel-2 takes osfact 0.42.0's plan with a start step hand_over = false, instead of stripping step 2's plan of its hand-over tables
-
-Status
-: open
-
-Note
-: From orchestration 2026-12-14 (lab-tools #811, osfact 0.42.0 #812, docs #1360; pin #1962): after set_active osfact says slot-retry-count, unbootable and successful; a start step with hand_over = false starts the slot and sends nothing. 2026-12-20 (walleye-builder, research fallback-on-the-pin): not built - a real pack of device.toml with hand_over = false on its start step is refused ([install.partition_root] is declared: the step list is step 2's), so the plan the proof asks cannot be packed from this lab's one device.toml; raised as a gap in osfact's model. Also seen: on the pin the procedure stops at its dry-run gate (osfact 0.42.0's dry run has one line more than the reviewed text), before the phone is touched - the fall-back cannot be run again until this item or a renewed reviewed text lands. Not waiting: reading the retry count from osfact's install log in place of the declared tries (it needs the renewed dry run too).
-
-Waits
-: lab-tools: osfact packs a hand_over = false plan from a device.toml that also declares step 2's hand-over (research fallback-on-the-pin)
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-14
-
-Needs
-: build
-
-Proof
-: the procedure's host test fails first on today's stripped plan, then passes on a plan packed from a device.toml start step with hand_over = false; the dry run lists the start with no hand-over; the retry count osfact now says after set_active replaces the declared tries
-
-Rank
-: 9
-
-
 <a id="walleye-lab-old-local-branches-swept"></a>
 ### The shared clone's old local branches are swept: each of the ~1879 local branches is gone, or kept with its owner and end named
 
@@ -20144,10 +20116,10 @@ Rank
 ### diag-router in the modem image: built static by build/modem-tools.nix (linux-msm/diag, pinned), started by modem-up before rmtfs; modem-up also makes /tmp/tqftpserv/ota_firewall/ruleset
 
 Status
-: open
+: done
 
 Note
-: From decision 2026-12-20-walleye-modem-diag-router-first (research modem-dog-hb-needs-diag). diag at 29277ef needs libudev for its rpmsg peripheral (libudev-zero stands in, as for rmtfs) and qrtr; it serves QRTR service 4097. Its log goes to /tmp/diag-router.log and into daemon-logs. The check's logic in Rust beside the modem-up check, not a shell twin.
+: Done 2026-12-20 (builder, session log 2026-12-20-walleye-builder-diag-router-in-the-modem-image): the failing checks seen first (two Rust tests of modem_boot.rs on the three-daemon modem-up; modem-ramdisk.sh on the old ramdisk); diag-router static (linux-msm/diag 29277ef0, sha256 e137ce00) in /bin of ramdisk 04cc37c1, packed twice equal; image modem-defconfig 02be1bdc, swapped twice equal, 25 checks ok; modem-up starts it after qrtr-ns, before tqftpserv and rmtfs, and makes /tmp/tqftpserv/ota_firewall/ruleset; the read names a daemon that ended after modem-up. Next: walleye-modem-run-with-diag-router, the keeper's one run on image 02be1bdc.
 
 About
 : modem-calls
@@ -20188,6 +20160,31 @@ Needs
 
 Proof
 : the modem run's verdict (it says CRASHED today, run modem-boot-20261201-205923) passes: no 'fatal error received' line in a dmesg read after 120 s
+
+Rank
+: 9
+
+
+<a id="walleye-slot-fallback-takes-the-hand-over-false-plan"></a>
+### slot-fallback-on-the-pixel-2 takes osfact's plan with a start step hand_over = false, instead of stripping step 2's plan of its hand-over tables
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-14 (lab-tools #811, osfact 0.42.0 #812, docs #1360; pin #1962): after set_active osfact says slot-retry-count, unbootable and successful; a start step with hand_over = false starts the slot and sends nothing. 2026-12-20 (walleye-builder, research fallback-on-the-pin): not built - a real pack of device.toml with hand_over = false on its start step is refused ([install.partition_root] is declared: the step list is step 2's), so the plan the proof asks cannot be packed from this lab's one device.toml; raised as a gap in osfact's model. Also seen: on the pin the procedure stops at its dry-run gate (osfact 0.42.0's dry run has one line more than the reviewed text), before the phone is touched - the fall-back cannot be run again until this item or a renewed reviewed text lands. Not waiting: reading the retry count from osfact's install log in place of the declared tries (it needs the renewed dry run too). Unblocked 2026-12-20: osfact 0.43.0 (lab-tools #817, release #818, docs item osfact-packs-a-start-left-to-itself) packs step 2's hand-over and a start left to itself from one declaration; walleye's pin is 0.43.0 (#1983). The fall-back's reviewed dry run was renewed meanwhile (#1975) and held on 0.43.0.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-14
+
+Needs
+: build
+
+Proof
+: the procedure's host test fails first on today's stripped plan, then passes on a plan packed from device.toml's start left to itself (hand_over = false); the dry run lists the start with no hand-over; the retry count osfact now says after set_active replaces the declared tries
 
 Rank
 : 9
