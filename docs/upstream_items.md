@@ -431,3 +431,43 @@ Note
 
 Last update
 : 2026-11-30
+
+
+<a id="walleye-charger-defconfig"></a>
+### arm64: defconfig: Enable the PMI8998 charger and its RRADC (CONFIG_CHARGER_QCOM_SMB2, CONFIG_QCOM_SPMI_RRADC as modules)
+
+Upstream
+: linux-arm-msm
+
+Form
+: patch
+
+State
+: draft
+
+From work
+: walleye-charger-defconfig-topic
+
+Domain
+: defconfig
+
+Tags
+: kernel,defconfig,charger
+
+About
+: walleye-bootimage
+
+Local ref
+: linux-phone-oco/linux topic/walleye-charger-defconfig on v7.3
+
+Carried in
+: fork-linux/topic/walleye-charger-defconfig
+
+Waits
+: the walleye coordinator's choice on item walleye-charger-defconfig-topic: it matters only once build/walleye.config's two =y lines retire
+
+Note
+: One commit on v7.3, 443eac32cb60, pushed and read back: CONFIG_CHARGER_QCOM_SMB2=m and CONFIG_QCOM_SPMI_RRADC=m in arm64 defconfig at the places savedefconfig gives them; checkpatch --strict clean but for the sign-off. OURS(walleye-charger-defconfig). In no list: the proven kernels build both in (=y) through the lab's fragment (research charger-built-in), so the topic changes no build until those lines retire.
+
+Last update
+: 2026-12-20

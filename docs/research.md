@@ -12683,3 +12683,28 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-20-step-2-on-the-pin/
+
+
+<a id="charger-built-in"></a>
+### charger-built-in
+
+Date
+: 2026-12-20
+
+Brief
+: Every proven kernel (1-4) builds the PMI8998 charger and RRADC in (=y) through the lab's fragment; the 2026-12-03 finding read the fork's defconfig only. Whether the supply appears: not known yet
+
+Question
+: Does the proven kernel lack the charger's drivers, so that a defconfig topic and a new proven tag are what charger-online waits on (item walleye-charger-defconfig-topic)?
+
+Found
+: No. Read from what was built, nothing booted. (1) Each proven image's built config, sum-checked against its SHA256SUMS, reads CONFIG_CHARGER_QCOM_SMB2=y and CONFIG_QCOM_SPMI_RRADC=y (built-configs.txt: proven-1 to proven-4). proven-4's System.map holds smb_probe and rradc_probe and its decompressed kernel the two compatible strings (proven-4-kernel.txt). (2) Why: every proven build merges research/walleye-bootimage/2026-12-02-touch-image/walleye-without-rmi4.config over arm64 defconfig (each build-kernel.sh.txt), and that file is build/walleye.config without its three RMI4 lines - its lines 29-30 set the two symbols =y. Research walleye-charger-fg-not-on-the-base-yet, point 1, read the fork's defconfig (true: neither symbol is named there, defconfig-lines.txt) and concluded the proven kernel 'does not take' the fragment; the builds do take it. Its points 2 and 3 (the fuel gauge, the record check) are not re-read here. (3) So the item's proof cannot be made as written: a config check 'failing first on proven/2's config (neither symbol)' passes on proven/2. (4) What charger-online waits on is not the kernel's config: no proven root carries the check (runs 35 and 38's suite reports name no battery or charger test), so whether /sys/class/power_supply/pmi8998-charger appears on a proven kernel is not known yet; item walleye-try-c4 (does the charger probe with the tps61099 supplier, without fw_devlink=permissive) is open on the same question. (5) Made before the premise was read: topic/walleye-charger-defconfig 443eac32cb60 on v7.3, pushed and read back - one commit, both symbols =m at the places savedefconfig gives them (defconfig-lines.txt), checkpatch --strict clean but for the sign-off; upstream-item walleye-charger-defconfig, draft. It is in no list. With the fragment's =y lines it changes nothing in a build; it is the way to retire those two lines (as the touch part retired the RMI4 lines), and then the two modules must be in the image's ramdisk. (6) Found on the way: a trying entry in [lists.proven] that no row of tests/host/proven-images.toml names fails tools/walleye-proven-image for proven-4 (part_topics_fit), and a proven-5 moves [layer.kernel] tag, after which the tool refuses proven-4-lease, the image step 2 and the slot fall-back name.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-20-charger-built-in/
+
+Supersedes
+: walleye-charger-fg-not-on-the-base-yet
