@@ -20141,10 +20141,10 @@ Rank
 ### slot-fallback-on-the-pixel-2 takes osfact's plan with a start step hand_over = false, instead of stripping step 2's plan of its hand-over tables
 
 Status
-: open
+: done
 
 Note
-: From orchestration 2026-12-14 (lab-tools #811, osfact 0.42.0 #812, docs #1360; pin #1962): after set_active osfact says slot-retry-count, unbootable and successful; a start step with hand_over = false starts the slot and sends nothing. 2026-12-20 (walleye-builder, research fallback-on-the-pin): not built - a real pack of device.toml with hand_over = false on its start step is refused ([install.partition_root] is declared: the step list is step 2's), so the plan the proof asks cannot be packed from this lab's one device.toml; raised as a gap in osfact's model. Also seen: on the pin the procedure stops at its dry-run gate (osfact 0.42.0's dry run has one line more than the reviewed text), before the phone is touched - the fall-back cannot be run again until this item or a renewed reviewed text lands. Not waiting: reading the retry count from osfact's install log in place of the declared tries (it needs the renewed dry run too). Unblocked 2026-12-20: osfact 0.43.0 (lab-tools #817, release #818, docs item osfact-packs-a-start-left-to-itself) packs step 2's hand-over and a start left to itself from one declaration; walleye's pin is 0.43.0 (#1983). The fall-back's reviewed dry run was renewed meanwhile (#1975) and held on 0.43.0. How, from orchestration 2026-12-20 (decision 2026-12-20-osfact-a-device-s-second-install-its-start-left, docs base): device.toml's start step takes also_left_to_itself = true, and osfact pack then writes OUT/install-steps-left-to-itself.toml beside install-steps.toml; lpoco-manifest 0.65.8 carries the schema (if the lab's pin is older, ask orchestration for the bump). Pins now: lpoco-bringup 0.61.0, lpoco-lab 0.61.0, lpoco-attended 0.47.41 (#1985-#1989).
+: Done 2026-12-20 (walleye-builder; decision 2026-12-20-the-slot-fall-back-takes-the-plan-osfact-packs, research slot-fallback-left-to-itself). Proof, host: plan_leaves_the_start_to_itself refuses the plan cut by hand (research fallback-on-the-pin's stripped-plan) and step 2's, and passes install-steps-left-to-itself.toml packed by osfact 0.43.0 from device.toml's start step (also_left_to_itself = true); the pinned osfact's dry run of it lists the start with no hand-over and is the reviewed text; the wait's tries are read from osfact's line after set_active, device.toml declares none (procedures/steps: slot_fallback tests, 722 of 722). Not shown on a phone: osfact's tries line in a real run - item walleye-slot-fallback-run-on-the-packed-plan.
 
 About
 : walleye-bootimage
@@ -20266,3 +20266,28 @@ Proof
 
 Rank
 : 40
+
+
+<a id="walleye-slot-fallback-run-on-the-packed-plan"></a>
+### One keeper run of the slot fall-back on the plan osfact packs: osfact's own line for the slot's tries is read on the phone
+
+Status
+: open
+
+Note
+: From walleye-builder 2026-12-20 (item walleye-slot-fallback-takes-the-hand-over-false-plan, decision 2026-12-20-the-slot-fall-back-takes-the-plan-osfact-packs, research slot-fallback-left-to-itself). The fall-back itself was shown by run 39; what this run adds is the one thing not known yet on the host: osfact's line for the tries in a phone's own run (its form is quoted from osfact's source, never printed by a phone). If check 8 fails the run sends nothing more and the way back waits for the phone's own fall-back: keep install.log.txt, it is the capture the check is then tested against. Under the stage go walleye-ufs-on-the-base-stage-go, bound (e), as run 39. Rank 20 is the builder's guess, below the modem run: the coordinator's to place.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-20
+
+Needs
+: phone
+
+Proof
+: bin/attended run slot-fallback-on-the-pixel-2 passes 12 of 12: check 8 reads the tries from install.log.txt's line 'slot X after set_active: retry count N, ...', tries.txt holds N, and the verdict is run 39's (the started slot unbootable, retry count 0; Android's slot current and good)
+
+Rank
+: 20

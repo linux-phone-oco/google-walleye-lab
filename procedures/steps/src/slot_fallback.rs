@@ -1,19 +1,24 @@
 //! The slot fall-back (item walleye-step-2-fallback-by-retry-count; the stage go walleye-ufs-on-the-base-stage-go, bound (e): every boot falls back by itself):
 //! a boot from the spare slot that is left to fail returns to Android by the bootloader's retry count, with nothing sent by the host.
 //!
-//! The run is UFS step 2's own plan without its hand-over ([`fallback_plan`]): osfact writes the same two images to the slot Android is not on, makes that slot active, starts it, waits
-//! for the image to answer and STAYS - no lease is written, no root is entered, no way back is run. The image (proven-4-lease) ends its boot by itself at its `self_reboot_window`
+//! The run is the device's second install, as osfact packs it from device.toml's own steps (the start step's `also_left_to_itself = true`: install-steps-left-to-itself.toml beside step 2's
+//! install-steps.toml, one pack, one declaration; item walleye-slot-fallback-takes-the-hand-over-false-plan). The plan is taken as packed, never made here ([`plan_leaves_the_start_to_itself`]
+//! only reads it): osfact writes the same two images to the slot Android is not on, makes that slot active, says the tries the bootloader gives it, starts it, waits for the image to
+//! answer and STAYS - no lease is written, no root is entered, no way back is run. The image (proven-4-lease) ends its boot by itself at its `self_reboot_window`
 //! when no lease is ahead (device.toml [images.proven-4-lease]); the bootloader then finds the slot's tries spent and starts Android's slot. The host only looks
 //! ([`wait_for_android`], through tests/host/phone-state.sh) until Android answers or the bound ([`bound`]) is over, then reads the slots' flags and judges them ([`the_count_did_it`]).
 //!
 //! Where each judged value comes from:
-//!  - the tries a slot gets from `set_active` (device.toml `tries`, 1 on this phone, not the 7 of Qualcomm's source): research walleye-stage2-forced-way-back-argument-finding, and
-//!    fixtures/stage2-run9-slots-after-switch.txt (the flags the phone printed after a set_active a: `slot-retry-count:a:1`);
+//!  - the tries a slot gets from `set_active`: what osfact said in this run after the activation's read back ([`tries_said`]; the line's form is lab-tools' osfact/src/slot.rs at the pinned release,
+//!    `flags_said`, held by its osfact/tests/install_slot_flags.rs), 1 on this phone when run 9 read it (fixtures/stage2-run9-slots-after-switch.txt: `slot-retry-count:a:1`), not the 7 of
+//!    Qualcomm's source (research walleye-stage2-forced-way-back-argument-finding). NOT KNOWN YET: that line in a phone's own run - none was made on this release; a run that does not say
+//!    the count stops at that step, and the way back waits for the phone's own fall-back;
 //!  - the flags a fall-back leaves (the slot left unbootable, retry count 0, not successful; Android's slot current, successful, bootable): research
 //!    walleye-stage2-run4-stops-at-step-21-no-ssh-from-slot-a, and research/walleye-bootimage/2026-11-23/rehearsal-6-slots-before.txt, the text the phone printed in that state;
 //!  - the flags before (run 38 left slot a at retry count 0, not unbootable, not successful): research/walleye-bootimage/2026-12-13-proven-4-lease-run-38-step-2/slots-after.txt;
-//!  - the plan: research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml, what osfact's pack wrote for step 2; its dry run without the hand-over: fixtures/slot-fallback-dry-run-reviewed.txt.
-//!  - NOT KNOWN YET: that this image's own end at its window is a boot the bootloader counts as failed (runs 4 and 8 fell back after a watchdog reset and after a hold); the run shows it.
+//!  - the plan and its dry run: research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself (what osfact's pack wrote, and what the pinned osfact prints of it); the dry run
+//!    reviewed: fixtures/slot-fallback-dry-run-reviewed.txt;
+//!  - that this image's own end at its window is a boot the bootloader counts as failed: run 39 (research slot-fallback-run-39), on the plan this file made before osfact packed one.
 
 use crate::android::Android;
 use crate::flash_boot::{android_slot_is_a_safe_way_back, flags_of, set_active_args};
@@ -27,8 +32,10 @@ use toml::Value;
 
 type Done = Result<(), String>;
 
-/// The plan the run takes, made from step 2's, kept in the run's folder.
-pub const PLAN_FILE: &str = "fallback-steps.toml";
+/// The plan the run takes, a copy of the packed one, kept in the run's folder.
+pub const PLAN_FILE: &str = "install-steps-left-to-itself.toml";
+/// The tries the bootloader gave the started slot, as osfact said them in this run.
+const TRIES_FILE: &str = "tries.txt";
 const DRY_RUN_FILE: &str = "dry-run.txt";
 const ANDROID_SLOT_FILE: &str = "android-slot.txt";
 const BEFORE_FILE: &str = "slots-before.txt";
@@ -44,50 +51,81 @@ const TOLD: &str = "tests/host/proven-images.toml";
 /// The tables of step 2's plan that are its hand-over: the lease the host keeps, the root's own connection and the root on the partition.
 const HAND_OVER: [&str; 3] = ["lease", "root_connection", "partition_root"];
 
-/// The dry run the pinned osfact printed (its release: research fallback-on-the-pin, its dry-run-stripped-plan.txt) of the fall-back plan made from the reviewed step 2 plan, the images' files and
-/// sums as `<<NAME.file>>` and `<<NAME.sha256>>`. Its line 9 came with that release (lab-tools #811, osfact/src/slot.rs): after the activation's read back osfact asks the bootloader the
-/// activated slot's three flags (`getvar slot-retry-count`, `slot-unbootable`, `slot-successful`), says them and never judges them - reads only, before the start.
+/// The dry run the pinned osfact printed (research slot-fallback-left-to-itself, its dry-run.txt and made-with.txt) of the plan its pack wrote for the start left to itself, the images'
+/// files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`. Line 9: after the activation's read back osfact asks the bootloader the activated slot's three flags (`getvar
+/// slot-retry-count`, `slot-unbootable`, `slot-successful`), says them and never judges them - reads only, before the start. Lines 10, 12 and 13 say the start hands nothing over.
 const REVIEWED_DRY_RUN: &str = include_str!("../fixtures/slot-fallback-dry-run-reviewed.txt");
 
 /// Seconds between two looks at the phone while it is left alone (a look itself takes up to about 25 s: tests/host/phone-state.sh).
 const LOOK_EVERY: Duration = Duration::from_secs(5);
 
+/// The most tries an A/B bootloader gives a slot at `set_active`: the 7 of Qualcomm's source (research walleye-stage2-forced-way-back-argument-finding; this phone printed 1).
+/// A count osfact says above it is not taken as a count, and a way back that does not know this run's count waits as long as this many tries could last.
+const MOST_TRIES: u64 = 7;
+
 // ---------------------------------------------------------------------------------------------------------------------
 // the plan
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// Step 2's plan without its hand-over: the same images, the same slot steps (two writes, the activation, the start), the same connection - and no lease, no root to enter, no
-/// tool for a host way back; a run that went through every step leaves the device in the image it started (`after = "stay"`). A plan that is not step 2's whole (no start of
-/// `{other}` as its last slot step, or one of the hand-over's tables missing) is refused: nothing is guessed about another plan.
-pub fn fallback_plan(step_2: &str) -> Result<String, String> {
-    let mut plan: toml::Table = step_2
+/// The plan is the one osfact packs for a start left to itself: its last slot step starts `{other}` and says `hand_over = false`, it carries none of a hand-over's tables (no lease,
+/// no root to enter, no tool for a host way back), and it asks for no way back after its last step (no `after`, or `after = "stay"`). Step 2's own plan, which
+/// hands over, and a plan with the hand-over cut out by hand (what this file made before osfact packed one: its start does not say it hands nothing over) are refused, each by
+/// name; the plan is read, never changed.
+pub fn plan_leaves_the_start_to_itself(plan: &str) -> Done {
+    let plan: toml::Table = plan
         .parse()
-        .map_err(|e| format!("step 2's plan is not TOML: {e}"))?;
+        .map_err(|e| format!("the plan is not TOML: {e}"))?;
     let install = plan
-        .get_mut("install")
-        .and_then(Value::as_table_mut)
-        .ok_or("step 2's plan has no [install]")?;
-    let last_start = install
+        .get("install")
+        .and_then(Value::as_table)
+        .ok_or("the plan has no [install]")?;
+    let start = install
         .get("slot_step")
         .and_then(Value::as_array)
         .and_then(|steps| steps.last())
-        .and_then(|last| last.get("start"))
-        .and_then(Value::as_str);
-    if last_start != Some("{other}") {
-        return Err("the plan's last slot step is not `start = \"{other}\"`: it is not step 2's plan, nothing is made from it".into());
+        .filter(|last| last.get("start").and_then(Value::as_str) == Some("{other}"))
+        .ok_or("the plan's last slot step is not `start = \"{other}\"`: it starts nothing that could fall back, nothing is done")?;
+    if start.get("hand_over").and_then(Value::as_bool) != Some(false) {
+        return Err("the plan's start does not say `hand_over = false`: it is not the plan osfact packs for a start left to itself (install-steps-left-to-itself.toml), nothing is done".into());
     }
-    for table in HAND_OVER {
-        install.remove(table).ok_or(format!(
-            "the plan has no [install.{table}]: it is not step 2's plan, nothing is made from it"
+    let to_bootloader = install
+        .get("way_back")
+        .and_then(|back| back.get("to_bootloader"))
+        .map(|_| "way_back.to_bootloader");
+    if let Some(table) = HAND_OVER
+        .into_iter()
+        .find(|table| install.contains_key(*table))
+        .or(to_bootloader)
+    {
+        return Err(format!("the plan has [install.{table}], a hand-over's table, beside a start left to itself: nothing is done"));
+    }
+    // osfact's pack writes no `after` into this plan: what a run of it does after its last step is osfact's to say, and the reviewed dry run holds its line (`after = "stay"`)
+    match install.get("after").map(Value::as_str) {
+        None | Some(Some("stay")) => Ok(()),
+        Some(_) => Err("the plan's `after` is not \"stay\": a way back would be sent to an image left to itself, nothing is done".into()),
+    }
+}
+
+/// The tries the bootloader gave slot `other` at its `set_active`, as osfact said them in `said`, what it printed of the run: its line `slot OTHER after set_active: retry count N,
+/// unbootable .., successful ..` (lab-tools' osfact/src/slot.rs `flags_said` at the pinned release, quoted in research slot-fallback-left-to-itself: asked of the bootloader once the activation was read back, said and never judged there).
+/// A run that does not say the line, a count osfact says is not known, a count of 0 (no try: the slot would not be started) and one above [`MOST_TRIES`] are errors: the wait is
+/// bounded by no guess.
+pub fn tries_said(said: &str, other: &str) -> Result<u64, String> {
+    let line = format!("slot {other} after set_active: ");
+    let flags = said
+        .lines()
+        .find_map(|l| l.split_once(line.as_str()).map(|(_, flags)| flags))
+        .ok_or(format!("osfact did not say `{line}...`: the tries the bootloader gave slot {other} are not known"))?;
+    let count = flags
+        .split(", ")
+        .find_map(|flag| flag.strip_prefix("retry count "))
+        .ok_or(format!(
+            "osfact's line names no retry count: `{line}{flags}`"
         ))?;
+    match count.trim().parse::<u64>() {
+        Ok(tries) if (1..=MOST_TRIES).contains(&tries) => Ok(tries),
+        _ => Err(format!("the bootloader's retry count of slot {other} after set_active is `{count}`, not a number of tries: the wait is bounded by no guess")),
     }
-    install
-        .get_mut("way_back")
-        .and_then(Value::as_table_mut)
-        .and_then(|back| back.remove("to_bootloader"))
-        .ok_or("the plan has no [install.way_back.to_bootloader]: it is not step 2's plan, nothing is made from it")?;
-    install.insert("after".into(), Value::String("stay".into()));
-    toml::to_string(&plan).map_err(|e| format!("the fall-back plan cannot be written: {e}"))
 }
 
 /// The name of the environment variable the plan says osfact reads the device's serial from (`[install] serial_env`, from device.toml's `[device] serial_env`).
@@ -158,10 +196,10 @@ pub fn dry_run_is_the_reviewed_one(plan: &str, dry_run: &str) -> Done {
 // the wait
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// The seconds, from our image's first answer, within which Android must answer by itself: each try of the slot lasts at most the image's window, a restart into the
-/// next try takes `start_wait`, and after the last try the bootloader's fall-back and Android's start take `fallback_wait`.
-pub fn bound(s: &Settings) -> u64 {
-    s.tries * s.self_reboot_window + (s.tries - 1) * s.start_wait + s.fallback_wait
+/// The seconds, from our image's first answer, within which Android must answer by itself when the slot has `tries` (one or more: [`tries_said`]): each try of the slot lasts at
+/// most the image's window, a restart into the next try takes `start_wait`, and after the last try the bootloader's fall-back and Android's start take `fallback_wait`.
+pub fn bound(s: &Settings, tries: u64) -> u64 {
+    tries * s.self_reboot_window + tries.saturating_sub(1) * s.start_wait + s.fallback_wait
 }
 
 /// One look at the phone, as tests/host/phone-state.sh judges its witnesses.
@@ -289,18 +327,19 @@ fn slots_of(suffix: &str) -> Result<(&'static str, &'static str), String> {
 /// What the keeper is told before the phone is touched.
 pub fn expect(s: &Settings) -> String {
     format!(
-        "The spare slot is written as in step 2 (the same plan, {plan}), made active and started; then NOTHING is sent: no lease, no hand-over, no reboot, no set_active.\n\
-         The image ends its boot by itself {window} s after its start; the bootloader has given the slot {tries} try(s) and must start Android's slot after the last.\n\
-         Outcomes: (1) Android answers adb within {bound} s on its own slot, and the flags read after say the started slot is unbootable with retry count 0: a failed boot falls back by the retry count - the stage go's bound (e) is shown.\n\
+        "The spare slot is written as in step 2 (the same images and steps; the plan osfact packed for a start left to itself, {plan}), made active and started; then NOTHING is sent: no lease, no hand-over, no reboot, no set_active.\n\
+         The image ends its boot by itself {window} s after its start; the bootloader gives the slot its tries at set_active - osfact says them in the run (1 when this phone last printed them) - and must start Android's slot after the last.\n\
+         Outcomes: (1) Android answers adb within the bound ({bound} s with one try; each try more adds {window} s and {start_wait} s) on its own slot, and the flags read after say the started slot is unbootable with retry count 0: a failed boot falls back by the retry count - the stage go's bound (e) is shown.\n\
          (2) Android answers, but the flags differ: the phone came back, not by the count as known - the flags are kept, the step fails, read them before anything else.\n\
-         (3) our image is seen started more than {tries} time(s): the count did not end the tries; the phone restarts into our image every {window} s. The way back waits the bound once more, then restarts the image over its shell; if our image still starts: hold power and volume-down until the bootloader shows, then `fastboot set_active ANDROIDS-SLOT && fastboot reboot` (the way back says the slot).\n\
+         (3) our image is seen started more times than the tries osfact said: the count did not end the tries; the phone restarts into our image every {window} s. The way back waits the bound once more, then restarts the image over its shell; if our image still starts: hold power and volume-down until the bootloader shows, then `fastboot set_active ANDROIDS-SLOT && fastboot reboot` (the way back says the slot).\n\
          (4) the phone is found in the bootloader: no slot was started; the way back keeps the flags (slots-way-back.txt), sets Android's slot active when it is not, and starts it, no hand.\n\
          (5) nothing answers within the bound: not known - the way back as in (3); `sh tests/host/phone-state.sh` says where the phone is.\n\
-         (6) osfact stops before the start (a write's read-back differs, the activation is not read back): nothing was started; osfact's own way back sets the slot back.",
+         (6) osfact stops before the start (a write's read-back differs, the activation is not read back): nothing was started; osfact's own way back sets the slot back.\n\
+         (7) osfact starts the slot but its output does not say the slot's retry count: the step after it fails, nothing more is sent, and the way back waits for the phone's own fall-back as in (3).",
         plan = s.steps_plan.display(),
         window = s.self_reboot_window,
-        tries = s.tries,
-        bound = bound(s),
+        start_wait = s.start_wait,
+        bound = bound(s, 1),
     )
 }
 
@@ -384,15 +423,15 @@ impl SlotFallback {
         move || lab.battery_is_good()
     }
 
-    /// The fall-back plan is made from step 2's packed plan and kept; the boot image it starts is the declared image by its sha256 (the window the bound counts is that
-    /// image's: osfact itself holds the file to this sum before it writes, and reads the partition back); and the pinned osfact's dry run of the plan is the reviewed one.
+    /// The packed plan is read, found to leave its start to itself, and kept as it is; the boot image it starts is the declared image by its sha256 (the window the bound
+    /// counts is that image's: osfact itself holds the file to this sum before it writes, and reads the partition back); and the pinned osfact's dry run of the plan is the reviewed one.
     /// tools/walleye-proven-image's whole reading of step 2's pack is step 2's own gate, not this run's: it also holds the hand-over's lines, which this plan never sends.
-    pub fn the_plan_is_step_2s_without_the_hand_over(&self) -> impl FnOnce() -> Done + 'static {
+    pub fn the_plan_is_the_packed_one_left_to_itself(&self) -> impl FnOnce() -> Done + 'static {
         let u = self.clone();
         move || {
-            let step_2 = std::fs::read_to_string(&u.s.steps_plan)
+            let plan = std::fs::read_to_string(&u.s.steps_plan)
                 .map_err(|e| format!("{}: {e}", u.s.steps_plan.display()))?;
-            let plan = fallback_plan(&step_2)?;
+            plan_leaves_the_start_to_itself(&plan)?;
             let parsed: toml::Table = plan
                 .parse()
                 .map_err(|e| format!("the fall-back plan is not TOML: {e}"))?;
@@ -474,6 +513,15 @@ impl SlotFallback {
         let u = self.clone();
         move || {
             crate::watch::phone_is_touched();
+            // the run's folder is the day's: tries an earlier run of the day read are not this run's
+            match std::fs::remove_file(u.s.out.join(TRIES_FILE)) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                    return Err(format!(
+                        "{TRIES_FILE} of an earlier run cannot be removed: {e}"
+                    ))
+                }
+                _ => {}
+            }
             let said = u.install(false)?;
             u.lab.save(INSTALL_LOG_FILE, &said.text)?;
             println!("{}", said.text);
@@ -483,6 +531,24 @@ impl SlotFallback {
                 Err(format!("osfact install ended with a failure ({INSTALL_LOG_FILE} in the run's folder): {}", host::last_line(&said.text)))
             }
         }
+    }
+
+    /// The tries the bootloader gave the started slot, read from what osfact said in this run and kept: they bound the wait. Nothing is sent here.
+    pub fn the_tries_are_read(&self) -> impl FnOnce() -> Done + 'static {
+        let u = self.clone();
+        move || {
+            let (_, other) = u.slots()?;
+            let tries = tries_said(&u.saved(INSTALL_LOG_FILE)?, other)?;
+            println!("  the bootloader gave slot {other} {tries} try(s) at set_active, as osfact said: the bound is {} s", bound(&u.s, tries));
+            u.lab.save(TRIES_FILE, &tries.to_string())
+        }
+    }
+
+    /// The tries this run read ([`Self::the_tries_are_read`]).
+    fn tries(&self) -> Result<u64, String> {
+        self.saved(TRIES_FILE)?
+            .parse()
+            .map_err(|e| format!("{TRIES_FILE} of this run is not a number: {e}"))
     }
 
     fn look(&self) -> Look {
@@ -498,17 +564,18 @@ impl SlotFallback {
     pub fn android_answers_by_itself(&self) -> impl FnOnce() -> Done + 'static {
         let u = self.clone();
         move || {
-            let (bound, began) = (bound(&u.s), Instant::now());
+            let tries = u.tries()?;
+            let (bound, began) = (bound(&u.s, tries), Instant::now());
             println!("  the phone is sent nothing for up to {bound} s: only looked at");
             let waited = wait_for_android(
-                u.s.tries,
+                tries,
                 bound,
                 &mut || u.look(),
                 &mut || began.elapsed().as_secs(),
                 &mut || std::thread::sleep(LOOK_EVERY),
             );
             let said = match &waited {
-                Ok(w) => format!("Android answered adb {} s after our image's start, by itself; our image was seen started {} time(s) of {} tries; the bound was {bound} s", w.seconds, w.starts, u.s.tries),
+                Ok(w) => format!("Android answered adb {} s after our image's start, by itself; our image was seen started {} time(s) of {} tries; the bound was {bound} s", w.seconds, w.starts, tries),
                 Err(e) => e.clone(),
             };
             u.lab.save(WAIT_FILE, &said)?;
@@ -606,7 +673,10 @@ impl SlotFallback {
                 }
                 return u.lab.way_back();
             }
-            if u.lab.android_within(bound(&u.s), LOOK_EVERY).is_ok() {
+            // the tries as this run read them; a run that stopped before that read does not know them and waits as long as the most a bootloader gives could
+            // last: the lab's way back restarts an image whose shell answers, and a restart sent between two tries of a slot would not be the phone's own fall-back
+            let tries = u.tries().unwrap_or(MOST_TRIES);
+            if u.lab.android_within(bound(&u.s, tries), LOOK_EVERY).is_ok() {
                 return Ok(());
             }
             let slot = android.unwrap_or("ANDROIDS-SLOT (the one `fastboot getvar current-slot` does not name while our image restarts)");
@@ -646,12 +716,26 @@ mod tests {
         plan["install"].as_table().unwrap().clone()
     }
 
+    /// What the pinned osfact's pack wrote for the start left to itself, from device.toml's start step (`also_left_to_itself = true`), beside step 2's plan: research
+    /// slot-fallback-left-to-itself, a copy of the built pack's own file (its SHA256SUMS.txt).
+    const LEFT_TO_ITSELF_PLAN: &str = include_str!(
+        "../../../research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself/install-steps-left-to-itself.toml"
+    );
+    /// Step 2's plan with its hand-over cut out by hand, what this file made until osfact packed a plan of its own (research fallback-on-the-pin); run 39 took one like it.
+    const STRIPPED_PLAN: &str = include_str!(
+        "../../../research/walleye-bootimage/2026-12-20-slot-fallback-on-the-pin/stripped-plan.toml.txt"
+    );
+    /// What osfact says after an activation, as its own test holds a run to it (lab-tools' osfact/tests/install_slot_flags.rs at the pinned release, quoted in research slot-fallback-left-to-itself's osfact-says-the-tries.txt: the line of
+    /// `after_an_activation_the_log_holds_the_slots_flags_as_the_bootloader_printed_them`): the flags are the ones this phone printed after a set_active a ([`AFTER_SET_ACTIVE`]).
+    const SAID_AFTER_SET_ACTIVE: &str =
+        "slot a after set_active: retry count 1, unbootable no, successful no";
+    /// The same line from a bootloader that names no flag (the same file, `a_bootloader_that_names_no_flag_is_said_not_known_and_the_activation_holds`).
+    const SAID_NOT_KNOWN: &str = "slot a after set_active: retry count not known, unbootable not known, successful not known";
+
     #[test]
-    fn the_fallback_plan_is_step_2s_but_for_the_hand_over_and_the_stay() {
-        let (made, step_2) = (
-            install_of(&fallback_plan(STEP_2_PLAN).unwrap()),
-            install_of(STEP_2_PLAN),
-        );
+    fn the_packed_plan_leaves_its_start_to_itself_and_is_step_2s_but_for_the_hand_over() {
+        plan_leaves_the_start_to_itself(LEFT_TO_ITSELF_PLAN).unwrap();
+        let (made, step_2) = (install_of(LEFT_TO_ITSELF_PLAN), install_of(STEP_2_PLAN));
         // the tables named here, not read from the code: the lease, the root's ssh and the root on the partition are what step 2's dry run hands over with
         const GONE: [&str; 3] = ["lease", "root_connection", "partition_root"];
         for gone in GONE {
@@ -664,7 +748,6 @@ mod tests {
         assert_eq!(
             kept,
             [
-                "after",
                 "android",
                 "connection",
                 "device",
@@ -675,40 +758,83 @@ mod tests {
                 "way_back"
             ]
         );
-        assert_eq!(made["after"].as_str(), Some("stay"));
+        // osfact writes no `after` for a start left to itself (its dry run says the device stays: the reviewed text's line); step 2's plan asks for the way back
         assert_eq!(step_2["after"].as_str(), Some("way-back"));
         let mut back = step_2["way_back"].as_table().unwrap().clone();
         assert!(back.remove("to_bootloader").is_some());
         assert_eq!(made["way_back"].as_table().unwrap(), &back);
-        // everything else is step 2's, key for key: the images, the four slot steps, the connection, Android's values
+        // everything else is step 2's, key for key: the images, the connection, Android's values - and the four slot steps, the start alone saying more
         let rest = |t: &toml::Table| -> Vec<(String, Value)> {
             t.iter()
                 .filter(|(k, _)| {
-                    !GONE.contains(&k.as_str()) && !["after", "way_back"].contains(&k.as_str())
+                    !GONE.contains(&k.as_str())
+                        && !["after", "way_back", "slot_step"].contains(&k.as_str())
                 })
                 .map(|(k, v)| (k.clone(), v.clone()))
                 .collect()
         };
         assert_eq!(rest(&made), rest(&step_2));
-        assert_eq!(made["slot_step"].as_array().unwrap().len(), 4);
+        let (mut steps, theirs) = (
+            made["slot_step"].as_array().unwrap().clone(),
+            step_2["slot_step"].as_array().unwrap(),
+        );
+        assert_eq!(steps.len(), 4);
+        let said = steps[3].as_table_mut().unwrap().remove("hand_over");
+        assert_eq!(said, Some(Value::Boolean(false)));
+        assert_eq!(&steps, theirs);
+        // and it is the plan run 39's was, table for table, but for the start's own word and the `after` that plan wrote out: what fell back then is what osfact packs now
+        let mut packed: toml::Table = LEFT_TO_ITSELF_PLAN.parse().unwrap();
+        packed["install"]["slot_step"] = Value::Array(steps);
+        let install = packed["install"].as_table_mut().unwrap();
+        assert!(install
+            .insert("after".into(), Value::String("stay".into()))
+            .is_none());
+        assert_eq!(packed, STRIPPED_PLAN.parse::<toml::Table>().unwrap());
     }
 
     #[test]
-    fn a_plan_that_is_not_step_2s_whole_is_refused() {
-        // the fall-back plan itself has no hand-over left to take out
-        let made = fallback_plan(STEP_2_PLAN).unwrap();
-        assert!(fallback_plan(&made)
-            .unwrap_err()
-            .contains("[install.lease]"));
+    fn a_plan_that_hands_over_or_does_not_say_its_start_is_left_is_refused() {
+        // the plan cut by hand, which this procedure took until osfact packed one: its start does not say it hands nothing over
+        let why = plan_leaves_the_start_to_itself(STRIPPED_PLAN).unwrap_err();
+        assert!(why.contains("does not say `hand_over = false`"), "{why}");
+        // step 2's own plan hands over
+        assert!(plan_leaves_the_start_to_itself(STEP_2_PLAN).is_err());
+        // a start that says it hands nothing over beside a hand-over's table: each table is named
+        let start = "start = \"{other}\"\n";
+        let said = STEP_2_PLAN.replace(start, "start = \"{other}\"\nhand_over = false\n");
+        assert_ne!(said, STEP_2_PLAN, "step 2's plan has no start step");
+        let why = plan_leaves_the_start_to_itself(&said).unwrap_err();
+        assert!(why.contains("[install.lease]"), "{why}");
+        let tool =
+            format!("{LEFT_TO_ITSELF_PLAN}\n[install.way_back.to_bootloader]\ncommand = \"x\"\n");
+        let why = plan_leaves_the_start_to_itself(&tool).unwrap_err();
+        assert!(why.contains("[install.way_back.to_bootloader]"), "{why}");
+        // a way back after the last step would be sent to an image left to itself
+        let after = |word: &str| {
+            LEFT_TO_ITSELF_PLAN.replacen(
+                "[install]\n",
+                &format!("[install]\nafter = \"{word}\"\n"),
+                1,
+            )
+        };
+        let why = plan_leaves_the_start_to_itself(&after("way-back")).unwrap_err();
+        assert!(why.contains("`after` is not \"stay\""), "{why}");
+        plan_leaves_the_start_to_itself(&after("stay")).unwrap();
+        // an `after` that is no word is refused too; the packed plan, which writes none, is the one accepted (the test above)
+        let number = LEFT_TO_ITSELF_PLAN.replacen("[install]\n", "[install]\nafter = 1\n", 1);
+        assert!(plan_leaves_the_start_to_itself(&number).is_err());
+        assert!(!install_of(LEFT_TO_ITSELF_PLAN).contains_key("after"));
         // a plan of writes and an activation starts nothing
-        let no_start = STEP_2_PLAN.replace("start = \"{other}\"", "activate = \"{other}\"");
-        assert!(fallback_plan(&no_start)
+        let no_start = LEFT_TO_ITSELF_PLAN.replace(start, "activate = \"{other}\"\n");
+        assert!(plan_leaves_the_start_to_itself(&no_start)
             .unwrap_err()
             .contains("last slot step"));
-        assert!(fallback_plan("x = 1").unwrap_err().contains("no [install]"));
+        assert!(plan_leaves_the_start_to_itself("x = 1")
+            .unwrap_err()
+            .contains("no [install]"));
     }
 
-    /// The reviewed dry run with step 2's own images in it, as the pinned osfact printed it (research fallback-on-the-pin).
+    /// The reviewed dry run with the packed plan's own images in it, as the pinned osfact printed it (research slot-fallback-left-to-itself).
     fn printed() -> String {
         REVIEWED_DRY_RUN
             .replace(
@@ -729,22 +855,16 @@ mod tests {
             )
     }
 
-    /// What the pinned osfact printed of the fall-back plan, and that plan: research fallback-on-the-pin, captured on the lab host with no phone.
+    /// What the pinned osfact printed of the packed plan: research slot-fallback-left-to-itself, captured on the lab host with no phone.
     const PIN_DRY_RUN: &str = include_str!(
-        "../../../research/walleye-bootimage/2026-12-20-slot-fallback-on-the-pin/dry-run-stripped-plan.txt"
-    );
-    const PIN_PLAN: &str = include_str!(
-        "../../../research/walleye-bootimage/2026-12-20-slot-fallback-on-the-pin/stripped-plan.toml.txt"
+        "../../../research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself/dry-run.txt"
     );
 
     #[test]
     fn the_pinned_osfacts_own_dry_run_is_the_reviewed_one() {
-        dry_run_is_the_reviewed_one(PIN_PLAN, PIN_DRY_RUN).unwrap();
-        // the capture is of the plan this file makes from step 2's: the same tables, key for key
-        let made: toml::Table = fallback_plan(STEP_2_PLAN).unwrap().parse().unwrap();
-        assert_eq!(made, PIN_PLAN.parse::<toml::Table>().unwrap());
-        // the line the pin added (lab-tools osfact/src/slot.rs, #811, after the activation's read back): three getvars of the activated slot's
-        // flags, read and said, never judged and never a write - the reviewed text holds it at its place, between the activation's read back and the start
+        dry_run_is_the_reviewed_one(LEFT_TO_ITSELF_PLAN, PIN_DRY_RUN).unwrap();
+        // three getvars of the activated slot's flags, read and said, never judged and never a write: between the activation's read back and the start
+        // (lab-tools osfact/src/slot.rs, #811); then the start, which says it hands nothing over, and after the image's answer the line that says what that means
         let lines: Vec<&str> = REVIEWED_DRY_RUN.lines().collect();
         assert!(lines[7].starts_with(
             "read back: `fastboot -s $WALLEYE_SERIAL getvar current-slot` names {other}"
@@ -752,13 +872,15 @@ mod tests {
         assert!(
             lines[8].starts_with("the tries the bootloader gives {other}, said and never judged:")
         );
-        assert!(lines[9].starts_with("start from {other} (fastboot):"));
+        assert!(lines[9].starts_with("start from {other} with no hand-over (fastboot):"));
+        assert!(lines[10].starts_with("wait for the connection 172.16.43.1:23"));
+        assert!(lines[11].starts_with("no hand-over (hand_over = false): no lease is kept, no root is entered and nothing is sent to the started image"));
     }
 
     #[test]
     fn the_dry_run_is_held_to_the_reviewed_one_line_for_line() {
-        let plan = fallback_plan(STEP_2_PLAN).unwrap();
-        dry_run_is_the_reviewed_one(&plan, &printed()).unwrap();
+        let plan = LEFT_TO_ITSELF_PLAN;
+        dry_run_is_the_reviewed_one(plan, &printed()).unwrap();
         // the reviewed dry run keeps no lease, enters no root and runs no way back after the last step
         for never in [
             "the lease",
@@ -774,38 +896,34 @@ mod tests {
             "{}\nthe lease /run/walleye/lease: from the connection's answer",
             printed().trim_end()
         );
-        assert!(dry_run_is_the_reviewed_one(&plan, &lease)
+        assert!(dry_run_is_the_reviewed_one(plan, &lease)
             .unwrap_err()
-            .contains("line 17"));
-        // the text reviewed before the pin (no line for the tries asked after the activation) is a line less: refused where the pin says them
-        let before_the_pin = printed()
-            .lines()
-            .filter(|l| !l.starts_with("the tries the bootloader gives"))
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert!(dry_run_is_the_reviewed_one(&plan, &before_the_pin)
+            .contains("line 18"));
+        // a start that does not say it hands nothing over (the text reviewed for the plan cut by hand) is refused where the start is said
+        let hands_over = printed().replace(" with no hand-over (fastboot)", " (fastboot)");
+        assert_ne!(hands_over, printed());
+        assert!(dry_run_is_the_reviewed_one(plan, &hands_over)
             .unwrap_err()
-            .contains("line 9"));
+            .contains("line 10"));
         let erased = printed().replace("set_active {other}", "erase system_{other}");
-        assert!(dry_run_is_the_reviewed_one(&plan, &erased)
+        assert!(dry_run_is_the_reviewed_one(plan, &erased)
             .unwrap_err()
             .contains("line 7"));
         let short = printed().lines().take(9).collect::<Vec<_>>().join("\n");
-        assert!(dry_run_is_the_reviewed_one(&plan, &short)
+        assert!(dry_run_is_the_reviewed_one(plan, &short)
             .unwrap_err()
             .contains("line 10"));
     }
 
     #[test]
     fn the_bound_is_the_tries_windows_the_restarts_between_and_the_fall_back() {
-        let mut s = Settings::stand_in(Try::SlotFallback);
+        let s = Settings::stand_in(Try::SlotFallback);
         assert_eq!(
-            (s.tries, s.self_reboot_window, s.start_wait, s.fallback_wait),
-            (1, 180, 60, 420)
+            (s.self_reboot_window, s.start_wait, s.fallback_wait),
+            (180, 60, 420)
         );
-        assert_eq!(bound(&s), 180 + 420);
-        s.tries = 3;
-        assert_eq!(bound(&s), 3 * 180 + 2 * 60 + 420);
+        assert_eq!(bound(&s, 1), 180 + 420);
+        assert_eq!(bound(&s, 3), 3 * 180 + 2 * 60 + 420);
     }
 
     #[test]
@@ -952,16 +1070,58 @@ mod tests {
     }
 
     #[test]
-    fn the_tries_declared_are_the_count_the_phone_printed_after_a_set_active() {
-        let s = Settings::stand_in(Try::SlotFallback);
-        assert_eq!(
-            flags_of(AFTER_SET_ACTIVE)["slot-retry-count:a"],
-            s.tries.to_string()
+    fn the_lines_osfact_says_are_the_ones_quoted_from_its_source() {
+        let quoted: Vec<&str> = include_str!(
+            "../../../research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself/osfact-says-the-tries.txt"
+        )
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("let line = \"")?.strip_suffix("\";"))
+        .collect();
+        assert_eq!(quoted, [SAID_AFTER_SET_ACTIVE, SAID_NOT_KNOWN]);
+    }
+
+    #[test]
+    fn the_tries_are_the_count_osfact_said_after_the_activation_and_nothing_declares_them() {
+        // osfact's line holds the count the phone printed after a set_active a
+        assert_eq!(flags_of(AFTER_SET_ACTIVE)["slot-retry-count:a"], "1");
+        assert_eq!(tries_said(SAID_AFTER_SET_ACTIVE, "a"), Ok(1));
+        // wherever the line stands in what osfact printed, and whatever precedes it on its line
+        let run = format!("slot step 3 (activate {{other}})\n  {SAID_AFTER_SET_ACTIVE}\nslot step 4 (start from {{other}})\n");
+        assert_eq!(tries_said(&run, "a"), Ok(1));
+        let seven = SAID_AFTER_SET_ACTIVE.replace("retry count 1", "retry count 7");
+        assert_eq!(tries_said(&seven, "a"), Ok(7));
+        // the other slot's line, no line (run 39's output, of a release that did not ask), a count not known and no try are each refused: nothing is guessed
+        let why = tries_said(SAID_AFTER_SET_ACTIVE, "b").unwrap_err();
+        assert!(
+            why.contains("did not say `slot b after set_active: "),
+            "{why}"
         );
-        // and this lab's device.toml declares that count
+        assert!(tries_said(REFUSED_WITHOUT_A_SERIAL, "a").is_err());
+        let why = tries_said(SAID_NOT_KNOWN, "a").unwrap_err();
+        assert!(why.contains("is `not known`"), "{why}");
+        let none = SAID_AFTER_SET_ACTIVE.replace("retry count 1", "retry count 0");
+        assert!(tries_said(&none, "a").unwrap_err().contains("is `0`"));
+        // more than any bootloader gives, or a number no wait could be counted from, is no count
+        for many in ["8", "18446744073709551615", "99999999999999999999"] {
+            let said =
+                SAID_AFTER_SET_ACTIVE.replace("retry count 1", &format!("retry count {many}"));
+            assert!(tries_said(&said, "a").is_err(), "{many}");
+        }
+        let unnamed = SAID_AFTER_SET_ACTIVE.replace("retry count 1, ", "");
+        assert!(tries_said(&unnamed, "a")
+            .unwrap_err()
+            .contains("names no retry count"));
+        // this lab's device.toml declares no count: its start step asks osfact for the second plan, and the procedure takes that plan
         let manifest: toml::Table = include_str!("../../../device.toml").parse().unwrap();
         let own = &manifest["procedures"]["slot-fallback-on-the-pixel-2"];
-        assert_eq!(own["tries"].as_integer(), Some(1));
+        assert!(own.get("tries").is_none());
+        let start = manifest["install"]["step"]
+            .as_array()
+            .unwrap()
+            .last()
+            .unwrap();
+        assert_eq!(start["start"].as_str(), Some("{other}"));
+        assert_eq!(start["also_left_to_itself"].as_bool(), Some(true));
         // the window is the image's own, and the plan is the pack of that image
         let image = own["image"].as_str().unwrap();
         assert!(manifest["images"][image]
@@ -970,26 +1130,28 @@ mod tests {
         assert!(own["plan"]
             .as_str()
             .unwrap()
-            .ends_with(&format!("/{image}/pack/install-steps.toml")));
+            .ends_with(&format!("/{image}/pack/{PLAN_FILE}")));
     }
 
     /// A lab of stand-ins in a folder of its own: an adb that says Android's slot `suffix` (and `device` while `android-up` exists), a fastboot that lists the phone while
-    /// `in-fastboot` exists and prints `flags.txt` for getvar all, an osfact that prints the reviewed dry run and ends `install_ends` on a real install, and a
+    /// `in-fastboot` exists and prints `flags.txt` for getvar all, an osfact that prints the reviewed dry run and, on a real install, says the tries as osfact
+    /// says them ([`SAID_AFTER_SET_ACTIVE`]) and ends `install_ends`, and a
     /// phone-state.sh that prints the verdict in `state.txt`. Every call is kept in NAME.calls.
     fn bench(name: &str, suffix: &str, install_ends: u8) -> (SlotFallback, PathBuf) {
         let d = std::env::temp_dir().join(format!("wt-fallback-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("tests/host")).unwrap();
         std::fs::write(d.join("device.toml"), "[fastboot]\nserial = \"SER1\"\n").unwrap();
-        std::fs::write(d.join("install-steps.toml"), STEP_2_PLAN).unwrap();
+        std::fs::write(d.join(PLAN_FILE), LEFT_TO_ITSELF_PLAN).unwrap();
         std::fs::write(d.join("dry-run.txt"), printed()).unwrap();
+        std::fs::write(d.join("said.txt"), SAID_AFTER_SET_ACTIVE).unwrap();
         std::fs::write(d.join("flags.txt"), AFTER_RUN_38).unwrap();
         std::fs::write(d.join("state.txt"), "verdict android adb says device").unwrap();
         let at = d.display();
         executable(&d.join("adb"), &format!("#!/bin/sh\necho \"$@\" >> {at}/adb.calls\ncase \"$3 $4\" in 'get-state '*) [ -e {at}/android-up ] && echo device || exit 1;; 'shell getprop ro.boot.slot_suffix') echo {suffix};; 'shell getprop ro.boot.bootreason') echo reboot;; 'shell getprop sys.boot_completed') echo 1;; 'reboot bootloader') rm -f {at}/android-up; touch {at}/in-fastboot;; esac\n"));
         executable(&d.join("fastboot"), &format!("#!/bin/sh\necho \"$@\" >> {at}/fastboot.calls\ncase \"$1 $3\" in devices*) [ -e {at}/in-fastboot ] && printf 'SER1\\tfastboot\\n';; '-s getvar') cat {at}/flags.txt >&2;; '-s reboot') rm -f {at}/in-fastboot; touch {at}/android-up;; esac\nexit 0\n"));
         std::fs::write(d.join("refused.txt"), REFUSED_WITHOUT_A_SERIAL).unwrap();
-        executable(&d.join("osfact"), &format!("#!/bin/sh\necho \"$@\" >> {at}/osfact.calls\ncase \"$*\" in *--dry-run) cat {at}/dry-run.txt;; *) name=$(sed -n 's/^serial_env = \"\\(.*\\)\"$/\\1/p' \"$4\"); eval \"serial=\\${{$name:-}}\"; [ -n \"$serial\" ] || {{ cat {at}/refused.txt; exit 1; }}; echo \"$serial\" > {at}/osfact.serial; echo 'wait for the connection 172.16.43.1:23: answered'; exit {install_ends};; esac\n"));
+        executable(&d.join("osfact"), &format!("#!/bin/sh\necho \"$@\" >> {at}/osfact.calls\ncase \"$*\" in *--dry-run) cat {at}/dry-run.txt;; *) name=$(sed -n 's/^serial_env = \"\\(.*\\)\"$/\\1/p' \"$4\"); eval \"serial=\\${{$name:-}}\"; [ -n \"$serial\" ] || {{ cat {at}/refused.txt; exit 1; }}; echo \"$serial\" > {at}/osfact.serial; cat {at}/said.txt; echo; echo 'wait for the connection 172.16.43.1:23: answered'; exit {install_ends};; esac\n"));
         executable(
             &d.join("tests/host/phone-state.sh"),
             &format!("#!/bin/sh\necho look >> {at}/looks.calls\ncat {at}/state.txt\n"),
@@ -998,10 +1160,15 @@ mod tests {
         let mut s = Settings::stand_in(Try::SlotFallback);
         s.lab = d.clone();
         s.out = d.join("out");
-        s.steps_plan = d.join("install-steps.toml");
+        s.steps_plan = d.join(PLAN_FILE);
         s.adb = d.join("adb").to_string_lossy().into_owned();
         s.fastboot = d.join("fastboot").to_string_lossy().into_owned();
-        (s.back_wait, s.fallback_wait, s.self_reboot_window) = (1, 1, 1);
+        (
+            s.back_wait,
+            s.fallback_wait,
+            s.self_reboot_window,
+            s.start_wait,
+        ) = (1, 1, 1, 0);
         // [images.proven-4-lease]'s sha256, which step 2's plan names for its boot image
         s.image_sha256 = "9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383".into();
         // the lab's row for the root step 2's plan writes (tests/host/proven-images.toml [proven-4-lease]), under the stand-in image's name
@@ -1025,14 +1192,16 @@ mod tests {
     #[test]
     fn the_whole_walk_passes_on_a_phone_that_falls_back_and_only_osfact_and_the_reads_act_on_it() {
         let (f, d) = bench("walk", "_b", 0);
-        (f.the_plan_is_step_2s_without_the_hand_over())().unwrap();
+        (f.the_plan_is_the_packed_one_left_to_itself())().unwrap();
         (f.androids_slot_is_read())().unwrap();
         (f.the_flags_are_read_before())().unwrap();
         (f.android_runs_again())().unwrap();
         (f.osfact_starts_the_other_slot_and_stays())().unwrap();
         let (adb_before, fastboot_before) = (calls(&d, "adb"), calls(&d, "fastboot"));
+        (f.the_tries_are_read())().unwrap();
+        assert_eq!(f.tries(), Ok(1));
         (f.android_answers_by_itself())().unwrap();
-        // the wait sent the phone nothing: no adb call, no fastboot call, one look
+        // the read of the tries and the wait sent the phone nothing: no adb call, no fastboot call, one look
         assert_eq!(
             (calls(&d, "adb"), calls(&d, "fastboot")),
             (adb_before, fastboot_before)
@@ -1087,15 +1256,15 @@ mod tests {
             printed().replace("boot_{other}", "boot_a"),
         )
         .unwrap();
-        let why = (f.the_plan_is_step_2s_without_the_hand_over())().unwrap_err();
+        let why = (f.the_plan_is_the_packed_one_left_to_itself())().unwrap_err();
         assert!(why.contains("is not the reviewed dry run's"), "{why}");
         assert_eq!(calls(&d, "adb"), "");
         assert_eq!(calls(&d, "fastboot"), "");
         // and a plan whose boot image is not the declared one is refused before osfact is asked anything
         let (f, d) = bench("other-image", "_b", 0);
-        let other = STEP_2_PLAN.replace("9cc8c10a", "00000000");
-        std::fs::write(d.join("install-steps.toml"), other).unwrap();
-        let why = (f.the_plan_is_step_2s_without_the_hand_over())().unwrap_err();
+        let other = LEFT_TO_ITSELF_PLAN.replace("9cc8c10a", "00000000");
+        std::fs::write(d.join(PLAN_FILE), other).unwrap();
+        let why = (f.the_plan_is_the_packed_one_left_to_itself())().unwrap_err();
         assert!(why.contains("not [images.b-a5]'s 9cc8c10a"), "{why}");
         assert_eq!(calls(&d, "osfact"), "");
     }
@@ -1125,9 +1294,9 @@ mod tests {
     #[test]
     fn a_plan_whose_root_is_not_the_recorded_one_is_refused_before_osfact_is_asked() {
         let (f, d) = bench("other-root", "_b", 0);
-        let other = STEP_2_PLAN.replace("8b06d486", "00000000");
-        std::fs::write(d.join("install-steps.toml"), other).unwrap();
-        let why = (f.the_plan_is_step_2s_without_the_hand_over())().unwrap_err();
+        let other = LEFT_TO_ITSELF_PLAN.replace("8b06d486", "00000000");
+        std::fs::write(d.join(PLAN_FILE), other).unwrap();
+        let why = (f.the_plan_is_the_packed_one_left_to_itself())().unwrap_err();
         assert!(
             why.contains("not the steps_rootfs_sha256") && why.contains("(8b06d486"),
             "{why}"
@@ -1135,7 +1304,7 @@ mod tests {
         assert_eq!(calls(&d, "osfact"), "");
         // and a lab that records no root for the image ties the plan's root to nothing
         std::fs::write(d.join(TOLD), "[another]\n").unwrap();
-        let why = (f.the_plan_is_step_2s_without_the_hand_over())().unwrap_err();
+        let why = (f.the_plan_is_the_packed_one_left_to_itself())().unwrap_err();
         assert!(
             why.contains("names no steps_rootfs_sha256 for b-a5"),
             "{why}"
@@ -1148,7 +1317,7 @@ mod tests {
         let told: toml::Table = include_str!("../../../tests/host/proven-images.toml")
             .parse()
             .unwrap();
-        let plan: toml::Table = STEP_2_PLAN.parse().unwrap();
+        let plan: toml::Table = LEFT_TO_ITSELF_PLAN.parse().unwrap();
         assert_eq!(
             told[image]["steps_rootfs_sha256"].as_str(),
             Some(image_of(&plan, "rootfs").unwrap().1.as_str())
@@ -1156,12 +1325,12 @@ mod tests {
     }
 
     #[test]
-    fn the_declared_image_is_the_one_step_2s_plan_starts() {
+    fn the_declared_image_is_the_one_the_packed_plan_starts() {
         let manifest: toml::Table = include_str!("../../../device.toml").parse().unwrap();
         let image = manifest["procedures"]["slot-fallback-on-the-pixel-2"]["image"]
             .as_str()
             .unwrap();
-        let plan: toml::Table = STEP_2_PLAN.parse().unwrap();
+        let plan: toml::Table = LEFT_TO_ITSELF_PLAN.parse().unwrap();
         assert_eq!(
             manifest["images"][image]["sha256"].as_str(),
             Some(image_of(&plan, "boot").unwrap().1.as_str())
@@ -1194,7 +1363,7 @@ mod tests {
     fn the_serial_is_given_in_the_variable_the_plan_names_and_a_lab_without_one_stops_at_the_plan()
     {
         assert_eq!(
-            serial_env_of(&fallback_plan(STEP_2_PLAN).unwrap()).unwrap(),
+            serial_env_of(LEFT_TO_ITSELF_PLAN).unwrap(),
             "WALLEYE_SERIAL"
         );
         let why = serial_env_of("[install]\ndevice = \"google-walleye\"\n").unwrap_err();
@@ -1202,15 +1371,13 @@ mod tests {
         // a device.toml that names no serial stops the plan's check, before osfact is asked anything and before the phone is touched
         let (f, d) = bench("no-serial", "_b", 0);
         std::fs::write(d.join("device.toml"), "[fastboot]\n").unwrap();
-        let why = (f.the_plan_is_step_2s_without_the_hand_over())().unwrap_err();
+        let why = (f.the_plan_is_the_packed_one_left_to_itself())().unwrap_err();
         assert!(why.contains("no serial in"), "{why}");
         assert_eq!(calls(&d, "osfact"), "");
         // the name is the plan's, not this code's: a plan that names another variable has the serial given in that one (the stand-in reads the name as osfact does, from the plan)
         let (f, d) = bench("other-name", "_b", 0);
         std::fs::create_dir_all(d.join("out")).unwrap();
-        let other = fallback_plan(STEP_2_PLAN)
-            .unwrap()
-            .replace("\"WALLEYE_SERIAL\"", "\"SPARE_PHONE_SERIAL\"");
+        let other = LEFT_TO_ITSELF_PLAN.replace("\"WALLEYE_SERIAL\"", "\"SPARE_PHONE_SERIAL\"");
         std::fs::write(d.join("out").join(PLAN_FILE), other).unwrap();
         assert!(f.install(false).unwrap().ok);
         assert_eq!(
@@ -1222,9 +1389,34 @@ mod tests {
     #[test]
     fn an_install_that_fails_and_a_phone_that_never_answers_stop_their_steps() {
         let (f, d) = bench("fails", "_b", 1);
-        (f.the_plan_is_step_2s_without_the_hand_over())().unwrap();
+        (f.the_plan_is_the_packed_one_left_to_itself())().unwrap();
+        (f.androids_slot_is_read())().unwrap();
+        // before osfact ran nothing says the tries, and the wait does not begin on a guess
+        let why = (f.the_tries_are_read())().unwrap_err();
+        assert!(
+            why.contains("install.log.txt of this run is not read yet"),
+            "{why}"
+        );
+        let why = (f.android_answers_by_itself())().unwrap_err();
+        assert!(
+            why.contains("tries.txt of this run is not read yet"),
+            "{why}"
+        );
+        assert_eq!(calls(&d, "looks"), "");
         let why = (f.osfact_starts_the_other_slot_and_stays())().unwrap_err();
         assert!(why.contains("ended with a failure"), "{why}");
+        // an osfact whose bootloader named no count: the step that reads the tries stops the run
+        std::fs::write(d.join("said.txt"), SAID_NOT_KNOWN).unwrap();
+        let _ = (f.osfact_starts_the_other_slot_and_stays())();
+        let why = (f.the_tries_are_read())().unwrap_err();
+        assert!(why.contains("is `not known`"), "{why}");
+        std::fs::write(d.join("said.txt"), SAID_AFTER_SET_ACTIVE).unwrap();
+        let _ = (f.osfact_starts_the_other_slot_and_stays())();
+        (f.the_tries_are_read())().unwrap();
+        // the folder is the day's: a later start in it forgets the tries read before, until they are read from its own output
+        let _ = (f.osfact_starts_the_other_slot_and_stays())();
+        assert!(f.tries().is_err());
+        (f.the_tries_are_read())().unwrap();
         std::fs::write(
             d.join("state.txt"),
             "verdict gone no witness lists the phone",
@@ -1297,11 +1489,22 @@ mod tests {
         let (f, d) = bench("back-away", "_b", 0);
         (f.androids_slot_is_read())().unwrap();
         std::fs::remove_file(d.join("android-up")).unwrap();
+        let began = Instant::now();
         let why = (f.way_back())().unwrap_err();
         assert!(
             why.contains("fastboot set_active b && fastboot reboot"),
             "{why}"
         );
         assert!(!calls(&d, "fastboot").contains("set_active"));
+        // this run read no tries: the phone was left alone as long as the most tries a bootloader gives could last, not one try's bound
+        assert!(f.tries().is_err());
+        let (most, one) = (bound(&f.s, MOST_TRIES), bound(&f.s, 1));
+        assert_eq!((most, one), (8, 2));
+        assert!(began.elapsed().as_secs() >= most, "{:?}", began.elapsed());
+        // and with the tries read, their own bound
+        std::fs::write(d.join("out").join(TRIES_FILE), "1").unwrap();
+        let began = Instant::now();
+        (f.way_back())().unwrap_err();
+        assert!(began.elapsed().as_secs() < most, "{:?}", began.elapsed());
     }
 }

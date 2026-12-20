@@ -1,0 +1,30 @@
+# lab-tools at tag osfact-v0.43.0 (3f26e279656f5d84cf674803f7c6bce23225cf09): how osfact says a slot's tries after its activation. Quoted, not run on a phone.
+
+## osfact/src/slot.rs, lines 779-798 (flags_said)
+    /// What the bootloader says of `slot`'s tries, asked once its activation was read back: said as it names
+    /// them and never judged (how many tries a `set_active` gives is the device's own, and its lab's to hold). A flag
+    /// the bootloader does not name is not known, and the activation holds all the same.
+    fn flags_said(&mut self, slot: Slot) -> String {
+        let said: Vec<String> = FLAGS
+            .iter()
+            .map(|(name, word)| {
+                let value = self
+                    .ask(&argv::slot_flag(name, slot.letter()), ASK_S)
+                    .ok()
+                    .and_then(|text| flag_of(&text, name, slot));
+                format!("{word} {}", value.as_deref().unwrap_or("not known"))
+            })
+            .collect();
+        format!(
+            "slot {} after set_active: {}",
+            slot.letter(),
+            said.join(", ")
+        )
+    }
+
+## osfact/tests/install_slot_flags.rs, lines 110 and 132 (the lines its tests hold a run to)
+    let line = "slot a after set_active: retry count 1, unbootable no, successful no";
+    let line = "slot a after set_active: retry count not known, unbootable not known, successful not known";
+
+## the pinned binary holds the line's fixed part (strings of bin/install-osfact.sh's program | grep -c ' after set_active: ')
+1

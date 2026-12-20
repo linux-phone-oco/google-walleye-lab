@@ -1,0 +1,3 @@
+60:declared steps plan: /home/mll/Projects/walleye-build/proven-4-lease/pack/install-steps.toml
+61:install the declared steps: osfact install now --plan /home/mll/Projects/walleye-build/proven-4-lease/pack/install-steps.toml
+62:declared steps plan, the start left to itself: /home/mll/Projects/walleye-build/proven-4-lease/pack/install-steps-left-to-itself.toml

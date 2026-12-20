@@ -7,9 +7,10 @@ read back: the device is taken to Android (`fastboot -s $WALLEYE_SERIAL reboot`)
 activate {other} (fastboot): in the bootloader, `fastboot -s $WALLEYE_SERIAL set_active {other}`
 read back: `fastboot -s $WALLEYE_SERIAL getvar current-slot` names {other} or the step fails
 the tries the bootloader gives {other}, said and never judged: `fastboot -s $WALLEYE_SERIAL getvar slot-retry-count:{other}`, `fastboot -s $WALLEYE_SERIAL getvar slot-unbootable:{other}`, `fastboot -s $WALLEYE_SERIAL getvar slot-successful:{other}` (what it does not name is said not known)
-start from {other} (fastboot): in the bootloader, once `fastboot -s $WALLEYE_SERIAL getvar current-slot` names {other}, `fastboot -s $WALLEYE_SERIAL reboot`
+start from {other} with no hand-over (fastboot): in the bootloader, once `fastboot -s $WALLEYE_SERIAL getvar current-slot` names {other}, `fastboot -s $WALLEYE_SERIAL reboot`
 wait for the connection 172.16.43.1:23 (60 s): the image of the slot written answers there
-way back once the device was started from {other}: no [install.way_back.to_bootloader] is declared, so the device is brought to its bootloader by hand; nothing is restarted before the slot is set back
+no hand-over (hand_over = false): no lease is kept, no root is entered and nothing is sent to the started image; it is left to itself
+way back once the device was started from {other}: the start hands nothing over (hand_over = false), so nothing is sent to the started image; the device is brought to its bootloader by hand, and nothing is restarted before the slot is set back
 way back once an activation was sent: in the bootloader, `fastboot -s $WALLEYE_SERIAL set_active THE-SLOT-IT-RAN-FROM`, read back by `fastboot -s $WALLEYE_SERIAL getvar current-slot`, before the restart below
 after the last step: the device stays in the image of the slot written (after = "stay")
 way back: fastboot -s $WALLEYE_SERIAL reboot (wait 240 s for google-walleye)

@@ -16,7 +16,7 @@
 //! | the PON control read's values | `[procedures.pon-control-read-on-the-pixel-2] off_wait`, `hold_wait` (image `[images.pon-read]`) |
 //! | the named image boot's values | `[procedures.boot-image-on-the-pixel-2] read_wait`; the image is the environment variable `WALLEYE_BOOT_IMAGE`, one of `[kernels] test`, its `[images.NAME]` `path` and `sha256` |
 //! | the proven health run's values | `[procedures.proven-1-health-on-the-pixel-2]` `image` (its `[images.NAME]`: `path`, `sha256`, `self_reboot_window`), `read_wait`, `root_poll`, `root_slack` |
-//! | the slot fall-back's values | `[procedures.slot-fallback-on-the-pixel-2]` `image` (its `[images.NAME]`: `self_reboot_window`), `plan`, `tries`, `start_wait`, `fallback_wait` |
+//! | the slot fall-back's values | `[procedures.slot-fallback-on-the-pixel-2]` `image` (its `[images.NAME]`: `self_reboot_window`), `plan`, `start_wait`, `fallback_wait` |
 //! | the display try's values | `[images.l7]`, `[procedures.display-stripes-on-the-pixel-2] hold`, `module_pause` |
 //! | the UFS try's values | `[images.ufs-match]` (`path`, `sha256`), `[procedures.ufs-matched-image-on-the-pixel-2]` `dtb`, `kernel_tree`, `go_item`, `lun`, `load_mb`, `load_limit`, `luns`, `ramp_mb`, `devfreq` |
 //! | the install write's values | `[images.alpine-rootfs]` (`path`, `sha256`), `[procedures.install-rootfs-on-the-pixel-2]` `backup`, `stage_dir`, `by_name` |
@@ -248,9 +248,9 @@ pub struct Settings {
     /// stage 2: the partitions the flash may name (`boot_a boot_b`; the run picks the one that is not Android's) and the command that takes our slot's root to the bootloader
     pub flash_allow: String,
     pub to_bootloader: String,
-    /// the slot fall-back: step 2's packed plan (osfact pack's install-steps.toml), the tries the bootloader gives a slot it is told to start from, and the seconds a restart takes until our image answers
+    /// the slot fall-back: the plan osfact packs for a start left to itself (its pack's install-steps-left-to-itself.toml), and the seconds a restart takes until our image answers
+    /// (the tries the bootloader gives the slot are no setting: the run reads them from what osfact says after the activation)
     pub steps_plan: PathBuf,
-    pub tries: u64,
     pub start_wait: u64,
     /// where a try saves what it reads when a test named one, by the try's name
     pub out_given: Option<PathBuf>,
@@ -643,7 +643,6 @@ impl Settings {
             flash_allow: String::new(),
             to_bootloader: String::new(),
             steps_plan: PathBuf::new(),
-            tries: 0,
             start_wait: 0,
             out_given: None,
             day: today(),
@@ -688,7 +687,7 @@ impl Settings {
                 s.out = s.out_dir("proven-health");
             }
             Try::SlotFallback => {
-                // the slot fall-back: step 2's own packed plan, started without its hand-over; the image is named for its window and its sha256 (the plan names the files)
+                // the slot fall-back: the plan osfact packs beside step 2's for a start left to itself; the image is named for its window and its sha256 (the plan names the files)
                 let name = proc("image");
                 s.image_name = name.clone();
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));
@@ -697,12 +696,11 @@ impl Settings {
                     dev(&format!("images.{name}.self_reboot_window")),
                 );
                 s.steps_plan = home_path(&proc("plan"));
-                s.tries = number("tries", proc("tries"));
                 s.start_wait = number("start_wait", proc("start_wait"));
                 s.fallback_wait = number("fallback_wait", proc("fallback_wait"));
                 assert!(
-                    (1..=7).contains(&s.tries) && s.self_reboot_window > 0,
-                    "tries in device.toml is 1 to 7 (the bootloader's count) and the image declares its self_reboot_window"
+                    s.self_reboot_window > 0,
+                    "the image declares its self_reboot_window"
                 );
                 s.out = s.out_dir("slot-fallback");
             }
@@ -1141,8 +1139,7 @@ impl Settings {
             ("fallback_wait", "420"),
             ("write_mib", "16"),
             ("usb_log_match", "3-2"),
-            ("plan", "~/pack/install-steps.toml"),
-            ("tries", "1"),
+            ("plan", "~/pack/install-steps-left-to-itself.toml"),
             ("start_wait", "60"),
         ]
         .into_iter()

@@ -114,6 +114,15 @@ fn a_declaration_that_differs_from_the_plan_is_refused_naming_the_table() {
     );
     assert!(declaration_refused("start = \"{other}\"", "start = \"a\"")
         .contains("`slot_step` is not device.toml's"));
+    // the start's word for the second install is the one word the plan does not carry: this lab's device.toml says it, the same file without it declares the same
+    // plan, and a start that itself hands nothing over is another declaration than this plan's
+    const WORD: &str = "also_left_to_itself = true\n";
+    let real = lab("device.toml");
+    assert_eq!(real.matches(WORD).count(), 1);
+    steps::plan_is_the_declarations(&table(&plan()), &table(&with(&real, WORD, "")), IMAGE)
+        .unwrap();
+    assert!(declaration_refused(WORD, "hand_over = false\n")
+        .contains("`slot_step` is not device.toml's"));
     assert!(declaration_refused(
         "fastboot = [\"fastboot\", \"-s\", \"{serial}\", \"getvar\", \"product\"]",
         "fastboot = [\"fastboot\", \"-s\", \"{serial}\", \"erase\", \"userdata\"]"
