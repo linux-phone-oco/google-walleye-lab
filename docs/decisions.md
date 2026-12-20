@@ -6159,3 +6159,25 @@ Scope
 
 Tracked by
 : walleye-step-2-fallback-by-retry-count
+
+
+<a id="2026-12-20-walleye-stale-builder-work-is-covered-by-main"></a>
+### 2026-12-20-walleye-stale-builder-work-is-covered-by-main
+
+Date
+: 2026-12-20
+
+Brief
+: Three stale walleye builder leftovers are covered by main: the branch builder/next-item and two old worktrees are removed, their patches kept in the Top's notes
+
+Decision
+: Remove the local branch builder/next-item (aa3def9e, 5e85a6d9: SLPI PAS config and host check) and the worktrees walleye-builder/install-boot-procedure and walleye-builder/display-late-l4-1795096405 with their uncommitted changes; queue nothing. Their patches are kept outside git in the Top Coordinator's notes folder, walleye-stale-work-2026-12-20/.
+
+Why
+: Read 2026-12-20 against origin/main 2716f2e7. builder/next-item serves walleye-slpi-image-kernel-pas, which main has done (2026-11-25) with build/walleye.config lines 42-45 setting QCOM_Q6V5_PAS, QCOM_SYSMON, RPMSG_QCOM_GLINK_SMEM =y. install-boot-procedure serves walleye-install-boot-procedure, done on main (#697); its uncommitted decision 2026-11-21-the-ufs-root-boot-carries-its-gates-and-its-ssh is superseded on main by 2026-11-22-walleye-rootfs-boot-gates-in-the-program, and tools/walleye-tries/src is gone from main. display-late-l4 edits build/build-display-late.sh, retired by #1624; series/display-late-l4.toml is on main; the display line moved to walleye-display-identity-client-list-try. Asked by the Top Coordinator (practice 48: every branch has an owner and an end).
+
+Rejected
+: Handing the commits to a builder: nothing in them is missing from main. Leaving them as found: a branch and worktrees with no owner or end, which other agents keep reporting.
+
+About
+: walleye-bootimage

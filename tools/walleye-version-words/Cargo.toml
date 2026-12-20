@@ -1,0 +1,25 @@
+[package]
+name = "walleye-version-words"
+version = "0.1.0"
+edition = "2021"
+description = "The check that no live file of the lab names a version of a pinned tool: only the pin file does, so a comment never becomes a second pin"
+license = "0BSD"
+publish = false
+
+[lib]
+name = "walleye_version_words"
+
+[[bin]]
+name = "walleye-version-words"
+path = "src/main.rs"
+
+[dependencies]
+# the command line is declared once (argenv), not parsed by hand
+argenv-resolve = "0.4"
+toml = "0.8"
+serde = { version = "1", features = ["derive"] }
+# the allowed table's schema is generated from its types (schema/version-words-allowed.schema.json)
+schemars = "1"
+
+[dev-dependencies]
+schema-from-types = { git = "https://github.com/grenudi/schema-from-types", tag = "v0.1.1" }

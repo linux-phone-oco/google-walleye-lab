@@ -205,6 +205,18 @@ jobs:
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
+  version-words:
+    name: no live file names an osfact version - the pin is in one place
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the check proves itself on small git trees (a comment naming a version is refused with its place, a record path and an allowed file pass, a row allowing nothing fails), then reads the lab (tests/host/version-words-allowed.toml)
+        run: |
+          cd tools/walleye-version-words
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo run --locked -q -- --root ../..
   checks-have-sources:
     name: every host script names its source
     runs-on: ubuntu-latest

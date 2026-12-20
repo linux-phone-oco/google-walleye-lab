@@ -1,6 +1,6 @@
 #!/bin/sh
 # walleye-composed-base-health-in-root, run on the lab host: does walleye's Alpine root carry the health suite and run it after every boot?
-# Passes only when `osfact pack now` (0.26.4: the commons part health/suite) built the root twice equal (its own line "built twice: equal"; rootfs.img, boot.img
+# Passes only when `osfact pack now` (with the commons part health/suite) built the root twice equal (its own line "built twice: equal"; rootfs.img, boot.img
 # and root.tar.gz of two packs agree on every sha256) and root.tar.gz holds
 #  (1) the runner /usr/bin/lpoco-health and its library /usr/lib/lpoco-health/lib.sh (the package lpoco-health of our signed repository),
 #  (2) the after-boot service: /etc/init.d/lpoco-health (the lpoco-health-openrc subpackage) linked into the default runlevel,
@@ -14,7 +14,7 @@
 # (usr/bin/lpoco-health, usr/lib/lpoco-health/lib.sh, etc/init.d/lpoco-health in the -openrc subpackage); the device checks' folder from lab-tools devlab/src/suite.rs
 # device_checks (usr/lib/lpoco-health/device/LAYER/NAME.sh); the health.env lines from lab-tools manifest/src/lib.rs Health::env (single-quoted words: DEVICE from
 # [device] codename, ABSENT, GAPS joined by a space, SOUND_CARDS by a semicolon); the composition path from osfact/src/pack.rs COMPOSITION_PATH.
-# Environment: OSFACT (osfact 0.26.4), LAB_TOOLS (a lab-tools checkout at the tag bin/install-osfact.sh pins: osfact-vVERSION), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
+# Environment: OSFACT (an osfact binary; first run with the release research version-words-moved names), LAB_TOOLS (a lab-tools checkout at the tag bin/install-osfact.sh pins: osfact-vVERSION), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-composed-base-health-in-root root $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, LAB_TOOLS=folder, BUILT=folder and OUT=folder: not known yet"

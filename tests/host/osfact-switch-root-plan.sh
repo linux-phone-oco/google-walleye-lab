@@ -1,11 +1,11 @@
 #!/bin/sh
-# walleye-osfact-switch-root-plan, run on the lab host: does device.toml, packed by osfact 0.10.0, give the switch_root plan (item walleye-osfact-switch-root-handover)?
+# walleye-osfact-switch-root-plan, run on the lab host: does device.toml, packed by osfact, give the switch_root plan (item walleye-osfact-switch-root-handover)?
 # Passes only when `osfact pack now` takes device.toml's [install.root_connection], how = "switch-root" and way_back.root_command, and `osfact install now --dry-run` on the plan
 # prints, from "enter root:" to its end (the way back after the root check included: after = "way-back", declared by device.toml), exactly the lines of the captured dry run research/osfact/2026-12-02-root-health-plan/dry-run.txt (before: research/osfact/2026-12-01-neard-run-plan, the neard check; before that a hand-edited
-# plan on osfact 0.7.2; the same lines, the shape osfact 0.8.0 reads); and root.tar.gz holds root/.ssh/authorized_keys mode 600 with exactly the profile's key line and no private key.
+# plan on an earlier osfact; the same lines, the shape osfact reads since switch_root came - both releases in research version-words-moved); and root.tar.gz holds root/.ssh/authorized_keys mode 600 with exactly the profile's key line and no private key.
 # The key file itself (mode 600, outside git) is checked when it exists. Read-only on the lab; writes only under OUT.
 # Prints `pass|fail|skip walleye-osfact-switch-root-plan plan DETAIL`; exit 0 only on pass.
-# Environment: OSFACT (osfact 0.10.0 or later), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), LAB_TOOLS (a lab-tools checkout at tag osfact-v0.18.1: the Alpine distribution and the commons parts), OUT (a new or empty folder); no defaults.
+# Environment: OSFACT (an osfact binary; first run with the release research version-words-moved names, or a later one), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), LAB_TOOLS (a lab-tools checkout at the tag research version-words-moved names: the Alpine distribution and the commons parts), OUT (a new or empty folder); no defaults.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-switch-root-plan plan $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder and OUT=folder: not known yet"

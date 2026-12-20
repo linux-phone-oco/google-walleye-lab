@@ -9,7 +9,7 @@
 
 [device]
 codename = "google-walleye"        # the Pixel 2; fastboot serial FA81N1A00790; until Linux runs it speaks only fastboot
-arch = "aarch64"                    # the machine kind of the Pixel 2's packages (osfact reads it; lab-tools 0.54.3 osfact/tests/fixtures/google-walleye/device.toml, the MSM8998 is a 64-bit ARM SoC)
+arch = "aarch64"                    # the machine kind of the Pixel 2's packages (lab-tools 0.54.3 osfact/tests/fixtures/google-walleye/device.toml: osfact reads it; the MSM8998 is a 64-bit ARM SoC)
 serial_env = "WALLEYE_SERIAL"       # the environment variable of the phone's fastboot serial (lab-tools 0.54.3 osfact/tests/fixtures/google-walleye/device.toml; osfact's pack writes the name into a plan, and a procedure that asks osfact to install sets the variable from [fastboot] serial: procedures/steps/src/slot_fallback.rs)
 
 [connection]
@@ -101,7 +101,7 @@ tag = "int/walleye/proven/v7.3/4"   # walleye's one kernel: the tag of the newes
 config = "build/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
-# The proven root's parts, each with the run that proved it on this phone (osfact 0.31.0; item walleye-proven-parts-name-their-runs; decision 2026-12-02-walleye-proven-parts-are-declared-in-device-toml). The one list: no --with names them, no test types its own.
+# The proven root's parts, each with the run that proved it on this phone (item walleye-proven-parts-name-their-runs; decision 2026-12-02-walleye-proven-parts-are-declared-in-device-toml). The one list: no --with names them, no test types its own.
 # Runs 26 (core, usb access, the health suite and its lab checks) and 29 (health/awake, console/readable) passed on the composed base. nfc, modem and qcom/modem-userland are not here: not proven on the base, they come back one at a time, each with its run.
 [[composition]]
 distribution = "alpine"
@@ -173,7 +173,7 @@ rndis = false
 
 # What the attended tries (procedures/*.rs, plumbing in procedures/steps) read about this phone; each fact in the table that
 # owns it (decision 2026-11-19-attended-keys-in-the-manifest). Every key is read at the top of main: a missing one fails --dry-run.
-# How an image of this phone reaches it, as osfact reads it (lab-tools 0.54.3, items osfact-device-declaration and
+# How an image of this phone reaches it, as osfact reads the declaration of a device (lab-tools 0.54.3, items osfact-device-declaration and
 # osfact-pack-writes-the-ram-root-plan; item walleye-device-arch-declared). Proven by walleye today: the steps, address, shell_port, port, path, size_mib and way_back (sources below); PROPOSALS of lab-tools for an Alpine image, not yet run on the phone (NOT KNOWN YET until walleye-osfact-image-installs): receive, to, wait, command, check:
 #   [[install.step]]: procedures/install-rootfs-on-the-pixel-2.rs (rootfs by dd from Android to the slot Android is not on)
 #     and install-boot-on-the-pixel-2.rs (boot.img by fastboot to that slot's boot partition, then set_active); {other} is that slot, read at the run;
@@ -181,8 +181,8 @@ rndis = false
 #     the USB gadget address 172.16.43.1 on telnet port 23; decisions 2026-11-27-walleye-mm-runs-in-a-pushed-alpine-rootfs and
 #     2026-11-28-walleye-modem-push-the-rootfs-compressed), the way back its init's window end (build/initramfs-modem/window-end: sync; sysrq b).
 # Nothing here writes anything by itself: osfact prints the install command; the run is under the coordinator's go.
-# A good run returns to Android by itself: osfact 0.10.0 (lab-tools #572) reads [install] after and pack writes it into the plan; the way back is [install.way_back] below, run after the root check
-# (osfact 0.9.0 refused `after` here: "unknown field `after`", read 2026-11-30). Whether the phone is back on Android is the keeper run's read (back_on): NOT KNOWN YET.
+# A good run returns to Android by itself: osfact (since lab-tools #572) reads [install] after and pack writes it into the plan; the way back is [install.way_back] below, run after the root check
+# (the release before it refused `after` here: "unknown field `after`", read 2026-11-30). Whether the phone is back on Android is the keeper run's read (back_on): NOT KNOWN YET.
 [install]
 after = "way-back"
 
@@ -200,14 +200,14 @@ via = "fastboot"
 activate = "{other}"
 via = "fastboot"
 
-# UFS step 2 (item walleye-step-2-declared; osfact 0.41.0, lab-tools #799, decision 2026-12-12-a-start-is-a-declared-step-and-the-way-back-reaches-the-bootloader-first in docs):
+# UFS step 2 (item walleye-step-2-declared; osfact since lab-tools #799, decision 2026-12-12-a-start-is-a-declared-step-and-the-way-back-reaches-the-bootloader-first in docs):
 # the phone is started from the slot just written and made active; its image (proven-4-lease's boot.img on boot_{other}) answers on [install.connection] as after a RAM boot
 # (research step-2-slot-start-answers, point 1). Never run on the phone: NOT KNOWN YET (item walleye-ufs-step-2-prepared, under the author's stage go).
 [[install.step]]
 start = "{other}"
 via = "fastboot"
 
-# What Android needs said for the declared steps to be carried out from it (osfact 0.40.0, lab-tools #796: with this table `osfact pack` writes install-steps.toml beside
+# What Android needs said for the declared steps to be carried out from it (osfact since lab-tools #796: with this table `osfact pack` writes install-steps.toml beside
 # install.toml, and `osfact install now --plan install-steps.toml` writes NAME_{other}, reads each write back, activates {other}; without it the steps above are read only).
 # stage and by_name are the proven write's own ([procedures.install-rootfs-on-the-pixel-2] stage_dir and by_name; run 2026-11-22, 16 of 16, item walleye-install-write-rootfs).
 # wait is [boot] back_wait, the lab's bound for Android answering adb after a restart (Android was back after 31 s: research walleye-install-flash-boot-rehearsal-7-passed).
@@ -239,12 +239,12 @@ command = "/sbin/init"             # PROPOSED for the Alpine image (mm-up starts
 # so a root whose suite never reported fails the check, after printing what it can. Whether the suite reports on the phone is NOT KNOWN YET (the keeper's run: root.txt = install.log).
 check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"   # after switch_root the root is /, so /sbin/init, not /mm/sbin/init
 check_wait = 300                   # sshd answers at about 41 s, the service settles 120 s after boot, then runs the suite: the retries cover that; each try ends by itself before the 60 s cap, with its output
-# The root is entered by switch_root (osfact 0.8.0), not a chroot: no binds (osfact refuses them on a switch-root plan; the ramdisk's walleye-handover moves proc, sys and dev
+# The root is entered by switch_root, not a chroot: no binds (osfact refuses them on a switch-root plan; the ramdisk's walleye-handover moves proc, sys and dev
 # into the root, tests/host/osfact-handover.sh). The telnet shell ends at the handover, so the check below and the way back go over ssh ([install.root_connection]); after
 # the switch the root is `/`, so the check names /sbin/init, not /mm/sbin/init (research osfact/2026-11-30-switch-root-handover). Not run on the phone yet: NOT KNOWN YET.
 how = "switch-root"
 
-# The root of step 2 (osfact 0.41.0): the partition the first step wrote, mounted read-only at /mm.lower with a tmpfs at /mm.overlay taking every write, put together at /mm and
+# The root of step 2 (osfact since lab-tools #799): the partition the first step wrote, mounted read-only at /mm.lower with a tmpfs at /mm.overlay taking every write, put together at /mm and
 # entered by switch-root, so the first boot from the card writes nothing to it (decision 2026-12-12-ufs-step-2-root-write-and-mount; research step-2-slot-start-answers, point 2).
 # path, overlay_size_mib (the RAM root's size_mib), command, check and check_wait are [install.root]'s: the same root, the same init, the same read of its health suite, now with
 # parts/ufs.toml's deadlined ufs-sustained-read in it (decision 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check). Whether the ramdisk's busybox mount takes the
@@ -294,7 +294,7 @@ sha256 = "fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba"
 to = "/tmp/walleye-reboot"
 command = "/tmp/walleye-reboot --command bootloader"
 
-# A phone that is in Android is brought to fastboot before step 1 (osfact 0.12.0, lab-tools #587: three host commands as argv, never run through a shell; osfact stops naming the bound if fastboot never answers).
+# A phone that is in Android is brought to fastboot before step 1 (osfact since lab-tools #587: three host commands as argv, never run through a shell; osfact stops naming the bound if fastboot never answers).
 # wait = 60: the phone was listed in fastboot 13 s after `adb reboot bootloader` (research/walleye-bootimage/2026-11-26/transport.txt) and the way back allows 60 s for the same (procedures/rootfs-boots-on-the-pixel-2.rs).
 # Not run on the phone yet: NOT KNOWN YET (the next keeper run that installs from Android).
 [install.from_android]
@@ -479,29 +479,29 @@ ramdisk = "310fe2051a2e83dac3a54a781f674a184b1ca4d9c3038aa0f443814c0e80e095"  # 
 # without its three RMI4 =y lines (research/walleye-bootimage/2026-12-02-touch-image/walleye-without-rmi4.config); the grep of the built .config: DRM_MSM=m, DRM_PANEL_SAMSUNG_S6E3FA5=m, RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y, QCOM_MDT_LOADER=y.
 # Dtb: the tag's board file under the wrapper of research/walleye-bootimage/2026-12-02-touch-composed (the PCIe deletion, tps61099 off, ramoops as stock lays it), 126 generated stubs, clock_gcc real, the QUP controller RENAMED i2c@c179000 -> qup@c179000 with the touchscreen on it
 # (decision 2026-12-02-walleye-qup-renamed-by-a-dtb-text-pass), mdss_dsi0 naming a stub. Ramdisk: the osfact display-and-NFC ramdisk's files (init, busybox, display-load, the hand-over and switch-root, udhcpd.conf, display-delay; no walleye-nfc-up: no NFC node here) with this tag's
-# 15 display modules and the two RMI4 modules in /display-modules.list (the init's display-load inserts them in that order at 5 s) and pruned depmod files. The root is `osfact pack now` 0.18.1 of the lab's parts (core, modem, nfc, lab/usb-access, lab/console-font: kbd and font-terminus, so setfont and Terminus 16x32 are in it; item walleye-touch-composed-root-with-console-font): the boot.img, rootfs.img (cb61c5a8) and root.tar.gz (8300aa5f) of two packs agree; the boot.img is unchanged (the root is not in it); the pack before the font is kept beside it as pack-before-font.
+# 15 display modules and the two RMI4 modules in /display-modules.list (the init's display-load inserts them in that order at 5 s) and pruned depmod files. The root is `osfact pack now` of the lab's parts (core, modem, nfc, lab/usb-access, lab/console-font: kbd and font-terminus, so setfont and Terminus 16x32 are in it; item walleye-touch-composed-root-with-console-font): the boot.img, rootfs.img (cb61c5a8) and root.tar.gz (8300aa5f) of two packs agree; the boot.img is unchanged (the root is not in it); the pack before the font is kept beside it as pack-before-font.
 # Parts and packs in ~/Projects/walleye-build/touch-composed (SHA256SUMS, pack.log). Its root has no modetest and is not repacked for it (item walleye-console-root-with-modetest, decision 2026-12-03-walleye-console-read-is-on-the-proven-root-touch-composed-not-repacked): the console is read on the proven root, which holds it. NEVER BOOTED: NOT KNOWN YET (item walleye-touch-composed-guided-run needs the guided test first).
 [images.touch-composed]
 path = "images-touch-composed/boot-touch-composed.img"
 kernel_tag = "int/walleye/ufs-off-display-touch/v7.3/1"
-sha256 = "ca7ad568dc1a9030934cba04e65c68c7da40b915a05eeb27caea24773d64e0d5"   # osfact 0.18.1 pack of parts/{kernel becf6fb9, ramdisk d8215b0a, qcom/msm8998-google-walleye.dtb 5d1d1d01}; root.tar.gz 8300aa5f, rootfs.img cb61c5a8 with lab/console-font; packed twice equal
+sha256 = "ca7ad568dc1a9030934cba04e65c68c7da40b915a05eeb27caea24773d64e0d5"   # an osfact pack (its release: research version-words-moved) of parts/{kernel becf6fb9, ramdisk d8215b0a, qcom/msm8998-google-walleye.dtb 5d1d1d01}; root.tar.gz 8300aa5f, rootfs.img cb61c5a8 with lab/console-font; packed twice equal
 self_reboot_window = 180   # the init pets 90 times 2 s, then reboot -f (build/initramfs-osfact-display/init), as the osfact display-and-NFC image
 boot_wait = 10   # as the osfact display-and-NFC image (the gadget answered at uptime 5 s)
 
 # The proven/1 image (item walleye-proven-1-image; decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list): walleye's one kernel, the tag int/walleye/proven/v7.3/1 of the list [lists.proven] in kernel/topics.toml (board, watchdog, panel, MDSS reset, identity, touch with RMI4 F12; its tree equals int/walleye/ufs-off-display-touch/v7.3/1), built with LOCALVERSION -proven-1.
 # Release 7.3.0-proven-1-00023-g20c66a9f6063: scripts/setlocalversion puts the commit after LOCALVERSION, so the release carries -proven-1 and does not end in it; the health check kernel-from-proven-list.sh reads `*-proven-[0-9]*`. Kernel: arm64 defconfig + build/walleye.config without its three RMI4 =y lines, as touch-composed (research/walleye-bootimage/2026-12-02-proven-1/build-kernel.sh.txt); Image.gz 879ea94f.
-# Dtb 5d1d1d01 and ramdisk 2f037c1e (17 modules under /lib/modules/7.3.0-proven-1-...): the steps of touch-composed with this release (research/walleye-bootimage/2026-12-02-proven-1: dtb-stubs, dtb-steps, ramdisk-steps - each exports LOCALVERSION, or make renames the module folder). The root is `osfact pack now` 0.26.4 of the lab's parts as touch-composed's plus health/suite and lab/health (item walleye-proven-1-root-with-health; was 0.18.1 without them: rootfs.img cb61c5a8, root.tar.gz 8300aa5f): rootfs.img 7c3150d2 and root.tar.gz 7b3ceda2, boot.img unchanged; then with the device check touch-axes (item walleye-touch-axes-health-check): rootfs.img b0af7853 and root.tar.gz 1affda71, boot.img unchanged; then with the proven tag in its composition (item walleye-proven-1-root-repacked-with-proven-tag; the file names int/walleye/proven/v7.3/1, was topic/pmic-wdt-wake-in-suspend): rootfs.img 30353b1b and root.tar.gz 10a6b582, boot.img unchanged; then with the commons part health/awake (item walleye-root-carries-lpoco-awake; lab-tools #715, lpoco-health 0.59.24, parts read at tag osfact-v0.30.1 by osfact 0.26.4; the index has lpoco-health-openrc 0.59.24-r0): rootfs.img 22d30833 and root.tar.gz a029f043, boot.img unchanged; two packs equal (pack.log "built twice: equal").
+# Dtb 5d1d1d01 and ramdisk 2f037c1e (17 modules under /lib/modules/7.3.0-proven-1-...): the steps of touch-composed with this release (research/walleye-bootimage/2026-12-02-proven-1: dtb-stubs, dtb-steps, ramdisk-steps - each exports LOCALVERSION, or make renames the module folder). The root is `osfact pack now` of the lab's parts as touch-composed's plus health/suite and lab/health (item walleye-proven-1-root-with-health; without them, by an earlier release: rootfs.img cb61c5a8, root.tar.gz 8300aa5f): rootfs.img 7c3150d2 and root.tar.gz 7b3ceda2, boot.img unchanged; then with the device check touch-axes (item walleye-touch-axes-health-check): rootfs.img b0af7853 and root.tar.gz 1affda71, boot.img unchanged; then with the proven tag in its composition (item walleye-proven-1-root-repacked-with-proven-tag; the file names int/walleye/proven/v7.3/1, was topic/pmic-wdt-wake-in-suspend): rootfs.img 30353b1b and root.tar.gz 10a6b582, boot.img unchanged; then with the commons part health/awake (item walleye-root-carries-lpoco-awake; lab-tools #715, lpoco-health 0.59.24, the parts read at a later tag than the packing osfact's - each pack's release and parts tag in research version-words-moved; the index has lpoco-health-openrc 0.59.24-r0): rootfs.img 22d30833 and root.tar.gz a029f043, boot.img unchanged; two packs equal (pack.log "built twice: equal").
 # No [recipe], as [images.touch-composed]; the tag is published (2026-12-02, after run 25 passed its three checks in one boot; research walleye-proven-1-health-run-three-checks-pass). Parts and packs in ~/Projects/walleye-build/proven-1 (SHA256SUMS, pack.log, pack.sh). Booted from RAM in runs 23 (dmesg only), 24 and 25; run 25 passed all three checks (kernel-from-proven-list, display-boot-clean, touch-axes).
 [images.proven-1]
 path = "images-proven-1/boot-proven-1.img"
 kernel_tag = "int/walleye/proven/v7.3/1"
-sha256 = "77976778343f04dee0018f6f841b8408c50030ffd971e9eea05c16fcfc4c8647"   # osfact pack (0.18.1 and 0.26.4 give this same boot.img) of parts/{kernel 879ea94f, ramdisk 2f037c1e, qcom/msm8998-google-walleye.dtb 5d1d1d01}; packed twice equal
+sha256 = "77976778343f04dee0018f6f841b8408c50030ffd971e9eea05c16fcfc4c8647"   # osfact pack (two releases give this same boot.img: research version-words-moved) of parts/{kernel 879ea94f, ramdisk 2f037c1e, qcom/msm8998-google-walleye.dtb 5d1d1d01}; packed twice equal
 self_reboot_window = 180   # as touch-composed
 boot_wait = 10   # as touch-composed
 
 # The proven/2 image (item walleye-proven-2-release-mark-and-wakelocks; research walleye-run-27-composed-base-reads-the-scm-suffix): proven/1's kernel with two changes, the tag int/walleye/proven/v7.3/2 of the list proven (the six proven topics and topic/walleye-pm-wakelocks, one defconfig commit, CONFIG_PM_WAKELOCKS=y; trying until a root run passes awake-wakelock-held).
 # The release is exactly 7.3.0-proven-2: CONFIG_LOCALVERSION="-proven-2" and LOCALVERSION_AUTO off in the config (research/walleye-bootimage/2026-12-02-proven-2/release.config), and every make in the tree runs with LOCALVERSION set and empty (else setlocalversion adds a "+"), so lpoco-health 96-composed-base.sh reads N=2.
-# Image.gz b46580b1, dtb 5d1d1d01 (proven/1's: the tree's dts are equal, only defconfig changed), ramdisk cf56dd15 (17 modules under /lib/modules/7.3.0-proven-2; research/.../2026-12-02-proven-2/ramdisk-steps.sh.txt, the files of proven/1's ramdisk). Root: `osfact pack now` 0.26.4 as proven/1's last (health/awake included, parts at tag osfact-v0.30.1) with the composition naming the tag /2: rootfs.img 757df8d2 and root.tar.gz 947a838d, two packs equal; repacked (item walleye-proven-2-repack-awake-and-mark; run 28 found health/awake missing and the font unset) from the lab's one proven list (tests/host/osfact-pack-env.sh osfact_proven_with: console/readable in place of lab/console-font, health/awake in; parts at tag osfact-v0.30.2): rootfs.img 12cb9b40 and root.tar.gz 3cf1265f, boot.img unchanged, two packs equal, composed_kernel_mark -proven- in its health.env. Then repacked again (item walleye-proven-parts-name-their-runs; osfact 0.31.0, parts at tag osfact-v0.31.0): the parts and their runs are device.toml's [[composition]] (core, lab/usb-access, health/suite, lab/health: run 26; health/awake, console/readable: run 29; nfc, modem and qcom/modem-userland leave until each is proven on the base), so the root's composition says "part NAME RUN" for each: rootfs.img e2cf1974 and root.tar.gz a5b24525, boot.img unchanged, two packs equal. Parts and packs in ~/Projects/walleye-build/proven-2 (SHA256SUMS, pack.sh).
+# Image.gz b46580b1, dtb 5d1d1d01 (proven/1's: the tree's dts are equal, only defconfig changed), ramdisk cf56dd15 (17 modules under /lib/modules/7.3.0-proven-2; research/.../2026-12-02-proven-2/ramdisk-steps.sh.txt, the files of proven/1's ramdisk). Root: `osfact pack now` as proven/1's last (health/awake included; each pack's release and parts tag in research version-words-moved) with the composition naming the tag /2: rootfs.img 757df8d2 and root.tar.gz 947a838d, two packs equal; repacked (item walleye-proven-2-repack-awake-and-mark; run 28 found health/awake missing and the font unset) from the lab's one proven list (tests/host/osfact-pack-env.sh osfact_proven_with: console/readable in place of lab/console-font, health/awake in): rootfs.img 12cb9b40 and root.tar.gz 3cf1265f, boot.img unchanged, two packs equal, composed_kernel_mark -proven- in its health.env. Then repacked again (item walleye-proven-parts-name-their-runs): the parts and their runs are device.toml's [[composition]] (core, lab/usb-access, health/suite, lab/health: run 26; health/awake, console/readable: run 29; nfc, modem and qcom/modem-userland leave until each is proven on the base), so the root's composition says "part NAME RUN" for each: rootfs.img e2cf1974 and root.tar.gz a5b24525, boot.img unchanged, two packs equal. Parts and packs in ~/Projects/walleye-build/proven-2 (SHA256SUMS, pack.sh).
 # The repacked root (e2cf1974, root.tar.gz a5b24525) booted from RAM in run 32 (2026-12-03): composed-base, awake-wakelock-held, awake-service-active and console-readable pass (a row 2.7 mm, 40 rows on 110 mm of 62x110 mm, read with the root's modetest: tests/host/proven-2-image.sh 5c; research walleye-proven-2-root-run-32-composed-base-passes).
 [images.proven-2]
 path = "images-proven-2/boot-proven-2.img"
@@ -513,7 +513,7 @@ boot_wait = 10   # as proven-1
 # The proven/3 image (item walleye-kernel-takes-q6afe-clk-vote-fix; research walleye-proven-3-carries-q6afe-fix): proven/2's kernel and one change, the q6afe clk vote fix of stable 7.3.4 (4322459cc7a1, CVE-2026-142824), carried as topic/q6afe-clk-vote-packett
 # (one FROMLIST commit, patch-id-equal to the stable commit) on the tag int/walleye/proven/v7.3/3 of the list proven; the change from the tag /2 to /3 is that one patch (tests/host/proven-3-image.sh 8). Known-good since keeper run 34 (research walleye-proven-3-root-run-34-composed-base-passes: booted from RAM, composed-base pass on the tag /3).
 # The release is exactly 7.3.0-proven-3 (research/walleye-bootimage/2026-12-03-proven-3/release.config, build-kernel.sh.txt). Image.gz 82ee5888, dtb 5d1d1d01 (proven/1's: no dts changed between the tags), ramdisk dd60391c (17 modules under /lib/modules/7.3.0-proven-3;
-# ramdisk-steps.sh.txt, the files of proven/2's ramdisk, so its init has no hold). Root: `osfact pack now` 0.31.0 from device.toml's [[composition]] (parts at tag osfact-v0.31.0; the pack takes the newest lpoco-health apk, here 0.59.38-r0): rootfs.img 937fa726 and root.tar.gz 8c3e20bb, two packs equal.
+# ramdisk-steps.sh.txt, the files of proven/2's ramdisk, so its init has no hold). Root: `osfact pack now` from device.toml's [[composition]] (its release and parts tag in research version-words-moved; the pack takes the newest lpoco-health apk, here 0.59.38-r0): rootfs.img 937fa726 and root.tar.gz 8c3e20bb, two packs equal.
 # Parts and packs in ~/Projects/walleye-build/proven-3 (SHA256SUMS, pack.sh). Booted by keeper run 34 (2026-12-03): release 7.3.0-proven-3, composed-base pass.
 [images.proven-3]
 path = "images-proven-3/boot-proven-3.img"
@@ -527,8 +527,8 @@ boot_wait = 10   # as proven-2
 # Kernel: the tag int/walleye/proven/v7.3/4 of the list proven - the eight proven topics and the part's two, both trying when it was built and known-good since keeper run 35: topic/ufs-match-android (the driver half, with the purge guard) and topic/walleye-ufs (the board half, remade 2026-12-03 as one block
 # so it merges with the panel and touch topics; the same device tree as its old tip, kept as archive/walleye-ufs-154117b633db). No dt/ file and no part fragment: arm64 defconfig, walleye-without-rmi4.config and release.config (build-kernel.sh.txt).
 # The release is exactly 7.3.0-proven-4. Image.gz 90c13323; dtb 1755e49b (proven/1's steps on this tag: it is proven/3's dtb with the UFS half and nothing else - ufshc and its PHY okay, reset-gpios TLMM 153, gpio-ranges 154 with pads 150-152 reserved, l26 always on);
-# ramdisk 80c1b7b6 (17 modules under /lib/modules/7.3.0-proven-4; the files of proven/3's ramdisk, so its init has no hold and mounts nothing of the card). Root: `osfact pack now` 0.31.0 from device.toml's [[composition]] --with ufs (parts/ufs.toml: the suite's
-# ufs-sustained-read check, read only), parts at tag osfact-v0.31.0, lpoco-health 0.59.40-r0: rootfs.img 4e48ad0a and root.tar.gz c17baf78, two packs equal; its composition says `part ufs unproven`. Parts and packs in ~/Projects/walleye-build/proven-4 (SHA256SUMS, pack.sh, System.map).
+# ramdisk 80c1b7b6 (17 modules under /lib/modules/7.3.0-proven-4; the files of proven/3's ramdisk, so its init has no hold and mounts nothing of the card). Root: `osfact pack now` from device.toml's [[composition]] --with ufs (parts/ufs.toml: the suite's
+# ufs-sustained-read check, read only), the parts' tag in research version-words-moved, lpoco-health 0.59.40-r0: rootfs.img 4e48ad0a and root.tar.gz c17baf78, two packs equal; its composition says `part ufs unproven`. Parts and packs in ~/Projects/walleye-build/proven-4 (SHA256SUMS, pack.sh, System.map).
 # The part it brings up is named in tests/host/proven-images.toml (the manifest has no key for it yet). Host checks: tools/walleye-proven-image --image proven-4 (the tag holds every topic, the purge guard in the tag's source and its warning in the kernel that boots, tests/host/ufs-match-android.sh and its selftest on the tag's tree and this dtb, the root, the plan). Booted once from RAM, keeper run 35 (research walleye-proven-4-run-35-ufs-reads-on-the-composed-base): the card read, nothing written.
 [images.proven-4]
 path = "images-proven-4/boot-proven-4.img"
@@ -1055,7 +1055,7 @@ sha256 = "3abf8a3c3d02e4ebb7c247988b8dad1f742859602c92f565a610a7919c1ad801"
 control = "display-panel-series"
 dtb = "fb5ed14e49b2a7e85ac984a84c1d1c2a52162181f3be85463d5377f7cf2a0869"      # the panel series' dtb with mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
 
-# The osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run): one boot.img from `osfact pack now` (osfact 0.4.1; parts in ~/Projects/walleye-build/osfact-display-nfc, SHA256SUMS there), built twice equal.
+# The osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run): one boot.img from `osfact pack now` (parts in ~/Projects/walleye-build/osfact-display-nfc, SHA256SUMS there), built twice equal.
 # Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh (retired 2026-11-30, in git history) of lab commit e121ca26 with build/walleye-nfc.config (retired 2026-12-01, in git history) added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,
 # NFC_NXP_NCI and NFC_NXP_NCI_I2C (m to y); the 13 display modules are that build's (version 7.3.0-00011-gb24d9bc68235-dirty). Dtb: B-r5-smmu's (c6d840a7: mdss reset, ramoops as stock Android lays it) with dt/msm8998-google-walleye-nfc.dtso applied (build/osfact-display-nfc-dtb.sh, retired 2026-12-01, in git history; dt/msm8998-google-walleye-nfc.dtso too).
 # Ramdisk: slpi's init plus the display-load line, the modules, /bin/walleye-nfc-up of the proven NFC ramdisk (build/build-osfact-display-nfc-ramdisk.sh (retired 2026-11-30, in git history); tests/host/osfact-display-nfc-ramdisk.sh). Command line: [boot]'s, no iommu.passthrough. Never booted: NOT KNOWN YET.

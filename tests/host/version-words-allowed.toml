@@ -1,0 +1,22 @@
+#:schema ../../tools/walleye-version-words/schema/version-words-allowed.schema.json
+# The live files that may name an osfact version, each with the releases it may name and why
+# (tools/walleye-version-words; item walleye-live-comments-name-no-tool-version). Every other tracked file names none:
+# what a thing was made or read with stands in its record (research/, data/ - the paths .gitattributes marks
+# rhizoid-records), so the pin is in one place and rhizoid's bump moves it alone. The pin, bin/install-osfact.sh, needs
+# no row: its line holds the bare number, not the tool's name before it. A row for a file that names no version is refused.
+
+[allowed."tests/ci/install-osfact.sh"]
+releases = "9.8."
+why = "the installer's own test: made-up releases served from a folder, so a refusal is seen without a real one"
+
+[allowed."tests/host/proven-1-image.sh"]
+releases = "0.26.4"
+why = "a floor held as code: the pin must be at least the first release with the commons part health/suite, or the root's health files cannot be there (research 2026-12-02-builder-health-in-root)"
+
+[allowed."tests/host/proven-2-image.sh"]
+releases = "0.26.4"
+why = "the same floor as proven-1-image.sh, in the shell copy for proven/2 (item walleye-proven-image-checks-one-tool retires the copies)"
+
+[allowed."tests/host/proven-3-image.sh"]
+releases = "0.26.4"
+why = "the same floor as proven-1-image.sh, in the shell copy for proven/3 (item walleye-proven-image-checks-one-tool retires the copies)"

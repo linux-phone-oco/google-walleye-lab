@@ -1,0 +1,3 @@
+install plan: /home/mll/.cache/agent-build/027fb4/fb-pack/install.toml
+install: osfact install now --plan /home/mll/.cache/agent-build/027fb4/fb-pack/install.toml
+osfact: [install.partition_root] is declared and the [[install.step]] that starts the device says hand_over = false (no root is entered and nothing is sent to an image left to itself)

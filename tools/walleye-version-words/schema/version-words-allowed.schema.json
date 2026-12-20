@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AllowedTable",
+  "description": "The table of files that may name a version (tests/host/version-words-allowed.toml).",
+  "type": "object",
+  "properties": {
+    "allowed": {
+      "description": "A row per file, by its path from the root: `[allowed.\"PATH\"]`.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/AllowedRow"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "AllowedRow": {
+      "description": "Which releases one file may name, and why.",
+      "type": "object",
+      "properties": {
+        "releases": {
+          "description": "What every release the file names starts with (`9.8.` allows 9.8.7): another release in it is refused.",
+          "type": "string"
+        },
+        "why": {
+          "description": "The reason, in a sentence; an empty one is refused.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "releases",
+        "why"
+      ]
+    }
+  }
+}
