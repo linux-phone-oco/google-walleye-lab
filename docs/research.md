@@ -12859,3 +12859,22 @@ About
 
 Material
 : research/modem-calls/2026-12-20-modem-tools-logs-whole/
+
+
+<a id="modem-whole-logs-run"></a>
+### modem-whole-logs-run
+
+Date
+: 2026-12-20
+
+Brief
+: Run modem-boot-20261220-160641, image cf372406: outcome 2 - DOG_HB 16 s after the first up (40.3 s); mcfg.tmp written twice a boot, no loop; tqftpserv rejects /readonly/mbn/mcfg paths
+
+Question
+: With tqftpserv past the short-WRQ fix and every daemon's log whole (image cf372406, go 2 of walleye-modem-run-with-diag-router), does the first boot pass 120 s with no DOG_HB - and if not, is the mcfg.tmp write loop gone?
+
+Found
+: MEASURED, keeper run 41 of 2026-12-20 16:06-16:12, bin/attended run modem-boot-on-the-pixel-2, 26 of 26 steps pass, image [images.modem-defconfig] sha256 cf372406a090ef10e733cccd0d5e2f4b6e647c1350dad15afab997e2eef42528 (hashed by the keeper before the launch and by check 2), RAM boot only, nothing flashed; used by run 41 under go 2 of the item. Files in ~/lab-material/walleye/modem-boot-20261220-160641 (verdict.txt, read.txt, dmesg.txt, daemon-logs.txt, modem-up.txt). FIRST BOOT (dmesg): 'now up' 24.259 s, 'fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x5e656d90' at 40.298 s - 16.04 s after up, as on every run since 7. Second boot: up 41.681 s, DOG_HB at 57.722 s (task 0xa6564b0, a different task id), again 16.04 s - not run 40's 40 s. Verdict CRASHED, 7 failure lines, read once at 87 s of the 180 s. Every daemon of modem-up still ran at the read: not outcome 4. tqftpserv.log, whole now, two boots' sequences in order: server_check.txt opened for writing; ota_firewall/ruleset opened for reading, then 4 times 'requested data of 4 bytes but only read 0 bytes from file, rejecting' / 'Sent block 1 failed: -22' (the file modem-up makes is empty), read again to 'end of transfer', 'Ignoring unknown option unlink with value 0', ruleset opened for writing; mcfg.tmp: first boot 'failed to open mcfg.tmp: No such file' then written (0:45), read (0:46, end of transfer), written (0:47); second boot read, written, read, written. So mcfg.tmp is written TWICE a boot and the sequence then ends - 4 writes in the read, not run 11's 9 in one boot: the write loop is gone. NEW in the whole log: after mcfg.tmp each boot asks /readonly/mbn/mcfg/configs/mcfg_hw/mbn_hw.dig, mcfg_sw/mbn_sw.dig and mcfg_sw/mbn.ver and tqftpserv answers 'invalid path ..., rejecting' / 'unable to open (2), reject'. diag-router.log, whole: 'cannot open device folder /dev/ffs-diag'; the modem's feature mask (0x6ef7); 'Connecting CMD socket to 0:29'; 'unsupported control packet: 28' with its bytes 'CNTL 0000: 1c 00 00 00 08 00 00 00 01 00 00 00 00 80 00 00'; then 'aio write on fd 5 failed: -32 (Broken pipe)' once and '-104 (Connection reset by peer)' 10 times; then mask, CMD socket and packet 28 again (the second boot). rmtfs: modem_fs1, fs2, fsg, fsc opened; modem_fsg_oem_1 and _2 'unknown partition, rejecting'. qrtr-ns.log: 'nameserver already running, going dormant' (the kernel's). qrtr-lookup: 35 services; modem-up-check: modem-qrtr-services fail (12 modem services, 2 missing of the required 2 and 21; NAS 3, WDS 1, voice 9 absent). mmcli -L: No modems were found; qmicli ids: an error (1 line, private). Way back: fastboot reboot, Android after 30 s; card (6 disks, system_a), boot chain and both slots' flags equal before and after. This is the go's OUTCOME 2: DOG_HB stays and the mcfg.tmp loop is gone - not tftp's write loop. NOT AS THE GO ASKED: the procedure reads once (87 s), not once before 40 s after the first up and once after 120 s; the first boot's verdict is read from dmesg's own times, which the one read holds. The daemon logs carry no times, so which boot the 11 failed aio writes belong to is INFERRED from their place between the two masks (the first crash). NOT KNOWN YET: whether the rejected /readonly/mbn/mcfg reads or the 4 failed ruleset reads matter to the starving task; what the failed aio writes carried; which tasks 0x5e656d90 and 0xa6564b0 are.
+
+About
+: modem-calls
