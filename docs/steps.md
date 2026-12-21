@@ -1754,13 +1754,13 @@ Proof
 : modem-qrtr-services
 
 Run
-: modem-diag-router-run
+: modem-whole-logs-run
 
 Proven on
-: modem image 02be1bdc (kernel int/walleye/ufs-off-modem-part/v7.3/1)
+: modem image cf372406 (kernel int/walleye/ufs-off-modem-part/v7.3/1)
 
 Notes
-: run modem-boot-20261220-142459: modem crashes with DOG_HB at 43 s and 85 s though diag-router serves QRTR 4097; services 2 and 21, NAS, WDS, voice absent; mmcli lists no modem
+: run modem-boot-20261220-160641: DOG_HB 16 s after each up (40.3 s, 57.7 s) with tqftpserv eb4b9a0 and diag-router; the mcfg.tmp write loop is gone; service 2, NAS, WDS, voice absent; mmcli lists no modem
 
 Updated
 : 2026-12-20
