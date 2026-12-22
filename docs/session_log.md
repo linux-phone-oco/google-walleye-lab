@@ -15118,3 +15118,24 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-install-test-follows-the-pin"></a>
+### walleye-builder: the install-from-android host test follows the osfact pin
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-osfact-install-from-android-test-follows-the-pin, placed by the walleye coordinator (pin 0.46.0); only the host test and what it reads were touched, no image or kernel. Ran the test's steps by hand with the pinned osfact: check ok, the dry run differs from the 0.18.1 capture in two lines. New capture folder research/osfact/2026-12-23-install-from-android (plan unchanged, dry run, checked-with, the diff, the proof); the test reads the pin's number from bin/install-osfact.sh and compares with the new capture; tests/host/SOURCES.toml names the new research row, which supersedes the first.
+
+Considered
+: Requiring the capture's release to equal the pin: every pin bump would fail the test though the lines did not change - the dry run comparison already says when a renewal is due. A selftest script for the made-up pin: a new shell file with logic for one case; the test takes INSTALL_OSFACT and the four runs are kept in proof.txt.
+
+Rejected
+: Editing the first capture in place: a record of what 0.18.1 printed; the new folder supersedes it.
+
+About
+: walleye-bootimage

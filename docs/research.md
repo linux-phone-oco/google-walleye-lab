@@ -12962,3 +12962,28 @@ About
 
 Material
 : research/modem-calls/2026-12-23-fsg-oem-timed/
+
+
+<a id="from-android-on-the-pin"></a>
+### from-android-on-the-pin
+
+Date
+: 2026-12-23
+
+Brief
+: The pinned osfact (0.46.0) accepts device.toml's [install.from_android]; its dry run brings the phone to fastboot first and differs from the first capture in two lines; the test reads the pin
+
+Question
+: Does tests/host/osfact-install-from-android.sh pass on the release bin/install-osfact.sh pins, and what does that release print for the captured plan?
+
+Found
+: MEASURED on the lab host, nothing on a phone (material: research/osfact/2026-12-23-install-from-android/). With osfact 0.46.0 - the pin, installed by bin/install-osfact.sh - and the alpine distribution and parts of lab-tools at tag osfact-v0.46.0: osfact check says ok: device.toml; the dry run of the first capture's plan (install.toml, byte for byte) has the bring-the-phone-to-fastboot line first and differs from the first capture's dry run (printed by 0.18.1) in two lines only: switch_root is sent in the foreground, no setsid and no &; and the read over ssh is shown as the one argument ssh gets, quoted for the far shell (against-the-first-capture.diff). The test now reads the pin's number from bin/install-osfact.sh's version line and names no release: OSFACT must be that release, and its dry run must equal the capture. proof.txt: the test as it was on main fails on the pin (it demanded 0.18.1); now it passes; with a copy of the installer naming 0.0.0 it fails naming both; against the first capture it fails naming the diff and the capture's README. A later pin that prints the same lines needs nothing; one that prints others fails until the capture is renewed (README says how). Found on the way: tests/host/osfact-pack-env.sh sets WITH, the name the test used for the capture's release - renamed in the test. NOT KNOWN YET: that osfact brings a real phone from Android to fastboot this way (the next keeper run that installs from Android).
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-12-23-install-from-android/
+
+Supersedes
+: walleye-osfact-install-from-android-declared
