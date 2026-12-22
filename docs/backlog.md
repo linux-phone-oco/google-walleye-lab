@@ -20419,10 +20419,10 @@ Opened
 ### tools/README.md names walleye-version-words and how to ask it
 
 Status
-: open
+: done
 
 Note
-: sign seen by patrol (drift round 2026-12-21): the new crate tools/walleye-version-words (#1973) is not in tools/README.md, the list of the lab's tools, where walleye-modem-logs-whole and walleye-health-roots were added the same day; it is named only in .github/workflows/check.yml:219 and tests/host/version-words-allowed.toml:3 (know-the-thing: a way to ask it). Whether it has --help: not known yet.
+: done 2026-12-22: tools/README.md names walleye-version-words, what it checks, its run (walleye-version-words --root .; FAIL FILE:LINE per refused word, ok|FAIL per table row, the count of live files last when all pass; exit 0|1), its --help (it has one: argenv's declaration in src/cli.rs, read on the built tool) and CI's version-words job. The crate was not changed.
 
 About
 : walleye-bootimage
