@@ -13,10 +13,17 @@
 //! be there - a measuring path that never sees a cut log proves nothing. A reading without `ready` is
 //! never good: the probe did not get to its wait, so nothing was measured.
 //!
+//! Timed (item walleye-modem-image-fsg-oem-timed, decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs):
+//! modem-up now sends each daemon's lines through `awk -f /bin/log-timed.awk`, which puts the kernel's
+//! uptime before each. Given the image's busybox and that awk file, the probe's stdout takes the same
+//! way to its file, and every line there must start with a time between this machine's uptime at the
+//! start and at the read - so the lines are whole and timed as the phone will have them.
+//!
 //! What it does not read: the daemons' own lines. None of the four prints two stdout lines without a
 //! modem (rmtfs stops at /dev/qcom_rmtfs_mem1, tqftpserv prints on a request, diag-router on a
 //! peripheral, qrtr-ns prints to stderr only), so those are the phone run's to show.
 
+use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -69,11 +76,67 @@ impl Mode {
 
 /// What one run left: the stdout file's text, whether the program still ran when it was read, and the
 /// first line it wrote to stderr (why it ended, when it did).
-#[derive(Clone, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Debug)]
 pub struct Reading {
     pub text: String,
     pub running: bool,
     pub complaint: String,
+    /// When the stdout went through the image's timer: this machine's uptime before the program
+    /// started and when the file was read - every line's time must lie between them.
+    pub timed: Option<(f64, f64)>,
+}
+
+/// The image's timer: the command each daemon's lines pass before the log file
+/// (modem-up: `awk -f /bin/log-timed.awk`, busybox's awk), with the emulator in front in the lab.
+pub fn timer(qemu: Option<&Path>, busybox: &Path, log_timed: &Path) -> Vec<OsString> {
+    qemu.into_iter()
+        .chain([busybox])
+        .map(|p| p.as_os_str().to_os_string())
+        .chain(["awk".into(), "-f".into(), log_timed.into()])
+        .collect()
+}
+
+/// A line of a timed log taken apart: its time and the line the daemon wrote. The layout is
+/// build/initramfs-modem/log-timed.awk's: `[`, the uptime right-aligned in 12, `] `, the line.
+pub fn timed_line(line: &str) -> Option<(f64, &str)> {
+    let (time, rest) = line.strip_prefix('[')?.split_once("] ")?;
+    (time.len() == 12)
+        .then(|| time.trim_start().parse().ok())
+        .flatten()
+        .map(|t| (t, rest))
+}
+
+/// This machine's uptime in seconds (/proc/uptime's first number), the clock log-timed.awk reads.
+fn uptime() -> Result<f64, String> {
+    let text = fs::read_to_string("/proc/uptime").map_err(|e| format!("/proc/uptime: {e}"))?;
+    text.split_whitespace()
+        .next()
+        .and_then(|s| s.parse().ok())
+        .ok_or_else(|| format!("/proc/uptime does not start with a number: {text}"))
+}
+
+impl Reading {
+    /// The lines the program wrote, each with its newline; of a timed reading, only the lines that
+    /// carry a time inside the reading's own span, without it.
+    fn lines(&self) -> Vec<&str> {
+        let all = self.text.split_inclusive('\n');
+        match self.timed {
+            None => all.collect(),
+            Some((from, to)) => all
+                .filter_map(timed_line)
+                .filter(|(t, _)| (from - 0.01..=to).contains(t))
+                .map(|(_, line)| line)
+                .collect(),
+        }
+    }
+
+    /// How many lines of a timed reading carry no time of its span (a last line cut before its end is one).
+    fn untimed(&self) -> usize {
+        match self.timed {
+            None => 0,
+            Some(_) => self.text.split_inclusive('\n').count() - self.lines().len(),
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -85,6 +148,16 @@ pub enum Verdict {
 
 /// Probe every daemon in both modes and say what was read: `(text, verdict)`.
 pub fn check(daemons: &[Daemon], qemu: Option<&Path>, wait: Duration) -> (String, Verdict) {
+    check_through(daemons, qemu, wait, None)
+}
+
+/// The same with every daemon's stdout passed through the image's timer, and every line's time read.
+pub fn check_through(
+    daemons: &[Daemon],
+    qemu: Option<&Path>,
+    wait: Duration,
+    timer: Option<&[OsString]>,
+) -> (String, Verdict) {
     if let Some(missing) = first_missing(daemons, qemu) {
         return (
             format!("skip {NAME} host {missing}: not known yet\n"),
@@ -96,7 +169,7 @@ pub fn check(daemons: &[Daemon], qemu: Option<&Path>, wait: Duration) -> (String
     for d in daemons {
         let file = d.file.as_deref().expect("first_missing saw every file");
         for mode in [Mode::LineBuffered, Mode::LibcDefault] {
-            let (good, what) = match probe(file, qemu, mode, wait) {
+            let (good, what) = match probe_through(file, qemu, mode, wait, timer) {
                 Ok(reading) => judge(mode, &reading),
                 Err(e) => (false, e),
             };
@@ -134,8 +207,10 @@ fn first_missing(daemons: &[Daemon], qemu: Option<&Path>) -> Option<String> {
 
 /// Judge one reading: `(good, what was read)`.
 pub fn judge(mode: Mode, reading: &Reading) -> (bool, String) {
-    let has = |line: &str| reading.text.split_inclusive('\n').any(|l| l == line);
+    let written = reading.lines();
+    let has = |line: &str| written.contains(&line);
     let (first, second, ready) = (has(LINE_1), has(LINE_2), has(READY));
+    let untimed = reading.untimed();
     let lines = match (first, second) {
         (true, true) => "both probe lines",
         (true, false) => "the first probe line only",
@@ -152,7 +227,7 @@ pub fn judge(mode: Mode, reading: &Reading) -> (bool, String) {
     } else {
         "after it had ended"
     };
-    let measured = ready && reading.running;
+    let measured = ready && reading.running && untimed == 0;
     let good = measured
         && match mode {
             Mode::LineBuffered => first && second,
@@ -160,6 +235,12 @@ pub fn judge(mode: Mode, reading: &Reading) -> (bool, String) {
             Mode::LibcDefault => !second,
         };
     let mut what = format!("{lines} in the file {state}, {reached}");
+    if reading.timed.is_some() {
+        what.push_str(&match untimed {
+            0 => ", every line after this machine's uptime".to_string(),
+            n => format!(", {n} line(s) without a time of the reading's span"),
+        });
+    }
     if !good && !reading.complaint.is_empty() {
         what.push_str(&format!("; it said: {}", reading.complaint));
     }
@@ -175,8 +256,36 @@ pub fn probe(
     mode: Mode,
     wait: Duration,
 ) -> Result<Reading, String> {
+    probe_through(file, qemu, mode, wait, None)
+}
+
+/// The same with the program's stdout passed through `timer` (see [`timer`]) on its way to the file, as
+/// modem-up sends each daemon's: the timer is started first and ended last.
+pub fn probe_through(
+    file: &Path,
+    qemu: Option<&Path>,
+    mode: Mode,
+    wait: Duration,
+    timer: Option<&[OsString]>,
+) -> Result<Reading, String> {
     let (out, stdout) = OutFile::create("stdout")?;
     let (err, stderr) = OutFile::create("stderr")?;
+    let started = timer.map(|_| uptime()).transpose()?;
+    let (_timing, stdout) = match timer {
+        None => (None, Stdio::from(stdout)),
+        Some(argv) => {
+            let (program, args) = argv.split_first().ok_or("the timer names no program")?;
+            let mut timing = Command::new(program)
+                .args(args)
+                .stdin(Stdio::piped())
+                .stdout(stdout)
+                .spawn()
+                .map(Ended)
+                .map_err(|e| format!("could not run the timer {program:?}: {e}"))?;
+            let into = timing.0.stdin.take().expect("the timer's stdin is piped");
+            (Some(timing), Stdio::from(into))
+        }
+    };
     let mut command = match qemu {
         Some(q) => {
             let mut c = Command::new(q);
@@ -194,19 +303,25 @@ pub fn probe(
         .map_err(|e| format!("could not run {}: {e}", file.display()))?;
     let mut child = Ended(child);
     let end = Instant::now() + wait;
+    // of a timed file the line is `[TIME] ready`: its end is looked for, and the judge reads the time
+    let says_ready = |text: &str| text.split_inclusive('\n').any(|l| l.ends_with(READY));
     loop {
-        let ready = out.text()?.split_inclusive('\n').any(|l| l == READY);
-        if ready || child.has_ended()? || Instant::now() >= end {
+        if says_ready(&out.text()?) || child.has_ended()? || Instant::now() >= end {
             break;
         }
         std::thread::sleep(POLL);
     }
     let running = !child.has_ended()?;
     let complaint = err.text()?.lines().next().unwrap_or_default().to_string();
+    let text = out.text()?;
+    let timed = started
+        .map(|from| uptime().map(|to| (from, to)))
+        .transpose()?;
     Ok(Reading {
-        text: out.text()?,
+        text,
         running,
         complaint,
+        timed,
     })
 }
 

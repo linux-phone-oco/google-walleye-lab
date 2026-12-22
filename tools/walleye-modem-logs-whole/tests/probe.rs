@@ -247,6 +247,8 @@ fn the_program_says_how_to_ask_it_and_skips_when_given_nothing() {
     }
     let bare = Command::new(program)
         .env_remove("RMTFS")
+        .env_remove("BUSYBOX")
+        .env_remove("WALLEYE_MODEM_LOGS_WHOLE_LOG_TIMED")
         .output()
         .expect("the bare run ran");
     assert_eq!(bare.status.code(), Some(2));

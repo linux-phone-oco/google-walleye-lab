@@ -15076,3 +15076,45 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-22-walleye-builder-charger-online-in-the-proven"></a>
+### walleye-builder: charger-online in the proven root
+
+Entry date
+: 2026-12-22
+
+Done
+: parts/lab/health.toml carries tests/health/base/charger-online.sh (PIECE_FILES too), its stale comment corrected; tests/host/osfact-health-in-root.sh checks it and takes IMAGE (it failed on osfact 0.46.0 without --image); proven-4-lease's root packed with it, unpinned, twice equal (8be70f14); research charger-online-root
+
+Considered
+: packing step 2's root again pinned, so the check is the one change; a new proven tag (way B of the decision)
+
+Rejected
+: the pinned pack: Alpine no longer serves busybox r32, apk-tools 3.0.12, mdev-conf r1, so it stops; queuing the unpinned root for the keeper myself: it carries package bumps beside the check, a choice for the coordinator; way B: rejected by the decision
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-modem-fsg-oem-timed"></a>
+### walleye-builder: the modem image with fsg_oem answered, timed logs and two reads
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-modem-image-fsg-oem-timed (decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs; research modem-fsg-oem-timed-built). Read first: the decision, research modem-run-41-logs-read, run 41's kept files, rmtfs 1.3 storage.c and rmtfs.c from the pinned nixpkgs. Built: build/modem-tools-rmtfs-fsg-oem.patch (two table entries to modem_fsg) and rmtfs 841c5b63; rmtfs-storage-open (the patched storage.c asked one open) and tools/walleye-rmtfs-fsg-oem, seen failing on main's rmtfs first; build/initramfs-modem/log-timed.awk and modem-up's pipes; walleye-modem-logs-whole reading the probe through that awk with a time on every line; procedures/steps/src/modem_reads.rs (the two reads, their judges, a fake phone with a clock its sleep moves and run 41's own kernel lines) and the steps of modem_boot.rs; ramdisk 0a147d4f and image f59a6fbf with every check, put in ~/Projects/walleye-build/images-modem-defconfig (cf372406 kept beside it, SHA256SUMS renewed). The programmer subagent reviewed the branch: the first read as one line was 1214 bytes and an interactive busybox ash takes 1022 (it ran the image's busybox on a pty) - split in two lines, the shell step now refuses a longer line, a test holds every read line to it; /proc//stat with diag-router gone is the machine's CPU file - the folder asked is now /proc/none; a step that stops after the first read (window or mm-up) still takes the last read. Nothing touched the phone.
+
+Considered
+: Running the built rmtfs itself on the host: its shared-memory device stands in fine (bwrap, /dev/zero and a made /sys/dev/char entry) but bind(14) needs CAP_NET_ADMIN. The time by a Rust stamper, inside the daemons, through /dev/kmsg or busybox ts. 120 s after the up against 120 s of uptime. The qrtr module was loaded on the lab host by the socket try (autoload, harmless).
+
+Rejected
+: See decision 2026-12-23-walleye-modem-timed-by-awk-120-s-is-uptime. Open from the review, not done here: the C shim where practice 21 asks Rust (needs a static aarch64 Rust build linking musl objects - a gap for the coordinator); tests/host/modem-tqftpserv-clean.sh does not read timed lines yet (it already skips eb4b9a0's words: item walleye-modem-tqftpserv-clean-reads-the-new-words, which now also has the time before each line to read past); a line a daemon writes without its newline stays in awk until the newline comes; a dead awk would end its daemon by SIGPIPE.
+
+About
+: modem-calls

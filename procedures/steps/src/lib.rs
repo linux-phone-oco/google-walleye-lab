@@ -19,6 +19,7 @@ pub mod host;
 pub mod install;
 pub mod lab;
 pub mod modem_boot;
+pub mod modem_reads;
 pub mod nfc_boot;
 pub mod phone;
 pub mod pmic;

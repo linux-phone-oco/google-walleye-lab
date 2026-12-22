@@ -6336,3 +6336,62 @@ Scope
 
 Tracked by
 : walleye-modem-image-fsg-oem-timed
+
+
+<a id="2026-12-23-walleye-charger-root-waits-for-its-pins"></a>
+### 2026-12-23-walleye-charger-root-waits-for-its-pins
+
+Date
+: 2026-12-22
+
+Brief
+: The charger-online root is not run on the phone unpinned: it waits for osfact to keep the step-2 root's pinned apks, so the root changes by one check only
+
+Decision
+: walleye-charger-online-on-the-proven-root stays in progress, waiting on docs item osfact-keeps-a-root-s-pinned-apks (lab-tools). The candidate root packed without pins (proven-4-lease/pack-charger, rootfs 8be70f14) is not given a go.
+
+Why
+: Research charger-online-root (#2020): Alpine has dropped busybox r32, apk-tools 3.0.12 and mdev-conf r1, which step 2's root 8b06d486 pins; the unpinned root also brings busybox r35, apk-tools 3.0.14, mdev-conf r2 and lpoco-health 0.61.6. A run of it would change four things beside the check, so a charger-online fail could not be told from a package change. The root boots from system_a, so the run is also a slot-a write and set_active, the step-2 path, for a read-only check.
+
+Rejected
+: A keeper run of the unpinned root now: its outcomes could not tell a charger fail from the four package changes, and it spends a slot-a write. Waiting with no item filed: the gap is lab-tools', filed the same day.
+
+About
+: walleye-bootimage
+
+Research
+: charger-online-root
+
+
+<a id="2026-12-23-walleye-modem-timed-by-awk-120-s-is-uptime"></a>
+### 2026-12-23-walleye-modem-timed-by-awk-120-s-is-uptime
+
+Date
+: 2026-12-23
+
+Brief
+: Modem image: logs timed by the ramdisk busybox awk from /proc/uptime; 'after 120 s' is the phone uptime; rmtfs table asked on the host through a C shim of its own storage.c
+
+Decision
+: Three choices made while building item walleye-modem-image-fsg-oem-timed, the builder own, for the walleye coordinator to overrule. (1) The time before each daemon log line is put by the ramdisk own busybox awk (build/initramfs-modem/log-timed.awk) reading /proc/uptime when the line arrives: no new program in the image, 1/100 s. (2) The second read waits for 120 s of the phone uptime - the clock of dmesg and of the timed logs - not 120 s after the modem up. (3) The built rmtfs is not run on the host; its patched storage.c is asked through a 60-line C program built by the daemons compiler (rmtfs-storage-open), and every judgement is in the Rust tool walleye-rmtfs-fsg-oem.
+
+Why
+: (1) The decision asked for the least way that keeps the logs whole and line-buffered; the daemons files stay as they are but rmtfs, and walleye-modem-logs-whole reads the same pipe on the built files. (2) The 180 s init window: up came at 24.26 s in run 41, so 120 s after it is 144 s and the ids read no longer fits the guards; the run item proof says 'a dmesg read after 120 s'. (3) rmtfs binds QRTR port 14, which the host kernel gives only with CAP_NET_ADMIN (net/qrtr/af_qrtr.c); no root on the lab host for a builder.
+
+Rejected
+: A static Rust stamper (exact to the microsecond): a new binary and a cross build for what 1/100 s answers. Stamping inside the daemons (the constructor object forking a reader or a thread): changes every daemon. Daemon output to /dev/kmsg: rate-limited by default and the logs leave their files. busybox ts: its clock is the wall or its own start, not the kernel. For the rmtfs proof: a Rust program linking storage.o by FFI - practice 21 asks for it (the programmer review named the C file), but it needs a static aarch64 Rust build that links musl objects, which the lab does not have (build-reboot-bin.sh links glibc); raised to the coordinator as a gap, the C file only passes one question on. Running rmtfs in a VM or as root: not a builder to do. 120 s after the up: does not fit the window with the ids read.
+
+About
+: modem-calls
+
+Research
+: modem-fsg-oem-timed-built
+
+Amends
+: 2026-12-22-walleye-modem-fsg-oem-and-timed-logs
+
+Scope
+: walleye lane: its builders, its keeper
+
+Tracked by
+: walleye-modem-run-with-diag-router

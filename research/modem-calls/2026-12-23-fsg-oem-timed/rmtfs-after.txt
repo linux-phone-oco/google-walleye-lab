@@ -1,0 +1,7 @@
+ok   the built rmtfs, /boot/modem_fsg_oem_1: the name is in the file
+ok   the built rmtfs, /boot/modem_fsg_oem_2: the name is in the file
+ok   storage.c asked /boot/modem_fsg_oem_1: opened, its 1572864 bytes are modem_fsg's
+ok   storage.c asked /boot/modem_fsg_oem_2: opened, its 1572864 bytes are modem_fsg's
+ok   storage.c asked /boot/modem_fsg_oem_3: refused; it said: [RMTFS storage] request for unknown partition '/boot/modem_fsg_oem_3', rejecting
+ok   modem_fsg after the opens: the same bytes as before: the writes stayed in memory
+pass walleye-rmtfs-fsg-oem host the built rmtfs holds both names, its storage table opens each as modem_fsg, refuses a name it lacks, and left modem_fsg as it was

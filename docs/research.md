@@ -12909,3 +12909,56 @@ Sources
 
 About
 : modem-calls
+
+
+<a id="charger-online-root"></a>
+### charger-online-root
+
+Date
+: 2026-12-22
+
+Brief
+: proven-4-lease's root packs with charger-online (rootfs 8be70f14, twice equal) only unpinned: Alpine dropped step 2's busybox r32, apk-tools 3.0.12, mdev-conf r1
+
+Question
+: Can the newest proven root (proven-4-lease, step 2's 8b06d486) be packed again with charger-online as its one change?
+
+Found
+: No, not as one change. (1) Pinned to step 2's packages (pack/packages), osfact 0.46.0 stops: Alpine v3.24 now serves busybox 1.37.0-r35, apk-tools/libapk 3.0.14-r0 and mdev-conf 4.10-r2 only. --pins works as decided (2026-12-03, it stops naming what differs); what it cannot do is reach versions the mirror dropped - our kept copy covers apk-tools-static only (lab-tools #786). (2) Unpinned, twice equal: rootfs.img 8be70f14, root.tar.gz ba5d6f16, boot.img 9cc8c10a (proven-4-lease's own); the root holds charger-online.sh byte for byte the lab's and health.env's PIECE_FILES names it. Beside the lab's part it differs from 8b06d486 in busybox (5) and ssl_client r32->r35, apk-tools and libapk 3.0.12->3.0.14, mdev-conf r1->r2, lpoco-health(-openrc) and lpoco-console-scale(-openrc) 0.60.5->0.61.6 (packages-diff.txt). (3) tests/host/osfact-health-in-root.sh failed on main before this change: osfact 0.46.0 refuses a pack with no --image while device.toml declares a lease; it now takes IMAGE, and passes on proven-4-lease's files with 3 device checks. Not known yet: whether pmi8998-charger appears on the phone.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-22-charger-online-root/
+
+
+<a id="modem-fsg-oem-timed-built"></a>
+### modem-fsg-oem-timed-built
+
+Date
+: 2026-12-23
+
+Brief
+: Modem image f59a6fbf built: rmtfs answers fsg_oem_1/2 from fsg (read on the host), daemon logs timed by busybox awk, the procedure reads twice; nothing run on the phone yet
+
+Question
+: Does the next modem image do what decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs asks - rmtfs answering /boot/modem_fsg_oem_1 and _2 from the fsg copy read-only, each daemon log line with the kernel time, two reads with diag-router own state - as far as the lab host can show it?
+
+Found
+: BUILT on the lab host, nothing on the phone. Image [images.modem-defconfig] f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d (was cf372406, kept beside it): ramdisk 0a147d4f; kernel 2627fb91, dtb 38b60632 and firmware tar 9073e47e unchanged; the modules are the old ramdisk's own (unpacked from cf372406). Every check of build-modem-ramdisk.sh (40 ok) and build-modem-image.sh (25 ok) passes, two packs and two swaps equal.
+1. RMTFS (841c5b63, was 17dae031): build/modem-tools-rmtfs-fsg-oem.patch adds two entries to rmtfs 1.3 storage.c partition_table - /boot/modem_fsg_oem_1 and _2, both to the file modem_fsg - beside /boot/modem_fsg. Each name is its own entry, so each open is its own handle and, with -r, its own copy in memory (10 handles; the modem opened fs1, fs2 in run 41). MEASURED through the same patched storage.c built by the daemons' compiler as rmtfs-storage-open (79037607) and run under the pinned qemu-aarch64 on the ramdisk's own storage folder: main's rmtfs and unpatched storage.c FAIL ("[RMTFS storage] request for unknown partition '/boot/modem_fsg_oem_1', rejecting", the line of run 41); the patched ones pass - both names in the built file, each opens and reads fsg's 1572864 bytes, /boot/modem_fsg_oem_3 is refused, modem_fsg is the same bytes after a write (material rmtfs-before.txt, rmtfs-after.txt).
+   NOT MEASURED: the built rmtfs answering an open. It cannot be asked on the lab host: it stops at "ERROR libqrtr: bind(14): Permission denied" - QRTR ports below 0x4000 need CAP_NET_ADMIN (net/qrtr/af_qrtr.c qrtr_port_assign). Its shared-memory device was stood in (bwrap: /dev/zero as /dev/qcom_rmtfs_mem1, a made /sys/dev/char/1:5 with phys_addr and size), so the port is the only thing in the way. Its own "[RMTFS] open /boot/modem_fsg_oem_1 => N (0:0)" is the phone run's to show.
+2. TIMED LOGS: modem-up runs each daemon as `setsid D 2>&1 | setsid awk -f /bin/log-timed.awk > /tmp/D.log &` - the ramdisk's own busybox awk (no new program): "[" /proc/uptime's first number right-aligned in 12 "] " before each line, written at once. The clock is the kernel's boot clock to 1/100 s (the monotonic one while the phone never sleeps), read when the line arrives, laid out as dmesg lays its own. MEASURED on the four built daemons through that busybox and that awk file under qemu (walleye-modem-logs-whole --busybox --log-timed): both probe lines in the file while the daemon runs, each with a time inside the host's uptime at the start and at the read; without the line buffering the second line is still missing (material logs-timed-after.txt, awk.txt). The four daemon files but rmtfs are unchanged.
+3. TWO READS (procedures/steps/src/modem_reads.rs), each sent as two lines (as one the first was 1214 bytes, more than the 1022 an interactive busybox ash takes: the programmer's review ran the image's own busybox on a pty and saw it cut; Shell::run now refuses a longer line): the first follows modem-up at once - on the phone it waits for the kernel's "remote processor 4080000.remoteproc is now up" (a try a second, at most 20), takes 8 one-second samples of diag-router's /proc/PID/stat and syscall, then reads, diag-router's syscall, stat and stack first. The second waits until the phone's uptime is 120 s, or reads at once when the init's 180 s would not cover the wait and says so. A step after the first read that stops (the window no longer covers it, or mm-up says why not) still takes the last read before the stop. Sentences: verdict-first.txt (seconds after the first up, inside or OUTSIDE its 12 s; diag-router's state; how many samples in io_submit and from when) and verdict.txt (the second read's uptime, DOG_HB count with first and last time). SELFTEST on a fake phone whose clock only its sleep moves and whose dmesg is run 41's own lines: the first read begins 8.79 s after the up (24.26 s) holding syscall, stat and stack; with seconds that take two it is said OUTSIDE (16.79 s, the dog's line already there); the second begins at 120.40 s and counts both of run 41's dogs.
+CHOICES OF MINE, for the coordinator to overrule: "after 120 s" is read as the phone's uptime (the clock of dmesg and the timed logs), which fits the 180 s window; 120 s after the up (144 s) leaves no room for the ids read. The settle of 8 s after modem-up is gone: the first read waits for the up line itself.
+NOT KNOWN YET: what the phone prints in diag-router's syscall, stat and stack (no phone has printed them: the formats are the kernel source's, fs/proc/base.c and array.c of v7.3; arm64 io_submit = 2; the image's kernel.config has CONFIG_STACKTRACE=y, so stack is there for root); whether the first boot passes 120 s.
+
+Sources
+: sagit-mainline-handover-m3,porthole-rmtfs-fsg-oem-files,linux-qrtr-af-qrtr-flow
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-23-fsg-oem-timed/

@@ -4,7 +4,8 @@
 //!   1. starts `firmware-recv` on the phone's telnet and pushes the firmware tar to its port ([`PUSH_PORT`]) - in Rust, with no `nc` on the host: the tar is 61 MB, it does not fit the boot image;
 //!   2. waits for `firmware-recv: done` (the phone unpacked it), then runs `modem-up` (which checks the tar's own SHA256SUMS before it starts qrtr-ns, diag-router, tqftpserv and rmtfs);
 //!      Then (item walleye-modem-mm-push-in-procedure) it pushes the ModemManager rootfs tar to port 9001 (`rootfs-recv`, sha256 checked first), then `mm-up` runs dbus and ModemManager chrooted; its log is in the read of step 3;
-//!   3. reads the remoteproc states, the kernel's modem lines, the daemons' logs and `qrtr-lookup`, and keeps them in the run's folder.
+//!   3. reads twice (modem_reads.rs; decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs) - right after `modem-up`, inside 12 s of the modem's first up, and again once the phone's uptime is 120 s -
+//!      diag-router's own state, the remoteproc states, the kernel's modem lines, the daemons' logs (each line with the kernel's time) and `qrtr-lookup`, and keeps them in the run's folder.
 //!   4. asks `qmicli -d qrtr://0 --dms-get-ids` (read only), and keeps the answer, which holds the IMEI, only in the run's folder under ~/lab-material (item walleye-modem-qmicli-in-image).
 //!
 //! Whatever the modem did is the answer. The whole must end inside the init's self-reboot window ([`INIT_WINDOW_S`]); each step says before it starts whether the time left covers it.
@@ -18,6 +19,10 @@
 
 use crate::host;
 use crate::lab::Lab;
+use crate::modem_reads::{
+    first_read_commands, first_read_says, second_read_at, second_read_commands, second_read_says,
+    FIRST_READ_S, FIRST_READ_USUAL_S,
+};
 use crate::rootfs_boot::RootfsBoot;
 use crate::settings::Settings;
 use crate::slpi_boot::{log_says_for, remoteprocs_in, section, services_in, Log, SlpiBoot, State};
@@ -30,7 +35,10 @@ use std::time::{Duration, Instant};
 type Done = Result<(), String>;
 
 /// The files of the run's folder; an earlier run of the day's are forgotten at the start (a stale answer is never this run's).
-pub const STALE: [&str; 12] = [
+pub const STALE: [&str; 15] = [
+    "read-first.txt",
+    "daemon-logs-first.txt",
+    "verdict-first.txt",
     "read.txt",
     "dmesg.txt",
     "daemon-logs.txt",
@@ -66,10 +74,9 @@ pub const ROOTFS_DONE: &str = "rootfs-recv: done";
 pub const MM_DONE: &str = "mm-up: dbus and ModemManager run";
 /// The init's self-reboot, in seconds from the watchdog's open (build/initramfs-slpi/init: 90 beats of 2 s). Every step must end before it.
 pub const INIT_WINDOW_S: u64 = 180;
-/// Seconds the daemons are given after `modem-up` before the read (rmtfs writes `start` to the remoteproc once it is ready).
-pub const SETTLE_S: u64 = 8;
 /// Seconds each phase may need from its start (its own bounds are longer; these are the usual costs), so a step can say whether it and all after it fit.
-pub const UP_S: u64 = 20 + SETTLE_S;
+/// `modem-up` is given 20; no settle follows it any more: the first read waits for the kernel's up line itself (modem_reads.rs).
+pub const UP_S: u64 = 20;
 pub const READ_S: u64 = 30;
 /// Seconds `push_file` waits for the receiver's port to answer: the phone starts the receiver in the background just before, and `nc -l` listens within a second or two; 20 s is ten times that and well inside the init's 180 s.
 pub const CONNECT_WAIT_S: u64 = 20;
@@ -80,7 +87,8 @@ pub const PUSH_BYTES_PER_S: u64 = 2_400_000;
 /// `mm-up` (build/initramfs-modem/mm-up): its bus wait is 10 s, then 1 s; the step is given 20.
 pub const MM_UP_S: u64 = 20;
 /// The usual costs the FIRMWARE step's guard counts (the bounds above sum past the window and would refuse every boot): from the last real run (modem-boot-20261127-124252, files in ~/lab-material), the firmware's done words to the read took 17 s (push.txt 12:43:48, read.txt 12:44:05) and the ids read under 1 s; `mm-up` 11 s from its script (bus wait 10 s, then 1 s).
-pub const AFTER_FIRMWARE_USUAL_S: u64 = 17;
+/// Of those 17 s, 8 were the settle after `modem-up`, which the first read replaces with its own usual cost (modem_reads.rs: the up line, the samples, the read).
+pub const AFTER_FIRMWARE_USUAL_S: u64 = 9 + FIRST_READ_USUAL_S;
 pub const MM_UP_USUAL_S: u64 = 11;
 pub const ROOTFS_READ_USUAL_S: u64 = 2;
 /// What `mmcli -L` takes when ModemManager answers at once (the tries below are only for a modem it has not probed yet).
@@ -117,8 +125,23 @@ pub fn mmcli_command_on(cover_s: u64, uptime_file: &str) -> String {
         .replace("UPTIME_FILE", uptime_file)
 }
 
-/// The one read over telnet: every remoteproc's name and state, the kernel's modem lines, the daemons' logs, qrtr-lookup's list; marks between the parts.
-pub const READ_COMMAND: &str = "echo ---remoteproc; for d in /sys/class/remoteproc/*; do [ -e $d/name ] || continue; echo \"$(cat $d/name) $(cat $d/state)\"; done; echo ---dmesg; dmesg | grep -i -e remoteproc -e remote.processor -e q6v5 -e mss -e rmtfs -e qrtr -e glink -e sysmon -e modem; echo ---logs; for f in /tmp/*.log; do echo \"== $f\"; cat $f; done; echo ---daemons; for p in qrtr-ns diag-router tqftpserv rmtfs; do if pidof $p > /dev/null; then echo \"$p runs\"; else echo \"$p gone\"; fi; done; echo ---qrtr; qrtr-lookup 2>&1; echo ---end";
+/// The files one read leaves in the run's folder: the read, the daemons' logs out of it and, for the last read, its health check and the whole kernel log.
+struct Kept {
+    read: &'static str,
+    logs: &'static str,
+    check_and_dmesg: Option<(&'static str, &'static str)>,
+}
+/// The first read is taken inside 12 s of the modem's up: nothing is asked of the phone beside it.
+const FIRST_READ: Kept = Kept {
+    read: "read-first.txt",
+    logs: "daemon-logs-first.txt",
+    check_and_dmesg: None,
+};
+const LAST_READ: Kept = Kept {
+    read: "read.txt",
+    logs: "daemon-logs.txt",
+    check_and_dmesg: Some(("modem-up-check.txt", "dmesg.txt")),
+};
 
 /// The daemons of `modem-up` that the read found gone (its `---daemons` part: `NAME runs` or `NAME gone`, one line each). `modem-up` looks only a second after each start, before the modem is up;
 /// a daemon that ended later - diag-router once the modem talks to it - is seen here. A read without the part is an error: nothing is concluded.
@@ -386,7 +409,7 @@ pub fn time_left_covers(elapsed: Duration, need_s: u64) -> Done {
 
 /// What the author is told before the run.
 pub fn expect(luns: u64) -> String {
-    format!("The modem boot, about 8 minutes: the modem image is booted once from memory (UFS off by the gate, nothing flashed, no slot changed); over its USB network the lab pushes the 61 MB firmware tar (no nc: a Rust copy to port {PUSH_PORT}), runs modem-up (it checks the tar's own SHA256SUMS first), pushes the ModemManager rootfs tar (about 185 MiB, to port {ROOTFS_PORT}; its sha256 checked first) and runs mm-up (dbus and ModemManager in a chroot) and reads every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, then asks the modem its device ids over QRTR (qmicli, read only; the answer holds the IMEI, so it is kept in ~/lab-material and never shown). All of it ends inside the image's {INIT_WINDOW_S} s before it restarts the phone by itself; whatever the modem did is the answer. Android is checked back with the card's {luns} disks, the boot chain and the slots' flags read as before.")
+    format!("The modem boot, about 8 minutes: the modem image is booted once from memory (UFS off by the gate, nothing flashed, no slot changed); over its USB network the lab pushes the 61 MB firmware tar (no nc: a Rust copy to port {PUSH_PORT}), runs modem-up (it checks the tar's own SHA256SUMS first), reads the modem and diag-router's state inside 12 s of the modem's first up, pushes the ModemManager rootfs tar (about 185 MiB, to port {ROOTFS_PORT}; its sha256 checked first) and runs mm-up (dbus and ModemManager in a chroot) and, once the phone has been up 120 s, reads again every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, then asks the modem its device ids over QRTR (qmicli, read only; the answer holds the IMEI, so it is kept in ~/lab-material and never shown). All of it ends inside the image's {INIT_WINDOW_S} s before it restarts the phone by itself; whatever the modem did is the answer. Android is checked back with the card's {luns} disks, the boot chain and the slots' flags read as before.")
 }
 
 /// What the author is told before the rehearsal.
@@ -576,7 +599,10 @@ impl ModemBoot {
         let u = self.clone();
         move || {
             let mut sh = u.lab.shell_when_up()?;
-            time_left_covers(u.elapsed()?, rootfs_tail_s(size_of(&u.s.rootfs)?))?;
+            if let Err(late) = time_left_covers(u.elapsed()?, rootfs_tail_s(size_of(&u.s.rootfs)?))
+            {
+                return u.stops_with_the_last_read(&mut sh, late);
+            }
             host::image_has_sha256(&u.s.rootfs, &u.s.rootfs_sha256)?;
             u.push(
                 &mut sh,
@@ -626,26 +652,65 @@ impl ModemBoot {
         }
     }
 
-    /// `mm-up` runs once, after the rootfs is unpacked and `modem-up` has the modem running, and says dbus and ModemManager run; its words are kept (mm-up.txt). After a stop its output holds the daemons' logs and the read is kept (read.txt, daemon-logs.txt); otherwise ModemManager's log is in the read that follows.
+    /// `mm-up` runs once, after the rootfs is unpacked and `modem-up` has the modem running, and says dbus and ModemManager run; its words are kept (mm-up.txt). After a stop its output holds the daemons' logs and the last read is still taken (read.txt, daemon-logs.txt, verdict.txt); otherwise ModemManager's log is in the read that follows.
     pub fn the_modemmanager_is_started(&self) -> impl FnOnce() -> Done + 'static {
         let u = self.clone();
         move || {
             let mut sh = u.lab.shell_when_up()?;
-            time_left_covers(u.elapsed()?, MM_UP_S + MMCLI_S + READ_S + IDS_S)?;
+            if let Err(late) = time_left_covers(u.elapsed()?, MM_UP_S + MMCLI_S + READ_S + IDS_S) {
+                return u.stops_with_the_last_read(&mut sh, late);
+            }
             let said = redact_ids(&sh.run("mm-up", Duration::from_secs(MM_UP_S))?); // its stop prints daemon logs, which may hold an IMEI
             u.lab.save("mm-up.txt", &said)?;
-            let answer = mm_says(&said);
-            if answer.is_err() {
-                // a stop: the logs would die with the way back, so the read is kept now when the time left covers it (its own failure never hides the stop); a timeout of mm-up itself keeps none
-                match time_left_covers(u.elapsed()?, READ_S)
-                    .and_then(|()| u.keep_the_read(&mut sh).map(|_| ()))
-                {
-                    Ok(()) => {}
-                    Err(e) => println!("  the read after the stop was not kept: {e}"),
-                }
+            match mm_says(&said) {
+                Ok(()) => Ok(()),
+                Err(stop) => u.stops_with_the_last_read(&mut sh, stop), // a timeout of mm-up itself keeps none
             }
-            answer
         }
+    }
+
+    /// A step after the first read that cannot go on - the init's window no longer covers it, or its program said why not - still owes the run its last read:
+    /// the modem is the run's question, ModemManager only its second half, and the logs would die with the way back. The read is taken as the last step would take it
+    /// (waiting for the phone's 120 s when the window covers that); its own failure is said and never hides the stop, which is what comes back.
+    fn stops_with_the_last_read(&self, sh: &mut crate::phone::Shell, stop: String) -> Done {
+        if let Err(e) = self.keep_the_last_read(sh, 0) {
+            println!("  the read after the stop was not kept: {e}");
+        }
+        Err(stop)
+    }
+
+    /// The last read: once the phone's uptime is 120 s, or at once when the init's window would not cover the wait, the read and the `after_s` seconds of the steps still to come
+    /// (the sentence then says so). The read, the kernel log, the daemons' logs and the answer are kept (read.txt, modem-up-check.txt, dmesg.txt, daemon-logs.txt, verdict.txt).
+    fn keep_the_last_read(&self, sh: &mut crate::phone::Shell, after_s: u64) -> Done {
+        time_left_covers(self.elapsed()?, READ_S + after_s)?;
+        let uptime = sh.run("cut -d' ' -f1 /proc/uptime", Duration::from_secs(5))?;
+        let uptime: f64 = uptime
+            .trim()
+            .parse()
+            .map_err(|_| format!("the phone's uptime is not a number: {}", uptime.trim()))?;
+        let at = second_read_at(uptime, self.elapsed()?.as_secs(), READ_S + after_s);
+        let wait = at.saturating_sub(uptime as u64);
+        let text = self.keep_the_read(
+            sh,
+            &second_read_commands(at),
+            wait + READ_S + 10,
+            &LAST_READ,
+        )?;
+        let said = format!(
+            "{}; {}; {}",
+            judge(&text)?.said(),
+            daemons_say(&text),
+            second_read_says(&text)
+        );
+        self.lab.save(
+            "verdict.txt",
+            &format!(
+                "{said}; read at {} s of the init's {INIT_WINDOW_S} s",
+                self.elapsed()?.as_secs()
+            ),
+        )?;
+        println!("  {said}");
+        Ok(())
     }
 
     /// ModemManager is asked what it lists (mmcli -L, and -m 0 for the modem it lists) in the chroot, after `mm-up` and before the read, so the read's daemon logs hold what ModemManager did about it. Kept as mmcli.txt, ids masked.
@@ -654,7 +719,9 @@ impl ModemBoot {
         let u = self.clone();
         move || {
             let mut sh = u.lab.shell_when_up()?;
-            time_left_covers(u.elapsed()?, MMCLI_S + READ_S + IDS_S)?;
+            if let Err(late) = time_left_covers(u.elapsed()?, MMCLI_S + READ_S + IDS_S) {
+                return u.stops_with_the_last_read(&mut sh, late);
+            }
             let text = redact_ids(&sh.run(
                 &mmcli_command(MMCLI_ASK_COVERS_S),
                 Duration::from_secs(MMCLI_S),
@@ -669,52 +736,66 @@ impl ModemBoot {
         }
     }
 
-    /// The one read, its check, the kernel log and the daemons' logs, kept in the run's folder (read.txt, modem-up-check.txt, dmesg.txt, daemon-logs.txt); the read's text comes back.
-    fn keep_the_read(&self, sh: &mut crate::phone::Shell) -> Result<String, String> {
-        let text = sh.run(READ_COMMAND, Duration::from_secs(40))?;
-        self.lab.save("read.txt", &redact_ids(&text))?;
-        self.lab.save("modem-up-check.txt", &self.health_check())?;
-        let dmesg = sh.run("dmesg", Duration::from_secs(20))?;
-        self.lab.save("dmesg.txt", &redact_ids(&dmesg))?;
+    /// One read - its lines sent one after the other, each given `bound_s` seconds, their answers in order - kept in the run's folder under `kept`'s names:
+    /// the read, the daemons' logs out of it and, for the last read, its check and the whole kernel log; the read's text comes back.
+    fn keep_the_read(
+        &self,
+        sh: &mut crate::phone::Shell,
+        commands: &[String],
+        bound_s: u64,
+        kept: &Kept,
+    ) -> Result<String, String> {
+        let mut answers = Vec::new();
+        for command in commands {
+            answers.push(sh.run(command, Duration::from_secs(bound_s))?);
+        }
+        let text = answers.join("\n");
+        self.lab.save(kept.read, &redact_ids(&text))?;
+        if let Some((check, dmesg)) = kept.check_and_dmesg {
+            self.lab.save(check, &self.health_check())?;
+            let log = sh.run("dmesg", Duration::from_secs(20))?;
+            self.lab.save(dmesg, &redact_ids(&log))?;
+        }
         let logs = section(&text, "logs")
             .map(|l| l.join("\n"))
             .unwrap_or_default();
-        self.lab.save("daemon-logs.txt", &redact_ids(&logs))?;
+        self.lab.save(kept.logs, &redact_ids(&logs))?;
         Ok(text)
     }
 
-    /// `modem-up` runs once and says the daemons run; its words are kept (modem-up.txt).
+    /// `modem-up` runs once and says the daemons run; its words are kept (modem-up.txt). The first read follows at once: it waits for the modem's up line itself.
     pub fn the_modem_is_started(&self) -> impl FnOnce() -> Done + 'static {
         let u = self.clone();
         move || {
             let mut sh = u.lab.shell_when_up()?;
-            time_left_covers(u.elapsed()?, UP_S + READ_S + IDS_S)?;
-            let said = sh.run("modem-up", Duration::from_secs(20))?;
+            time_left_covers(u.elapsed()?, UP_S + FIRST_READ_S + READ_S + IDS_S)?;
+            let said = sh.run("modem-up", Duration::from_secs(UP_S))?;
             u.lab.save("modem-up.txt", &said)?;
-            up_says(&said)?;
-            std::thread::sleep(Duration::from_secs(SETTLE_S));
+            up_says(&said)
+        }
+    }
+
+    /// The first read (decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs): the phone waits for the kernel's up line, samples diag-router's state a second apart and reads inside 12 s of the up -
+    /// before the dog of run 41 (16.04 s after it). Kept as read-first.txt, daemon-logs-first.txt and the sentence verdict-first.txt. Whatever it holds, the step passes: a late read is said in the sentence.
+    pub fn the_modem_is_read_at_its_first_up(&self) -> impl FnOnce() -> Done + 'static {
+        let u = self.clone();
+        move || {
+            let mut sh = u.lab.shell_when_up()?;
+            time_left_covers(u.elapsed()?, FIRST_READ_S + READ_S + IDS_S)?;
+            let text =
+                u.keep_the_read(&mut sh, &first_read_commands(), FIRST_READ_S, &FIRST_READ)?;
+            let said = first_read_says(&text);
+            u.lab.save("verdict-first.txt", &said)?;
+            println!("  {said}");
             Ok(())
         }
     }
 
-    /// The phone is read over telnet and judged; the read, the kernel log and the daemons' logs are kept, the answer too. Whatever the answer is, the step passes.
+    /// The second read, once the phone's uptime is 120 s (or at once, when the init's window would not cover the wait: the sentence then says so): the phone is read over telnet and judged;
+    /// the read, the kernel log and the daemons' logs are kept, the answer too. Whatever the answer is, the step passes.
     pub fn the_modem_is_read(&self) -> impl FnOnce() -> Done + 'static {
         let u = self.clone();
-        move || {
-            let mut sh = u.lab.shell_when_up()?;
-            time_left_covers(u.elapsed()?, READ_S + IDS_S)?;
-            let text = u.keep_the_read(&mut sh)?;
-            let said = format!("{}; {}", judge(&text)?.said(), daemons_say(&text));
-            u.lab.save(
-                "verdict.txt",
-                &format!(
-                    "{said}; read at {} s of the init's {INIT_WINDOW_S} s",
-                    u.elapsed()?.as_secs()
-                ),
-            )?;
-            println!("  {said}");
-            Ok(())
-        }
+        move || u.keep_the_last_read(&mut u.lab.shell_when_up()?, IDS_S)
     }
 
     /// The modem's DMS get-ids is asked over QRTR, read only; the answer holds the IMEI, so it is kept in qmi-ids.txt of the run's folder (~/lab-material, mode 700) and only its shape is printed.
@@ -787,6 +868,7 @@ fn health_text(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::modem_reads::read_command;
     use std::io::Read;
     use std::net::TcpListener;
 
@@ -907,9 +989,10 @@ mod tests {
     /// The read asks after every daemon modem-up starts, and a daemon that ended after modem-up's own look is named.
     #[test]
     fn the_read_names_a_daemon_that_ended_after_modem_up() {
-        for d in DAEMONS {
-            assert!(READ_COMMAND.contains(&format!(" {d} ")), "{d}");
-        }
+        assert!(
+            read_command().contains(&format!("for p in {}; do if pidof $p", DAEMONS.join(" "))),
+            "the read's daemons part goes over DAEMONS"
+        );
         let read = "---logs\n== /tmp/diag-router.log\n---daemons\nqrtr-ns runs\ndiag-router gone\ntqftpserv runs\nrmtfs runs\n---qrtr\n---end";
         assert_eq!(daemons_gone_in(read).unwrap(), ["diag-router"]);
         assert!(daemons_say(read).contains("no longer running at the read: diag-router"));
@@ -956,8 +1039,27 @@ mod tests {
         assert!(
             MODEM_UP
                 .lines()
-                .any(|l| l == "setsid diag-router > /tmp/diag-router.log 2>&1 &"),
+                .any(|l| l == "setsid diag-router 2>&1 | setsid awk -f /bin/log-timed.awk > /tmp/diag-router.log &"),
             "diag-router's words go to /tmp/diag-router.log, which the read's ---logs part prints"
+        );
+        // every daemon's words pass the timer on their way to its log (decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs)
+        for d in DAEMONS {
+            assert!(
+                MODEM_UP
+                    .lines()
+                    .any(|l| l.starts_with(&format!("setsid {d}"))
+                        && l.ends_with(&format!(
+                            " 2>&1 | setsid awk -f /bin/log-timed.awk > /tmp/{d}.log &"
+                        ))),
+                "{d}'s lines are not timed"
+            );
+        }
+        // rmtfs is started read-only on the ramdisk's copies: tools/walleye-rmtfs-fsg-oem reads that a write stays in memory with that flag, not that modem-up passes it
+        assert!(
+            MODEM_UP
+                .lines()
+                .any(|l| l.starts_with("setsid rmtfs -r -s -v -o /rmtfs ")),
+            "rmtfs is not started with -r on /rmtfs"
         );
         let ruleset = line(
             "{ mkdir -p /tmp/tqftpserv/ota_firewall && : > /tmp/tqftpserv/ota_firewall/ruleset; } || {",
@@ -1110,12 +1212,17 @@ mod tests {
         let order = [
             "b.the_firmware_is_pushed",
             "b.the_modem_is_started",
+            "b.the_modem_is_read_at_its_first_up",
             "b.the_rootfs_is_pushed",
             "b.the_modemmanager_is_started",
             "b.modemmanager_lists_the_modem",
-            "b.the_modem_is_read",
+            "b.the_modem_is_read()",
             "b.the_ids_are_read_and_kept_private",
         ];
+        // nothing stands between modem-up and the first read: its 12 s count from the modem's up, which follows modem-up by seconds
+        let between =
+            &real[at("b.the_modem_is_started")..at("b.the_modem_is_read_at_its_first_up")];
+        assert_eq!(between.lines().count(), 2, "{between}");
         for w in order.windows(2) {
             assert!(at(w[0]) < at(w[1]), "{} before {}", w[0], w[1]);
         }
@@ -1128,6 +1235,9 @@ mod tests {
             std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/modem_boot.rs"))
                 .unwrap();
         for name in [
+            "read-first.txt",
+            "daemon-logs-first.txt",
+            "verdict-first.txt",
             "push.txt",
             "modem-up.txt",
             "modem-up-check.txt",
@@ -1181,11 +1291,12 @@ mod tests {
 
     #[test]
     fn the_read_command_has_the_marks_the_judge_reads() {
-        for part in ["remoteproc", "dmesg", "logs", "qrtr", "end"] {
-            assert!(READ_COMMAND.contains(&format!("echo ---{part}")), "{part}");
+        let read = read_command();
+        for part in ["diag-router", "remoteproc", "dmesg", "logs", "qrtr", "end"] {
+            assert!(read.contains(&format!("echo ---{part}")), "{part}");
         }
-        assert!(READ_COMMAND.contains("[ -e $d/name ] || continue"));
-        assert!(READ_COMMAND.contains("qrtr-lookup") && READ_COMMAND.contains("/tmp/*.log"));
+        assert!(read.contains("[ -e $d/name ] || continue"));
+        assert!(read.contains("qrtr-lookup") && read.contains("/tmp/*.log"));
     }
 
     /// The receiver the push talks to is the one the image holds: port and words are the script's.
@@ -1408,9 +1519,10 @@ mod tests {
             "boot_the_image",
             "the_firmware_is_pushed",
             "the_modem_is_started",
+            "the_modem_is_read_at_its_first_up",
             "the_rootfs_is_pushed",
             "the_modemmanager_is_started",
-            "the_modem_is_read",
+            "the_modem_is_read()",
             "the_ids_are_read_and_kept_private",
         ] {
             assert!(real.contains(step), "{step}");

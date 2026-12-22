@@ -1,0 +1,23 @@
+[   23.047502] remoteproc remoteproc0: powering up 4080000.remoteproc
+[   23.048032] remoteproc remoteproc0: Booting fw image qcom/msm8998/google/walleye/mba.mbn, size 234152
+[   23.049142] ipa 1e40000.ipa: received modem starting event
+[   23.158963] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[   24.259006] ipa 1e40000.ipa: received modem running event
+[   24.259086] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[   40.297964] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x5e656d90, triage wit
+[   40.298034] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[   40.298155] remoteproc remoteproc0: handling crash #1 in 4080000.remoteproc
+[   40.298195] remoteproc remoteproc0: recovering 4080000.remoteproc
+[   40.298231] ipa 1e40000.ipa: received modem crashed event
+[   40.423209] qcom-q6v5-mss 4080000.remoteproc: port failed halt
+[   40.423311] ipa 1e40000.ipa: received modem offline event
+[   40.435171] remoteproc remoteproc0: stopped remote processor 4080000.remoteproc
+[   40.435874] ipa 1e40000.ipa: received modem starting event
+[   40.522306] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[   41.680999] ipa 1e40000.ipa: received modem running event
+[   41.681039] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[   57.721519] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0xa6564b0, triage with
+[   57.721619] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[   57.721684] remoteproc remoteproc0: handling crash #2 in 4080000.remoteproc
+[   57.721702] remoteproc remoteproc0: recovering 4080000.remoteproc
+[   57.721722] ipa 1e40000.ipa: received modem crashed event

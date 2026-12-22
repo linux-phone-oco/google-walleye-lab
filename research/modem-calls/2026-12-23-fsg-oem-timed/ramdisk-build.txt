@@ -1,0 +1,51 @@
+ok   rmtfs is the recorded static build (tools.sha256)
+ok   qrtr-ns is the recorded static build (tools.sha256)
+ok   qrtr-lookup is the recorded static build (tools.sha256)
+ok   tqftpserv is the recorded static build (tools.sha256)
+ok   qmicli is the recorded static build (tools.sha256)
+ok   diag-router is the recorded static build (tools.sha256)
+check-qmicli-qrtr: BUILD/mw/qmicli carries libqrtr-glib (5 type-name strings)
+ok   rmtfs line-buffered: both probe lines in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   rmtfs libc-default: the first probe line only in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   qrtr-ns line-buffered: both probe lines in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   qrtr-ns libc-default: the first probe line only in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   tqftpserv line-buffered: both probe lines in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   tqftpserv libc-default: the first probe line only in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   diag-router line-buffered: both probe lines in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   diag-router libc-default: the first probe line only in the file while it ran, the probe at its wait, every line after this machine's uptime
+pass walleye-modem-logs-whole host every daemon's stdout file held both probe lines while it ran, and not the second without the line buffering
+ok   busybox is the recorded arm64 build
+ok   modemst1.img is the phone's read (sha256sums of the material)
+ok   modemst2.img is the phone's read (sha256sums of the material)
+ok   fsg.img is the phone's read (sha256sums of the material)
+ok   fsc.img is the phone's read (sha256sums of the material)
+ok   modem_b.img is the phone's read (sha256sums of the material)
+ok   rmtfs-storage-open is the recorded static build (tools.sha256)
+ok   the built rmtfs, /boot/modem_fsg_oem_1: the name is in the file
+ok   the built rmtfs, /boot/modem_fsg_oem_2: the name is in the file
+ok   storage.c asked /boot/modem_fsg_oem_1: opened, its 1572864 bytes are modem_fsg's
+ok   storage.c asked /boot/modem_fsg_oem_2: opened, its 1572864 bytes are modem_fsg's
+ok   storage.c asked /boot/modem_fsg_oem_3: refused; it said: [RMTFS storage] request for unknown partition '/boot/modem_fsg_oem_3', rejecting
+ok   modem_fsg after the opens: the same bytes as before: the writes stayed in memory
+pass walleye-rmtfs-fsg-oem host the built rmtfs holds both names, its storage table opens each as modem_fsg, refuses a name it lacks, and left modem_fsg as it was
+mcopy: File "::image/modem.b15" not found
+note: modem.b15 is not in modem_b/image
+mcopy: File "::image/modem.b19" not found
+note: modem.b19 is not in modem_b/image
+ok   the firmware folder is whole by the mdt (tests/host/modem-firmware.sh)
+ok   qdsp6m.qdb is there (tqftpserv serves it)
+ok   ipa_fws.mdt is the phone's pull (sha256sums of the vendor material)
+ok   ipa_fws.b00 is the phone's pull (sha256sums of the vendor material)
+ok   ipa_fws.b01 is the phone's pull (sha256sums of the vendor material)
+ok   ipa_fws.b02 is the phone's pull (sha256sums of the vendor material)
+ok   ipa_fws.b03 is the phone's pull (sha256sums of the vendor material)
+ok   ipa_fws.b04 is the phone's pull (sha256sums of the vendor material)
+ok   the ipa_fws files are whole by their mdt (tests/host/modem-firmware.sh)
+ok   wlanmdsp.mbn is the phone's pull (sha256sums of the vendor material)
+ok   a second tar gives the same bytes
+ok   the tar holds what the modem asked for and was refused (tests/host/modem-firmware-served.sh)
+BUILD/modem-ramdisk.cpio.xz: 8550064 bytes (Xz, net 42)
+BUILD/modem-ramdisk.cpio.xz.again: 8550064 bytes (Xz, net 42)
+ok   a second pack gives the same bytes
+0a147d4fb6322d87090b3238488157c5f8a3177dccf70caa29768468f6846fc9  BUILD/modem-ramdisk.cpio.xz
+9073e47e5a6ff86eace15bd89b41ab157b2c0beaedb81a8ebb068ff9aa6777fc  BUILD/modem-firmware.tar

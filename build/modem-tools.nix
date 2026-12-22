@@ -1,6 +1,6 @@
 # The modem ramdisk's userspace: rmtfs, qrtr-ns, tqftpserv, qmicli and diag-router, static aarch64 (musl), by nix, with no systemd and no glibc.
 #   nix build -f build/modem-tools.nix -o OUT
-#   (builds all five; a named tool alone: `nix build ... -f build/modem-tools.nix NAME -o OUT` with NAME rmtfs, qrtr, tqftpserv, qmicli or diag-router, each OUT/bin/... - the order of the links of the one-call form is not relied on;
+#   (builds all; a named tool alone: `nix build ... -f build/modem-tools.nix NAME -o OUT` with NAME rmtfs, qrtr, tqftpserv, qmicli, diag-router or rmtfs-storage-open (the host-side asker of rmtfs's table, not packed), each OUT/bin/... - the order of the links of the one-call form is not relied on;
 #   the toolchain builds on first use - about an hour with a cold cache)
 # Why each override (research walleye-rmtfs-static-nix-ok): rmtfs links libudev only in sharedmem.c, so libudev-zero (a sysfs reader for systemd-less systems) stands in;
 # qrtr's meson asks for systemd only to install a unit file (-Dsystemd-service=disabled) and builds a shared lib by itself (static_library);
@@ -22,9 +22,23 @@ let
     nativeBuildInputs = builtins.filter (d: !(builtins.any (p: builtins.substring 0 (builtins.stringLength p) (d.name or "") == p) [ "gtk-doc" "gobject-introspection" "docbook" ])) (o.nativeBuildInputs or [ ]);
     mesonFlags = (o.mesonFlags or [ ]) ++ [ "-Dintrospection=false" "-Dgtk_doc=false" ];
   });
+  # rmtfs answers /boot/modem_fsg_oem_1 and _2 from the fsg copy (item walleye-modem-image-fsg-oem-timed, decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs): two entries in storage.c's table.
+  rmtfsPatches = [ ./modem-tools-rmtfs-fsg-oem.patch ];
+  rmtfs = wholeLog ((pkgs.rmtfs.override { udev = pkgs.libudev-zero; inherit qrtr; }).overrideAttrs (o: { patches = (o.patches or [ ]) ++ rmtfsPatches; }));
 in {
-  rmtfs = wholeLog (pkgs.rmtfs.override { udev = pkgs.libudev-zero; inherit qrtr; });
-  inherit qrtr;
+  inherit rmtfs qrtr;
+  # The same patched storage.c, asked one open (modem-tools-rmtfs-storage-open.c): the built rmtfs binds QRTR port 14, which the lab host gives no unprivileged program, so tools/walleye-rmtfs-fsg-oem asks the table through this.
+  # Built by the daemons' own compiler and C library and run under the same emulator. Upstream's file is compiled as upstream compiles it; -Werror is for ours.
+  rmtfs-storage-open = pkgs.stdenv.mkDerivation {
+    pname = "rmtfs-storage-open";
+    inherit (rmtfs) version src patches;
+    buildInputs = [ qrtr ];
+    buildPhase = ''
+      $CC -O2 -Wall -I. -c storage.c -o storage.o
+      $CC -O2 -Wall -Werror -I. -o rmtfs-storage-open ${./modem-tools-rmtfs-storage-open.c} storage.o
+    '';
+    installPhase = "install -D rmtfs-storage-open $out/bin/rmtfs-storage-open";
+  };
   # tqftpserv at eb4b9a0 (v1.1.1, 2026-10-27), past nixpkgs' 408ca1ed: it has 9ef11c0, a WRQ's short last DATA block written and ACKed (research modem-diag-packet-read, 5).
   # Since 408ca1ed it serves /readwrite from /var/lib/tqftpserv, which the ramdisk does not have (its mkdir makes no parents): kept at /tmp/tqftpserv, where modem-up makes ota_firewall/ruleset and the reads look.
   tqftpserv = wholeLog ((pkgs.tqftpserv.override { inherit qrtr; systemdLibs = pkgs.zstd; }).overrideAttrs (o: {

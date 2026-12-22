@@ -20066,10 +20066,13 @@ Rank
 ### charger-online runs on the newest proven root: a root part carries tests/health/base/charger-online.sh, its comment says the kernel builds the charger in, and one keeper run reads it
 
 Status
-: open
+: in-progress
 
 Note
-: Decision 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check (way A of research charger-built-in, #1978). No kernel change: the proven kernels build CHARGER_QCOM_SMB2 and QCOM_SPMI_RRADC =y. Build half: the check enters the root with its part (parts/lab/health.toml) on the newest proven image, the stale comment ('Fails on the proven kernel until its defconfig builds ...') corrected, host selftest still passing. Phone half, the keeper's after: one root run of that image reads charger-online; whether pmi8998-charger appears is not known yet (walleye-try-c4 asks the same of the tps61099 supplier).
+: Build half done 2026-12-22 (#2020): charger-online.sh enters the root through parts/lab/health.toml, host tests pass. Phone half waits (decision 2026-12-23-walleye-charger-root-waits-for-its-pins): a root with only the check cannot be packed while Alpine has dropped the pinned busybox r32, apk-tools 3.0.12 and mdev-conf r1; docs item osfact-keeps-a-root-s-pinned-apks (lab-tools) is the way. Then one keeper root run reads charger-online.
+
+Waits
+: the walleye coordinator's choice: root 8be70f14 carries Alpine and lpoco-health bumps beside the check (research charger-online-root)
 
 About
 : walleye-bootimage
@@ -20325,10 +20328,10 @@ Status
 : open
 
 Note
-: Run 41 read (research modem-run-41-logs-read): none of the four signs is shown as the cause; next image by decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs (item walleye-modem-image-fsg-oem-timed). Then one run, a new go from the walleye coordinator, judged by the first boot and its two reads; outcomes 1-4 in the decision.
+: Image ready 2026-12-23 (item walleye-modem-image-fsg-oem-timed done, research modem-fsg-oem-timed-built): [images.modem-defconfig] f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d - rmtfs answers /boot/modem_fsg_oem_1 and _2 from fsg, the four daemon logs carry the kernel's uptime, and bin/attended run modem-boot-on-the-pixel-2 reads twice: inside 12 s of the modem's first up (read-first.txt, daemon-logs-first.txt, verdict-first.txt: diag-router's syscall, stat, stack and 8 samples) and once the phone's uptime is 120 s (read.txt, verdict.txt with the DOG_HB count and times). One run, a new go from the walleye coordinator, judged by the first boot; outcomes 1-4 in decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs. To look at in the run's files: rmtfs.log's own '[RMTFS] open /boot/modem_fsg_oem_1' lines (not shown on the host); whether verdict-first.txt says inside its 12 s; what the phone prints for /proc/PID/syscall and stack (no capture yet).
 
 Waits
-: the build item walleye-modem-image-fsg-oem-timed, then a new go from the walleye coordinator
+: a new go from the walleye coordinator
 
 Blocked by
 : walleye-modem-image-fsg-oem-timed
@@ -20519,10 +20522,10 @@ Rank
 ### Modem image: rmtfs answers /boot/modem_fsg_oem_1 and _2 from the fsg copy; daemon log lines carry the kernel time; the procedure reads twice, the first with diag-router own state
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs, research modem-run-41-logs-read. rmtfs: two entries in storage.c partition_table mapped to the fsg file (Mi 6: source sagit-mainline-handover-m3; the porthole patch shows where: porthole-rmtfs-fsg-oem-files); read-only shadow stays. Times: the kernel monotonic clock per line, the way the builder finds least - the logs must stay whole and line-buffered. The read fix is in procedures/steps (modem_boot): today one read at 87 s. Then the keeper run on walleye-modem-run-with-diag-router, a new go.
+: Done 2026-12-23 (builder, research modem-fsg-oem-timed-built, decision 2026-12-23-walleye-modem-timed-by-awk-120-s-is-uptime): image modem-defconfig f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d (ramdisk 0a147d4f; kernel, dtb, firmware tar unchanged; cf372406 kept beside it). Proof, on the lab host: tools/walleye-rmtfs-fsg-oem fails on main's rmtfs with its own 'unknown partition' line and passes on the patched one (both names in the built file; storage.c opens each as modem_fsg, 1572864 bytes; a third name refused; the file untouched) - through rmtfs-storage-open, since the built rmtfs binds a QRTR port only root gets; walleye-modem-logs-whole --busybox --log-timed reads every probe line of the four built daemons with a time; the selftest of procedures/steps/src/modem_reads.rs reads 8.79 s after run 41's up with diag-router's syscall, stat and stack, says a late read late, and reads again at 120.40 s. 733 tests of the steps crate, bin/attended check, build-modem-ramdisk.sh (40 ok) and build-modem-image.sh (25 ok) pass. The programmer's review found the first read too long for the phone's shell as one line (cut at 1022 bytes): now two lines, and Shell::run refuses a longer one. Next: the keeper run (walleye-modem-run-with-diag-router), a new go.
 
 About
 : modem-calls
@@ -20535,6 +20538,56 @@ Needs
 
 Proof
 : a host test still to write: the built rmtfs, run against the ramdisk rmtfs files, opens /boot/modem_fsg_oem_1 and _2 (no "unknown partition"); each daemon log line starts with a time; the procedure selftest shows a read within 12 s of the first up holding diag-router syscall, stat and stack, and one after 120 s
+
+Rank
+: 9
+
+
+<a id="walleye-host-pack-scripts-on-osfact-0-46"></a>
+### walleye's host pack scripts run on osfact 0.46.0: osfact-alpine-profile, -debian-profile, -root-health-read and -switch-root-plan give --image and pass, or name their stop
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-22 (#2020, research charger-online-root): osfact 0.46.0 needs --image in the pack scripts of tests/host, and the four named are likely to fail the same way (not run). Host only; no image goes to the phone. A pinned root that the mirror has dropped stops with its URL (docs item osfact-keeps-a-root-s-pinned-apks): name it, do not unpin.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-22
+
+Needs
+: build
+
+Proof
+: each of the four scripts run on the pin: passing, or stopping at a named dropped pin; none passes by unpinning
+
+Rank
+: 10
+
+
+<a id="walleye-step-2-root-pins-kept"></a>
+### Copies of step 2's root's pinned apks the 3.24 index dropped are kept on the lab machine, each verified against what the root 8b06d486 holds
+
+Status
+: open
+
+Note
+: Read by the walleye coordinator 2026-12-23: the Alpine v3.24 aarch64 index lists busybox 1.37.0-r35 only, but dl-cdn still serves the pinned files at their paths (HTTP 200 for busybox, busybox-binsh, -mdev-openrc, -openrc, -suid 1.37.0-r32, apk-tools and libapk 3.0.12-r0, mdev-conf 4.10-r1; ssl_client r32 not yet asked), so the bytes can still be had - unindexed, they may go any day. The pins in proven-4-lease/pack/distribution.toml name versions only, no sha256; the root's own record is its apk database (lib/apk/db/installed: each package's C: checksum). Do now, host only: fetch every pinned package step 2's root holds that the index no longer lists (packages-diff.txt of research charger-online-root names them), check each against the root 8b06d486's installed database, and keep them, with a SHA256SUMS, under ~/Projects/walleye-build/kept-apks/ (outside git, like the images). Then whether osfact packs from them (a kept = URL as for apk-tools-static, or a local repository) is the osfact redesign's answer (docs item osfact-keeps-a-root-s-pinned-apks, with b-of-it); do not unpin, do not pack a root here.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-22
+
+Needs
+: build
+
+Proof
+: every package the 3.24 index dropped from step 2's root is in kept-apks with its sha256, and its control checksum equals the C: line of the root 8b06d486's lib/apk/db/installed; any that the CDN no longer serves, or that does not match, is named
 
 Rank
 : 9
