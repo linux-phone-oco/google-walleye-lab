@@ -4,7 +4,9 @@
 # tests/fixtures/phone-text/power-supply-facts-ufs-root-20261125-043720.cap (type=USB, online=1); a phone whose charger never probed has no
 # power_supply class at all (c2, research walleye-c2-tried). online 0 is a skip, not a fail: whether a cable is in is not known on the phone
 # (nothing a phone printed says it a second way yet), and a skip is never a pass for `kernel propose --health`.
-# Fails on the proven kernel until its defconfig builds CHARGER_QCOM_SMB2 and QCOM_SPMI_RRADC (research walleye-charger-fg-not-on-the-base-yet).
+# Every proven kernel builds the charger in: CHARGER_QCOM_SMB2=y and QCOM_SPMI_RRADC=y (build/walleye.config lines 29-30, merged by each proven build; research
+# charger-built-in), so a fail on a proven root is the driver not probing, not a config it lacks. The root carries it in parts/lab/health.toml
+# (decision 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check).
 # A bound charger whose type or online file cannot be read is a fail (the driver registers both), not a skip. Longer than the 700 characters the
 # proven-health procedure sends as one line: it runs as a file of the root's suite, never typed into an image's shell.
 # The on-phone form of tests/host/charger-check.sh (docs decision 2026-12-01-bringup-on-the-composed-base, point 6).

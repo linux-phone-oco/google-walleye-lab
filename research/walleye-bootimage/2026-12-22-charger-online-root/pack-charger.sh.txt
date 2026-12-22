@@ -1,0 +1,17 @@
+#!/bin/sh
+# proven-4-lease's root with charger-online (2026-12-22, item walleye-charger-online-on-the-proven-root; decision 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check):
+# osfact 0.46.0 (bin/install-osfact.sh's pin) on parts/ (unchanged: proven-4-lease's kernel, ramdisk, dtb), --with ufs --image proven-4-lease, the commons lab-tools at tag osfact-v0.46.0 ($LT: git archive of the tag),
+# device.toml of $HERE (google-walleye-lab with parts/lab/health.toml carrying tests/health/base/charger-online.sh), UNPINNED: pinned to pack/packages (the 2026-12-13 pack's), it stops - Alpine v3.24 no longer serves busybox 1.37.0-r32, apk-tools 3.0.12-r0, mdev-conf 4.10-r1 (pack stopped naming them, 2026-12-22), so the root takes today's Alpine;
+# packages-diff.txt says what differs from step 2's root 8b06d486 beyond the lab's part. Twice (pack-charger, pack2-charger), equal. pack/ and step 2's plan are not touched.
+set -eu
+HERE=${HERE:?the lab worktree}; LT=${LT:?lab-tools at osfact-v0.46.0}; B=/home/mll/Projects/walleye-build/proven-4-lease
+OS=$(sh $HERE/bin/install-osfact.sh)
+rm -rf "$B/pack-charger" "$B/pack2-charger"
+for n in pack-charger pack2-charger; do
+  "$OS" pack now --device "$HERE/device.toml" --distro "$LT/osfact/distributions/alpine/distribution.toml" --commons "$LT" --built "$B/parts" --with ufs --image proven-4-lease --out "$B/$n" > "$B/$n.log" 2>&1
+  grep -qx 'built twice: equal' "$B/$n.log"
+done
+for f in rootfs.img boot.img root.tar.gz packages; do cmp "$B/pack-charger/$f" "$B/pack2-charger/$f"; done
+cmp "$B/pack-charger/boot.img" "$B/pack/boot.img"; diff "$B/pack/packages" "$B/pack-charger/packages" > "$B/pack-charger/packages-diff.txt" || true
+(cd $B && sha256sum pack-charger/boot.img pack-charger/rootfs.img pack-charger/root.tar.gz pack-charger/packages pack-charger/install-steps.toml > SHA256SUMS.charger)
+echo PACK-DONE; cat $B/SHA256SUMS.charger

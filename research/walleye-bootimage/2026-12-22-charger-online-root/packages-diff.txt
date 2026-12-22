@@ -1,0 +1,36 @@
+7c7
+< package apk-tools 3.0.12-r0
+---
+> package apk-tools 3.0.14-r0
+9,13c9,13
+< package busybox 1.37.0-r32
+< package busybox-binsh 1.37.0-r32
+< package busybox-mdev-openrc 1.37.0-r32
+< package busybox-openrc 1.37.0-r32
+< package busybox-suid 1.37.0-r32
+---
+> package busybox 1.37.0-r35
+> package busybox-binsh 1.37.0-r35
+> package busybox-mdev-openrc 1.37.0-r35
+> package busybox-openrc 1.37.0-r35
+> package busybox-suid 1.37.0-r35
+33c33
+< package libapk 3.0.12-r0
+---
+> package libapk 3.0.14-r0
+48,52c48,52
+< package lpoco-console-scale 0.60.5-r0
+< package lpoco-console-scale-openrc 0.60.5-r0
+< package lpoco-health 0.60.5-r0
+< package lpoco-health-openrc 0.60.5-r0
+< package mdev-conf 4.10-r1
+---
+> package lpoco-console-scale 0.61.6-r0
+> package lpoco-console-scale-openrc 0.61.6-r0
+> package lpoco-health 0.61.6-r0
+> package lpoco-health-openrc 0.61.6-r0
+> package mdev-conf 4.10-r2
+67c67
+< package ssl_client 1.37.0-r32
+---
+> package ssl_client 1.37.0-r35
