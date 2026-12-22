@@ -9,9 +9,10 @@ Principles of linux-phone-oco, cited and never restated ([`tad q principles`](ht
   tool that needs a fact about it reads the manifest. A fact that is missing goes into the manifest -
   and, if it is new for every phone, into lpoco lab's manifest model (linux-phone-oco/lab-tools).
 - **Reach the phone through lpoco lab** (`lpoco lab phone sh|root` with the commands on standard input, or the
-  `lpoco lab mcp` tools) - never by hand-written ssh with nested quoting. **Not today, for this phone:** walleye
-  has no Linux userland to log in to. It runs Android (adb; root only while "rooted debugging" is on) or one of our
-  test images (a passwordless telnet shell on 172.16.43.1, no login). `lpoco lab phone`, `suite` and `health` need an
+  `lpoco lab mcp` tools) - never by hand-written ssh with nested quoting. **What answers depends on what is booted:** Android
+  (adb; root only while "rooted debugging" is on), a test image's ramdisk (a passwordless telnet shell on 172.16.43.1), or, once our
+  osfact root has started, its sshd as root by the test-image key (`device.toml` `[install.root_connection]`; first from the slot in
+  run 38). `lpoco lab phone`, `suite` and `health` need an
   ssh user and its password in `~/.config/devlab/google-walleye/password`: that file does not exist and is **never
   created**, and its absence is NOT a blocker. Read the phone with `tests/host/phone-state.sh`, `idle-android.sh`,
   `battery-ok.sh`, `mainline-shell-read.sh` and the procedures in `procedures/`; say 'suite not read: no login' in the record.
