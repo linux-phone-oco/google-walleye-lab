@@ -224,13 +224,16 @@ Component
 : nfc
 
 Status
-: unknown
+: partial
+
+Evidence
+: walleye-nfc-by-neard-run
 
 Notes
-: No source found reporting this on this phone (surveyed 2026-11-17: the Nura wiki, pmaports, the mainline tree, kcxt/linux-wahoo). Nobody here has measured it. Settles with: the phone's own test on a booted Linux kernel.
+: nfc0 opens and neard polls (run 18); no tag read. Not on the composed base yet.
 
 Updated
-: 2026-11-17
+: 2026-12-01
 
 Judged
 : unknown
@@ -335,13 +338,13 @@ Status
 : partial
 
 Evidence
-: research walleye-upstream-dts-tried-boots
+: step-2-run-38-root-boots
 
 Notes
-: Mainline v7.3 with our board dts boots RAM-booted from fastboot to a shell over USB (gadget 18 s); display, touch, fuel gauge, haptics and the UFS card read on it. Not installed: nothing is written to the phone (decision: no flash without a recorded decision, item walleye-install-stage-decision).
+: The composed base int/walleye/proven/v7.3/4 boots our root from the slot; it falls back to Android by itself (run 39).
 
 Updated
-: 2026-11-19
+: 2026-12-13
 
 
 ### Row 20
@@ -353,13 +356,13 @@ Status
 : partial
 
 Evidence
-: research walleye-ufs-try1-card-readable
+: step-2-run-38-root-boots
 
 Notes
-: UFS card read on mainline (read only, one try on the author's go): version 3.1.0, six LUNs, partitions listed, no errors; link at HS gear 1; nothing written; not used as a root filesystem.
+: 1344 MiB read on the composed base (run 35); the root boots from system_a, read only under a memory overlay (run 38). Writes under mainline not tried.
 
 Updated
-: 2026-11-19
+: 2026-12-13
 
 
 ### Row 21
@@ -371,13 +374,13 @@ Status
 : partial
 
 Evidence
-: research walleye-display-l7-looks-seen
+: walleye-touch-guided-run-21-proven
 
 Notes
-: Lit on mainline with L7 (the late-probe kernel, modules loaded by the procedure in a hand-picked order): the author saw the kernel log and four held stripes on the glass, 2026-11-19. Not yet from the board dts in any load order: B2 fails (pixel clock rcg warning, DSI -110, SMMU faults); research walleye-display-b2-dsi-clock-warning.
+: Lit on the composed base and seen by the author (run 21). Partial, not works: three cold boots in any module order are still open (step display-boots-any-order).
 
 Updated
-: 2026-11-19
+: 2026-12-01
 
 
 ### Row 22
@@ -389,10 +392,10 @@ Status
 : works
 
 Evidence
-: research walleye-z21-touch-events-pass
+: walleye-touch-guided-run-33-picture-owns-the-glass
 
 Notes
-: Works as an input device on z21 (RAM-booted): 3593 EV_ABS events from the Synaptics S3708AR while the author swiped, 2026-11-19. No UI uses it yet.
+: Five asks pass on the author's touches on the composed base (runs 31 and 33).
 
 Updated
-: 2026-11-19
+: 2026-12-03
