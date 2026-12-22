@@ -3,7 +3,7 @@
 # named with --with ufs, so the root's composition says `part ufs unproven` and the suite's composed-base check names it as what this boot brings up. The kernel side is the proven list's two UFS
 # topics (topic/ufs-match-android, topic/walleye-ufs in kernel/topics.toml: trying when the root was packed, known-good since keeper run 35), so this part names no kernel config or overlay, as parts/nfc.toml.
 # It places one file, read by the root's suite after every boot: walleye's own check ufs-sustained-read, a copy of tests/health/base/ufs-sustained-read.sh kept byte for byte by
-# tests/host/osfact-health-in-root.sh (as parts/lab/health.toml's two checks; osfact has no way yet to take a lab's check folder). The check READS the card's first disk (dd if=/dev/sda of=/dev/null,
+# tools/walleye-proven-image/tests/proven.rs (as parts/lab/health.toml's are by tools/walleye-health-roots and tests/host/osfact-health-in-root.sh; osfact has no way yet to take a lab's check folder). The check READS the card's first disk (dd if=/dev/sda of=/dev/null,
 # O_DIRECT) and writes only /tmp/ramp.log on the RAM root. The part adds no package, no service, no mount and no fstab line: nothing in the root writes the card
 # (tools/walleye-proven-image reads the root for that). No `proven`: it gets its run when the stage's step 1 passes on the phone.
 for = "the Pixel 2's UFS storage, read and never written: the suite's sustained-read check of the card's first disk on the composed base"

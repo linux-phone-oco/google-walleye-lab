@@ -1,0 +1,5 @@
+./usr/lib/lpoco-health/device/base/
+./usr/lib/lpoco-health/device/base/charger-online.sh
+./usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh
+./usr/lib/lpoco-health/device/base/touch-axes.sh
+./usr/lib/lpoco-health/device/base/ufs-sustained-read.sh

@@ -10,12 +10,13 @@
 //!    says in words that c2, its charger deferred, had none; it fails;
 //!  - a root with no /sys/class is made here: the check skips it (not known yet);
 //!  - the rest is the ufs-root read with one file changed here: another type and no online file fail,
-//!    online 0 skips (whether a cable is in is not known on the phone).
+//!    online 0 skips (whether a cable is in is not known on the phone);
+//!  - parts/lab/health.toml, which puts the check in the root: its copy is the lab's file.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use walleye_health_roots::{empty, reads, root_of, said, POWER_SUPPLY};
+use walleye_health_roots::{empty, lab, reads, root_of, said, POWER_SUPPLY};
 
 const CHECK: &str = "tests/health/base/charger-online.sh";
 const UFS_ROOT: &str = "power-supply-facts-ufs-root-20261125-043720.cap";
@@ -113,4 +114,28 @@ fn online_0_skips_since_a_cable_out_is_not_known_on_the_phone() {
 fn no_online_file_fails() {
     let line = ufs_root_with("no-online", "online", None);
     says(&line, "fail", &["online reads ''"]);
+}
+
+/// The root carries the check through parts/lab/health.toml, a copy (osfact has no way yet to take a lab's
+/// check folder): its `[[file]]` holds the lab's file byte for byte - TOML's literal multi-line string
+/// drops the newline after the opening quotes - and health.env's PIECE_FILES names it
+/// (decision 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check).
+#[test]
+fn the_roots_part_carries_the_check_as_the_lab_has_it() {
+    let part = fs::read_to_string(lab().join("parts/lab/health.toml")).expect("the part");
+    let check = fs::read_to_string(lab().join(CHECK)).expect("the check");
+    let path = "usr/lib/lpoco-health/device/base/charger-online.sh";
+    let file = format!("path = \"{path}\"\ncontent = '''\n{check}'''\n");
+    assert!(
+        part.contains(&file),
+        "parts/lab/health.toml's {path} is not {CHECK}"
+    );
+    let pieces = part
+        .lines()
+        .find_map(|l| l.strip_prefix("PIECE_FILES='"))
+        .expect("health.env's PIECE_FILES");
+    assert!(
+        pieces.split([' ', '\'']).any(|f| f == format!("/{path}")),
+        "PIECE_FILES does not name /{path}"
+    );
 }

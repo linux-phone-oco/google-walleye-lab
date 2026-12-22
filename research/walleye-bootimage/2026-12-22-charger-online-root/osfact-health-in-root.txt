@@ -1,0 +1,1 @@
+pass walleye-composed-base-health-in-root root lpoco-health, its lib, the after-boot service in default, 3 device checks equal to tests/health/base, health.env (DEVICE google-walleye, ABSENT jack), composition present; two packs equal (root.tar.gz 184cef80)
