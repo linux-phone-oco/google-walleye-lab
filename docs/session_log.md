@@ -15037,3 +15037,24 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-22-walleye-version-words-in-the-tools-list"></a>
+### walleye-version-words in the tools list
+
+Entry date
+: 2026-12-22
+
+Done
+: Added walleye-version-words to tools/README.md (item walleye-version-words-in-the-tools-list): its --help was run on the built crate and prints the argenv usage, and --root ../.. passed (753 live files), so the entry points to --help and CI's version-words job; the output lines were corrected after the programmer's review against src/lib.rs.
+
+Considered
+: Adding --help to the crate, as the item allowed
+
+Rejected
+: Changing the crate: it already has --help (src/cli.rs HELP input), so only the README changed
+
+About
+: walleye-bootimage
