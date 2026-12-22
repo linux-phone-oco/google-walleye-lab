@@ -19560,10 +19560,10 @@ Rank
 ### tests/host/osfact-install-from-android.sh reads the pinned osfact instead of demanding 0.18.1
 
 Status
-: open
+: done
 
 Note
-: From walleye's builder 2026-12-04 (#1879): the test fails on every pin after 0.18.1. 2026-12-20 (builder, research version-words-moved): the demanded release is now read from research/osfact/2026-11-30-install-from-android/checked-with.txt; on the pin 0.42.0 the dry run differs from the capture in two lines (switch_root sent in the foreground; the ssh read's quoting), so following the pin needs a new capture made with the pinned release, and device.toml no longer passes 0.18.1's check.
+: Done 2026-12-23 (builder, research from-android-on-the-pin): the test reads the pin from bin/install-osfact.sh's version line and names no release; the capture is renewed with the pinned 0.46.0 (research/osfact/2026-12-23-install-from-android/, two lines differ from the first). Proof (proof.txt there): passes on the pin; fails on a made-up other pin naming both; fails against the first capture naming the diff; the test as it was failed on the pin. Run: OSFACT=$(sh bin/install-osfact.sh) BUILT=folder LAB_TOOLS=lab-tools-at-the-release's-tag OUT=new-folder sh tests/host/osfact-install-from-android.sh.
 
 About
 : walleye-bootimage
@@ -20575,16 +20575,16 @@ Status
 : open
 
 Note
-: Read by the walleye coordinator 2026-12-23: the Alpine v3.24 aarch64 index lists busybox 1.37.0-r35 only, but dl-cdn still serves the pinned files at their paths (HTTP 200 for busybox, busybox-binsh, -mdev-openrc, -openrc, -suid 1.37.0-r32, apk-tools and libapk 3.0.12-r0, mdev-conf 4.10-r1; ssl_client r32 not yet asked), so the bytes can still be had - unindexed, they may go any day. The pins in proven-4-lease/pack/distribution.toml name versions only, no sha256; the root's own record is its apk database (lib/apk/db/installed: each package's C: checksum). Do now, host only: fetch every pinned package step 2's root holds that the index no longer lists (packages-diff.txt of research charger-online-root names them), check each against the root 8b06d486's installed database, and keep them, with a SHA256SUMS, under ~/Projects/walleye-build/kept-apks/ (outside git, like the images). Then whether osfact packs from them (a kept = URL as for apk-tools-static, or a local repository) is the osfact redesign's answer (docs item osfact-keeps-a-root-s-pinned-apks, with b-of-it); do not unpin, do not pack a root here.
+: Who and where (the Top Coordinator, 2026-12-23): the osfact redesign's builder b-of-it--builder--osfact--interworkable-tools fetches the kept packages of root 8b06d486 into ~/lab-material/walleye/kept-packages/8b06d486/, once the author gives his go; walleye fetches nothing, so that nothing is fetched twice. Its count: 71 of the root's 72 packages can still be fetched; ssl_client 1.37.0-r32 is gone from the CDN. The check to hold them to (the walleye coordinator's, passed on by the Top): each package's bytes against the root's own apk database, its lib/apk/db/installed C: lines, since the pins record versions only. Done when that folder holds the 71 with their sums and the check, and ssl_client r32's absence is recorded; then the charger root (walleye-charger-online-on-the-proven-root) waits only on osfact packing from it (docs item osfact-keeps-a-root-s-pinned-apks).
+
+Waits
+: the author's go to b-of-it--builder--osfact--interworkable-tools (asked by the Top Coordinator 2026-12-23), which fetches and keeps the packages
 
 About
 : walleye-bootimage
 
 Opened
 : 2026-12-22
-
-Needs
-: build
 
 Proof
 : every package the 3.24 index dropped from step 2's root is in kept-apks with its sha256, and its control checksum equals the C: line of the root 8b06d486's lib/apk/db/installed; any that the CDN no longer serves, or that does not match, is named

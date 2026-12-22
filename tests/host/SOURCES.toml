@@ -503,7 +503,7 @@ source = "file:tests/fixtures/dtb-text/stock-dtbo3-fixups.txt"
 source = "file:tests/fixtures/dtb-text/symbols-display-panel-series.txt"
 
 [scripts."osfact-install-from-android.sh"]
-source = "research:walleye-osfact-install-from-android-declared"
+source = "research:from-android-on-the-pin"
 
 [scripts."kernel-touch-f12.sh"]
 source = "research:walleye-touch-run-19-no-f12"

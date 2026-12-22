@@ -1,0 +1,8 @@
+$ the test as it was on main d55a5909, with the pinned osfact
+fail walleye-osfact-install-from-android plan OSFACT is not osfact 0.18.1
+$ the test now, with the pinned osfact
+pass walleye-osfact-install-from-android plan OSFACT is the pinned osfact 0.46.0; device.toml's [install.from_android] is the captured plan's; the dry run brings the phone to fastboot before step 1
+$ the same with INSTALL_OSFACT naming a copy of bin/install-osfact.sh whose version line says 0.0.0 (sed)
+fail walleye-osfact-install-from-android plan OSFACT is osfact 0.46.0 and BUILD/other-pin.sh pins osfact 0.0.0
+$ the same with CAP pointed at the first capture (a copy of the test, one line changed): the dry run the pinned release prints is not the one captured there
+fail walleye-osfact-install-from-android plan the dry run of osfact 0.46.0 differs from the one osfact 0.18.1 printed: diff BUILD/o6/dry-run.txt LAB/research/osfact/2026-11-30-install-from-android/dry-run.txt (read it, then renew the capture: LAB/research/osfact/2026-11-30-install-from-android/README.md)

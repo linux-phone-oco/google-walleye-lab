@@ -1,0 +1,8 @@
+10c10
+< on the device: setsid switch_root /mm /sbin/init > /dev/null 2>&1 &
+---
+> on the device: switch_root /mm /sbin/init
+12c12
+< over ssh to root@172.16.43.1:22: sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; sleep 20; echo ---rc-status; rc-status -a; echo ---rc-service; rc-service rmtfs status; rc-service tqftpserv status; rc-service dbus status; rc-service modemmanager status; echo ---init-scripts; cat /etc/init.d/rmtfs /etc/init.d/tqftpserv /etc/init.d/dbus /etc/init.d/modemmanager; echo ---logs; ls -l /var/log; cat /var/log/messages; echo ---nodes; ls -l /dev | grep -i -e qrtr -e rmtfs -e qcom; echo ---dmesg; dmesg | grep -i -e qrtr -e rmtfs -e tqftp -e dbus -e remoteproc; echo ---ps; ps; true; }' (tried every second for 60 s)
+---
+> over ssh to root@172.16.43.1:22: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; sleep 20; echo ---rc-status; rc-status -a; echo ---rc-service; rc-service rmtfs status; rc-service tqftpserv status; rc-service dbus status; rc-service modemmanager status; echo ---init-scripts; cat /etc/init.d/rmtfs /etc/init.d/tqftpserv /etc/init.d/dbus /etc/init.d/modemmanager; echo ---logs; ls -l /var/log; cat /var/log/messages; echo ---nodes; ls -l /dev | grep -i -e qrtr -e rmtfs -e qcom; echo ---dmesg; dmesg | grep -i -e qrtr -e rmtfs -e tqftp -e dbus -e remoteproc; echo ---ps; ps; true; }'"'" (tried every second for 60 s)
