@@ -24,6 +24,8 @@ cp -a "$W/tree" "$W/qmi";    printf x >> "$W/qmi/bin/qmicli";                   
 cp -a "$W/tree" "$W/noqmi";  rm "$W/noqmi/bin/qmicli";                               want "qmicli missing" "/bin/qmicli is not the recorded" noqmi
 cp -a "$W/tree" "$W/nodiag"; rm "$W/nodiag/bin/diag-router";                         want "diag-router missing" "/bin/diag-router is not the recorded" nodiag
 cp -a "$W/tree" "$W/up";     printf '#x\n' >> "$W/up/bin/modem-up";                  want "modem-up changed" "/bin/modem-up differs" up
+cp -a "$W/tree" "$W/awk";    printf '#x\n' >> "$W/awk/bin/log-timed.awk";            want "log-timed.awk changed" "/bin/log-timed.awk differs" awk
+cp -a "$W/tree" "$W/noawk";  rm "$W/noawk/bin/log-timed.awk";                        want "log-timed.awk missing" "/bin/log-timed.awk differs" noawk
 cp -a "$W/tree" "$W/fw";     : > "$W/fw/lib/firmware/qcom/msm8998/google/walleye/mba.mbn"; want "a firmware file inside" "firmware files are in the ramdisk" fw
 cp -a "$W/tree" "$W/init";   printf '#x\n' >> "$W/init/init";                        want "init changed" "/init differs from the derivation" init
 cp -a "$W/tree" "$W/old";    cp "$REPO/build/initramfs-slpi/init" "$W/old/init";                  want "slpi's own end, reboot -f first" "/init differs from the derivation" old

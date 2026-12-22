@@ -5,7 +5,7 @@
 # MODROOT (the modules image, item walleye-modem-image): a folder holding lib/modules/VERSION (the pruned tree of the modules, with its depmod files) and modules.list (one /lib/modules/... path per line, dependency order); the ramdisk carries them and the init loads them (build/initramfs-modem/modules-load); without it the drivers are =y in the kernel (the old image).
 # WORK_DIR is a folder of your own (mode 700) that this script fills and the cpio spec names; ENV: MATERIAL (default ~/lab-material/walleye/modem-2026-11-19, the phone's reads
 # with its sha256sums), BUSYBOX (default ~/Projects/walleye-build/busybox-arm64), RMTFS, QRTR_NS, QRTR_LOOKUP, TQFTPSERV, QMICLI, DIAG_ROUTER (the nix outputs of build/modem-tools.nix:
-# `nix build -f build/modem-tools.nix NAME -o OUT-NAME` for NAME rmtfs, qrtr, tqftpserv, qmicli and diag-router: the binaries are OUT-NAME/bin/rmtfs, qrtr-ns, qrtr-lookup, tqftpserv, qmicli, diag-router). QEMU_AARCH64 (the emulator the logs-whole check runs the four daemons under; default the pinned build/qemu.nix). The partitions' contents stay in WORK_DIR and the ramdisk, never in git.
+# `nix build -f build/modem-tools.nix NAME -o OUT-NAME` for NAME rmtfs, qrtr, tqftpserv, qmicli and diag-router: the binaries are OUT-NAME/bin/rmtfs, qrtr-ns, qrtr-lookup, tqftpserv, qmicli, diag-router), RMTFS_STORAGE_OPEN (the same for NAME rmtfs-storage-open: not packed, it asks rmtfs's storage table on the host). QEMU_AARCH64 (the emulator the logs-whole check runs the four daemons under; default the pinned build/qemu.nix). The partitions' contents stay in WORK_DIR and the ramdisk, never in git.
 # Every check stops the build (docs practice 24): a source whose sha256 is not the recorded one, a missing firmware file, a ramdisk that differs on a second pack.
 set -eu
 W=${1:?usage: build-modem-ramdisk.sh WORK_DIR OUT_CPIO_XZ OUT_FIRMWARE_TAR}
@@ -33,14 +33,15 @@ done
 "$HERE/check-qmicli-qrtr.sh" "$W/qmicli" >&2 || total=$((total+1))
 # Each daemon's stdout is line-buffered, read on the very files packed (tools/walleye-modem-logs-whole; research modem-diag-packet-read, 3: the logs of run modem-boot-20261220-142459 ended mid-line).
 [ -n "${QEMU_AARCH64:-}" ] || QEMU_AARCH64=$(nix-build --no-out-link "$HERE/qemu.nix")/bin/qemu-aarch64
-cargo run --locked -q --manifest-path "$HERE/../tools/walleye-modem-logs-whole/Cargo.toml" -- --qemu "$QEMU_AARCH64" --rmtfs "$W/rmtfs" --qrtr-ns "$W/qrtr-ns" --tqftpserv "$W/tqftpserv" --diag-router "$W/diag-router" >&2 || total=$((total+1))
+# ... and timed: through the image's own busybox awk and log-timed.awk, as modem-up sends them, every line carries the uptime (item walleye-modem-image-fsg-oem-timed).
+cargo run --locked -q --manifest-path "$HERE/../tools/walleye-modem-logs-whole/Cargo.toml" -- --qemu "$QEMU_AARCH64" --rmtfs "$W/rmtfs" --qrtr-ns "$W/qrtr-ns" --tqftpserv "$W/tqftpserv" --diag-router "$W/diag-router" --busybox "$BUSYBOX" --log-timed "$HERE/initramfs-modem/log-timed.awk" >&2 || total=$((total+1))
 ck "busybox is the recorded arm64 build" "$(sum "$BUSYBOX")" "$(want busybox-arm64)"
 cp "$BUSYBOX" "$W/busybox"; chmod 755 "$W/busybox"
 # The modem image's init is slpi's with ONE line replaced, the end of its 180 s window (build/initramfs-modem/window-end): sync and sysrq b first, because with ipa bound
 # 'reboot -f' runs device_shutdown -> ipa_remove and never ends (decision 2026-11-27-walleye-modem-image-ends-by-sysrq-b-with-ipa). slpi's own init is untouched.
 LOADARG=; [ -z "${MODROOT:-}" ] || LOADARG="$HERE/initramfs-modem/modules-load"
 sh "$HERE/modem-init.sh" "$HERE/initramfs-slpi/init" "$HERE/initramfs-modem/window-end" ${LOADARG:+"$LOADARG"} > "$W/init"
-cp "$HERE/initramfs-slpi/udhcpd.conf" "$HERE/initramfs-modem/modem-up" "$HERE/initramfs-modem/firmware-recv" "$HERE/initramfs-modem/rootfs-recv" "$HERE/initramfs-modem/mm-up" "$W/"
+cp "$HERE/initramfs-slpi/udhcpd.conf" "$HERE/initramfs-modem/log-timed.awk" "$HERE/initramfs-modem/modem-up" "$HERE/initramfs-modem/firmware-recv" "$HERE/initramfs-modem/rootfs-recv" "$HERE/initramfs-modem/mm-up" "$W/"
 chmod 755 "$W/init" "$W/modem-up" "$W/firmware-recv" "$W/rootfs-recv" "$W/mm-up"
 # the phone's reads: the material's own sha256sums name each one
 for p in modemst1 modemst2 fsg fsc modem_b; do
@@ -48,6 +49,10 @@ for p in modemst1 modemst2 fsg fsc modem_b; do
 done
 cp "$MATERIAL/modemst1.img" "$W/storage/modem_fs1"; cp "$MATERIAL/modemst2.img" "$W/storage/modem_fs2"
 cp "$MATERIAL/fsg.img" "$W/storage/modem_fsg"; cp "$MATERIAL/fsc.img" "$W/storage/modem_fsc"
+# rmtfs answers /boot/modem_fsg_oem_1 and _2 from the fsg copy just laid, read-only (tools/walleye-rmtfs-fsg-oem; decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs): the packed rmtfs holds both names, and its patched storage.c,
+# asked through RMTFS_STORAGE_OPEN (the recorded build of build/modem-tools.nix rmtfs-storage-open; the built rmtfs itself binds QRTR port 14, which this host gives no unprivileged program), opens each as modem_fsg.
+ck "rmtfs-storage-open is the recorded static build (tools.sha256)" "$(sum "${RMTFS_STORAGE_OPEN:?RMTFS_STORAGE_OPEN: set to the nix output binary}")" "$(want rmtfs-storage-open)"
+cargo run --locked -q --manifest-path "$HERE/../tools/walleye-rmtfs-fsg-oem/Cargo.toml" -- --qemu "$QEMU_AARCH64" --rmtfs "$W/rmtfs" --storage-open "$RMTFS_STORAGE_OPEN" --storage "$W/storage" >&2 || total=$((total+1))
 # the firmware set out of modem_b's FAT /image: the files the dtb's firmware-name and tqftpserv read (mba.mbn, modem.mdt, the b?? segments and qdsp6m.qdb; the jsn is the modem's own config)
 rm -f "$W"/firmware/*
 mcopy -i "$MATERIAL/modem_b.img" ::image/mba.mbn ::image/qdsp6m.qdb ::image/modemr.jsn "$W/firmware/"
@@ -84,6 +89,7 @@ rm -f "$TAR.again"
   echo "slink /bin/sh busybox 777 0 0"
   echo "nod /dev/console 600 0 0 c 5 1"; echo "nod /dev/null 666 0 0 c 1 3"
   for b in busybox rmtfs qrtr-ns qrtr-lookup tqftpserv qmicli diag-router modem-up firmware-recv rootfs-recv mm-up; do echo "file /bin/$b $b 755 0 0"; done
+  echo "file /bin/log-timed.awk log-timed.awk 644 0 0"   # modem-up sends each daemon's lines through it
   echo "file /init init 755 0 0"; echo "file /etc/udhcpd.conf udhcpd.conf 644 0 0"
   for f in modem_fs1 modem_fs2 modem_fsg modem_fsc; do echo "file /rmtfs/$f storage/$f 444 0 0"; done
   if [ -n "${MODROOT:-}" ]; then   # parents before children: the kernel unpacks an entry at a time with a plain mkdir (research walleye-nfc-ramdisk-spec-folder-order)

@@ -1,0 +1,9 @@
+ok   rmtfs line-buffered: both probe lines in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   rmtfs libc-default: the first probe line only in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   qrtr-ns line-buffered: both probe lines in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   qrtr-ns libc-default: the first probe line only in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   tqftpserv line-buffered: both probe lines in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   tqftpserv libc-default: the first probe line only in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   diag-router line-buffered: both probe lines in the file while it ran, the probe at its wait, every line after this machine's uptime
+ok   diag-router libc-default: the first probe line only in the file while it ran, the probe at its wait, every line after this machine's uptime
+pass walleye-modem-logs-whole host every daemon's stdout file held both probe lines while it ran, and not the second without the line buffering

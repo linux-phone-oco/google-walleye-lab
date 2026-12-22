@@ -132,11 +132,13 @@ impl Shell {
     ) -> Result<(Vec<String>, bool), String> {
         self.n += 1;
         let (b, e) = (format!("WT-BEGIN-{}", self.n), format!("WT-END-{}", self.n));
-        // the markers are built from parts so the shell's echo of this line is not taken for them
-        let line = format!(
-            "echo WT-BEGIN-''{n}; {command}; echo WT-END-''{n}",
-            n = self.n
-        );
+        let line = marked(self.n, command);
+        if line.len() > LINE_MAX {
+            return Err(format!(
+                "a command line of {} bytes is longer than the {LINE_MAX} the phone's shell takes; it would be cut and never answer: `{command}`",
+                line.len()
+            ));
+        }
         self.send(&line)?;
         let mut lines = Vec::new();
         let mut inside = false;
@@ -167,6 +169,16 @@ impl Shell {
         let want = end.to_string();
         Ok(self.read_lines(until, on_line, move |l| l == want))
     }
+}
+
+/// The longest line an interactive busybox ash takes: its line editor's buffer is 1024 bytes (busybox libbb/lineedit.c, CONFIG_FEATURE_EDITING_MAX_LEN 1024), and the
+/// ramdisk's own busybox, run with `sh -i` on a pty under the pinned qemu, ran a line of 1001 bytes and cut one of 1023 (review of google-walleye-lab's
+/// builder/modem-fsg-oem-timed, 2026-12-23: a 1214-byte read was cut inside its `for` loop and never reached its end marker).
+pub const LINE_MAX: usize = 1022;
+
+/// The line `run` sends for its `n`th command: the command between its begin and end markers, each built from parts so the shell's echo of this line is not taken for them.
+pub(crate) fn marked(n: u32, command: &str) -> String {
+    format!("echo WT-BEGIN-''{n}; {command}; echo WT-END-''{n}")
 }
 
 #[cfg(test)]

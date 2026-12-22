@@ -1,0 +1,7 @@
+FAIL the built rmtfs, /boot/modem_fsg_oem_1: the name is not in the file
+FAIL the built rmtfs, /boot/modem_fsg_oem_2: the name is not in the file
+FAIL storage.c asked /boot/modem_fsg_oem_1: refused; it said: [RMTFS storage] request for unknown partition '/boot/modem_fsg_oem_1', rejecting
+FAIL storage.c asked /boot/modem_fsg_oem_2: refused; it said: [RMTFS storage] request for unknown partition '/boot/modem_fsg_oem_2', rejecting
+ok   storage.c asked /boot/modem_fsg_oem_3: refused; it said: [RMTFS storage] request for unknown partition '/boot/modem_fsg_oem_3', rejecting
+ok   modem_fsg after the opens: the same bytes as before: the writes stayed in memory
+fail walleye-rmtfs-fsg-oem host rmtfs does not answer both names from the fsg copy read-only, or the check could not tell (the FAIL lines above)

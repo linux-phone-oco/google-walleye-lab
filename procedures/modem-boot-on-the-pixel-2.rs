@@ -2,8 +2,8 @@
 //! The modem boot as ONE command (item walleye-modem-firmware-push-procedure, for the try walleye-try-modem-mss; research walleye-modem-image-built; decision 2026-11-27-walleye-modem-firmware-is-pushed-not-packed):
 //! from Android the phone is taken to its bootloader and the modem image ([images.modem-defconfig]: UFS off by the gate, the modem drivers as modules, static rmtfs, qrtr-ns, diag-router and tqftpserv, the modem's storage copies, no firmware) is booted ONCE
 //! from memory - nothing flashed, no slot changed. Over the image's USB network (172.16.43.1) the lab starts `firmware-recv` on its telnet, pushes the firmware tar (the procedure table's firmware, its sha256 checked
-//! first) to port 9000, runs `modem-up`, and reads every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, all inside the init's 180 s window; the answer, whatever it is, is kept in the
-//! run's folder (push.txt, modem-up.txt, read.txt, dmesg.txt, daemon-logs.txt, verdict.txt) for the research row. Then the way back is the shared one (`reboot -f` on the image's shell, `fastboot reboot`); the card,
+//! first) to port 9000, runs `modem-up`, and reads twice - inside 12 s of the modem's first up and again once the phone has been up 120 s - diag-router's own state, every remoteproc's state, the kernel's modem lines, the daemons' timed logs and qrtr-lookup, all inside the init's 180 s window; the answer, whatever it is, is kept in the
+//! run's folder (push.txt, modem-up.txt, read-first.txt, daemon-logs-first.txt, verdict-first.txt, read.txt, dmesg.txt, daemon-logs.txt, verdict.txt) for the research row. Then the way back is the shared one (`reboot -f` on the image's shell, `fastboot reboot`); the card,
 //! the boot chain and the slots' flags are read before and after and must be equal.
 //!   procedures/modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.modem-boot-on-the-pixel-2], [images.modem-defconfig])
 //!   WALLEYE_BOOT_IMAGE=NAME procedures/modem-boot-on-the-pixel-2.rs   (another declared test image of [kernels] test: no hand edit of device.toml; the firmware and rootfs tars are the same)
@@ -43,10 +43,11 @@ fn main() {
     check_from("the gadget is up and the shell answers", "research:walleye-modem-image-built", b.the_gadget_is_up());
     check_from("the firmware tar is pushed and the phone unpacked it", "research:walleye-modem-image-built", b.the_firmware_is_pushed());
     check_from("modem-up checks the set and starts qrtr-ns, diag-router, tqftpserv and rmtfs", "research:walleye-modem-image-built", b.the_modem_is_started());
+    check_from("inside 12 s of the modem's first up: diag-router's state (syscall, stat, stack), the remoteprocs, the kernel's modem lines and the timed daemon logs are read and kept", "research:modem-run-41-logs-read", b.the_modem_is_read_at_its_first_up());
     check_from("the rootfs tar is pushed and the phone unpacked it", "research:walleye-modem-mm-scripts-fit-the-image", b.the_rootfs_is_pushed());
     check_from("mm-up runs dbus and ModemManager in the rootfs", "research:walleye-modem-mm-runs-where-research", b.the_modemmanager_is_started());
     check_from("ModemManager is asked what it lists (mmcli -L, -m 0), ids masked, and the answer is kept", "research:walleye-mmcli-list-words", b.modemmanager_lists_the_modem());
-    check_from("the remoteproc states, the kernel's modem lines, the daemons' logs and qrtr-lookup are read and kept", "research:walleye-modem-image-built", b.the_modem_is_read());
+    check_from("once the phone has been up 120 s: diag-router's state, the remoteproc states, the kernel's modem lines, the daemons' logs and qrtr-lookup are read again and kept", "research:modem-run-41-logs-read", b.the_modem_is_read());
     check_from("the modem is asked its device ids over QRTR, read only, and the answer is kept private (the IMEI never printed)", "research:walleye-modem-to-calls-how-it-stands", b.the_ids_are_read_and_kept_private());
     step("the phone is on Android (the way back, if it is not)", b.way_back());
     check_from("the phone is back on Android", "research:walleye-rootfs-boots-run-5-passed", root.android_is_back());

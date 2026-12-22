@@ -4,9 +4,29 @@ mod cli;
 
 use argenv_resolve::InputResolveExt;
 use cli::Contract as C;
+use std::ffi::OsString;
+use std::path::Path;
 use std::path::PathBuf;
 use std::time::Duration;
-use walleye_modem_logs_whole::{check, Daemon, Verdict, DEFAULT_WAIT_MS};
+use walleye_modem_logs_whole::{check_through, timer, Daemon, Verdict, DEFAULT_WAIT_MS};
+
+/// The image's timer from its two files: none when neither is given; one without the other, or one
+/// that is not a file, is said.
+fn the_timer(
+    qemu: Option<&Path>,
+    busybox: Option<String>,
+    log_timed: Option<String>,
+) -> Result<Option<Vec<OsString>>, String> {
+    match (busybox, log_timed) {
+        (None, None) => Ok(None),
+        (Some(b), Some(l)) => match [&b, &l].into_iter().find(|f| !Path::new(f).is_file()) {
+            Some(f) => Err(format!("{f} is not a file (the timer)")),
+            None => Ok(Some(timer(qemu, Path::new(&b), Path::new(&l)))),
+        },
+        (Some(_), None) => Err("--busybox without --log-timed".into()),
+        (None, Some(_)) => Err("--log-timed without --busybox".into()),
+    }
+}
 
 fn main() {
     let r = C::parse_and_lint(argenv_resolve::OnProblems::FailOnError);
@@ -31,7 +51,23 @@ fn main() {
             }
         },
     };
-    let (text, verdict) = check(&daemons, qemu.as_deref(), Duration::from_millis(wait));
+    let timer = match the_timer(
+        qemu.as_deref(),
+        C::BUSYBOX.get_from(&r),
+        C::LOG_TIMED.get_from(&r),
+    ) {
+        Ok(timer) => timer,
+        Err(missing) => {
+            println!("skip walleye-modem-logs-whole host {missing}: not known yet");
+            std::process::exit(2);
+        }
+    };
+    let (text, verdict) = check_through(
+        &daemons,
+        qemu.as_deref(),
+        Duration::from_millis(wait),
+        timer.as_deref(),
+    );
     print!("{text}");
     std::process::exit(match verdict {
         Verdict::Pass => 0,
