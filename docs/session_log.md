@@ -15016,3 +15016,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-22-walleye-research-run-41-read"></a>
+### walleye-research: run 41 logs read
+
+Entry date
+: 2026-12-22
+
+Done
+: Read run 41 daemon logs, dmesg and read against diag-router, tqftpserv, net/qrtr and fs/aio.c sources and the stock vendor dump; one researcher subagent outside. Recorded research modem-run-41-logs-read with six new sources, decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs, build item walleye-modem-image-fsg-oem-timed; the run item now waits on it.
+
+Considered
+: A diag-router patch as the next change (its stall on QRTR flow control is the one sign of the four that bears on the dog); serving /readonly/mbn as stock does.
+
+Rejected
+: Both as the first change: the stall is inferred from untimed logs and is measured by a read first; the mbn refusal is survived elsewhere. Kept as outcomes 2 and 3.
+
+About
+: modem-calls

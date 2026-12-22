@@ -12878,3 +12878,34 @@ Found
 
 About
 : modem-calls
+
+
+<a id="modem-run-41-logs-read"></a>
+### modem-run-41-logs-read
+
+Date
+: 2026-12-22
+
+Brief
+: Run 41 read: of the four signs only the failed aio writes bear on the DOG_HB (diag-router stalled on QRTR flow control, inferred); the others are survived elsewhere; fsg_oem is a fifth lead
+
+Question
+: Which of run 41 signs - tqftpserv refusing /readonly/mbn/mcfg/configs/*, the empty ruleset read failing 4 times, diag-router 11 failed aio writes, packet 28 - does the modem DOG_HB follow?
+
+Found
+: Read only, nothing on the phone: run 41 files (~/lab-material/walleye/modem-boot-20261220-160641: daemon-logs.txt, dmesg.txt, read.txt), linux-msm/diag at 29277ef, tqftpserv at eb4b9a0, net/qrtr and fs/aio.c in the lab kernel tree, the public stock vendor dump, and one researcher subagent outside.
+ANSWER: none of the four is shown to be the cause; three are shown harmless elsewhere and one is a real sign whose side (cause or symptom) is not known yet.
+1. FAILED AIO WRITES (read from source, INFERRED for the run): they are on diag-router control queue to the modem - the only queue that holds data with no DM client (cntlq: on the modem feature mask it queues the mask reply, 25 msg-mask packets, diag mode, buffering mode = 28 packets, diag_cntl.c). diag-router writes one packet per loop turn by io_submit, and a socket write runs inside io_submit (fs/aio.c), on a blocking socket. qrtr_tx_wait lets 10 data messages to one remote port go unconfirmed and then WAITS, with no non-blocking path, until the remote reads the fifth and answers RESUME_TX; it gives -EPIPE when the endpoint goes, and qrtr_sendmsg gives -ECONNRESET once the node is gone. The log has exactly that pair: 1 x -32 then 10 x -104, placed between the first boot mask and the second. Had the 28 packets gone out at the mask (about 25 s) nothing would have been left to fail at 40.3 s. So from shortly after the mask until the crash diag-router sat inside io_submit on a write the modem never confirmed, and while it sits there its one thread reads nothing from the modem. Two readings, not told apart: (a) a deadlock - the modem diag task, sending its own burst (command registrations) to the AP, waits for the AP to read while the AP waits for the modem; (b) a symptom - the modem is stuck elsewhere and its diag task never drains its socket. Against (a) as the whole story: OnePlus 5 runs this very diag commit and others report the dog gone with it. The ECONNRESET count stops at 10 because the name service BYE to local servers (ns.c ctrl_cmd_bye) removes the write queue. The second boot logs mask and packet 28 again but no failed write at its crash (57.7 s): why, not read.
+2. /readonly/mbn/mcfg REFUSALS: stock serves this - /vendor/rfs/msm/mpss/readonly/mbn is a link to /vendor/mbn, which holds mcfg/configs/mcfg_sw/mbn_sw.dig (32 bytes) and mbn.ver (28 bytes, MCFG-g8998-00034-2006052136); no mcfg_hw folder is in the dump, so stock refuses mbn_hw.dig too. tqftpserv at its head translates only /readonly/firmware/, /readonly/vendor/firmware/, /readonly/vendor/firmware_mnt/image/ and /readwrite/. These three reads are the LAST thing the modem asks of any daemon in each boot (ports 0:48-0:50, then silence to the dog). Elsewhere (ios-b0s, taimen) the same refusal is noted with the modem staying up: a difference from stock, not shown to starve anything.
+3. RULESET: no public definition; porthole (taimen) makes it empty each boot as we do; after the 4 failed reads the modem writes it itself. Harmless is inferred.
+4. PACKET 28: still defined nowhere (ids go 27, 29; linux-msm/diag PRs 13/14 pass-through is 35); stock ignores it. Its bytes: id 28, length 8, version 1, value 0x8000.
+5. A FIFTH SIGN, outside the four: rmtfs rejects /boot/modem_fsg_oem_1 and _2 on every boot. Mi 6 (same SoC, same dog_hb.c:266 line): the two names mapped to fsg in rmtfs "stopped the crash loop"; Pixel 2 XL (porthole) forks rmtfs to back them with files, unproven there. Both are hobby repositories: leads. The phone has no such partition (research modem-dog-hb-needs-diag); what stock rmt_storage answers is not known yet.
+6. Also outside: msm8998-mainline issue 15 (now on GitLab, open, one 2022 comment) shows our 16.04 s and points at the ath10k fake-MSA-ready hack; one taimen port ties the dog to the WLAN mission mode. IPA measured irrelevant by porthole. Nothing found for ADSP/SLPI first.
+ALSO: rmtfs in the run - fs1 superblock, fs2 superblock, then fs1 whole (4094 sectors) read, no write, fsg never read. The services listed at the read (87 s, a blind later boot) lack DMS 2, NAS 3, WDS 1, voice 9: not a first-boot measure.
+NOT KNOWN YET: whether diag-router stall begins before the crash (the logs carry no times); deadlock or symptom; whether serving fsg_oem ends the dog on walleye; what 28 and the ruleset are; which task starves.
+
+Sources
+: linux-msm-diag,linux-qrtr-af-qrtr-flow,linux-fs-aio-write,linux-qrtr-ns,linux-msm-tqftpserv,walleye-stock-vendor-dump-rfs,sagit-mainline-handover-m3,porthole-rmtfs-fsg-oem-files,ios-b0s-notes-taimen,pixel2-deb-tqftpserv-mcfg,msm8998-mainline-issue-15
+
+About
+: modem-calls

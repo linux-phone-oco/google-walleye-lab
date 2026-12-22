@@ -20325,10 +20325,13 @@ Status
 : open
 
 Note
-: RAM-booted modem image only, nothing flashed, the way back measured as every modem run. Run 40 (modem-boot-20261220-142459, image 02be1bdc, go #1992) was outcome 2 and is read (research modem-diag-packet-read): packet 28 is ignored by stock too, the second boot was blind, the logs were cut. Go 2 (walleye coordinator 2026-12-20, decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs): image [images.modem-defconfig] sha256 cf372406a090ef10e733cccd0d5e2f4b6e647c1350dad15afab997e2eef42528 (#1999, research modem-logs-whole-built), fastboot boot from RAM only, on slot b's Android as now; the keeper refuses any other image. The verdict is read from the FIRST boot only: a read before 40 s after the first 'now up' and one after 120 s; later boots prove nothing. Instrument: the modem run's verdict (CRASHED on run modem-boot-20261201-205923, the known case); the tftp write loop is counted by reading tqftpserv.log (its words are new: 'FILE opened for writing from N:P'; tests/host/modem-tqftpserv-clean.sh skips on it, follow-up walleye-modem-tqftpserv-clean-reads-the-new-words). Outcomes: (1) no DOG_HB past 120 s and mcfg.tmp written once: the tftp write loop was the starving task; diag-router stays; the item is done. (2) DOG_HB stays and the mcfg.tmp loop is gone: not tftp; read the whole diag-router log (packet 28's bytes, the CMD socket, failed writes) next, then ADSP and SLPI before the modem as stock, then the wlan protection domain's MSA-ready question (msm8998-mainline issue 15). (3) DOG_HB stays and the loop stays: the whole tqftpserv log shows the options and the failing step of the write. (4) a daemon is gone at the read: its log's last lines say why; the DOG_HB not judged. (5) the image does not boot or the way back does not reach Android: stop, nothing judged, the keeper reports. RUN 41 (modem-boot-20261220-160641, keeper 2026-12-20 16:06-16:12, image cf372406 checked): go 2 is used by run 41 (research modem-whole-logs-run) - OUTCOME 2: DOG_HB 16 s after the first up (40.3 s) and after the second (57.7 s); the mcfg.tmp loop is gone (written twice a boot, then the sequence ends). Next by the go: the whole diag-router log is kept (packet 28's bytes, CMD socket 0:29, 11 failed aio writes), then ADSP and SLPI before the modem, then the MSA-ready question; new in tqftpserv's whole log: /readonly/mbn/mcfg/configs/* rejected as invalid path, the empty ruleset's read failing 4 times. No further run before a new go.
+: Run 41 read (research modem-run-41-logs-read): none of the four signs is shown as the cause; next image by decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs (item walleye-modem-image-fsg-oem-timed). Then one run, a new go from the walleye coordinator, judged by the first boot and its two reads; outcomes 1-4 in the decision.
 
 Waits
-: research reads run 41's whole logs (modem-whole-logs-run); go 2 used by run 41 - a new go from the walleye coordinator before another run
+: the build item walleye-modem-image-fsg-oem-timed, then a new go from the walleye coordinator
+
+Blocked by
+: walleye-modem-image-fsg-oem-timed
 
 About
 : modem-calls
@@ -20350,10 +20353,10 @@ Rank
 ### Read run 41's whole logs (research modem-whole-logs-run): tqftpserv refusing /readonly/mbn/mcfg/configs/* as an invalid path, the empty ruleset read failing 4 times, diag-router's 11 failed aio writes and packet 28's bytes - which one starves the modem's DOG_HB
 
 Status
-: open
+: done
 
 Note
-: From keeper run 41 (#2003, go 2 of walleye-modem-run-with-diag-router, image cf372406): outcome 2 - DOG_HB stays (first boot up 24.26 s, DOG_HB at 40.30 s; second the same at 57.7 s), the mcfg.tmp loop is gone (written twice a boot), so not tftp's write loop. Read only, nothing on the phone. Per decision 2026-12-20-walleye-modem-tqftpserv-and-whole-logs's outcome 2: the whole diag-router log first, then the decision's fallbacks (ADSP and SLPI before the modem as stock; the wlan protection domain's MSA-ready question, msm8998-mainline issue 15). New since: tqftpserv's /readonly path refusals (what stock serves there, research walleye-modem-tqftpserv-serves-what-the-modem-asks). Also from the run: the procedure reads once (at 87 s), not the two reads go 2 asked - name the fix for the next go. End in a decision with the next image change and its outcomes.
+: Done 2026-12-22: research modem-run-41-logs-read, decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs, build item walleye-modem-image-fsg-oem-timed. The read fix for the next go is named there: two reads, the first within 12 s of the first up.
 
 About
 : modem-calls
@@ -20386,15 +20389,24 @@ About
 Opened
 : 2026-12-21
 
+Needs
+: build
+
+Proof
+: slot_fallback.rs reads the tries and the plan through osfact's types (the library, item walleye-proven-image-asks-osfact-library) or osfact's machine-readable output, no prose split; its tests pass
+
+Rank
+: 12
+
 
 <a id="walleye-charger-defconfig-upstream-item-waits-stale"></a>
 ### Upstream item walleye-charger-defconfig still waits on a choice made the same day
 
 Status
-: open
+: done
 
 Note
-: sign seen by patrol (drift round 2026-12-21): data/upstream_items.json:12 (added by #1978): its waits names 'the walleye coordinator's choice on item walleye-charger-defconfig-topic'; #1979 made that choice (decision 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check) and the item is dropped. Practice 28. Next: the coordinator renews the upstream item's waits or state through its record.
+: Done 2026-12-22 by the walleye coordinator: upstream item walleye-charger-defconfig is held, its waits renewed to the fragment's =y lines retiring (decision 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check).
 
 About
 : walleye-bootimage
@@ -20418,6 +20430,15 @@ About
 Opened
 : 2026-12-21
 
+Needs
+: build
+
+Proof
+: tools/README.md lists walleye-version-words with how to ask it (its --help, or the CI step when it has none)
+
+Rank
+: 11
+
 
 <a id="walleye-modem-daemons-listed-once"></a>
 ### The modem step's daemon list stands once: the read command is built from DAEMONS
@@ -20433,6 +20454,15 @@ About
 
 Opened
 : 2026-12-21
+
+Needs
+: build
+
+Proof
+: the daemon list stands once (DAEMONS); the read command and modem-up are built from it or checked against it by a typed test, no shell loop in a string; the step tests pass
+
+Rank
+: 12
 
 
 <a id="walleye-pack-twice-and-compare-is-a-tool"></a>
@@ -20450,6 +20480,15 @@ About
 Opened
 : 2026-12-21
 
+Needs
+: build
+
+Proof
+: one Rust tool (or an osfact verb, asked of lab-tools) packs an image twice and compares, with an intent word; proven-4-lease's pack.sh.txt is replaced by its run record
+
+Rank
+: 13
+
 
 <a id="walleye-agents-owner-line-names-the-old-title"></a>
 ### AGENTS.md's owner line names the coordinator's title and says who else lands
@@ -20465,3 +20504,37 @@ About
 
 Opened
 : 2026-12-21
+
+Needs
+: build
+
+Proof
+: AGENTS.md's owner line names lc-w-o--lane-coordinator--walleye--owner and says that the launchers and orchestration's rhizoid pin bumps also land here
+
+Rank
+: 11
+
+
+<a id="walleye-modem-image-fsg-oem-timed"></a>
+### Modem image: rmtfs answers /boot/modem_fsg_oem_1 and _2 from the fsg copy; daemon log lines carry the kernel time; the procedure reads twice, the first with diag-router own state
+
+Status
+: open
+
+Note
+: Decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs, research modem-run-41-logs-read. rmtfs: two entries in storage.c partition_table mapped to the fsg file (Mi 6: source sagit-mainline-handover-m3; the porthole patch shows where: porthole-rmtfs-fsg-oem-files); read-only shadow stays. Times: the kernel monotonic clock per line, the way the builder finds least - the logs must stay whole and line-buffered. The read fix is in procedures/steps (modem_boot): today one read at 87 s. Then the keeper run on walleye-modem-run-with-diag-router, a new go.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-22
+
+Needs
+: build
+
+Proof
+: a host test still to write: the built rmtfs, run against the ramdisk rmtfs files, opens /boot/modem_fsg_oem_1 and _2 (no "unknown partition"); each daemon log line starts with a time; the procedure selftest shows a read within 12 s of the first up holding diag-router syscall, stat and stack, and one after 120 s
+
+Rank
+: 9

@@ -443,7 +443,7 @@ Form
 : patch
 
 State
-: draft
+: held
 
 From work
 : walleye-charger-defconfig-topic
@@ -464,10 +464,10 @@ Carried in
 : fork-linux/topic/walleye-charger-defconfig
 
 Waits
-: the walleye coordinator's choice on item walleye-charger-defconfig-topic: it matters only once build/walleye.config's two =y lines retire
+: build/walleye.config's two =y lines (CHARGER_QCOM_SMB2, QCOM_SPMI_RRADC) retiring with the parts-into-topics work; until then the proven kernels build the charger in (decision 2026-12-20-walleye-charger-stays-built-in-the-root-carries-its-check)
 
 Note
 : One commit on v7.3, 443eac32cb60, pushed and read back: CONFIG_CHARGER_QCOM_SMB2=m and CONFIG_QCOM_SPMI_RRADC=m in arm64 defconfig at the places savedefconfig gives them; checkpatch --strict clean but for the sign-off. OURS(walleye-charger-defconfig). In no list: the proven kernels build both in (=y) through the lab's fragment (research charger-built-in), so the topic changes no build until those lines retire.
 
 Last update
-: 2026-12-20
+: 2026-12-22

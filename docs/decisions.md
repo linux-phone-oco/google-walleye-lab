@@ -6302,3 +6302,37 @@ Scope
 
 Tracked by
 : walleye-slot-fallback-takes-the-hand-over-false-plan
+
+
+<a id="2026-12-22-walleye-modem-fsg-oem-and-timed-logs"></a>
+### 2026-12-22-walleye-modem-fsg-oem-and-timed-logs
+
+Date
+: 2026-12-22
+
+Brief
+: Next modem image: rmtfs answers fsg_oem_1/2 from the fsg copy; daemon log lines carry the kernel time; two reads, the first with diag-router own state - its stall is measured before it is patched
+
+Decision
+: One behaviour change and one instrument repair, in one image and its procedure. (a) rmtfs answers /boot/modem_fsg_oem_1 and _2 as the Mi 6 port does - from the ramdisk fsg copy, in the read-only shadow mode the image already runs, nothing on the phone. (b) Each line of the four daemon logs carries the kernel monotonic time, so it lines up with dmesg. (c) The procedure reads twice - once within 12 s of the first "now up", once after 120 s - and the first read holds diag-router /proc/PID/syscall, its state from /proc/PID/stat and /proc/PID/stack: arm64 syscall 2 (io_submit) there is the stall, seen before the crash. diag-router, tqftpserv and the tftp files stay as they are. Judged by the first boot only. Outcomes: 1. no DOG_HB past 120 s - the fsg_oem refusal was the starving wait; the item is done, the rmtfs entry goes upstream through the coordinator. 2. DOG_HB stays and the first read shows diag-router in io_submit (or failed writes timed before the crash) - the flow-control stall is real: next image, diag-router whose reads never wait on its writes, tried first by not queuing the 25 msg masks. 3. DOG_HB stays and diag-router is not stalled before the crash - not diag: /readonly/mbn served from the phone own /vendor/mbn as stock does, then the wlan protection domain (issue 15), then ADSP and SLPI before the modem. 4. a daemon is gone at a read - its last timed lines say why.
+
+Why
+: Of the four signs three are survived elsewhere or ignored by stock, and the fourth - the failed writes - is by source a stall whose start the untimed logs cannot place: an instrument question, answered by a read of diag-router state at no cost in behaviour. The one refusal left that somebody on this SoC reports as the fix for this very line is fsg_oem (Mi 6), and walleye dies 16.04 s after up with or without diag-router, which a wait outside diag explains at least as well. So the run changes the reported fix and measures the stall: whichever way it goes, the next step is read, not guessed.
+
+Rejected
+: Patching diag-router first (skip the msg masks, or a writer thread): its stall is inferred from untimed logs and may be a symptom; OnePlus 5 runs the same commit; the read of its state settles it without a behaviour change. Serving /readonly/mbn first: stock does serve it, but others note the refusal with the modem staying up; kept as outcome 3. A 4-byte ruleset: no source says what it holds; porthole runs it empty. A handler for packet 28: defined nowhere. fsg_oem from empty files (porthole): unproven there and the size the modem expects is not known; the fsg mapping is the one reported to work. Both rmtfs and diag-router changed in one image: two behaviour changes, the run could not say which helped. ADSP and SLPI first, or the wlan domain first: no source ties them to a fix; kept as outcome 3.
+
+About
+: modem-calls
+
+Research
+: modem-run-41-logs-read
+
+Amends
+: 2026-12-20-walleye-modem-tqftpserv-and-whole-logs
+
+Scope
+: walleye lane: its builders, its keeper
+
+Tracked by
+: walleye-modem-image-fsg-oem-timed

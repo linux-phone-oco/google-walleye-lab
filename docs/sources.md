@@ -2497,3 +2497,66 @@ By
 
 Takes
 : qcom-diag is linux-msm/diag at 29277ef - our commit - run with no arguments, before rmtfs, at boot
+
+
+<a id="sagit-mainline-handover-m3"></a>
+### tangshui9527/sagit-mainline docs/HANDOVER-M3.md (Xiaomi Mi 6, MSM8998 mainline)
+
+Url
+: https://github.com/tangshui9527/sagit-mainline/blob/d6174971d3e968b0e38396e6d3e6fb892b67d455/docs/HANDOVER-M3.md
+
+Takes
+: The same dog_hb.c:266 line with rmtfs rejecting /boot/modem_fsg_oem_1 and _2; the two names added to rmtfs partition_table mapped to fsg "completely resolved the rejection and stopped the crash loop". A hobby repository: a lead, its explanation (the EFS task blocks) is theirs and unverified
+
+
+<a id="porthole-rmtfs-fsg-oem-files"></a>
+### porthole-dev/pmaports dd5f529: temp/rmtfs serves wahoo OEM FSG paths from files (taimen)
+
+Url
+: https://github.com/porthole-dev/pmaports/commit/dd5f52942861c0e36c932b2e01e6841314f694a9
+
+Year
+: 2026
+
+Takes
+: Pixel 2 XL: rmtfs 1.3 forked with /boot/modem_fsg_oem_1 and _2 backed by pre-created files under /var/lib/rmtfs; the device has no such partition; "Whether this is what kills the modem is not yet proven" (their fatal: no message, 40.01 s)
+
+
+<a id="linux-qrtr-af-qrtr-flow"></a>
+### Linux net/qrtr/af_qrtr.c: qrtr_tx_wait, QRTR_TX_FLOW_HIGH 10 / LOW 5, qrtr_sendmsg
+
+Url
+: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/net/qrtr/af_qrtr.c
+
+Takes
+: A data send to a remote port waits (no non-blocking path) once 10 messages are unconfirmed, until the remote reads the fifth and sends RESUME_TX; it returns -EPIPE when the endpoint goes while it waits or just after, and qrtr_sendmsg returns -ECONNRESET once the node is gone
+
+
+<a id="linux-fs-aio-write"></a>
+### Linux fs/aio.c aio_write: write_iter is called inside io_submit
+
+Url
+: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/fs/aio.c
+
+Takes
+: An IOCB_CMD_PWRITE on a socket runs the socket write inside io_submit: a send that waits holds the calling thread
+
+
+<a id="ios-b0s-notes-taimen"></a>
+### JeyKul/ios-b0s NOTES-taimen.md (Pixel 2 XL, a non-Linux port)
+
+Url
+: https://github.com/JeyKul/ios-b0s/blob/887ab9f4f80fd45a935999951d5a6eac3622188a/NOTES-taimen.md
+
+Takes
+: Read by a researcher subagent, not by the lead: DOG_HB at +14.2 s bisected there to the WLAN mission mode, the modem stayed up 200 s with WLAN left off; /readonly/mbn/mcfg not found and "The modem stayed up"
+
+
+<a id="pixel2-deb-tqftpserv-mcfg"></a>
+### Mr-Metatron/pixel2-deb-builder patches/tqftpserv-readonly-mcfg.patch
+
+Url
+: https://github.com/Mr-Metatron/pixel2-deb-builder/blob/3e1e5efbc7c4050524f9405fce09788561b2c035/patches/tqftpserv-readonly-mcfg.patch
+
+Takes
+: Read by a researcher subagent: a Pixel 2 tqftpserv patch mapping /readonly/mbn/mcfg/configs/ to a local directory
