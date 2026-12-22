@@ -9,7 +9,7 @@
 - [Kinds](kinds.md): 7
 - [Parts](parts.md): 22
 - [Research](research.md): 606
-- [Session Log](session_log.md): 779
+- [Session Log](session_log.md): 780
 - [Sources](sources.md): 193
 - [Steps](steps.md): 117
 - [Summaries](summaries.md): 1

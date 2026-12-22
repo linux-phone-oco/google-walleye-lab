@@ -15058,3 +15058,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-22-agents-md-owner-line-names-the-seat-s-title"></a>
+### AGENTS.md owner line names the seat's title
+
+Entry date
+: 2026-12-22
+
+Done
+: AGENTS.md's owner line now names lc-w-o--lane-coordinator--walleye--owner and the others that land here (launchers, rhizoid pin bumps); item walleye-agents-owner-line-names-the-old-title, after the steward's AGENTS.md change #2017.
+
+Rejected
+: Renaming walleye-keeper on the same line: the item and the coordinator's ask cover the owner's name only
+
+About
+: walleye-bootimage

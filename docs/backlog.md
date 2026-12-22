@@ -20494,10 +20494,10 @@ Rank
 ### AGENTS.md's owner line names the coordinator's title and says who else lands
 
 Status
-: open
+: done
 
 Note
-: sign seen by patrol (drift round 2026-12-21): AGENTS.md:4 says Owner walleye-coordinator, the name before decision abbr-role-domain-purpose; the seat signs as lc-w-o--lane-coordinator--walleye--owner, so who-lands counts all of the day's 32 signed landings as another role (12 the owner, 9 walleye-builder, 6 the orchestrator's rhizoid bumps, 3 research, 2 keeper). AGENTS.md says the launchers land, not that orchestration's pin bumps do. Also for orchestration: 11 of the day's 43 landings carry Landed-by: unknown (#1987-#1989, #2005-#2012, rhizoid/bump branches), eight of them after the pause hand-over #2004; which session ran them is not known yet.
+: done 2026-12-22: AGENTS.md's owner line names lc-w-o--lane-coordinator--walleye--owner (decision abbr-role-domain-purpose) and says the keeper, builder and research launchers and orchestration's rhizoid pin bumps also land here. The 11 Landed-by: unknown landings are orchestration's to look at, not changed here.
 
 About
 : walleye-bootimage
