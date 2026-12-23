@@ -2,10 +2,9 @@
 //! loads the display modules; the shell answers, every module of the ramdisk's /display-modules.list has said
 //! `walleye-display: ok` in the kernel log, card0 and its DSI-1 connector read connected, the display lines of the
 //! kernel log are recorded, the author is asked to look at the glass, and the phone goes back to Android.
-//! Each method is one step of procedures/display-at-boot-on-the-pixel-2.rs, returns what that step runs and fails
-//! with what it saw. Nothing is written to the phone's storage and no module is loaded from here: the init holds the
-//! self-reboot itself for 600 s after it starts (init-display, the deadman the image carries), then the phone
-//! restarts by itself.
+//! Each method was one step of the at-boot look's procedure, which item walleye-lab-cleanup took out; no entry file runs
+//! `DisplayBoot` now (item walleye-steps-shed-the-display-looks). The readers of the kernel log and of the DRM class
+//! below are what the delay bisect, the SMMU-on display try and the login on the glass use.
 
 use crate::display::{
     drawer_has_drawn, drawer_rc, module_file, module_lines, DRAWER_LOG, DRAW_WAIT_S, END_SLACK_S,

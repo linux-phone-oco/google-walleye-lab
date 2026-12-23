@@ -6622,3 +6622,34 @@ Scope
 
 Tracked by
 : walleye-modem-run-reads-the-tray-first
+
+
+<a id="2026-12-23-walleye-cleanup-takes-an-answered-look"></a>
+### 2026-12-23-walleye-cleanup-takes-an-answered-look
+
+Date
+: 2026-12-23
+
+Brief
+: A cleanup takes out an attended look that research answers, though an item waiting on the author still names it in its proof; the item is left for the queue triage
+
+Decision
+: Landing 2 of walleye-lab-cleanup removed display-at-boot-on-the-pixel-2, display-stripes-on-the-pixel-2 and image l7, although items walleye-display-at-boot, -look-b2 and -stripes-try-held name them in their proofs or waits. The items are not touched: the landing's brief leaves an item that waits on the author or a person, while the queue triage (PR #2117) left the same items to the cleanup, so who closes them is not settled. walleye-display-backlight-sysfs-write, left too, names image B1, which stays.
+
+Why
+: The looks are answered: research walleye-display-l7-looks-seen (kernel log and four held stripes, seen by the author) and walleye-proven-2-root-run-28-author-witness-console-font-not-activated (the display at boot). The inventory's verdict for both procedures is remove, and the author's words of 2026-12-23 are that agents do not stall on him for what they can research and design.
+
+Rejected
+: Keeping the two procedures and l7 until the triage closes the items (the inventory README's rule for a kept item's proof): the group would shrink to the item drops and one test, and a look nobody will ask for would stay walked by CI. Editing or dropping the four items here: the landing's brief says to leave them.
+
+About
+: walleye-bootimage
+
+Amends
+: 2026-12-23-walleye-cleanup-takes-a-groups-readers-with-it
+
+Scope
+: google-walleye-lab; walleye-builder, the walleye coordinator, the queue triage
+
+Tracked by
+: walleye-lab-cleanup

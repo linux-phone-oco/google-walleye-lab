@@ -31,7 +31,7 @@ cmp -s "$T/ours/bin/display-load" "$HERE/build/initramfs-osfact-display/display-
 # the two hand-over files are held equal in every line the shell runs: a ramdisk built before a comment of the lab's file was corrected (decision 2026-12-13-the-shim-s-comment-is-corrected-and-the-ramdisk-checks) keeps its old comment and is the same program
 for f in walleye-switch-root walleye-handover; do [ "$(grep -v '^#[^!]' "$T/ours/bin/$f")" = "$(grep -v '^#[^!]' "$HERE/build/initramfs-osfact-display/$f")" ] || say fail "/bin/$f differs from the file in build/initramfs-osfact-display in a line that is no comment"; done
 for f in display-delay display-modules.list; do cmp -s "$T/ours/$f" "$T/b-a5/$f" || say fail "/$f is not b-a5's"; done
-n=0   # 13: device.toml [procedures.display-at-boot-on-the-pixel-2] modules
+n=0   # 13: the modules b-a5's /display-modules.list names
 while IFS= read -r line; do
   [ -n "$line" ] || continue
   m=${line#insmod }

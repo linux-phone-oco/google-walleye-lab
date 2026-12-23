@@ -15643,3 +15643,42 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-23-1505-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 48, item walleye-userdata-holds-surya-way-back under go 1 of its note, used by run 48 (ended 2026-12-23T15:05+01:00): a read only over adb, nothing copied, nothing set, no reboot, nothing flashed - research walleye-userdata-read. Outcome (a): /data has 18.5 GiB free of 51 G, /data/local/tmp is empty, nothing in the lab wipes userdata; /data is file-encrypted. The item stays open, waiting on the coordinator's decision (yes with the copy item, or no). Phone now as found: Android slot b, stock kept, adb device, boot completed. Suite not read: no login. Slot flags not read this run (no fastboot visit): not known yet since run 47. Nothing of the keeper's left running.
+
+Considered
+: next: the coordinator's decision on walleye-userdata-holds-surya-way-back and, if yes, the copy item with its own go (its first step: write, restart, read the sum back). Then walleye-root-dnsmasq-serves-a-lease (rank 11): needs a root run where the host drops its lease first, with its own go - not started blind. Then walleye-slot-fallback-run-on-the-packed-plan (rank 20).
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-lab-cleanup-landing-2"></a>
+### walleye-builder: lab cleanup, landing 2 - the finished display tries are out
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-lab-cleanup, group display-finished of research walleye-lab-inventory. Out of the repository (git keeps them): image l7 and its recipe, with l7 in [kernels] test; the procedures display-stripes and display-at-boot with their [procedures.*] tables, their two Settings constructors and names, and CI's two stand-in images; tests/host/display-at-boot-init.sh with its SOURCES.toml row. Seven items dropped, each with what was not measured: walleye-display-identity-client-list-try, walleye-osfact-image-display, walleye-display-late-probe-poll-stripes-rc, walleye-display-handover-driver, walleye-display-backlight-defer-first-write, walleye-display-dsi-whole-tree-dtb-diff, walleye-display-late-answers-capture. One item opened: walleye-steps-shed-the-display-looks. The proof of walleye-upstream-panel-series re-pointed from the removed look to display-smmu-on; build/README.md says the at-boot procedure is gone. Reviewed by the programmer subagent before the commit; its findings taken. Counts before (main at c0ddec3d) and after: device.toml 1324 to 1308 lines; [procedures.*] tables 26 to 24; [images.NAME] 68 to 67; tracked files 1624 to 1621; lines of all tracked files 211228 to 211038 (counted before this log row, the decision, the item rows and the pages); open items 141 to 135. Measured on the lab host after the change, rebased on c0ddec3d: procedures/steps 785 tests and the 5 of its test file pass (1 ignored), fmt and clippy clean; walleye-cmdline-budget, walleye-images-complete (154 readings, the lab's SHA256SUMS read), walleye-version-words and walleye-sources tests and runs pass, check-device-toml passes with lpoco-lab 0.62.8 and 0.63.3; bin/attended check walks the 24 procedures left, each ok, also with only CI's stand-in images; dry runs of modem-boot with WALLEYE_BOOT_IMAGE=modem-radio (34 steps), slot-fallback (12 steps) and osfact 0.54.0 install --dry-run of pack-charger-kept's plan pass. The osfact pack of root 8b06d486 was not run here: walleye-builder runs it after landing. Nothing on the lab disk or the phone was touched.
+
+Considered
+: Kept from the group: walleye-dtb-crossover-normaliser-native (verdict keep); walleye-display-panel-sign-judge-from-capture, unblocked - its own doubt says keep it if the display procedure stays, and display-smmu-on stays. Left as they are because they wait on the author or a person (the queue triage, PR #2117, left them to the cleanup, so who closes them is not settled): walleye-display-stripes-try-held, walleye-display-backlight-sysfs-write, walleye-display-at-boot, walleye-display-look-b2. steps display.rs and display_boot.rs stay whole with Try::Display and Try::DisplayBoot (inventory: keep; display_delay, display_smmu and ramroot import display_boot, which imports display). walleye-osfact-image-witnessed still says blocked by the dropped walleye-osfact-image-display: it needs a person, and the queue triage's change takes that blocker off.
+
+Rejected
+: Cutting the two looks out of display.rs and display_boot.rs in this landing: a refactor of modules kept procedures import, wider than a removal; item walleye-steps-shed-the-display-looks.
+
+About
+: walleye-bootimage

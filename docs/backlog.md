@@ -7221,10 +7221,10 @@ Rank
 ### display-late-probe.sh polls for stripes-rc (bounded) instead of a fixed sleep of STRIPES_SECONDS+10
 
 Status
-: open
+: dropped
 
 Note
-: From the second L6 try: the drawer needs ~12 s after the settle to reach the hold and the fixed read came too early; the script said fail though the drawer exited 0. Rank 8 (2026-11-19): the display procedure polls the drawer itself; this fix is only for the shell script's own use. Rank 30 (2026-11-19 coordinator): the display procedure polls the drawer itself and does not use this script; a real L6 run of the script is wanted only when a phone slot is idle, after the display procedure's unattended run.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (whose word: the Top Coordinator's ruling of 2026-12-23 on that item, that items closed by inference are dropped, not done; research walleye-lab-inventory, group display-finished). The held stripes and the kernel log were seen on the glass (research walleye-display-l7-looks-seen) and nobody waits for this script's real run. Not measured: a real L6 run of tests/host/display-late-probe.sh with the poll never ran. | From the second L6 try: the drawer needs ~12 s after the settle to reach the hold and the fixed read came too early; the script said fail though the drawer exited 0. Rank 8 (2026-11-19): the display procedure polls the drawer itself; this fix is only for the shell script's own use. Rank 30 (2026-11-19 coordinator): the display procedure polls the drawer itself and does not use this script; a real L6 run of the script is wanted only when a phone slot is idle, after the display procedure's unattended run.
 
 Waits
 : a prepared one-command L6 procedure and image (keeper runs 2026-12-01 found none); a phone slot left idle
@@ -7639,10 +7639,10 @@ Rank
 ### Driver: defer the first brightness write past the first frame
 
 Status
-: open
+: dropped
 
 Note
-: Only if the sysfs write works (cause A).
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (whose word: the Top Coordinator's ruling of 2026-12-23 on that item, that items closed by inference are dropped, not done; research walleye-lab-inventory, group display-finished). The -110 it was to cure came from images before the MDSS reset (research walleye-display-reset-image-b-r5-tried-signs-vanish: DSI -110 0). Not measured: no backlight write was read on a proven root and no open item asks for one (walleye-display-backlight-sysfs-write, left open, asks for image B1's). | Only if the sysfs write works (cause A).
 
 Blocked by
 : walleye-display-backlight-sysfs-write
@@ -8178,7 +8178,7 @@ Needs
 : build
 
 Proof
-: two patches on v7.3 (binding, driver panel-samsung-s6e3fa5.c) with the driver's authorship and sign-offs as they are, checkpatch --strict clean but for the author's sign-off, W=1 build clean, dt_binding_check run in the container of docs research/upstream-forks/2026-11-19/dt-checks-in-a-container.md, and one boot of the exact series (display procedure L-image rebuilt from the series, DSI-1 connected, the glass lit); the cover letter says how it was made; target: dri-devel (panel maintainers) and devicetree; NOTHING is sent without the author's go
+: two patches on v7.3 (binding, driver panel-samsung-s6e3fa5.c) with the driver's authorship and sign-offs as they are, checkpatch --strict clean but for the author's sign-off, W=1 build clean, dt_binding_check run in the container of docs research/upstream-forks/2026-11-19/dt-checks-in-a-container.md, and one boot of the exact series (procedures/display-smmu-on-on-the-pixel-2.rs on an image rebuilt from the series, named by WALLEYE_BOOT_IMAGE, DSI-1 connected, and the glass read lit: how a machine reads it is not known yet); the cover letter says how it was made; target: dri-devel (panel maintainers) and devicetree; NOTHING is sent without the author's go
 
 Rank
 : 10
@@ -8425,10 +8425,10 @@ Rank
 ### If the dts alone leaves the SMMU faults at 2 s: dpu disables pingpong autorefresh and waits idle before msm attaches its domain; send upstream
 
 Status
-: open
+: dropped
 
 Note
-: Only when the splash-region try still shows faults. Goes into our linux fork and upstream as an item. 2026-11-20 (coordinator): its premise is now true (B-s5 still faults: research walleye-display-splash-try-signs-stay). 2026-11-20 (research): research walleye-display-handover-how-others-found names the way: first reset the MDSS block at probe (item walleye-display-reset-image, decision 2026-11-20-walleye-display-handover-reset-first); this item builds the dpu/DSI quiesce before msm attaches only if that leaves the signs. No mainline patch does it; the 2019 Andersson/Hugo RFC is nearest. 2026-11-20 (coordinator): B-r5 at 5 s is clean with the reset alone (research walleye-display-reset-image-b-r5-tried-signs-vanish): this driver work is not needed unless the 2 s try says otherwise.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (whose word: the Top Coordinator's ruling of 2026-12-23 on that item, that items closed by inference are dropped, not done; research walleye-lab-inventory, group display-finished). Its condition did not happen: the reset alone is clean at 2 s on B-r2 and B-rp2 (research walleye-display-any-order-b-r2-b-rp2-clean; item walleye-display-dts-any-order done). Not measured: no dpu or DSI quiesce was built or tried. | Only when the splash-region try still shows faults. Goes into our linux fork and upstream as an item. 2026-11-20 (coordinator): its premise is now true (B-s5 still faults: research walleye-display-splash-try-signs-stay). 2026-11-20 (research): research walleye-display-handover-how-others-found names the way: first reset the MDSS block at probe (item walleye-display-reset-image, decision 2026-11-20-walleye-display-handover-reset-first); this item builds the dpu/DSI quiesce before msm attaches only if that leaves the signs. No mainline patch does it; the 2019 Andersson/Hugo RFC is nearest. 2026-11-20 (coordinator): B-r5 at 5 s is clean with the reset alone (research walleye-display-reset-image-b-r5-tried-signs-vanish): this driver work is not needed unless the 2 s try says otherwise.
 
 Waits
 : only if the 2 s or any-order try of walleye-display-dts-any-order still shows the signs; the reset at 5 s is clean already
@@ -12985,10 +12985,10 @@ Rank
 ### Keep the display-late reader answers (telnet up-/hold-/count-) as printed, from the next display-late-probe run
 
 Status
-: open
+: dropped
 
 Note
-: Split from walleye-phone-text-captures-rest 2026-11-25: the answers need the late-probe image booted; no boot is spent on them alone, they ride on the next run of tests/host/display-late-probe.sh.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (whose word: the Top Coordinator's ruling of 2026-12-23 on that item, that items closed by inference are dropped, not done; research walleye-lab-inventory, group display-finished). The display-late-probe run it was to ride is not coming (item walleye-display-late-probe-poll-stripes-rc, dropped with it). Not measured: the reader's answers were never captured from the phone; tests/host/display-late-probe-selftest.sh still answers with typed stand-ins, as tests/host/SOURCES.toml says. | Split from walleye-phone-text-captures-rest 2026-11-25: the answers need the late-probe image booted; no boot is spent on them alone, they ride on the next run of tests/host/display-late-probe.sh.
 
 Waits
 : the next display-late-probe keeper run (rides on it; no boot of its own)
@@ -15655,10 +15655,10 @@ Rank
 ### The osfact walleye image shows the console and a login prompt on the glass, as alpine-rootfs-v5 did
 
 Status
-: open
+: dropped
 
 Note
-: Not as built (research-stack, the Top 2026-11-28): the five-step cut would answer until ~176 s and stop at whatever came next, telling nothing. After walleye-osfact-judge-and-window-agree, the one run's outcomes are: the shell dead within seconds of the NFC open means the open's aftermath (research walleye-osfact-shell-and-nfc-share-what, #1462); the shell alive ~170 s, clear of the init's reboot, means the harness was the cause. Timeline: docs research/osfact/2026-11-28-stack-whole/timeline.md. | The author, 2026-11-28 (relayed by the Top): he looks at the osfact image only 'if that image has everything that we discovered working and made working'. Display first, then NFC and the modem (one agent at a time).
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (whose word: the Top Coordinator's ruling of 2026-12-23 on that item, that items closed by inference are dropped, not done; research walleye-lab-inventory, group display-finished). The display half passed in osfact-display-nfc run 4 (research walleye-osfact-display-nfc-run-4-all-20-steps-pass: no SMMU fault, 13 of 13 modules, connected, drm up), and a login on tty1 from an osfact root on this image's kernel was witnessed (research walleye-osfact-0-16-root-login-witnessed; again on proven-2, walleye-proven-2-root-run-29-author-witness-console-font-large). Not measured: run 4 booted from RAM with no root, so no single run of the procedure its proof names showed both the reads and the getty on the glass; panel_bound and crtc_active were not judged. | Not as built (research-stack, the Top 2026-11-28): the five-step cut would answer until ~176 s and stop at whatever came next, telling nothing. After walleye-osfact-judge-and-window-agree, the one run's outcomes are: the shell dead within seconds of the NFC open means the open's aftermath (research walleye-osfact-shell-and-nfc-share-what, #1462); the shell alive ~170 s, clear of the init's reboot, means the harness was the cause. Timeline: docs research/osfact/2026-11-28-stack-whole/timeline.md. | The author, 2026-11-28 (relayed by the Top): he looks at the osfact image only 'if that image has everything that we discovered working and made working'. Display first, then NFC and the modem (one agent at a time).
 
 Waits
 : lab-tools' install root for the osfact image (switch_root into the Alpine root with OpenRC and its getty; the stack research's chain), for the glass and login proof; the kernel side passed in run 4 (#1471: 13/13 modules, 0 SMMU faults, drm and fbcon)
@@ -15998,10 +15998,10 @@ Rank
 ### Try B-r5-smmu-id once from RAM: does the console pass 'Adding to iommu group 0' and the display stay clean (smmu_faults 0, rcg 0, dsi_110 0)?
 
 Status
-: in-progress
+: dropped
 
 Note
-: Coordinator 2026-11-28: the one display+NFC run (procedures/osfact-display-nfc-on-the-pixel-2.rs, same identity-list kernel) goes first and also reads the panel's sysfs link; if its panel-driver text is kept, this rerun is not needed and closes on that capture. | run 1 (research walleye-display-identity-client-list-run-1-clean-panel-sign-blind): SMMU-on passes, signs 0; stopped only at panel_bound (blind on a cmdline without dyndbg). Next: check 10 reads the panel from sysfs (driver bound), then the same one command again
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (whose word: the Top Coordinator's ruling of 2026-12-23 on that item, that items closed by inference are dropped, not done; research walleye-lab-inventory, group display-finished). The display with the SMMU on was witnessed on this image (research walleye-display-identity-client-list-run-1-witnessed) and the proven roots boot to a login with the SMMU on (research walleye-proven-2-root-run-28-author-witness-console-font-not-activated); run 1 stopped only at panel_bound. Not measured: a rerun of B-r5-smmu-id with panel_bound read from sysfs never ran. | Coordinator 2026-11-28: the one display+NFC run (procedures/osfact-display-nfc-on-the-pixel-2.rs, same identity-list kernel) goes first and also reads the panel's sysfs link; if its panel-driver text is kept, this rerun is not needed and closes on that capture. | run 1 (research walleye-display-identity-client-list-run-1-clean-panel-sign-blind): SMMU-on passes, signs 0; stopped only at panel_bound (blind on a cmdline without dyndbg). Next: check 10 reads the panel from sysfs (driver bound), then the same one command again
 
 Blocked by
 : walleye-osfact-image-display
@@ -16054,10 +16054,7 @@ Status
 : open
 
 Note
-: Follows the capture (walleye-display-smmu-panel-sign-from-sysfs) and the keeper rerun.
-
-Blocked by
-: walleye-display-identity-client-list-try
+: 2026-12-23 (walleye-builder, cleanup landing 2): kept, because the display-smmu-on procedure whose sign it judges stays. No longer blocked: item walleye-display-identity-client-list-try is dropped, and an SMMU-on run's panel-driver.txt is already on the lab (run 20261130-195140, research walleye-display-defconfig-image-run-2-display-boot-clean), which can be the captured text in place of the identity-client run the proof names. | Follows the capture (walleye-display-smmu-panel-sign-from-sysfs) and the keeper rerun.
 
 About
 : walleye-display-s6e3fa5
@@ -17006,10 +17003,11 @@ Rank
 ### Name the panel-series dtb's difference that keeps c994000.dsi deferring: a whole-tree diff against B-r5-smmu-id's dtb, which binds it on the same kernel (crossover run 6)
 
 Status
-: open
+: dropped
 
 Note
-: 2026-11-30 (builder): the host diff is done - research walleye-display-dsi-whole-tree-dtb-diff: the DSI host's whole dependency chain is equal in both dtbs by meaning, so the difference is not named; five groups differ elsewhere. Open until the bisect (item walleye-display-dsi-crossover-bisect-images, then keeper runs) names it and the topic is fixed to match.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (whose word: the Top Coordinator's ruling of 2026-12-23 on that item, that items closed by inference are dropped, not done; research walleye-lab-inventory, group display-finished). The cause was found by the crossover instead: the panel series' mdss_dsi0 symbol (research walleye-display-panel-series-xstub-binds), and the stubbed image passed (research walleye-display-panel-series-run-9-stubbed-dtb-clean). Not measured, against its proof's words: the whole-tree diff itself named no difference, no tag was reassembled for it. Why the earlier reads could not see it: research walleye-display-dsi-reverse-bisect-images-built (the normaliser drops __symbols__). | 
+2026-11-30 (builder): the host diff is done - research walleye-display-dsi-whole-tree-dtb-diff: the DSI host's whole dependency chain is equal in both dtbs by meaning, so the difference is not named; five groups differ elsewhere. Open until the bisect (item walleye-display-dsi-crossover-bisect-images, then keeper runs) names it and the topic is fixed to match.
 
 Blocked by
 : walleye-display-panel-series-boot
@@ -21384,7 +21382,10 @@ Status
 : open
 
 Note
-: Asked by surya's coordinator 2026-12-23: the lab machine has one disk, so surya's way back outlives nothing today. A keeper read only, over adb on stock Android: free space on /data (df), and whether anything of walleye's procedures wipes userdata (none of ours sends fastboot -w; a factory reset or -w would). Not decided yet: whether walleye's phone may hold another phone's files (the keeper's lease covers walleye's own) - the coordinator decides after the read, with the copy itself as a separate keeper item with its own go (sha256 read back, no private data, not published). A second disk on the lab machine may be the better home: money, the author's, through the Top.
+: Asked by surya's coordinator 2026-12-23: the lab machine has one disk, so surya's way back outlives nothing today. A keeper read only, over adb on stock Android: free space on /data (df), and whether anything of walleye's procedures wipes userdata (none of ours sends fastboot -w; a factory reset or -w would). Not decided yet: whether walleye's phone may hold another phone's files (the keeper's lease covers walleye's own) - the coordinator decides after the read, with the copy itself as a separate keeper item with its own go (sha256 read back, no private data, not published). A second disk on the lab machine may be the better home: money, the author's, through the Top. The Top 2026-12-23: no disk is bought for now; the Pixel is the only other medium, so go on with it if the read allows. Three questions: (1) room for about 8 GB on /data beside what walleye's runs need; (2) whether anything in walleye's plan wipes or formats userdata before surya's own system stands - from the records: walleye's step 2 and slot fall-back write system_a and boot_a only, its Debian root is planned on system_a, and no procedure sends fastboot -w or erases userdata (the coordinator's read; [flash]'s defaults speak of 'the image on userdata' for an A-only phone, not walleye's path); (3) whether Android keeps a file whole over its restarts. Go 1 for the keeper (read only, nothing copied, nothing set): over adb on stock Android, slot b as it is, df -h /data and du of /data/local/tmp; the phone is not rebooted for this item. Outcomes: (a) 8 GB or more free beside walleye's own use - the copy item is filed (encrypted, its sha256 read back from the phone, a row in both bases saying the copy lives there); (b) less than 8 GB - say how much, and the disk goes to the author with its price; (c) adb does not answer: stop, nothing judged. Question (3) is the copy item's own first step (write, restart, read the sum back).
+
+Waits
+: the walleye coordinator's decision (yes with the copy item filed, or no): the read is done, research walleye-userdata-read, outcome (a) 18.5 GiB free
 
 About
 : walleye-bootimage
@@ -21399,4 +21400,110 @@ Proof
 : a research row with /data's free space and what could wipe it, and a decision: yes (with the copy item filed) or no (with the reason)
 
 Rank
-: 14
+: 7
+
+
+<a id="walleye-profile-tests-ask-osfact"></a>
+### walleye's osfact profile tests (alpine, debian) become one Rust test that asks osfact's model instead of re-reading parts' text
+
+Status
+: open
+
+Note
+: Handed from docs 2026-12-23 (orchestration; opened there 2026-12-02 from research agents-route-around-the-model, decision 2026-12-02-ask-the-model-raise-the-gap). Still true: tests/host/osfact-alpine-profile.sh and osfact-debian-profile.sh read parts' text and pack (#2102 made them give --image on osfact 0.54.0). Waits like walleye-proven-image-asks-osfact-library on osfact's library being stable; take the two together.
+
+Waits
+: osfact's library declared stable (as walleye-proven-image-asks-osfact-library waits)
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: one Rust test asks osfact's model for the profile's parts and fails on a made-up broken part; tests/host/osfact-alpine-profile.sh and osfact-debian-profile.sh are gone
+
+Rank
+: 13
+
+
+<a id="walleye-shell-logic-to-rust"></a>
+### walleye's logic-in-shell (tests/host, tests/ci, build/, bin/) moves into Rust after the cleanup; no new shell logic is added (ideal-agent shell-logic in CI)
+
+Status
+: open
+
+Note
+: Handed from docs 2026-12-23 (orchestration; opened there 2026-12-02 from research agents-route-around-the-model, the author's word that day: 'after that que a refactor of all the shell cruft they made into proper way to do what they did'). Still true: the inventory (#2110) counts 9750 lines in 217 *.sh outside research/. After walleye-lab-cleanup removes the finished tries' shell, what is left moves to Rust where a Rust program already drives it (decision 2026-12-23-walleye-gadget-up-moves-to-rust-phone-reads-stay-glue: phone-side reads in the busybox ramdisk stay glue, marked); osfact's profile tests first (walleye-profile-tests-ask-osfact).
+
+Blocked by
+: walleye-lab-cleanup
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: ideal-agent shell-logic over walleye finds only phone-side shell, each marked; --since origin/main passes in CI
+
+Rank
+: 13
+
+
+<a id="walleye-modem-run-takes-the-card-expectation"></a>
+### The modem run takes the card expectation from its go (required or none), so a cardless run is not stopped by the tray check
+
+Status
+: open
+
+Note
+: After #2120 (decision 2026-12-23-walleye-modem-run-stops-on-an-empty-tray): check 1 stops every run on ABSENT, so the no-SIM proofs (network scan, signal) and the modem-radio runs would stop too. The go names the expectation, e.g. WALLEYE_MODEM_CARD=required|none: required - ABSENT stops as now; none - ABSENT goes on and the card reads are skipped, the tray read kept in the run's files. No default that guesses: a run without the word stops at check 1 naming the missing word.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: host tests: required+ABSENT stops, none+ABSENT goes on with no card read, the word missing stops naming it; the dry run lists the read first in both
+
+Rank
+: 8
+
+
+<a id="walleye-steps-shed-the-display-looks"></a>
+### The steps crate sheds the two display looks no procedure runs: Display, DisplayBoot and their Try variants
+
+Status
+: open
+
+Note
+: From the cleanup's landing 2 (walleye-lab-cleanup, 2026-12-23): the display-stripes and display-at-boot procedures went with image l7, but procedures/steps display.rs and display_boot.rs stayed whole, because display_delay, display_smmu and ramroot import display_boot, and display_boot imports display. Left behind as code nothing runs: the Display and DisplayBoot structs with their looks and what only they reach, and Try::Display and Try::DisplayBoot with their arms in Settings::read, read only through stand_in. What the delay bisect, the SMMU-on try and the login on the glass use of display_boot (the loop-done line and readers, the ok-line reader, the DRM class readers) stays; ask the language server for the rest. Take it with walleye-steps-shed-the-stage-2-kinds, after walleye-lab-cleanup's last group landing.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: no Try variant of settings.rs for the two display looks; cargo test, fmt and clippy of procedures/steps pass; bin/attended check passes; the dry run of modem-boot-on-the-pixel-2 passes
+
+Rank
+: 13

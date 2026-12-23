@@ -17,11 +17,10 @@
 //! | the named image boot's values | `[procedures.boot-image-on-the-pixel-2] read_wait`; the image is the environment variable `WALLEYE_BOOT_IMAGE`, one of `[kernels] test`, its `[images.NAME]` `path` and `sha256` |
 //! | the proven health run's values | `[procedures.proven-1-health-on-the-pixel-2]` `image` (its `[images.NAME]`: `path`, `sha256`, `self_reboot_window`), `read_wait`, `root_poll`, `root_slack` |
 //! | the slot fall-back's values | `[procedures.slot-fallback-on-the-pixel-2]` `image` (its `[images.NAME]`: `self_reboot_window`), `plan`, `start_wait`, `fallback_wait` |
-//! | the display try's values | `[images.l7]`, `[procedures.display-stripes-on-the-pixel-2] hold`, `module_pause` |
+//! | the two display looks' values | no table of `device.toml` since item walleye-lab-cleanup took the two looks out (their procedures, tables and image `l7`): `Try::Display` and `Try::DisplayBoot` are read only from [`Settings::stand_in`], by the tests of `display` and `display_boot`, which stay for what `display_delay`, `display_smmu` and `ramroot` import; item walleye-steps-shed-the-display-looks takes them out |
 //! | the UFS try's values | `[images.ufs-match]` (`path`, `sha256`), `[procedures.ufs-matched-image-on-the-pixel-2]` `dtb`, `kernel_tree`, `go_item`, `lun`, `load_mb`, `load_limit`, `luns`, `ramp_mb`, `devfreq` |
 //! | the install write's values | `[images.alpine-rootfs]` (`path`, `sha256`), `[procedures.install-rootfs-on-the-pixel-2]` `backup`, `stage_dir`, `by_name` |
 //! | the root boot's, the rw write's, the WDT0 read's and install stage 2's values | no table of `device.toml` since item walleye-lab-cleanup took the lab's own stage-2 root out (its images, procedures and tables): `Try::RootfsBoot`, `RwWrite` and `FlashBoot` are read only from [`Settings::stand_in`], by the tests of the steps the way back still uses (`rootfs_boot`, `flash_boot`, `android`, `reboot_tool`); item walleye-steps-shed-the-stage-2-kinds takes them out |
-//! | the display-at-boot try's values | `[images.b2]` (`path`, `sha256`), `[procedures.display-at-boot-on-the-pixel-2] modules, hold` |
 //! | the Alpine-in-RAM login try's values | `[procedures.alpine-login-on-the-glass-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `modules`, `identity`, `ssh_user`, `ssh_port` |
 //! | the display delay bisect's values | `[images.b-d5]` ... `[images.b-d50]` (or the images `image_prefix` names: `b-s` and delays 5 give `[images.b-s5]`) (`path`, `sha256`), `[procedures.display-delay-bisect-on-the-pixel-2] delays`, `image_prefix`, `modules` |
 
@@ -33,8 +32,6 @@ use std::process::Command;
 pub const TOUCH_PROCEDURE: &str = "touch events on z21";
 pub const TOUCH_GUIDED_PROCEDURE: &str = "touch guided on the Pixel 2";
 pub const PMIC_PROCEDURE: &str = "PMIC watchdog v1 on the Pixel 2";
-pub const DISPLAY_PROCEDURE: &str = "display stripes on the Pixel 2";
-pub const DISPLAY_BOOT_PROCEDURE: &str = "display at boot on the Pixel 2";
 pub const UFS_PROCEDURE: &str = "UFS matched image on the Pixel 2";
 pub const DISPLAY_DELAY_PROCEDURE: &str = "display delay bisect on the Pixel 2";
 pub const DISPLAY_SMMU_PROCEDURE: &str = "display smmu on on the Pixel 2";
@@ -267,20 +264,6 @@ impl Settings {
                 _ => proc(k).to_string(),
             },
         )
-    }
-
-    /// The display try's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_display() -> Settings {
-        Settings::read_linked(Try::Display, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
-    }
-
-    /// The display-at-boot try's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_display_boot() -> Settings {
-        Settings::read_linked(Try::DisplayBoot, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
     }
 
     /// The display delay bisect's settings, read from the device's `device.toml` (call after `procedure(...)`).
@@ -1258,8 +1241,6 @@ mod tests {
             (Try::BootImage, BOOT_IMAGE_PROCEDURE),
             (Try::ProvenHealth, PROVEN_HEALTH_PROCEDURE),
             (Try::SlotFallback, SLOT_FALLBACK_PROCEDURE),
-            (Try::Display, DISPLAY_PROCEDURE),
-            (Try::DisplayBoot, DISPLAY_BOOT_PROCEDURE),
             (Try::Ufs, UFS_PROCEDURE),
             (Try::DisplayDelay, DISPLAY_DELAY_PROCEDURE),
             (Try::DisplaySmmu, DISPLAY_SMMU_PROCEDURE),

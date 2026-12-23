@@ -57,9 +57,6 @@ source = "file:tests/fixtures/phone-text/power-supply-facts-ufs-root-20261125-04
 [scripts."charger-typed-selftest.sh"]
 unsourced = "a cable-out reading, a charger of another type and each probe fault were never printed by our phone: typed text, not known yet from a phone"
 
-[scripts."display-at-boot-init.sh"]
-source = "research:walleye-display-at-boot-b1-built"
-
 [scripts."display-delay-init.sh"]
 source = "research:walleye-display-delay-bisect-flips-at-25s"
 
