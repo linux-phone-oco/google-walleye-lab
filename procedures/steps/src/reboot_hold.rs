@@ -45,6 +45,7 @@ pub const INITS: &[(&str, &str)] = &[
     ("proven-4-lease", "build/initramfs-osfact-lease/init"),
     ("osfact-display-nfc", "build/initramfs-osfact-display/init"),
     ("modem-defconfig", "build/initramfs-slpi/init"),
+    ("modem-radio", "build/initramfs-slpi/init"),
 ];
 
 /// How an init names the lease's petter on its line (build/initramfs-osfact-lease/init).

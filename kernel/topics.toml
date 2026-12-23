@@ -128,6 +128,31 @@ branch = "topic/walleye-modem"
 for = "the modem: remoteproc_mss with the phone's firmware names, and the IPA node with its smp2p entries (the modem's net port)"
 state = "trying"
 
+# The modem list with the HTC radio item (item walleye-modem-htc-radio-smem): as ufs-off-modem-part, then topic/htc-radio-smem - the driver that writes shared memory item 134
+# from /chosen/radio on the bootloader's htc,htc_radio_smem node (the phone's dtbo adds it under soc). Built in by build/walleye.config (QCOM_HTC_RADIO_SMEM=y): it must be written before modem-up starts the modem.
+[lists.ufs-off-modem-radio]
+base = "v7.3"
+
+[[lists.ufs-off-modem-radio.entries]]
+branch = "topic/walleye-board"
+for = "the Pixel 2's board file and its binding compatible: first in every walleye list (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list)"
+state = "trying"
+
+[[lists.ufs-off-modem-radio.entries]]
+branch = "topic/pmic-wdt-wake-in-suspend"
+for = "the PMIC watchdog that keeps running through suspend"
+state = "trying"
+
+[[lists.ufs-off-modem-radio.entries]]
+branch = "topic/walleye-modem"
+for = "the modem: remoteproc_mss with the phone's firmware names, and the IPA node with its smp2p entries (the modem's net port)"
+state = "trying"
+
+[[lists.ufs-off-modem-radio.entries]]
+branch = "topic/htc-radio-smem"
+for = "the HTC radio shared memory item: what stock gives the modem as its radio description (whether its absence is why ours sits in factory-test is the run's to show)"
+state = "trying"
+
 # FROZEN lists: what the shipped images were built from (decision 2026-11-23-walleye-frozen-lists-reproduce-shipped-images).
 # They pin the watchdog topic at e123d3bff on an archive ref; the live lists above take the topic's tip and build the NEXT images.
 [lists.ufs-off-e123d3bff]

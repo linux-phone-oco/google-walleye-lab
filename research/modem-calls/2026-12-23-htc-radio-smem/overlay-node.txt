@@ -1,0 +1,4 @@
+# dtc of fdtoverlay(parts/dtb of [images.modem-defconfig] 38b60632, entry 3 of the control dtbo.img): the node the phone's overlay adds under soc@0
+1659:		htc_radio_smem {
+1660-			compatible = "htc,htc_radio_smem";
+1661-		};

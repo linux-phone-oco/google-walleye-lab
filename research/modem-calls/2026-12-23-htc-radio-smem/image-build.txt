@@ -1,0 +1,26 @@
+ok   the command line names no ufs
+ok   clock_gcc is the real gcc in the image dtb
+ok   a second swap gives the same bytes
+ok   the size is the control's (33554432)
+ok   header kernel load address is the control's
+ok   header ramdisk load address is the control's
+ok   header kernel tags load address is the control's
+ok   header page size is the control's
+ok   header os version is the control's
+ok   header os patch level is the control's
+ok   header boot image header version is the control's
+ok   the command line is the one meant
+ok   the kernel blob is Image.gz then the dtb, byte for byte
+ok   the ramdisk is the one given, byte for byte
+ok   the kernel blob ends before the ramdisk loads (headroom in bytes > 524288)
+ok   the AVB footer verifies
+ok   the UFS-off gate (build/ufs-gate.sh) passes the image
+ok   tests/host/dtb-modem-mss.sh passes the dtb
+ok   tests/host/dtb-modem-ipa.sh passes the dtb
+ok   tests/host/modem-ramdisk.sh passes the ramdisk
+ok   tests/host/overlay-collisions.sh on the dtb
+ok   tests/host/dtbo-overlay-merges.sh on the dtb
+ok   tests/host/overlay-clock-gcc.sh on the dtb
+ok   tests/host/adreno-smmu-disabled.sh on the dtb
+ok   tests/host/dtb-overlay-targets-stubbed.sh passes the dtb
+af5cbe0de7192598dddb1e6a62c3e44559f421b2a4e5a33fa0446b500a749b92  boot-modem.img
