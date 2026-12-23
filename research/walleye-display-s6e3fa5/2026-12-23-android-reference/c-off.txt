@@ -1,0 +1,21 @@
+2026-12-23T16:20:16+01:00
+Failed to write while dumping service display: Broken pipe
+  mWakefulness=Asleep
+  mScreenState=OFF
+led 0
+r 1 bat_uA 10742 bat_uV 4368152 usb_uA 46044
+r 2 bat_uA 9765 bat_uV 4367176 usb_uA 55253
+r 3 bat_uA 10742 bat_uV 4367664 usb_uA 170366
+r 4 bat_uA 10742 bat_uV 4367664 usb_uA 78276
+r 5 bat_uA 9765 bat_uV 4367908 usb_uA 78276
+r 6 bat_uA 9765 bat_uV 4366932 usb_uA 55253
+r 7 bat_uA 9765 bat_uV 4367176 usb_uA 59858
+r 8 bat_uA 9765 bat_uV 4367908 usb_uA 174970
+r 9 bat_uA 9765 bat_uV 4367908 usb_uA 82880
+r 10 bat_uA 10742 bat_uV 4367664 usb_uA 82880
+panel_reg: 0x0a: rc=0
+  mWakefulness=Asleep
+[25079.071668] mdss-dsi-clk:[mdss_dsi_clk_req_state] Failed to adjust clock state rc = -110
+[25079.071678] mdss_dsi_clk_ctrl: failed set clk state, rc = -110
+[25079.269941] mdss_dsi_cmds_rx: failed to tx max_pkt_size
+[25079.352673] binder: 11252:11252 ioctl 40046210 7fe891cf74 returned -22
