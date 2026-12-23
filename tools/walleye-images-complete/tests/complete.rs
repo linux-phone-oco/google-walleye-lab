@@ -219,7 +219,7 @@ fn an_image_a_procedure_or_a_recipe_names_needs_no_row() {
         &real_outside(),
         &scratch("absent-d").join("none"),
     );
-    // slpi is booted by [procedures.slpi-boot-on-the-pixel-2] image = "slpi"; l6 is [images.l7.recipe]'s control
+    // slpi is booted by [procedures.slpi-boot-on-the-pixel-2] image = "slpi"; l6 is [images.b1.recipe]'s control
     assert!(line_of(&out, "slpi", "named by [procedures.").starts_with("pass "));
     assert!(line_of(&out, "l6", "named by [images.").starts_with("pass "));
 }

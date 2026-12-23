@@ -1,9 +1,9 @@
 //! The display try's steps (item walleye-attend-program-display; decision 2026-11-19-walleye-attended-tries-one-command):
 //! L6 once from memory, the display modules loaded in the order of the ramdisk's /display-modules.list over the
 //! mainline shell, the connector and the panel read, the stripe drawer started detached and POLLED until it has
-//! drawn and until it has ended. Each method is one step of procedures/display-stripes-on-the-pixel-2.rs, returns
-//! what that step runs and fails with what it saw. Nothing is written to the phone's storage; the run's last step releases
-//! /tmp/hold, and the ramdisk's init then restarts the phone by itself (the watching parent is the way back if it does not).
+//! drawn and until it has ended. Each method was one step of the stripes look's procedure, which item
+//! walleye-lab-cleanup took out with its image l7; no entry file runs them now. The module stays because `display_boot`
+//! imports it, and `display_delay`, `display_smmu` and `ramroot` import that one (item walleye-steps-shed-the-display-looks).
 
 use crate::display_boot::{console_lines, console_mode_is, console_went_graphics_and_back};
 use crate::lab::Lab;
@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 type Done = Result<(), String>;
 
-/// The test kernel (its `[images.NAME]` and `[kernels] test` entry) the look boots: steps::phone_ready names it.
+/// The image the stripes look booted: the name its `[images.NAME]` table had (out of device.toml since item walleye-lab-cleanup; the tests' stand-in still names it).
 pub const KERNEL: &str = "l7";
 
 /// The drawer's log and the file that keeps the ramdisk's init from restarting the phone while the drawer works.

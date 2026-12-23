@@ -371,7 +371,7 @@ sha256 = "8d00ca7e86378418c2f9ac5beff37a927f3571504d95ecab0e436707d9420fe7"
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "l7", "b2", "b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "b2","b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -610,14 +610,6 @@ sha256 = "fe9e0cce681a3956b9c80955b0cb6447494793ef42b4eee453d31fbce52ec4c4"
 path = "images-display-stripes/boot-l6.img"
 sha256 = "8ca3af879b4c9d87ff98f8d269282557131ca8eef5d39bc42d5a97eb5e587bad"   # the late-probe kernel, display drivers as modules, the full display dtb, /bin/walleye-stripes
 
-[images.l7]
-path = "images-display-l7/boot-l7.img"
-sha256 = "643d1f83c6aea4ecb2d08e95aebc7fb2694d86c5c021e8463dc902eff5b9e711"   # L6 with /bin/walleye-stripes replaced by B2's drawer (KDSETMODE KD_GRAPHICS while held, KD_TEXT after, also after a failed draw): the author's look on the known-good load order (item walleye-display-look-l7)
-
-[images.l7.recipe]
-control = "l6"
-ramdisk = "13142772d362a042caa8e862d3329f05bb69eed49ee8b028b7b9498772768a81"   # the B2 drawer as /bin/walleye-stripes; kernel, dtb, header and cmdline are l6s (unpacked: equal in l6, l7, b1, b2)
-
 [images.b1]
 path = "images-display-at-boot/boot-b1.img"
 sha256 = "57ab1b69de78a304e0fba1b2576a1781de2b9cbc41a02c2d73b5328c67b8ebd7"   # L5's kernel and dtb, init-display as /init: the init loads the 13 display modules itself (item walleye-display-at-boot)
@@ -693,14 +685,6 @@ panel_max_y = 1919                  # the largest y the touch reports - the glas
 [procedures.pmic-watchdog-v1-on-the-pixel-2]
 stay = 180                          # seconds Android must stay up after the clean reboot with no restart (the test's PASS: three minutes)
 bite_wait = 150                     # seconds to see the phone restart by itself after the bite is armed (20 s timeout)
-
-[procedures.display-stripes-on-the-pixel-2]
-hold = 60                           # seconds the drawer holds the four stripes on the glass (the author looks for this long)
-module_pause = 5                    # seconds between two display modules' loads (the shell is asked if it lives after each)
-
-[procedures.display-at-boot-on-the-pixel-2]
-modules = 13                        # the display modules the init loads by itself, each said "walleye-display: ok" in the kernel log (the ramdisk's /display-modules.list has this many lines)
-hold = 60                           # seconds the drawer holds the four stripes on the glass after the first look (the second look is for this long)
 
 [images.ufs-match]
 path = "NOT-TO-BOOT-ufs-on-images-ufs-match2/NOT-TO-BOOT-ufs-on-ufs-match.img"

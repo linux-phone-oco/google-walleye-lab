@@ -13546,3 +13546,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-23-lab-inventory/
+
+
+<a id="walleye-userdata-read"></a>
+### walleye-userdata-read
+
+Date
+: 2026-12-23
+
+Brief
+: Pixel 2 /data: 18.5 GiB free of 51 G (64% used), /data/local/tmp empty; nothing in the lab wipes userdata; outcome (a), 8 GB fits - measured over adb, read only
+
+Question
+: Could the Pixel 2's userdata hold a second copy of surya's way back (about 8 GB) beside walleye's own use, and what could wipe it?
+
+Found
+: Run 48, go 1 of item walleye-userdata-holds-surya-way-back, read only over adb on stock Android slot b (boot completed), nothing copied, nothing set, no reboot; capture.txt in the material folder. Measured: df -k /data: /dev/block/sda45, ext4, 53671844 KiB, 34107672 used, 19416716 available (18.5 GiB, 64% used); du -sk /data/local/tmp: 4 KiB, the folder empty. So 8 GB leaves about 10.5 GiB free: outcome (a). What the 33 G in use is was not read (Android's own data, private). Measured: ro.crypto.state encrypted, type file - /data is file-encrypted. Inferred from that, not measured: a file under /data/local/tmp is in device-encrypted storage, readable after a boot without the screen unlocked, and its key lives in this phone only - a factory reset, fastboot -w, or erase/format of userdata loses it for good; so does a re-lock or unlock of the bootloader (it wipes userdata). What could wipe it in our lab, measured by a search of bin, procedures, tests, tools, provision and device.toml for fastboot -w, erase/format/flash userdata, wipe: no hit; device.toml names userdata once, in a comment on an A-only phone's flash, not walleye's path. Not known yet: whether a file stays whole over Android's restarts (question 3, the copy item's own first step); whether a mainline root from RAM ever mounts sda45 (no part or rootfs file names it).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-userdata-read/2026-12-23/
