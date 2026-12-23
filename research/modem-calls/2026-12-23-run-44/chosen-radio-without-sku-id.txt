@@ -1,0 +1,11 @@
+---chosen-radio
+/proc/device-tree/chosen/radio/htc_rom_ver 31 2e 30 32 2e 30 2e 31 30 30 00 00 00 00 00 00
+/proc/device-tree/chosen/radio/htc_smem_app_run_mode 00 00 00 00
+/proc/device-tree/chosen/radio/htc_smem_factory_reset 00 00 00 00
+/proc/device-tree/chosen/radio/htc_smem_pid 00 00 01 bc
+/proc/device-tree/chosen/radio/htc_smem_radio_dbg_flag 00 00 00 00
+/proc/device-tree/chosen/radio/name 72 61 64 69 6f 00
+---chosen
+[0;0mbootargs[m            [0;0mlinux,initrd-end[m    [0;0mname[m
+[0;0mkaslr-seed[m          [0;0mlinux,initrd-start[m  [1;34mradio[m
+---end

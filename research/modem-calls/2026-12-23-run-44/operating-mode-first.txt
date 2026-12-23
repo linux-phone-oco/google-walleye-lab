@@ -1,0 +1,5 @@
+---operating-mode
+at 84.32
+[qrtr://0] Operating mode retrieved:
+        Mode: 'factory-test'
+        HW restricted: 'no'
