@@ -1766,13 +1766,13 @@ Proof
 : modem-operating-mode
 
 Run
-: modem-run-44-our-radio
+: modem-run-45-radio-item
 
 Proven on
-: modem image f59a6fbf (kernel int/walleye/ufs-off-modem-part/v7.3/1)
+: modem image af5cbe0d (kernel int/walleye/ufs-off-modem-radio/v7.3/1)
 
 Notes
-: run modem-boot-20261223-052122: the modem stays up but its operating mode is factory-test at 84 s and 120 s, bands none, no SIM in slot 1 - it cannot register; RAM-booted test image
+: run modem-boot-20261223-072408: with the HTC radio item written the modem leaves factory-test and lists its bands, but its operating mode is shutting-down at 84 s and 120 s, no SIM in slot 1 - it cannot register; RAM-booted test image
 
 Updated
 : 2026-12-23

@@ -15301,3 +15301,84 @@ Considered
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-pin-asked-of-the-installer"></a>
+### walleye-builder: the osfact pin is asked of the installer
+
+Entry date
+: 2026-12-23
+
+Done
+: bin/install-osfact.sh takes the verb pin (prints the pinned number, installs nothing; another argument is refused); four host tests ask it instead of sed; tests/ci/install-osfact.sh proves it; the install-from-android test run on the lab host with osfact 0.48.0 and three known cases (proof.txt).
+
+Considered
+: Asking rhizoid for the pin, as the item's first next step says.
+
+Rejected
+: rhizoid: its osfact edge to this lab is held, it lists no such pin. A leftover branch builder/walleye-item (one unlanded commit of 2026-11-23, be8cae8d) was left as found.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-htc-radio-item-image"></a>
+### walleye-builder: the HTC radio item's driver and its modem image
+
+Entry date
+: 2026-12-23
+
+Done
+: Clean-room driver on topic/htc-radio-smem (spec by a researcher from stock's source), docs upstream item htc-radio-smem (#1460), list ufs-off-modem-radio, tag published, image modem-radio af5cbe0d built with every check, declared as a test image; the try queued for the keeper.
+
+Considered
+: A health check for the driver's dmesg line; a host test for the overlay's node.
+
+Rejected
+: Both for now: the first has no captured phone text to be tested on, the second would be new shell logic (measured once by hand instead: overlay-node.txt).
+
+About
+: modem-calls
+
+---
+
+
+<a id="2026-12-23-0735-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 45, item walleye-modem-htc-radio-smem under go 1, used by run 45 (ended 2026-12-23T07:29:34+01:00): bin/attended run modem-boot-on-the-pixel-2 once with WALLEYE_BOOT_IMAGE=modem-radio, image af5cbe0d hashed before the boot, RAM boot only, nothing flashed, 28 of 28 pass - research modem-run-45-radio-item. The radio item is written (dmesg 1.04 s); the modem leaves factory-test: mode shutting-down at 84 s and 120 s, bands now listed; modem-operating-mode fails. No letter of go 1 fits (not a, not b); the item stays open; step modem-registered claimed failing by modem-operating-mode. Phone now: Android slot b, stock kept, adb device, battery 100; card, boot chain and both slots' flags equal before and after. Suite not read: no login. Nothing of the keeper's left running.
+
+Considered
+: next: the coordinator's - place run 45's result: what 'shutting-down' means on this modem with no SIM in slot 1 (research, or a read on stock), before any mode is set. Ready for a keeper: walleye-root-dnsmasq-serves-a-lease (rides the next root run), walleye-slot-fallback-run-on-the-packed-plan (rank 20). Surya sat in fastboot on port 3-2 at the start.
+
+About
+: modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-modem-tools-host-tests-no"></a>
+### walleye-builder: the modem tools' host tests no longer race
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-rmtfs-check-text-file-busy: the rmtfs check's stand-in is copied into place by cp (13 of 50 runs failed with 'Text file busy' before, 0 of 50 after); walleye-modem-logs-whole's probe counts a program as running only if it still runs 250 ms after its ready was read, with a test that failed first (a false pass of the tool), and its complaining stand-in is compiled like the others. The picking query's first row, walleye-modem-and-gadget-checks-grow-in-shell, was left: its next step is the lane's word on which pieces move to Rust.
+
+Considered
+: One lock held by every test that writes or forks; writing every stand-in once before any test; a retry on ETXTBSY in the tool.
+
+Rejected
+: The lock: every test, the --help one too, must remember to take it. Writing once before the tests: the same. A retry in the tool: the phone's and the host check's real run has no such race, so the tool would carry the test's fault. Closing the probe's race for good by changing the C probe linked into the daemons: not for a test's sake.
+
+About
+: modem-calls

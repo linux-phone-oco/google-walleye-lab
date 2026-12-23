@@ -14,6 +14,11 @@ const WAIT: Duration = Duration::from_millis(3000);
 const QUIET_MAIN: &str = "#include <unistd.h>\nint main(void) { for (;;) pause(); }\n";
 /// A program that says all three lines and ends: its file is whole, but it is not a running daemon.
 const SAYS_AND_ENDS: &str = "#include <stdio.h>\nint main(void) { puts(\"stdout-probe: line 1\"); puts(\"stdout-probe: line 2\"); puts(\"stdout-probe: ready\"); return 0; }\n";
+/// The same lines past stdio, then 50 ms more before its end: at `ready` it still runs, a daemon it is not.
+const SAYS_LINGERS_AND_ENDS: &str = "#include <unistd.h>\nint main(void) { if (write(1, \"stdout-probe: line 1\\nstdout-probe: line 2\\nstdout-probe: ready\\n\", 62) < 0) return 1; usleep(50000); return 0; }\n";
+/// A program that cannot do its work: one line to stderr and status 3, as an emulator without its file.
+const COMPLAINS: &str =
+    "#include <stdio.h>\nint main(void) { fputs(\"no such emulator\\n\", stderr); return 3; }\n";
 /// What musl does with a file's stdout, made by hand on any C library: the first line out at once, the
 /// second held in the buffer, then the probe's ready past stdio and its wait.
 const FIRST_LINE_ONLY: &str = "#include <stdio.h>\n#include <unistd.h>\nint main(void) { static char b[4096]; setvbuf(stdout, b, _IOFBF, sizeof b); puts(\"stdout-probe: line 1\"); fflush(stdout); puts(\"stdout-probe: line 2\"); if (write(1, \"stdout-probe: ready\\n\", 20) < 0) return 1; for (;;) pause(); }\n";
@@ -148,15 +153,27 @@ fn lines_left_by_a_program_that_ended_are_not_a_running_daemons() {
     }
 }
 
+/// The fault of #2053's CI run: the probe read `ready` while the program was still on its way out and
+/// called it running. A program is running only if it still is a settle after its `ready`.
+#[test]
+fn a_program_still_ending_when_its_ready_is_read_is_not_a_running_daemon() {
+    let program = built("says-lingers-and-ends", SAYS_LINGERS_AND_ENDS, false);
+    let reading = probe(&program, None, Mode::LineBuffered, WAIT).expect("the program ran");
+    assert_eq!(
+        judge(Mode::LineBuffered, &reading),
+        (
+            false,
+            "both probe lines in the file after it had ended, the probe at its wait".into()
+        )
+    );
+}
+
+/// Built by the compiler like the others, never a script this test writes and runs: a file a test's thread
+/// holds open for writing while another forks is refused as 'Text file busy' (tools/walleye-rmtfs-fsg-oem).
 #[test]
 fn a_program_that_cannot_start_says_why_in_the_fail_line() {
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("complains");
-    std::fs::create_dir_all(&dir).expect("the test's folder");
-    let script = dir.join("program");
-    std::fs::write(&script, "#!/bin/sh\necho 'no such emulator' >&2\nexit 3\n").expect("written");
-    let made = Command::new("chmod").arg("755").arg(&script).status();
-    assert!(made.expect("chmod ran").success());
-    let reading = probe(&script, None, Mode::LineBuffered, WAIT).expect("the program ran");
+    let program = built("complains", COMPLAINS, false);
+    let reading = probe(&program, None, Mode::LineBuffered, WAIT).expect("the program ran");
     assert_eq!(
         judge(Mode::LineBuffered, &reading),
         (

@@ -6429,3 +6429,112 @@ Scope
 
 Tracked by
 : walleye-modem-mode-and-radio-read
+
+
+<a id="2026-12-23-osfact-pin-asked-of-the-installer"></a>
+### 2026-12-23-osfact-pin-asked-of-the-installer
+
+Date
+: 2026-12-23
+
+Brief
+: osfact's pin is asked of bin/install-osfact.sh (verb pin); no test reads its version line as text
+
+Decision
+: A host test that needs the pinned osfact release runs: env -u OSFACT_VERSION sh bin/install-osfact.sh pin. The version line stays as rhizoid's edge matches it.
+
+Why
+: Patrol's sign of 2026-12-23 (look-around-first, Ask the model): four tests re-derived the pin by sed. The installer is the pin's reader (docs decision 2026-11-23-pins-stay-with-their-readers) and can answer with or without a rhizoid edge.
+
+Rejected
+: Asking rhizoid (rhizoid bump): its osfact edge to this lab is held since 2026-12-22, so it lists no such pin today, and a host test would need docs' graph beside the lab. Reading the version out of the path the installer prints: text again, and it installs. bin/install-bringup.sh gets no pin verb here: nothing reads its line by text.
+
+About
+: walleye-bootimage
+
+Research
+: pin-asked-of-installer
+
+Tracked by
+: walleye-install-test-reads-the-pin-by-sed
+
+
+<a id="2026-12-23-walleye-htc-radio-item-by-a-built-in-driver"></a>
+### 2026-12-23-walleye-htc-radio-item-by-a-built-in-driver
+
+Date
+: 2026-12-23
+
+Brief
+: The HTC radio item is written by a small built-in driver on the bootloader's htc,htc_radio_smem node, in an image of its own (modem-radio) beside modem-defconfig
+
+Decision
+: topic/htc-radio-smem: a platform driver in drivers/soc/qcom bound to the node the phone's dtbo adds, allocating item 134 for any host and filling it from /chosen/radio; QCOM_HTC_RADIO_SMEM=y in build/walleye.config; list ufs-off-modem-radio; image [images.modem-radio], run with WALLEYE_BOOT_IMAGE=modem-radio. [images.modem-defconfig] and the procedure tables stay as they are until a run shows which image the modem work goes on with.
+
+Why
+: Stock does it this way and the node is already on our live tree; mainline's other SMEM writers are platform drivers of the same shape; built in, the item is there before modem-up starts the modem, with no module order to keep. A second image keeps run 44's image as the control: one change between the two.
+
+Rejected
+: Writing from qcom_q6v5_mss's start path: vendor data in a generic driver, a larger change, for an order the init already gives. A node of our own in the board dts: the bootloader's node is there, a second one would probe twice. A module: it would have to load before modem-up, one more thing a run could get wrong. Replacing modem-defconfig's bytes: the control would be gone. No new check in tests/health/base/modem-up.sh for the dmesg line: no phone has printed it yet, and a check is tested on captured text; the run's dmesg is read by the keeper and the line becomes a fixture then.
+
+About
+: modem-calls
+
+Research
+: htc-radio-smem-built
+
+Tracked by
+: walleye-modem-htc-radio-smem
+
+
+<a id="2026-12-23-walleye-radio-item-moves-the-modem-out-of-factory-test"></a>
+### 2026-12-23-walleye-radio-item-moves-the-modem-out-of-factory-test
+
+Date
+: 2026-12-23
+
+Brief
+: Run 45 between outcomes (a) and (b): the HTC radio item moves the modem out of factory-test (bands listed), and it reads 'shutting-down'; the item is done, the mode is the next read
+
+Decision
+: walleye-modem-htc-radio-smem is done: its proof's aim, the modem out of factory-test, is met; the item is written at 1.04 s and the bands are now listed (GSM, WCDMA, LTE 1..66; run 44: none). The causation stays inferred: beside the item the image changed by clang 23.1.7 and today's walleye.config. modem-operating-mode still fails, now on 'shutting-down' (HW restricted no) at 84 s and 120 s; what that mode means with no SIM in slot 1 and nothing set goes to a research item before any setting is tried. The upstream item htc-radio-smem is reworded from run 45 before any sending: the driver moves the modem out of factory-test, not 'stays in factory test without the item' alone.
+
+Why
+: Run 45 (#2072): 28 of 28, image af5cbe0d hashed, RAM only; no DOG_HB, 62 QRTR services, ModemManager failed sim-missing. The go named (a) for online or low-power and (b) for factory-test; the modem landed on neither, so the coordinator places it.
+
+Rejected
+: Calling it (b) and closing the SMEM lead: the mode did change and the bands appeared, which the item's absence never showed. Asking for online with qmicli now: a guess before the mode is read.
+
+About
+: modem-calls
+
+Research
+: modem-run-45-radio-item
+
+
+<a id="2026-12-23-walleye-modem-mode-is-ours-to-set"></a>
+### 2026-12-23-walleye-modem-mode-is-ours-to-set
+
+Date
+: 2026-12-23
+
+Brief
+: 'shutting-down' is where the modem waits for a client; the next phone step sets low-power, then online, once, with the refusals named beforehand; the check's wanted modes stand
+
+Decision
+: The mode is ours to set, as the RIL sets it on Android. Next phone step, one RAM boot of the modem image with a set step added to the modem run after its first read: (1) qmicli --dms-set-operating-mode=low-power, read the mode; (2) qmicli --dms-set-operating-mode=online, read the mode, the serving system and the signal; each answer kept whole. Outcomes: (a) both accepted, mode online - modem-operating-mode passes; next a SIM in slot 1 and ModemManager's enable. (b) low-power accepted, online refused (DeviceNotReady, InvalidTransition, Internal or another, the word kept) - the check passes on low-power; next a read of what online waits on (FCC auth, the card, stock's order). (c) low-power refused - the word kept, online still asked once; accepted is (a) with that note. (d) both refused - mode 5 is not left by DMS from here; next the stock read and Android's order. The modem down or a DOG_HB after a set ends the run as its own outcome (e). Before the boot, on stock Android, read only: dumpsys telephony.registry's service state and the airplane setting, so stock's radio state with no SIM is known. modem-operating-mode's wanted modes stand: online or low-power is a modem a client has taken up; shutting-down fails until our side does, and that fail now names our missing step, not a fault of the modem. ModemManager moves to a version that reads mode 5 (31cbf9c1 or later): a build item, not a gate for the run.
+
+Why
+: Research modem-shutting-down-read: ModemManager read mode 5 at 59.05 s, before any other client, and no Set was sent in run 45 (measured); ModemManager never enables a failed modem and no libqmi tool sets a mode unasked (source); qcril sets the mode at boot and reads 5 as radio off; msm8953, msm8916 and sdm845 phones under mainline show the same mode at start. Low-power first: it keeps the radio off, passes the check by itself, and tells whether mode 5 can be left at all before online's own unknowns (no SIM, FCC auth) are mixed in.
+
+Rejected
+: Online alone, at once: one refusal would not say whether mode 5 or online is the trouble. Waiting for a SIM so ModemManager enables it: needs hands, and 1.24.2 cannot read mode 5, so two unknowns in one try. Passing the check on shutting-down: it is radio off with no client, not a modem in use, and SIM reads may fail in it (Fairphone 3+). Reading stock's mode with a QMI client on Android: needs root on stock, which the reference does not have; dumpsys gives the radio state without it. FCC auth before any refusal: a guess.
+
+About
+: modem-calls
+
+Research
+: modem-shutting-down-read
+
+Tracked by
+: walleye-modem-set-mode-run

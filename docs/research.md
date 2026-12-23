@@ -13206,3 +13206,97 @@ About
 
 Material
 : research/modem-calls/2026-12-23-run-44/
+
+
+<a id="pin-asked-of-installer"></a>
+### pin-asked-of-installer
+
+Date
+: 2026-12-23
+
+Brief
+: sh bin/install-osfact.sh pin prints the pinned osfact and installs nothing; the four host tests that read the version line by sed ask it; rhizoid lists no osfact pin while its edge is held
+
+Question
+: Which tool can be asked osfact's pin in this lab, so no host test reads bin/install-osfact.sh's version line as text?
+
+Found
+: rhizoid bump on docs main's rhizoid.graph.toml lists no osfact pin for google-walleye-lab: the [[tool]] edge is a comment since 2026-12-22 (held while osfact is redesigned). The installer is the pin's reader, so it answers: the verb pin prints the number of its version line (or OSFACT_VERSION when set) and exits before any download; any other argument is refused (exit 2). tests/host/osfact-install-from-android.sh and proven-1/2/3-image.sh ask it with OSFACT_VERSION unset. tests/ci/install-osfact.sh proves the verb on its stand-in release, failing before it was there. On the lab host with the pinned osfact 0.48.0 the install-from-android test passes (the capture printed by 0.46.0 still equals the dry run), fails on a copy pinning 0.0.0, ignores OSFACT_VERSION=0.0.0, and fails on an installer that answers nothing: proof.txt. proven-1/2/3 were only syntax-checked (sh -n), not run.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-12-23-pin-asked-of-the-installer/
+
+
+<a id="htc-radio-smem-built"></a>
+### htc-radio-smem-built
+
+Date
+: 2026-12-23
+
+Brief
+: Modem image af5cbe0d built with a clean-room driver that writes SMEM item 134 from /chosen/radio (topic/htc-radio-smem, built in); nothing run on the phone yet
+
+Question
+: Item walleye-modem-htc-radio-smem: what does stock write for the modem from /chosen/radio, how does mainline write such an item, has anyone done it, and is there an image that does it?
+
+Found
+: BUILT on the lab host, nothing on the phone. SPEC (spec.md, by a read-only researcher from stock's source; the driver's author did not open it): item 134 (vendor 0), 2048 bytes, any host (global partition), little-endian: version 0x20170119, size 2048, pid, app run mode, rom version (16 bytes), sku id (48 bytes), factory reset, flag, rest zero - the six values of /chosen/radio, which run 44 read equal to stock's. Stock binds a built-in driver to an empty soc node htc,htc_radio_smem. MAINLINE v7.3: qcom_smem_alloc(QCOM_SMEM_HOST_ANY, 134, 2048) lands where stock puts it; the writers (smsm, smp2p, glink-smem, ipa) allocate, accept -EEXIST, get, check the size. PRIOR ART: none found on GitHub (vendor copies only) or in the msm8998/sdm845 mainline forks; lore, the pmOS wiki and pmaports NOT searched (bot check). DRIVER: linux-phone-oco/linux topic/htc-radio-smem 20ac475908fb on v7.3 (binding + drivers/soc/qcom/htc_radio_smem.c, QCOM_HTC_RADIO_SMEM; docs upstream item htc-radio-smem): a missing property is zero, no /chosen/radio writes nothing, one dmesg line when written. W=1 clean, checkpatch --strict clean but its MAINTAINERS note; dt_binding_check NOT run (no dtschema). THE NODE: the phone's own dtbo (entry 3) merged on the host into the modem image's dtb adds htc_radio_smem under soc@0 (overlay-node.txt); on the phone seen as a platform device on z21, not read on a modem run. IMAGE [images.modem-radio] af5cbe0de7192598dddb1e6a62c3e44559f421b2a4e5a33fa0446b500a749b92: tag int/walleye/ufs-off-modem-radio/v7.3/1 (d0856a950106, published and read back), kernel 7.3.0-00015-gd0856a950106 a8a4d432 with QCOM_HTC_RADIO_SMEM=y (in System.map and modules.builtin), dtb 38b60632 unchanged (the tags differ in no file under arch/), ramdisk cc9ef94d with this kernel's three modules, firmware tar 9073e47e unchanged; build-modem-ramdisk.sh 40 ok, build-modem-image.sh 25 ok, lpoco bringup image check 12 ok; procedures/steps tests 742 pass. NOT KNOWN YET: that it boots, that the item is written, that the modem leaves factory-test.
+
+Sources
+: htc-radio-smem-wahoo
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-23-htc-radio-smem/
+
+
+<a id="modem-run-45-radio-item"></a>
+### modem-run-45-radio-item
+
+Date
+: 2026-12-23
+
+Brief
+: Run 45, image af5cbe0d: the HTC radio item is written; the modem leaves factory-test for 'shutting-down' at 84 s and 120 s and now lists its bands - no outcome letter of go 1 fits
+
+Question
+: With SMEM item 134 written from /chosen/radio before the modem starts (image modem-radio af5cbe0d), does the modem leave factory-test? (item walleye-modem-htc-radio-smem, go 1, used by run 45)
+
+Found
+: Keeper run 45, bin/attended run modem-boot-on-the-pixel-2 with WALLEYE_BOOT_IMAGE=modem-radio, once, 2026-12-23 07:24-07:29 CET, run folder modem-boot-20261223-072408; image sha256 af5cbe0d...9b92 hashed before the boot, fastboot boot from RAM, nothing flashed; 28 of 28 steps pass; surya idle in fastboot on port 3-2 throughout the start (lsusb, fastboot devices). Measured: dmesg at 1.043 s 'htc-radio-smem soc@0:htc_radio_smem: radio item written: pid 0x1bc, run mode 0'; modem up at 24.29 s, running at 120 s, no DOG_HB, no failure line, 62 QRTR services, every daemon runs; DMS operating mode 'shutting-down', HW restricted 'no', at 84.40 s and at 120.30 s (run 44, without the item: 'factory-test' both times); band capabilities answered with GSM, WCDMA and LTE bands 1..41 and 66 (run 44: 'none'); ModemManager lists the modem, state failed, sim-missing, bands and modes 2g/3g/4g now listed; slot 1 active with no card, slot 2 inactive; /chosen/radio byte-equal to run 44's read. The check modem-operating-mode fails (wanted online or low-power). Way back: fastboot reboot, Android after 31 s; card (6 disks, system_a), boot chain and both slots' flags equal before and after. Read: the item changes the modem's state - it leaves factory-test and reports its bands - so the item mattered (inferred: the image also differs from run 44's by compiler clang 23.1.7 and walleye.config, not ruled out). Not known yet: why the mode reads 'shutting-down' and stays so (no SIM in slot 1, something else stock sets, or a mode stock's RIL then sets online) - nothing was set by the run. Outcome: none of go 1's letters - not (a), the mode is not online or low-power; not (b), it did not stay factory-test.
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-23-run-45/
+
+
+<a id="modem-shutting-down-read"></a>
+### modem-shutting-down-read
+
+Date
+: 2026-12-23
+
+Brief
+: 'shutting-down' is the modem's own radio-off mode before any client sets one: ModemManager read it at 59 s and nothing set a mode; Android's RIL sets it, ours does not yet
+
+Question
+: What does the modem's 'shutting-down' operating mode mean on walleye with the radio item written and no SIM in slot 1, who set it, and what moves it to online or low-power? (item walleye-modem-shutting-down-read; read only, nothing on the phone)
+
+Found
+: Measured, from run 45's own folder (modem-boot-20261223-072408, daemon-logs.txt): ModemManager 1.24.2 asked the mode at 59.05 s, the first ask of the boot, and logged 'couldn't load power state: Unhandled power state: shutting-down (5)' at 59.07 s - 25 s before qmicli's first read; of the 24 QMI message names in the log none is a Set (two Get Operating Mode); so the mode was the modem's own when first asked, and no client of ours set it. Read from source (libqmi 1cad4859, ModemManager 2c0ecd73): mode 5 is 'Device is in the process of shutting down'; nothing in libqmi, qmi-proxy or qmicli sets a mode unasked; ModemManager only loads the state in initialization, sends online only when enabling, refuses to enable a failed (sim-missing) modem, and never sends shutting-down, so sim-missing did not cause the mode - it only kept ModemManager from leaving it. 1.24.2 cannot read mode 5 at all; main reads it as power state off since MR 1448 (31cbf9c1, 2026-05-12, found on a OnePlus 6T under postmarketOS). Others: the same line on a Samsung A5 2015 (msm8916, issue 583); a Fairphone 3+ (msm8953) reports shutting_down on every cold boot until a client sets online, SIM reads failing meanwhile. Android, as observed in a public copy of qcril: radio power off asks DMS for mode 5, modes 1, 3, 4 and 5 read back as radio off and factory-test as radio unavailable, and telephony sends radio off at bootup, then on - the RIL is what moves the mode. Inferred, not stated by Qualcomm publicly: mode 5 is the modem's resting power-off mode before a client sets one; that online or low-power is accepted from it (the refusals others met - DeviceNotReady, InvalidTransition - were all from offline: Fairphone 4, sm8450, UZ801). Not known yet: what stock Android's mode reads on this phone with no SIM (not read: no QMI client on stock; its radio power state can be read with dumpsys); whether this modem takes a set from mode 5; whether it goes online with no SIM; whether 1.24.2's enable sends online when it cannot load the state (its set-power step falls back to the cached state); HTC's run-mode meaning; no report of mode 5 on another msm8998 phone was found. Two modes were confused before: factory-test (runs 42, 44) was a fault of ours, the missing radio item; shutting-down is the place a healthy modem waits.
+
+Sources
+: libqmi-dms-operating-mode,mm-qmi-power-state,mm-mr-1448-shutting-down,mm-issue-583-shutting-down,fp3-modem-cold-boot-mode,qcril-radio-power-mode,aosp-send-shutdown-to-modem,fp4-mm-device-not-ready,openwrt-uz801-offline
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-23-shutting-down/

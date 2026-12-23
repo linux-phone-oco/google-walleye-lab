@@ -29,16 +29,32 @@ fn inputs(test: &str, names: &[&str], stand_in: &str) -> Inputs {
     }
     let rmtfs = dir.join("rmtfs");
     std::fs::write(&rmtfs, built).expect("rmtfs written");
-    let storage_open = dir.join("rmtfs-storage-open");
-    std::fs::write(&storage_open, format!("#!/bin/sh\n{stand_in}\n")).expect("stand-in written");
-    std::fs::set_permissions(&storage_open, PermissionsExt::from_mode(0o755))
-        .expect("made runnable");
+    let storage_open = runnable(&dir, &format!("#!/bin/sh\n{stand_in}\n"));
     Inputs {
         rmtfs: Some(rmtfs),
         storage_open: Some(storage_open),
         storage: Some(storage),
         qemu: None,
     }
+}
+
+/// The stand-in as a file to run, written by `cp` and never by this process. A file this process holds
+/// open for writing is held by every child another test's thread forks at that moment, until that child's
+/// exec; run meanwhile, it is refused with 'Text file busy' (ETXTBSY: 13 of 50 runs on the lab host,
+/// 2026-12-23, and CI on #2051). No thread here has `cp`'s descriptor, so none can pass it on.
+fn runnable(dir: &Path, text: &str) -> PathBuf {
+    let source = dir.join("rmtfs-storage-open.text");
+    std::fs::write(&source, text).expect("stand-in's text written");
+    let storage_open = dir.join("rmtfs-storage-open");
+    let copied = Command::new("cp")
+        .arg(&source)
+        .arg(&storage_open)
+        .status()
+        .expect("cp ran");
+    assert!(copied.success(), "cp wrote the stand-in");
+    std::fs::set_permissions(&storage_open, PermissionsExt::from_mode(0o755))
+        .expect("made runnable");
+    storage_open
 }
 
 fn fails_with(test: &str, names: &[&str], stand_in: &str, line: &str) {

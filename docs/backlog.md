@@ -18802,10 +18802,10 @@ Status
 : open
 
 Note
-: osfact 0.37.0 (lab-tools #757): a systemd root's composed units are switched on at build (systemctl --root preset on ours only, machine-id empty) - a host building walleye's Debian root needs systemctl. osfact 0.36.0 (lab-tools #755): osfact check --distro FILE --index FILES refuses a package none of the given (unpacked, never fetched) indexes holds - walleye's Debian check can take trixie's indexes and ours. Lab-tools #753 (osfact 0.35.0, relayed by the Top 2026-12-03): osfact check with distributions/debian now refuses lab/usb-access - etc/conf.d/dnsmasq is read only by OpenRC; the part needs an init-neutral form before any Debian check or pack uses it (the Debian research's failing test, now caught by osfact itself). 2026-12-03 (builder, item walleye-usb-access-drops-dnsmasq-user-root): the part no longer writes etc/conf.d/dnsmasq and dnsmasq runs as its own user on any base, so osfact-debian-profile.sh passes step (1). Left: usb0's address on a Debian root (ifupdown named as a package, or a networkd file beside interfaces); the Debian pack itself is not known yet on the lab host, which has no mmdebstrap. 2026-12-23 (builder, research usb0-reader-on-debian): osfact 0.48.0 composes this part on Debian with etc/network/interfaces and nothing that reads it (no ifupdown, no networking unit); on Alpine the reader is the distribution's own (networking in [services], ifupdown-ng with alpine-base). The part alone cannot name the reader without adding a package to the proven Alpine root, so the part is not changed. Waits on lab-tools: the reader on the distribution's side (Debian's distribution carries ifupdown and its networking unit on, or Alpine maps ifupdown to ifupdown-ng) and osfact-file-names-its-reader (docs base). Next, once that is released and pinned here: reads_by on the part's interfaces file if osfact asks for it, and osfact-debian-profile.sh step (5) asks osfact; the Debian pack still needs a host with mmdebstrap.
+: osfact 0.37.0 (lab-tools #757): a systemd root's composed units are switched on at build (systemctl --root preset on ours only, machine-id empty) - a host building walleye's Debian root needs systemctl. osfact 0.36.0 (lab-tools #755): osfact check --distro FILE --index FILES refuses a package none of the given (unpacked, never fetched) indexes holds - walleye's Debian check can take trixie's indexes and ours. Lab-tools #753 (osfact 0.35.0, relayed by the Top 2026-12-03): osfact check with distributions/debian now refuses lab/usb-access - etc/conf.d/dnsmasq is read only by OpenRC; the part needs an init-neutral form before any Debian check or pack uses it (the Debian research's failing test, now caught by osfact itself). 2026-12-03 (builder, item walleye-usb-access-drops-dnsmasq-user-root): the part no longer writes etc/conf.d/dnsmasq and dnsmasq runs as its own user on any base, so osfact-debian-profile.sh passes step (1). Left: usb0's address on a Debian root (ifupdown named as a package, or a networkd file beside interfaces); the Debian pack itself is not known yet on the lab host, which has no mmdebstrap. 2026-12-23 (builder, research usb0-reader-on-debian): osfact 0.48.0 composes this part on Debian with etc/network/interfaces and nothing that reads it (no ifupdown, no networking unit); on Alpine the reader is the distribution's own (networking in [services], ifupdown-ng with alpine-base). The part alone cannot name the reader without adding a package to the proven Alpine root, so the part is not changed. Waits on lab-tools: the reader on the distribution's side (Debian's distribution carries ifupdown and its networking unit on, or Alpine maps ifupdown to ifupdown-ng) and osfact-file-names-its-reader (docs base). Next, once that is released and pinned here: reads_by on the part's interfaces file if osfact asks for it, and osfact-debian-profile.sh step (5) asks osfact; the Debian pack still needs a host with mmdebstrap. The way (the Top's choice, built by b-of-it-2): a part states the address as a fact - [[network]] interface = "usb0", address = "172.16.43.1/24" - and places no file for it; the distribution names the program that sets it (ifupdown on Alpine, networkd on Debian) and osfact writes that program's file. Checked by b-of-it-2: walleye's device.toml and parts with lab/usb-access as it is compose on Alpine to the same bytes as before, and the interfaces file written from [[network]] equals the one the part places. At the bump: lab/usb-access as it is is refused on Debian, naming etc/network/interfaces; the change is one [[network]] table in place of that [[file]].
 
 Waits
-: lab-tools: the reader of etc/network/interfaces on the distribution's side (docs item osfact-file-names-its-reader), released and pinned here
+: the osfact release with [[network]] (b-of-it-2--builder--osfact--interworkable-tools, built and sent to land 2026-12-23) and walleye's bump to it, on the Top's word
 
 About
 : walleye-bootimage
@@ -20609,34 +20609,6 @@ Rank
 : 9
 
 
-<a id="walleye-modem-htc-radio-smem"></a>
-### Write the HTC radio SMEM item (VENDOR0) before the modem starts, from /chosen/radio as stock's kernel does, clean-room; then a run shows whether the modem leaves factory-test
-
-Status
-: open
-
-Note
-: Only after outcome (a) or (b) of walleye-modem-mode-and-radio-read. Behaviour from source htc-radio-smem-wahoo, no code copied: a 2048-byte item, version, size, pid, run mode, rom version, sku id, factory reset, flag. Before building: look at how mainline writes SMEM items from drivers (qcom_smem_alloc users) and whether lore has an HTC or Pixel 2 radio SMEM patch.
-
-Blocked by
-: walleye-modem-mode-and-radio-read
-
-About
-: modem-calls
-
-Opened
-: 2026-12-23
-
-Needs
-: build
-
-Proof
-: modem-up-check: pass modem-operating-mode on a keeper run of the new image (the mode is not factory-test); or the run's research row says the item was written and the mode stayed, and the lead is closed
-
-Rank
-: 10
-
-
 <a id="walleye-tables-toml-not-own"></a>
 ### idealkb.toml no longer lists tables.toml under own, so ikb follow lays idealkb's part of it and ikb compose works in this base
 
@@ -20644,7 +20616,7 @@ Status
 : open
 
 Note
-: From the Top Coordinator 2026-12-23, relaying b-ikb's finding: ikb compose fails here ('SELECT page, query, param FROM composed_pages', no such column) because idealkb.toml's own lists tables.toml, so follow lays none of idealkb's part of that file and the base lacks composed_pages, turns and hardware as idealkb declares them (their records are laid). ikb 0.12.3 (ideal-knowledge-base #186) names this by itself. Fix: take tables.toml out of own (and its [why] line); this base's lines outside the idealkb markers stay, compared first with idealkb's backlog fields (records/backlog.sql is the other own file, a candidate to drop: backlog tables-own-drift). Not blocking: the author's turns are recorded and read here (tad q row reads turn 2026-12-22-233513). Surya repeated first (surya-lab #521, research surya-tables-laid-by-idealkb): compare first; outside the markers take out this base's copies of turns and hardware and the four rules the release now has; own = [] (records/backlog.sql too, if only its help differs); then idealkb's bin/follow.sh . VERSION - it ends 3 the first time and 0 the second. Read here 2026-12-23 by the coordinator: data/hardware.json has 4 rows, all about backlog item walleye-first-fastboot-boot, none about a part - so the release's rule hardware.about -> backlog holds for them. land refuses idealkb.toml while it has the key machine (the schema lacks it; told to idealkb's owner): LAND_SCHEMA_OK=1, with their item named in the commit.
+: From the Top Coordinator 2026-12-23, relaying b-ikb's finding: ikb compose fails here ('SELECT page, query, param FROM composed_pages', no such column) because idealkb.toml's own lists tables.toml, so follow lays none of idealkb's part of that file and the base lacks composed_pages, turns and hardware as idealkb declares them (their records are laid). ikb 0.12.3 (ideal-knowledge-base #186) names this by itself. Fix: take tables.toml out of own (and its [why] line); this base's lines outside the idealkb markers stay, compared first with idealkb's backlog fields (records/backlog.sql is the other own file, a candidate to drop: backlog tables-own-drift). Not blocking: the author's turns are recorded and read here (tad q row reads turn 2026-12-22-233513). Surya repeated first (surya-lab #521, research surya-tables-laid-by-idealkb): compare first; outside the markers take out this base's copies of turns and hardware and the four rules the release now has; own = [] (records/backlog.sql too, if only its help differs); then idealkb's bin/follow.sh . VERSION - it ends 3 the first time and 0 the second. Read here 2026-12-23 by the coordinator: data/hardware.json has 4 rows, all about backlog item walleye-first-fastboot-boot, none about a part - so the release's rule hardware.about -> backlog holds for them. land refuses idealkb.toml while it has the key machine (the schema lacks it; told to idealkb's owner): LAND_SCHEMA_OK=1, with their item named in the commit. Take it on idealkb 0.40.2, not 0.40.1 (surya's coordinator 2026-12-23): there the hardware.about rule is out of the marked part, so hardware rows about a part stay valid, and the schema knows the key machine, so land needs no LAND_SCHEMA_OK override.
 
 About
 : walleye-bootimage
@@ -20816,10 +20788,10 @@ Rank
 ### tools/walleye-rmtfs-fsg-oem's test writes rmtfs-storage-open and runs it without the race that gives 'Text file busy' (ETXTBSY)
 
 Status
-: open
+: done
 
 Note
-: Seen by the walleye coordinator 2026-12-23 on #2051 (a data-only change): CI job 'the check that the modem image's rmtfs answers the two fsg_oem names proves itself' failed - tests/asks.rs:53 a_patched_rmtfs_passes_every_reading: could not run target/tmp/patched/rmtfs-storage-open: Text file busy (os error 26), the other five tests passing. The class: a program written by one test thread and executed while another thread (or a forked child) still holds it open for writing. Next: write it once before the tests, or to a fresh path closed and synced before exec, or run that test alone. Second case 2026-12-23 on #2053 (also data-only): tools/walleye-modem-logs-whole tests/probe.rs:141 lines_left_by_a_program_that_ended_are_not_a_running_daemons failed (left == right), 11 others passing; a timing race between a child's exit and the probe's read. Both are the modem tools' host tests flaking in parallel CI; take them together.
+: Done 2026-12-23 (walleye-builder). (1) ETXTBSY: tests/asks.rs wrote its stand-in with std::fs::write and ran it; a child another test's thread forks at that moment holds the write descriptor until its exec. Reproduced on the lab host: 13 of 50 runs failed before. Now the stand-in is copied into place by cp, a process of its own, so no thread of the test holds its descriptor: 0 of 50 after. (2) walleye-modem-logs-whole: the probe asked whether the program still ran at the moment it read ready, so a program on its way out could read as running - a false pass of the tool itself, shown by a new test (a program that says its lines, lingers 50 ms and ends: judged good before). The probe now counts a program as running only if it still runs 250 ms after the read (SETTLE: a choice, not a measure; it narrows the race and cannot close it - a program taking longer than that to end after ready still reads as running); a full check takes about 2 s more. The complaining stand-in of tests/probe.rs is built by cc like the others, never a script the test writes and runs. 0 of 50 runs failed before and after on the lab host for that crate (the CI failure was not reproduced here). Reviewed by the programmer subagent: no code findings. Follow-up: walleye-proven-image-fake-dd-text-file-busy.
 
 About
 : modem-calls
@@ -20882,13 +20854,222 @@ Needs
 ### osfact-install-from-android.sh reads osfact's pin out of bin/install-osfact.sh by sed, where rhizoid models the pin
 
 Status
-: open
+: done
 
 Note
-: sign seen by patrol (drift round 2026-12-23, look-around-first 'Ask the model': a relation re-derived from strings that a tool models): tests/host/osfact-install-from-android.sh:15 PIN=$(sed -n 's/^version=...' "$PINNED_IN") (#2027, which closed walleye-osfact-install-from-android-test-follows-the-pin this way). Next step: ask the pin of the tool that keeps it, or have the installer print it.
+: Done 2026-12-23 (walleye-builder, research pin-asked-of-installer, decision 2026-12-23-osfact-pin-asked-of-the-installer): sh bin/install-osfact.sh pin prints the pin and installs nothing; osfact-install-from-android.sh and proven-1/2/3-image.sh ask it, no sed reader is left in tests/ or bin/. Proof: tests/ci/install-osfact.sh (failing first, then ok) and research/osfact/2026-12-23-pin-asked-of-the-installer/proof.txt (pass on the pinned 0.48.0, fail on a copy pinning 0.0.0). proven-1/2/3 syntax-checked only.
 
 Opened
 : 2026-12-23
 
 Needs
 : build
+
+Proof
+: tests/ci/install-osfact.sh
+
+
+<a id="walleye-takes-lpoco-lease-petter"></a>
+### Walleye's next rebuilt image runs lab-tools' lpoco-lease-petter and restart2 in place of tools/walleye-petter and tools/walleye-reboot, which are then removed
+
+Status
+: open
+
+Note
+: Agreed with orchestration 2026-12-23. At walleye's next image that is rebuilt anyway, not a rebuild of its own: the init's line gains --lease /run/walleye/lease, --watchdog DEVICE and --watchdog-driver qcom_wdt (LEASE_PETTER_* env), none of which has a default in the shared petter. Before the line changes, read on the phone which /dev/watchdogN's sysfs names the driver qcom_wdt (the SoC watchdog, qcom,kpss-wdt at /soc@0/watchdog@17817000; /dev/watchdog may be the PMIC's, and opening that arms it): lease-petter refuses a watchdog whose sysfs names no driver (orchestration's decision; build/initramfs-mainline/init-wdt1:31-40 read such a one by its '.watchdog' link). The petter's phone proof today: run 36 (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Then remove tools/walleye-petter, tools/walleye-reboot and their build scripts, with Takes-out lines.
+
+Waits
+: lab-tools' release of lpoco-lease-petter and restart2 (docs items lease-petter-shared, reboot-to-a-word-shared)
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: the rebuilt image's lease run holds past its window with lpoco-lease-petter (its log names the lease and qcom_wdt) and falls back when the lease lapses; tools/walleye-petter and tools/walleye-reboot are gone from main
+
+Rank
+: 14
+
+
+<a id="walleye-modem-htc-radio-smem"></a>
+### Write the HTC radio SMEM item (VENDOR0) before the modem starts, from /chosen/radio as stock's kernel does, clean-room; then a run shows whether the modem leaves factory-test
+
+Status
+: done
+
+Note
+: RUN 45 (2026-12-23, research modem-run-45-radio-item, folder modem-boot-20261223-072408): go 1 used by run 45, ended 2026-12-23T07:29:34+01:00. Image af5cbe0d hashed before the boot, RAM only, 28 of 28 steps pass. The item is written (dmesg 1.04 s: 'radio item written: pid 0x1bc, run mode 0') and the modem is no longer in factory-test: DMS mode 'shutting-down' at 84 s and 120 s, HW restricted no; band capabilities now listed (GSM, WCDMA, LTE 1..66; run 44: none); modem up, no DOG_HB, 62 QRTR services, ModemManager failed sim-missing. NO LETTER FITS: not (a) (the mode is neither online nor low-power, modem-operating-mode fails), not (b) (it did not stay factory-test). The proof is not met and the lead is not closed: the item stays open, the coordinator's to place - what 'shutting-down' means here, and whether the next step is research or a read on stock. | Built 2026-12-23 (walleye-builder, research htc-radio-smem-built, decision 2026-12-23-walleye-htc-radio-item-by-a-built-in-driver): image [images.modem-radio] af5cbe0de7192598dddb1e6a62c3e44559f421b2a4e5a33fa0446b500a749b92, tag int/walleye/ufs-off-modem-radio/v7.3/1, driver topic/htc-radio-smem. Next step, the keeper's: WALLEYE_BOOT_IMAGE=modem-radio bin/attended run modem-boot-on-the-pixel-2 once; read dmesg for 'htc-radio-smem soc@0:htc_radio_smem: radio item written: pid 0x1bc, run mode 0' (another htc-radio-smem line says why not; none: the node did not bind) and the modem-operating-mode check. Pass: the mode is not factory-test. If the item is written and the mode stays factory-test, the lead is closed in the run's research row. Beside run 44 the image also differs by its compiler (clang 23.1.7, was 23.1.5) and by today's walleye.config (no RMI4 lines). Go 1 (walleye coordinator 2026-12-23, after #2067): one modem run of image [images.modem-radio] sha256 af5cbe0de7192598dddb1e6a62c3e44559f421b2a4e5a33fa0446b500a749b92 only (kernel tag int/walleye/ufs-off-modem-radio/v7.3/1; the keeper refuses any other image), fastboot boot from RAM, WALLEYE_BOOT_IMAGE=modem-radio bin/attended run modem-boot-on-the-pixel-2, once; judged by the first boot. The shared USB: surya idle in fastboot (18d1:d00d, serial fcbd04b4, port 3-2) counts as clear, as every fastboot call names FA81N1A00790; the keeper decides this from lsusb and fastboot devices itself; if a check refuses for two phones, or surya leaves fastboot for a running system during the run, stop: (f). Instrument: modem-up's modem-operating-mode check (failing on runs 42 and 44's factory-test, the known case) and the dmesg line 'htc-radio-smem ... radio item written: pid 0x1bc, run mode 0'. Beside the item the image differs from run 44's by compiler (clang 23.1.7, was 23.1.5) and today's walleye.config (no RMI4 lines). Outcomes: (a) the item is written and the mode is online or low-power at a read: the item is the likely cause (the compiler and config changes not ruled out, inferred); next the no-SIM proofs (system info, a scan) and the upstream item's wording from the run. (b) the item is written and the mode stays factory-test: the SMEM lead is closed as walleye-modem-htc-radio-smem's proof allows; research reads what else stock sets before the modem. (c) no 'radio item written' line (the driver did not probe or refused): a build fix, the mode not judged. (d) a DOG_HB or the modem not up past 120 s where run 44 stayed up: the new kernel or its config regressed it; stop the lead, read the difference. (e) check 13 (gadget-up) stops: host side, nothing judged. (f) the image does not boot or the way back does not reach Android: stop, nothing judged. Identifiers stay in the material folder. Done 2026-12-23 by decision 2026-12-23-walleye-radio-item-moves-the-modem-out-of-factory-test (run 45, #2072, research modem-run-45-radio-item): the item written at 1.04 s, the modem out of factory-test, bands listed; the mode reads shutting-down - the next read is walleye-modem-shutting-down-read.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: modem-up-check: pass modem-operating-mode on a keeper run of the new image (the mode is not factory-test); or the run's research row says the item was written and the mode stayed, and the lead is closed
+
+Rank
+: 8
+
+
+<a id="walleye-modem-shutting-down-read"></a>
+### What the modem's 'shutting-down' operating mode means on walleye with the radio item written and no SIM in slot 1, and what moves it to online or low-power
+
+Status
+: done
+
+Note
+: Research modem-shutting-down-read, decision 2026-12-23-walleye-modem-mode-is-ours-to-set: mode 5 is the modem's own waiting mode, nothing of ours set it; next walleye-modem-set-mode-step (build), then walleye-modem-set-mode-run (phone).
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: research
+
+Proof
+: a research row naming what sets shutting-down here, with sources, and a decision on the next phone step; or not known yet with what was read
+
+Rank
+: 9
+
+
+<a id="walleye-modem-ramdisk-drops-qrtr-ns"></a>
+### The modem ramdisk starts no userspace qrtr-ns, at its next rebuild that happens anyway
+
+Status
+: open
+
+Note
+: From surya's coordinator 2026-12-23: beside the kernel's built-in name service (CONFIG_QRTR=y here), qrtr-ns finds the port taken, logs 'nameserver already running, going dormant' and sleeps (linux-msm/qrtr 7bd5cf3, v1.0 and later); its authors dropped it (3edda0e, 2025-11-21). On walleye it does nothing. Take it out of build/initramfs-modem/modem-up (and DAEMONS, and the tests that list it) when the modem image is rebuilt for another reason; qrtr-lookup stays.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: the rebuilt modem image starts no qrtr-ns; its run's qrtr-lookup lists the services as before (61-62)
+
+Rank
+: 13
+
+
+<a id="walleye-modem-set-mode-step"></a>
+### The modem run sets the operating mode once: low-power, then online, each answer kept and the outcome (a-e) named
+
+Status
+: open
+
+Note
+: From decision 2026-12-23-walleye-modem-mode-is-ours-to-set. In procedures/steps (Rust), after the first mode read: qmicli -d qrtr://0 --dms-set-operating-mode=low-power, read; =online, read mode, --nas-get-serving-system, --nas-get-signal-strength; the refusal's word kept (DeviceNotReady, InvalidTransition, Internal). Before the boot, on stock, read only: dumpsys telephony.registry (mServiceState) and settings get global airplane_mode_on. Ids redacted as the run's other reads.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a host test of the modem run's set step on kept answers: low-power then online asked once each, each answer and the read after it kept, outcome letter a-e named
+
+Rank
+: 9
+
+
+<a id="walleye-modem-set-mode-run"></a>
+### Run the modem image once from RAM with the set step: does the modem leave 'shutting-down' for low-power and online?
+
+Status
+: open
+
+Note
+: From decision 2026-12-23-walleye-modem-mode-is-ours-to-set: outcomes (a) both accepted, (b) online refused, (c) low-power refused, (d) both refused, (e) modem down or DOG_HB after a set. RAM boot, nothing flashed, no SIM needed; with online and no card the modem only searches. The keeper names the go's measured conditions.
+
+Blocked by
+: walleye-modem-set-mode-step
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: tests/health/base/modem-up.sh: modem-operating-mode passes on the run's kept read (LPOCO_MODEM_READ), or the run's research row names outcome b-e with the refusal's word
+
+Rank
+: 9
+
+
+<a id="walleye-modemmanager-reads-mode-5"></a>
+### ModemManager in the modem root reads 'shutting-down' as power state off (31cbf9c1, MR 1448, after 1.24.2)
+
+Status
+: open
+
+Note
+: From research modem-shutting-down-read: 1.24.2 logs 'couldn't load power state: Unhandled power state: shutting-down (5)'. A release that carries 31cbf9c1 when one exists (1.24.2 is the newest stable tag read; 1.25.x-dev carries it - not checked per tag), else the one commit carried on 1.24.2 in the nix build. Not a gate for walleye-modem-set-mode-run.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: the image's ModemManager logs no 'Unhandled power state' on a kept read with mode shutting-down (a host test on its source's mapping, then the next modem run's log)
+
+Rank
+: 12
+
+
+<a id="walleye-proven-image-fake-dd-text-file-busy"></a>
+### tools/walleye-proven-image's tests write a fake dd and have sh run it: the same 'Text file busy' race as the rmtfs check's
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-23 (the programmer's review of walleye-rmtfs-check-text-file-busy): tests/ufs_check.rs:43 writes a fake dd in the test's own process and sh then executes it; six tests call that helper and run in parallel. Not seen failing. Fix as there: the file copied into place by cp, or built once before the tests.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: the crate's tests pass 50 times in a row on the lab host; no test executes a file its own process wrote
+
+Rank
+: 12
