@@ -115,3 +115,6 @@ source = "research:walleye-touch-guided-rehearsal-run-passes-font-unread"
 
 [scripts."modem-operating-mode-20261223-005640.cap"]
 source = "research:modem-run-42-stays-up"   # lines 2468-2513 of read.txt of run modem-boot-20261223-005640 as kept (~/lab-material/walleye/modem-boot-20261223-005640, never git): ModemManager's DMS Get Operating Mode exchange (the answer: factory-test), between the read's ---logs and ---daemons marks
+
+[scripts."modem-band-preference-20261223-005640.cap"]
+source = "research:modem-iccid-arrays-read"   # lines 1941-1945 of read.txt of run modem-boot-20261223-005640 as kept (~/lab-material/walleye/modem-boot-20261223-005640, never git): the Extended LTE Band Preference TLV, a 19-digit band mask

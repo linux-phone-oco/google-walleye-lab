@@ -1,0 +1,7 @@
+# captured text: one TLV of ModemManager's NAS Get System Selection Preference answer in the daemons' logs of run 42 (modem-boot-20261223-005640), lines 1941-1945 of its read.txt as the procedure kept it: a band mask of 19 digits (mask_high), which is no id; mask_low reads '<id masked>' because the kept file's 14-to-16-digit rule took it
+# source: research modem-iccid-arrays-read; the run folder ~/lab-material/walleye/modem-boot-20261223-005640 (never git). Cut with sed -n '1941,1945p', nothing retyped
+<<<<<< TLV:
+<<<<<<   type       = "Extended LTE Band Preference" (0x23)
+<<<<<<   length     = 32
+<<<<<<   value      = FF:3F:DF:FF:FF:27:00:00:02:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:4A
+<<<<<<   translated = [ mask_low = '<id masked>' mask_mid_low = '2' mask_mid_high = '0' mask_high = '5332261958806667264' ]

@@ -20688,10 +20688,10 @@ Rank
 ### redact_ids masks a plain ICCID (19-20 digits) and an EID (32 digits) as well as the 14-16 digit rule, without masking band masks
 
 Status
-: open
+: done
 
 Note
-: From walleye's builder 2026-12-23 (#2043, research modem-iccid-arrays-read): no run folder held an ICCID digit (libqmi printed '###'), but a plain 19-20 digit ICCID or a 32 digit EID is outside today's 14-to-16 rule, which stays narrow because band masks are numbers of that length. Before any run with a SIM or a read of the embedded one: name the forms by the field they follow (ICCID, EID, IMSI keys in qmicli and ModemManager output), not by length alone.
+: Done 2026-12-23 (research redact-ids-by-field): redact_ids masks each id after its field name in qmicli's and ModemManager's forms and the bytes of the TLVs that hold one; the 19-digit band mask of run 42 stays; every kept-read writer of the modem step already goes through redact_ids. Proof: cargo test in procedures/steps (id_fields::tests, 18; the crate 777). Open beside it, for the coordinator: the first run with a card is the rule's first real text - read its kept files for what got through before showing the folder; SMS sender numbers and mmcli -K are not covered.
 
 About
 : modem-calls
@@ -20703,10 +20703,10 @@ Needs
 : build
 
 Proof
-: a host test: lines with a plain 19 and 20 digit ICCID and a 32 digit EID after their field names are masked; a band-mask line of the same length is not
+: a host test: lines in qmicli's and ModemManager's own forms carrying an ICCID (19-20 digits), an EID (32), an IMSI, an MSISDN, LAC/TAC/cell id and TMSI/GUTI after their field names are masked; a band-mask line of the same length is not; the kept-read writers call it
 
 Rank
-: 10
+: 7
 
 
 <a id="walleye-host-selftests-in-ci"></a>
@@ -20738,10 +20738,10 @@ Rank
 ### charger-online runs on the newest proven root: a root part carries tests/health/base/charger-online.sh, its comment says the kernel builds the charger in, and one keeper run reads it
 
 Status
-: open
+: done
 
 Note
-: Build half done 2026-12-22 (#2020): charger-online.sh enters the root through parts/lab/health.toml. Packed as one change 2026-12-23 (walleye-builder, research charger-root-kept): osfact 0.48.0 from the kept packages of 8b06d486, pins kept: rootfs.img 50fa1f0aadeca3a0b4e105be5917e2765cded6fa7d44304961f4526567d5ffb6 in ~/Projects/walleye-build/proven-4-lease/pack-charger-kept (twice equal; boot.img proven-4-lease's own 9cc8c10a; the 72 packages equal 8b06d486's, diff empty; the root differs by charger-online.sh added and health.env's PIECE_FILES naming it). tests/host/charger-selftest.sh passes; the proof's charger-online-selftest.sh is no file of the lab - the coordinator says which test is meant. Next, phone: one keeper root run of this root (the step-2 path: a slot write and set_active), with its own go; its health csv has a charger-online line, pass or a named fail.
+: Done 2026-12-23: proven by keeper run 47 (research charger-root-run-47) under go 1, used by run 47 (ended 2026-12-23T09:22:37+01:00): the root's health report has charger-online pass - pmi8998-charger: type USB, online 1 - on 7.3.0-proven-4 from RAM with the lease plan e239d309, nothing flashed, Android b back. Outcome (a). Not known yet: online 0 without a cable.
 
 About
 : walleye-bootimage
@@ -20882,7 +20882,7 @@ Status
 : open
 
 Note
-: Agreed with orchestration 2026-12-23. At walleye's next image that is rebuilt anyway, not a rebuild of its own: the init's line gains --lease /run/walleye/lease, --watchdog DEVICE and --watchdog-driver qcom_wdt (LEASE_PETTER_* env), none of which has a default in the shared petter. Before the line changes, read on the phone which /dev/watchdogN's sysfs names the driver qcom_wdt (the SoC watchdog, qcom,kpss-wdt at /soc@0/watchdog@17817000; /dev/watchdog may be the PMIC's, and opening that arms it): lease-petter refuses a watchdog whose sysfs names no driver (orchestration's decision; build/initramfs-mainline/init-wdt1:31-40 read such a one by its '.watchdog' link). The petter's phone proof today: run 36 (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Then remove tools/walleye-petter, tools/walleye-reboot and their build scripts, with Takes-out lines. One difference from walleye-petter (orchestration 2026-12-23): when lpoco-lease-petter holds no watchdog (driver mismatch, no driver link, no device) it reads no lease, and the boot ends at --window even while the host renews; walleye-petter would let a renewing host hold such an unguarded boot to --hard-limit. With walleye's correct line (--watchdog-driver qcom_wdt on the right device) nothing changes; so a lease run that ends at the window while the host renews means the watchdog line is wrong, and is read as that.
+: Agreed with orchestration 2026-12-23. At walleye's next image that is rebuilt anyway, not a rebuild of its own: the init's line gains --lease /run/walleye/lease, --watchdog DEVICE and --watchdog-driver qcom_wdt (LEASE_PETTER_* env), none of which has a default in the shared petter. Before the line changes, read on the phone which /dev/watchdogN's sysfs names the driver qcom_wdt (the SoC watchdog, qcom,kpss-wdt at /soc@0/watchdog@17817000; /dev/watchdog may be the PMIC's, and opening that arms it): lease-petter refuses a watchdog whose sysfs names no driver (orchestration's decision; build/initramfs-mainline/init-wdt1:31-40 read such a one by its '.watchdog' link). The petter's phone proof today: run 36 (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Then remove tools/walleye-petter, tools/walleye-reboot and their build scripts, with Takes-out lines. One difference from walleye-petter (orchestration 2026-12-23): when lpoco-lease-petter holds no watchdog (driver mismatch, no driver link, no device) it reads no lease, and the boot ends at --window even while the host renews; walleye-petter would let a renewing host hold such an unguarded boot to --hard-limit. With walleye's correct line (--watchdog-driver qcom_wdt on the right device) nothing changes; so a lease run that ends at the window while the host renews means the watchdog line is wrong, and is read as that. Also (orchestration 2026-12-23): lpoco-lease-petter needs /proc, /sys and /dev mounted before it starts (it opens the watchdog through an O_PATH handle checked against sysfs, via /proc/self/fd); build/initramfs-osfact-lease/init mounts all three (lines 18-20) before the petter's line (28), so nothing new. When it holds nothing its log line starts 'UNGUARDED:'. Correction (orchestration 2026-12-23, the log contract held by a test): with --root several UNGUARDED lines before the hand-over are normal (the root's /dev is empty until then), so the move's run judges the LAST lpoco-lease-petter line, written on each change and every 60 s: it must be '<4>lpoco-lease-petter: GUARDED: <watchdog path> qcom_wdt <node>' - search for 'lpoco-lease-petter: GUARDED: ' (a bare GUARDED also matches UNGUARDED).
 
 Waits
 : lab-tools' release of lpoco-lease-petter and restart2 (docs items lease-petter-shared, reboot-to-a-word-shared)
@@ -21007,10 +21007,10 @@ Rank
 ### Run the modem image once from RAM with the set step: does the modem leave 'shutting-down' for low-power and online?
 
 Status
-: open
+: done
 
 Note
-: From decision 2026-12-23-walleye-modem-mode-is-ours-to-set: outcomes (a) both accepted, (b) online refused, (c) low-power refused, (d) both refused, (e) modem down or DOG_HB after a set. RAM boot, nothing flashed, no SIM needed; with online and no card the modem only searches. The keeper names the go's measured conditions. The run is built (modem-set-step-built): bin/attended run modem-boot-on-the-pixel-2, image af5cbe0d; the outcome is in set-mode-outcome.txt and verdict.txt, the answers in set-mode.txt; the mode is not set back, the restart resets it.
+: proven by run 46 (research modem-run-46-set-mode): outcome (a), both sets accepted, modem-operating-mode passes with online at the 120 s read; go 1 used by run 46 (ended 2026-12-23T08:58:53+01:00)
 
 Blocked by
 : walleye-modem-set-mode-step
@@ -21079,3 +21079,59 @@ Proof
 
 Rank
 : 12
+
+
+<a id="walleye-modem-card-reads-step"></a>
+### The modem run reads a SIM card when one is in: card seen, PIN state, then online, then registration, network, band and signal - read only, no PIN entered, no call, SMS or data
+
+Status
+: open
+
+Note
+: For the first run with a card (the Top 2026-12-23; the author is asked to put a SIM in the Pixel 2's tray). After the set-mode step (#2081): UIM get-card-status (card present, application state, PIN1 state and retries left: read, never verified or entered - a PIN asked stops the reads, and the author is asked), then the online set as #2081, then NAS get-serving-system and get-signal-info at 60 s, 90 s and the last read (registered or searching, the network's name and MCC/MNC, the RAT and band, RSSI/RSRP/RSRQ/SNR), and ModemManager's view (mmcli -m 0, its state and registration). Every kept read goes through the redaction (walleye-redaction-masks-plain-iccid-and-eid): identifiers stay in the material folder. No voice call, no SMS, no data bearer, no connect. Procedure, Rust steps and host tests only; the image stays modem-radio af5cbe0d unless a read needs a tool the ramdisk lacks.
+
+Blocked by
+: walleye-redaction-masks-plain-iccid-and-eid
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: host tests on qmicli 1.38's own output forms: card present / absent / PIN-locked each give their named outcome; the step sends no verify-pin, no call, no SMS and no connect (a test of the commands it holds); the dry run lists the reads
+
+Rank
+: 8
+
+
+<a id="walleye-modem-first-card-run"></a>
+### First modem run with a SIM in the Pixel 2: is the card seen, does it ask for a PIN, then online - does it register, on what network and band, how strong
+
+Status
+: open
+
+Note
+: By hand, the author, before the run (asked by the Top): with the Pixel 2 in Android on the lab's USB, power it off (hold power, Power off); open the nano-SIM tray on its left edge with the SIM tool and put the card in (the tray is physical slot 1; slot 2 is the embedded SIM, left alone); push the tray in and power it on into Android; leave it on the cable. Tell the walleye coordinator the card is in, and whether it has a PIN (never its digits). The keeper's go is written after walleye-modem-card-reads-step lands. Read only: no PIN entered, no call, no SMS, no data. Order: the charger root run (k-w-crr) first; this run when the card is in. Before its boot (from run 47, #2091, research charger-root-run-47): read both slots' flags over fastboot (getvar slot-successful, slot-unbootable, slot-retry-count for a and b, current-slot) and compare them with run 46's after-read - run 47's after-read could not be made (Android's bootctl answered 'Failed to get bootctl module'; the plan has no slot step, and current slot read _b). A difference stops the run before the boot: read and report, nothing judged.
+
+Blocked by
+: walleye-modem-card-reads-step
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: the run's kept reads say the card's state, its PIN state, the mode after online, and registered or searching with network, RAT, band and signal; or name which of those was not read
+
+Rank
+: 8

@@ -287,30 +287,6 @@ Updated
 ### Row 15
 
 Step
-: charger-online
-
-Status
-: partial
-
-Proof
-: tests/host/charger-check.sh
-
-Run
-: walleye-c3-tried
-
-Proven on
-: c3
-
-Notes
-: c2 deferred it (tps61099 has no driver); c3 with fw_devlink=permissive reads type USB, online 1, only one cable state seen and voltage_now read 0, and the phone then went silent: no restart gate yet (decision 2026-11-18-walleye-restart-gate-before-charger-try)
-
-Updated
-: 2026-11-18
-
-
-### Row 16
-
-Step
 : firmware-reachable
 
 Status
@@ -320,7 +296,7 @@ Updated
 : 2026-11-18
 
 
-### Row 17
+### Row 16
 
 Step
 : pd-mapper-before-remoteproc
@@ -332,7 +308,7 @@ Updated
 : 2026-11-18
 
 
-### Row 18
+### Row 17
 
 Step
 : camera-bus-bound
@@ -344,7 +320,7 @@ Updated
 : 2026-11-18
 
 
-### Row 19
+### Row 18
 
 Step
 : gpu-renders
@@ -356,7 +332,7 @@ Updated
 : 2026-11-18
 
 
-### Row 20
+### Row 19
 
 Step
 : bt-controller-up
@@ -368,7 +344,7 @@ Updated
 : 2026-11-18
 
 
-### Row 21
+### Row 20
 
 Step
 : image-sensor-identified
@@ -380,7 +356,7 @@ Updated
 : 2026-11-18
 
 
-### Row 22
+### Row 21
 
 Step
 : lab-link-held-awake
@@ -392,7 +368,7 @@ Updated
 : 2026-11-18
 
 
-### Row 23
+### Row 22
 
 Step
 : audio-codec-attached
@@ -404,7 +380,7 @@ Updated
 : 2026-11-18
 
 
-### Row 24
+### Row 23
 
 Step
 : wifi-joins
@@ -416,7 +392,7 @@ Updated
 : 2026-11-18
 
 
-### Row 25
+### Row 24
 
 Step
 : raw-frame-captured
@@ -428,7 +404,7 @@ Updated
 : 2026-11-18
 
 
-### Row 26
+### Row 25
 
 Step
 : shell-autosleep-tamed
@@ -440,7 +416,7 @@ Updated
 : 2026-11-18
 
 
-### Row 27
+### Row 26
 
 Step
 : sound-card-registered
@@ -452,7 +428,7 @@ Updated
 : 2026-11-18
 
 
-### Row 28
+### Row 27
 
 Step
 : camera-stream-viewable
@@ -464,7 +440,7 @@ Updated
 : 2026-11-18
 
 
-### Row 29
+### Row 28
 
 Step
 : speaker-amps-fed
@@ -476,7 +452,7 @@ Updated
 : 2026-11-18
 
 
-### Row 30
+### Row 29
 
 Step
 : mic-captures
@@ -488,7 +464,7 @@ Updated
 : 2026-11-18
 
 
-### Row 31
+### Row 30
 
 Step
 : focus-and-flash
@@ -500,7 +476,7 @@ Updated
 : 2026-11-18
 
 
-### Row 32
+### Row 31
 
 Step
 : pon-reason-read
@@ -512,7 +488,7 @@ Updated
 : 2026-11-18
 
 
-### Row 33
+### Row 32
 
 Step
 : reset-types-right
@@ -524,7 +500,7 @@ Updated
 : 2026-11-18
 
 
-### Row 34
+### Row 33
 
 Step
 : reset-state-survives
@@ -536,7 +512,7 @@ Updated
 : 2026-11-18
 
 
-### Row 35
+### Row 34
 
 Step
 : key-reset-recovers
@@ -548,7 +524,7 @@ Updated
 : 2026-11-18
 
 
-### Row 36
+### Row 35
 
 Step
 : suspend-way-back
@@ -560,7 +536,7 @@ Updated
 : 2026-11-18
 
 
-### Row 37
+### Row 36
 
 Step
 : power-off-stays-off
@@ -572,7 +548,7 @@ Updated
 : 2026-11-18
 
 
-### Row 38
+### Row 37
 
 Step
 : thermal-zones-sane
@@ -584,7 +560,7 @@ Updated
 : 2026-11-18
 
 
-### Row 39
+### Row 38
 
 Step
 : health-suite-runs
@@ -596,7 +572,7 @@ Updated
 : 2026-11-18
 
 
-### Row 40
+### Row 39
 
 Step
 : fastrpc-helpers-stable
@@ -608,7 +584,7 @@ Updated
 : 2026-11-18
 
 
-### Row 41
+### Row 40
 
 Step
 : buttons-report
@@ -620,7 +596,7 @@ Updated
 : 2026-11-18
 
 
-### Row 42
+### Row 41
 
 Step
 : ucm-hifi-profile
@@ -632,7 +608,7 @@ Updated
 : 2026-11-18
 
 
-### Row 43
+### Row 42
 
 Step
 : modem-file-services
@@ -644,7 +620,7 @@ Updated
 : 2026-11-18
 
 
-### Row 44
+### Row 43
 
 Step
 : nfc-reads-tag
@@ -656,7 +632,7 @@ Updated
 : 2026-11-18
 
 
-### Row 45
+### Row 44
 
 Step
 : usb-host-works
@@ -668,7 +644,7 @@ Updated
 : 2026-11-18
 
 
-### Row 46
+### Row 45
 
 Step
 : s2idle-cycle-returns
@@ -680,7 +656,7 @@ Updated
 : 2026-11-18
 
 
-### Row 47
+### Row 46
 
 Step
 : charger-mode-entered
@@ -692,7 +668,7 @@ Updated
 : 2026-11-18
 
 
-### Row 48
+### Row 47
 
 Step
 : rtc-alarm-powers-on
@@ -704,7 +680,7 @@ Updated
 : 2026-11-18
 
 
-### Row 49
+### Row 48
 
 Step
 : speaker-heard
@@ -716,7 +692,7 @@ Updated
 : 2026-11-18
 
 
-### Row 50
+### Row 49
 
 Step
 : earpiece-plays
@@ -728,7 +704,7 @@ Updated
 : 2026-11-18
 
 
-### Row 51
+### Row 50
 
 Step
 : headset-jack
@@ -740,7 +716,7 @@ Updated
 : 2026-11-18
 
 
-### Row 52
+### Row 51
 
 Step
 : bt-pairs-carries-audio
@@ -752,7 +728,7 @@ Updated
 : 2026-11-18
 
 
-### Row 53
+### Row 52
 
 Step
 : sensor-hub-stable
@@ -764,7 +740,7 @@ Updated
 : 2026-11-18
 
 
-### Row 54
+### Row 53
 
 Step
 : suspend-wakes-quiet
@@ -776,7 +752,7 @@ Updated
 : 2026-11-18
 
 
-### Row 55
+### Row 54
 
 Step
 : radios-survive-suspend
@@ -788,7 +764,7 @@ Updated
 : 2026-11-18
 
 
-### Row 56
+### Row 55
 
 Step
 : shell-runs-with-hardware
@@ -800,7 +776,7 @@ Updated
 : 2026-11-18
 
 
-### Row 57
+### Row 56
 
 Step
 : update-applies
@@ -812,7 +788,7 @@ Updated
 : 2026-11-18
 
 
-### Row 58
+### Row 57
 
 Step
 : kernel-upgrade-keeps-steps
@@ -824,7 +800,7 @@ Updated
 : 2026-11-18
 
 
-### Row 59
+### Row 58
 
 Step
 : linux-runs
@@ -836,7 +812,7 @@ Updated
 : 2026-11-18
 
 
-### Row 60
+### Row 59
 
 Step
 : off-mode-charging
@@ -848,7 +824,7 @@ Updated
 : 2026-11-18
 
 
-### Row 61
+### Row 60
 
 Step
 : mic-hears-speaker
@@ -860,7 +836,7 @@ Updated
 : 2026-11-18
 
 
-### Row 62
+### Row 61
 
 Step
 : sim-ready
@@ -872,7 +848,7 @@ Updated
 : 2026-11-18
 
 
-### Row 63
+### Row 62
 
 Step
 : emergency-numbers-known
@@ -884,7 +860,7 @@ Updated
 : 2026-11-18
 
 
-### Row 64
+### Row 63
 
 Step
 : sensors-exposed
@@ -896,7 +872,7 @@ Updated
 : 2026-11-18
 
 
-### Row 65
+### Row 64
 
 Step
 : gnss-fix
@@ -908,7 +884,7 @@ Updated
 : 2026-11-18
 
 
-### Row 66
+### Row 65
 
 Step
 : fingerprint-unlocks
@@ -920,7 +896,7 @@ Updated
 : 2026-11-18
 
 
-### Row 67
+### Row 66
 
 Step
 : photo-taken
@@ -932,7 +908,7 @@ Updated
 : 2026-11-18
 
 
-### Row 68
+### Row 67
 
 Step
 : soc-floor-reached
@@ -944,7 +920,7 @@ Updated
 : 2026-11-18
 
 
-### Row 69
+### Row 68
 
 Step
 : on-screen-keyboard
@@ -956,7 +932,7 @@ Updated
 : 2026-11-18
 
 
-### Row 70
+### Row 69
 
 Step
 : lock-and-unlock
@@ -968,7 +944,7 @@ Updated
 : 2026-11-18
 
 
-### Row 71
+### Row 70
 
 Step
 : update-rolls-back
@@ -980,7 +956,7 @@ Updated
 : 2026-11-18
 
 
-### Row 72
+### Row 71
 
 Step
 : proximity-reads
@@ -992,7 +968,7 @@ Updated
 : 2026-11-18
 
 
-### Row 73
+### Row 72
 
 Step
 : auto-rotate-follows
@@ -1004,7 +980,7 @@ Updated
 : 2026-11-18
 
 
-### Row 74
+### Row 73
 
 Step
 : brightness-follows-light
@@ -1016,7 +992,7 @@ Updated
 : 2026-11-18
 
 
-### Row 75
+### Row 74
 
 Step
 : video-recorded
@@ -1028,7 +1004,7 @@ Updated
 : 2026-11-18
 
 
-### Row 76
+### Row 75
 
 Step
 : sensors-across-suspend
@@ -1040,7 +1016,7 @@ Updated
 : 2026-11-18
 
 
-### Row 77
+### Row 76
 
 Step
 : sms-both-ways
@@ -1052,7 +1028,7 @@ Updated
 : 2026-11-18
 
 
-### Row 78
+### Row 77
 
 Step
 : mobile-data
@@ -1064,7 +1040,7 @@ Updated
 : 2026-11-18
 
 
-### Row 79
+### Row 78
 
 Step
 : call-audio-path
@@ -1076,7 +1052,7 @@ Updated
 : 2026-11-18
 
 
-### Row 80
+### Row 79
 
 Step
 : resume-without-stall
@@ -1088,7 +1064,7 @@ Updated
 : 2026-11-18
 
 
-### Row 81
+### Row 80
 
 Step
 : coprocessor-restart-recovers
@@ -1100,7 +1076,7 @@ Updated
 : 2026-11-18
 
 
-### Row 82
+### Row 81
 
 Step
 : mms-both-ways
@@ -1112,7 +1088,7 @@ Updated
 : 2026-11-18
 
 
-### Row 83
+### Row 82
 
 Step
 : voice-call-both-ways
@@ -1124,7 +1100,7 @@ Updated
 : 2026-11-18
 
 
-### Row 84
+### Row 83
 
 Step
 : hotspot-shares-data
@@ -1136,7 +1112,7 @@ Updated
 : 2026-11-18
 
 
-### Row 85
+### Row 84
 
 Step
 : real-suspend-under-shell
@@ -1148,7 +1124,7 @@ Updated
 : 2026-11-18
 
 
-### Row 86
+### Row 85
 
 Step
 : notifications-arrive
@@ -1160,7 +1136,7 @@ Updated
 : 2026-11-18
 
 
-### Row 87
+### Row 86
 
 Step
 : cycles-repeat-clean
@@ -1172,7 +1148,7 @@ Updated
 : 2026-11-18
 
 
-### Row 88
+### Row 87
 
 Step
 : proximity-blanks-in-call
@@ -1184,7 +1160,7 @@ Updated
 : 2026-11-18
 
 
-### Row 89
+### Row 88
 
 Step
 : volte-call
@@ -1196,7 +1172,7 @@ Updated
 : 2026-11-18
 
 
-### Row 90
+### Row 89
 
 Step
 : call-wakes-from-sleep
@@ -1208,7 +1184,7 @@ Updated
 : 2026-11-18
 
 
-### Row 91
+### Row 90
 
 Step
 : standby-current
@@ -1220,7 +1196,7 @@ Updated
 : 2026-11-18
 
 
-### Row 92
+### Row 91
 
 Step
 : alarm-wakes-from-sleep
@@ -1232,7 +1208,7 @@ Updated
 : 2026-11-18
 
 
-### Row 93
+### Row 92
 
 Step
 : all-day-battery
@@ -1244,7 +1220,7 @@ Updated
 : 2026-11-18
 
 
-### Row 94
+### Row 93
 
 Step
 : days-without-reboot
@@ -1256,7 +1232,7 @@ Updated
 : 2026-11-18
 
 
-### Row 95
+### Row 94
 
 Step
 : daily-usable-phone
@@ -1268,7 +1244,7 @@ Updated
 : 2026-11-18
 
 
-### Row 96
+### Row 95
 
 Step
 : complete-phone
@@ -1280,7 +1256,7 @@ Updated
 : 2026-11-18
 
 
-### Row 97
+### Row 96
 
 Step
 : haptics-buzz
@@ -1304,7 +1280,7 @@ Updated
 : 2026-11-19
 
 
-### Row 98
+### Row 97
 
 Step
 : watchdog-way-back
@@ -1328,7 +1304,7 @@ Updated
 : 2026-11-19
 
 
-### Row 99
+### Row 98
 
 Step
 : display-any-order
@@ -1352,7 +1328,7 @@ Updated
 : 2026-11-23
 
 
-### Row 100
+### Row 99
 
 Step
 : storage-full-speed
@@ -1376,7 +1352,7 @@ Updated
 : 2026-11-24
 
 
-### Row 101
+### Row 100
 
 Step
 : test-layer-boots
@@ -1391,7 +1367,7 @@ Updated
 : 2026-11-26
 
 
-### Row 102
+### Row 101
 
 Step
 : display-boots-any-order
@@ -1412,7 +1388,7 @@ Updated
 : 2026-11-26
 
 
-### Row 103
+### Row 102
 
 Step
 : remoteprocs-running
@@ -1436,7 +1412,7 @@ Updated
 : 2026-11-27
 
 
-### Row 104
+### Row 103
 
 Step
 : panel-lit
@@ -1463,7 +1439,7 @@ Updated
 : 2026-12-01
 
 
-### Row 105
+### Row 104
 
 Step
 : battery-gauge-reads
@@ -1487,7 +1463,7 @@ Updated
 : 2026-12-01
 
 
-### Row 106
+### Row 105
 
 Step
 : pmic-bound
@@ -1511,7 +1487,7 @@ Updated
 : 2026-12-01
 
 
-### Row 107
+### Row 106
 
 Step
 : kernel-reaches-init
@@ -1538,7 +1514,7 @@ Updated
 : 2026-12-01
 
 
-### Row 108
+### Row 107
 
 Step
 : gadget-enumerates
@@ -1562,7 +1538,7 @@ Updated
 : 2026-12-01
 
 
-### Row 109
+### Row 108
 
 Step
 : usb-network
@@ -1586,7 +1562,7 @@ Updated
 : 2026-12-01
 
 
-### Row 110
+### Row 109
 
 Step
 : shell-on-console
@@ -1610,7 +1586,7 @@ Updated
 : 2026-12-01
 
 
-### Row 111
+### Row 110
 
 Step
 : dmesg-clean
@@ -1634,7 +1610,7 @@ Updated
 : 2026-12-01
 
 
-### Row 112
+### Row 111
 
 Step
 : dtbo-accepted
@@ -1658,7 +1634,7 @@ Updated
 : 2026-12-01
 
 
-### Row 113
+### Row 112
 
 Step
 : touch-input
@@ -1682,7 +1658,7 @@ Updated
 : 2026-12-03
 
 
-### Row 114
+### Row 113
 
 Step
 : storage-readonly
@@ -1706,7 +1682,7 @@ Updated
 : 2026-12-03
 
 
-### Row 115
+### Row 114
 
 Step
 : rootfs-boots
@@ -1730,7 +1706,7 @@ Updated
 : 2026-12-13
 
 
-### Row 116
+### Row 115
 
 Step
 : modem-seen
@@ -1754,25 +1730,49 @@ Updated
 : 2026-12-23
 
 
-### Row 117
+### Row 116
 
 Step
 : modem-registered
 
 Status
-: failing
+: partial
 
 Proof
 : modem-operating-mode
 
 Run
-: modem-run-45-radio-item
+: modem-run-46-set-mode
 
 Proven on
 : modem image af5cbe0d (kernel int/walleye/ufs-off-modem-radio/v7.3/1)
 
 Notes
-: run modem-boot-20261223-072408: with the HTC radio item written the modem leaves factory-test and lists its bands, but its operating mode is shutting-down at 84 s and 120 s, no SIM in slot 1 - it cannot register; RAM-booted test image
+: run modem-boot-20261223-085326: set to low-power, then online, the modem accepts both and reads online at 120 s (outcome a), stays up; not registered - no SIM in slot 1, so registration is not measured yet; RAM-booted test image
+
+Updated
+: 2026-12-23
+
+
+### Row 117
+
+Step
+: charger-online
+
+Status
+: partial
+
+Proof
+: tests/health/base/charger-online.sh
+
+Run
+: research charger-root-run-47
+
+Proven on
+: proven-4-lease boot.img 9cc8c10a, root 50fa1f0a
+
+Notes
+: On the proven kernel (7.3.0-proven-4) the root's own check passes: pmi8998-charger type USB, online 1 (run 47). Partial: only the cable-in state seen (the cable is the link); voltage and current not read.
 
 Updated
 : 2026-12-23
