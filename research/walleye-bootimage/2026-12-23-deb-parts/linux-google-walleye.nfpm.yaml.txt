@@ -1,0 +1,17 @@
+name: linux-google-walleye
+arch: arm64
+platform: linux
+version: "0.1.0"
+section: misc
+maintainer: linux-phone-oco
+description: "google-walleye: Linux 7.3.0-proven-4, its device trees and modules"
+license: 0BSD
+contents:
+- src: "BUILD/kb/Image"
+  dst: "/usr/lib/modules/7.3.0-proven-4/vmlinuz"
+  file_info:
+    mode: 0644
+- src: "BUILD/kb/dtbs/qcom/msm8998-google-walleye.dtb"
+  dst: "/usr/lib/modules/7.3.0-proven-4/dtb/qcom/msm8998-google-walleye.dtb"
+  file_info:
+    mode: 0644

@@ -1,0 +1,13 @@
+#!/bin/sh
+# walleye-debian-root-deb-parts, the part that does not wait on USB access: walleye's kernel and device layer as .deb parts, by lpoco layer pack (lpoco 0.62.9, nfpm).
+# Run on the lab host from a worktree of google-walleye-lab at 65e46345 ($L); B is a build folder. Kept as text: the commands as run, not a program of the lab.
+# The kernel is proven-4's own file (~/Projects/walleye-build/proven-4/parts/kernel, sha256 90c13323, device.toml [images.proven-4]): no kernel is built here.
+set -eu
+P=$HOME/Projects/walleye-build/proven-4/parts
+mkdir -p "$B/kb/dtbs/qcom"
+zcat "$P/kernel" > "$B/kb/Image"                                    # lpoco layer takes an Image; proven-4 keeps Image.gz
+zcat "$P/kernel" | strings | grep -m1 '^Linux version ' | cut -d' ' -f3 > "$B/kb/kernel.release"   # 7.3.0-proven-4, the kernel's own word
+cp "$P/qcom/msm8998-google-walleye.dtb" "$B/kb/dtbs/qcom/"          # sha256 1755e49b, proven-4's dtb
+for n in 1 2; do (cd "$L" && lpoco layer pack --manifest "$L/device.toml" --format deb --out "$B/out$n" --kernel-build "$B/kb"); done
+for d in google-walleye-boot_0.1.0_all.deb linux-google-walleye_0.1.0_arm64.deb; do cmp "$B/out1/$d" "$B/out2/$d"; done
+# installed and listed: docker run debian:trixie (amd64), dpkg --add-architecture arm64, apt-get install both files - install-amd64-trixie-arm64-foreign.txt
