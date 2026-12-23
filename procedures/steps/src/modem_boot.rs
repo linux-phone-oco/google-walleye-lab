@@ -6,6 +6,8 @@
 //!      Then (item walleye-modem-mm-push-in-procedure) it pushes the ModemManager rootfs tar to port 9001 (`rootfs-recv`, sha256 checked first), then `mm-up` runs dbus and ModemManager chrooted; its log is in the read of step 3;
 //!   3. reads twice (modem_reads.rs; decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs) - right after `modem-up`, inside 12 s of the modem's first up, and again once the phone's uptime is 120 s -
 //!      diag-router's own state, the remoteproc states, the kernel's modem lines, the daemons' logs (each line with the kernel's time) and `qrtr-lookup`, and keeps them in the run's folder.
+//!      Between ModemManager's list and the second read (item walleye-modem-mode-reads-built, decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio) the modem's state is read, nothing set:
+//!      its operating mode (asked again in the second read, where tests/health/base/modem-up.sh's modem-operating-mode judges it), bands, capabilities, SIM slots, system info, and /chosen/radio as hex.
 //!   4. asks `qmicli -d qrtr://0 --dms-get-ids` (read only), and keeps the answer, which holds the IMEI, only in the run's folder under ~/lab-material (item walleye-modem-qmicli-in-image).
 //!
 //! Whatever the modem did is the answer. The whole must end inside the init's self-reboot window ([`INIT_WINDOW_S`]); each step says before it starts whether the time left covers it.
@@ -20,8 +22,9 @@
 use crate::host;
 use crate::lab::Lab;
 use crate::modem_reads::{
-    first_read_commands, first_read_says, second_read_at, second_read_commands, second_read_says,
-    FIRST_READ_S, FIRST_READ_USUAL_S,
+    check_line, chosen_radio_command, chosen_radio_says, first_read_commands, first_read_says,
+    mode_command, second_read_at, second_read_commands, second_read_says, state_command,
+    state_says, FIRST_READ_S, FIRST_READ_USUAL_S, QMI_ASK_S, STATE_ASKS,
 };
 use crate::rootfs_boot::RootfsBoot;
 use crate::settings::Settings;
@@ -35,7 +38,7 @@ use std::time::{Duration, Instant};
 type Done = Result<(), String>;
 
 /// The files of the run's folder; an earlier run of the day's are forgotten at the start (a stale answer is never this run's).
-pub const STALE: [&str; 15] = [
+pub const STALE: [&str; 19] = [
     "read-first.txt",
     "daemon-logs-first.txt",
     "verdict-first.txt",
@@ -51,6 +54,10 @@ pub const STALE: [&str; 15] = [
     "mm-up.txt",
     "mmcli.txt",
     "mmcli-check.txt",
+    "operating-mode-first.txt",
+    "operating-mode-first-check.txt",
+    "qmi-state.txt",
+    "chosen-radio.txt",
 ];
 /// The modem's remoteproc: its device's name (see the sources above).
 pub const MSS_NAME: &str = "4080000.remoteproc";
@@ -102,6 +109,17 @@ pub const IDS_KILL_S: u64 = 2;
 /// The read-only DMS question over QRTR (libqmi src/qmicli/qmicli.c: `-d, --device` takes "device path or QRTR URI (e.g. qrtr://0)", `-p` is the proxy flag; qmicli-dms.c `dms-get-ids`:
 /// prints "Device IDs retrieved:" then ESN, IMEI and MEID lines). Its output holds the phone's IMEI: it is kept ONLY in the run's folder under ~/lab-material (qmi-ids.txt), never printed, logged or committed.
 pub const IDS_COMMAND: &str = "timeout -k 2 15 qmicli -d qrtr://0 --dms-get-ids 2>&1";
+
+/// The test of tests/health/base/modem-up.sh that judges the modem's operating mode (item walleye-modem-mode-reads-built): its line is printed with each ask's answer.
+pub const MODE_TEST: &str = "modem-operating-mode";
+/// Seconds the read of /chosen/radio may need: a handful of small files of the device tree.
+pub const CHOSEN_RADIO_S: u64 = 4;
+/// Seconds the state read may need at most, taken in the idle time before the last read waits for the phone's 120 s: the mode and every question of [`STATE_ASKS`], each cut by the phone's `timeout`
+/// at [`QMI_ASK_S`] s with its KILL a second later, and /chosen/radio, each of the three lines given [`STATE_ANSWER_S`] more on the host. Usual: under a second a question (the ids read of run 42).
+pub const STATE_S: u64 =
+    (1 + STATE_ASKS.len() as u64) * (QMI_ASK_S + 1) + CHOSEN_RADIO_S + 3 * STATE_ANSWER_S;
+/// Seconds the host gives a line of the state read beyond its phone-side bound, for the telnet's answer to arrive.
+pub const STATE_ANSWER_S: u64 = 2;
 
 /// Where `mm-up` puts the rootfs (build/initramfs-modem/mm-up: `MM_ROOT` defaults to /mm), and the bounds of the mmcli ask: tries of `mmcli -L` (`MMCLI_TRY_S` s each, 1 s between) until a modem is listed or `MMCLI_ASK_COVERS_S` s of the phone's uptime have passed (ModemManager probes the modem over qrtr after it starts),
 /// then three asks (`-L`, the `-L` that finds the path, `-m`) for the kept text, each bounded by `MMCLI_TRY_S`; `MMCLI_S` is what the step may take.
@@ -278,10 +296,25 @@ pub fn ids_say(text: &str) -> String {
 /// The ids answer is written to `qmi-ids.txt` in the run's folder (mode 700, under ~/lab-material), the file itself mode 600, and the sentence that is printed says its shape only.
 /// This is the one place the answer is written: nothing else prints or saves it.
 pub fn keep_the_ids(out: &std::path::Path, text: &str) -> Result<String, String> {
+    keep_private(out, "qmi-ids.txt", text)?;
+    Ok(ids_say(text))
+}
+
+/// The modem's state beside its mode - bands, capabilities, the SIM slots (their answer holds the ICCID), the system info - is written to `qmi-state.txt` the same way, and the sentence says each answer's shape only.
+pub fn keep_the_state(out: &std::path::Path, text: &str) -> Result<String, String> {
+    keep_private(out, "qmi-state.txt", text)?;
+    Ok(format!(
+        "{} (kept in qmi-state.txt, not shown)",
+        state_says(text)
+    ))
+}
+
+/// An answer that holds an id of the phone or its SIM: written to `name` in the run's folder (mode 700, under ~/lab-material), the file itself mode 600. Nothing else prints or saves it.
+fn keep_private(out: &std::path::Path, name: &str, text: &str) -> Done {
     use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
     std::fs::create_dir_all(out).map_err(|e| format!("{}: {e}", out.display()))?;
     let _ = std::fs::set_permissions(out, std::fs::Permissions::from_mode(0o700));
-    let file = out.join("qmi-ids.txt");
+    let file = out.join(name);
     let mut f = std::fs::OpenOptions::new()
         .write(true)
         .create(true)
@@ -290,8 +323,7 @@ pub fn keep_the_ids(out: &std::path::Path, text: &str) -> Result<String, String>
         .open(&file)
         .map_err(|e| format!("{}: {e}", file.display()))?;
     std::io::Write::write_all(&mut f, format!("{text}\n").as_bytes())
-        .map_err(|e| format!("{}: {e}", file.display()))?;
-    Ok(ids_say(text))
+        .map_err(|e| format!("{}: {e}", file.display()))
 }
 
 /// The receiver's log says the set is unpacked, or says why it is not (its own `failed` lines); nothing yet is `None`: keep waiting.
@@ -409,7 +441,7 @@ pub fn time_left_covers(elapsed: Duration, need_s: u64) -> Done {
 
 /// What the author is told before the run.
 pub fn expect(luns: u64) -> String {
-    format!("The modem boot, about 8 minutes: the modem image is booted once from memory (UFS off by the gate, nothing flashed, no slot changed); over its USB network the lab pushes the 61 MB firmware tar (no nc: a Rust copy to port {PUSH_PORT}), runs modem-up (it checks the tar's own SHA256SUMS first), reads the modem and diag-router's state inside 12 s of the modem's first up, pushes the ModemManager rootfs tar (about 185 MiB, to port {ROOTFS_PORT}; its sha256 checked first) and runs mm-up (dbus and ModemManager in a chroot) and, once the phone has been up 120 s, reads again every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, then asks the modem its device ids over QRTR (qmicli, read only; the answer holds the IMEI, so it is kept in ~/lab-material and never shown). All of it ends inside the image's {INIT_WINDOW_S} s before it restarts the phone by itself; whatever the modem did is the answer. Android is checked back with the card's {luns} disks, the boot chain and the slots' flags read as before.")
+    format!("The modem boot, about 8 minutes: the modem image is booted once from memory (UFS off by the gate, nothing flashed, no slot changed); over its USB network the lab pushes the 61 MB firmware tar (no nc: a Rust copy to port {PUSH_PORT}), runs modem-up (it checks the tar's own SHA256SUMS first), reads the modem and diag-router's state inside 12 s of the modem's first up, pushes the ModemManager rootfs tar (about 185 MiB, to port {ROOTFS_PORT}; its sha256 checked first) and runs mm-up (dbus and ModemManager in a chroot), asks the modem read-only for its operating mode, bands, capabilities, SIM slots and system info and reads the device tree's /chosen/radio (nothing is set, no slot is switched; the slots' answer is kept private) and, once the phone has been up 120 s, asks the mode again and reads again every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, then asks the modem its device ids over QRTR (qmicli, read only; the answer holds the IMEI, so it is kept in ~/lab-material and never shown). All of it ends inside the image's {INIT_WINDOW_S} s before it restarts the phone by itself; whatever the modem did is the answer. Android is checked back with the card's {luns} disks, the boot chain and the slots' flags read as before.")
 }
 
 /// What the author is told before the rehearsal.
@@ -690,17 +722,18 @@ impl ModemBoot {
             .map_err(|_| format!("the phone's uptime is not a number: {}", uptime.trim()))?;
         let at = second_read_at(uptime, self.elapsed()?.as_secs(), READ_S + after_s);
         let wait = at.saturating_sub(uptime as u64);
-        let text = self.keep_the_read(
+        let (text, checked) = self.keep_the_read(
             sh,
             &second_read_commands(at),
             wait + READ_S + 10,
             &LAST_READ,
         )?;
         let said = format!(
-            "{}; {}; {}",
+            "{}; {}; {}; the mode check: {}",
             judge(&text)?.said(),
             daemons_say(&text),
-            second_read_says(&text)
+            second_read_says(&text),
+            check_line(&checked.unwrap_or_default(), MODE_TEST)
         );
         self.lab.save(
             "verdict.txt",
@@ -736,23 +769,74 @@ impl ModemBoot {
         }
     }
 
+    /// The modem's state, read only, in the idle time before the last read waits for the phone's 120 s (decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio; no mode set, no slot switch):
+    /// its operating mode a first time (operating-mode-first.txt, judged by modem-up.sh's own test: operating-mode-first-check.txt), its bands, capabilities, SIM slots and system info
+    /// (qmi-state.txt, private: the slots' answer holds the ICCID), and every file under the device tree's /chosen/radio as hex (chosen-radio.txt).
+    /// Whatever they say, the step passes: the answers are the finding. When the init's window no longer covers it with the last read and the ids, nothing is asked and the step says so:
+    /// the last read asks the mode itself.
+    pub fn the_modem_state_is_read_and_kept(&self) -> impl FnOnce() -> Done + 'static {
+        let u = self.clone();
+        move || {
+            let mut sh = u.lab.shell_when_up()?;
+            if let Err(late) = time_left_covers(u.elapsed()?, STATE_S + READ_S + IDS_S) {
+                println!("  not read: {late}; the last read still asks the mode");
+                return Ok(());
+            }
+            // a question the phone never answers must not cost the run its last read and its ids: what was read is kept, the rest is said not read
+            if let Err(stop) = u.keep_the_state_reads(&mut sh) {
+                println!("  not read further: {stop}; the last read still asks the mode");
+            }
+            Ok(())
+        }
+    }
+
+    /// The three reads of the state step, each bounded on the host by its phone-side bound and [`STATE_ANSWER_S`]; together at most [`STATE_S`]. The first that is not answered ends them.
+    fn keep_the_state_reads(&self, sh: &mut crate::phone::Shell) -> Done {
+        let within = |s: u64| Duration::from_secs(s + STATE_ANSWER_S);
+        let mode = sh.run(&mode_command(), within(QMI_ASK_S + 1))?;
+        self.lab
+            .save("operating-mode-first.txt", &redact_ids(&mode))?;
+        let checked = check_line(
+            &self.health_check_of(
+                "modem-up.sh",
+                "LPOCO_MODEM_READ",
+                "operating-mode-first.txt",
+            ),
+            MODE_TEST,
+        );
+        self.lab.save("operating-mode-first-check.txt", &checked)?;
+        println!("  {checked}");
+        let state = sh.run(
+            &state_command(),
+            within(STATE_ASKS.len() as u64 * (QMI_ASK_S + 1)),
+        )?;
+        println!("  {}", keep_the_state(&self.s.out, &state)?);
+        let radio = sh.run(&chosen_radio_command(), within(CHOSEN_RADIO_S))?;
+        self.lab.save("chosen-radio.txt", &radio)?;
+        println!("  {}", chosen_radio_says(&radio));
+        Ok(())
+    }
+
     /// One read - its lines sent one after the other, each given `bound_s` seconds, their answers in order - kept in the run's folder under `kept`'s names:
-    /// the read, the daemons' logs out of it and, for the last read, its check and the whole kernel log; the read's text comes back.
+    /// the read, the daemons' logs out of it and, for the last read, its check and the whole kernel log; the read's text comes back, with the check's text when one was run.
     fn keep_the_read(
         &self,
         sh: &mut crate::phone::Shell,
         commands: &[String],
         bound_s: u64,
         kept: &Kept,
-    ) -> Result<String, String> {
+    ) -> Result<(String, Option<String>), String> {
         let mut answers = Vec::new();
         for command in commands {
             answers.push(sh.run(command, Duration::from_secs(bound_s))?);
         }
         let text = answers.join("\n");
         self.lab.save(kept.read, &redact_ids(&text))?;
+        let mut checked = None;
         if let Some((check, dmesg)) = kept.check_and_dmesg {
-            self.lab.save(check, &self.health_check())?;
+            let said = self.health_check();
+            self.lab.save(check, &said)?;
+            checked = Some(said);
             let log = sh.run("dmesg", Duration::from_secs(20))?;
             self.lab.save(dmesg, &redact_ids(&log))?;
         }
@@ -760,7 +844,7 @@ impl ModemBoot {
             .map(|l| l.join("\n"))
             .unwrap_or_default();
         self.lab.save(kept.logs, &redact_ids(&logs))?;
-        Ok(text)
+        Ok((text, checked))
     }
 
     /// `modem-up` runs once and says the daemons run; its words are kept (modem-up.txt). The first read follows at once: it waits for the modem's up line itself.
@@ -782,7 +866,7 @@ impl ModemBoot {
         move || {
             let mut sh = u.lab.shell_when_up()?;
             time_left_covers(u.elapsed()?, FIRST_READ_S + READ_S + IDS_S)?;
-            let text =
+            let (text, _) =
                 u.keep_the_read(&mut sh, &first_read_commands(), FIRST_READ_S, &FIRST_READ)?;
             let said = first_read_says(&text);
             u.lab.save("verdict-first.txt", &said)?;
@@ -1151,6 +1235,52 @@ mod tests {
         std::fs::remove_dir_all(&d).unwrap();
     }
 
+    /// The state's answer (the slots' holds an ICCID: a made-up one of 19 nines here, no card's) reaches one private file only, and the sentence says shapes, never a value.
+    #[test]
+    fn the_state_is_kept_in_one_private_file_and_said_by_its_shape() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = std::env::temp_dir().join(format!("wt-state-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let state = "---band-capabilities\n---capabilities\nKilled\n---slot-status\n\tICCID: 9999999999999999999\n---system-info\nerror: x\n---end";
+        let said = keep_the_state(&d, state).unwrap();
+        assert_eq!(
+            said,
+            "band-capabilities: printed nothing; capabilities: cut at 3 s, no answer; slot-status: answered, 1 line(s); system-info: qmicli said an error (kept in qmi-state.txt, not shown)"
+        );
+        let file = d.join("qmi-state.txt");
+        assert_eq!(
+            std::fs::read_to_string(&file).unwrap(),
+            format!("{state}\n")
+        );
+        assert_eq!(
+            std::fs::metadata(&file).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 1);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// The state read's bound follows its questions, and it fits where run 42 stood when ModemManager had listed the modem: the last read still waits for the phone's 120 s after it.
+    #[test]
+    fn the_state_read_fits_before_the_last_read() {
+        assert_eq!(STATE_S, 5 * 4 + 4 + 3 * 2);
+        // the latest start the step's own guard accepts leaves the last read and the ids their bounds
+        let latest = INIT_WINDOW_S - (STATE_S + READ_S + IDS_S);
+        assert!(time_left_covers(Duration::from_secs(latest), STATE_S + READ_S + IDS_S).is_ok());
+        assert!(
+            time_left_covers(Duration::from_secs(latest + 1), STATE_S + READ_S + IDS_S).is_err()
+        );
+        // started at that latest moment and taking every second of its bound, the step ends with the last read (taken at once) and the ids still inside the window
+        assert!(time_left_covers(Duration::from_secs(latest + STATE_S), READ_S + IDS_S).is_ok());
+        // run 42 (verdict.txt: the last read at 116 s of the init's 180 s began at 121.00 s of uptime, so the host's count runs 5 s behind the phone's; its mmcli ask began at 49 s of uptime, mmcli.txt):
+        // a state read that starts when the mmcli ask's 45 s are over (94 s of uptime, 89 s on the host's count) and takes its whole bound still leaves the wait for 120 s inside the window
+        let (host_s, behind_s) = (89 + STATE_S, 5);
+        assert_eq!(
+            second_read_at((host_s + behind_s) as f64, host_s, READ_S + IDS_S),
+            crate::modem_reads::SECOND_READ_AT_S
+        );
+    }
+
     /// Run 3 stopped at mm-up and the card, boot chain and flags were not read after: the modem boot's way back is the measuring one, read from its source.
     #[test]
     fn the_modem_boot_ends_in_the_way_back_that_measures() {
@@ -1216,6 +1346,7 @@ mod tests {
             "b.the_rootfs_is_pushed",
             "b.the_modemmanager_is_started",
             "b.modemmanager_lists_the_modem",
+            "b.the_modem_state_is_read_and_kept",
             "b.the_modem_is_read()",
             "b.the_ids_are_read_and_kept_private",
         ];
@@ -1250,6 +1381,10 @@ mod tests {
             "qmi-ids.txt",
             "mmcli.txt",
             "mmcli-check.txt",
+            "operating-mode-first.txt",
+            "operating-mode-first-check.txt",
+            "qmi-state.txt",
+            "chosen-radio.txt",
         ] {
             assert!(
                 text.matches(&format!("\"{name}\"")).count() >= 3,
@@ -1522,6 +1657,7 @@ mod tests {
             "the_modem_is_read_at_its_first_up",
             "the_rootfs_is_pushed",
             "the_modemmanager_is_started",
+            "the_modem_state_is_read_and_kept",
             "the_modem_is_read()",
             "the_ids_are_read_and_kept_private",
         ] {

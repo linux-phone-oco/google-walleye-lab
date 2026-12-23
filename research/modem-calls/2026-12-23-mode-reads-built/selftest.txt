@@ -1,0 +1,30 @@
+# sh tests/host/modem-up-selftest.sh on the branch (2026-12-23); before tests/health/base/modem-up.sh had the check, each modem-operating-mode case said: got '', want ...
+ok   the kept read: remoteproc running
+ok   the kept read: the required qrtr services listed
+ok   a stand-in without the 4080000.remoteproc line
+ok   a read with no qrtr services
+ok   a read without service 2 (device management)
+ok   a read without service 21 (embedded file system)
+ok   an empty read skips remoteproc
+ok   an empty read skips services
+ok   the detail counts the 35 node-0 services and prints NAS, WDS, voice
+ok   run 42's logged answer (factory-test)
+ok   the logged answer changed to online
+ok   the logged answer changed to low-power
+ok   the logged answer changed to offline
+ok   qmicli's answer factory-test
+ok   qmicli's answer online
+ok   qmicli's online at the read outweighs the log's older factory-test
+ok   qmicli's factory-test at the read outweighs the log's older online
+ok   qmicli's error and no logged answer skips
+ok   the first boot's read, which never asked, skips
+ok   an empty read skips the mode
+ok   a later Set Operating Mode saying online is not the answer
+ok   a cut ask falls back to the logged factory-test
+ok   run 42's line starts 'fail modem-operating-mode' and names factory-test
+pass modem-up-selftest
+
+# tests/health/base/modem-up.sh on run 42's whole kept read (~/lab-material/walleye/modem-boot-20261223-005640/read.txt, never git):
+pass modem-remoteproc-running modem-data 4080000.remoteproc: running (listed: 4080000.remoteproc running)
+pass modem-qrtr-services modem-data 38 services; required 2 and 21; NAS 3 present, WDS 1 present, voice 9 present
+fail modem-operating-mode modem-data DMS operating mode: factory-test (the last Get Operating Mode answer in the daemons' logs); wanted online or low-power

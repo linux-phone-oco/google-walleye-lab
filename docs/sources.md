@@ -2560,3 +2560,98 @@ Url
 
 Takes
 : Read by a researcher subagent: a Pixel 2 tqftpserv patch mapping /readonly/mbn/mcfg/configs/ to a local directory
+
+
+<a id="htc-radio-smem-wahoo"></a>
+### drivers/htc_radio/htc_radio_smem.c and .h, kernel/msm android-msm-wahoo-4.4-android11
+
+Url
+: https://android.googlesource.com/kernel/msm/+/refs/heads/android-msm-wahoo-4.4-android11/drivers/htc_radio/htc_radio_smem.c
+
+Author
+: HTC Corporation
+
+Year
+: 2016
+
+By
+: HTC, for the Pixel 2's stock kernel (GPL-2.0)
+
+Takes
+: Behaviour only: the stock kernel copies six /chosen/radio properties the bootloader fills (app run mode, debug flag, pid, factory reset, rom version, sku id) into SMEM item VENDOR0 (2048 bytes, version 0x20170119) for the modem; the file gives the values no meaning
+
+
+<a id="mm-1-24-2-source"></a>
+### ModemManager 1.24.2 source: mm-broadband-modem-qmi.c, mm-shared-qmi.c, mm-broadband-modem.c, mm-sim-qmi.c, NEWS
+
+Url
+: https://gitlab.freedesktop.org/mobile-broadband/ModemManager/-/tree/1.24.2/src
+
+Author
+: Aleksander Morgado and others
+
+Year
+: 2025
+
+By
+: the ModemManager project
+
+Takes
+: factory-test is an unhandled power state; a SIM object is made for any slot with an ICCID; the no-SIM retry loop (7 tries, 14 s) and its last error; what failed/sim-missing still exports and refuses; power-up sends online and retries after FCC auth
+
+
+<a id="libqmi-devel-ftm-2021"></a>
+### libqmi-devel: factory test mode (August-September 2021)
+
+Url
+: https://lists.freedesktop.org/archives/libqmi-devel/2021-September/003693.html
+
+Author
+: Sai Chaitanya and repliers
+
+Year
+: 2021
+
+By
+: a Sierra module's user
+
+Takes
+: Read through search summaries only (the pages answered 403): factory-test to online answered InvalidTransition; only offline or reset were accepted; the mode after a power cycle was low-power
+
+
+<a id="openwrt-uz801-offline"></a>
+### OpenWrt forum: UZ801 MSM8916 modem stuck offline, DeviceNotReady on set operating mode, FTM InvalidTransition
+
+Url
+: https://forum.openwrt.org/t/uz801-msm8916-modem-stuck-offline-devicenotready-on-set-operating-mode-ftm-invalidtransition/251787
+
+Author
+: tunahan
+
+Year
+: 2026
+
+By
+: an MSM8916 dongle's user
+
+Takes
+: A Qualcomm modem under mainline that refuses mode changes over QMI; unresolved
+
+
+<a id="google-pixel-2-esim"></a>
+### Device setup with eSIM (Project Fi)
+
+Url
+: https://blog.google/products/project-fi/device-setup-esim/
+
+Author
+: Joy Xi, Google
+
+Year
+: 2017
+
+By
+: Google
+
+Takes
+: The Pixel 2 carries an embedded SIM beside its nano-SIM tray, at launch for Project Fi only

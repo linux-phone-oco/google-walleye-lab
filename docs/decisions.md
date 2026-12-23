@@ -6395,3 +6395,37 @@ Scope
 
 Tracked by
 : walleye-modem-run-with-diag-router
+
+
+<a id="2026-12-23-walleye-modem-read-mode-and-chosen-radio"></a>
+### 2026-12-23-walleye-modem-read-mode-and-chosen-radio
+
+Date
+: 2026-12-23
+
+Brief
+: Next on walleye's modem: read, changing nothing, the operating mode and /chosen/radio on both systems; the factory-test mode comes before any SIM; no mode set, no slot switch yet
+
+Decision
+: (1) The SIM question is closed for now: none is in the tray (the author's word, and the modem's own slot status), slot 2 is taken as the embedded SIM; failed/sim-missing is ModemManager's ordinary answer and needs no fix. (2) The open fault is the modem's factory-test mode with no bands: it stands before registration whatever SIM comes. (3) The next phone step is one read on each system, nothing changed - walleye-modem-mode-and-radio-read - after the builder adds the reads and a failing modem-operating-mode check (walleye-modem-mode-reads-built). (4) By its outcome: write the HTC radio SMEM item as stock does (walleye-modem-htc-radio-smem), or drop that lead. (5) The no-SIM goal gains one line: the modem reports a mode other than factory-test and non-zero bands.
+
+Why
+: Run 42's log, read whole: DMS operating mode factory-test, an empty radio interface list, no modes, no bands. The stock kernel hands the modem a run mode through SMEM that our kernel never writes - the one difference found that is per boot and ours; it costs one read to test. Others who asked a modem in factory-test for online got InvalidTransition. The author's order stands: stock Android is the reference.
+
+Rejected
+: Ask for online with qmicli now: a state change on a guess, refused elsewhere from factory-test, and it would hide the cause if it worked. Switch the active slot to the embedded SIM: a write to the modem's file system that proves only the card path, and with no profile ModemManager still fails. Wait for a SIM from the author: a SIM would not register in factory-test; the wait stays on the call items only. Build the SMEM writer at once: its values are not read yet. Treat missing RF calibration as the cause: the ids load and fs1 is read; kept as the fallback if the SMEM lead closes.
+
+About
+: modem-calls
+
+Research
+: modem-after-up-read
+
+Amends
+: 2026-11-27-walleye-modem-stock-android-reference-no-sim-goal
+
+Scope
+: the walleye lane: its coordinator, keeper, builder and research leads
+
+Tracked by
+: walleye-modem-mode-and-radio-read

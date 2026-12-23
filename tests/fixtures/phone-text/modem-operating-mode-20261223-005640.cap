@@ -1,0 +1,50 @@
+# captured text: ModemManager's DMS Get Operating Mode exchange in the daemons' logs of run 42 (modem-boot-20261223-005640, image f59a6fbf), lines 2468-2513 of its read.txt as the procedure kept it, between the read's own ---logs and ---daemons marks
+# source: research modem-run-42-stays-up; the run folder ~/lab-material/walleye/modem-boot-20261223-005640 (never git). Cut with sed -n '/^---logs$/p; 2468,2513p; /^---daemons$/p', nothing retyped
+---logs
+ModemManager[487]: <dbg> [000000058.022178] [modem0] getting device operating mode...
+ModemManager[487]: <dbg> [000000058.022591] [qrtr://0] sent message...
+<<<<<< RAW:
+<<<<<<   length = 13
+<<<<<<   data   = 01:0C:00:00:02:01:00:08:00:2D:00:00...
+
+ModemManager[487]: <dbg> [000000058.023024] [qrtr://0] sent generic request (translated)...
+<<<<<< QMUX:
+<<<<<<   length  = 12
+<<<<<<   flags   = 0x00
+<<<<<<   service = "dms"
+<<<<<<   client  = 1
+<<<<<< QMI:
+<<<<<<   flags       = "none"
+<<<<<<   transaction = 8
+<<<<<<   tlv_length  = 0
+<<<<<<   message     = "Get Operating Mode" (0x002D)
+
+ModemManager[487]: <dbg> [000000058.025456] [qrtr://0] received message...
+<<<<<< RAW:
+<<<<<<   length = 24
+<<<<<<   data   = 01:17:00:00:02:01:02:08:00:2D:00:0B...
+
+ModemManager[487]: <dbg> [000000058.026020] [qrtr://0] received generic response (translated)...
+<<<<<< QMUX:
+<<<<<<   length  = 23
+<<<<<<   flags   = 0x00
+<<<<<<   service = "dms"
+<<<<<<   client  = 1
+<<<<<< QMI:
+<<<<<<   flags       = "response"
+<<<<<<   transaction = 8
+<<<<<<   tlv_length  = 11
+<<<<<<   message     = "Get Operating Mode" (0x002D)
+<<<<<< TLV:
+<<<<<<   type       = "Result" (0x02)
+<<<<<<   length     = 4
+<<<<<<   value      = 00:00:00:00
+<<<<<<   translated = SUCCESS
+<<<<<< TLV:
+<<<<<<   type       = "Mode" (0x01)
+<<<<<<   length     = 1
+<<<<<<   value      = 02
+<<<<<<   translated = factory-test
+
+ModemManager[487]: <dbg> [000000058.027179] [modem0] couldn't load power state: Unhandled power state: 'factory-test' (2)
+---daemons

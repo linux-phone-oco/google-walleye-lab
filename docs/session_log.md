@@ -15157,3 +15157,24 @@ Considered
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-modem-run-reads-the-mode-and"></a>
+### walleye-builder: the modem run reads the mode and the radio node, and checks the mode
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-modem-mode-reads-built (decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio; research modem-mode-reads-built). Read first: the item, the decision, research modem-after-up-read and modem-fsg-oem-timed-built, run 42's kept files, the strings of the image's qmicli, the health suite's lib.sh. Built: the modem-operating-mode test in tests/health/base/modem-up.sh, seen failing first in tests/host/modem-up-selftest.sh, on a cut of run 42's read (a new phone-text fixture with its source row); the state step and the mode ask of the second read in procedures/steps (modem_reads.rs, modem_boot.rs) and the entry procedures/modem-boot-on-the-pixel-2.rs. No image rebuilt, nothing on the phone. Reviewed by the programmer subagent before landing; its five findings fixed. The keeper's read walleye-modem-mode-and-radio-read was blocked by this item only.
+
+Considered
+: Where the check lives: the item says where modem-up-check's others do, and that file also runs on the phone as the suite's check, so it is shell there, small (one sed, one awk of three rules); the programmer's review found that acceptable. When to ask the first time: after ModemManager's list, so its probe runs as in run 42 and the reads use the idle time before 120 s. Mine, said plainly: I changed the STALE list of modem_boot.rs once with sed and awk instead of the editor, against the role's rule for .rs files; the result was read and is what the tests hold.
+
+Rejected
+: A Rust judge of the mode beside the shell check: two judges of one answer (the item: no shell twin). Adding the new step's seconds to the earlier steps' guards: they are worst-case sums, and 30 s more would refuse a boot timed like run 42. Asking the state after the last read: it would take the 15 s the wait for 120 s has to spare, and the read would no longer wait. Typing a qmicli answer as a phone-text fixture: no phone printed one; the selftest builds it from the image's qmicli's own strings and says so. Masking the ICCID digit array in redact_ids here: another change, raised to the coordinator.
+
+About
+: modem-calls
