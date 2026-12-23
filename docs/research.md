@@ -13416,3 +13416,23 @@ Found
 
 About
 : modem-calls
+
+
+<a id="modem-card-reads-built"></a>
+### modem-card-reads-built
+
+Date
+: 2026-12-23
+
+Brief
+: The modem run reads the SIM card after the sets (absent, ready, PIN-locked: nothing entered) and, with a card in, the network at once and at 140 s; host-proven on source forms only
+
+Question
+: How does the modem run read a SIM card and its registration, read only, inside the image's 180 s window?
+
+Found
+: Built 2026-12-23, host only, no phone, no image (the image stays modem-radio af5cbe0d: qmicli and mmcli are in it). 1. THE STEP (procedures/steps/src/modem_card.rs, two steps of procedures/modem-boot-on-the-pixel-2.rs): after the set-mode step, UIM Get Card Status is asked once and kept private with ids masked (card-status.txt), its outcome named in card-outcome.txt: card absent; card present and ready (no PIN asked); card present and PIN-locked (PIN1 asked, tries left; NOTHING IS ENTERED, the author is asked); PUK asked or PIN1 blocked; card in error; card present, application not ready; not known yet (not answered - never read as absent). A slot asking for a code outweighs a ready one. With a card in that asks for no code the network is read at once (network-first.txt) and again after the last read (network-later.txt): NAS get-serving-system, get-signal-info, get-rf-band-info and mmcli -m 0; the printed sentence gives registered or searching, radio, band, signal and ModemManager's state, and leaves the network's name, MCC/MNC and cell in the private file. 2. WHAT IT NEVER SENDS: a test reads every command the module makes against NEVER_ASKED (verify-pin, unblock-pin, change-pin, set-pin-protection, depersonalization, --pin, --puk, voice, messaging, wms, wds, simple-connect, create-bearer, connect, enable, disable, any --set-, switch-slot, sim-power, uim-reset, send-apdu) and requires each qmicli option to be one of the four listed gets. 3. THE TIMES: the item's note asks reads at 60 s, 90 s and the last read; that does not fit the image's window - run 46 set online at 85.8 s of uptime and the init restarts the phone at 180 s. Built by phone uptime inside the window: the card and the first network read right after the sets (about 88 s), the later read at 140 s (the latest that leaves its own 18 s and the ids read's 20 s worst cases), or at once when the window does not cover the wait; each read says its own uptime. Asked of the walleye coordinator while building; no answer had come at landing. A longer watch for registration needs an image with a longer hold. No extra set: online stays the set step's, and the card is read after it, not between low-power and online. 4. THE FORMS are source-read, not captured (libqmi 1.38.0 qmicli-uim.c get_card_status_ready, qmicli-nas.c, qmi-enums-uim.h, qmi-enums-nas.h; ModemManager 1.24.2 cli/mmcli-output.c): no phone of ours has printed a card's status or a registration. The state words (present, ready, pin1-or-upin-pin-required, enabled-not-verified, registered ...) are taken as the enums' names in lower case with dashes; the first run with a card is the capture, and its kept files become the fixtures. 5. PROOF: cargo test in procedures/steps, modem_card::tests (11) and the crate (788); the dry run lists the two reads as checks 23 and 25 of 33.
+6. REVIEWED by the programmer subagent before landing: no must-fix - no line the step sends writes to the card or the modem or enters a PIN, and the state words match what libqmi 1.38.0 generates. Seven points taken: the radio list is only the one under Radio interfaces (the data service capabilities and roaming indicators print the same form); ModemManager's state is said without mmcli's colour codes (run 46's mmcli.txt holds '[31mfailed[0m'); the text the author is told now names the card read and that no PIN is entered; a card whose UPIN stands for PIN1 counts the UPIN's tries; a card whose application was not ready is asked again before the later read (card-status-later.txt) and a PIN asked then stops it; the later read's guards use the later of the phone's and the host's clocks, read once. Then 790 tests pass.
+
+About
+: modem-calls

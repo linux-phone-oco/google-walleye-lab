@@ -15478,3 +15478,21 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-modem-run-reads-the-sim-card"></a>
+### walleye-builder: the modem run reads the SIM card and the network
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-modem-card-reads-step: procedures/steps/src/modem_card.rs and two steps of the modem run - the card's status with its named outcome, and with a card in that asks for no code the network at once and at 140 s of uptime. Forms read from libqmi 1.38.0 and ModemManager 1.24.2 sources (none captured yet); 13 tests of its own, the crate's 790 pass; the dry run lists the reads as checks 23 and 25 of 33; a programmer review's seven points taken (research modem-card-reads-built). No image built, nothing run on the phone.
+
+Rejected
+: Reads at 60 s and 90 s after online, as the item's note says: 90 s after the set is 176 s of the 180 s window, with the ids read still to come. A second online set: the set step's stands. Entering or verifying a PIN in any form: the author is asked. Adding the new reads' seconds to the earlier steps' guards: they are worst-case sums (as the set step decided).
+
+About
+: modem-calls

@@ -26,6 +26,7 @@
 use crate::android::Android;
 use crate::host;
 use crate::lab::Lab;
+use crate::modem_card::{self, Card};
 use crate::modem_reads::{
     check_line, chosen_radio_command, chosen_radio_says, first_read_commands, first_read_says,
     mode_command, second_read_at, second_read_commands, second_read_says, state_command,
@@ -45,7 +46,12 @@ use std::time::{Duration, Instant};
 type Done = Result<(), String>;
 
 /// The files of the run's folder; an earlier run of the day's are forgotten at the start (a stale answer is never this run's).
-pub const STALE: [&str; 23] = [
+pub const STALE: [&str; 28] = [
+    "card-status.txt",
+    "card-status-later.txt",
+    "card-outcome.txt",
+    "network-first.txt",
+    "network-later.txt",
     "read-first.txt",
     "daemon-logs-first.txt",
     "verdict-first.txt",
@@ -476,7 +482,7 @@ pub fn time_left_covers(elapsed: Duration, need_s: u64) -> Done {
 
 /// What the author is told before the run.
 pub fn expect(luns: u64) -> String {
-    format!("The modem boot, about 8 minutes: the modem image is booted once from memory (UFS off by the gate, nothing flashed, no slot changed); over its USB network the lab pushes the 61 MB firmware tar (no nc: a Rust copy to port {PUSH_PORT}), runs modem-up (it checks the tar's own SHA256SUMS first), reads the modem and diag-router's state inside 12 s of the modem's first up, pushes the ModemManager rootfs tar (about 185 MiB, to port {ROOTFS_PORT}; its sha256 checked first) and runs mm-up (dbus and ModemManager in a chroot), asks the modem read-only for its operating mode, bands, capabilities, SIM slots and system info and reads the device tree's /chosen/radio (the slots' answer is kept private), then sets the modem's operating mode once to low-power and once to online and reads each back (no SIM needed: online, the modem searches; no slot is switched; the mode is not set back, the restart at the end resets it) and, once the phone has been up 120 s, asks the mode again and reads again every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, then asks the modem its device ids over QRTR (qmicli, read only; the answer holds the IMEI, so it is kept in ~/lab-material and never shown). All of it ends inside the image's {INIT_WINDOW_S} s before it restarts the phone by itself; whatever the modem did is the answer. Android is checked back with the card's {luns} disks, the boot chain and the slots' flags read as before; its radio state is read before and after, nothing set on it.")
+    format!("The modem boot, about 8 minutes: the modem image is booted once from memory (UFS off by the gate, nothing flashed, no slot changed); over its USB network the lab pushes the 61 MB firmware tar (no nc: a Rust copy to port {PUSH_PORT}), runs modem-up (it checks the tar's own SHA256SUMS first), reads the modem and diag-router's state inside 12 s of the modem's first up, pushes the ModemManager rootfs tar (about 185 MiB, to port {ROOTFS_PORT}; its sha256 checked first) and runs mm-up (dbus and ModemManager in a chroot), asks the modem read-only for its operating mode, bands, capabilities, SIM slots and system info and reads the device tree's /chosen/radio (the slots' answer is kept private), then sets the modem's operating mode once to low-power and once to online and reads each back (no SIM needed: online, the modem searches; no slot is switched; the mode is not set back, the restart at the end resets it), then reads the SIM card's status - with a card in the tray: its state, whether it asks for its PIN and the tries left; NO PIN IS ENTERED, a PIN asked stops the card's and the network's reads and you are asked; with a card that asks for none the network is read right then and again at 140 s (registered or searching, band, signal), and no call, SMS or data is made - and, once the phone has been up 120 s, asks the mode again and reads again every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, then asks the modem its device ids over QRTR (qmicli, read only; the answer holds the IMEI, so it is kept in ~/lab-material and never shown). All of it ends inside the image's {INIT_WINDOW_S} s before it restarts the phone by itself; whatever the modem did is the answer. Android is checked back with the card's {luns} disks, the boot chain and the slots' flags read as before; its radio state is read before and after, nothing set on it.")
 }
 
 /// What the author is told before the rehearsal.
@@ -856,6 +862,127 @@ impl ModemBoot {
             println!("  {outcome}");
             Ok(())
         }
+    }
+
+    /// After the sets, the SIM card is read, nothing written (item walleye-modem-card-reads-step; modem_card.rs): UIM Get Card Status - a card in or not, its application's state,
+    /// whether PIN1 is asked and the tries left - kept private (card-status.txt, ids masked) with its named outcome (card-outcome.txt). With a card in that asks for no code the
+    /// network is read a first time (network-first.txt, private: the serving system, the signal, the band, ModemManager's page). A PIN or PUK asked ends the reads here: nothing is
+    /// entered, the outcome says the author is asked. Whatever the card says, the step passes: the answer is the finding. When the init's window no longer covers the read with
+    /// the last read and the ids, nothing is asked and the step says so.
+    pub fn the_card_is_read_and_the_network_when_one_is_in(
+        &self,
+    ) -> impl FnOnce() -> Done + 'static {
+        let u = self.clone();
+        move || {
+            let mut sh = u.lab.shell_when_up()?;
+            let bound_s = modem_card::CARD_S + STATE_ANSWER_S;
+            if let Err(late) = time_left_covers(u.elapsed()?, bound_s + READ_S + IDS_S) {
+                println!("  not known yet: the card is not read ({late})");
+                return Ok(());
+            }
+            let text = redact_ids(&sh.run(
+                &modem_card::card_command_on("/proc/uptime"),
+                Duration::from_secs(bound_s),
+            )?);
+            keep_private(&u.s.out, "card-status.txt", &text)?;
+            let card = Card::in_read(&text);
+            u.lab.save("card-outcome.txt", &card.says())?;
+            println!("  {} (kept in card-status.txt)", card.says());
+            if card.network_is_read() {
+                let elapsed_s = u.elapsed()?.as_secs();
+                u.keep_a_network_read(
+                    &mut sh,
+                    "network-first.txt",
+                    (0, 0),
+                    (elapsed_s, READ_S + IDS_S),
+                )?;
+            }
+            Ok(())
+        }
+    }
+
+    /// After the last read, the network is read once more when the kept card status (this run's: STALE) says a card is in and asks for no code: a card that has just gone
+    /// online needs time to find its network. The read waits for the phone's [`modem_card::LATER_READ_AT_S`] when the init's window covers the wait, the read and the ids,
+    /// else it asks at once and says its own time (network-later.txt, private). With no such card nothing is asked.
+    pub fn the_network_is_read_again_when_a_card_is_in(&self) -> impl FnOnce() -> Done + 'static {
+        let u = self.clone();
+        move || {
+            let card = match std::fs::read_to_string(u.s.out.join("card-status.txt")) {
+                Ok(kept) => Card::in_read(&kept),
+                Err(_) => {
+                    println!("  the network is not read again: this run kept no card status");
+                    return Ok(());
+                }
+            };
+            if !card.network_is_read() {
+                println!("  the network is not read again: {}", card.says());
+                return Ok(());
+            }
+            let mut sh = u.lab.shell_when_up()?;
+            let uptime = sh.run("cut -d' ' -f1 /proc/uptime", Duration::from_secs(5))?;
+            let uptime: f64 = uptime
+                .trim()
+                .parse()
+                .map_err(|_| format!("the phone's uptime is not a number: {}", uptime.trim()))?;
+            // the later of the two clocks, read once: the host's count started seconds after the phone's (run 46: 115 s against 120.7 s), and the init restarts by the phone's
+            let mut elapsed_s = u.elapsed()?.as_secs().max(uptime.ceil() as u64);
+            // a card whose application was not ready is asked again first: it may ask for its PIN by now, and nothing goes on past that
+            let card_s = modem_card::CARD_S + STATE_ANSWER_S;
+            if card.is_asked_again()
+                && time_left_covers(Duration::from_secs(elapsed_s), card_s + IDS_S).is_ok()
+            {
+                let text = redact_ids(&sh.run(
+                    &modem_card::card_command_on("/proc/uptime"),
+                    Duration::from_secs(card_s),
+                )?);
+                keep_private(&u.s.out, "card-status-later.txt", &text)?;
+                let again = Card::in_read(&text);
+                u.lab.save(
+                    "card-outcome.txt",
+                    &format!("{}; asked again: {}", card.says(), again.says()),
+                )?;
+                println!(
+                    "  the card asked again: {} (kept in card-status-later.txt)",
+                    again.says()
+                );
+                if !again.network_is_read() {
+                    return Ok(());
+                }
+                elapsed_s += card_s;
+            }
+            let needs_s = modem_card::NETWORK_S + STATE_ANSWER_S + IDS_S;
+            let at_s = modem_card::later_read_at(uptime, elapsed_s, needs_s, INIT_WINDOW_S);
+            let wait_s = at_s.saturating_sub(uptime as u64);
+            u.keep_a_network_read(
+                &mut sh,
+                "network-later.txt",
+                (at_s, wait_s),
+                (elapsed_s, IDS_S),
+            )
+        }
+    }
+
+    /// One network read kept private as `kept`, ids masked: it waits on the phone for uptime `at_s` (0: none), which is `wait_s` seconds away, and is not asked - and says
+    /// so - when the init's window, `elapsed_s` seconds in (the caller's one reading of the clock), does not cover the wait, the read and the `after_s` seconds of the steps still to come.
+    fn keep_a_network_read(
+        &self,
+        sh: &mut crate::phone::Shell,
+        kept: &str,
+        (at_s, wait_s): (u64, u64),
+        (elapsed_s, after_s): (u64, u64),
+    ) -> Done {
+        let bound_s = wait_s + modem_card::NETWORK_S + STATE_ANSWER_S;
+        if let Err(late) = time_left_covers(Duration::from_secs(elapsed_s), bound_s + after_s) {
+            println!("  not known yet: the network is not read ({late})");
+            return Ok(());
+        }
+        let text = redact_ids(&sh.run(
+            &modem_card::network_command_on("/proc/uptime", at_s),
+            Duration::from_secs(bound_s),
+        )?);
+        keep_private(&self.s.out, kept, &text)?;
+        println!("  {} (kept in {kept})", modem_card::network_says(&text));
+        Ok(())
     }
 
     /// Stock Android's radio state before the boot, read over adb, nothing set (stock_radio.rs); kept private as android-radio-before.txt.
@@ -1458,7 +1585,9 @@ mod tests {
             "b.modemmanager_lists_the_modem",
             "b.the_modem_state_is_read_and_kept",
             "b.the_operating_mode_is_set_low_power_then_online",
+            "b.the_card_is_read_and_the_network_when_one_is_in",
             "b.the_modem_is_read()",
+            "b.the_network_is_read_again_when_a_card_is_in",
             "b.the_ids_are_read_and_kept_private",
             "root.android_is_back",
             "b.androids_radio_is_read_again",
@@ -1500,6 +1629,11 @@ mod tests {
             "chosen-radio.txt",
             "set-mode.txt",
             "set-mode-outcome.txt",
+            "card-status.txt",
+            "card-status-later.txt",
+            "card-outcome.txt",
+            "network-first.txt",
+            "network-later.txt",
             "android-radio-before.txt",
             "android-radio-after.txt",
         ] {
@@ -1776,6 +1910,8 @@ mod tests {
             "the_modemmanager_is_started",
             "the_modem_state_is_read_and_kept",
             "the_operating_mode_is_set_low_power_then_online",
+            "the_card_is_read_and_the_network_when_one_is_in",
+            "the_network_is_read_again_when_a_card_is_in",
             "the_modem_is_read()",
             "the_ids_are_read_and_kept_private",
         ] {
