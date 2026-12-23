@@ -13436,3 +13436,69 @@ Found
 
 About
 : modem-calls
+
+
+<a id="deb-parts-packed"></a>
+### deb-parts-packed
+
+Date
+: 2026-12-23
+
+Brief
+: walleye's kernel (proven-4's) and boot glue pack as .deb by lpoco layer 0.62.9, twice equal; both install in trixie on amd64 with arm64 foreign; in an arm64 trixie: not known yet
+
+Question
+: Do walleye's kernel and device layer pack as .deb parts by lpoco layer pack, and do they install and list in a clean trixie?
+
+Found
+: lpoco layer pack --format deb (0.62.9, nfpm) on device.toml [layer] at 65e46345 with proven-4's Image.gz 90c13323 unpacked, its release 7.3.0-proven-4 read from the kernel and its dtb 1755e49b: linux-google-walleye_0.1.0_arm64.deb 19cbeea3 (vmlinuz 5aded97f and the dtb under /usr/lib/modules/7.3.0-proven-4) and google-walleye-boot_0.1.0_all.deb 644031e1 (kernel-install plugin and google-walleye-bootimg, Depends: mkbootimg, in trixie as 1:34.0.5-12 all). Two packs equal. apt installs both in debian:trixie 13 on amd64 with arm64 as a foreign architecture, dpkg lists them ii, the installed dtb is proven-4's byte for byte; no maintainer scripts. Not known yet: the install in an arm64 trixie (the lab host has no arm64 emulator; lab-tools' CI job osfact-deb-arm64 has one), the root's pack and its boot. Seen, lab-tools' to answer: (1) no google-walleye-config package is written, the layer declaring no file; (2) the kernel package has no modules, proven-4's build having kept none (1503 =m in its config); (3) the generated google-walleye-bootimg joins vmlinuz and the dtb as they are: it reads neither [boot] kernel_compression = gzip nor avb_footer nor partition_size, and with this 42236416-byte vmlinuz its image would not fit the 32 MiB boot partition - the lab's images come from osfact pack, not this hook.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23-deb-parts/
+
+
+<a id="switch-root-plan-on-pin"></a>
+### switch-root-plan-on-pin
+
+Date
+: 2026-12-23
+
+Brief
+: osfact 0.54.0's dry run of walleye's switch-root plan: switch_root in the foreground, five lines before the enter; the capture osfact-switch-root-plan.sh compares with, renewed
+
+Question
+: What does the pinned osfact print for the switch-root plan packed from device.toml with --image proven-4-lease, against the capture of 2026-12-02?
+
+Found
+: From 'enter root:' to the end one line differs: 'on the device: switch_root /mm /sbin/init', no 'setsid ... &' (osfact since 0.41.2, research switch-root-foreground-read). Before the enter five lines are new: the phone brought to fastboot, the boot, the wait, the lease, the push with its sha256. 0.48.0 and 0.54.0 print the same enter..end lines. tests/host/osfact-switch-root-plan.sh passes on this capture and fails on the one before. Host only.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-12-23-switch-root-plan/
+
+
+<a id="osfact-0-54-on-walleye"></a>
+### osfact-0-54-on-walleye
+
+Date
+: 2026-12-23
+
+Brief
+: osfact 0.54.0 packs root 8b06d486 from its kept packages byte-equal, with usb0 as a file and as [[network]]; the Alpine host tests pass; Debian stops: no .deb of our own packages
+
+Question
+: What must walleye's device.toml and parts change for osfact 0.54.0, and does the proven root still pack to the same bytes?
+
+Found
+: (1) osfact check 0.54.0 says ok to main's device.toml and parts unchanged: the lease is already per image. (2) The one migration: parts/lab/usb-access.toml says usb0 172.16.43.1/24 as [[network]]; on Alpine osfact composes the same etc/network/interfaces byte for byte. (3) Proof, each pack pinned to the proven packages and installed from ~/lab-material/walleye/kept-packages/8b06d486 into a fresh folder, built twice equal: the declaration 8b06d486 came from (main before #2020) gives rootfs.img 8b06d486, root.tar.gz 6d8bec42, boot.img 9cc8c10a with lab/usb-access as it was AND with [[network]]; main's declaration with [[network]] gives 50fa1f0a, equal to pack-charger-kept's on 0.48.0. (4) Host tests on 0.54.0 with IMAGE=proven-4-lease: osfact-alpine-profile, -root-health-read, -switch-root-plan (capture renewed), -health-in-root, -install-from-android pass. One unpinned pack met 'the two builds differ': our repository published lpoco-console-scale 0.62.10 between its two builds; passed when run again. (5) osfact-debian-profile needs no mmdebstrap on the host now and stops at 'no source gives lpoco-console-scale, lpoco-health, neard': our own packages exist as .apk only. Not known yet: the Debian root packed; anything on the phone.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23-osfact-0-54-migration/

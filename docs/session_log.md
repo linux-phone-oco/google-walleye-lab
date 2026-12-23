@@ -15496,3 +15496,66 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-kernel-and-the-boot-glue"></a>
+### walleye-builder: the kernel and the boot glue packed as .deb parts
+
+Entry date
+: 2026-12-23
+
+Done
+: Packed walleye's [layer] with proven-4's kernel and dtb by lpoco layer pack --format deb, twice equal (research deb-parts-packed; packages and SHA256SUMS in ~/Projects/walleye-build/deb-parts); installed and listed both in a clean trixie container on amd64 with arm64 foreign. The item stays open, waiting on usb0's reader on Debian for the root's pack.
+
+Considered
+: Unpacking an arm64 trixie root and installing into it with the host's dpkg --root --force-architecture; giving lpoco layer the Image.gz as its Image so the hook's boot image would fit; a new kernel build to have modules.
+
+Rejected
+: The first is not an arm64 dpkg run and proves no more than the foreign-architecture install; the second bends around what the generated hook does not read from [boot] (practice 26: named to the coordinator instead); the third makes a kernel no run has proven - the part is the proven kernel.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-walleye-on-osfact-0-54-0"></a>
+### walleye-builder: walleye on osfact 0.54.0
+
+Entry date
+: 2026-12-23
+
+Done
+: After rhizoid's bump (#2101): parts/lab/usb-access.toml says usb0 as [[network]]; the four host pack scripts take IMAGE; osfact-alpine-profile.sh and osfact-debian-profile.sh hold the root to the network file osfact composes (asked of osfact compose, a helper in osfact-pack-env.sh, seen refusing a bad root); the switch-root capture renewed from 0.54.0's dry run. Proof packs from the kept packages: 8b06d486 twice (usb0 as a file, as [[network]]), 50fa1f0a for main. An earlier run of the scripts on 0.48.0 was stopped unlanded on the coordinator's word and is carried here.
+
+Considered
+: Typing the networkd file's path and lines into the Debian test; packing main's own declaration as the 8b06d486 proof.
+
+Rejected
+: The typed path: which file carries the address is osfact's to say, so the test asks compose. Main's declaration for 8b06d486: since #2020 it carries charger-online, so it gives 50fa1f0a; the declaration before #2020 is the one 8b06d486 came from.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-part-rename-was-already-met"></a>
+### walleye builder: the part rename was already met by the pin bumps
+
+Entry date
+: 2026-12-23
+
+Done
+: Took the first ready item, walleye-lab-tools-part-rename; found the pin at lpoco-attended 0.47.45 past lab-tools #597 and no old word in the lab's live files; marked it done with what was read.
+
+Considered
+: Renaming the lab's own part() closures and shell helpers too.
+
+Rejected
+: They are walleye's own names for a section of captured text, not lab-tools' renamed API: changing them is no part of the item.
+
+About
+: walleye-bootimage
