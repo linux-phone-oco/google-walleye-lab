@@ -1,10 +1,11 @@
-# rootfs - the Alpine root filesystem written to system_a
+# rootfs - the version pins left of the older Alpine root
 
-`packages`, `pins` (exact versions), `runlevels` and `overlay/` (files laid over the root): the source of the
-system_a image of the older install path. Its builder and the procedures that wrote it are out of the lab (item
-walleye-lab-cleanup, 2026-12-23; in git history): nothing builds from this folder now. What still reads it:
-`tests/host/qrtr-lookup.sh` reads the `qrtr` row of `pins`. The folder goes once that row has another home; what
-system_a holds today is not read yet.
+`pins` (exact versions, each download with its sha256) is what is left of the sources of the older Alpine root for system_a.
+Its builder, the procedures that wrote it and then `packages`, `runlevels` and `overlay/`, which nothing read any more, are
+out of the lab (item walleye-lab-cleanup, 2026-12-23; in git history). What still reads this folder:
+`tests/host/qrtr-lookup.sh` reads the `qrtr` row of `pins`. The folder goes once that row has another home. system_a no
+longer holds that root: the composed root was written to it and read back equal in run 38 (research
+step-2-run-38-root-boots).
 
 The test root of osfact's install is not made here: it has no profile of this lab's own. It is packed from lab-tools' one Alpine
 distribution file (`osfact/distributions/alpine/distribution.toml`) plus this lab's `parts/` (core, modem, lab/usb-access) and the
