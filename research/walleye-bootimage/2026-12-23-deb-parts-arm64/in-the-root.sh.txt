@@ -1,0 +1,33 @@
+#!/bin/sh
+# in-the-root.sh now - inside the arm64 trixie root that surya-lab's debian/enter-arm64.sh opens: installs walleye's two .deb
+# parts from /check/packages and prints what dpkg holds. Kept as text: what ran once for item walleye-debs-install-in-arm64-trixie,
+# not a program of the lab. Each expected value is from research deb-parts-packed (2026-12-23-deb-parts/install-amd64-trixie-arm64-foreign.txt).
+set -eu
+[ "${1:-}" = now ] || { echo "usage: in-the-root.sh now (it changes the root it runs in)" >&2; exit 2; }
+echo "== the root"; grep -E '^(VERSION_ID|ID)=' /etc/os-release; echo "native: $(dpkg --print-architecture)"; echo "machine: $(uname -m)"
+[ "$(dpkg --print-architecture)" = arm64 ]; [ "$(uname -m)" = aarch64 ]
+export DEBIAN_FRONTEND=noninteractive
+printf '#!/bin/sh\nexit 101\n' >/usr/sbin/policy-rc.d; chmod 755 /usr/sbin/policy-rc.d   # nothing is started here
+echo 'APT::Sandbox::User "root";' >/etc/apt/apt.conf.d/99-check
+# Debian as it was on 2026-12-18, the day surya's check reads it too
+printf 'Types: deb\nURIs: http://snapshot.debian.org/archive/debian/20261218T000000Z\nSuites: trixie\nComponents: main\nCheck-Valid-Until: no\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' >/etc/apt/sources.list.d/debian.sources
+apt-get update -qq
+echo "== the packages"; sha256sum /check/packages/*.deb
+echo "== install"
+apt-get install -y -qq --no-install-recommends /check/packages/*.deb >/tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
+grep -E '^(Setting up|Unpacking) ' /tmp/apt.log
+echo "== status"
+dpkg-query -W -f '${db:Status-Abbrev} ${Package} ${Version} ${Architecture}\n' google-walleye-boot linux-google-walleye mkbootimg
+test "$(dpkg-query -W -f '${db:Status-Status} ' google-walleye-boot linux-google-walleye)" = "installed installed "
+test -z "$(dpkg --audit)"
+for p in linux-google-walleye google-walleye-boot; do echo "== dpkg -L $p"; dpkg -L "$p"; done
+echo "== files"
+k=/usr/lib/modules/7.3.0-proven-4
+for f in /usr/lib/kernel/install.d/95-google-walleye-bootimg.install $k/dtb/qcom/msm8998-google-walleye.dtb $k/vmlinuz /usr/libexec/google-walleye-bootimg; do
+	echo "$(sha256sum "$f" | cut -d' ' -f1) $(stat -c %a "$f") $f"
+done
+dpkg -L linux-google-walleye | grep -qx "$k/vmlinuz"; dpkg -L linux-google-walleye | grep -qx "$k/dtb/qcom/msm8998-google-walleye.dtb"
+echo "5aded97fc1aa88c76a3d2ed06fb6e80d3207d6e904edca22ace552114ab57819  $k/vmlinuz" | sha256sum -c -
+echo "1755e49b413e4adc0a43dd2bce305e36c17c85edb45805ac6cfe4fe8a456bb0b  $k/dtb/qcom/msm8998-google-walleye.dtb" | sha256sum -c -
+echo "== it runs here"; command -v mkbootimg; mkbootimg --help | head -1
+echo "all checks passed"

@@ -1,0 +1,15 @@
+#!/bin/sh
+# run.sh SURYA R W - the commands as run for item walleye-debs-install-in-arm64-trixie; kept as text, not a program of the lab.
+# surya-lab's debian/check.sh (at 1de5010) line for line, but with walleye's in-the-root.sh and packages handed to surya's own
+# enter-arm64.sh, which is run unchanged from SURYA (a read worktree of surya-lab at origin/main). R: this folder. W: a new work folder.
+set -eu
+surya=${1:?}; r=${2:?}; work=${3:?}
+arm64=debian@sha256:419b787bd9e8f8f0228a16dfcac9bf92cdeb73516777577dd78d8d2525af146c   # debian:trixie, linux/arm64 (surya-lab debian/check.sh)
+amd64=debian@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6   # debian:trixie, linux/amd64 (the same file)
+mkdir "$work"; cd "$work"
+mkdir -p ours/debian ours/rootfs; cp "$r/in-the-root.sh.txt" ours/debian/in-the-root.sh   # the layout enter-arm64.sh reads: DEBIAN/in-the-root.sh, DEBIAN/../rootfs
+docker pull -q --platform linux/arm64 "$arm64" >/dev/null
+c=$(docker create --platform linux/arm64 "$arm64" true); docker export "$c" -o root.tar; docker rm "$c" >/dev/null
+docker run --rm -v "$PWD:/out" "$amd64" sh -c "cd /tmp && apt-get update -qq && apt-get download -qq qemu-user && dpkg-deb -x qemu-user_*.deb q && install -o $(id -u) -g $(id -g) q/usr/bin/qemu-aarch64 /out/" 2>/dev/null
+sha256sum qemu-aarch64
+unshare --user --map-auto --map-root-user --mount --pid --fork sh "$surya/debian/enter-arm64.sh" "$PWD/ours/debian" "$HOME/Projects/walleye-build/deb-parts"

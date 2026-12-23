@@ -21228,10 +21228,10 @@ Rank
 ### walleye's two .debs install in an arm64 trixie on the lab host, in a user namespace as surya's debian/check.sh does, nothing installed on the host
 
 Status
-: open
+: done
 
 Note
-: From surya's coordinator 2026-12-23: surya-lab debian/check.sh opens the official arm64 trixie root in a user namespace with qemu-aarch64 registered only there (nothing installed on the host), and surya's kernel .deb from the same lpoco layer installs there with its 838 modules resolving (surya-lab research surya-kernel-is-a-deb). That answers deb-parts-packed's 'not known yet: the install in an arm64 trixie' for linux-google-walleye_0.1.0_arm64.deb 19cbeea3 and google-walleye-boot_0.1.0_all.deb 644031e1 (~/Projects/walleye-build/deb-parts). Take surya's way (read its script; share it rather than copy if it can be a lab-tools tool).
+: Done 2026-12-23, research debs-in-arm64-trixie (research/walleye-bootimage/2026-12-23-deb-parts-arm64/install-arm64-trixie.txt): both .debs installed by apt and listed ii in an arm64 trixie under a user namespace, surya's enter-arm64.sh run unchanged; dpkg -L shows vmlinuz and the dtb under /usr/lib/modules/7.3.0-proven-4; the host unchanged. No script was copied into this lab: the shared tool is proposed to lab-tools through the coordinator.
 
 About
 : walleye-bootimage
@@ -21244,6 +21244,31 @@ Needs
 
 Proof
 : both .debs install and are listed in an arm64 trixie under that user namespace; dpkg -L shows the kernel and the dtb at their paths
+
+Rank
+: 11
+
+
+<a id="walleye-pages-follow-the-data-check"></a>
+### A check refuses a landing whose rendered pages (docs/) are behind its data (data/), so the base's pages never lag its records
+
+Status
+: open
+
+Note
+: Seen by walleye's builder 2026-12-23 (#2106): main's rendered pages were behind its data from #2099 on - research deb-parts-packed and later rows landed as data only, every check passing - until #2106's render caught them up. Records written with ikb --skip-render, or by tools that write data without tad canon, can land this way. Look first whether idealkb or tad already offers the check (tad canon --check or the like) and whether the lab's land-check runs it; if the tool lacks it, it is the tool owner's (idealkb, through the Top), filed the same turn.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a landing whose docs/ differs from what tad canon renders from its data/ fails its check (shown failing first on a made-up stale page); main passes
 
 Rank
 : 11
