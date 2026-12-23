@@ -1,0 +1,18 @@
+#!/bin/sh
+# proven-4-lease's root with charger-online, its pins kept (2026-12-23, item walleye-charger-online-on-the-proven-root; decision 2026-12-23-walleye-charger-root-waits-for-its-pins):
+# osfact 0.48.0 (bin/install-osfact.sh's pin) on parts/ (unchanged: proven-4-lease's kernel, ramdisk, dtb), --with ufs --image proven-4-lease, the commons lab-tools at tag osfact-v0.48.0 ($LT: git archive of the tag),
+# device.toml of $HERE (google-walleye-lab's main, whose parts/lab/health.toml carries tests/health/base/charger-online.sh since #2020), pinned to step 2's packages (pack/packages, of root 8b06d486)
+# and installed from their kept files ($KEPT), nothing taken from a repository. Twice, into two fresh folders, equal. pack/ and step 2's plan are not touched.
+set -eu
+HERE=${HERE:?the lab worktree}; LT=${LT:?lab-tools at osfact-v0.48.0}; B=/home/mll/Projects/walleye-build/proven-4-lease; KEPT=/home/mll/lab-material/walleye/kept-packages/8b06d486
+OS=$(sh "$HERE/bin/install-osfact.sh")
+for n in pack-charger-kept pack2-charger-kept; do
+  [ ! -e "$B/$n" ] || { echo "$B/$n is there: a fresh folder is asked" >&2; exit 1; }
+  "$OS" pack now --device "$HERE/device.toml" --distro "$LT/osfact/distributions/alpine/distribution.toml" --commons "$LT" --built "$B/parts" --with ufs --image proven-4-lease --pins "$B/pack/packages" --kept "$KEPT" --out "$B/$n" > "$B/$n.log" 2>&1
+  grep -qx 'built twice: equal' "$B/$n.log"
+done
+for f in rootfs.img boot.img root.tar.gz packages; do cmp "$B/pack-charger-kept/$f" "$B/pack2-charger-kept/$f"; done
+cmp "$B/pack-charger-kept/boot.img" "$B/pack/boot.img"
+diff "$B/pack/packages" "$B/pack-charger-kept/packages" > "$B/pack-charger-kept/packages-diff.txt" && echo "packages: equal to pack/packages (root 8b06d486's)"
+(cd $B && sha256sum pack-charger-kept/boot.img pack-charger-kept/rootfs.img pack-charger-kept/root.tar.gz pack-charger-kept/packages pack-charger-kept/install-steps.toml > SHA256SUMS.charger-kept)
+echo PACK-DONE; cat $B/SHA256SUMS.charger-kept

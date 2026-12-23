@@ -1,0 +1,19 @@
+root sum: the root's sum is not declared for image proven-4-lease (no [images.proven-4-lease] root_sha256)
+pins: 72 packages from /home/mll/Projects/walleye-build/proven-4-lease/pack/packages (the root installs each at its version, and no other)
+kept: 72 package files from /home/mll/lab-material/walleye/kept-packages/8b06d486, each held to its SHA256SUMS: the root installs from them and from no repository
+build 1: install the packages into /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/work/tree-1
+build 2: install the packages into /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/work/tree-2
+built twice: equal
+rootfs.img sha256 50fa1f0aadeca3a0b4e105be5917e2765cded6fa7d44304961f4526567d5ffb6
+packages: /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/packages (every installed package and its version)
+root sum: rootfs.img sha256 50fa1f0aadeca3a0b4e105be5917e2765cded6fa7d44304961f4526567d5ffb6 is not held to a declared one (the root's sum is not declared for image proven-4-lease (no [images.proven-4-lease] root_sha256)
+boot image: android-bootimg from /home/mll/Projects/walleye-build/proven-4-lease/parts (kernel, ramdisk, qcom/msm8998-google-walleye.dtb) to /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/boot.img
+boot.img sha256 9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383
+root image: gzip of /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/work/tree-1.tar to /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/root.tar.gz
+root.tar.gz sha256 1ef88a63eedc9d8862e664525c7cb933877deac389a90385927b0c25908e3585
+install plan: /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/install.toml
+install: osfact install now --plan /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/install.toml
+declared steps plan: /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/install-steps.toml
+install the declared steps: osfact install now --plan /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/install-steps.toml
+declared steps plan, the start left to itself: /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/install-steps-left-to-itself.toml
+start the slot written and leave it: osfact install now --plan /home/mll/Projects/walleye-build/proven-4-lease/pack-charger-kept/install-steps-left-to-itself.toml

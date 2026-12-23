@@ -13300,3 +13300,28 @@ About
 
 Material
 : research/modem-calls/2026-12-23-shutting-down/
+
+
+<a id="charger-root-kept"></a>
+### charger-root-kept
+
+Date
+: 2026-12-23
+
+Brief
+: proven-4-lease's root packs with charger-online as its one change on osfact 0.48.0 from the kept packages: rootfs 50fa1f0a, twice equal, the 72 packages root 8b06d486's
+
+Question
+: With osfact 0.48.0 and the kept packages of root 8b06d486, does proven-4-lease's root pack with only the charger-online part added?
+
+Found
+: Yes. osfact 0.48.0, --pins pack/packages --kept ~/lab-material/walleye/kept-packages/8b06d486, --with ufs --image proven-4-lease, device.toml of main: 72 pins, 72 kept files each held to its SHA256SUMS, nothing from a repository, built twice equal, and twice into two fresh folders equal. rootfs.img 50fa1f0aadeca3a0b4e105be5917e2765cded6fa7d44304961f4526567d5ffb6, root.tar.gz 1ef88a63; boot.img 9cc8c10a is proven-4-lease's own byte for byte; the packages file is pack/packages itself (98bde683, diff empty). The two roots compared file by file (mode, owner, size, sha256): one file added, usr/lib/lpoco-health/device/base/charger-online.sh (the lab's, byte for byte), and one changed, etc/lpoco-health/health.env (PIECE_FILES names it); bin/bbsuid's content could not be read in either (mode 4111), its mode and size equal. The plans differ from step 2's only in the root's path and sha256. tests/host/charger-selftest.sh passes (the item's proof names charger-online-selftest.sh: no file of that name is in the lab). Files in ~/Projects/walleye-build/proven-4-lease/pack-charger-kept (SHA256SUMS.charger-kept, pack-charger-kept.sh). Not known yet: whether pmi8998-charger appears on the phone.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23-charger-root-kept/
+
+Supersedes
+: charger-online-root
