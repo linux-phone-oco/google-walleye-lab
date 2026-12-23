@@ -21,7 +21,7 @@ conveyor. Start with `AGENTS.md`; ask the base with `tad q phone-stands` and `ta
 | `device.toml` | the phone as facts: transports, partitions, images (`[images.*]`, by sha256), kernel, health |
 | `boot-chain.toml` | the boot chain's partitions, which a flash must never change |
 | `procedures/` | one whole try per file, as one command a keeper runs under a go |
-| `tools/` | this lab's own programs (rootfs and boot images, the tries' plumbing) |
+| `tools/` | this lab's own programs (boot images, the tries' plumbing) |
 | `build/` | scripts that build the kernel, initramfs and boot images into `~/Projects/walleye-build/` |
 | `kernel/` | what the kernel is made of: `topics.toml`, the lists of topics the test kernels are assembled from, the series' records, config fragments |
 | `dt/` | device-tree sources; moving to kernel branches |

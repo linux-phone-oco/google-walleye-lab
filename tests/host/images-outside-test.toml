@@ -4,20 +4,8 @@
 # or it stands here; a row for an image that is gone, or that something names, is refused.
 # Each why is device.toml's own comment above the image, in short.
 
-[outside.alpine-rootfs]
-why = "a root filesystem (ext4), not a boot image: the stage 1 write put it on system_a (device.toml: 'it is what the stage 1 write put on system_a')"
-
-[outside.alpine-rootfs-v1-no-key]
-why = "a root filesystem (ext4), not a boot image: v1 without an ssh key, kept under its own name (device.toml, item walleye-install-write-procedure)"
-
-[outside.alpine-rootfs-v3]
-why = "a root filesystem (ext4), not a boot image: read by tools/walleye-ramroot as b-a5's userland; 'v3 stays as history' (device.toml)"
-
-[outside.alpine-rootfs-v4]
-why = "a root filesystem (ext4), not a boot image: 'v4 stays as history' (device.toml)"
-
 [outside.alpine-rootfs-v5]
-why = "a root filesystem (ext4), not a boot image: 'the next write takes v5'; b-a5 was rebuilt on it (device.toml)"
+why = "a root filesystem (ext4), not a boot image: b-a5's userland, read by tools/walleye-ramroot (device.toml)"
 
 [outside.walleye-nfc-up]
 why = "a static aarch64 program, not a boot image: packed in [images.nfc]'s ramdisk as /bin/walleye-nfc-up (device.toml, item walleye-nfc-nfc0-opener-in-ramdisk)"

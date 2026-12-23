@@ -19,7 +19,7 @@
 //! | the slot fall-back's values | `[procedures.slot-fallback-on-the-pixel-2]` `image` (its `[images.NAME]`: `self_reboot_window`), `plan`, `start_wait`, `fallback_wait` |
 //! | the two display looks' values | no table of `device.toml` since item walleye-lab-cleanup took the two looks out (their procedures, tables and image `l7`): `Try::Display` and `Try::DisplayBoot` are read only from [`Settings::stand_in`], by the tests of `display` and `display_boot`, which stay for what `display_delay`, `display_smmu` and `ramroot` import; item walleye-steps-shed-the-display-looks takes them out |
 //! | the UFS try's values | `[images.ufs-match]` (`path`, `sha256`), `[procedures.ufs-matched-image-on-the-pixel-2]` `dtb`, `kernel_tree`, `go_item`, `lun`, `load_mb`, `load_limit`, `luns`, `ramp_mb`, `devfreq` |
-//! | the install write's values | `[images.alpine-rootfs]` (`path`, `sha256`), `[procedures.install-rootfs-on-the-pixel-2]` `backup`, `stage_dir`, `by_name` |
+//! | the install write's values | no table of `device.toml` since item walleye-lab-cleanup took the two install stage 1 procedures out (their tables and image `alpine-rootfs`): `Try::Install` is read only from [`Settings::stand_in`], by the tests of `install`, which stays for the slot reads `flash_boot`, `rootfs_boot` and `transport` import; item walleye-steps-shed-the-stage-2-kinds takes it out |
 //! | the root boot's, the rw write's, the WDT0 read's and install stage 2's values | no table of `device.toml` since item walleye-lab-cleanup took the lab's own stage-2 root out (its images, procedures and tables): `Try::RootfsBoot`, `RwWrite` and `FlashBoot` are read only from [`Settings::stand_in`], by the tests of the steps the way back still uses (`rootfs_boot`, `flash_boot`, `android`, `reboot_tool`); item walleye-steps-shed-the-stage-2-kinds takes them out |
 //! | the Alpine-in-RAM login try's values | `[procedures.alpine-login-on-the-glass-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `modules`, `identity`, `ssh_user`, `ssh_port` |
 //! | the display delay bisect's values | `[images.b-d5]` ... `[images.b-d50]` (or the images `image_prefix` names: `b-s` and delays 5 give `[images.b-s5]`) (`path`, `sha256`), `[procedures.display-delay-bisect-on-the-pixel-2] delays`, `image_prefix`, `modules` |
@@ -75,8 +75,6 @@ pub const OSFACT_DISPLAY_WAIT_S: u64 = OSFACT_INIT_WINDOW_S
     - OSFACT_SLACK_S;
 /// The display read's bound in the procedure: its wait and the dmesg read that may run past it.
 pub const OSFACT_DISPLAY_READ_S: u64 = OSFACT_DISPLAY_WAIT_S + OSFACT_DMESG_READ_S;
-pub const INSTALL_PROCEDURE: &str = "install rootfs on the Pixel 2";
-pub const REHEARSE_INSTALL_PROCEDURE: &str = "rehearse install rootfs on the Pixel 2";
 pub const REBOOT_TWICE_PROCEDURE: &str = "fastboot reboot twice on the Pixel 2";
 pub const REHEARSE_REBOOT_TWICE_PROCEDURE: &str = "rehearse fastboot reboot twice on the Pixel 2";
 pub const NFC_BOOT_PROCEDURE: &str = "nfc boot on the Pixel 2";
@@ -300,13 +298,6 @@ impl Settings {
     /// The UFS try's settings, read from the device's `device.toml` (call after `procedure(...)`).
     pub fn for_ufs() -> Settings {
         Settings::read_linked(Try::Ufs, &|k| dev(k).to_string(), &|k| proc(k).to_string())
-    }
-
-    /// The install write's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_install() -> Settings {
-        Settings::read_linked(Try::Install, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
     }
 
     /// The timed fastboot excursion's settings (item walleye-fastboot-reboot-twice-procedure), read from the device's `device.toml` (call after `procedure(...)`).
@@ -1245,8 +1236,6 @@ mod tests {
             (Try::DisplayDelay, DISPLAY_DELAY_PROCEDURE),
             (Try::DisplaySmmu, DISPLAY_SMMU_PROCEDURE),
             (Try::OsfactDisplayNfc, OSFACT_DISPLAY_NFC_PROCEDURE),
-            (Try::Install, INSTALL_PROCEDURE),
-            (Try::Install, REHEARSE_INSTALL_PROCEDURE),
             (Try::RebootTwice, REBOOT_TWICE_PROCEDURE),
             (Try::RebootTwice, REHEARSE_REBOOT_TWICE_PROCEDURE),
             (Try::NfcBoot, NFC_BOOT_PROCEDURE),
