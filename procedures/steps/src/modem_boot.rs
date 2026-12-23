@@ -549,6 +549,8 @@ pub struct ModemBoot {
     base: SlpiBoot,
     /// when the image was booted: the init's window counts from here
     booted: Rc<Cell<Option<Instant>>>,
+    /// what the run expects of the SIM tray: not said until the entry gives its word ([`ModemBoot::expecting`])
+    card: sim_tray::Expect,
 }
 
 impl ModemBoot {
@@ -560,7 +562,14 @@ impl ModemBoot {
             s,
             base,
             booted: Rc::new(Cell::new(None)),
+            card: sim_tray::Expect::NotSaid,
         }
+    }
+
+    /// The run with its word on the card ([`sim_tray::choice`]): with none expected an empty tray does not stop it and its card reads are skipped.
+    pub fn expecting(mut self, card: sim_tray::Expect) -> ModemBoot {
+        self.card = card;
+        self
     }
 
     /// The test image the run boots (its `[images.NAME]`): the procedure table's, or the one WALLEYE_BOOT_IMAGE names.
@@ -593,8 +602,15 @@ impl ModemBoot {
 
     pub fn author_is_told(&self) -> impl FnOnce() -> Done + 'static {
         let text = expect(self.s.luns);
+        let card = self.card;
         move || {
             println!("  {text}");
+            if card == sim_tray::Expect::NoCard {
+                println!(
+                    "  This run expects no SIM card ({}=none): the card's status and the network are NOT read.",
+                    sim_tray::choice::VARIABLE
+                );
+            }
             Ok(())
         }
     }
@@ -874,6 +890,13 @@ impl ModemBoot {
     ) -> impl FnOnce() -> Done + 'static {
         let u = self.clone();
         move || {
+            if u.card == sim_tray::Expect::NoCard {
+                println!(
+                    "  the card is not read: {}=none, the run expects no card",
+                    sim_tray::choice::VARIABLE
+                );
+                return Ok(());
+            }
             let mut sh = u.lab.shell_when_up()?;
             let bound_s = modem_card::CARD_S + STATE_ANSWER_S;
             if let Err(late) = time_left_covers(u.elapsed()?, bound_s + READ_S + IDS_S) {
@@ -990,7 +1013,15 @@ impl ModemBoot {
         let u = self.clone();
         move || {
             let android = Android::new(u.s.clone(), u.lab.clone());
-            println!("  {}", sim_tray::goes_on(android.adb(&sim_tray::ASK))?);
+            if u.card == sim_tray::Expect::NotSaid {
+                return Err(sim_tray::not_said()); // before the read: a run without the word asks the phone nothing
+            }
+            let read = android.adb(&sim_tray::ASK);
+            let answer = sim_tray::goes_on_expecting(u.card, read);
+            // kept whichever way it went; written anew by every run's first check, so it is not one of STALE (those are forgotten later, at the slot read)
+            let line = answer.as_ref().unwrap_or_else(|why| why);
+            u.lab.save(sim_tray::KEPT, &redact_ids(line))?;
+            println!("  {} (kept in {})", answer?, sim_tray::KEPT);
             Ok(())
         }
     }
@@ -1591,6 +1622,12 @@ mod tests {
             })
             .expect("the entry has steps");
         assert!(first.contains("b.the_sim_tray_holds_a_card()"), "{first}");
+        // the run's word on the card is resolved before that first step and given to the steps
+        assert!(
+            at("sim_tray::choice::from_process_env()") < at(".expecting(card)")
+                && at(".expecting(card)") < at(first),
+            "the entry resolves WALLEYE_MODEM_CARD before its first step"
+        );
         let order = [
             "b.the_sim_tray_holds_a_card",
             "root.battery_is_good",
@@ -1687,6 +1724,75 @@ mod tests {
 
     #[test]
     fn the_guards_never_ask_more_after_than_before() {}
+
+    /// A run told `none` reads no card: its card step passes with no phone to ask, where a run told `required` fails for want of one.
+    #[test]
+    fn a_run_told_none_reads_no_card() {
+        let mut s = Settings::stand_in(crate::settings::Try::ModemBoot);
+        s.address = "127.0.0.1".into();
+        s.port = crate::phone::fake::closed();
+        s.device_wait = 0;
+        s.out = std::env::temp_dir().join(format!("wt-nocard-{}", std::process::id()));
+        let of = |card| ModemBoot::new(s.clone()).expecting(card);
+        assert_eq!(
+            of(sim_tray::Expect::NoCard).the_card_is_read_and_the_network_when_one_is_in()(),
+            Ok(())
+        );
+        assert!(
+            of(sim_tray::Expect::Card).the_card_is_read_and_the_network_when_one_is_in()().is_err()
+        );
+    }
+
+    /// The tray step against a stand-in adb that prints the phone's own ABSENT (the sim_tray fixture) and counts its calls: told `none` it goes on, told `required` it
+    /// stops, and both keep their line in sim-tray.txt; told nothing it stops without asking adb.
+    #[test]
+    fn the_tray_step_keeps_its_line_and_a_run_without_the_word_asks_nothing() {
+        let d = std::env::temp_dir().join(format!("wt-tray-step-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("device.toml"), "[connection]\nserial = \"SER1\"\n").unwrap();
+        let adb = d.join("adb");
+        crate::fixture::executable(
+            &adb,
+            &format!(
+                "#!/bin/sh\necho x >> {d}/asked\ncat {fixtures}/stock-getprop-gsm-sim-state-20261223.txt\n",
+                d = d.display(),
+                fixtures = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures")
+            ),
+        );
+        let mut s = Settings::stand_in(crate::settings::Try::ModemBoot);
+        s.lab = d.clone();
+        s.adb = adb.to_string_lossy().into_owned();
+        s.out = d.join("out");
+        let of = |card| ModemBoot::new(s.clone()).expecting(card);
+        let kept = || std::fs::read_to_string(s.out.join(sim_tray::KEPT)).unwrap_or_default();
+        let asked = || {
+            std::fs::read_to_string(d.join("asked"))
+                .unwrap_or_default()
+                .lines()
+                .count()
+        };
+
+        let why = of(sim_tray::Expect::NotSaid).the_sim_tray_holds_a_card()().unwrap_err();
+        assert!(why.contains("WALLEYE_MODEM_CARD=none"), "{why}");
+        assert_eq!(asked(), 0, "a run without the word asks the phone nothing");
+
+        assert_eq!(
+            of(sim_tray::Expect::NoCard).the_sim_tray_holds_a_card()(),
+            Ok(())
+        );
+        assert!(
+            kept().contains("ABSENT") && kept().contains("no card is expected"),
+            "{}",
+            kept()
+        );
+
+        let why = of(sim_tray::Expect::Card).the_sim_tray_holds_a_card()().unwrap_err();
+        assert!(why.contains("the SIM tray is empty"), "{why}");
+        assert!(kept().contains("the SIM tray is empty"), "{}", kept());
+        assert_eq!(asked(), 2);
+        std::fs::remove_dir_all(d).ok();
+    }
 
     #[test]
     fn the_init_window_refuses_a_step_that_would_not_fit() {
