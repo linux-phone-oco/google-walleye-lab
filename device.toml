@@ -347,17 +347,6 @@ patches = []
 targets = ["Image.gz"]
 sha256 = "07e7b68a29a09cb2351e668f40c360f8e2a929fbc7b5c5e113505f4b188811f8"
 
-# The board kernel with CONFIG_DYNAMIC_DEBUG (item walleye-board-tps61099-wrapper-and-gpio-read): the same tag and the same config as above plus build/walleye-wdt.config (that fragment is DYNAMIC_DEBUG only, no DEBUG_GPIO),
-# so the command line of the board-gpio image can switch on the pr_debug lines of gpiolib, gpiolib-of and pinctrl-spmi-gpio. The board kernel above has no CONFIG_DYNAMIC_DEBUG: dyndbg words on it would do nothing.
-[kernel_builds.walleye-ufs-off-board-dyndbg]
-tag = "int/walleye/ufs-off/v7.3/2"
-rev = "d7917c47e5c84b1a6e849b06c48a0b640b9a92c1"
-epoch = 1795977467
-configs = ["695954ce34021b736e8b3b6231fb35953e7d6c5badf191313fa45faed1a164f3", "ba86b52ad7a4988d386a6eee045492283d35c4f0fc07af2f2b6ef03cb7b2474b"]   # build/walleye.config, build/walleye-wdt.config
-patches = []
-targets = ["Image.gz"]
-sha256 = "345b6d6c80c64039caad6e233704bb7d428c6d5133a3db4f8bddbed3174218ab"
-
 # The kernel of the four PMIC bites (item walleye-wdt2-images-from-tag): the tag int/walleye/ufs-off-wdt2/v7.3/1 (the watchdog topic and, on it, the S2 reset type from qcom,s2-type; UFS off), built with build/walleye.config
 # and build/walleye-wdt.config (CONFIG_DYNAMIC_DEBUG, so the command line's dyndbg shows the driver's lines), in Nix's sandbox as the kernels above. Image.gz holds no dtb: the wdt2 images take theirs as a recipe part.
 [kernel_builds.walleye-wdt2]
@@ -371,7 +360,7 @@ sha256 = "8d00ca7e86378418c2f9ac5beff37a927f3571504d95ecab0e436707d9420fe7"
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "b2","b-d5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "wdt1-a", "wdt1-b", "pon-read"]
+test = ["z21", "board", "nfc", "nfc-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "b2","b-d5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "osfact-display-nfc", "wdt1-a", "wdt1-b", "pon-read"]
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -568,20 +557,6 @@ control = "z21"
 kernel = "07e7b68a29a09cb2351e668f40c360f8e2a929fbc7b5c5e113505f4b188811f8"
 dtb = "7913135af2005f9bb7d0a7890cc299ef74d77f679f04a34eb9e193bf85e5b999"
 cmdline = "clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3"
-
-# The board image with the gpio dyndbg words (item walleye-board-tps61099-wrapper-and-gpio-read; research walleye-board-tps61099-vbus-deferral-read): the board image's kernel, dtb and ramdisk,
-# and the command line of the first boot plus dyndbg for pinctrl-spmi-gpio only (158 bytes: the header budget is 160, tools/walleye-cmdline-budget), so a boot's dmesg says whether pmic@0:gpio@c000 registers ("try to register 26 pins")
-# and why regulator-tps61099-vbus gets or misses its gpio. NOT KNOWN YET: that it boots (one keeper run).
-[images.board-gpio]
-path = "images-board/boot-board-gpio.img"
-kernel_tag = "int/walleye/ufs-off/v7.3/2"
-sha256 = "d88ad7ab8a7b784e338b5899b7edcc9af3292a1d3942bf523532592db8edcd64"
-
-[images.board-gpio.recipe]
-kernel = "345b6d6c80c64039caad6e233704bb7d428c6d5133a3db4f8bddbed3174218ab"
-control = "board"
-dtb = "7913135af2005f9bb7d0a7890cc299ef74d77f679f04a34eb9e193bf85e5b999"
-cmdline = 'clk_ignore_unused ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3 dyndbg="file pinctrl-spmi-gpio.c +p"'
 
 # z20: z21's control (UFS ON, NOT TO BOOT: tests/host/ufs-off-image.sh refuses it by design); no [kernels] list and no procedure names it.
 [images.z20]
@@ -782,34 +757,6 @@ control = "display-panel-series"
 kernel = "a7a8c11b24cc439a12b4f0881c5b3a5dec515e9757771fbd92bf3d64f00e4411"   # Image.gz of the tag int/walleye/ufs-off-panel-series/v7.3/4: defconfig + build/walleye.config
 ramdisk = "6522e290c28c00817c9919db4f506dea31f10e6b26650e7a4b6e010ca5586b49"  # the control's files with the tag's 15 display modules and depmod files (xz, net 42)
 
-# The upstream tries image (item walleye-upstream-tries-image; research walleye-upstream-tries-image-built, material research/walleye-bootimage/2026-11-30-upstream-tries/): the display image's set (the board, the panel series, the MDSS reset, the identity topic)
-# and four series of others' carried by message-id: Dybcio's icc-rpm fixes (the aux_qos_port field), Baryshkov's MSM8998 interconnect provider, his clock stability fixes, Packett's q6afe clk vote fix. Kernel: Image.gz of the tag int/walleye/ufs-off-upstream-tries/v7.3/1 (7.3.0-00041-gaccb71eadac6),
-# built with clang on a detached worktree of the tag with build/walleye.config, build/walleye-display-late.config (retired 2026-11-30, in git history) and build/walleye-upstream-tries.config (INTERCONNECT_QCOM_MSM8998=y checked in the built .config); a seed (two builds not proved equal).
-# Dtb: the tag's board file under the image's wrapper (as display-panel-series) with 126 generated stubs, clock_gcc named real and mdss_dsi0 naming a stub; the host checks pass it (ufs-off-image, dtbo-overlay-merges, overlay-collisions, overlay-clock-gcc, dtb-overlay-targets-stubbed).
-# Ramdisk: display-panel-series' (init, busybox, stripes, delay 5, each byte for byte) with the tag's 12 display modules and depmod files. Header words and command line are display-panel-series'. Swapped twice equal. Parts in ~/Projects/walleye-build/upstream-tries (kernel.config there).
-# NEVER BOOTED: NOT KNOWN YET (one keeper run, item walleye-upstream-tries-phone-run).
-[images.upstream-tries]
-path = "images-upstream-tries/boot-upstream-tries.img"
-kernel_tag = "int/walleye/ufs-off-upstream-tries/v7.3/1"
-sha256 = "d26c5f620649f9a6d66bfbe1c50b7f56d9888805f2e50c0f1ad04c89e4990e4e"
-
-[images.upstream-tries.recipe]
-control = "display-panel-series"
-kernel = "4fa85019674f214e66b8dacb12337418040608897d4de5d7366c72f02f2fdbce"   # Image.gz of the tag int/walleye/ufs-off-upstream-tries/v7.3/1
-ramdisk = "8371ecebde124193ac8e845fb1ce3a62d53b2075f998eb0c1990a058ce0450e7"  # display-panel-series' ramdisk with the tag's 12 display modules and depmod files (xz -6e --check=crc32)
-dtb = "da1e7188a2802bd4f6787c57721f2e18dbbeae8122248f47815182b87b0c7566"      # the tag's board file under the wrapper, 126 stubs, clock_gcc real, mdss_dsi0 a stub
-
-# The same image without clk_ignore_unused: Baryshkov's clock series says MSM8998 then survives the gating of unused clocks (gcc_gpu_bimc_gfx_src_clk, gcc_gpu_snoc_dvm_gfx_clk and the MMSS QM clocks stay on), so only this command line tests it.
-# Run second: if the SoC resets after the unused clocks go (seconds into the boot), the clock series fails by its written outcome and the first image's reads stand. NEVER BOOTED: NOT KNOWN YET.
-[images.upstream-tries-noclkignore]
-path = "images-upstream-tries/boot-upstream-tries-noclkignore.img"
-kernel_tag = "int/walleye/ufs-off-upstream-tries/v7.3/1"
-sha256 = "6fbeaca98e78283a8ba93e477ec4dc2dbc17b8ab4c320c14581d6f3f4823025a"
-
-[images.upstream-tries-noclkignore.recipe]
-control = "upstream-tries"
-cmdline = "ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3"   # upstream-tries' without clk_ignore_unused
-
 # The osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run): one boot.img from `osfact pack now` (parts in ~/Projects/walleye-build/osfact-display-nfc, SHA256SUMS there), built twice equal.
 # Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh (retired 2026-11-30, in git history) of lab commit e121ca26 with build/walleye-nfc.config (retired 2026-12-01, in git history) added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,
 # NFC_NXP_NCI and NFC_NXP_NCI_I2C (m to y); the 13 display modules are that build's (version 7.3.0-00011-gb24d9bc68235-dirty). Dtb: B-r5-smmu's (c6d840a7: mdss reset, ramoops as stock Android lays it) with dt/msm8998-google-walleye-nfc.dtso applied (build/osfact-display-nfc-dtb.sh, retired 2026-12-01, in git history; dt/msm8998-google-walleye-nfc.dtso too).
@@ -872,11 +819,6 @@ luns = 6
 # The SLPI boot (procedures/slpi-boot-on-the-pixel-2.rs; item walleye-slpi-boot-procedure, for the try walleye-slpi-boot-qrtr; research walleye-slpi-image-kernel-pas, walleye-slpi-qrtr-lookup): the SLPI image
 # `image` names ([images.slpi]) is booted once from memory (UFS off by the gate, nothing flashed, no slot changed); over its telnet the remoteproc states, the kernel's slpi lines and qrtr-lookup's list are read.
 # No go and no ssh key: the image is UFS-off and boots from RAM only. The card's tables, the boot chain and the slots' flags are read before and after and must be equal.
-# The NFC boot (procedures/nfc-boot-on-the-pixel-2.rs; item walleye-nfc-boot-procedure; research walleye-nfc-image-built; decision 2026-11-26-walleye-ramdisk-on-net-43): the NFC image `image` names ([images.nfc]) is booted once from memory
-# by steps::phone_ready (UFS off by the gate, nothing flashed, no slot changed); over its telnet at 172.16.43.1 tests/health/base/nfc-present.sh runs and the kernel's nxp-nci lines are read. No go, no ssh key.
-[procedures.nfc-boot-on-the-pixel-2]
-image = "nfc"
-
 [procedures.slpi-boot-on-the-pixel-2]
 image = "slpi"
 bootchain = "~/lab-material/walleye/bootchain-2026-11-19"   # the stored boot chain read-back: read again at the end it must equal it
@@ -931,9 +873,6 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # Read only: no image, no go, no ssh key, nothing written or set. It reads no key of its own: the serial, [tools], [boot] back_wait and [health] battery_floor_mv are the shared ones.
 [procedures.transport-on-the-pixel-2]
 
-# The rehearsal (procedures/rehearse-transport-on-the-pixel-2.rs): the same reads on Android, the phone never leaves it.
-[procedures.rehearse-transport-on-the-pixel-2]
-
 # The way back (procedures/way-back-on-the-pixel-2.rs; item walleye-procedures-on-step-groups): `[kernels] way_back` runs it. It reads no key of its own: the shell address, [tools], [boot] device_wait and back_wait are the shared ones.
 [procedures.way-back-on-the-pixel-2]
 
@@ -946,15 +885,6 @@ hold_wait = 120                     # seconds after the author's ok that the boo
 [procedures.boot-image-on-the-pixel-2]
 read_wait = 30                      # seconds each read of the image's shell (the supplies, the kernel log) may take
 dry_run_image = "board"             # the image a dry run walks when WALLEYE_BOOT_IMAGE is not set (lpoco-attended check walks every procedure)
-
-# The proven/1 health run (procedures/proven-1-health-on-the-pixel-2.rs; item walleye-proven-list; decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list): the image `image` names ([images.proven-1], UFS off by the gate) is booted once from memory by steps::phone_ready (nothing flashed, no slot changed);
-# over its shell the lab runs tests/health/base/kernel-from-proven-list.sh, display-boot-clean.sh and touch-axes.sh, each as its own short command, and keeps their lines, then reads the root's own suite (rc-status, /var/lib/lpoco-health). Pass only when every check run said pass. No go and no ssh key.
-[procedures.proven-1-health-on-the-pixel-2]
-image = "proven-1"                  # the test image it boots ([images.NAME], listed in [kernels] test); WALLEYE_BOOT_IMAGE names another, e.g. a later proven-N
-read_wait = 30                      # seconds each read of the image's shell (the kernel log, the root's read) may take
-check_wait = 20                     # seconds each command of the health checks may take: the lib, then each check, each alone (the first run's one line of 1.3 kB was not answered within 30 s; no command is sent over 700 characters)
-root_poll = 10                      # seconds between two reads of the root's own suite, until its report is there or the window is nearly over
-root_slack = 30                     # the last read of the root is made this many seconds before the image's self_reboot_window ends (the init counts from its own start, the uptime from the kernel's)
 
 # The slot fall-back as ONE command (procedures/slot-fallback-on-the-pixel-2.rs; item walleye-step-2-fallback-by-retry-count; the stage go walleye-ufs-on-the-base-stage-go, bound (e)): UFS step 2's steps with the start
 # left to itself, as osfact packs them (no lease, no root entered, no host way back; after = "stay"), carried out by the pinned osfact - the same two writes, the activation, the start - and then NOTHING is sent: the image ends its boot at

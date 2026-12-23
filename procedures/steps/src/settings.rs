@@ -15,7 +15,6 @@
 //! | the PMIC try's values | `[procedures.pmic-watchdog-v1-on-the-pixel-2] stay`, `bite_wait` |
 //! | the PON control read's values | `[procedures.pon-control-read-on-the-pixel-2] off_wait`, `hold_wait` (image `[images.pon-read]`) |
 //! | the named image boot's values | `[procedures.boot-image-on-the-pixel-2] read_wait`; the image is the environment variable `WALLEYE_BOOT_IMAGE`, one of `[kernels] test`, its `[images.NAME]` `path` and `sha256` |
-//! | the proven health run's values | `[procedures.proven-1-health-on-the-pixel-2]` `image` (its `[images.NAME]`: `path`, `sha256`, `self_reboot_window`), `read_wait`, `root_poll`, `root_slack` |
 //! | the slot fall-back's values | `[procedures.slot-fallback-on-the-pixel-2]` `image` (its `[images.NAME]`: `self_reboot_window`), `plan`, `start_wait`, `fallback_wait` |
 //! | the two display looks' values | no table of `device.toml` since item walleye-lab-cleanup took the two looks out (their procedures, tables and image `l7`): `Try::Display` and `Try::DisplayBoot` are read only from [`Settings::stand_in`], by the tests of `display` and `display_boot`, which stay for what `display_delay`, `display_smmu` and `ramroot` import; item walleye-steps-shed-the-display-looks takes them out |
 //! | the UFS try's values | `[images.ufs-match]` (`path`, `sha256`), `[procedures.ufs-matched-image-on-the-pixel-2]` `dtb`, `kernel_tree`, `go_item`, `lun`, `load_mb`, `load_limit`, `luns`, `ramp_mb`, `devfreq` |
@@ -78,17 +77,14 @@ pub const OSFACT_DISPLAY_WAIT_S: u64 = OSFACT_INIT_WINDOW_S
 pub const OSFACT_DISPLAY_READ_S: u64 = OSFACT_DISPLAY_WAIT_S + OSFACT_DMESG_READ_S;
 pub const REBOOT_TWICE_PROCEDURE: &str = "fastboot reboot twice on the Pixel 2";
 pub const REHEARSE_REBOOT_TWICE_PROCEDURE: &str = "rehearse fastboot reboot twice on the Pixel 2";
-pub const NFC_BOOT_PROCEDURE: &str = "nfc boot on the Pixel 2";
 pub const SLPI_BOOT_PROCEDURE: &str = "slpi boot on the Pixel 2";
 pub const REHEARSE_SLPI_BOOT_PROCEDURE: &str = "rehearse slpi boot on the Pixel 2";
 pub const MODEM_BOOT_PROCEDURE: &str = "modem boot on the Pixel 2";
 pub const REHEARSE_MODEM_BOOT_PROCEDURE: &str = "rehearse modem boot on the Pixel 2";
 pub const TRANSPORT_PROCEDURE: &str = "transport on the Pixel 2";
-pub const REHEARSE_TRANSPORT_PROCEDURE: &str = "rehearse transport on the Pixel 2";
 pub const WAY_BACK_PROCEDURE: &str = "way back on the Pixel 2";
 pub const PON_CONTROL_PROCEDURE: &str = "PON control read on the Pixel 2";
 pub const BOOT_IMAGE_PROCEDURE: &str = "boot image on the Pixel 2";
-pub const PROVEN_HEALTH_PROCEDURE: &str = "proven 1 health on the Pixel 2";
 pub const SLOT_FALLBACK_PROCEDURE: &str = "slot fallback on the Pixel 2";
 
 /// The image of the root boot: the name its `[images.NAME]` table had (out of device.toml since item walleye-lab-cleanup; the tests' stand-in still names it).
@@ -115,14 +111,12 @@ pub enum Try {
     RebootTwice,
     SlpiBoot,
     ModemBoot,
-    NfcBoot,
     Ramroot,
     FlashBoot,
     Transport,
     WayBack,
     PonControl,
     BootImage,
-    ProvenHealth,
     SlotFallback,
 }
 
@@ -176,12 +170,8 @@ pub struct Settings {
     pub hold_wait: u64,
     /// the named image boot: seconds each read of the image's shell may take (its image is `image`, the `[images.NAME]` its environment variable names)
     pub read_wait: u64,
-    /// the proven health run: seconds the image restarts itself after (`[images.NAME] self_reboot_window`), how often the root's own suite is read (`root_poll`) and how many seconds before the window's end the last read is made (`root_slack`)
+    /// the slot fall-back: seconds the image restarts itself after (`[images.NAME] self_reboot_window`)
     pub self_reboot_window: u64,
-    /// the proven health run: seconds each of the checks' commands may take (`check_wait`), each sent alone
-    pub check_wait: u64,
-    pub root_poll: u64,
-    pub root_slack: u64,
     /// the display try: seconds the drawer holds the stripes, seconds between two module loads
     pub hold: u64,
     pub module_pause: u64,
@@ -327,30 +317,11 @@ impl Settings {
         })
     }
 
-    /// The transport rehearsal keeps its own folder (the real run's refuses a folder with files).
-    pub fn for_rehearse_transport() -> Settings {
-        let mut s = Settings::for_transport();
-        s.out = s.out_dir("transport-rehearsal");
-        s
-    }
-
     /// The SLPI boot's settings (item walleye-slpi-boot-procedure), read from the device's `device.toml` (call after `procedure(...)`).
     pub fn for_slpi_boot() -> Settings {
         Settings::read_linked(Try::SlpiBoot, &|k| dev(k).to_string(), &|k| {
             proc(k).to_string()
         })
-    }
-
-    /// The NFC boot's settings (item walleye-nfc-boot-procedure), read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_nfc_boot(image: Option<String>) -> Settings {
-        Settings::read_linked(
-            Try::NfcBoot,
-            &|k| dev(k).to_string(),
-            &|k| match (k, &image) {
-                ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
-                _ => proc(k).to_string(),
-            },
-        )
     }
 
     /// The SLPI boot's rehearsal reads the boot's own keys, from its own table, and keeps its own folder (the real run's refuses a folder with files).
@@ -384,18 +355,6 @@ impl Settings {
         Settings::read_linked(Try::PonControl, &|k| dev(k).to_string(), &|k| {
             proc(k).to_string()
         })
-    }
-
-    /// The proven health run's settings (item walleye-proven-list), read from the device's `device.toml` (call after `procedure(...)`); `image` is the choice the entry resolved (WALLEYE_BOOT_IMAGE) in place of the declared one.
-    pub fn for_proven_health(image: Option<String>) -> Settings {
-        Settings::read_linked(
-            Try::ProvenHealth,
-            &|k| dev(k).to_string(),
-            &|k| match (k, &image) {
-                ("image", Some(name)) => name.clone(),
-                _ => proc(k).to_string(),
-            },
-        )
     }
 
     /// The slot fall-back's settings (item walleye-step-2-fallback-by-retry-count), read from the device's `device.toml` (call after `procedure(...)`).
@@ -487,9 +446,6 @@ impl Settings {
             hold_wait: 0,
             read_wait: 0,
             self_reboot_window: 0,
-            check_wait: 0,
-            root_poll: 0,
-            root_slack: 0,
             hold: 0,
             module_pause: 0,
             modules: 0,
@@ -554,22 +510,6 @@ impl Settings {
             }
             Try::BootImage => {
                 s.read_wait = number("read_wait", proc("read_wait"));
-            }
-            Try::ProvenHealth => {
-                // the proven health run: the image named by its [images.NAME], booted from RAM by steps::phone_ready; no ssh, no go (nothing is flashed, the image is UFS-off by the gate)
-                let name = proc("image");
-                s.image = image(&name);
-                s.image_name = name.clone();
-                s.image_sha256 = dev(&format!("images.{name}.sha256"));
-                s.self_reboot_window = number(
-                    "self_reboot_window",
-                    dev(&format!("images.{name}.self_reboot_window")),
-                );
-                s.read_wait = number("read_wait", proc("read_wait"));
-                s.check_wait = number("check_wait", proc("check_wait"));
-                s.root_poll = number("root_poll", proc("root_poll"));
-                s.root_slack = number("root_slack", proc("root_slack"));
-                s.out = s.out_dir("proven-health");
             }
             Try::SlotFallback => {
                 // the slot fall-back: the plan osfact packs beside step 2's for a start left to itself; the image is named for its window and its sha256 (the plan names the files)
@@ -722,14 +662,6 @@ impl Settings {
                     "by_name in device.toml is an absolute path on the phone, luns is 1 to 26"
                 );
                 s.out = s.out_dir("fastboot-reboot-twice");
-            }
-            Try::NfcBoot => {
-                // the NFC boot: the image named by its [images.NAME], booted from RAM by steps::phone_ready; no ssh, no go (nothing is flashed, the image is UFS-off by the gate)
-                let name = proc("image");
-                s.image = image(&name);
-                s.image_name = name.clone();
-                s.image_sha256 = dev(&format!("images.{name}.sha256"));
-                s.out = s.out_dir("nfc-boot");
             }
             Try::SlpiBoot => {
                 // the SLPI boot: the image named by its [images.NAME] row, booted from RAM; no ssh, no go (nothing is flashed, the image is UFS-off by the gate)
@@ -929,9 +861,6 @@ impl Settings {
             ("off_wait", "60"),
             ("hold_wait", "120"),
             ("read_wait", "30"),
-            ("check_wait", "20"),
-            ("root_poll", "10"),
-            ("root_slack", "30"),
             ("images.b-a5.self_reboot_window", "180"),
             ("images.board.path", "images-board/boot-board.img"),
             ("images.board.sha256", "8668"),
@@ -1241,7 +1170,6 @@ mod tests {
             (Try::Pmic, PMIC_PROCEDURE),
             (Try::PonControl, PON_CONTROL_PROCEDURE),
             (Try::BootImage, BOOT_IMAGE_PROCEDURE),
-            (Try::ProvenHealth, PROVEN_HEALTH_PROCEDURE),
             (Try::SlotFallback, SLOT_FALLBACK_PROCEDURE),
             (Try::Ufs, UFS_PROCEDURE),
             (Try::DisplaySmmu, DISPLAY_SMMU_PROCEDURE),
@@ -1250,13 +1178,11 @@ mod tests {
             (Try::GlassRead, REHEARSE_GLASS_READ_PROCEDURE),
             (Try::RebootTwice, REBOOT_TWICE_PROCEDURE),
             (Try::RebootTwice, REHEARSE_REBOOT_TWICE_PROCEDURE),
-            (Try::NfcBoot, NFC_BOOT_PROCEDURE),
             (Try::SlpiBoot, SLPI_BOOT_PROCEDURE),
             (Try::SlpiBoot, REHEARSE_SLPI_BOOT_PROCEDURE),
             (Try::ModemBoot, MODEM_BOOT_PROCEDURE),
             (Try::ModemBoot, REHEARSE_MODEM_BOOT_PROCEDURE),
             (Try::Transport, TRANSPORT_PROCEDURE),
-            (Try::Transport, REHEARSE_TRANSPORT_PROCEDURE),
             (Try::WayBack, WAY_BACK_PROCEDURE),
         ] {
             let name: Vec<String> = table
