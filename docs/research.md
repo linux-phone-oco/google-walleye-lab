@@ -13502,3 +13502,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-23-osfact-0-54-migration/
+
+
+<a id="debs-in-arm64-trixie"></a>
+### debs-in-arm64-trixie
+
+Date
+: 2026-12-23
+
+Brief
+: walleye's two .debs install by apt in an arm64 trixie in a user namespace (surya's enter-arm64.sh, unchanged), listed ii, kernel and dtb at their paths; host unchanged
+
+Question
+: Do linux-google-walleye_0.1.0_arm64.deb and google-walleye-boot_0.1.0_all.deb install and list in an arm64 trixie on the lab host, with nothing installed on the host, and can surya's way serve both phones?
+
+Found
+: Run 2026-12-23 on the lab host: surya-lab debian/check.sh's four steps (the arm64 debian:trixie root by digest 419b787b exported, qemu-aarch64 73cc2584 taken out of Debian's qemu-user package, unshare --user --map-auto --map-root-user --mount --pid) with surya's own debian/enter-arm64.sh at 1de5010 run unchanged, handed walleye's packages and an in-root script of walleye's. Inside: debian 13, dpkg arch arm64, uname -m aarch64; apt (snapshot 20261218) installs both .debs (19cbeea3, 644031e1), dpkg lists them ii with mkbootimg 1:34.0.5-12, dpkg --audit empty; dpkg -L linux-google-walleye lists /usr/lib/modules/7.3.0-proven-4/vmlinuz (5aded97f) and dtb/qcom/msm8998-google-walleye.dtb (1755e49b, proven-4's), same bytes and modes as the amd64 install of deb-parts-packed; mkbootimg runs. The host's binfmt_misc entries were the same before and after. Not known yet: the root's pack with these parts and its boot. Proposed to lab-tools (not built here: lab-tools is not this lane's): one tool for both phones - the shared part is check.sh's four steps and enter-arm64.sh (root image by digest, emulator from Debian's package, user namespace, binfmt registered only there, env -i chroot); per phone only the packages folder, optional files to lay in, and the script run in the root. Seams seen in surya's files: the binfmt entry is named surya-aarch64, and enter-arm64.sh reads DEBIAN/../rootfs and DEBIAN/in-the-root.sh by layout, not by argument. Until that tool exists walleye keeps no copy: the commands as run are text in the material folder.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23-deb-parts-arm64/

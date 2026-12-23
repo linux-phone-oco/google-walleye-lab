@@ -15559,3 +15559,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-two-debs-install-in-an-arm64"></a>
+### walleye builder: the two .debs install in an arm64 trixie, surya's way
+
+Entry date
+: 2026-12-23
+
+Done
+: Ran surya-lab's check.sh steps with its enter-arm64.sh unchanged and walleye's packages and in-root script; captured the install; recorded research debs-in-arm64-trixie; the item done.
+
+Considered
+: A walleye copy of check.sh and enter-arm64.sh in this lab; a Rust check here.
+
+Rejected
+: A copy: the way fits both phones, so it is lab-tools' to hold once (proposed), and a second copy would drift; a Rust check here would be that same tool built beside lab-tools.
+
+About
+: walleye-bootimage
