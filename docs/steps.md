@@ -116,7 +116,7 @@ Status
 : done
 
 Proof
-: build/check-bootimg.sh
+: tests/host/land-check-rebuild.sh
 
 Run
 : walleye-bootimage
@@ -124,8 +124,11 @@ Run
 Proven on
 : pk3/y2
 
+Notes
+: Proven on pk3/y2 by build/check-bootimg.sh, removed with the first images chain on 2026-12-23 (item walleye-lab-cleanup; in git history). What stands for it: each image a landing touches is packed from its recipe and must equal its declared sha256 (make land-check, image ensure --rebuild --changed-since), proven on z21 by tests/host/land-check-rebuild.sh. The header offsets, size and device-tree ids that the old script counted are not judged by that one.
+
 Updated
-: 2026-11-18
+: 2026-12-23
 
 
 ### Row 7
@@ -155,7 +158,7 @@ Status
 : done
 
 Proof
-: tests/host/massstorage-read.sh
+: massstorage-window-read
 
 Run
 : 2026-11-17-walleye-m1-window-read
@@ -176,7 +179,7 @@ Status
 : partial
 
 Proof
-: tests/host/pstore-t1-read.sh
+: crash-window-read
 
 Run
 : walleye-pstore-warm-reset-how-it-stands
@@ -272,7 +275,7 @@ Status
 : done
 
 Proof
-: tests/host/banner-check.sh
+: banner-seen
 
 Run
 : walleye-banner2-tried
@@ -1523,7 +1526,7 @@ Status
 : unknown
 
 Proof
-: tests/host/mainline-light-up.sh
+: gadget-enumerates
 
 Run
 : walleye-y-tried

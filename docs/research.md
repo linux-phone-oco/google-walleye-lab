@@ -13614,6 +13614,25 @@ Material
 : research/walleye-display-s6e3fa5/2026-12-23-android-reference/
 
 
+<a id="walleye-way-back-copy"></a>
+### walleye-way-back-copy
+
+Date
+: 2026-12-23
+
+Brief
+: Run 50: surya's way back lives on the Pixel 2 at /data/local/tmp/surya-way-back/surya-way-back.tar.zst, sha256 f1a46ab7...d98d read on the phone before and after one Android restart
+
+Question
+: Does the Pixel 2's /data keep a whole second copy of surya's way-back archive over an Android restart (item walleye-keeps-surya-way-back-copy, go 1 of its note)?
+
+Found
+: Outcome (a). walleye-keeper run 50, 2026-12-23 16:53-16:55 +01:00, stock Android slot b, over adb, used by run 50. Before: /data 19564192 KiB free (64% used), /data/local/tmp empty, host sha256 of /home/mll/.local/share/devlab/xiaomi-surya/way-back-copy/surya-way-back.tar.zst re-read as f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d. adb push: 688858621 bytes in 28.8 s (22.8 MB/s), exit 0. The copy: /data/local/tmp/surya-way-back/surya-way-back.tar.zst, 688858621 bytes, root:root mode 666 (adb was root from run 49). sha256sum on the phone after sync: f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d. One adb reboot at 16:54:07; boot_completed=1 by 16:54:52, slot _b, uptime 22.6 s at the read (so a real restart), adb back as shell (uid 2000). sha256sum on the phone again: f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d, size the same. Both reads equal the archive's sum. Not encrypted beyond Android's own file encryption of /data; never to be published. Not measured: whether the copy outlives a factory reset or a fastboot -w (it would not, by design of userdata); slot flags (no fastboot visit). The archive on the lab machine is untouched.
+
+About
+: walleye-bootimage
+
+
 <a id="walleye-glass-read-kernel-formats"></a>
 ### walleye-glass-read-kernel-formats
 
@@ -13637,3 +13656,82 @@ About
 
 Material
 : research/walleye-display-s6e3fa5/2026-12-23-glass-read-kernel-formats/
+
+
+<a id="walleye-glass-known-case-run-51"></a>
+### walleye-glass-known-case-run-51
+
+Date
+: 2026-12-23
+
+Brief
+: Glass known case run 51 (go 1 used): display-panel-series-defconfig boots, 15 modules ok, but check 10 stopped on 15 of 12 - no reading taken; the glass read does not take modules_of_IMAGE
+
+Question
+: Item walleye-glass-read-known-case, go 1: lit, blanked, lit again on the image the author saw lit - which of L1/L2, C1/C2, E, B1/B2, F?
+
+Found
+: walleye-keeper run 51, used by run 51 under go 1 of item walleye-glass-read-known-case, 2026-12-23T19:29:39+01:00 to 19:31:00+01:00: WALLEYE_BOOT_IMAGE=display-panel-series-defconfig bin/attended run glass-read-on-the-pixel-2 (image file the declared one, sha256 f954ffb3...91b0; UFS off; from memory, nothing flashed). Slots before: current b, a unbootable, b successful. The image booted (USB 1d6b:0104 after 18 s), shell answered. Check 10 signs: passthrough_on_cmdline no, smmu_faults 0, rcg_warnings 0, dsi_110 0, modules_ok 15 of 12, connector connected, drm_initialized yes, crtc_thread yes, panel_bound and crtc_active not known yet; verdict not clean. The run stopped at check 10: 'the init did not finish the list with every module ok (15 of 12 ok, finished true)'. Steps 11 to 17 did not run: no still frame, no reading. OUTCOMES: L, C, E, B not known yet - nothing was read. Not (F) in its sense: the image booted and the way back passed (way-back-on-the-pixel-2), Android slot b, boot completed; this is a stop of the procedure's own check. The stop read: the image's init loads 15 modules and said ok for all 15 (as its runs 1 and 2 of 2026-11-30); device.toml has modules_of_display-panel-series-defconfig = 15 only in [procedures.display-smmu-on-on-the-pixel-2], and procedures/steps/src/settings.rs Settings::for_glass_read reads its own table's modules = 12 without modules_for, which for_display_smmu applies. Same class as run 1 of 2026-11-30 (item walleye-display-modules-want-per-image): seen twice. Where else: for_osfact_display_nfc and the glass rehearsal read modules the same way. Root: the per-image count was wired into one try's settings, not into the shared display check; the dry run and the rehearsal cannot show it (they boot nothing, the rehearsal's table names display-panel-series). The check was not changed. The console of the boot: not known yet - Android's /sys/fs/pstore was empty after the way back. Kept in ~/lab-material/walleye/glass-read-20261223-192939/: signs.txt, dmesg.txt (374 lines), drm.txt, drm-state.txt, panel-driver.txt, devices-deferred.txt, ps.txt. After: Android slot b, adb device (root), surya's way-back archive sha256 f1a46ab7...d98d read equal.
+
+About
+: walleye-display-s6e3fa5
+
+
+<a id="walleye-module-list-read-from-image"></a>
+### walleye-module-list-read-from-image
+
+Date
+: 2026-12-23
+
+Brief
+: A display image's modules are its ramdisk's /display-modules.list: 12 panel-series, 15 defconfig, 13 osfact; no tool of ours reads a file from a ramdisk, so the lab's steps read it
+
+Question
+: Where do the modules a boot must load come from, and can a host read them before a boot?
+
+Found
+: Read on 2026-12-23 from the built images (lpoco-bringup image unpack, xz -dc, cpio): boot-display-panel-series (3abf8a3c) lists 12, boot-display-panel-series-defconfig (f954ffb3) 15, boot-osfact-display-nfc (c96d34bb) 13; each list ends in a newline, one xz CRC32 newc archive, folders before their files. osfact generates a list (ramdisk.rs) and lpoco-bringup writes cpio, neither reads a file back out of an image's ramdisk: procedures/steps/src/image_modules.rs does it (osfact's boot image reader, the xz2 and cpio crates); it goes to lpoco-bringup if a second device needs it. Dry run of glass-read with WALLEYE_BOOT_IMAGE=display-panel-series-defconfig expects 15; a made image lacking msm.ko is refused in the dry run; nothing booted, no image built.
+
+About
+: walleye-bootimage
+
+
+<a id="walleye-glass-known-case-run-52"></a>
+### walleye-glass-known-case-run-52
+
+Date
+: 2026-12-23
+
+Brief
+: Glass known case run 52 (go 2 used): lit 59 vsync/s twice, counter still while blanked, 0 errors; CRC stable lit (95 lines, 1 value), none after unblank - not known why
+
+Question
+: Item walleye-glass-read-known-case, go 2: lit, blanked, lit again on the image the author saw lit - which of L1/L2, C1/C2, E, B1/B2, F?
+
+Found
+: walleye-keeper run 52, used by run 52 under go 2 of item walleye-glass-read-known-case, 2026-12-23T20:27:36+01:00 to 20:29:13+01:00, on main 2e71bfcd (after #2160): the dry run listed 'all 15 modules of the image's own list' at check 10 before the boot (the go's condition), then WALLEYE_BOOT_IMAGE=display-panel-series-defconfig bin/attended run glass-read-on-the-pixel-2: all 19 steps passed. Image file the declared one (sha256 f954ffb3...91b0), UFS off, from memory, nothing flashed; surya idle in fastboot on the same bus. Slots before: current b, a unbootable, b successful, retry 0. USB 1d6b:0104 after 18 s. Check 10: modules_ok 15 of 15, passthrough no, smmu_faults 0, rcg 0, dsi_110 0, connected, drm up, crtc_thread yes; panel_bound and crtc_active not judged; verdict display-boot-clean. Check 11: still frame sent to /dev/fb0, sha256 d1a47642...5225, read back equal; DSI output crtc-0, encoder 0, INTF_MODE_CMD. MEASURED, lit: vsync 163 to 463 over uptime 12.91 to 17.97 s = 300 in 5.06 s, 59 a second; crtc_active 1; 95 CRC lines, 1 distinct value (0xea931f84, frames 0x171 on); underrun 0, frame-done timeout 0; fb0 hash the frame sent. Blanked (4 to fb0/blank, read back 4): crtc_active 0; vsync 463 at uptime 19.13 and 19.22 s (the same 463 as at 17.97 s, the end of lit); crc/data: 'can't open ... Input/output error', so the capture window was 0.09 s, not 5 s; fb0 hash unchanged. Lit again (0 to fb0/blank, read back 0): crtc_active 1; vsync 467 to 768 over 20.43 to 25.49 s = 301 in 5.06 s, 59 a second; CRC: no line in 5 s; underrun 0, timeouts 0. All three: dsi_err_worker, frame done timeout, kickoff timeout, dpu error, underrun lines 0. OUTCOMES: (L1) holds, twice - about 60 vsync a second, TE reaches the pingpong when lit. (B1) holds as far as read: the counter stood at 463 from the end of lit through the blanked reading and moved again after unblank; the blanked window itself was 0.09 s because the CRC read failed at once. (C) between C1 and C2: lit, the CRC gives lines and they are stable on the still frame; the picture was not changed, so 'changes with the picture' is not known yet; after blank and unblank the CRC gave no line in 5 s though the CRTC was active - not known why (the procedure writes 'auto' to crc/control once per reading; whether the source must be set again after the CRTC was off is not read). (E) 0 of every kind. Not (F). Also read, not explained: fb0/blank read 4 in the first lit reading, before anything was written to it, with crtc_active 1 - that file's read is not a sign of the lit state here. Nobody saw light; the reading says only what the pipe and the encoder counted. Way back passed (way-back-on-the-pixel-2); Android slot b, boot completed. The boot's console: not known yet - Android's /sys/fs/pstore was empty again (as run 51; the path is unproven on this image). Kept in ~/lab-material/walleye/glass-read-20261223-202737/: readings.txt, reading-1-lit.txt, reading-2-blanked.txt, reading-3-lit-again.txt, signs-N-LABEL.txt, glass.txt, drm-state.txt, signs.txt, dmesg.txt (374 lines), drm.txt, panel-driver.txt, devices-deferred.txt, ps.txt. After: battery 4384 mV, idle-android pass, surya's way-back archive sha256 f1a46ab7...d98d read equal.
+
+About
+: walleye-display-s6e3fa5
+
+
+<a id="walleye-panel-power-mode-image-built"></a>
+### walleye-panel-power-mode-image-built
+
+Date
+: 2026-12-23
+
+Brief
+: Panel power-mode image built: tag /5 reads DCS 0x0A after display on and in debugfs power_mode; image a76e7d74 twice equal, host check passes; never booted, the DSI read not known yet
+
+Question
+: Can the S6E3FA5 driver say whether the panel shows, and is an image with it ready for the keeper?
+
+Found
+: Two commits: on topic/walleye-panel-s6e3fa5 the read after display on with an error line when display-on or sleep-out is not set (f2ea0c8d8aa3, upstreamable); on the carried topic/panel-power-mode-debugfs the debugfs file DSI-N/panel/power_mode, one line 'panel=prepared|unprepared rc=N power_mode=0xNN|unread' (48fd46906737). Tag int/walleye/ufs-off-panel-series/v7.3/5, published. Image display-panel-power-mode a76e7d74 (control display-panel-series-defconfig; kernel 5f79a401, ramdisk 486a0e0a, same 15 modules in the control's order), swapped twice equal, ensured from its recipe. Host check panel_holds_power_mode_read passes it and fails the control. The glass read asks the file in each reading. Nothing measured on a phone: whether a DSI read returns on our host, and what the panel answers, are not known yet.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-s6e3fa5/2026-12-23-power-mode-image/

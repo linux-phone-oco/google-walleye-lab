@@ -10,6 +10,7 @@
 //! then replaces these lines as fixtures.
 
 use crate::glass_read::{Connect, BLANK_READ_COMMAND, KERNEL_LINES_COMMAND, STATE_COMMAND};
+use crate::panel_power_mode::{self, PowerMode, ANDROID_SCREEN_ON};
 use crate::touch_glass::{stand_in, Line};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -44,6 +45,8 @@ struct Inner {
     vsync: i64,
     has_crc: bool,
     has_state: bool,
+    /// the panel driver has the power_mode file (a kernel from int/walleye/ufs-off-panel-series/v7.3/5 on)
+    has_power_mode: bool,
     kernel_lines: String,
 }
 
@@ -63,8 +66,15 @@ impl Phone {
             vsync: 0,
             has_crc: true,
             has_state: true,
+            has_power_mode: true,
             kernel_lines: String::new(),
         })))
+    }
+
+    /// A kernel whose panel driver has no power_mode file (every image before tag /5).
+    pub fn without_power_mode(self) -> Phone {
+        self.0.borrow_mut().has_power_mode = false;
+        self
     }
 
     /// A kernel whose CRTC has no CRC files.
@@ -163,6 +173,23 @@ impl Inner {
         }
         if command == KERNEL_LINES_COMMAND {
             return Ok(self.kernel_lines.clone());
+        }
+        if command.ends_with(panel_power_mode::FILE) {
+            // Lit, stock Android's answer with the screen on (the only value a phone has printed for this register). Blanked, DRM has unprepared the panel and
+            // the driver does not ask it (read in source, not measured). The shell's words for a missing file are this file's own wording.
+            let line = if !self.has_power_mode {
+                "cat: can't open '/sys/kernel/debug/dri/0/DSI-*/panel/power_mode': No such file or directory".into()
+            } else if self.lit() {
+                PowerMode::Read(ANDROID_SCREEN_ON).line()
+            } else {
+                PowerMode::Unprepared.line()
+            };
+            // the kernel lists the device twice, by name and by the link dri/0 (drm_debugfs.c): a command over dri/* is answered once for each
+            return Ok(if command.contains("dri/*") {
+                format!("{line}\n{line}")
+            } else {
+                line
+            });
         }
         if let Some(value) = command.strip_prefix("echo ").and_then(|c| {
             c.strip_suffix(&format!(

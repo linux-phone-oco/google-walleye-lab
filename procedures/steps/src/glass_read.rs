@@ -19,6 +19,7 @@
 //! fixtures/drm-state-display-defconfig-run-20261130-195140.txt. DPU prints no underrun line (dpu_encoder.c:1491-1507 only counts): the count is the status file's.
 
 use crate::lab::Lab;
+use crate::panel_power_mode::{self, PowerMode, DISPLAY_ON, SLEEP_OUT};
 use crate::settings::Settings;
 use crate::touch::redact;
 use crate::touch_glass::{digest_of, read_digest, readback_command, FbGlass, Line};
@@ -46,9 +47,10 @@ const ANSWER: Duration = Duration::from_secs(10);
 pub const STATE_COMMAND: &str = "mount -t debugfs none /sys/kernel/debug 2>/dev/null; for s in /sys/kernel/debug/dri/*/state; do echo \"== $s\"; cat \"$s\" 2>&1; done";
 /// Prints what fbdev says of the blank state.
 pub const BLANK_READ_COMMAND: &str = "cat /sys/class/graphics/fb0/blank 2>&1";
-/// Prints the kernel log's lines of the DSI error worker and of DPU's errors, underruns and timeouts.
+/// Prints the kernel log's lines of the DSI error worker, of DPU's errors, underruns and timeouts, and the panel driver's two lines of its power mode read
+/// after display on (panel_power_mode::READ_FAILED_LINE, NOT_SHOWING_LINE: both say `power mode`).
 pub const KERNEL_LINES_COMMAND: &str =
-    "dmesg | grep -E 'dsi_err_worker|dpu error|underrun|kickoff timeout|frame done'";
+    "dmesg | grep -E 'dsi_err_worker|dpu error|underrun|kickoff timeout|frame done|power mode'";
 
 /// The still frame: words the glass font has, no mark.
 pub fn still_screen() -> Screen {
@@ -265,6 +267,10 @@ pub struct KernelLines {
     pub kickoff_timeout: usize,
     pub dpu_error: usize,
     pub underrun: usize,
+    /// the panel driver's read after display on failed
+    pub power_mode_read_failed: usize,
+    /// the panel answered after display on that it does not show
+    pub panel_not_showing: usize,
 }
 
 pub fn read_kernel_lines(printed: &str) -> KernelLines {
@@ -275,6 +281,8 @@ pub fn read_kernel_lines(printed: &str) -> KernelLines {
         kickoff_timeout: count("kickoff timeout"),
         dpu_error: count("[dpu error]"),
         underrun: count("underrun"),
+        power_mode_read_failed: count(panel_power_mode::READ_FAILED_LINE),
+        panel_not_showing: count(panel_power_mode::NOT_SHOWING_LINE),
     }
 }
 
@@ -291,6 +299,8 @@ pub struct Reading {
     pub before: Option<Counts>,
     pub after: Option<Counts>,
     pub kernel: KernelLines,
+    /// The panel's own answer to DCS 0x0A; `Err`: what the phone said instead of the driver's line
+    pub power_mode: Result<PowerMode, String>,
 }
 
 fn not_known(why: &str) -> String {
@@ -330,6 +340,16 @@ pub fn signs(r: &Reading, sent: Option<&str>) -> Vec<(&'static str, String)> {
         }
         Ok(c) => f(c),
     };
+    // the panel's answer, when the driver asked it and the read returned
+    let answered = |f: &dyn Fn(u8) -> String| match &r.power_mode {
+        Ok(PowerMode::Read(mode)) => f(*mode),
+        Ok(PowerMode::Unprepared) => {
+            not_known("the panel is not prepared: the driver does not ask it")
+        }
+        Ok(PowerMode::Unread { rc }) => not_known(&format!("the DSI read returned {rc}")),
+        Err(why) => not_known(why),
+    };
+    let bit = |bit: u8| answered(&|mode| u8::from(mode & bit != 0).to_string());
     vec![
         (
             "fb0_sha256",
@@ -398,6 +418,28 @@ pub fn signs(r: &Reading, sent: Option<&str>) -> Vec<(&'static str, String)> {
         ),
         ("dpu_error_lines", r.kernel.dpu_error.to_string()),
         ("underrun_lines", r.kernel.underrun.to_string()),
+        (
+            "power_mode_read_failed_lines",
+            r.kernel.power_mode_read_failed.to_string(),
+        ),
+        (
+            "panel_not_showing_lines",
+            r.kernel.panel_not_showing.to_string(),
+        ),
+        (
+            "panel_prepared",
+            match &r.power_mode {
+                Ok(PowerMode::Unprepared) => "0".into(),
+                Ok(_) => "1".into(),
+                Err(why) => not_known(why),
+            },
+        ),
+        (
+            "panel_power_mode",
+            answered(&|mode| format!("0x{mode:02x}")),
+        ),
+        ("panel_display_on", bit(DISPLAY_ON)),
+        ("panel_sleep_out", bit(SLEEP_OUT)),
     ]
 }
 
@@ -572,7 +614,12 @@ impl GlassRead {
             let fb0 = read_digest(&ask(&readback_command(&geometry), ANSWER)?);
             let blank = ask(BLANK_READ_COMMAND, ANSWER)?.trim().to_string();
             let kernel = read_kernel_lines(&ask(KERNEL_LINES_COMMAND, Duration::from_secs(20))?);
+            let power_mode = match &pipe {
+                Ok(p) => panel_power_mode::read(&ask(&panel_power_mode::command(&p.dri), ANSWER)?),
+                Err(why) => Err(why.clone()),
+            };
             let reading = Reading {
+                power_mode,
                 label: label.into(),
                 seconds,
                 fb0,
@@ -762,7 +809,8 @@ mod tests {
     #[test]
     fn the_kernel_s_error_lines_are_counted_by_what_they_say() {
         // dsi_host.c:1575, dpu_encoder.c:2730 (DPU_ERROR_ENC_RATELIMITED), dpu_encoder_phys_cmd.c:196 (DRM_ERROR)
-        let log = "[   12.1] dsi_err_worker: status=4\n[   12.2] [drm:dpu_encoder_frame_done_timeout:2730] [dpu error]enc35 frame done timeout\n[   12.3] [drm:dpu_encoder_phys_cmd_handle_ppdone_timeout] *ERROR* id:35 pp:0 kickoff timeout 0 cnt 1 koff_cnt 1\n";
+        // and the panel driver's two lines (panel-samsung-s6e3fa5.c, s6e3fa5_check_power_mode; their text is held to the built module in panel_power_mode's tests)
+        let log = "[   12.1] dsi_err_worker: status=4\n[   12.2] [drm:dpu_encoder_frame_done_timeout:2730] [dpu error]enc35 frame done timeout\n[   12.3] [drm:dpu_encoder_phys_cmd_handle_ppdone_timeout] *ERROR* id:35 pp:0 kickoff timeout 0 cnt 1 koff_cnt 1\n[   12.4] panel-samsung-s6e3fa5 c994000.dsi.0: Failed to read the power mode: -110\n[   12.5] panel-samsung-s6e3fa5 c994000.dsi.0: Panel does not show after display on: power mode 0x08\n";
         assert_eq!(
             read_kernel_lines(log),
             KernelLines {
@@ -770,7 +818,9 @@ mod tests {
                 frame_done_timeout: 1,
                 kickoff_timeout: 1,
                 dpu_error: 1,
-                underrun: 0
+                underrun: 0,
+                power_mode_read_failed: 1,
+                panel_not_showing: 1,
             }
         );
         assert_eq!(read_kernel_lines(""), KernelLines::default());
@@ -791,6 +841,7 @@ mod tests {
         for c in [
             STATE_COMMAND.to_string(),
             KERNEL_LINES_COMMAND.to_string(),
+            panel_power_mode::command(&p.dri),
             p.crc_source_command(),
             p.crc_capture_command(5),
             p.counts_command(),
@@ -859,6 +910,53 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// Lit, the panel's answer is said with its two bits; blanked, the panel is not prepared and is not asked, so its answer is not known yet, never 0.
+    #[test]
+    fn the_panel_s_power_mode_is_said_lit_and_not_known_yet_when_the_panel_is_not_prepared() {
+        let dir = scratch("power-mode");
+        let (g, said) = read_three(Phone::new(), &dir);
+        for label in [LIT, LIT_AGAIN] {
+            g.the_reading_says(label, "panel_prepared", "1")().unwrap();
+            g.the_reading_says(label, "panel_power_mode", "0x9c")().unwrap();
+            g.the_reading_says(label, "panel_display_on", "1")().unwrap();
+            g.the_reading_says(label, "panel_sleep_out", "1")().unwrap();
+        }
+        g.the_reading_says(BLANKED, "panel_prepared", "0")().unwrap();
+        for sign in ["panel_power_mode", "panel_display_on", "panel_sleep_out"] {
+            g.the_reading_says(BLANKED, sign, NOT_KNOWN)().unwrap();
+        }
+        assert!(
+            said.contains(
+                "panel_power_mode: lit=0x9c | blanked=not known yet (the panel is not prepared"
+            ),
+            "{said}"
+        );
+        let kept = std::fs::read_to_string(dir.join("reading-1-lit.txt")).unwrap();
+        assert!(
+            kept.contains("panel=prepared rc=0 power_mode=0x9c"),
+            "{kept}"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// An image before tag /5 has no file: every panel sign is not known yet, with what the phone said, and the reading goes on.
+    #[test]
+    fn a_kernel_without_the_power_mode_file_says_not_known_yet_and_the_reading_goes_on() {
+        let dir = scratch("no-power-mode");
+        let (g, said) = read_three(Phone::new().without_power_mode(), &dir);
+        for sign in [
+            "panel_prepared",
+            "panel_power_mode",
+            "panel_display_on",
+            "panel_sleep_out",
+        ] {
+            g.the_reading_says(LIT, sign, NOT_KNOWN)().unwrap();
+        }
+        g.the_reading_says(LIT, "vsync_per_second", "60")().unwrap();
+        assert!(said.contains("No such file or directory"), "{said}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn a_kernel_without_the_crc_files_counts_no_rate_either_since_nothing_held_the_interrupt() {
         let dir = scratch("no-crc");
@@ -874,6 +972,7 @@ mod tests {
     fn a_capture_that_opened_and_gave_no_line_still_counts_the_rate() {
         // the MISR may give no line on a still frame in command mode (not known yet): the open capture holds the interrupt all the same
         let mut reading = Reading {
+            power_mode: Ok(PowerMode::Unprepared),
             label: LIT.into(),
             seconds: 5,
             fb0: Err("not read".into()),

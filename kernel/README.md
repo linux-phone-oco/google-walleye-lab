@@ -59,3 +59,9 @@ Image `display-panel-series-defconfig` builds its kernel from defconfig and `bui
 
 `topic/walleye-nfc` @ 6a1c4ab66a4c is one commit on `topic/walleye-board`: the board's NFC node (the PN553 on `blsp2_i2c2`, its two pin states). arm64 defconfig already builds the NFC drivers as modules, so there is no defconfig commit; list `ufs-off-nfc` (the board, the watchdog, the NFC topic) is tag `int/walleye/ufs-off-nfc/v7.3/1`.
 Image `nfc-defconfig` builds its kernel from defconfig and `build/walleye.config` alone (no `walleye-nfc.config`) and loads rfkill, nfc, nci, nxp-nci and nxp-nci_i2c from `/modules.list`; research `walleye-nfc-defconfig-image-built`. `build/walleye-nfc.config` and `dt/msm8998-google-walleye-nfc.dtso` stay until that image passes nfc-present (item `walleye-nfc-defconfig-image-run`, after `walleye-nfc-procedure-takes-an-image-key`).
+
+## The panel says whether it shows (2026-12-23)
+
+`topic/walleye-panel-s6e3fa5` @ f2ea0c8d8aa3 gains one commit: after display on the driver reads DCS 0x0A and says a panel that has not both sleep out and display on set (a failed read is a warning; prepare never fails on it).
+`topic/panel-power-mode-debugfs` @ 48fd46906737 is one carried commit on it (upstream item `panel-power-mode-debugfs`, held; decision `2026-12-23-the-panel-s-on-demand-power-mode-read-is-a`): the debugfs file `DSI-N/panel/power_mode`, one line `panel=prepared|unprepared rc=N power_mode=0xNN|unread`, which the glass read asks (`procedures/steps/src/panel_power_mode.rs`).
+List `ufs-off-panel-series` holds both: tag `/5`, image `display-panel-power-mode` (research `walleye-panel-power-mode-image-built`). Not booted: whether a DSI read returns on our host is not known yet.

@@ -26,6 +26,7 @@ pub mod modem_card;
 pub mod modem_reads;
 pub mod modem_set;
 pub mod nfc_boot;
+pub mod panel_power_mode;
 pub mod phone;
 pub mod pmic;
 pub mod pon_control;

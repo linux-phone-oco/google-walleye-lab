@@ -57,6 +57,12 @@ branch = "topic/walleye-panel-s6e3fa5"
 for = "the panel: binding, driver, the board's MDSS, DSI and panel nodes with the DSI-to-panel graph endpoint (dtbs_check clean against the v4 DSI binding)"
 state = "trying"
 
+# Carried for the lab, not part of the panel series (item walleye-panel-power-mode-read; upstream item panel-power-mode-debugfs, held): one commit on the panel topic.
+[[lists.ufs-off-panel-series.entries]]
+branch = "topic/panel-power-mode-debugfs"
+for = "the panel's debugfs power_mode file: DCS 0x0A read on demand, one line 'panel=prepared|unprepared rc=N power_mode=0xNN|unread', for the glass read"
+state = "trying"
+
 [[lists.ufs-off-panel-series.entries]]
 branch = "topic/walleye-mdss-reset"
 for = "the MDSS reset: the block the bootloader left scanning out starts from a known state"

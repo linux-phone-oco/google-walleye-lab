@@ -360,7 +360,7 @@ sha256 = "8d00ca7e86378418c2f9ac5beff37a927f3571504d95ecab0e436707d9420fe7"
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "nfc", "nfc-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "b2","b-d5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "osfact-display-nfc", "wdt1-a", "wdt1-b", "pon-read"]
+test = ["z21", "board", "nfc", "nfc-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "b2","b-d5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-power-mode", "osfact-display-nfc", "wdt1-a", "wdt1-b", "pon-read"]
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -756,6 +756,22 @@ sha256 = "f954ffb397604537d715d536547003586628c26d2ba1eb2639c34ab1483f91b0"
 control = "display-panel-series"
 kernel = "a7a8c11b24cc439a12b4f0881c5b3a5dec515e9757771fbd92bf3d64f00e4411"   # Image.gz of the tag int/walleye/ufs-off-panel-series/v7.3/4: defconfig + build/walleye.config
 ramdisk = "6522e290c28c00817c9919db4f506dea31f10e6b26650e7a4b6e010ca5586b49"  # the control's files with the tag's 15 display modules and depmod files (xz, net 42)
+
+# The display image whose panel answers (item walleye-panel-power-mode-read; research walleye-panel-power-mode-image-built): display-panel-series-defconfig with the kernel and the 15 modules of the tag
+# int/walleye/ufs-off-panel-series/v7.3/5 - /4 plus two commits: on the panel topic the driver reads DCS 0x0A after display on and says a panel that does not show (f2ea0c8d8aa3), and the carried
+# topic/panel-power-mode-debugfs (48fd46906737, upstream item panel-power-mode-debugfs) gives the debugfs file DSI-N/panel/power_mode, one line `panel=prepared|unprepared rc=N power_mode=0xNN|unread`.
+# Kernel: arm64 defconfig + build/walleye.config only, version 7.3.0-00016-gbf5376d0f5e9. The dtb, header words and command line are the control's (the board topic is unchanged). Ramdisk: the control's
+# init, busybox, walleye-stripes, udhcpd.conf and display-delay (each equal to the control's) with the tag's 15 modules in the control's order and depmod files. Swapped twice equal; never booted:
+# whether a DSI read returns on our host is NOT KNOWN YET. A glass read of it: WALLEYE_BOOT_IMAGE=display-panel-power-mode procedures/glass-read-on-the-pixel-2.rs.
+[images.display-panel-power-mode]
+path = "images-display-panel-series/boot-display-panel-power-mode.img"
+kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/5"
+sha256 = "a76e7d74c71fb54c68fc90b67a1ed96d6c041e4e27b1542af39bafdb0d2f0e8c"
+
+[images.display-panel-power-mode.recipe]
+control = "display-panel-series-defconfig"
+kernel = "5f79a401bbf47d58e9c5b00ca7abab97adbeea9303a467615710a69b345fb954"   # Image.gz of the tag int/walleye/ufs-off-panel-series/v7.3/5: defconfig + build/walleye.config
+ramdisk = "486a0e0a6c93725642766b2d450443b98bb9d6c077d86652aae4fca6f43e1f4e"  # the control's files with the tag's 15 display modules and depmod files (xz, net 42)
 
 # The osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run): one boot.img from `osfact pack now` (parts in ~/Projects/walleye-build/osfact-display-nfc, SHA256SUMS there), built twice equal.
 # Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh (retired 2026-11-30, in git history) of lab commit e121ca26 with build/walleye-nfc.config (retired 2026-12-01, in git history) added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,
