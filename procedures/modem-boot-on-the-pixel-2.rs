@@ -5,6 +5,8 @@
 //! first) to port 9000, runs `modem-up`, and reads twice - inside 12 s of the modem's first up and again once the phone has been up 120 s - diag-router's own state, every remoteproc's state, the kernel's modem lines, the daemons' timed logs and qrtr-lookup, all inside the init's 180 s window; the answer, whatever it is, is kept in the
 //! run's folder (push.txt, modem-up.txt, read-first.txt, daemon-logs-first.txt, verdict-first.txt, read.txt, dmesg.txt, daemon-logs.txt, verdict.txt) for the research row. Then the way back is the shared one (`reboot -f` on the image's shell, `fastboot reboot`); the card,
 //! the boot chain and the slots' flags are read before and after and must be equal.
+//! Between ModemManager's list and the second read the modem's state is read, nothing set (item walleye-modem-mode-reads-built, decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio): its operating mode
+//! (operating-mode-first.txt, asked again in the second read and judged there by tests/health/base/modem-up.sh's modem-operating-mode), its bands, capabilities, SIM slots and system info (qmi-state.txt, private) and /chosen/radio as hex (chosen-radio.txt).
 //!   procedures/modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.modem-boot-on-the-pixel-2], [images.modem-defconfig])
 //!   WALLEYE_BOOT_IMAGE=NAME procedures/modem-boot-on-the-pixel-2.rs   (another declared test image of [kernels] test: no hand edit of device.toml; the firmware and rootfs tars are the same)
 //!
@@ -47,7 +49,8 @@ fn main() {
     check_from("the rootfs tar is pushed and the phone unpacked it", "research:walleye-modem-mm-scripts-fit-the-image", b.the_rootfs_is_pushed());
     check_from("mm-up runs dbus and ModemManager in the rootfs", "research:walleye-modem-mm-runs-where-research", b.the_modemmanager_is_started());
     check_from("ModemManager is asked what it lists (mmcli -L, -m 0), ids masked, and the answer is kept", "research:walleye-mmcli-list-words", b.modemmanager_lists_the_modem());
-    check_from("once the phone has been up 120 s: diag-router's state, the remoteproc states, the kernel's modem lines, the daemons' logs and qrtr-lookup are read again and kept", "research:modem-run-41-logs-read", b.the_modem_is_read());
+    check_from("the modem's state is read, nothing set: its operating mode a first time, its bands, capabilities, SIM slots and system info (kept private), and the device tree's /chosen/radio as hex", "research:modem-after-up-read", b.the_modem_state_is_read_and_kept());
+    check_from("once the phone has been up 120 s: the modem's operating mode is asked again, then diag-router's state, the remoteproc states, the kernel's modem lines, the daemons' logs and qrtr-lookup are read again and kept; the modem-operating-mode check judges the mode", "research:modem-run-41-logs-read", b.the_modem_is_read());
     check_from("the modem is asked its device ids over QRTR, read only, and the answer is kept private (the IMEI never printed)", "research:walleye-modem-to-calls-how-it-stands", b.the_ids_are_read_and_kept_private());
     step("the phone is on Android (the way back, if it is not)", b.way_back());
     check_from("the phone is back on Android", "research:walleye-rootfs-boots-run-5-passed", root.android_is_back());

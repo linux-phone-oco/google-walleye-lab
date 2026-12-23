@@ -13009,3 +13009,59 @@ About
 
 Material
 : research/modem-calls/2026-12-23-run-42/
+
+
+<a id="modem-after-up-read"></a>
+### modem-after-up-read
+
+Date
+: 2026-12-23
+
+Brief
+: Run 42 read: no SIM in the tray (the modem says so too), slot 2 is the eSIM; the modem sits in factory-test with no bands - likely the HTC radio SMEM item stock writes and we do not
+
+Question
+: After the modem stays up on walleye (run 42): is a SIM in the phone, what does ModemManager's failed/sim-missing mean here, and what does the modem need to go online and register?
+
+Found
+: READ ONLY, host: run 42's own logs (~/lab-material/walleye/modem-boot-20261223-005640, lines kept in the material folder), the lab's records, ModemManager 1.24.2's source and the stock kernel's source as behaviour; nothing on the phone, nothing built. (1) THE SIM. RECORDED: the author, 2026-11-27, 'walleye currently has no sim installed' (decision 2026-11-27-walleye-modem-stock-android-reference-no-sim-goal); no hardware row holds a SIM for walleye; surya's lab SIM is another phone's. MEASURED in run 42, agreeing: UIM Get Slot Status answers two physical slots - slot 1 active, card absent, no ICCID ('not creating SIM object: no SIM in slot 1'); slot 2 inactive, card present, with an ICCID (ModemManager makes SIM/0 for it). INFERRED: slot 2 is the Pixel 2's embedded SIM (Google: eSIM beside the tray); the firmware sends no EID or slot-information field, so nothing labels it. So the tray is read rightly, not wrongly. (2) FAILED/SIM-MISSING. DOCUMENTED (MM source): seven 'No card found (retry)' in 14 s then 'GW primary session index unknown', state locked -> failed, reason sim-missing is ModemManager's ordinary path for an empty active slot, nothing more. In that state it refuses enable, scan, cell info and bearers, so it never asks the modem to go online; it still exports Modem, 3GPP, Location, Voice, and allows a slot switch (a UIM write, then a reprobe). (3) MORE THAN THE SIM, MEASURED in the same log and not read before: DMS Get Operating Mode answers factory-test (2) at 58.03 s, 34 s after the up (MM: 'Unhandled power state'); DMS capabilities carry an empty radio interface list; 'No supported modes reported'; the band list does not parse (all zero by the researcher's read); the carrier config list times out. rmtfs (copies in the ramdisk, the phone's storage never opened): one-sector reads of fs1 and fs2, a 4094-sector read of fsg, 4096-sector writes at 24.48 s and 114.68 s. INFERRED: the modem rebuilt its file system from the golden copy and runs with no radio configuration in force; in factory-test it would not register even with a SIM. (4) WHY FACTORY-TEST - the lead. DOCUMENTED (stock kernel, behaviour only): HTC's htc_radio_smem driver copies six properties the bootloader fills under /chosen/radio - app run mode, debug flag, pid, factory reset, rom version, sku id - into SMEM item VENDOR0 (2048 bytes, version 0x20170119), read by the modem; the file gives the values no meaning. MEASURED: a mainline boot of 2026-11-18 lists the platform device soc@0:htc_radio_smem, so the node reaches our kernel; no mainline driver exists for it, so the item is never written. INFERRED, not measured: the modem, finding no run mode, picks factory-test. Other causes weighed: missing RF calibration (others, on Quectel modules) - unlikely, the ids load and fs1 is read; a stored FTM setting or the golden-copy restore itself - not excluded; no androidboot.mode on our command lines. No public report of factory-test on a mainline msm8998, sdm845, msm8996 or sdm660 phone was found. (5) ASKING FOR ONLINE. MEASURED BY OTHERS: from factory-test, online answered InvalidTransition on a Sierra module and an MSM8916 dongle; only offline or reset were taken. Here a mode change would be written only to the ramdisk copies, never the phone - rmtfs does not open its storage. NOT KNOWN YET: what /chosen/radio holds under our boot and under stock Android; the operating mode stock Android's modem reports with no SIM; whether the mode is still factory-test after minutes; whether this firmware accepts online from factory-test; whether location answers in factory-test; the meaning of the run mode values. The decision: 2026-12-23-walleye-modem-read-mode-and-chosen-radio.
+
+Sources
+: htc-radio-smem-wahoo,mm-1-24-2-source,libqmi-devel-ftm-2021,openwrt-uz801-offline,google-pixel-2-esim
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-23-after-up/
+
+
+<a id="modem-mode-reads-built"></a>
+### modem-mode-reads-built
+
+Date
+: 2026-12-23
+
+Brief
+: The modem run now reads the operating mode twice, bands, capabilities, slots, system info and /chosen/radio, and modem-up-check fails modem-operating-mode on run 42's factory-test; host-proven only
+
+Question
+: Does the modem procedure do what decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio asks of the builder - the reads, nothing set, and a failing modem-operating-mode check until the modem leaves factory-test - as far as the lab host can show it?
+
+Found
+: BUILT on the lab host, nothing on the phone, no image rebuilt (qmicli acd5b8b5 is in f59a6fbf: only the procedure and the check change).
+1. THE CHECK: tests/health/base/modem-up.sh has a third test, modem-operating-mode (component modem-data): pass on online or low-power, fail on any other mode (factory-test first), skip with no answer. It reads qmicli's own answer - the line "Mode: 'WORD'" of the read's ---operating-mode part, or qmicli asked now when the suite runs on the phone - and, when a kept read holds none, the last DMS Get Operating Mode answer in the daemons' logs (libqmi's debug lines, the "Mode" (0x01) TLV's translated word, as ModemManager printed it in run 42); the asked answer is the newer and outweighs the logged one. MEASURED (tests/host/modem-up-selftest.sh, material selftest.txt): on run 42's captured exchange (tests/fixtures/phone-text/modem-operating-mode-20261223-005640.cap, lines 2468-2513 of its read.txt, cut, not retyped) it prints "fail modem-operating-mode modem-data DMS operating mode: factory-test ..."; the same on run 42's whole read; pass with the captured word changed to online or low-power; fail on offline; a later Set Operating Mode block saying online does not outweigh the Get; a cut or failed ask falls back to the log; no answer skips. Seen failing first (every case: got '') before the check was written; with the awk's message guard taken out the Set case passes wrongly, so the selftest holds it.
+   NOT CAPTURED YET: qmicli's own answer and the words online and low-power - no phone of ours has printed them. Their form in the selftest is the format strings and enum nicks of the image's own qmicli (material busybox-and-qmicli.txt), filled with the captured word. The keeper's run of walleye-modem-mode-and-radio-read is the capture: renew the fixture from its read.txt and operating-mode-first.txt then.
+2. THE READS (procedures/steps/src/modem_reads.rs, modem_boot.rs; all read-only, each qmicli question cut by the phone's timeout at 3 s, KILL a second later; a test holds that every option is a get and none sets a mode or switches a slot):
+   - a new step between ModemManager's list and the second read, in the idle time before the phone's 120 s: the operating mode a first time (operating-mode-first.txt, the check's line in operating-mode-first-check.txt), then band capabilities, capabilities, UIM slot status and NAS system info (qmi-state.txt, mode 600 like qmi-ids.txt: the slots' answer holds the ICCID; only each answer's shape is printed - answered, cut, an error, nothing), then every file under /proc/device-tree/chosen/radio as hex with od, and what /chosen holds beside it (chosen-radio.txt). It falls at about 60 to 95 s of uptime, by when ModemManager lists the modem, not at a fixed 60 s. Its bound is 30 s; it guards itself (30 + the last read's 30 + the ids' 20) and, when the window no longer covers that or a question is never answered, says not read and passes - the last read and the ids are never lost to it. The earlier steps' guards are unchanged: they are worst-case sums already near run 42's real timing.
+   - the second read is three lines: the wait for 120 s, the mode asked again (---operating-mode, with the uptime), the read. modem-up-check.txt then holds the mode's line and verdict.txt ends with it.
+   MEASURED on the host: the /chosen/radio line run by the image's own busybox under the pinned qemu prints "PATH 01 00 00 00" per file (40 zero bytes whole, -v), "no PATH" when the node is absent; every line fits the shell's 1022 bytes; the dry run lists 28 steps with the new one as check 20 (material dry-run.txt). procedures/steps: 739 tests pass, clippy clean.
+3. FROM THE PROGRAMMER'S REVIEW (all fixed in the change): a question cut by timeout leaves the shell's Terminated or Killed (its run of the image's busybox, sh -i on a pty) or qmicli's "cancelling the operation...", which was said as answered - now said cut; an unanswered line of the new step ended the run - now it says not read further and passes; the selftest did not hold the awk's message guard - the Set case does; the health check ran twice for the last read - once now.
+4. FOUND BESIDE IT, NOT CHANGED (for the lane's coordinator): ModemManager's debug log prints the embedded SIM's ICCID as a digit array (iccid = '{ [0] = ...'), which redact_ids (runs of 14 to 16 digits) does not mask: it is in run 42's read.txt and daemon-logs.txt (lines 2726 and 2828 of read.txt), files of mode 644 inside the 0700 run folder under ~/lab-material, never in git. A fixture cut from those logs must leave those lines out.
+NOT KNOWN YET: what the modem answers to each question; whether /chosen/radio exists under our kernel; whether the mode differs between the two asks. tests/host/modem-up-selftest.sh is not a CI job (it reads lab-tools' lib.sh from the lab's clone): it was run on the lab host.
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-23-mode-reads-built/

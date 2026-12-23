@@ -55,6 +55,103 @@ const FIRST: &str = "echo ---up-wait; n=0; until dmesg | grep -q 'remote process
 /// What leads the second read, a line of its own: the wait until the phone's uptime is AT.
 const SECOND: &str = "echo ---wait; while [ $(cut -d. -f1 UPTIME) -lt AT ]; do sleep 1; done; echo \"at $(cut -d' ' -f1 UPTIME), asked AT\"";
 
+/// Seconds one QMI question may take before the phone's own `timeout` ends it (its KILL a second later), so a service that never answers costs the run this and no more; the ids read answered in under a second in run 42.
+pub const QMI_ASK_S: u64 = 3;
+/// The modem's state beside its mode, each a read-only question (decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio: no mode set, no slot switch): the read's part and qmicli's option
+/// (the strings of the image's qmicli, sha256 acd5b8b5 in build/initramfs-modem/tools.sha256, hold each option's name). The slots' answer holds the ICCID: the whole is kept private (modem_boot.rs).
+pub const STATE_ASKS: [(&str, &str); 4] = [
+    ("band-capabilities", "--dms-get-band-capabilities"),
+    ("capabilities", "--dms-get-capabilities"),
+    ("slot-status", "--uim-get-slot-status"),
+    ("system-info", "--nas-get-system-info"),
+];
+/// What every ---operating-mode part starts with, then the phone's uptime: when the modem was asked.
+const MODE: &str = "echo ---operating-mode; echo \"at $(cut -d' ' -f1 UPTIME)\"; ";
+/// Every file under the device tree's /chosen/radio as hex, one line each (the bootloader fills them; stock's kernel copies them to the modem: research modem-after-up-read, 4), and what /chosen holds beside it.
+/// `od -A n -t x1 -v` is the image's busybox's (run under the pinned qemu on 2026-12-23: ` 01 00 00 00` for a four-byte file).
+const CHOSEN_RADIO: &str = "echo ---chosen-radio; d=PROC/device-tree/chosen/radio; [ -d $d ] || echo \"no $d\"; find $d -type f 2>/dev/null | sort | while read f; do echo \"$f$(od -A n -t x1 -v $f | tr -d '\\n')\"; done; echo ---chosen; ls PROC/device-tree/chosen 2>&1; echo ---end";
+
+/// One read-only QMI question over QRTR, as the ids read asks (`-d qrtr://0`), bounded by [`QMI_ASK_S`].
+fn qmi(option: &str) -> String {
+    format!("timeout -k 1 {QMI_ASK_S} qmicli -d qrtr://0 {option} 2>&1")
+}
+
+/// The modem's operating mode, asked once: DMS Get Operating Mode, read only. tests/health/base/modem-up.sh judges the part (modem-operating-mode).
+pub fn mode_command() -> String {
+    mode_command_on(&PHONE)
+}
+pub fn mode_command_on(at: &Places) -> String {
+    filled(&format!("{MODE}{}", qmi("--dms-get-operating-mode")), at)
+}
+
+/// Every question of [`STATE_ASKS`], one after the other, each in its own part.
+pub fn state_command() -> String {
+    let asks: String = STATE_ASKS
+        .iter()
+        .map(|(part, option)| format!("echo ---{part}; {}; ", qmi(option)))
+        .collect();
+    format!("{asks}echo ---end")
+}
+
+/// The read of /chosen/radio.
+pub fn chosen_radio_command() -> String {
+    chosen_radio_command_on(&PHONE)
+}
+pub fn chosen_radio_command_on(at: &Places) -> String {
+    filled(CHOSEN_RADIO, at)
+}
+
+/// What a question cut by the phone's `timeout` leaves in its part: the shell's word for a job ended by TERM or by KILL (the image's busybox ash, `sh -i` on a pty under the pinned qemu with a
+/// stand-in that hangs printed `Terminated`, and `Killed` when it ignored TERM: the review of builder/walleye-modem-mode-reads-built, 2026-12-23), and qmicli's own word on a TERM (a string of the image's qmicli).
+const CUT_WORDS: [&str; 3] = ["Terminated", "Killed", "cancelling the operation..."];
+
+/// What the state read says WITHOUT its values: per question, whether qmicli answered, was cut by the phone's `timeout` ([`CUT_WORDS`]), said an error (every error of qmicli starts `error:`) or printed nothing. The answers stay in the kept file.
+pub fn state_says(text: &str) -> String {
+    STATE_ASKS
+        .iter()
+        .map(|(part, _)| {
+            let lines: Vec<&str> = section(text, part)
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|l| !l.trim().is_empty())
+                .collect();
+            if lines.iter().any(|l| CUT_WORDS.contains(&l.trim())) {
+                format!("{part}: cut at {QMI_ASK_S} s, no answer")
+            } else if lines.iter().any(|l| l.trim_start().starts_with("error:")) {
+                format!("{part}: qmicli said an error")
+            } else if lines.is_empty() {
+                format!("{part}: printed nothing")
+            } else {
+                format!("{part}: answered, {} line(s)", lines.len())
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+/// What the read of /chosen/radio says: how many files it read, or that the node is not there (the read's own `no PATH` line), or that the part is missing.
+pub fn chosen_radio_says(text: &str) -> String {
+    match section(text, "chosen-radio") {
+        None => "not known yet what /chosen/radio holds: the read has no chosen-radio part".into(),
+        Some(lines) if lines.iter().any(|l| l.starts_with("no ")) => {
+            "the running device tree has no /chosen/radio".into()
+        }
+        Some(lines) => format!(
+            "{} file(s) under /chosen/radio read as hex",
+            lines.iter().filter(|l| !l.trim().is_empty()).count()
+        ),
+    }
+}
+
+/// The line a health check's text holds for `test` (lab-tools health/suite/lib.sh `say`: `pass|fail|skip TEST COMPONENT detail`), or that it holds none - the check's words, never judged again here.
+pub fn check_line(checked: &str, test: &str) -> String {
+    checked
+        .lines()
+        .find(|l| l.split_whitespace().nth(1) == Some(test))
+        .map(str::to_string)
+        .unwrap_or_else(|| format!("not known yet: the check printed no {test} line ({checked})"))
+}
+
 fn filled(template: &str, at: &Places) -> String {
     template
         .replace("UPTIME", at.uptime)
@@ -83,13 +180,14 @@ pub fn first_read_commands_on(at: &Places) -> [String; 2] {
     [filled(FIRST, at), read_command_on(at)]
 }
 
-/// The second read, two lines as the first: the wait until the phone's uptime is `at_s` (0: no wait), then the read.
-pub fn second_read_commands(at_s: u64) -> [String; 2] {
+/// The second read, three lines: the wait until the phone's uptime is `at_s` (0: no wait), the modem's operating mode asked then (item walleye-modem-mode-reads-built), then the read.
+pub fn second_read_commands(at_s: u64) -> [String; 3] {
     second_read_commands_on(&PHONE, at_s)
 }
-pub fn second_read_commands_on(at: &Places, at_s: u64) -> [String; 2] {
+pub fn second_read_commands_on(at: &Places, at_s: u64) -> [String; 3] {
     [
         filled(&SECOND.replace("AT", &at_s.to_string()), at),
+        mode_command_on(at),
         read_command_on(at),
     ]
 }
@@ -564,6 +662,119 @@ mod tests {
         );
     }
 
+    /// A stand-in qmicli for the fake phone: per option, the answer in the format of the image's qmicli (its strings: "[%s] Operating mode retrieved:", "\tMode: '%s'", "\tHW restricted: '%s'"; the mode word
+    /// is the one run 42's modem answered, tests/fixtures/phone-text/modem-operating-mode-20261223-005640.cap), qmicli's error line as the phone printed one (research walleye-modem-qmicli-qrtr-uri-error),
+    /// or the words a question cut by `timeout` leaves ([`CUT_WORDS`]). NOT captured: no phone has printed these answers yet - only their shape is counted here, the mode's judge is tests/health/base/modem-up.sh.
+    const QMICLI_STAND_IN: &str = r#"case "$*" in
+*--dms-get-operating-mode*) printf "[qrtr://0] Operating mode retrieved:\n\tMode: 'factory-test'\n\tHW restricted: 'no'\n" ;;
+*--dms-get-band-capabilities*) printf "[qrtr://0] Device band capabilities retrieved:\n\tBands: 'none'\n" ;;
+*--dms-get-capabilities*) echo "error: URI is not a local file path: (NULL)" ;;
+*--uim-get-slot-status*) printf "a stand-in answer\nof three lines\nwith no id\n" ;;
+*--nas-get-system-info*) printf "cancelling the operation...\nTerminated\n" ;;
+esac"#;
+
+    /// The second read asks the mode once the wait is over and before the read, with the phone's uptime; every line is a read-only question to the modem's own address.
+    #[test]
+    fn the_second_read_asks_the_operating_mode_after_its_wait() {
+        let phone = FakePhone::new("mode", "118.40", 1);
+        phone.tool("qmicli", QMICLI_STAND_IN);
+        let text = phone.run(|at| second_read_commands_on(at, SECOND_READ_AT_S));
+        assert_eq!(
+            section(&text, "operating-mode").unwrap(),
+            [
+                "at 120.40",
+                "[qrtr://0] Operating mode retrieved:",
+                "\tMode: 'factory-test'",
+                "\tHW restricted: 'no'"
+            ],
+            "{text}"
+        );
+        let at = |mark: &str| text.find(&format!("---{mark}\n")).expect(mark);
+        assert!(at("wait") < at("operating-mode") && at("operating-mode") < at("diag-router"));
+        assert!(text.trim_end().ends_with("---end"), "{text}");
+        assert_eq!(
+            mode_command(),
+            "echo ---operating-mode; echo \"at $(cut -d' ' -f1 /proc/uptime)\"; timeout -k 1 3 qmicli -d qrtr://0 --dms-get-operating-mode 2>&1"
+        );
+    }
+
+    /// The state read keeps each question's answer in its own part and says only its shape; /chosen/radio's files come as hex, and a tree without the node says so.
+    #[test]
+    fn the_state_and_chosen_radio_are_read_and_said_by_their_shape() {
+        let phone = FakePhone::new("state", "61.00", 1);
+        phone.tool("qmicli", QMICLI_STAND_IN);
+        let text = phone.run(|_| [state_command()]);
+        assert_eq!(
+            state_says(&text),
+            "band-capabilities: answered, 2 line(s); capabilities: qmicli said an error; slot-status: answered, 3 line(s); system-info: cut at 3 s, no answer"
+        );
+        assert!(!state_says(&text).contains("stand-in"), "no value is said");
+
+        let absent = phone.run(|at| [chosen_radio_command_on(at)]);
+        assert_eq!(
+            section(&absent, "chosen-radio").unwrap(),
+            [format!(
+                "no {}/proc/device-tree/chosen/radio",
+                phone.dir.display()
+            )]
+        );
+        assert_eq!(
+            chosen_radio_says(&absent),
+            "the running device tree has no /chosen/radio"
+        );
+        let radio = phone.dir.join("proc/device-tree/chosen/radio");
+        std::fs::create_dir_all(&radio).unwrap();
+        std::fs::write(radio.join("b_flag"), [1u8, 0, 0, 0]).unwrap();
+        std::fs::write(radio.join("a_version"), b"ab\0").unwrap();
+        std::fs::write(phone.dir.join("proc/device-tree/chosen/bootargs"), "x").unwrap();
+        let there = phone.run(|at| [chosen_radio_command_on(at)]);
+        assert_eq!(
+            section(&there, "chosen-radio").unwrap(),
+            [
+                format!("{}/a_version 61 62 00", radio.display()),
+                format!("{}/b_flag 01 00 00 00", radio.display())
+            ],
+            "{there}"
+        );
+        assert_eq!(section(&there, "chosen").unwrap(), ["bootargs", "radio"]);
+        assert_eq!(
+            chosen_radio_says(&there),
+            "2 file(s) under /chosen/radio read as hex"
+        );
+        assert!(chosen_radio_says("---end").starts_with("not known yet"));
+    }
+
+    /// Reads only (decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio): every QMI option the run sends is a `get`, and none sets a mode or switches a slot.
+    #[test]
+    fn every_qmi_question_is_a_get() {
+        for (_, option) in STATE_ASKS {
+            assert!(
+                ["--dms-get-", "--uim-get-", "--nas-get-"]
+                    .iter()
+                    .any(|get| option.starts_with(get)),
+                "{option}"
+            );
+        }
+        let sent = [mode_command(), state_command(), chosen_radio_command()].join("; ");
+        assert_eq!(sent.matches("qmicli").count(), 1 + STATE_ASKS.len());
+        assert_eq!(sent.matches("-get-").count(), 1 + STATE_ASKS.len());
+        for banned in ["-set-", "switch", "reset", "--dms-set-operating-mode"] {
+            assert!(!sent.contains(banned), "{banned}");
+        }
+    }
+
+    /// A check's line is found by its test's name, whatever it says; a text without it is not known yet.
+    #[test]
+    fn a_checks_line_is_taken_by_its_test_name() {
+        let checked = "skip modem-remoteproc-running modem-data no remoteproc listed: not read\nfail modem-operating-mode modem-data DMS operating mode: factory-test (qmicli's answer); wanted online or low-power";
+        assert_eq!(
+            check_line(checked, "modem-operating-mode"),
+            "fail modem-operating-mode modem-data DMS operating mode: factory-test (qmicli's answer); wanted online or low-power"
+        );
+        assert!(check_line("not run: no lib", "modem-operating-mode")
+            .starts_with("not known yet: the check printed no modem-operating-mode line"));
+    }
+
     #[test]
     fn the_second_read_waits_only_when_the_window_covers_the_wait_and_what_follows() {
         // 100 s on the host's count, the phone at 94 s: 26 s of wait and 50 s after it end at 176 s
@@ -696,7 +907,7 @@ mod tests {
         let lines = first_read_commands()
             .into_iter()
             .chain(second_read_commands(SECOND_READ_AT_S))
-            .chain([read_command()]);
+            .chain([read_command(), state_command(), chosen_radio_command()]);
         for line in lines {
             let sent = marked(u32::MAX, &line);
             assert!(sent.len() <= LINE_MAX, "{} bytes: {sent}", sent.len());

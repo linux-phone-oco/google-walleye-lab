@@ -471,3 +471,40 @@ Note
 
 Last update
 : 2026-12-22
+
+
+<a id="rmtfs-fsg-oem-for-wahoo"></a>
+### rmtfs answers /boot/modem_fsg_oem_1 and _2 from fsg, so the MSM8998 Pixel 2's modem stays up (no DOG_HB)
+
+Upstream
+: linux-msm-rmtfs
+
+Form
+: patch
+
+State
+: draft
+
+From work
+: modem-run-42-stays-up
+
+Domain
+: modem
+
+Tags
+: modem,rmtfs,msm8998
+
+About
+: modem-calls
+
+Local ref
+: google-walleye-lab #2025 (build/modem-tools.nix: rmtfs storage.c patch)
+
+Waits
+: the author's word: sending is his (decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs, outcome 1: the rmtfs entry goes upstream through the coordinator)
+
+Note
+: Measured by walleye's run 42 (#2029, research modem-run-42-stays-up): with the entries the modem stays up past 120 s; without them (runs 40, 41) it died on DOG_HB 16 s after up. The same cure as a Mi 6 port's (research modem-run-41-logs-read). Next: shape the patch against rmtfs's main (it is a nix patch today), then the author's word.
+
+Last update
+: 2026-12-23

@@ -122,3 +122,19 @@ Address
 
 How
 : git send-email to the list; clk maintainers (Michael Turquette, Stephen Boyd) and the Qualcomm clock maintainers in Cc (scripts/get_maintainer.pl)
+
+
+<a id="linux-msm-rmtfs"></a>
+### rmtfs (linux-msm)
+
+Kind
+: code-project
+
+Address
+: https://github.com/linux-msm/rmtfs
+
+How
+: a pull request on GitHub
+
+Notes
+: Qualcomm remote file system service for the modem, userspace; walleye patches it in build/modem-tools.nix. Not known yet: its maintainers' habits for new device entries.
