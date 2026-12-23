@@ -15601,3 +15601,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-lab-cleanup-landing-1"></a>
+### walleye-builder: lab cleanup, landing 1 - the lab's own stage 2 root is out
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-lab-cleanup, group own-ufs-root-stage2 of research walleye-lab-inventory. Out of the repository (git keeps them): [images.ufs-root], -display, -booted-slot, -booted-slot-debug, -production, -production-rw, -production-wdt0 and [kernel_builds.walleye-ufs-on]; build/initramfs-root and its -debug, -display, -production, -rw-write, -wdt0; build/walleye-diag.config; build/initramfs (selftest.sh, udhcpc.script: read only by the removed ufs-root-selftest mode); the procedures rootfs-boots, rw-write, wdt0-state, cmdline-cut-c1 and install-boot with their rehearsals and ten [procedures.*] tables; steps module cmdline_cut.rs, Try::CmdlineCut and Try::Wdt0, the settings constructors and names of all five; tests/host dtb-pon-reboot-mode, rw-root-clean-end, ufs-root-init, -debug-init, -display-init, -production-init, -rw-init, wdt0-init, ramroot-init with their SOURCES.toml rows; cmdline-over-budget.toml's three rows; build-initramfs.sh's ufs-root modes. Six items dropped, each with what was not measured: walleye-stage2-watchdog-kernel, walleye-init-pets-from-first-act, walleye-reboot-reason-fix, walleye-stage2-slot-a-pstore-try, walleye-reboot-send-nc-job-control, walleye-install-flash-boot. Counts before and after: device.toml 1581 to 1324 lines; [procedures.*] tables 36 to 26; [images.NAME] 75 to 68; tracked files 1652 to 1622; lines of all tracked files 214515 to 210881 (counted before this log row and its pages); open items 143 to 138 (six dropped, one opened: walleye-steps-shed-the-stage-2-kinds). Measured on the lab host after the change: procedures/steps 777 tests pass, fmt and clippy clean; walleye-cmdline-budget 9 tests and its run on device.toml pass; walleye-sources, walleye-images-complete (with the lab's SHA256SUMS), walleye-version-words, check-device-toml pass; the five kernel selftests pass; bin/attended check walks the 26 procedures left, each ok; dry runs of modem-boot with WALLEYE_BOOT_IMAGE=modem-radio (33 steps), slot-fallback (12 steps) and osfact install --dry-run of pack-charger-kept's plan pass; osfact pack with --pins and --kept 8b06d486 gives rootfs 8b06d486 from the declaration at 63907c77~1 and 50fa1f0a from this worktree's, each built twice equal, packages equal to pack/packages (run before the last comment-only edits of device.toml). Nothing on the lab disk or the phone was touched. Reviewed by the programmer subagent before landing; its findings taken: the fixed-text slot guard test removed, the go gate test on a literal sha256, false comments corrected, build/initramfs removed.
+
+Considered
+: The doubtful rows of the group, each read: [kernel_builds.walleye-ufs-on] - no recipe names its sha256 (f132e0f2) and nothing reads the table by name but tests/host/kernel-build.sh given a NAME; walleye-diag.config - its sha256 is named by that table only; flash_boot.rs's init test - went with the inits, the module stays; walleye-reboot-reason-fix - re-scoped by its own note to a case that did not occur. tests/host/kernel-*-selftest.sh appended their made-up line to walleye-diag.config: they now append to walleye-wdt.config, the checkers treat every fragment but walleye.config alike.
+
+Rejected
+: Editing build/walleye-wdt.config's comment that names walleye-diag.config, and build/initramfs-osfact-display/walleye-handover's that names build/initramfs-root/init: the first file's sha256 is in two [kernel_builds.*] tables and the second is packed into a kept ramdisk, so both comments stay as they are. Marking the six items done: the Top's ruling - dropped, with what was not measured.
+
+About
+: walleye-bootimage

@@ -2,7 +2,7 @@
 # Build the walleye kernel: kernel.org v7.3 plus linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend (e123d3bff; our dts needs its &pm8998_wdt), arm64 defconfig + build/walleye.config, and our
 # own dt/msm8998-google-walleye.dts copied into the tree (the tree stays pristine but for one Makefile line and, when it lacks them, the commits of topic/walleye-fuel-gauge-rfc cherry-picked as commits).
 #
-#   [EXTRA_CONFIG="FRAGMENT ..."] build-kernel.sh KERNEL_TREE OUT_DIR   (EXTRA_CONFIG: config fragments, paths as given - relative to the current directory - merged after walleye.config, e.g. $PWD/build/walleye-diag.config)
+#   [EXTRA_CONFIG="FRAGMENT ..."] build-kernel.sh KERNEL_TREE OUT_DIR   (EXTRA_CONFIG: config fragments, paths as given - relative to the current directory - merged after walleye.config, e.g. $PWD/build/walleye-wdt.config)
 #
 # Writes OUT_DIR/{Image.gz,msm8998-google-walleye.dtb (UFS off),msm8998-google-walleye-f.dtb,msm8998-google-walleye-ufs.dtb (the UFS-on variant of the z11-z13 experiments, not for any new image),.config}. Same ways as surya's kernel builds:
 # a git worktree of the shared kernel clone, out-of-tree O=, clang (LLVM=1). Needs no phone.

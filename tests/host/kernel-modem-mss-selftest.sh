@@ -15,12 +15,12 @@ want() { # WHAT REASON (a substring the failure must carry)
 }
 fresh; out=$(BUILD_DIR=$T/b CONFIG=$T/built sh "$C"); case "$out" in "skip walleye-kernel-modem-mss host walleye.config keeps what the drivers need"*) ;; *) echo "fail walleye-kernel-modem-mss-selftest: $out"; exit 1 ;; esac
 fresh; echo "CONFIG_QCOM_Q6V5_MSS=y" >"$T/b/walleye-modem.config"; want "a part fragment builds the modem driver in again" "names a modem driver"
-fresh; echo "CONFIG_QCOM_RMTFS_MEM=m" >>"$T/b/walleye-diag.config"; want "another fragment names rmtfs memory" "names a modem driver"
-fresh; echo "# CONFIG_QCOM_Q6V5_MSS is not set" >>"$T/b/walleye-diag.config"; want "another fragment takes the modem driver away" "names a modem driver"
+fresh; echo "CONFIG_QCOM_RMTFS_MEM=m" >>"$T/b/walleye-wdt.config"; want "another fragment names rmtfs memory" "names a modem driver"
+fresh; echo "# CONFIG_QCOM_Q6V5_MSS is not set" >>"$T/b/walleye-wdt.config"; want "another fragment takes the modem driver away" "names a modem driver"
 fresh; sed -i 's/^CONFIG_QCOM_SYSMON=y/CONFIG_QCOM_SYSMON=m/' "$T/b/walleye.config"; want "SYSMON =m" "which the modem needs"
 fresh; sed -i "/^CONFIG_QRTR_SMD=y/d" "$T/b/walleye.config"; want "QRTR_SMD missing" "which the modem needs"
 fresh; sed -i "/^CONFIG_RPMSG_QCOM_GLINK_SMEM=y/d" "$T/b/walleye.config"; want "GLINK_SMEM missing" "which the modem needs"
-fresh; echo "CONFIG_QCOM_SYSMON=m" >>"$T/b/walleye-diag.config"; want "another fragment takes SYSMON back" "undoes it"
+fresh; echo "CONFIG_QCOM_SYSMON=m" >>"$T/b/walleye-wdt.config"; want "another fragment takes SYSMON back" "undoes it"
 fresh; echo "# CONFIG_QRTR is not set" >>"$T/b/walleye-wdt.config"; want "another fragment takes QRTR back" "undoes it"
 fresh; rm "$T/b/walleye.config"; want "no base fragment" "no "
 fresh; sed -i 's/^CONFIG_QCOM_Q6V5_MSS=m/CONFIG_QCOM_Q6V5_MSS=y/' "$T/built"; want "the built config has the modem driver built in" "does not read CONFIG_QCOM_Q6V5_MSS=m"

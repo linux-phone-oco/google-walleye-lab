@@ -7,7 +7,6 @@ pub use lpoco_attended;
 
 pub mod android;
 pub mod boot_image;
-pub mod cmdline_cut;
 pub mod display;
 pub mod display_boot;
 pub mod display_delay;

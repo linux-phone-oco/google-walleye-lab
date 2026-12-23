@@ -1,3 +1,5 @@
+//! (Since item walleye-lab-cleanup the rw-write image, its init build/initramfs-root-rw-write/init, its QEMU test tests/host/ufs-root-rw-init.sh and its
+//! procedure are out of the lab, in git history: where this file names them, it names what they were.)
 //! The rw write's plumbing (item walleye-rw-write-plumbing; image: walleye-rw-write-image, `[images.ufs-root-booted-slot-production-rw]`): what the
 //! procedure that boots the rw-write image once and writes a bounded file into the root partition asks of the phone, and how it judges what comes back.
 //! Everything here is a function of text and numbers, tested without a phone; the steps that run it on the phone (ssh, adb, fastboot) compose these
@@ -574,8 +576,14 @@ mod tests {
             .find_map(|l| l.strip_prefix("command line args: "))
             .unwrap()
     }
+    /// The lab's manifest as it stood at 463f383b (tests/fixtures/device-toml/, kept for tools/walleye-images-complete): it declares the
+    /// rw-write image and its recipe, which item walleye-lab-cleanup took out of device.toml with the lab's own stage 2 root.
     fn manifest() -> String {
-        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml")).unwrap()
+        std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/fixtures/device-toml/at-463f383b.device.toml"
+        ))
+        .unwrap()
     }
     /// Item walleye-rw-image-header-equals-recipe: run 4 booted 2477...b54f, whose header kept walleye.booted-slot, which its recipe lacks;
     /// check 2 read the sha256 but not the header. Fails on 2477...b54f.
@@ -585,15 +593,6 @@ mod tests {
         assert!(!recipe.is_empty());
         let e = header_equals_recipe(info_cmdline(IMAGE_2477_INFO), &recipe).unwrap_err();
         assert!(e.contains("walleye.booted-slot"), "{e}");
-    }
-    /// The manifest no longer declares 2477 (the proof on the declared image's own header is tests/host/image-header-equals-recipe.sh).
-    #[test]
-    fn the_manifest_does_not_declare_the_image_whose_header_kept_the_word() {
-        let v: toml::Value = toml::from_str(&manifest()).unwrap();
-        let sha = v["images"]["ufs-root-booted-slot-production-rw"]["sha256"]
-            .as_str()
-            .unwrap();
-        assert!(!sha.starts_with("2477276882987c8e"), "{sha}");
     }
     #[test]
     fn a_header_that_differs_from_the_recipe_by_a_word_is_refused() {
@@ -983,32 +982,6 @@ mod tests {
         let said = run(&cmd(stuck.to_str().unwrap()));
         assert!(!said.contains("rc=0"), "{said}");
         std::fs::remove_dir_all(&dir).unwrap();
-    }
-    /// Research walleye-rw-run-1-refused-by-booted-slot (item walleye-rw-run-1-why-no-gadget): the rw write boots the image FROM MEMORY
-    /// (`fastboot boot`) while Android's slot stays current, and its root is the OTHER slot's system; the run adds only
-    /// androidboot.slot_suffix=<the running slot> ([`crate::rootfs_boot::run_cmdline`]). The init's stage 2 guard
-    /// (build/initramfs-root-rw-write/init: `[ "$ROOT" = "system$SLOT" ] || refuse "walleye.booted-slot: ..."`) refuses every such line that
-    /// carries walleye.booted-slot - QEMU case R3 "booted-slot with a root that is not the booted slot's" of tests/host/ufs-root-rw-init.sh
-    /// boots exactly run 1's line and sees the refusal. So the declared rw image's command line must not carry the word. Fails on
-    /// image cb79c975 (run 1's); passes on 1bfb3667, rebuilt without it.
-    #[test]
-    fn the_rw_image_command_line_passes_the_inits_slot_guard_when_booted_from_memory() {
-        let manifest: toml::Value = toml::from_str(
-            &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
-                .unwrap(),
-        )
-        .unwrap();
-        let declared = manifest["images"]["ufs-root-booted-slot-production-rw"]["recipe"]
-            ["cmdline"]
-            .as_str()
-            .unwrap();
-        let root = cmdline_carries_the_word(declared).unwrap();
-        let running = if root == "system_a" { "_b" } else { "_a" };
-        let line = crate::rootfs_boot::run_cmdline(declared, running).unwrap();
-        assert!(
-            !line.split_whitespace().any(|w| w == "walleye.booted-slot"),
-            "the run's line [{line}] carries walleye.booted-slot with the root {root} while the running slot is {running}: the init refuses it (system{running} is not {root}) before any mount, no gadget comes up"
-        );
     }
     /// Fixtures: the kernel-log lines of the REAL rw init (`^.*\[ts\] walleye-ufs-root:` cut out of the console of its QEMU proof,
     /// tests/host/ufs-root-rw-init.sh at loglevel=7, 2026-11-24: the R3 booted-slot refusal, the R1 run on the declared line, that run without its last

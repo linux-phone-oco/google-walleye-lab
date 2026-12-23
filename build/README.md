@@ -232,7 +232,7 @@ plain `cat`, the old reader was the problem; if not, the silence is on the phone
 
 ## z20: the diagnostic kernel (walleye-build-gpio-diag-kernel)
 
-`EXTRA_CONFIG=$PWD/build/walleye-diag.config build/build-kernel.sh TREE out-z20` builds the z15 kernel tree with dynamic debug and `CONFIG_DEBUG_GPIO`;
+`EXTRA_CONFIG=$PWD/build/walleye-diag.config build/build-kernel.sh TREE out-z20` (the fragment went with item walleye-lab-cleanup, 2026-12-23; it is in git history) built the z15 kernel tree with dynamic debug and `CONFIG_DEBUG_GPIO`;
 `build/build-z20.sh Z19_BOOT_IMG out-z20 images-z20` repacks z19 with it, adding `dyndbg="file drivers/gpio/gpiolib.c +p; file drivers/gpio/gpiolib-of.c +p; file drivers/pinctrl/core.c +p; file drivers/pinctrl/devicetree.c +p; file drivers/pinctrl/qcom/pinctrl-spmi-gpio.c +p"` to the
 command line (dtb, ramdisk and the rest are z19's, byte for byte). `tests/host/gpio-diag-boot.sh` fails on z19 and passes on z20. Built only; the keeper tries it once (walleye-try-z20).
 

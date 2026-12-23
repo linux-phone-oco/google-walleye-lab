@@ -2,8 +2,9 @@
 //! 2026-11-20-walleye-install-stage-1-go, 2026-11-19-walleye-attended-tries-one-command): the UFS-root image (the card's system
 //! partition of the slot Android is NOT on, mounted read-only with a tmpfs overlay by the image's own init) booted once from the
 //! phone's fastboot, from memory; the lab logs in over usb-network by ssh with its declared key and reads what is mounted and what
-//! the kernel said; then the way back. Each method is one step of procedures/rootfs-boots-on-the-pixel-2.rs, returns what that
-//! step runs and fails with what it saw.
+//! the kernel said; then the way back. Each method was one step of procedures/rootfs-boots-on-the-pixel-2.rs
+//! (out of the lab since item walleye-lab-cleanup, in git history, with its image, its rw-write and wdt0 kinds' procedures and their inits and QEMU
+//! tests; the slot fall-back and the modem boot still take their shared steps from here), returns what that step runs and fails with what it saw.
 //!
 //! What it refuses before the boot: a slot read two ways that disagree, a root partition that is the slot Android runs from
 //! (the init's own guard fails open when the bootloader gives no `androidboot.slot_suffix` on a fastboot boot, so THIS program
@@ -1692,91 +1693,6 @@ mod tests {
     }
 
     #[test]
-    fn the_wdt0_rehearsal_has_no_step_that_boots_reads_or_sends_away() {
-        let entry = std::fs::read_to_string(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../procedures/rehearse-wdt0-state-on-the-pixel-2.rs"
-        ))
-        .unwrap();
-        for boots in [
-            "boot_the_root_image",
-            "author_has_said_go",
-            "the_phone_is_sent_back",
-            "boot_image",
-            "the_login_works",
-            "the_wdt0_registers_are_read",
-        ] {
-            assert!(
-                !entry.contains(boots),
-                "the wdt0 rehearsal's entry names {boots}"
-            );
-        }
-        assert!(entry.contains("wdt0_rehearsal") && entry.contains("rehearsal_way_back"));
-        assert_ne!(
-            Settings::stand_in(crate::settings::Try::Wdt0).out_dir("wdt0-state"),
-            Settings::stand_in(crate::settings::Try::Wdt0).out_dir("wdt0-state-rehearsal")
-        );
-    }
-
-    #[test]
-    fn the_rehearsal_has_no_step_that_boots_and_its_own_folder() {
-        let entry = std::fs::read_to_string(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../procedures/rehearse-rootfs-boots-on-the-pixel-2.rs"
-        ))
-        .unwrap();
-        for boots in [
-            "boot_the_root_image",
-            "author_has_said_go",
-            "the_phone_is_sent_back",
-            "boot_image",
-            "the_login_works",
-        ] {
-            assert!(
-                !entry.contains(boots),
-                "the rehearsal's entry names {boots}"
-            );
-        }
-        let (boot, rehearsal) = (
-            Settings::stand_in(crate::settings::Try::RootfsBoot).out,
-            crate::settings::Settings::stand_in(crate::settings::Try::RootfsBoot)
-                .out_dir("rootfs-boots-rehearsal"),
-        );
-        assert_ne!(boot, rehearsal);
-    }
-
-    #[test]
-    fn the_rw_rehearsal_has_no_step_that_boots_writes_or_sends_away_and_its_own_folder() {
-        let entry = std::fs::read_to_string(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../procedures/rehearse-rw-write-on-the-pixel-2.rs"
-        ))
-        .unwrap();
-        for boots in [
-            "boot_the_root_image",
-            "author_has_said_go",
-            "the_phone_is_sent_back",
-            "boot_image",
-            "the_login_works",
-            "the_bounded_write_is_made",
-            "the_test_file_is_removed",
-            "the_filesystem_is_checked",
-            "rw.way_back()",
-        ] {
-            assert!(
-                !entry.contains(boots),
-                "the rw rehearsal's entry names {boots}"
-            );
-        }
-        assert!(entry.contains("rw_write_rehearsal") && entry.contains("rehearsal_way_back"));
-        let (write, rehearsal) = (
-            Settings::stand_in(Try::RwWrite).out,
-            Settings::stand_in(Try::RwWrite).out_dir("rw-write-rehearsal"),
-        );
-        assert_ne!(write, rehearsal);
-    }
-
-    #[test]
     fn the_guard_wants_two_readings_that_agree_and_the_other_slots_system() {
         assert_eq!(guard("_b\n", "b", "system_a").unwrap(), "system_a");
         assert_eq!(guard("_a", "a", "system_b").unwrap(), "system_b");
@@ -2913,17 +2829,10 @@ mod tests {
     }
 
     #[test]
-    fn the_rw_go_gate_wants_the_full_sha256_of_the_declared_image() {
-        // the image the manifest declares for the rw write has a 64-hex sha256, and a go row that names a short form or none is refused
-        let raw: toml::Value = toml::from_str(
-            &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
-                .unwrap(),
-        )
-        .unwrap();
-        let sha = raw["images"]["ufs-root-booted-slot-production-rw"]["sha256"]
-            .as_str()
-            .unwrap();
-        assert_eq!(sha.len(), 64);
+    fn the_go_gate_wants_the_full_sha256_of_the_image() {
+        // a go row that names the image's sha256 whole passes; one that names a short form or none is refused. The sha256 is the one the
+        // rw-write image had (tests/fixtures/device-toml/at-463f383b.device.toml, [images.ufs-root-booted-slot-production-rw]).
+        let sha = "07df9842b0bdd4fe22b1277fff99ca340742ca7ada3d76c260ea6a5a8cc9dd8a";
         let now = crate::ufs::now_epoch().unwrap();
         let go = |note: &str| {
             format!("backlog,\"{{\"\"note\"\":\"\"{note}\"\",\"\"go_until\"\":\"\"2099-01-01T00:00:00+00:00\"\"}}\"")

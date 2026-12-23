@@ -25,6 +25,6 @@ frag() { # REASON: the check on the fragments of $T/b with the good config
   case "$out" in "fail "*"$1"*) ;; *) echo "fail walleye-kernel-touch-f12-selftest: wanted '$1', got: $out"; exit 1 ;; esac
 }
 fresh; echo "CONFIG_RMI4_I2C=y" >>"$T/b/walleye.config"; frag "names an RMI4 symbol"
-fresh; echo "# CONFIG_RMI4_F12 is not set" >>"$T/b/walleye-diag.config"; frag "names an RMI4 symbol"
+fresh; echo "# CONFIG_RMI4_F12 is not set" >>"$T/b/walleye-wdt.config"; frag "names an RMI4 symbol"
 fresh; rm "$T/b/walleye.config"; frag "no $T/b/walleye.config"
 echo "pass walleye-kernel-touch-f12-selftest the captured /1 lines fail, the captured /2 lines pass, each of two losses fails, a missing config skips, a fragment naming an RMI4 symbol (set or unset) fails"
