@@ -38,7 +38,8 @@ rel 9.8.3 "9.8.3"
 [ ! -e "$w/bin/osfact-9.8.3" ] || fail "pin installed the release"
 own=$(env -u OSFACT_VERSION sh "$here/bin/install-osfact.sh" pin 2>"$w/err") || fail "pin without OSFACT_VERSION"
 echo "$own" | grep -Eqx "[0-9]+(\.[0-9]+)+" || fail "the file own pin printed is \"$own\", not one release number"
-if run 9.8.3 other >"$w/out"; then fail "an unknown argument was taken"; fi
+rc=0; run 9.8.3 other >"$w/out" || rc=$?
+[ "$rc" = 2 ] || fail "an unknown argument ended $rc, not 2"
 grep -q "takes no argument but pin" "$w/err" || fail "an unknown argument: did not say so"
 [ ! -e "$w/bin/osfact-9.8.3" ] || fail "an unknown argument installed the release"
 echo "install-osfact: ok"

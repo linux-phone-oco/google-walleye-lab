@@ -81,7 +81,7 @@ for b in ./usr/bin/lpoco-health ./usr/lib/lpoco-health/lib.sh ./etc/init.d/lpoco
 done
 tar -xzf "$D/pack/root.tar.gz" -C "$T/x" ./etc/runlevels/default/lpoco-health 2>/dev/null
 [ "$(readlink "$T/x/etc/runlevels/default/lpoco-health")" = /etc/init.d/lpoco-health ] || say fail "lpoco-health is not linked into the default runlevel of the root"
-pinned=$(env -u OSFACT_VERSION sh "$HERE/bin/install-osfact.sh" pin) || pinned=
+pinned=$(env -u OSFACT_VERSION sh "$HERE/bin/install-osfact.sh" pin) || say fail "bin/install-osfact.sh pin failed: the pin is not known"
 [ -n "$pinned" ] && [ "$(printf "%s\n0.26.4\n" "$pinned" | sort -V | head -n1)" = 0.26.4 ] || say fail "bin/install-osfact.sh pins osfact '$pinned', older than 0.26.4 (the first release with health/suite)"
 rt=$(sha256sum < "$D/pack/root.tar.gz" | cut -c1-8); rf=$(sha256sum < "$D/pack/rootfs.img" | cut -c1-8)
 [ -n "$(grep -F "rootfs.img $rf and root.tar.gz $rt" "$HERE/device.toml")" ] || say fail "device.toml does not name this pack's rootfs.img $rf and root.tar.gz $rt (the comment above [images.proven-1])"
