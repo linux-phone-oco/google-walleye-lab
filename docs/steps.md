@@ -1748,19 +1748,19 @@ Step
 : modem-seen
 
 Status
-: failing
+: done
 
 Proof
-: modem-qrtr-services
+: modem-mm-starts
 
 Run
-: modem-whole-logs-run
+: modem-run-42-stays-up
 
 Proven on
-: modem image cf372406 (kernel int/walleye/ufs-off-modem-part/v7.3/1)
+: modem image f59a6fbf (kernel int/walleye/ufs-off-modem-part/v7.3/1)
 
 Notes
-: run modem-boot-20261220-160641: DOG_HB 16 s after each up (40.3 s, 57.7 s) with tqftpserv eb4b9a0 and diag-router; the mcfg.tmp write loop is gone; service 2, NAS, WDS, voice absent; mmcli lists no modem
+: run modem-boot-20261223-005640: ModemManager lists 1 modem (qcom-soc, qrtr0 qmi, rmnet_ipa0 net) from about 82 s of uptime; no DOG_HB to the 121 s read; state failed, sim-missing; RAM-booted test image, not an installed system
 
 Updated
-: 2026-12-20
+: 2026-12-23

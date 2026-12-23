@@ -15139,3 +15139,21 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-0105-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 42, item walleye-modem-run-with-diag-router under go 3 (ready, no witness): bin/attended run modem-boot-on-the-pixel-2, 27 of 27 steps, image f59a6fbf hashed before the boot, RAM boot only, nothing flashed. Outcome 1 of the go: the modem up once at 24.1 s, no DOG_HB to the read at 121 s of uptime, rmtfs opened fsg_oem_1 and _2, 61 QRTR services, ModemManager lists the modem (state failed, sim-missing) - research modem-run-42-stays-up; go 3 used by run 42; the item is done; step modem-seen claimed done. Phone now: Android slot b, stock kept, adb device; way back by fastboot reboot in 31 s; card, boot chain and both slots' flags equal before and after. Suite not read on Android: no login. Nothing of the keeper's left running.
+
+Considered
+: next: the coordinator's - the rmtfs fsg_oem entry upstream; what follows the modem being seen (its operating mode, the SIM the modem says is missing, registration) has no keeper item yet. Not claimed: step modem-file-services, whose done asks the modem's mode online, not read by this run. Seen: ModemManager needed about 33 s (49 to 82 s of uptime) before it listed the modem; the daemon logs still hold 17 'aio' or 'failed' lines, not read. Ready after this: walleye-root-dnsmasq-serves-a-lease (rides the next keeper root run), walleye-slot-fallback-run-on-the-packed-plan (rank 20).
+
+About
+: modem-calls
