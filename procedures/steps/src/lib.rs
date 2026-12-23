@@ -18,6 +18,7 @@ pub mod glass_fake;
 pub mod glass_read;
 pub mod host;
 pub mod id_fields;
+pub mod image_modules;
 pub mod install;
 pub mod lab;
 pub mod modem_boot;

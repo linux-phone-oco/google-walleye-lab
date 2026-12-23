@@ -286,8 +286,9 @@ jobs:
       - name: every procedure walks its steps in a dry run (lpoco-attended check)
         run: |
           cargo install --locked rust-script
-          # boot_once plans `lpoco-bringup image ensure` for an image not on disk, which needs Nix: a dry run reads no image bytes, so
-          # the pon-read, z21 ... images are stand-in files here (the real run checks its sha256 before booting it)
+          # boot_once plans `lpoco-bringup image ensure` for an image not on disk, which needs Nix: the pon-read, z21 ... images are empty
+          # stand-in files here (a dry run reads no bytes of them; the real run checks its sha256 before booting it). A procedure that judges
+          # the display modules reads the image's own list, so those two images are stand-ins of the lists captured from the built ones
           mkdir -p build/images/images-wdt1-sysfsless
           : > build/images/images-wdt1-sysfsless/boot-wdt1-a.img
           mkdir -p build/images/images-pon-read
@@ -300,11 +301,14 @@ jobs:
           : > build/images/images-display-reset-smmu/boot-b-r5-smmu.img
           mkdir -p build/images/images-display-reset-smmu-id
           : > build/images/images-display-reset-smmu-id/boot-b-r5-smmu-id.img
-          mkdir -p build/images/images-display-panel-series
-          : > build/images/images-display-panel-series/boot-display-panel-series.img
-          mkdir -p build/images/images-osfact-display-nfc
-          : > build/images/images-osfact-display-nfc/boot-osfact-display-nfc.img
+          stand_in="cargo run --locked -q --manifest-path procedures/steps/Cargo.toml --example stand_in_image -- device.toml"
+          $stand_in tests/fixtures/image-text/display-modules-3abf8a3c.list build/images/images-display-panel-series/boot-display-panel-series.img
+          $stand_in tests/fixtures/image-text/display-modules-c96d34bb.list build/images/images-osfact-display-nfc/boot-osfact-display-nfc.img
           bin/attended check
+          # a made mismatch (an image whose list names msm.ko and whose ramdisk lacks it) is refused by the dry run, before any boot
+          $stand_in tests/fixtures/image-text/display-modules-3abf8a3c.list build/images/images-display-panel-series/boot-display-panel-series.img msm.ko
+          if bin/attended run glass-read-on-the-pixel-2 --dry-run >mismatch.log 2>&1; then echo "the dry run passed a mismatch"; exit 1; fi
+          grep 'mismatch: /display-modules.list names 1 of its 12 modules' mismatch.log
       - name: no procedure, script or brief calls a bare lpoco-attended; bin/attended runs the one the steps crate is locked to
         run: sh tests/host/no-bare-lpoco-attended.sh
       - name: a check or dry run through bin/attended never reads the author's notify file

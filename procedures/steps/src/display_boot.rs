@@ -374,7 +374,7 @@ impl DisplayBoot {
                 }
                 std::thread::sleep(Duration::from_secs(2));
             };
-            let verdict = every_module_said_ok(&names, d.s.modules, &dmesg);
+            let verdict = every_module_said_ok(&names, d.s.modules.len() as u64, &dmesg);
             if verdict.is_err() {
                 let _ = d.lab.save("dmesg.txt", &redact(&dmesg));
             }
@@ -391,7 +391,7 @@ impl DisplayBoot {
             println!(
                 "  {} of {} display modules said ok",
                 ok_lines(&dmesg),
-                d.s.modules
+                d.s.modules.len()
             );
             Ok(())
         }

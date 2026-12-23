@@ -401,7 +401,7 @@ impl Ramroot {
         let u = self.clone();
         move || {
             let delay = u.delay()?;
-            let row = score(delay, u.s.modules as usize, &u.read_section("dmesg")?);
+            let row = score(delay, u.s.modules.len(), &u.read_section("dmesg")?);
             println!("  {}", row_says(&row));
             let reached = row.reached.ok_or(format!(
                 "the init never said 'delay {delay} s reached': it is not the image's init"
@@ -732,7 +732,7 @@ mod tests {
             s.lab.join("images/images-display-ramroot/boot-b-a5.img")
         );
         assert_eq!(
-            (s.image_sha256.as_str(), s.delays.clone(), s.modules),
+            (s.image_sha256.as_str(), s.delays.clone(), s.modules.len()),
             ("a5a5", vec![5], 13)
         );
         assert_eq!((s.ssh_user.as_str(), s.ssh_port), ("root", 22));

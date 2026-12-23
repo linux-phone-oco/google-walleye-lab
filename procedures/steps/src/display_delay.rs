@@ -335,7 +335,7 @@ impl DisplayDelay {
                 let mut last: Option<Row> = None;
                 loop {
                     let dmesg = redact(&sh.run("dmesg", Duration::from_secs(20))?);
-                    let row = score(delay, d.s.modules as usize, &dmesg);
+                    let row = score(delay, d.s.modules.len(), &dmesg);
                     let settled =
                         row.finished && last.as_ref() == Some(&row) && !registers_pending(&dmesg);
                     if settled || Instant::now() >= until {
@@ -606,7 +606,6 @@ mod tests {
             "connection.shell_port" => "23".into(),
             "delays" => "5".into(),
             "image_prefix" => "b-s".into(),
-            "modules" => "13".into(),
             _ => "x".into(),
         };
         let s = Settings::read(Try::DisplayDelay, &base, &base);

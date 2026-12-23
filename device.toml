@@ -767,15 +767,12 @@ kernel_tag = "int/walleye/display-smmu-id/v7.3/1"
 sha256 = "c96d34bb6af63eaa2d38e1cfa99ab692c7dceb7134fde720b77ec217ffe740c9"   # with the switch_root hand-over (item walleye-osfact-switch-root-handover; before it 5e294989, never booted); packed twice equal, UFS-off gate pass; NOT BOOTED: NOT KNOWN YET
 self_reboot_window = 180   # the init pets 90 times 2 s, then reboot -f (build/initramfs-osfact-display/init); settings.rs OSFACT_INIT_WINDOW_S counts the same
 boot_wait = 10   # the gadget answered at uptime 5 s in one run (research/osfact/2026-11-28-stack-whole/run3-uptimes.txt), so the boot waits 10 s, not [boot] device_wait 170 s; settings.rs OSFACT_BOOT_WAIT_S counts the same
-# The SMMU-on display try (item walleye-display-smmu-on-procedure; procedures/display-smmu-on-on-the-pixel-2.rs): the image below (display-panel-series, from the panel series tag, since 2026-11-30; B-r5-smmu-id before it; its readings keep the folder name display-smmu-on-DAY, so say the image in the run note; 12 modules, not 13: mdt_loader is built in) from memory, nothing flashed, then the signs read:
+# The SMMU-on display try (item walleye-display-smmu-on-procedure; procedures/display-smmu-on-on-the-pixel-2.rs): the image below (display-panel-series, from the panel series tag, since 2026-11-30; B-r5-smmu-id before it; its readings keep the folder name display-smmu-on-DAY, so say the image in the run note) from memory, nothing flashed, then the signs read:
 # no iommu.passthrough on the command line, no arm-smmu context fault, rcg warning or DSI -110, the connector connected, the panel bound, drm initialized. Unattended; the glass is not looked at.
 [procedures.display-smmu-on-on-the-pixel-2]
 image = "display-panel-series"            # the name of its [images.NAME] (path, sha256)
 delay = 5                           # seconds of uptime at which the init loads the display modules (B-r5's own, in /display-delay)
-modules = 12                        # the display modules the init must say ok for (the default: an image without its modules_of_IMAGE)
-# An image whose init loads another number of display modules says so as modules_of_IMAGE (the [images.NAME] table and a nested table here are lpoco-lab's schema and refuse a `modules`); the image the run boots (WALLEYE_BOOT_IMAGE or `image`) reads its own, else `modules` stands.
-# display-panel-series-defconfig: the tag's 15 (its ramdisk's list; run 1 said "15 modules ok" and check 10 stopped against 12: item walleye-display-modules-want-per-image).
-modules_of_display-panel-series-defconfig = 15
+# The modules the init must say ok for are no key: they are the image's own list, /display-modules.list in its ramdisk, read from the image file (procedures/steps/src/image_modules.rs), in a dry run too (item walleye-module-count-from-the-image).
 
 # The glass read by machine (procedures/glass-read-on-the-pixel-2.rs; item walleye-glass-read-procedure, for the run walleye-glass-read-known-case; decision 2026-12-23-walleye-glass-read-by-the-panel-s-own-answer; research walleye-glass-by-machine):
 # the image below from memory, nothing flashed - the display image the SMMU-on try boots (bound panel, display-boot-clean in its run 9: research walleye-display-panel-series-run-9-stubbed-dtb-clean). It is NOT the image the author saw lit
@@ -786,22 +783,19 @@ modules_of_display-panel-series-defconfig = 15
 [procedures.glass-read-on-the-pixel-2]
 image = "display-panel-series"      # the name of its [images.NAME] (path, sha256)
 delay = 5                           # seconds of uptime at which the init loads the display modules (in /display-delay)
-modules = 12                        # the display modules this image's init says ok for (as [procedures.display-smmu-on-on-the-pixel-2])
 capture = 5                         # seconds one CRC capture lasts; the vsync rate is counted over the same seconds
 
 # Its rehearsal (procedures/rehearse-glass-read-on-the-pixel-2.rs): the same three readings taken from fake phones that answer in the kernel's own formats (procedures/steps/src/glass_fake.rs names each source line); no phone is reached, nothing is booted.
 [procedures.rehearse-glass-read-on-the-pixel-2]
 image = "display-panel-series"
 delay = 5
-modules = 12
 capture = 5
 
 # The osfact display-and-NFC boot (procedures/osfact-display-nfc-on-the-pixel-2.rs; item walleye-osfact-image-display-and-nfc): the image `image` names is booted once from memory (UFS off by the gate, nothing flashed); in that one boot the display's signs
-# (as display-smmu-on reads them: 13 modules at the delay, no passthrough, no SMMU fault, connected, drm up) and the NFC's (nfc-present, the nxp-nci lines, nfc0 opened) are read. The root is not pushed here: both parts live in the ramdisk. No go and no ssh key.
+# (as display-smmu-on reads them: every module of the image's own list at the delay, no passthrough, no SMMU fault, connected, drm up) and the NFC's (nfc-present, the nxp-nci lines, nfc0 opened) are read. The root is not pushed here: both parts live in the ramdisk. No go and no ssh key.
 [procedures.osfact-display-nfc-on-the-pixel-2]
 image = "osfact-display-nfc"
 delay = 5                           # seconds of uptime at which the init loads the display modules (the identity image's /display-delay)
-modules = 13                        # the display modules the init must say ok for
 
 # The timed fastboot excursion (procedures/fastboot-reboot-twice-on-the-pixel-2.rs; item walleye-fastboot-reboot-twice-procedure, for the try walleye-fastboot-reboot-twice-timed-try; research walleye-fastboot-reboot-stays-in-fastboot-causes-ranked):
 # from the bootloader `fastboot reboot` is sent and timed, a second one when the phone still lists in fastboot, then `fastboot continue` on a second excursion. It boots no image and flashes nothing, so it has no `image`, no `go_item` and no ssh key; the card's tables, the boot chain and the slots' flags are read before and after and must be equal.
