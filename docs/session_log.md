@@ -15682,3 +15682,143 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-queue-triage-of-the-authors-waits"></a>
+### The walleye queue's waits on the author, triaged
+
+Entry date
+: 2026-12-23
+
+Done
+: The steward's queue triage (s-w-qt) went through the 33 open items that waited on the author or carried witness person. Seven are the cleanup's (b-w-lc's display-finished, charger-hang-chain-moot and retire-build-scripts groups) and were left to it; four were already dropped; two matched only by a word (stage). Of the 20 read: two research items filed (walleye-display-seen-by-machine, walleye-nfc-peer-to-peer-with-surya); FREE 12 (nfc-nxp-nci-node, osfact-image-witnessed, touch-text-capture, tone-heard, tas2557-list-reply as build before his post, modem-q6voice-port, deep-sleep-baseline, verified-boot-own-key, busybox-part, ramdisk-by-roof-writer, and the two upstream items, which wait on the upstreams lane, not on him); DROPPED 3 (ramoops-after-unlock, pstore-t4-pon-warm-notifier, dtbo-minimal-try, each with what was not measured); WAITING 5 - hands 4 (modem-sim-registers and modem-call-signalling: a SIM card in the Pixel 2's tray; wdt-pon-control-read: one power+volume-down hold; wdt-bite-pon-reasons-read: power presses and cable pulls), money 1 (get-uart-setup, EUR 39.95).
+
+Considered
+: Pointing the cleanup's display items at the new display research too; clearing waits and witness on the freed items.
+
+Rejected
+: Touching the cleanup's items: b-w-lc closes them in its own landings (the brief). Clearing waits or witness by a full re-record or a hand edit: the base's records cannot set either to empty (backlog-status keeps waits; set refuses an empty witness), so freed items carry a pointer text in waits and keep witness person - a gap raised to the coordinator, not bent around.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-modem-run-is-told-the-card"></a>
+### walleye-builder: the modem run is told the card expectation
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-modem-run-takes-the-card-expectation: sim_tray::Expect (Card, NoCard, NotSaid) from WALLEYE_MODEM_CARD (argenv contract), ModemBoot::expecting, check 1 judged by it and kept in sim-tray.txt, the card step skipped with none. procedures/steps: fmt, clippy -D warnings, tests pass; dry runs of modem-boot with modem-radio pass with required, none and no word (34 steps), a wrong word is refused; bin/attended check walks every procedure ok. Nothing on the phone. Also this run: #2120 (the tray read first) and lab cleanup landing 2 (#2123) with its after-landing checks.
+
+Considered
+: Where a missing word stops: at check 1, not at the entry, so dry runs and bin/attended check need no word.
+
+Rejected
+: See decision 2026-12-23-walleye-modem-run-is-told-the-card.
+
+About
+: modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-lab-cleanup-landing-3"></a>
+### walleye-builder: lab cleanup, landing 3 - the DSI crossover tries are out
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-lab-cleanup, group try-display-dsi-crossover of research walleye-lab-inventory. Out of the repository (git keeps them): the fifteen images display-panel-series-dyndbg, -drmdebug, -xdtb, -xg1..xg5, -xr1..xr6 and -xstub with their recipes and their names in [kernels] test; build/dtb-crossover's g1..g5, r1..r6 and rails-l6-l28 dtsi; build/dts-norm.awk; tests/host/dtb-crossover.sh and dtb-crossover-reverse.sh with their SOURCES.toml rows; six rows of dtb-overlay-targets-stubbed.exempt. One item dropped, with what was not measured: walleye-dtb-crossover-normaliser-native. Re-pointed: the steps boot_image.rs test and the display-smmu-on header's example now name b-r5-smmu-id; build/dtb-crossover/README.md, the tool's line in tools/README.md and its CI step name say what is left. Counts before (main at 57bf0856) and after: device.toml 1308 to 1138 lines; [procedures.*] tables 24 to 24; [images.NAME] 67 to 52; tracked files 1622 to 1607; lines of all tracked files 211564 to 210729 (counted before this log row); open items 135 to 134. Measured on the lab host after the change: procedures/steps 793 tests and the 5 of its test file pass (1 ignored), fmt and clippy clean; walleye-cmdline-budget, walleye-images-complete (124 readings), walleye-version-words, walleye-sources, walleye-dtb-crossover and walleye-dtb-overlay-targets tests, fmt, clippy and the runs on the lab pass, walleye-proven-image proven-4 passes, check-device-toml passes with lpoco-lab 0.62.8 and 0.64.0; tests/host/dtb-overlay-targets-stubbed.sh passes 26 images, 7 not known yet, and its selftest passes; bin/attended check walks the 24 procedures left, each ok; dry runs of modem-boot with WALLEYE_BOOT_IMAGE=modem-radio (34 steps), slot-fallback (12 steps) and osfact 0.54.0 install --dry-run of pack-charger-kept's plan pass. The osfact pack of root 8b06d486 was not run here: walleye-builder runs it after landing. Nothing on the lab disk or the phone was touched.
+
+Considered
+: Kept from the group: tools/walleye-dtb-crossover and its CI job (verdict keep; it is also how build/dtb-crossover/s1-dsi-symbol-stub.dtsi was laid into the kept display, NFC, touch and modem dtbs - research/walleye-bootimage/2026-12-01-modem-image/dtb-steps.sh.txt, 2026-12-02-touch-image/dtb-steps.sh.txt; its texts now say one dtsi laid over a dtb). Taken from outside the group: the two crossover tests (keep rows of no group) and the item walleye-dtb-crossover-normaliser-native (a keep row of display-finished, left in landing 2 pending this group); they stood only on the removed groups (decision 2026-12-23-walleye-cleanup-takes-a-groups-readers-with-it), as the inventory's README expected once walleye-display-dsi-whole-tree-dtb-diff closed (dropped in landing 2). dtb-crossover-reverse.sh also proved that s1 changes no property by meaning; s1 is unchanged and dtb-overlay-targets-stubbed.sh still reads each image's dtb for the stub, so that second proof is not run again.
+
+Rejected
+: Removing tools/walleye-dtb-crossover: the kept s1 dtsi would have no way to be laid on a new tag's dtb. Trimming dtb-crossover-reverse.sh to its s1 check: it needs the two old dtbs and dts-norm.awk, both there for the finished bisect.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-lab-cleanup-landing-4-the-old"></a>
+### walleye-builder: lab cleanup, landing 4 - the old Alpine root's writer and builder are out
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-lab-cleanup, group own-alpine-root-stage1 of research walleye-lab-inventory (install-boot and its rehearsal went in landing 1). Out of the repository (git keeps them): images alpine-rootfs, -v3, -v4 and -v1-no-key with their excuses in tests/host/images-outside-test.toml; the procedures install-rootfs and rehearse-install-rootfs with their two [procedures.*] tables, Settings::for_install and the two procedure names; tools/walleye-rootfs and its CI step. Comments and READMEs that named them say where the facts are now ([install.android]: the write run of item walleye-install-write-rootfs). The group has no item row. Two items of later groups dropped on the coordinator's word of 2026-12-23, each with what was not measured: walleye-try-c6 and walleye-part-builds-reboot-nfc-up. Counts before (main at c9706846) and after: device.toml 1138 to 1101 lines; [procedures.*] tables 24 to 22; [images.NAME] 52 to 48; tracked files 1609 to 1601; lines of all tracked files 210812 to 208313 (counted before this log row); open items (open and in progress) 135 to 133. Measured on the lab host after the change: procedures/steps 793 tests and the 5 of its test file pass (1 ignored), fmt and clippy clean; the eighteen tool crates of CI tests, fmt and clippy pass; walleye-cmdline-budget, walleye-images-complete (112 readings, with the lab's SHA256SUMS), walleye-proven-image proven-4 (12 checks), walleye-version-words and walleye-sources runs pass, walleye-enter-qemu skips (no qemu-system-aarch64: not known yet); check-device-toml passes with lpoco-lab 0.62.8 and 0.64.1; sh -n and shellcheck, CI's shell selftests and dtb-overlay-targets-stubbed pass; bin/attended check walks the 22 procedures left, each ok, also with only CI's stand-in images; dry runs of modem-boot with WALLEYE_BOOT_IMAGE=modem-radio (34 steps), slot-fallback (12 steps) and osfact 0.54.0 install --dry-run of pack-charger-kept's plan pass. Reviewed by the programmer subagent before the commit; its two findings (a comment on install.rs, one in rootfs/packages) taken. The osfact pack of root 8b06d486 was not run here: walleye-builder runs it after landing. Nothing on the lab disk or the phone was touched.
+
+Considered
+: Kept from the group: rootfs/ whole - tests/host/qrtr-lookup.sh reads the qrtr row of rootfs/pins, and the item's ruling takes rootfs/ last; its packages, runlevels and overlay have no reader now, and slpi_boot.rs only names pins in a comment (the inventory said it reads overlay). What system_a holds was not read. Kept by their own group: image alpine-rootfs-v5 and tools/walleye-ramroot (try-alpine-ramroot). steps install.rs stays whole with Try::Install: flash_boot, rootfs_boot and transport import its slot reads; its Install steps go with item walleye-steps-shed-the-stage-2-kinds. Left alone: walleye-display-at-boot and walleye-display-backlight-sysfs-write.
+
+Rejected
+: The group old-board-file in the same landing: kept build scripts still take build-kernel.sh's output and run two of the touch dtb tests (the note of item walleye-old-board-file-retires says which), so it is a change to the modem image's build and wants its own look. Removing rootfs/packages, runlevels and overlay now: the item's ruling takes rootfs/ last.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-1625-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 49, item walleye-glass-android-reference-read under go 1 of its note, used by run 49 (ended 2026-12-23T16:21+01:00): reads over adb on stock Android slot b - research walleye-glass-android-ref. DCS 0x0A = 0x9c with the screen on, no answer with it off; battery current flat while Full on USB. Changed and put back: brightness (14, automatic; the automatic mode has since set 8 itself), a colour matrix in SurfaceFlinger (off again), the screen (left off, Asleep read). No boot of ours, no fastboot, no reboot, nothing flashed, nothing copied. Phone now: Android slot b, stock kept, adb device, screen off. Suite not read: no login. Slot flags not read this run (no fastboot visit): not known yet since run 47. Nothing of the keeper's left running, on the host or on the phone.
+
+Considered
+: next: walleye-root-dnsmasq-serves-a-lease (rank 11) is listed ready but its note says to ride the next keeper root run, not a run of its own. Then walleye-keeps-surya-way-back-copy (rank 12, go 1 in its note: push, sum, one restart, sum). Then walleye-slot-fallback-run-on-the-packed-plan (rank 20). For the coordinator: whether USB input current gets an item of its own (two white readings disagree; the white picture unconfirmed), and what the dmesg line mdss_dsi_ack_err_status status=1008000 at each 0x0A read means.
+
+About
+: walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-12-23-walleye-builder-lab-cleanup-landing-5-the"></a>
+### walleye-builder: lab cleanup, landing 5 - the display and touch tries are out
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-lab-cleanup, seven groups of one kin of research walleye-lab-inventory in one landing (the coordinator agreed to batching by kin): try-display-delay-bisect (8 rows), display-dead-tries (4), try-display-any-order (2), try-display-registers (1), try-display-panel-series-defconfig (1), touch-z21-retired (3), try-touch-defconfig (1). All twenty rows went; no group was left out. Out of the repository (git keeps them): images b-d15, b-d25, b-d35, b-d50, b-s5, b-r2, b-rp2, b-q5, display-panel-series-defconfig and touch-defconfig with their recipes and their names in [kernels] test (none is a kept image's recipe control); the procedures display-delay-bisect and touch-events-on-z21 with their two [procedures.*] tables, Settings::for_display_delay and ::for_touch, the two procedure names and the delay bisect's stand-in images in CI's attended-tries job; the key modules_of_display-panel-series-defconfig; tests/host/display-delay-init.sh, display-regs-init.sh, display-reset-gpio-single-claimant.sh, dtb-display-pinctrl-labels.sh and dtb-display-splash.sh with their SOURCES.toml rows (the doubt on the gpio and pinctrl checks, no caller, is settled by the Top's ruling on host tests without a caller). One item dropped, with what was not measured: walleye-touch-events-ask-outside-the-window. Re-pointed: the steps test that read the touch entry file now reads touch-guided-on-the-pixel-2.rs; the two module-count tests read the defconfig image's 15 from tests/fixtures/device-toml/at-463f383b.device.toml. Notes: walleye-steps-shed-the-display-looks (title and proof widened to what is newly unused), walleye-parts-into-topics (touch-defconfig no longer a row). build/README.md, kernel/README.md and comments of device.toml, display_delay.rs and touch.rs say what is left.
+Counts before (main at 6be97491) and after: device.toml 1101 to 984 lines; [procedures.*] tables 22 to 20; [images.NAME] 48 to 38; tracked files 1605 to 1598; lines of all tracked files 208407 to 207911 (counted before this log row); open items (open and in progress) 133 to 132.
+Measured on the lab host after the change, rebased on 6be97491 (the eighteen tool crates and the shell selftests run on 7916a594, the commit between changes one item note): procedures/steps 793 tests and the 5 of its test file pass (1 ignored), fmt and clippy clean; the eighteen tool crates of CI tests, fmt and clippy pass; walleye-cmdline-budget, walleye-images-complete, walleye-version-words, walleye-sources runs and walleye-proven-image proven-4 pass, walleye-enter-qemu says not known yet (exit 2); sh -n and shellcheck, CI's shell selftests and bin/check-device-toml.sh pass; bin/attended check walks the 20 procedures left, each ok, also with only CI's stand-in images; dry runs of modem-boot with WALLEYE_BOOT_IMAGE=modem-radio (34 steps), slot-fallback (12 steps) and osfact 0.54.0 install --dry-run of pack-charger-kept's plan pass. The osfact pack of root 8b06d486 was not run here: walleye-builder runs it after landing. Reviewed by the programmer subagent before landing; its three findings taken (a false sentence on walleye-steps-shed-the-display-looks, the users of Try::Touch in settings.rs, the header comments of display_boot.rs and display_delay.rs). Nothing on the lab disk or the phone was touched.
+
+Considered
+: Kept, by their own rows: images b-d5 (B-r5's control) and z21 (kept image, touch-guided's default); steps display_delay.rs whole (display_smmu and ramroot import score and Row) and touch.rs whole (the guided test), their unused parts noted on walleye-steps-shed-the-display-looks; tests/host/kernel-touch-f12.sh, which reads the touch-defconfig build folder on the lab disk, not the image row. build/initramfs-mainline/init-display-regs, display-regs.list and display-regs-times are read by nothing now that b-q5 and their test are gone, but the folder's row is keep and names its retired inits a removal of their own (retired-mainline-inits): left for it. init-display-delay stays: it is what b-d5's ramdisk was made with. Left as they are: walleye-display-at-boot, walleye-display-backlight-sysfs-write and the items that wait on the glass research; walleye-procedures-on-step-groups (keep; its delay bisect and touch parts were done and run before their procedures went, only UFS is left of it). [procedures.display-smmu-on-on-the-pixel-2] keeps its modules_of_IMAGE mechanism with no key using it.
+
+Rejected
+: Excising DisplayDelay, Try::DisplayDelay and Try::Touch in this landing: both modules are in the modem boot's and the way back's closure, a refactor wider than a removal; noted on walleye-steps-shed-the-display-looks. Removing init-display-regs and its two lists with b-q5: their folder's row is keep.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-glass-read-procedure"></a>
+### walleye-builder: the glass read procedure and its rehearsal
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-glass-read-procedure. Looked around: the display try (display_smmu.rs) boots and judges a display image; the guided touch test's glass (touch_glass.rs FbGlass) sends a frame to /dev/fb0 and reads it back by sha256 over a `Line`; a DRM state a phone printed existed in the lab's material (run 20261130-195140) and is now a fixture. Built on those: steps/src/glass_read.rs (the commands, the parsers, the three readings, the side-by-side; 19 tests), steps/src/glass_fake.rs (a fake phone answering in the kernel's print formats), the two entry files, Try::GlassRead and its two tables in device.toml, one stand-in image for CI's dry run. A researcher read the kernel's formats at the lab's tag; the programmer's review found that the vsync sign claimed more than is counted (blanked, and with no capture open, the encoder counts nothing), that the fake hid it, and that a hung command lost the reading's text: all three fixed, the kernel lines read again by the builder, the tests rewritten to expect "not known yet". Checks: cargo test (steps crate), fmt, clippy -D warnings, bin/attended check, the rehearsal's real run 25 of 25 against the fakes, the capture command's shape tried on the host's sh (ends after its seconds, refused or not). Not done: nothing ran on the phone; the tests were written with the code, not seen failing first; the host's sh is not busybox ash; the language server did not serve this worktree, so the Rust was read as text. Landing: main moved three times under the branch; cleanup landing 5 took out display-panel-series-defconfig, the image this procedure was declared on, so it is declared on display-panel-series; the sources gate refused a constant as a check source, so each check names its research row as a literal.
+
+About
+: walleye-display-s6e3fa5

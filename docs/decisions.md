@@ -6653,3 +6653,93 @@ Scope
 
 Tracked by
 : walleye-lab-cleanup
+
+
+<a id="2026-12-23-walleye-own-key-research-is-design-the-relock-is-direction"></a>
+### 2026-12-23-walleye-own-key-research-is-design-the-relock-is-direction
+
+Date
+: 2026-12-23
+
+Brief
+: walleye's own-key verified boot: the research and proposed decision are design, waiting on nothing of the author; only the relock is his word on direction
+
+Decision
+: Item walleye-verified-boot-own-key's research and proposed decision are design work, done when bring-up is over with nothing of the author asked. Relocking the bootloader with our key is a word on direction that is his, asked only with the research's proposed decision in hand, never during bring-up.
+
+Why
+: The author asked for it (2026-11-19, relayed by the Top); the Top's rule of 2026-12-23 lets only hands, money, a post under his name and a word on direction wait on him. What to build and how is design; whether to relock - it ends the fastboot-boot tries the lane runs on and risks the phone if OEM unlocking is not reachable - is his.
+
+Rejected
+: All of it as direction, waiting on his go before any research: it stalls work a session can do (his words, 2026-12-23). All of it as design, relocking on a session's judgment: the relock is irreversible in practice for a lab phone and changes what the lane can do; that choice is his.
+
+About
+: walleye-install-stage-decision
+
+Scope
+: walleye lane; item walleye-verified-boot-own-key
+
+Tracked by
+: walleye-verified-boot-own-key
+
+
+<a id="2026-12-23-walleye-modem-run-is-told-the-card"></a>
+### 2026-12-23-walleye-modem-run-is-told-the-card
+
+Date
+: 2026-12-23
+
+Brief
+: The modem run is told what to expect of the SIM tray: WALLEYE_MODEM_CARD=required or none; a run without the word stops at check 1, and none skips the card reads
+
+Decision
+: The entry resolves WALLEYE_MODEM_CARD once, declared with argenv (steps/src/sim_tray.rs choice, beside WALLEYE_BOOT_IMAGE). required: check 1 is as #2120 left it - ABSENT stops the run. none: the tray is read and said, nothing it says stops the run (an empty tray, a card named, a read that failed), and the card step reads nothing. Not said: check 1 stops before asking the phone anything and names both words. Another word, or a misspelled variable, is refused before any step. The tray's line is kept in the run's sim-tray.txt whichever way it goes. The rehearsal takes no word: it has neither the tray check nor the card step. Amends the earlier decision's 'a modem run without a card is no longer this procedure's'.
+
+Why
+: The coordinator's item (2026-12-23): the no-SIM proofs (scan, signal) and the modem-radio runs must run again, by an explicit word of the go, with no default that guesses. Host tests: required with the phone's own printed ABSENT stops, none goes on over it, the word missing stops naming it; the dry run lists the read first with either word (34 steps).
+
+Rejected
+: Unset meaning required: my first build - the item rules it out, a go that forgot the word would look like a card run. A key in device.toml [procedures.modem-boot-on-the-pixel-2]: the expectation is the run's, not the phone's, and changes from go to go. A flag of the procedure's own: the runner refuses flags it does not declare (as boot_image.rs says of the image). Stopping a none run when a card is named: nothing was asked of it, and the card reads are skipped all the same.
+
+About
+: modem-calls
+
+Amends
+: 2026-12-23-walleye-modem-run-stops-on-an-empty-tray
+
+Scope
+: google-walleye-lab: procedures/modem-boot-on-the-pixel-2.rs; the keeper and the go that run it
+
+Tracked by
+: walleye-modem-run-takes-the-card-expectation
+
+
+<a id="2026-12-23-walleye-glass-read-by-the-panel-s-own-answer"></a>
+### 2026-12-23-walleye-glass-read-by-the-panel-s-own-answer
+
+Date
+: 2026-12-23
+
+Brief
+: The glass is read by the panel-s own answer - TE rate and DCS 0x0A - beside the fb0 hash, the pipe CRC and no DSI error; first on a known case, lit then blanked; a camera is the author-s choice
+
+Decision
+: A look at the Pixel 2-s glass is replaced by one reading with five signs, all taken over the existing shell: (a) /dev/fb0 sha256 equals the frame sent; (b) the CRC of the pipe (crtc crc, source auto) is stable for a still frame; (c) the vsync count of the encoder runs at the panel-s 60 per second while a vblank user holds it, the TE sign; (d) dmesg has no dsi_err_worker, underrun or frame-done timeout line; (e) once our panel driver reads it, DCS 0x0A has display-on and sleep-out set. First step, with no kernel change: signs a-d read on a known case - an image of the kind the author saw lit (research walleye-display-defconfig-glass-witnessed), then the same boot blanked (fb blank), the reading must differ; and Android-s own reference for 0x0A and battery current, screen on then off. The reading says "lit by the panel-s answer"; it never says light was seen.
+
+Why
+: The item asks the cheapest way proven on a known case. Signs a-d cost no kernel work and no money: debugfs CRC, the encoder status and dmesg are in v7.3 as walleye builds it. The TE rate and 0x0A are the only software signs that come from the panel itself rather than from the SoC; the biggest unknown - whether any sign differs between lit and blank on this panel - is settled by one keeper run. Research walleye-glass-by-machine.
+
+Rejected
+: fb0 readback alone (run 33): proves the frame, not the glass - kept as sign a. Pipe CRC alone: a signature inside the SoC, untested by anyone on msm8998 or a command-mode panel - kept as sign b. Writeback capture: msm8998-s DPU catalog has no writeback block. Battery current white against black: the one cheap physical sign, but the fuel gauge-s current resolution is not known and it is slow and noisy - read once on Android in the reference run, taken up only if the numbers separate. Surya face to face: needs hands for a placement that is the opposite of the NFC back-to-back one, and runs on surya-s Android. A USB webcam (about EUR 20-40, a mount made once): the only way that proves the picture and the light; it is money and hands, so it is put to the author as a choice with this reason, and nothing waits on it.
+
+About
+: walleye-display-s6e3fa5
+
+Research
+: walleye-glass-by-machine
+
+Scope
+: walleye lane: keeper, builder, coordinator; the look items of walleye-display-s6e3fa5
+
+Tracked by
+: walleye-glass-read-known-case

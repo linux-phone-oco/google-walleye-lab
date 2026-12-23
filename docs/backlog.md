@@ -940,10 +940,10 @@ Rank
 ### After one panic try: unlock by the author, then read /data/vendor_ce/0/ramoops as root
 
 Status
-: open
+: dropped
 
 Note
-: Ramoops region 0xa1100000 (2 MiB) survives the warm reset; the vendor init encrypts it after unlock. Try may be any existing image that panics (gadget3), no new build.
+: DROPPED 2026-12-23 (steward's queue triage, s-w-qt): moot. It was written before our kernel kept its own last words: since the stock-layout ramoops images (research walleye-ramoops-stock-layout-image-built), console-ramoops is read from Android after a hang or reset with no hands (research walleye-display-smmu-on-run-2-dies-at-display-subsystem-iommu-group: our kernel's text to its last line), and the lease and the slot fall-back bring the phone back by itself (runs 36, 39). The vendor's encrypted copy, behind the author's unlock, is not needed for a panic's text. NOT MEASURED: whether /data/vendor_ce/0/ramoops holds the vendor-gadget3 panic; that image's panic text was never read; test walleye-panic-text stays unwritten. | Ramoops region 0xa1100000 (2 MiB) survives the warm reset; the vendor init encrypts it after unlock. Try may be any existing image that panics (gadget3), no new build.
 
 Waits
 : the author's unlock after the try; Android on a must not be rebooted before the read
@@ -1701,10 +1701,10 @@ Status
 : open
 
 Note
-: The parts and wiring are in the hardware table (uart-debug-setup). Once owned: try it, record the log, and mark the fit confirmed with its evidence.
+: 2026-12-23 (steward's queue triage, s-w-qt): WAITING on money. Cost (hardware table, uart-debug-setup): USB-Cereal EUR 39.95 at soldered.com (2026-11-17), or the DSD TECH SH-U09C2 1.8 V adapter with a USB-C SBU breakout (prices not recorded). Not needed for today's work: our kernel's console-ramoops is read from Android after a hang or reset (research walleye-display-smmu-on-run-2-dies-at-display-subsystem-iommu-group: our kernel's text to its last line, no hands), and the lease and the slot fall-back bring the phone back by itself (runs 36 and 39). The UART is wanted only for what ramoops cannot keep: the bootloader's own text, a hang before ramoops is set up, a reset that loses DDR. Nothing is asked of him until a stop needs that. | The parts and wiring are in the hardware table (uart-debug-setup). Once owned: try it, record the log, and mark the fit confirmed with its evidence.
 
 Waits
-: the author: choosing and buying the parts (tad q hardware)
+: money: the author's purchase of the UART parts, EUR 39.95 (USB-Cereal) or an adapter plus breakout; not needed while console-ramoops and the fall-back answer every hang
 
 About
 : walleye-first-fastboot-boot
@@ -2616,10 +2616,10 @@ Rank
 ### Kernel patch T4: a reboot notifier setting the PON PS_HOLD reset type to warm (read registers from vendor qpnp-power-on first)
 
 Status
-: open
+: dropped
 
 Note
-: Only if T3 fails or a plain reboot must keep DDR; candidate to send upstream
+: DROPPED 2026-12-23 (steward's queue triage, s-w-qt): moot. It was only for the case that T3 failed or a plain reboot had to keep DDR, paused on a witness (UART) or the fdt bisect; since then pstore keeps our kernel's text over the resets the lab meets (research walleye-display-smmu-on-run-2-dies-at-display-subsystem-iommu-group) and the lease petter's way back is sysrq then reboot(2) (decision 2026-12-04-walleye-the-lease-is-an-uptime-deadline-read-by-a-petter-that-enters-the-root). NOT MEASURED: whether pstore keeps a marker over a plain reboot -f; the warm-reset reboot notifier was never written, so nothing goes upstream from it. | Only if T3 fails or a plain reboot must keep DDR; candidate to send upstream
 
 Waits
 : paused by decision 2026-11-18-walleye-vendor-kernel-as-instrument: the pstore chase waits for a witness (UART) or the fdt bisect's result
@@ -3901,10 +3901,10 @@ Rank
 ### Try c6 once from slot b (module loaded 40 s after enumeration): does the charger probe reproduce the hang, with the restart gate as the verdict
 
 Status
-: open
+: dropped
 
 Note
-: Ask the author to be at the phone before this try. The author's hold is the only exit if it hangs again.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (the Top's ruling of 2026-12-23 on that item: an item closed by inference is dropped, not marked done; and the coordinator's word of 2026-12-23 naming this one; research walleye-lab-inventory, group charger-hang-chain-moot). Moot: the charger is online on the proven kernel, where its driver is built in (research charger-root-run-47: pmi8998-charger type USB, online 1 on 7.3.0-proven-4). NOT measured: c6's own restart gate, and whether loading the driver as a module 40 s after enumeration hangs the phone. | Ask the author to be at the phone before this try. The author's hold is the only exit if it hangs again.
 
 Waits
 : the author at the phone (decision 2026-11-18-walleye-c6-waits-for-the-author): a risky try, batched with the other risky ones
@@ -3982,10 +3982,10 @@ Rank
 ### Try a minimal dtbo (empty overlays, stock ids) on slot b
 
 Status
-: open
+: dropped
 
 Note
-: Build on host from the stock table (dtc, mkdtboimg), keep ~/Projects/walleye-build/control/dtbo.img for restore. Keeper only; after the kernel's real faults are fixed.
+: DROPPED 2026-12-23 (steward's queue triage, s-w-qt): moot, and not runnable as written. The faults it was to clear (serial@c16f000, the reg-less pmic nodes the stock dtbo writes) were met without a partition write: the overlay stubs keep the stock dtbo from writing our nodes by name (research walleye-z19-built; the upstream-dts image with its stubs, research walleye-upstream-dts-image-built). Way back: the phone's own dtbo of both slots was read back twice with equal sha256 (research walleye-install-slot-readback-done-twice-same-bytes), but no decision records the restore by fastboot flash - any later dtbo write needs that decision first. NOT MEASURED: a boot with a minimal dtbo; whether those dmesg lines go with it. | Build on host from the stock table (dtc, mkdtboimg), keep ~/Projects/walleye-build/control/dtbo.img for restore. Keeper only; after the kernel's real faults are fixed.
 
 HELD by the coordinator 2026-11-18 (keeper ee341e7e): this item FLASHES the dtbo partition. It is not a try that returns by itself and its way back is not recorded: before it runs it needs (a) a recorded decision with the way back (the phone own dtbo of the written slot read back over adb root as a file first, sha256 kept, then restored with fastboot flash; the official dtbo.img of another build is NOT the phone own) and (b) the author present (a write; the slot it overwrites is the one the phone boots Android from or the spare slot: say which). Not ready. Keepers skip it.
 
@@ -5974,7 +5974,7 @@ Status
 : open
 
 Note
-: Quiet tone only; needs a witness.
+: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author. The lab's ear hears it: lpoco lab hear (lab-tools' hear, the same that heard surya on 2026-11-10) plays a tone on each speaker and records it through the lab's microphone against the silent room. Quiet only, by decision 2026-11-17-test-sounds-are-quiet and the lab's rule: the manifest's [hear] level (default -40 dBFS, volume 25%), never a full-scale speaker test. Two things before the run, neither the author's look: device.toml has no [hear] table yet (a builder adds the tones and keeps the quiet defaults); and lpoco lab hear refuses without --placed, the word that a microphone is placed by the phone - no microphone is in the lab machine today (read 2026-12-23: every jack of card 1, front and rear mic included, reads off), so a microphone placed by the phone and left there is the lab's one standing need (surya's own microphones, lying beside walleye, are a candidate: research walleye-nfc-peer-to-peer-with-surya asks the same placement). The witness field still reads person only because no record clears it yet (a gap sent to the coordinator). | Quiet tone only; needs a witness. The Top 2026-12-23: no microphone is plugged into the lab machine; try surya's microphones first, or the Pixel's own (its microphone hears its speaker); a microphone for the lab machine is not worth asking for yet. Quiet level only, never a full-scale speaker test.
 
 Blocked by
 : walleye-adsp-q6-mi2s,walleye-tas2557-driver
@@ -5989,7 +5989,7 @@ Needs
 : phone
 
 Proof
-: walleye-tone-heard (a person)
+: lpoco lab hear --placed on walleye: a tone on each speaker at the manifest's quiet [hear] level heard above the silent room (a room of exact zero refused: the microphone did not record); never full scale
 
 Rank
 : 33
@@ -6498,13 +6498,13 @@ Status
 : in-progress
 
 Note
-: run 3: the no-tag poll ran and ended 'no target' (research walleye-nfc-poll-no-tag-run). Left: the tag poll, a tag on the phone's back under the author's go.
+: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author. The tag poll's proof moves to research walleye-nfc-peer-to-peer-with-surya (walleye and surya lying together, one polls, the other answers as a target, no person); this item is blocked by it, and its proof's tag poll is that run's poll. | run 3: the no-tag poll ran and ended 'no target' (research walleye-nfc-poll-no-tag-run). Left: the tag poll, a tag on the phone's back under the author's go.
 
 Waits
-: no NFC tag in the lab; later its proof is surya and walleye over NFC peer-to-peer, not now (decision 2026-11-28-walleye-nfc-tag-poll-waits-no-tag)
+: nothing of the author: the tag poll waits on research walleye-nfc-peer-to-peer-with-surya (blocked_by); this text stands in for an empty waits only because no record clears waits yet
 
 Blocked by
-: walleye-nfc-poll-run-no-tag
+: walleye-nfc-peer-to-peer-with-surya
 
 About
 : nfc
@@ -6532,10 +6532,10 @@ Status
 : open
 
 Note
-: From walleye-deep-sleep-way. Needs a meter and the author's hands for the baseline; after the PMIC watchdog proof. Rank 23 set 2026-11-19 by the coordinator, after the display and the attended tries. Its firmware (the phone's own) reaches the test ramdisk from ~/lab-material, never git; no UFS-on image (the gate stays).
+: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author: the phone's own fuel gauge first, a meter only if the gauge cannot answer. Android exposes the gauge (fixture tests/fixtures/phone-text/power-supply-facts-android-b-2026-11-25.cap: battery and bms current_now, 9765 uA with the cable in and the battery full). The research question first: can Android's own gauge give a 10-minute suspend current - its charge counter or average current over the window - with the cable's charging held off (the charger's input suspend) or the host quiet, and does a USB connection keep the phone awake; then the baseline is a keeper's read, then the PSCI cpuidle and s2idle half. Only if the gauge cannot answer is a meter bought (the author's money: say its price then). | From walleye-deep-sleep-way. Needs a meter and the author's hands for the baseline; after the PMIC watchdog proof. Rank 23 set 2026-11-19 by the coordinator, after the display and the attended tries. Its firmware (the phone's own) reaches the test ramdisk from ~/lab-material, never git; no UFS-on image (the gate stays).
 
 Waits
-: a current meter and the author's hands for Android's baseline; no one-command procedure yet (keeper 2026-12-01)
+: nothing of the author: research on the phone's own fuel gauge first; a meter, the author's money, only if the gauge cannot answer
 
 Blocked by
 : walleye-ufs-readonly
@@ -6547,7 +6547,7 @@ Opened
 : 2026-11-19
 
 Needs
-: phone
+: research
 
 Proof
 : tests/health/base/suspend-residency.sh passes and a 10-minute suspend current is measured against idle
@@ -6840,10 +6840,10 @@ Status
 : open
 
 Note
-: First msm8998 board and first Pixel (PG2.1, stereo pair on MI2S); also whether the startup table fits it, answering Mark Brown's board-specific remark. Draft only; the author sends.
+: 2026-12-23 (steward's queue triage, s-w-qt): the post is the author's, but the text is not written: no draft exists (none in the repository, the research folder walleye-tas2557-series or the lab disk), and its result - the tone heard - is not measured yet. So it is walleye's build work first: after walleye-tone-heard, draft the reply from the measured result (first msm8998 board and first Pixel, PG2.1 stereo pair on MI2S, whether the startup table fits, answering Mark Brown's board-specific remark), check its facts against the run's records, and put it in a file he can read (the notes folder, as a link relative to ~); only then is it his: his yes to post it under his name. | First msm8998 board and first Pixel (PG2.1, stereo pair on MI2S); also whether the startup table fits it, answering Mark Brown's board-specific remark. Draft only; the author sends.
 
 Waits
-: the author's yes to post under his name
+: the author's yes to post under his name - asked only once walleye's draft is in a file he can read; nothing of his before it
 
 Blocked by
 : walleye-tone-heard
@@ -6854,8 +6854,14 @@ About
 Opened
 : 2026-11-19
 
+Needs
+: build
+
 Proof
 : an upstream item for the reply, state sent
+
+Rank
+: 34
 
 
 <a id="walleye-try-display-late-probe-l5"></a>
@@ -7486,10 +7492,10 @@ Rank
 ### Attended try of the held stripes: L7 from slot b, the author looks, four stripes for 60 s
 
 Status
-: open
+: dropped
 
 Note
-: Say before the try what to expect (four vertical stripes held 60 s) and what to check (do they stay when console text would appear); battery rule first. If the stripes still go, the log's vtcon/consoles lines say what else writes: the next try unbinds fbcon.
+: Say before the try what to expect (four vertical stripes held 60 s) and what to check (do they stay when console text would appear); battery rule first. If the stripes still go, the log's vtcon/consoles lines say what else writes: the next try unbinds fbcon. Dropped 2026-12-23 by the walleye coordinator: what it would look at is gone from the lab (the display-at-boot procedure and image l7, cleanup #2123); not measured: the glass under that image as seen by a person. A later look at the display is walleye-display-seen-by-machine's.
 
 Blocked by
 : walleye-stripes-kd-graphics
@@ -7973,10 +7979,10 @@ Status
 : open
 
 Note
-: The author's question, relayed by the Top Coordinator 2026-11-19: "can much later on we do the signing or something like grapheneos does so that that warning doesnt shows up ?" Answer for now: yes in principle, much later. It needs his go, only once Linux runs installed from storage, and never during bring-up: relocking ends the fastboot-boot tries this lane runs on and risks a brick if OEM unlocking is not reachable. Look around at GrapheneOS's install guide when it comes due. Ranked last (999) on purpose; nothing is started.
+: 2026-12-23 (steward's queue triage, s-w-qt): decided as design, with one word of direction at its end. The research and the proposed decision (the item's proof) are design: nothing written to the phone, nothing of the author needed, done when it comes due after bring-up (rank 999 stays). Relocking the bootloader is his word on direction - he asked for it, and it ends the fastboot-boot tries and risks the phone - asked only with the research's proposed decision in hand, never during bring-up. | The author's question, relayed by the Top Coordinator 2026-11-19: "can much later on we do the signing or something like grapheneos does so that that warning doesnt shows up ?" Answer for now: yes in principle, much later. It needs his go, only once Linux runs installed from storage, and never during bring-up: relocking ends the fastboot-boot tries this lane runs on and risks a brick if OEM unlocking is not reachable. Look around at GrapheneOS's install guide when it comes due. Ranked last (999) on purpose; nothing is started.
 
 Waits
-: the author's go, and only once Linux runs installed from storage (item walleye-install-stage-decision and the storage and userland steps before it); never during bring-up
+: the author's word on direction for the relock only, asked with the research's proposed decision; the research itself waits on nothing of his, only on bring-up being over
 
 About
 : walleye-install-stage-decision
@@ -8191,7 +8197,10 @@ Status
 : open
 
 Note
-: From research walleye-wdt-reset-boots-charger-mode-how-it-stands. Includes the optional item walleye-wdt-bite-cable-out (its 0x07 cable-out bite is one of the four; close that one when this is done). Keeper: four bites, one at a time, battery rule first: 0x07 cable in (reproduce: charger screen), 0x07 cable out, 0x01 cable in, 0x01 cable out; read the PON registers in the next boot's first line before anything resets them; the author is needed only for the cable-in view of the screen (the PON registers and adb's boot reason answer the rest). 0x01 may power the phone off as z9 did: then it needs its power press; never leave it parked. 2026-11-20 (coordinator): not yet one command away: the four bites are not scripted, image B (S2 type 0x01) does not exist and how the PON registers are read after a bite on this phone is not settled. Item walleye-wdt-pon-bites-procedure builds the one command first; this item (rank 3 again when it lands) runs it. The author is called only after a keeper's unattended run proved every part that needs nobody. The result of the cable-out 0x07 bite goes to the upstreams coordinator (local_ab8f8562) for the v1 cover letter. UPSTREAMS (2026-11-20): v1 keeps 0x07; the result is re-checked against v1 by the upstreams coordinator (local_ab8f8562). The result row says in one line, even unexplained, that z9 (before patch 1) powered the phone OFF while the firmware type read 0x1.
+: 2026-12-23 (steward's queue triage, s-w-qt): WAITING on the author's hands, and before that on walleye-wdt-pon-bites-procedure (parked, three review blockers). The lease and the fall-back cannot bring a phone back from a bite: the v1 try's bite came up in off-mode charging and Android started only after his power press (research walleye-pmic-wdt-v1-try-result); a 0x01 bite may power it off (z9); the cable-out bites need the cable out. The screen view with the cable in is no longer his: research walleye-display-seen-by-machine, or the PON registers and adb's boot reason, answer it. Not moot: the upstreams lane wants the cable-out 0x07 result for the v1 cover letter. | From research walleye-wdt-reset-boots-charger-mode-how-it-stands. Includes the optional item walleye-wdt-bite-cable-out (its 0x07 cable-out bite is one of the four; close that one when this is done). Keeper: four bites, one at a time, battery rule first: 0x07 cable in (reproduce: charger screen), 0x07 cable out, 0x01 cable in, 0x01 cable out; read the PON registers in the next boot's first line before anything resets them; the author is needed only for the cable-in view of the screen (the PON registers and adb's boot reason answer the rest). 0x01 may power the phone off as z9 did: then it needs its power press; never leave it parked. 2026-11-20 (coordinator): not yet one command away: the four bites are not scripted, image B (S2 type 0x01) does not exist and how the PON registers are read after a bite on this phone is not settled. Item walleye-wdt-pon-bites-procedure builds the one command first; this item (rank 3 again when it lands) runs it. The author is called only after a keeper's unattended run proved every part that needs nobody. The result of the cable-out 0x07 bite goes to the upstreams coordinator (local_ab8f8562) for the v1 cover letter. UPSTREAMS (2026-11-20): v1 keeps 0x07; the result is re-checked against v1 by the upstreams coordinator (local_ab8f8562). The result row says in one line, even unexplained, that z9 (before patch 1) powered the phone OFF while the firmware type read 0x1.
+
+Waits
+: the author's hands: a power press after each bite that ends in off-mode charging or power-off, and the USB cable pulled and put back for the two cable-out bites
 
 Blocked by
 : walleye-wdt-pon-bites-procedure
@@ -8247,10 +8256,13 @@ Status
 : open
 
 Note
-: B2 keeper run 2026-11-19: sysfs brightness write rc=0 (127) but the panel init itself failed -110 (EXIT_SLEEP_MODE) before it; backlight cmd 0x51 also -110. Glass not looked at (nobody answered). See walleye-display-look-b2. 2026-11-20 (coordinator): back to open, rank 5: the B2 run answered its first half (the write returns 0, the panel init fails -110 first); the second half, the glass, waits on the splash try's result (item walleye-display-splash-try), which may remove the -110 itself.
+: B2 keeper run 2026-11-19: sysfs brightness write rc=0 (127) but the panel init itself failed -110 (EXIT_SLEEP_MODE) before it; backlight cmd 0x51 also -110. Glass not looked at (nobody answered). See walleye-display-look-b2. 2026-11-20 (coordinator): back to open, rank 5: the B2 run answered its first half (the write returns 0, the panel init fails -110 first); the second half, the glass, waits on the splash try's result (item walleye-display-splash-try), which may remove the -110 itself. 2026-12-23: its procedure display-at-boot was removed by the cleanup (#2123); the look it waited on goes to walleye-display-seen-by-machine, and the proof is rewritten from that research's decision.
 
 Waits
-: the author's look at the glass, after walleye-display-splash-try (the display at boot in any order); not asked of him before that
+: walleye-display-seen-by-machine (research rl-w-gbm): how a machine sees the glass, in place of the author's look (the Top 2026-12-23)
+
+Blocked by
+: walleye-display-seen-by-machine
 
 About
 : walleye-display-at-boot
@@ -8275,10 +8287,13 @@ Status
 : open
 
 Note
-: B1 unattended half passed (13/13 ok, connected); backlog write -110 seen; waits only on the author's look at the glass; next attended window: one command procedures/display-at-boot-on-the-pixel-2.rs 2026-11-20 (coordinator): back to open, rank 5: the splash try (item walleye-display-splash-try) decides whether B-s5 or another image is the one he is asked to look at.
+: B1 unattended half passed (13/13 ok, connected); backlog write -110 seen; waits only on the author's look at the glass; next attended window: one command procedures/display-at-boot-on-the-pixel-2.rs 2026-11-20 (coordinator): back to open, rank 5: the splash try (item walleye-display-splash-try) decides whether B-s5 or another image is the one he is asked to look at. 2026-12-23: its procedure display-at-boot was removed by the cleanup (#2123); the look it waited on goes to walleye-display-seen-by-machine, and the proof is rewritten from that research's decision.
 
 Waits
-: the author's look at the glass, after walleye-display-splash-try; one command: procedures/display-at-boot-on-the-pixel-2.rs
+: walleye-display-seen-by-machine (research rl-w-gbm): how a machine sees the glass, in place of the author's look (the Top 2026-12-23)
+
+Blocked by
+: walleye-display-seen-by-machine
 
 About
 : walleye-display-s6e3fa5
@@ -8300,10 +8315,10 @@ Rank
 ### The author's look at the Pixel's screen as one command: B2 (display at boot plus the held stripes) and display-at-boot-on-the-pixel-2.rs on lpoco-attended 0.34 with the answer file
 
 Status
-: open
+: dropped
 
 Note
-: KEEPER'S UNATTENDED RUN FOR REAL 2026-11-19 (walleye-keeper): procedures/display-at-boot-on-the-pixel-2.rs on lpoco-attended 0.35.1, dry-run 19 steps ok first. Checks 1-3 ok (sha b9dbd162, UFS off, battery), B2 booted from fastboot, gadget up, 13/13 modules ok, card0+DSI-1 connected, 249 display lines kept, backlight sysfs write rc=0 (value 127) yet dmesg still shows 'EXIT_SLEEP_MODE failed -110', 'Failed to initialize panel -110' and the 0x51 backlight cmd dma tx -110 at ~2.8 s; stopped at ask 13 (look 1) with 'nobody answered' as the bar wants. NOT as the bar says: the run does not send the phone back itself when it stops at an ask - the phone stayed on B2's gadget and returned to Android only by the init's 600 s deadman (~10 min), slot b, fastboot reachable afterwards. Needs: the run's way-back on a failed ask (or the author told the phone self-returns in 10 min); the programmer review; then 'ready, one command' to the Top Coordinator. Answer file dir ~/.cache/lpoco-attended/google-walleye/ (created at the first ask; prompt file was not present after the stop). Tooling: worktree needs build/images -> ~/Projects/walleye-build; phone password file ~/.config/devlab/google-walleye/password still missing (lpoco lab phone sh/suite unavailable). 2026-11-19 PARKED behind research walleye-display-b2-dsi-clock-warning: the unattended run (PR 588) shows -110 on every DSI command, SMMU faults and a pixel-clock warning, and the run does not send the phone back on an unanswered ask. Not offered to the author. The near-term look is walleye-display-look-l7. 2026-11-20 (coordinator): PARKED at rank 50. B-s5 at 2 s still shows the faults and the -110 (research walleye-display-splash-try-signs-stay): a look at B2 or B-s5 would show the author a broken or dark glass. The look he is asked for is the one after the handover works. The known-good look is L7 (display-stripes-on-the-pixel-2.rs, done).
+: KEEPER'S UNATTENDED RUN FOR REAL 2026-11-19 (walleye-keeper): procedures/display-at-boot-on-the-pixel-2.rs on lpoco-attended 0.35.1, dry-run 19 steps ok first. Checks 1-3 ok (sha b9dbd162, UFS off, battery), B2 booted from fastboot, gadget up, 13/13 modules ok, card0+DSI-1 connected, 249 display lines kept, backlight sysfs write rc=0 (value 127) yet dmesg still shows 'EXIT_SLEEP_MODE failed -110', 'Failed to initialize panel -110' and the 0x51 backlight cmd dma tx -110 at ~2.8 s; stopped at ask 13 (look 1) with 'nobody answered' as the bar wants. NOT as the bar says: the run does not send the phone back itself when it stops at an ask - the phone stayed on B2's gadget and returned to Android only by the init's 600 s deadman (~10 min), slot b, fastboot reachable afterwards. Needs: the run's way-back on a failed ask (or the author told the phone self-returns in 10 min); the programmer review; then 'ready, one command' to the Top Coordinator. Answer file dir ~/.cache/lpoco-attended/google-walleye/ (created at the first ask; prompt file was not present after the stop). Tooling: worktree needs build/images -> ~/Projects/walleye-build; phone password file ~/.config/devlab/google-walleye/password still missing (lpoco lab phone sh/suite unavailable). 2026-11-19 PARKED behind research walleye-display-b2-dsi-clock-warning: the unattended run (PR 588) shows -110 on every DSI command, SMMU faults and a pixel-clock warning, and the run does not send the phone back on an unanswered ask. Not offered to the author. The near-term look is walleye-display-look-l7. 2026-11-20 (coordinator): PARKED at rank 50. B-s5 at 2 s still shows the faults and the -110 (research walleye-display-splash-try-signs-stay): a look at B2 or B-s5 would show the author a broken or dark glass. The look he is asked for is the one after the handover works. The known-good look is L7 (display-stripes-on-the-pixel-2.rs, done). Dropped 2026-12-23 by the walleye coordinator: what it would look at is gone from the lab (the display-at-boot procedure and image l7, cleanup #2123); not measured: the glass under that image as seen by a person. A later look at the display is walleye-display-seen-by-machine's.
 
 Waits
 : parked: the display at boot is not a good look yet (B2 faults, B-s5 faults the same: item walleye-display-handover-how-others); not asked of the author, not for a keeper
@@ -13016,7 +13031,7 @@ Status
 : open
 
 Note
-: From the builder 2026-11-25 (PR 1105): walleye-checks-name-their-sources has only touch input-devices/events and typed fault cases left. The events need a finger on the glass, so the author's word; batch it with the next attended touch step.
+: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author: the finger was already on the glass. Run 33 (research walleye-touch-guided-run-33-picture-owns-the-glass, the author at the phone under his go) kept both texts on the lab disk: ~/lab-material/walleye/touch-guided-20261203-130318/input-devices.txt (824 bytes, our kernel 7.3.0-proven-2's /proc/bus/input/devices, Synaptics on bus 001d) and events.txt (23760 bytes, the raw event stream of his corner taps and swipe). A builder takes them as fixtures under tests/fixtures/phone-text/ with SOURCES rows naming run 33 and moves the touch checks of walleye-checks-name-their-sources onto them; no new finger is needed. Android's own /proc/bus/input/devices, if a check wants it beside ours, is one read-only adb read for the keeper at its next visit (no person). The witness field still reads person only because no record clears it yet (a gap sent to the coordinator). | From the builder 2026-11-25 (PR 1105): walleye-checks-name-their-sources has only touch input-devices/events and typed fault cases left. The events need a finger on the glass, so the author's word; batch it with the next attended touch step.
 
 About
 : walleye-bootimage
@@ -13025,7 +13040,7 @@ Opened
 : 2026-11-25
 
 Needs
-: phone
+: build
 
 Proof
 : both kept under tests/fixtures/phone-text/ with SOURCES rows; the touch checks of walleye-checks-name-their-sources moved onto them
@@ -13849,11 +13864,11 @@ Status
 : open
 
 Note
-: 2026-11-28: the procedure's asks now reach the author's phone directly (lpoco-attended 0.46.15, already locked in procedures/steps; his notify file in place, the Top). The first of these two to run is that path's live test: say so in its run's record. | From walleye-pon-read-after-bite-the-way. Phone off by adb reboot -p (cable in, then out), author holds power+volume-down once, lab fastboot-boots the reader image and saves 0xC0..0xCB raw; states what outlives a key press and the bootloader.\ngo until 2026-11-28T02:25:47+01:00, outcomes: If pon-block passes its PON_PERPH_SUBTYPE check and 0xC0/0xC2/0xC5/0xC7 show the power-key (KPDPWR) power-on and no warm-reset reason, then PON registers survive the power-off, the key press and the bootloader, so the bite procedure can read a bite's reason in our image. If the subtype check passes but the reason registers read cleared (zero), then the bootloader or the key path clears them, so the bite read needs another reader (Android's getprop bootreason). If pon-block prints 'none' or the subtype check fails, then regmap debugfs does not show the PON block on this image, so the next reader is Android's getprop. Author's go 2026-11-28: 'ye go PON' (relayed by the Top Coordinator).
+: 2026-12-23 (steward's queue triage, s-w-qt): WAITING on the author's hands. The lease, the restart and the slot fall-back act on a booted image; this read starts from a phone powered off by adb reboot -p and needs one power+volume-down hold to reach fastboot, which none of them gives. Its blocker walleye-tests-never-reach-the-authors-notify is done, so the notify path is no longer what holds it; his go comes with his hands, not as a wait of its own. Not moot: walleye-wdt-pon-bites-procedure and the v1 cover letter's cable-out result wait on it. Not tried, a lead for a session first: whether the bootloader's off-mode charging setting or Android's own boot reason (getprop, the second reader in decision 2026-11-26-pon-reasons-read-in-our-image-after-a-control) can stand in for the key press. | 2026-11-28: the procedure's asks now reach the author's phone directly (lpoco-attended 0.46.15, already locked in procedures/steps; his notify file in place, the Top). The first of these two to run is that path's live test: say so in its run's record. | From walleye-pon-read-after-bite-the-way. Phone off by adb reboot -p (cable in, then out), author holds power+volume-down once, lab fastboot-boots the reader image and saves 0xC0..0xCB raw; states what outlives a key press and the bootloader.\ngo until 2026-11-28T02:25:47+01:00, outcomes: If pon-block passes its PON_PERPH_SUBTYPE check and 0xC0/0xC2/0xC5/0xC7 show the power-key (KPDPWR) power-on and no warm-reset reason, then PON registers survive the power-off, the key press and the bootloader, so the bite procedure can read a bite's reason in our image. If the subtype check passes but the reason registers read cleared (zero), then the bootloader or the key path clears them, so the bite read needs another reader (Android's getprop bootreason). If pon-block prints 'none' or the subtype check fails, then regmap debugfs does not show the PON block on this image, so the next reader is Android's getprop. Author's go 2026-11-28: 'ye go PON' (relayed by the Top Coordinator).
 go until 2026-11-28T18:34:41+01:00, outcomes: If pon-block passes its PON_PERPH_SUBTYPE check and 0xC0/0xC2/0xC5/0xC7 show the power-key (KPDPWR) power-on and no warm-reset reason, then PON registers survive power-off, the key press and the bootloader, so the bite procedure can read a bite's reason in our image. If the subtype passes but the reason registers read cleared, then the bootloader or the key path clears them, so the bite read needs Android's getprop bootreason. If pon-block prints 'none' or the subtype fails, regmap debugfs does not show the PON block here, so Android's getprop is next. Also the first live test of the ntfy ask path (lpoco-attended 0.46.15): the record says whether each ask reached his phone and his reply was taken. Author's go 2026-11-28: 'ok go PON' (relayed by the Top).
 
 Waits
-: the author's notify file restored by the Top after walleye's tests can no longer reach it, and a new go from the author (lpoco-attended 0.46.16 with the optional token is on main, #1436)
+: the author's hands: one power+volume-down hold on the powered-off Pixel 2, so the lab can fastboot-boot the pon-read image
 
 Blocked by
 : walleye-tests-never-reach-the-authors-notify
@@ -14037,10 +14052,10 @@ Rank
 ### Declare [part_builds.walleye-reboot] and [part_builds.walleye-nfc-up] (lab-tools 0.53.7) and retire build-reboot-bin.sh and build-nfc-up-bin.sh
 
 Status
-: open
+: dropped
 
 Note
-: Scope (orchestration 2026-11-27, docs #942, lab-tools part-ramdisk-packs-parts done): declare [part_builds.walleye-reboot] with repo, rev (holding the crate and its Cargo.lock), crate, bin and sha 8f141f1b2973fd8fa1eaa433f55c26ca60538395c12407cb39c24c721ecf17f8 (nix rebuilds it equal twice); measure walleye-nfc-up the same way; retire build-reboot-bin.sh and build-nfc-up-bin.sh. [images.walleye-reboot] and every image packing it change sha once: re-prove nfc and pon-read (rebuild equal, UFS-off gate, one no-tag poll run). The ramdisk stays a script until lab-tools part-busybox-recipe. Research walleye-part-builds-nix-bytes-differ.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (the Top's ruling of 2026-12-23 on that item: dropped, not marked done; and the coordinator's word of 2026-12-23 naming this one). Why, in the coordinator's word: its chain (the author's NFC tag poll and the PON control read on old images, which it waited on) goes with the cleanup. NOT measured: the reboot and nfc-up parts built and run on the phone. As this landing leaves the repository: build-reboot-bin.sh, build-nfc-up-bin.sh, [images.walleye-reboot] and [images.walleye-nfc-up] stay; the inventory had this item as fold, into walleye-takes-lpoco-lease-petter (lab-tools' restart2 in place of walleye-reboot). | Scope (orchestration 2026-11-27, docs #942, lab-tools part-ramdisk-packs-parts done): declare [part_builds.walleye-reboot] with repo, rev (holding the crate and its Cargo.lock), crate, bin and sha 8f141f1b2973fd8fa1eaa433f55c26ca60538395c12407cb39c24c721ecf17f8 (nix rebuilds it equal twice); measure walleye-nfc-up the same way; retire build-reboot-bin.sh and build-nfc-up-bin.sh. [images.walleye-reboot] and every image packing it change sha once: re-prove nfc and pon-read (rebuild equal, UFS-off gate, one no-tag poll run). The ramdisk stays a script until lab-tools part-busybox-recipe. Research walleye-part-builds-nix-bytes-differ.
 
 Waits
 : the author's NFC tag poll and PON control read run (decision 2026-11-27-walleye-tools-keep-scripts-until-ramdisk-packs-parts)
@@ -14118,10 +14133,10 @@ Status
 : open
 
 Note
-: From lab-tools 0.53.8 part-busybox-recipe (orchestration 2026-11-27). The ramdisk recipe itself waits on lab-tools part-gen-init-cpio-pin. Same window as decision 2026-11-27-walleye-tools-keep-scripts-until-ramdisk-packs-parts.
+: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author. It waited for the NFC tag poll and the PON control read to run on today's images first, so that their image sha256 would not change under them; neither will run soon on those images - the tag poll moves to research walleye-nfc-peer-to-peer-with-surya and the PON read waits on the author's hands - so the swap goes now and those runs take the rebuilt images (their proof's one unattended RAM boot of a changed image is the check). The cleanup folds walleye-part-builds-reboot-nfc-up into walleye-retire-build-scripts; this goes with it. | From lab-tools 0.53.8 part-busybox-recipe (orchestration 2026-11-27). The ramdisk recipe itself waits on lab-tools part-gen-init-cpio-pin. Same window as decision 2026-11-27-walleye-tools-keep-scripts-until-ramdisk-packs-parts.
 
 Waits
-: the author's NFC tag poll and PON control read run (they use today's images); then with walleye-part-builds-reboot-nfc-up
+: nothing of the author: a builder's change; this text stands in for an empty waits only because no record clears waits yet
 
 About
 : walleye-retire-build-scripts
@@ -14146,10 +14161,10 @@ Status
 : open
 
 Note
-: From lab-tools part-gen-init-cpio-pin (docs #947, orchestration via the Top 2026-11-27): the cpio is the same, gzip bytes differ, so walleye's image sha changes once - in the same window as decision 2026-11-27-walleye-tools-keep-scripts-until-ramdisk-packs-parts.
+: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author, as walleye-busybox-part: the runs it waited for (NFC tag poll, PON control read) no longer run on today's images soon, so the one sha change goes now and they take the rebuilt images. The inventory keeps build/build-initramfs.sh until this lands (it still packs the nfc ramdisk). | From lab-tools part-gen-init-cpio-pin (docs #947, orchestration via the Top 2026-11-27): the cpio is the same, gzip bytes differ, so walleye's image sha changes once - in the same window as decision 2026-11-27-walleye-tools-keep-scripts-until-ramdisk-packs-parts.
 
 Waits
-: the author's NFC tag poll and PON control read run (they use today's images); goes with walleye-part-builds-reboot-nfc-up and walleye-busybox-part
+: nothing of the author: a builder's change; this text stands in for an empty waits only because no record clears waits yet
 
 About
 : walleye-retire-build-scripts
@@ -14386,10 +14401,10 @@ Status
 : open
 
 Note
-: Say before: what to expect (state registered, operator name) and what to check. The author places the SIM and sends the SMS.
+: 2026-12-23 (steward's queue triage, s-w-qt): WAITING on the author's hands, correctly: the card is the one thing nothing else replaces. The SMS need not be his: surya has a SIM of its own (surya-lab item surya-sim-back-measured), so once walleye registers, surya can send the SMS if its modem runs then; otherwise he sends it. | Say before: what to expect (state registered, operator name) and what to check. The author places the SIM and sends the SMS.
 
 Waits
-: a SIM placed in the phone by the author
+: the author's hands: a SIM card in the Pixel 2's tray
 
 Blocked by
 : walleye-modem-mm-sees-modem
@@ -14420,10 +14435,10 @@ Status
 : open
 
 Note
-: The author names the number to ring, or rings the phone. Audio is not part of this item.
+: 2026-12-23 (steward's queue triage, s-w-qt): WAITING on the author's hands for the card only. The number to ring, or the ring, can come from surya's own SIM (surya-lab item surya-sim-back-measured) when its modem runs; otherwise from him. | The author names the number to ring, or rings the phone. Audio is not part of this item.
 
 Waits
-: a SIM placed in the phone by the author (decision 2026-11-27-walleye-modem-stock-android-reference-no-sim-goal)
+: the author's hands: a SIM card in the Pixel 2's tray
 
 Blocked by
 : walleye-modem-sim-registers
@@ -14454,13 +14469,10 @@ Status
 : open
 
 Note
-: Hours: 25-40 for the port once the tone path works. Upstream: the series is not mainline; contribute back through the carriers.
+: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author. The proof is a research row (the series' patch list, walleye's ADSP route for earpiece and mic, its AFE ports, go or no-go): desk work, needing neither a SIM nor a running sound card, so blocked_by is taken away. Decision 2026-11-27-walleye-modem-stock-android-reference-no-sim-goal waits only calls, SMS and data proofs on a SIM; the route is read from stock Android's dtb and the series, and later proven by the lab's ear on the tone path (walleye-tone-heard). Only hearing a call needs the card, and that is the port's test after this research, not this item. | Hours: 25-40 for the port once the tone path works. Upstream: the series is not mainline; contribute back through the carriers.
 
 Waits
-: a SIM placed in the phone by the author (decision 2026-11-27-walleye-modem-stock-android-reference-no-sim-goal)
-
-Blocked by
-: walleye-modem-call-signalling,walleye-adsp-q6-mi2s
+: nothing for this research; a SIM card in the Pixel 2's tray is needed only to hear a call, the port's later test (walleye-modem-call-signalling)
 
 About
 : modem-calls
@@ -15443,10 +15455,10 @@ Status
 : open
 
 Note
-: 2026-11-28: the procedure's asks now reach the author's phone directly (lpoco-attended 0.46.15, already locked in procedures/steps; his notify file in place, the Top). The first of these two to run is that path's live test: say so in its run's record. | The author looks only when the image has everything found working (his word 2026-11-28 via the Top): display, touch, NFC, modem - checked against walleye's how-it-stands list before his go, anything else found working added as its own item first.
+: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author. What the glass shows is read by a machine: blocked by research walleye-display-seen-by-machine, whose way replaces the person's look in the proof. The author is pinged when the image has everything working and may look if he likes; his look no longer closes it. blocked_by drops walleye-osfact-image-display (the inventory's part D finds it answered by run 4, #1471; the cleanup b-w-lc closes it) and the done walleye-osfact-image-nfc; walleye-osfact-image-modem stays. The witness field still reads person only because no record clears it yet (a gap sent to the coordinator). | 2026-11-28: the procedure's asks now reach the author's phone directly (lpoco-attended 0.46.15, already locked in procedures/steps; his notify file in place, the Top). The first of these two to run is that path's live test: say so in its run's record. | The author looks only when the image has everything found working (his word 2026-11-28 via the Top): display, touch, NFC, modem - checked against walleye's how-it-stands list before his go, anything else found working added as its own item first.
 
 Blocked by
-: walleye-osfact-image-display,walleye-osfact-image-nfc,walleye-osfact-image-modem
+: walleye-osfact-image-modem,walleye-display-seen-by-machine
 
 About
 : walleye-bootimage
@@ -15458,7 +15470,7 @@ Needs
 : phone
 
 Proof
-: the same one command boots the image from RAM while the author watches; his word on what the glass shows is recorded; the way back returns Android on slot b, nothing flashed
+: the same one command boots the image from RAM; what the glass shows is read by the way research walleye-display-seen-by-machine proves, and recorded; the way back returns Android on slot b, nothing flashed
 
 Rank
 : 30
@@ -16382,7 +16394,7 @@ Status
 : open
 
 Note
-: TOUCH part retired 2026-12-03 (builder): build/walleye.config's three RMI4 =y lines and build-z20.sh are gone, kernel-touch-f12.sh fails when a fragment names an RMI4 symbol (decision 2026-12-03-walleye-touch-part-retires-its-config-lines-the-old-board-file-goes-whole); no dt/ touch variant existed, and the touch block of the old board file leaves with that file (item walleye-old-board-file-retires). Left: UFS only - the UFS run (image ufs-on-board 7b401522, built 2026-12-02, research walleye-ufs-image-built; never to boot before the stage's word), then the retirement of dt/msm8998-google-walleye-ufs.dts (build/walleye-ufs-root.config retired 2026-12-01). Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). MODEM part DONE and retired 2026-12-03 (#1844; image modem-defconfig 02508b7c, run 22). TOUCH part: topic/walleye-touch, proven on the composed base (run 33, guided); its own image touch-defconfig stays a row. The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). Kernel clone worktrees of the modem-part and touch /1 tags: see the session log 2026-12-03-walleye-builder-touch-part-retired.
+: TOUCH part retired 2026-12-03 (builder): build/walleye.config's three RMI4 =y lines and build-z20.sh are gone, kernel-touch-f12.sh fails when a fragment names an RMI4 symbol (decision 2026-12-03-walleye-touch-part-retires-its-config-lines-the-old-board-file-goes-whole); no dt/ touch variant existed, and the touch block of the old board file leaves with that file (item walleye-old-board-file-retires). Left: UFS only - the UFS run (image ufs-on-board 7b401522, built 2026-12-02, research walleye-ufs-image-built; never to boot before the stage's word), then the retirement of dt/msm8998-google-walleye-ufs.dts (build/walleye-ufs-root.config retired 2026-12-01). Display part DONE 2026-11-30. NFC part DONE 2026-12-01 (image nfc-defconfig e2d2ec2b, run 2). MODEM part DONE and retired 2026-12-03 (#1844; image modem-defconfig 02508b7c, run 22). TOUCH part: topic/walleye-touch, proven on the composed base (run 33, guided); its own image touch-defconfig stays a row. The combined display-and-NFC image row and tests/host/osfact-display-nfc-ramdisk.sh stay (they read built bytes). Kernel clone worktrees of the modem-part and touch /1 tags: see the session log 2026-12-03-walleye-builder-touch-part-retired. | 2026-12-23, walleye-lab-cleanup landing 5: the image rows touch-defconfig and display-panel-series-defconfig are out of device.toml (git keeps them; neither was a kept image's recipe control): 'its own image touch-defconfig stays a row' above no longer holds.
 
 Waits
 : the UFS run on the phone (image ufs-on-board 7b401522, the lane's UFS stage); nothing is left for a builder before it
@@ -17057,10 +17069,10 @@ Rank
 ### tests/host/dtb-crossover.sh's dts normaliser treats null phandles and power-supplies natively, so its two typed exemptions go
 
 Status
-: open
+: dropped
 
 Note
-: From the bisect builder (PR 1570, 2026-11-30).
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (whose word: the Top Coordinator's ruling of 2026-12-23 on that item, that items closed by inference are dropped, not done). The inventory (research walleye-lab-inventory) kept it, group display-finished: whether tests/host/dtb-crossover.sh is still used decides it. The group try-display-dsi-crossover decides that: the groups the test proved (xg1..xg5) left the repository, so the test did too (decision 2026-12-23-walleye-cleanup-takes-a-groups-readers-with-it); the crossover ended with the display bisect (research walleye-display-panel-series-xstub-binds). Not measured, against its proof's words: the normaliser was not taught null phandles or power-supplies, the two typed exemptions were never removed, and no stand-in with a leaking swap was run. | From the bisect builder (PR 1570, 2026-11-30).
 
 About
 : walleye-display-s6e3fa5
@@ -18697,7 +18709,7 @@ Status
 : open
 
 Note
-: Orchestration 2026-12-02 (lab-tools #707, osfact 0.28.0): osfact builds a foreign-arch Debian root reproducibly on CI; walleye's declaration waits on walleye's side: device layer and kernel as .deb parts. Research lead 2026-12-02 (docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure): re-ranked to run now in the build lane beside the bring-up, not after the UFS stage and the modem; its old blocker walleye-install-rootfs-debian-min was dropped on 2026-11-20 (a stale block), now blocked by walleye-usb-access-base-neutral. The .deb parts are made locally (lpoco layer pack for the kernel and device layer; lab-tools item lpoco-health-and-ours-as-deb for lpoco-health, console-scale and neard), given to osfact through --built: no apt repository is needed for the lab image. Raised 2026-12-23 (the author, docs turn on debian-as-walleye-base: 'another point to advance in debian direction', said on Alpine dropping step 2's pins; decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure stands, the measure comes forward). Read on osfact 0.46.0 by the walleye coordinator: the item still holds as written, with three things named. (1) The lab host has no mmdebstrap (nor debootstrap), so a Debian pack cannot run here as the host is: installing it is root, the author's, unless osfact's redesign (b-of-it--builder--osfact--interworkable-tools) packs Debian in its own container; asked of the Top. (2) A Debian root's pinned .debs meet the same drop as Alpine's: the redesign's kept-packages answer (docs item osfact-keeps-a-root-s-pinned-apks) is for both. (3) Shared parts (modem userland, USB access, health) are agreed with surya's coordinator before either makes them, so none is made twice (surya-moves-to-debian). Order: the modem stays first on the phone; this build runs beside it once the host is free of surya's kernel build. Shared parts agreed 2026-12-23 with surya's coordinator (lc-s-o--lane-coordinator--surya--owner), accepted by the Top: USB access is walleye's (walleye-usb-access-base-neutral) and surya takes it as is; health .debs are lab-tools' (lab-tools' CI job osfact-deb-arm64 packs lpoco-health and lpoco-ffs-acm for arm64 and installs them in trixie under qemu; publishing is left); the Debian modem userland is surya's, from Debian's own packages (qrtr-tools, rmtfs, tqftpserv 1.3-1 from testing; surya-lab #507, research surya-debian-pieces-fit). Walleye keeps its own on top: the rmtfs fsg_oem patch (on rmtfs v1.3, the version both phones have run; trixie's 1.1-4 has run on neither) and diag-router (not in Debian under that name). Split 2026-12-23 (the Top): the .deb parts that do not depend on USB access go ahead now - the kernel (linux-google-walleye) and the device layer (google-walleye-config) packed by lpoco layer pack, each installed and listed in a clean arm64 trixie where the host can (lab-tools' CI has osfact-deb-arm64 under qemu-user; the lab host has no qemu-aarch64 or mmdebstrap). What waits: the root's pack and its first boot - usb0's reader on Debian goes to b-of-it-2--builder--osfact--interworkable-tools after its landing 1b (the Top's pick: a systemd-networkd file beside interfaces, so no package enters the proven Alpine root), and walleye-usb-access-base-neutral then follows it. Built 2026-12-23 (walleye's builder, research deb-parts-packed): lpoco layer pack 0.62.9 writes linux-google-walleye_0.1.0_arm64.deb (19cbeea3: proven-4's kernel as vmlinuz and its dtb 1755e49b) and google-walleye-boot_0.1.0_all.deb (644031e1), two packs equal, kept with SHA256SUMS in ~/Projects/walleye-build/deb-parts; both install and list in a clean trixie container on amd64 with arm64 foreign. Not known yet: the install in an arm64 trixie (no emulator on the host). No google-walleye-config is written ([layer] declares no file): the device layer's .deb is google-walleye-boot. Left: the root's pack and first boot, after usb0's reader on Debian. Since #2102 (osfact 0.54.0): usb0 is a [[network]] fact and Debian packs through osfact's own pinned Debian, so the root's pack now stops only at 'no source gives lpoco-console-scale, lpoco-health, neard'. Also (surya's coordinator 2026-12-23): a small Debian root has no udev (docs osfact-debian-root-has-udev), so nothing would load by itself; surya names udev in its core part until osfact has it - walleye takes the same until then.
+: Orchestration 2026-12-02 (lab-tools #707, osfact 0.28.0): osfact builds a foreign-arch Debian root reproducibly on CI; walleye's declaration waits on walleye's side: device layer and kernel as .deb parts. Research lead 2026-12-02 (docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure): re-ranked to run now in the build lane beside the bring-up, not after the UFS stage and the modem; its old blocker walleye-install-rootfs-debian-min was dropped on 2026-11-20 (a stale block), now blocked by walleye-usb-access-base-neutral. The .deb parts are made locally (lpoco layer pack for the kernel and device layer; lab-tools item lpoco-health-and-ours-as-deb for lpoco-health, console-scale and neard), given to osfact through --built: no apt repository is needed for the lab image. Raised 2026-12-23 (the author, docs turn on debian-as-walleye-base: 'another point to advance in debian direction', said on Alpine dropping step 2's pins; decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure stands, the measure comes forward). Read on osfact 0.46.0 by the walleye coordinator: the item still holds as written, with three things named. (1) The lab host has no mmdebstrap (nor debootstrap), so a Debian pack cannot run here as the host is: installing it is root, the author's, unless osfact's redesign (b-of-it--builder--osfact--interworkable-tools) packs Debian in its own container; asked of the Top. (2) A Debian root's pinned .debs meet the same drop as Alpine's: the redesign's kept-packages answer (docs item osfact-keeps-a-root-s-pinned-apks) is for both. (3) Shared parts (modem userland, USB access, health) are agreed with surya's coordinator before either makes them, so none is made twice (surya-moves-to-debian). Order: the modem stays first on the phone; this build runs beside it once the host is free of surya's kernel build. Shared parts agreed 2026-12-23 with surya's coordinator (lc-s-o--lane-coordinator--surya--owner), accepted by the Top: USB access is walleye's (walleye-usb-access-base-neutral) and surya takes it as is; health .debs are lab-tools' (lab-tools' CI job osfact-deb-arm64 packs lpoco-health and lpoco-ffs-acm for arm64 and installs them in trixie under qemu; publishing is left); the Debian modem userland is surya's, from Debian's own packages (qrtr-tools, rmtfs, tqftpserv 1.3-1 from testing; surya-lab #507, research surya-debian-pieces-fit). Walleye keeps its own on top: the rmtfs fsg_oem patch (on rmtfs v1.3, the version both phones have run; trixie's 1.1-4 has run on neither) and diag-router (not in Debian under that name). Split 2026-12-23 (the Top): the .deb parts that do not depend on USB access go ahead now - the kernel (linux-google-walleye) and the device layer (google-walleye-config) packed by lpoco layer pack, each installed and listed in a clean arm64 trixie where the host can (lab-tools' CI has osfact-deb-arm64 under qemu-user; the lab host has no qemu-aarch64 or mmdebstrap). What waits: the root's pack and its first boot - usb0's reader on Debian goes to b-of-it-2--builder--osfact--interworkable-tools after its landing 1b (the Top's pick: a systemd-networkd file beside interfaces, so no package enters the proven Alpine root), and walleye-usb-access-base-neutral then follows it. Built 2026-12-23 (walleye's builder, research deb-parts-packed): lpoco layer pack 0.62.9 writes linux-google-walleye_0.1.0_arm64.deb (19cbeea3: proven-4's kernel as vmlinuz and its dtb 1755e49b) and google-walleye-boot_0.1.0_all.deb (644031e1), two packs equal, kept with SHA256SUMS in ~/Projects/walleye-build/deb-parts; both install and list in a clean trixie container on amd64 with arm64 foreign. Not known yet: the install in an arm64 trixie (no emulator on the host). No google-walleye-config is written ([layer] declares no file): the device layer's .deb is google-walleye-boot. Left: the root's pack and first boot, after usb0's reader on Debian. Since #2102 (osfact 0.54.0): usb0 is a [[network]] fact and Debian packs through osfact's own pinned Debian, so the root's pack now stops only at 'no source gives lpoco-console-scale, lpoco-health, neard'. Also (surya's coordinator 2026-12-23): a small Debian root has no udev (docs osfact-debian-root-has-udev), so nothing would load by itself; surya names udev in its core part until osfact has it - walleye takes the same until then. Sources (orchestration 2026-12-23): lpoco-health's next release carries the arm64 .debs of lpoco-health and lpoco-console-scale with their sha256 (after lab-tools' init-hands-over-to-a-root); neard is not attached by lab-tools (upstream's, GPL-2.0-only; shipping it needs its source beside it and a decision to distribute) - walleye's Debian profile takes neard from Debian's own archive instead.
 
 Waits
 : lab-tools: our own packages as an apt source osfact reads (docs osfact-deb-publish-kept-and-repository) and the device .debs whole (docs lpoco-layer-pack-device-debs-whole); usb0's reader is in since #2102
@@ -19130,10 +19142,10 @@ Rank
 ### touch-events-on-z21 with a composed image: its ask (swipe until the reader window closes) falls inside the image's self_reboot_window
 
 Status
-: open
+: dropped
 
 Note
-: From walleye-images-declare-self-reboot-hold (2026-12-03): on z21 (no window declared) the check passes; with WALLEYE_BOOT_IMAGE=touch-composed, proven-1 or proven-2 lpoco-attended 0.47.27 refuses ask 13, rightly - those inits have no hold. Either the ask becomes a bounded wait for the reader (no person's answer), or the procedure is retired for the guided one. Also open: z21's own init (z14's) restarts at 180 s and [images.z21] declares no window; reboot_hold::INITS takes it when it does.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup, landing 5 (the Top's ruling of 2026-12-23 on that item: an item closed by inference is dropped, not marked done; research walleye-lab-inventory, group touch-z21-retired). Of the two fixes the item offered, the second is taken: procedures/touch-events-on-z21.rs is out (git keeps it); touch is proven by the guided test (touch-guided-on-the-pixel-2) and by the root's touch-axes check (decision 2026-12-02-walleye-proven-touch-is-an-unattended-axes-check). NOT measured: the proof (bin/attended check of touch-events-on-z21 with touch-composed) never passed; z21's own init (z14's) restarts at 180 s, [images.z21] still declares no window and reboot_hold::INITS has no z21 row, though touch-guided-on-the-pixel-2 still boots z21 by default. | From walleye-images-declare-self-reboot-hold (2026-12-03): on z21 (no window declared) the check passes; with WALLEYE_BOOT_IMAGE=touch-composed, proven-1 or proven-2 lpoco-attended 0.47.27 refuses ask 13, rightly - those inits have no hold. Either the ask becomes a bounded wait for the reader (no person's answer), or the procedure is retired for the guided one. Also open: z21's own init (z14's) restarts at 180 s and [images.z21] declares no window; reboot_hold::INITS takes it when it does.
 
 About
 : walleye-bootimage
@@ -19236,7 +19248,7 @@ Status
 : open
 
 Note
-: From walleye's builder 2026-12-03 (touch part of walleye-parts-into-topics, decision 2026-12-03-walleye-touch-part-retires-its-config-lines-the-old-board-file-goes-whole). Read first: which images are still seeds built from this file (z20, z21, slpi, nfc, wdt1, wdt2, pon-read, the display bisects) and whether any open item rebuilds one; build-all.sh, build-pmic-wdt-v1.sh, build-modem-image.sh's DTB_TESTS default, build-upstream-dts-image.sh, gen-overlay-stubs.sh, tools/walleye-tas2557-builds and tests/host/audio-adsp-q6-builds.sh read it. Since 2026-12-03 a kernel build-kernel.sh makes has RMI4 as modules (not loaded by its module-less initramfs), so its dtb's touch node binds nothing. The UFS variant waits for the UFS part.
+: From walleye's builder 2026-12-03 (touch part of walleye-parts-into-topics, decision 2026-12-03-walleye-touch-part-retires-its-config-lines-the-old-board-file-goes-whole). Read first: which images are still seeds built from this file (z20, z21, slpi, nfc, wdt1, wdt2, pon-read, the display bisects) and whether any open item rebuilds one; build-all.sh, build-pmic-wdt-v1.sh, build-modem-image.sh's DTB_TESTS default, build-upstream-dts-image.sh, gen-overlay-stubs.sh, tools/walleye-tas2557-builds and tests/host/audio-adsp-q6-builds.sh read it. Since 2026-12-03 a kernel build-kernel.sh makes has RMI4 as modules (not loaded by its module-less initramfs), so its dtb's touch node binds nothing. The UFS variant waits for the UFS part. | 2026-12-23, walleye-lab-cleanup landing 4: the inventory's group old-board-file was read and not taken. build-kernel.sh is still needed: build-pmic-wdt-v1.sh (kept for the pon bites) takes its OUT_DIR. The touch dtb tests are still named: build-modem-image.sh's DTB_TESTS default and build-pmic-wdt-v1.sh's loop run touch-gpio-single-claimant and touch-power-after-merge. dt/ is still read by tests/host/audio-adsp-q6-builds.sh (the board dts and its stubs) and tools/walleye-tas2557-builds (the tas2557 overlay). No caller found for build-all.sh (with build-bootimg.sh and check-bootimg.sh under it; build/claim-steps.sh names check-bootimg.sh as the proof of boot-image-packs), tests/host/gpio-diag-boot.sh and touch-gpio-specifier.sh.
 
 About
 : walleye-bootimage
@@ -19364,7 +19376,10 @@ Status
 : open
 
 Note
-: From run 34 (#1857): dnsmasq runs as user dnsmasq, but the host kept the ramdisk's lease and the root's leases file was 0 bytes - whether the root serves a lease is not known yet. Ride the next keeper root run (UFS step 1), not a run of its own.
+: From run 34 (#1857): dnsmasq runs as user dnsmasq, but the host kept the ramdisk's lease and the root's leases file was 0 bytes - whether the root serves a lease is not known yet. Ride the next keeper root run (UFS step 1), not a run of its own. Off the phone queue 2026-12-23 (the walleye coordinator, from run 49's keeper): it was listed first to keepers though its note says it rides the next root run; it goes back on the phone queue as part of that run's go.
+
+Waits
+: the next keeper root run made for another reason (it rides that run; no run of its own)
 
 Blocked by
 : walleye-ufs-on-the-base-stage-go
@@ -19374,9 +19389,6 @@ About
 
 Opened
 : 2026-12-03
-
-Needs
-: phone
 
 Proof
 : a keeper root run where the host drops its lease first: the root's leases file names the host's MAC, ssh by the leased address answers
@@ -20617,7 +20629,7 @@ Status
 : open
 
 Note
-: From the Top Coordinator 2026-12-23, relaying b-ikb's finding: ikb compose fails here ('SELECT page, query, param FROM composed_pages', no such column) because idealkb.toml's own lists tables.toml, so follow lays none of idealkb's part of that file and the base lacks composed_pages, turns and hardware as idealkb declares them (their records are laid). ikb 0.12.3 (ideal-knowledge-base #186) names this by itself. Fix: take tables.toml out of own (and its [why] line); this base's lines outside the idealkb markers stay, compared first with idealkb's backlog fields (records/backlog.sql is the other own file, a candidate to drop: backlog tables-own-drift). Not blocking: the author's turns are recorded and read here (tad q row reads turn 2026-12-22-233513). Surya repeated first (surya-lab #521, research surya-tables-laid-by-idealkb): compare first; outside the markers take out this base's copies of turns and hardware and the four rules the release now has; own = [] (records/backlog.sql too, if only its help differs); then idealkb's bin/follow.sh . VERSION - it ends 3 the first time and 0 the second. Read here 2026-12-23 by the coordinator: data/hardware.json has 4 rows, all about backlog item walleye-first-fastboot-boot, none about a part - so the release's rule hardware.about -> backlog holds for them. land refuses idealkb.toml while it has the key machine (the schema lacks it; told to idealkb's owner): LAND_SCHEMA_OK=1, with their item named in the commit. Take it on idealkb 0.40.2, not 0.40.1 (surya's coordinator 2026-12-23): there the hardware.about rule is out of the marked part, so hardware rows about a part stay valid, and the schema knows the key machine, so land needs no LAND_SCHEMA_OK override.
+: From the Top Coordinator 2026-12-23, relaying b-ikb's finding: ikb compose fails here ('SELECT page, query, param FROM composed_pages', no such column) because idealkb.toml's own lists tables.toml, so follow lays none of idealkb's part of that file and the base lacks composed_pages, turns and hardware as idealkb declares them (their records are laid). ikb 0.12.3 (ideal-knowledge-base #186) names this by itself. Fix: take tables.toml out of own (and its [why] line); this base's lines outside the idealkb markers stay, compared first with idealkb's backlog fields (records/backlog.sql is the other own file, a candidate to drop: backlog tables-own-drift). Not blocking: the author's turns are recorded and read here (tad q row reads turn 2026-12-22-233513). Surya repeated first (surya-lab #521, research surya-tables-laid-by-idealkb): compare first; outside the markers take out this base's copies of turns and hardware and the four rules the release now has; own = [] (records/backlog.sql too, if only its help differs); then idealkb's bin/follow.sh . VERSION - it ends 3 the first time and 0 the second. Read here 2026-12-23 by the coordinator: data/hardware.json has 4 rows, all about backlog item walleye-first-fastboot-boot, none about a part - so the release's rule hardware.about -> backlog holds for them. land refuses idealkb.toml while it has the key machine (the schema lacks it; told to idealkb's owner): LAND_SCHEMA_OK=1, with their item named in the commit. Take it on idealkb 0.40.2, not 0.40.1 (surya's coordinator 2026-12-23): there the hardware.about rule is out of the marked part, so hardware rows about a part stay valid, and the schema knows the key machine, so land needs no LAND_SCHEMA_OK override. Raised 2026-12-23: idealkb 0.41.1 (orchestration, ikb's owner's answer) adds the backlog field waits_kind (hands, money, post, direction, none) and the query author-waits; a base keeping tables.toml as its own adopts new fields by hand, so this item is the way walleye takes them. After the fix, give each open item's wait its kind from its waits text (the triage of 2026-12-23 named which of the four each remaining wait is), or take the wait away if it is none of the four.
 
 About
 : walleye-bootimage
@@ -20632,7 +20644,7 @@ Proof
 : ikb compose runs in google-walleye-lab; ikb follow lays idealkb's part of tables.toml; tad q next, phone-queue and the turns read as before; the base's own lines outside the markers kept
 
 Rank
-: 11
+: 9
 
 
 <a id="walleye-modem-redacts-iccid-digit-arrays"></a>
@@ -20883,7 +20895,7 @@ Status
 : open
 
 Note
-: Agreed with orchestration 2026-12-23. At walleye's next image that is rebuilt anyway, not a rebuild of its own: the init's line gains --lease /run/walleye/lease, --watchdog DEVICE and --watchdog-driver qcom_wdt (LEASE_PETTER_* env), none of which has a default in the shared petter. Before the line changes, read on the phone which /dev/watchdogN's sysfs names the driver qcom_wdt (the SoC watchdog, qcom,kpss-wdt at /soc@0/watchdog@17817000; /dev/watchdog may be the PMIC's, and opening that arms it): lease-petter refuses a watchdog whose sysfs names no driver (orchestration's decision; build/initramfs-mainline/init-wdt1:31-40 read such a one by its '.watchdog' link). The petter's phone proof today: run 36 (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Then remove tools/walleye-petter, tools/walleye-reboot and their build scripts, with Takes-out lines. One difference from walleye-petter (orchestration 2026-12-23): when lpoco-lease-petter holds no watchdog (driver mismatch, no driver link, no device) it reads no lease, and the boot ends at --window even while the host renews; walleye-petter would let a renewing host hold such an unguarded boot to --hard-limit. With walleye's correct line (--watchdog-driver qcom_wdt on the right device) nothing changes; so a lease run that ends at the window while the host renews means the watchdog line is wrong, and is read as that. Also (orchestration 2026-12-23): lpoco-lease-petter needs /proc, /sys and /dev mounted before it starts (it opens the watchdog through an O_PATH handle checked against sysfs, via /proc/self/fd); build/initramfs-osfact-lease/init mounts all three (lines 18-20) before the petter's line (28), so nothing new. When it holds nothing its log line starts 'UNGUARDED:'. Correction (orchestration 2026-12-23, the log contract held by a test): with --root several UNGUARDED lines before the hand-over are normal (the root's /dev is empty until then), so the move's run judges the LAST lpoco-lease-petter line, written on each change and every 60 s: it must be '<4>lpoco-lease-petter: GUARDED: <watchdog path> qcom_wdt <node>' - search for 'lpoco-lease-petter: GUARDED: ' (a bare GUARDED also matches UNGUARDED). The form it takes (orchestration 2026-12-23): lab-tools' init-starts-a-program lands [[boot.start]] in osfact's generated init, with on_exit = "restart" in the petter's own order (log line, sysrq s, b, reboot(2) last). Walleye keeps its hand-written init until its held lpoco-bringup, lpoco-lab and osfact edges are released and its pins move; then walleye's line becomes after = its watchdog module, run = [lpoco-lease-petter --lease /run/walleye/lease --watchdog DEVICE --watchdog-driver qcom_wdt ...], on_exit = "restart" - one way for both phones.
+: Agreed with orchestration 2026-12-23. At walleye's next image that is rebuilt anyway, not a rebuild of its own: the init's line gains --lease /run/walleye/lease, --watchdog DEVICE and --watchdog-driver qcom_wdt (LEASE_PETTER_* env), none of which has a default in the shared petter. Before the line changes, read on the phone which /dev/watchdogN's sysfs names the driver qcom_wdt (the SoC watchdog, qcom,kpss-wdt at /soc@0/watchdog@17817000; /dev/watchdog may be the PMIC's, and opening that arms it): lease-petter refuses a watchdog whose sysfs names no driver (orchestration's decision; build/initramfs-mainline/init-wdt1:31-40 read such a one by its '.watchdog' link). The petter's phone proof today: run 36 (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Then remove tools/walleye-petter, tools/walleye-reboot and their build scripts, with Takes-out lines. One difference from walleye-petter (orchestration 2026-12-23): when lpoco-lease-petter holds no watchdog (driver mismatch, no driver link, no device) it reads no lease, and the boot ends at --window even while the host renews; walleye-petter would let a renewing host hold such an unguarded boot to --hard-limit. With walleye's correct line (--watchdog-driver qcom_wdt on the right device) nothing changes; so a lease run that ends at the window while the host renews means the watchdog line is wrong, and is read as that. Also (orchestration 2026-12-23): lpoco-lease-petter needs /proc, /sys and /dev mounted before it starts (it opens the watchdog through an O_PATH handle checked against sysfs, via /proc/self/fd); build/initramfs-osfact-lease/init mounts all three (lines 18-20) before the petter's line (28), so nothing new. When it holds nothing its log line starts 'UNGUARDED:'. Correction (orchestration 2026-12-23, the log contract held by a test): with --root several UNGUARDED lines before the hand-over are normal (the root's /dev is empty until then), so the move's run judges the LAST lpoco-lease-petter line, written on each change and every 60 s: it must be '<4>lpoco-lease-petter: GUARDED: <watchdog path> qcom_wdt <node>' - search for 'lpoco-lease-petter: GUARDED: ' (a bare GUARDED also matches UNGUARDED). The form it takes (orchestration 2026-12-23): lab-tools' init-starts-a-program lands [[boot.start]] in osfact's generated init, with on_exit = "restart" in the petter's own order (log line, sysrq s, b, reboot(2) last). Walleye keeps its hand-written init until its held lpoco-bringup, lpoco-lab and osfact edges are released and its pins move; then walleye's line becomes after = its watchdog module, run = [lpoco-lease-petter --lease /run/walleye/lease --watchdog DEVICE --watchdog-driver qcom_wdt ...], on_exit = "restart" - one way for both phones. Folded in 2026-12-23 (from the dropped walleye-part-builds-reboot-nfc-up, the inventory's verdict): build/build-nfc-up-bin.sh and the reboot and nfc-up part builds move with the restart tool - to lab-tools' restart2 and the shared part, or removed if the composed root no longer needs them; pon-control-read stays (inventory: keep) until walleye-wdt-pon-control-read is run or dropped.
 
 Waits
 : lab-tools' release of lpoco-lease-petter and restart2 (docs items lease-petter-shared, reboot-to-a-word-shared)
@@ -21332,7 +21344,7 @@ Status
 : open
 
 Note
-: From walleye's builder 2026-12-23 (walleye-lab-cleanup, landing 1): the procedures rootfs-boots, rw-write, wdt0-state, cmdline-cut-c1 and install-boot went with the lab's own stage 2 root, but the way back (slot-fallback-on-the-pixel-2) and the modem boot still use rootfs_boot.rs and flash_boot.rs, so those modules stayed whole. Left behind as production code nothing runs: RootfsBoot::rw_write, ::rw_write_rehearsal, ::wdt0, ::wdt0_rehearsal and what only they reach in rw_write.rs and wdt0.rs; FlashBoot's install steps the fall-back does not call; Try::RootfsBoot, RwWrite, Wdt0 and FlashBoot with their arms in Settings::read, read only by the modules' tests through stand_in. Find what the kept procedures reach with the IDE (incomingCalls from procedures/*.rs), move the tests' stand-ins to a kept Try, then remove the rest. Also: procedures/steps/fixtures/rootfs-boots-run4-evidence.txt is read by nothing (so already before this landing); rw_write.rs and rootfs_boot.rs tests now read the rw image's recipe from tests/fixtures/device-toml/at-463f383b.device.toml - they go with the rw kind. Take it after walleye-lab-cleanup's last group landing, so it is done once. | From the programmer review of this landing: Try::Wdt0 and its arm went already (nothing read them); the three tests flash_boot::tests::the_init_gate_*_image_of_the_lab open the ufs-root, -booted-slot and -debug images by their path on the lab disk, whose tables and recipes are gone - once those files go they say NOT KNOWN YET and pass: they go with this item; wdt0.rs and rw_write.rs name their removed init and test as what they were (a line at the top of each).
+: From walleye's builder 2026-12-23 (walleye-lab-cleanup, landing 1): the procedures rootfs-boots, rw-write, wdt0-state, cmdline-cut-c1 and install-boot went with the lab's own stage 2 root, but the way back (slot-fallback-on-the-pixel-2) and the modem boot still use rootfs_boot.rs and flash_boot.rs, so those modules stayed whole. Left behind as production code nothing runs: RootfsBoot::rw_write, ::rw_write_rehearsal, ::wdt0, ::wdt0_rehearsal and what only they reach in rw_write.rs and wdt0.rs; FlashBoot's install steps the fall-back does not call; Try::RootfsBoot, RwWrite, Wdt0 and FlashBoot with their arms in Settings::read, read only by the modules' tests through stand_in. Find what the kept procedures reach with the IDE (incomingCalls from procedures/*.rs), move the tests' stand-ins to a kept Try, then remove the rest. Also: procedures/steps/fixtures/rootfs-boots-run4-evidence.txt is read by nothing (so already before this landing); rw_write.rs and rootfs_boot.rs tests now read the rw image's recipe from tests/fixtures/device-toml/at-463f383b.device.toml - they go with the rw kind. Take it after walleye-lab-cleanup's last group landing, so it is done once. | From the programmer review of this landing: Try::Wdt0 and its arm went already (nothing read them); the three tests flash_boot::tests::the_init_gate_*_image_of_the_lab open the ufs-root, -booted-slot and -debug images by their path on the lab disk, whose tables and recipes are gone - once those files go they say NOT KNOWN YET and pass: they go with this item; wdt0.rs and rw_write.rs name their removed init and test as what they were (a line at the top of each). | 2026-12-23, landing 4: the two install stage 1 procedures went, so Try::Install with its arm in Settings::read is stand-in-only too, and of install.rs the kept modules use only parse_current_slot, other_slot, slots_agree and recorded_sha256 (references by the IDE): the Install struct, its steps and what only they reach are run by the module's own tests alone.
 
 About
 : walleye-bootimage
@@ -21379,10 +21391,10 @@ Rank
 ### Read whether the Pixel 2's userdata could hold a second copy of surya's way back (stock image ~2.8 GB and two U-Boot images), and set the rule before anything is copied
 
 Status
-: open
+: done
 
 Note
-: Asked by surya's coordinator 2026-12-23: the lab machine has one disk, so surya's way back outlives nothing today. A keeper read only, over adb on stock Android: free space on /data (df), and whether anything of walleye's procedures wipes userdata (none of ours sends fastboot -w; a factory reset or -w would). Not decided yet: whether walleye's phone may hold another phone's files (the keeper's lease covers walleye's own) - the coordinator decides after the read, with the copy itself as a separate keeper item with its own go (sha256 read back, no private data, not published). A second disk on the lab machine may be the better home: money, the author's, through the Top. The Top 2026-12-23: no disk is bought for now; the Pixel is the only other medium, so go on with it if the read allows. Three questions: (1) room for about 8 GB on /data beside what walleye's runs need; (2) whether anything in walleye's plan wipes or formats userdata before surya's own system stands - from the records: walleye's step 2 and slot fall-back write system_a and boot_a only, its Debian root is planned on system_a, and no procedure sends fastboot -w or erases userdata (the coordinator's read; [flash]'s defaults speak of 'the image on userdata' for an A-only phone, not walleye's path); (3) whether Android keeps a file whole over its restarts. Go 1 for the keeper (read only, nothing copied, nothing set): over adb on stock Android, slot b as it is, df -h /data and du of /data/local/tmp; the phone is not rebooted for this item. Outcomes: (a) 8 GB or more free beside walleye's own use - the copy item is filed (encrypted, its sha256 read back from the phone, a row in both bases saying the copy lives there); (b) less than 8 GB - say how much, and the disk goes to the author with its price; (c) adb does not answer: stop, nothing judged. Question (3) is the copy item's own first step (write, restart, read the sum back).
+: Asked by surya's coordinator 2026-12-23: the lab machine has one disk, so surya's way back outlives nothing today. A keeper read only, over adb on stock Android: free space on /data (df), and whether anything of walleye's procedures wipes userdata (none of ours sends fastboot -w; a factory reset or -w would). Not decided yet: whether walleye's phone may hold another phone's files (the keeper's lease covers walleye's own) - the coordinator decides after the read, with the copy itself as a separate keeper item with its own go (sha256 read back, no private data, not published). A second disk on the lab machine may be the better home: money, the author's, through the Top. The Top 2026-12-23: no disk is bought for now; the Pixel is the only other medium, so go on with it if the read allows. Three questions: (1) room for about 8 GB on /data beside what walleye's runs need; (2) whether anything in walleye's plan wipes or formats userdata before surya's own system stands - from the records: walleye's step 2 and slot fall-back write system_a and boot_a only, its Debian root is planned on system_a, and no procedure sends fastboot -w or erases userdata (the coordinator's read; [flash]'s defaults speak of 'the image on userdata' for an A-only phone, not walleye's path); (3) whether Android keeps a file whole over its restarts. Go 1 for the keeper (read only, nothing copied, nothing set): over adb on stock Android, slot b as it is, df -h /data and du of /data/local/tmp; the phone is not rebooted for this item. Outcomes: (a) 8 GB or more free beside walleye's own use - the copy item is filed (encrypted, its sha256 read back from the phone, a row in both bases saying the copy lives there); (b) less than 8 GB - say how much, and the disk goes to the author with its price; (c) adb does not answer: stop, nothing judged. Question (3) is the copy item's own first step (write, restart, read the sum back). Done 2026-12-23: run 48 (#2124, research walleye-userdata-read) - outcome (a), /data 18.5 GiB free of 51 G, /data/local/tmp empty, file-encrypted; nothing in the lab wipes userdata. The coordinator's decision: yes - the copy is walleye-keeps-surya-way-back-copy (#2127), waiting on surya's encrypted archive.
 
 Waits
 : the walleye coordinator's decision (yes with the copy item filed, or no): the read is done, research walleye-userdata-read, outcome (a) 18.5 GiB free
@@ -21463,10 +21475,10 @@ Rank
 ### The modem run takes the card expectation from its go (required or none), so a cardless run is not stopped by the tray check
 
 Status
-: open
+: done
 
 Note
-: After #2120 (decision 2026-12-23-walleye-modem-run-stops-on-an-empty-tray): check 1 stops every run on ABSENT, so the no-SIM proofs (network scan, signal) and the modem-radio runs would stop too. The go names the expectation, e.g. WALLEYE_MODEM_CARD=required|none: required - ABSENT stops as now; none - ABSENT goes on and the card reads are skipped, the tray read kept in the run's files. No default that guesses: a run without the word stops at check 1 naming the missing word.
+: Done 2026-12-23 (decision 2026-12-23-walleye-modem-run-is-told-the-card): WALLEYE_MODEM_CARD=required stops on ABSENT, none goes on and the card step reads nothing, no word stops at check 1 naming both; the tray's line kept in sim-tray.txt. Host-proven (steps tests with the phone's own ABSENT and a stand-in adb; dry runs with either word and none, 34 steps). Not measured on the phone. With none a failed tray read also goes on. The comment above [images.modem-radio] in device.toml still shows a run command without the word.
 
 About
 : modem-calls
@@ -21485,13 +21497,13 @@ Rank
 
 
 <a id="walleye-steps-shed-the-display-looks"></a>
-### The steps crate sheds the two display looks no procedure runs: Display, DisplayBoot and their Try variants
+### The steps crate sheds what no procedure runs since the cleanup: the two display looks, the delay bisect's steps and the unguided touch count
 
 Status
 : open
 
 Note
-: From the cleanup's landing 2 (walleye-lab-cleanup, 2026-12-23): the display-stripes and display-at-boot procedures went with image l7, but procedures/steps display.rs and display_boot.rs stayed whole, because display_delay, display_smmu and ramroot import display_boot, and display_boot imports display. Left behind as code nothing runs: the Display and DisplayBoot structs with their looks and what only they reach, and Try::Display and Try::DisplayBoot with their arms in Settings::read, read only through stand_in. What the delay bisect, the SMMU-on try and the login on the glass use of display_boot (the loop-done line and readers, the ok-line reader, the DRM class readers) stays; ask the language server for the rest. Take it with walleye-steps-shed-the-stage-2-kinds, after walleye-lab-cleanup's last group landing.
+: From the cleanup's landing 2 (walleye-lab-cleanup, 2026-12-23): the display-stripes and display-at-boot procedures went with image l7, but procedures/steps display.rs and display_boot.rs stayed whole, because display_delay, display_smmu and ramroot import display_boot, and display_boot imports display. Left behind as code nothing runs: the Display and DisplayBoot structs with their looks and what only they reach, and Try::Display and Try::DisplayBoot with their arms in Settings::read, read only through stand_in. What the delay bisect, the SMMU-on try and the login on the glass use of display_boot (the loop-done line and readers, the ok-line reader, the DRM class readers) stays; ask the language server for the rest. Take it with walleye-steps-shed-the-stage-2-kinds, after walleye-lab-cleanup's last group landing. | 2026-12-23, landing 5: the delay bisect and the touch count on z21 went (their procedures and tables). Also left behind as code nothing runs: in display_delay.rs the DisplayDelay struct with its steps, DelayImage, Settings::delay_images and Try::DisplayDelay with its arm (display_smmu and ramroot import score and Row, which stay, and score itself calls display_boot's ok_lines and loop_is_done, so those stay); in touch.rs Touch::reader_is_started, and Try::Touch beside Try::TouchGuided in the arm they share (the rest of touch.rs is the guided test's). Try::Touch is also the general stand-in of tests in lab.rs, reboot_twice.rs, transport.rs and settings.rs: give those another variant first.
 
 About
 : walleye-bootimage
@@ -21503,7 +21515,238 @@ Needs
 : build
 
 Proof
-: no Try variant of settings.rs for the two display looks; cargo test, fmt and clippy of procedures/steps pass; bin/attended check passes; the dry run of modem-boot-on-the-pixel-2 passes
+: no Try variant of settings.rs for the two display looks, the delay bisect or the unguided touch count; cargo test, fmt and clippy of procedures/steps pass; bin/attended check passes; the dry run of modem-boot-on-the-pixel-2 passes
 
 Rank
 : 13
+
+
+<a id="walleye-display-seen-by-machine"></a>
+### How a machine sees the Pixel 2's glass: what the kernel and the panel read back, or a camera, so no look waits on a person
+
+Status
+: done
+
+Note
+: Answered 2026-12-23 by rl-w-gbm (research walleye-glass-by-machine, decision 2026-12-23-walleye-glass-read-by-the-panel-s-own-answer): the ways are read and said not measured; the try on a known case is the keeper-s, items walleye-glass-read-procedure (build) then walleye-glass-read-known-case and walleye-glass-android-reference-read (phone); walleye-panel-power-mode-read (build) adds the 0x0A read. The look items are freed when the known case has passed, not before. A webcam, about EUR 20-40, is the author-s choice.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-12-23
+
+Needs
+: research
+
+Proof
+: a research row with sources: the ways a machine can tell lit from dark glass on walleye (fb readback, DCS power mode, pipe CRC, DSI errors, writeback, a camera and its cost), each said measured or not, the cheapest one tried on a known case (Android's screen on, then off), and the look items it frees
+
+Rank
+: 5
+
+
+<a id="walleye-nfc-peer-to-peer-with-surya"></a>
+### NFC with no tag and no person: walleye and surya lying together, one polls and the other answers as a target
+
+Status
+: open
+
+Note
+: Filed 2026-12-23 by the steward's queue triage (s-w-qt), at the Top Coordinator's call: there is no NFC tag in the lab (decision 2026-11-28-walleye-nfc-tag-poll-waits-no-tag), but surya has NFC too, and both phones are on the lab machine's USB (read 2026-12-23: walleye as 18d1:4ee7, surya in fastboot as 18d1:d00d). QUESTION: can walleye and surya, lying back to back, prove walleye's NFC (the PN553 on nxp-nci) with no person: walleye's poll finds surya as a target, or the reverse? To read at their source, none measured yet: surya's NFC chip and whether its kernel (or its Android) can listen - card emulation, or an NFC-DEP target over LLCP; what the Linux NFC subsystem offers on each side (nxp-nci is NCI; the netlink NFC API, nfctool or neard for a poll and for a target); which side's stack runs where (our image on walleye, Android or our root on surya); whether lying together is a placement made once and kept (whose hands, the author's only once if at all - say it), and the run's shape: both phones' keepers, one lease each, surya's keeper asked through its lane. Bounded: the owning bases (walleye, surya) and the commons first, then one round of a researcher.
+
+About
+: nfc
+
+Opened
+: 2026-12-23
+
+Needs
+: research
+
+Proof
+: a research row with sources: surya's NFC chip and stack, whether one phone's poll sees the other as a target with no person (which side listens, with what), the placement it needs and who makes it, and the shape of the two-keeper run; then the tag poll of walleye-nfc-nxp-nci-node is that run
+
+Rank
+: 22
+
+
+<a id="walleye-glass-read-procedure"></a>
+### A procedure that reads the glass by machine: fb0 hash, pipe CRC, TE rate, DSI errors, lit then blanked
+
+Status
+: done
+
+Note
+: BUILT 2026-12-23 (walleye-builder): procedures/glass-read-on-the-pixel-2.rs (19 steps: the display image [procedures.glass-read-on-the-pixel-2] image = display-panel-series from RAM, the display try's signs, a still frame sent and read back, the DSI output found in the DRM state, three readings lit / blanked / lit again, side by side, the way back, the console) and its rehearsal procedures/rehearse-glass-read-on-the-pixel-2.rs against fake phones (steps/src/glass_fake.rs): 25 of 25 steps passed on the lab host, no phone reached; the steps crate's tests, fmt, clippy and `bin/attended check` pass. Each reading keeps what the phone printed after every answer (reading-N-LABEL.txt) and says its signs as numbers or "not known yet". Formats: research walleye-glass-read-kernel-formats (read in source, not measured; the debugfs folder is encoder-K, DPU prints no underrun line, the CRC source is auto). GAP for the known case (found by the review, read in source): blanked through fb0/blank the CRTC is off and the kernel's encoder counts no TE, so the blanked reading's vsync rate is "not known yet" by construction (the raw counter is shown beside it); the outcomes of item walleye-glass-read-known-case that compare the blanked rate cannot occur. A run still shows, lit: the rate (60 or about half), whether the CRC gives lines on this command-mode panel, the error counts - and whether the blanked counter really stands still. Next: the lane coordinator rewrites the known case's outcomes (or the decision's blanked comparison); the keeper's first run keeps the phone's own CRC and status text, which then replaces the fake's lines as fixtures. IMAGE: while this was built, cleanup landing 5 (#2142) took display-panel-series-defconfig - the image the author saw lit, which the known case names - out of device.toml; the procedure is declared on display-panel-series (the SMMU-on try's, display-boot-clean in run 9, 12 modules), and WALLEYE_BOOT_IMAGE=NAME runs any other declared image with no edit. Whether the witnessed image comes back for the known case is the lane coordinator's.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: procedures/rehearse-glass-read-on-the-pixel-2.rs
+
+Rank
+: 5
+
+
+<a id="walleye-glass-read-known-case"></a>
+### Keeper: read the glass by machine on a known case - a display image of the witnessed kind, lit, blanked, lit again
+
+Status
+: open
+
+Note
+: Unattended, from RAM, nothing flashed, way back as always. OUTCOMES: if lit gives about 60 vsync per second and blanked gives about 30 or none (or the CRC read stops), then the TE rate tells lit from blank on this panel and is the sign the look items take. If both give 60, the panel pulses TE while display-off: TE proves only sleep-out, and 0x0A (item walleye-panel-power-mode-read) becomes the deciding sign. If both give about 30, TE does not reach the pingpong: read the TE pin state and the tearcheck setup. If the CRC is stable on the still frame and changes with the picture, sign b holds on msm8998 command mode; if crc/data stays empty, the MISR does not update here: not known why, recorded, sign b dropped. Any dsi_err_worker or underrun line is recorded with its count. The result is a research row; then the coordinator rewrites the proofs of walleye-osfact-image-witnessed, walleye-display-at-boot, walleye-display-look-b2, walleye-display-backlight-sysfs-write and walleye-display-stripes-try-held to this reading.
+
+Blocked by
+: walleye-glass-read-procedure
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: procedures/glass-read-on-the-pixel-2.rs
+
+Rank
+: 6
+
+
+<a id="walleye-glass-android-reference-read"></a>
+### Keeper: Android-s own answer for the glass - DCS 0x0A through the stock debugfs and battery current, screen on then off
+
+Status
+: done
+
+Note
+: Done by walleye-keeper run 49 under go 1 (walleye coordinator 2026-12-23), used by run 49, ended 2026-12-23T16:21+01:00: proven by research walleye-glass-android-ref - on stock Android slot b, DCS 0x0A reads 0x9c with the screen on (the reference), no value with it off (DSI clock -110); battery current flat while Full on USB (white 10351 uA, off 10156 uA, step 977): dropped as a sign in that state, no item for our kernel from it. Open for the coordinator: USB input current differed (off 88 mA, white 400 mA) but the two white readings disagree and the white picture was not confirmed - not known yet.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: a research row with the captured readings, screen on and screen off
+
+Rank
+: 6
+
+
+<a id="walleye-panel-power-mode-read"></a>
+### The s6e3fa5 driver reads DCS 0x0A after display-on and on demand, so the panel says whether it shows
+
+Status
+: open
+
+Note
+: On topic/walleye-panel-s6e3fa5: mipi_dsi_dcs_get_power_mode after set_display_on in enable, an error line when display-on or sleep-out is not set (the upstreamable half), and a debugfs file for a read on demand (carried, for the lab-s reading). Unknown, settled by the first boot: whether a DSI read returns on our host (msm_dsi_host_cmd_rx) - a -110 or an empty answer is recorded as such. Reference value from item walleye-glass-android-reference-read when it has one. Research walleye-glass-by-machine. The reference (run 49, #2137, research walleye-glass-android-ref): stock Android's DCS 0x0A reads 0x9c with the screen on, 5 of 5 (display-on bit 2 and sleep-out bit 4 set, as expected; also bits 7 and 3); screen off gives no value and DSI clock -110. Each stock read left 'mdss_dsi_ack_err_status: status=1008000' in dmesg - meaning not known yet; our driver's read records its own DSI ack/error status beside the value, so a like status under our kernel is told apart from a failed read.
+
+About
+: walleye-display-s6e3fa5
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: tests/host check that the built panel module holds the read; then the glass reading shows 0x0A with display-on and sleep-out on a lit boot
+
+Rank
+: 7
+
+
+<a id="walleye-keeps-surya-way-back-copy"></a>
+### The Pixel 2's /data holds a second copy of surya's way back (stock image and two U-Boot images), its sha256 read back from the phone, kept whole over a restart
+
+Status
+: open
+
+Note
+: From run 48 (#2124, research walleye-userdata-read): /data 18.5 GiB free of 51 G, file-encrypted by Android, /data/local/tmp empty; nothing in walleye's plan wipes userdata (its slot writes and Debian root go to system_a and boot_a; no fastboot -w). The Top's go 2026-12-23: no disk bought for now. The archive (surya's coordinator 2026-12-23): /home/mll/.local/share/devlab/xiaomi-surya/way-back-copy/surya-way-back.tar.zst, 688858621 bytes, sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d (its .sha256 beside it) - surya's stock image, both U-Boot images, their SHA256SUMS and the page saying how to flash them. NOT encrypted, on purpose: a key kept only on the lab machine would die with its disk, the loss this copy is for; nothing private in it, but the firmware must never be published (no repository, release or shared folder). Go 1 (walleye coordinator 2026-12-23): the keeper, on stock Android slot b as it is, pushes the archive over adb to /data/local/tmp/surya-way-back/surya-way-back.tar.zst, reads its sha256 on the phone, restarts Android once (adb reboot, back to slot b, nothing else), and reads the sha256 again. Outcomes: (a) both reads equal f1a46ab7... - the copy lives there; the keeper writes walleye's row (the path and the sum) and the coordinator sends surya's coordinator both for surya's row; (b) a read differs: delete the copy on the phone, record the two sums, nothing kept; (c) the push fails for room or adb: stop, nothing judged. The archive on the lab machine stays as it is.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: the sha256 read on the phone equals f1a46ab7... before and after one Android restart; a row in google-walleye-lab and in surya-lab names the copy's path and sum
+
+Rank
+: 12
+
+
+<a id="walleye-image-install-migration"></a>
+### walleye moves its held osfact, lpoco-bringup and lpoco-lab edges to image-install v0.1.0, as one migration of its own, after the cleanup groups that touch the procedures' install calls
+
+Status
+: open
+
+Note
+: The Top 2026-12-23: image-install v0.1.0 is released; the edges may move when walleye chooses, not in the middle of a cleanup landing - after the cleanup group touching the procedures' install calls, so nothing is moved over that is about to be removed. The table 'Coming from osfact's install' in lab-tools image-install/README.md names every change; device.toml stays as it is; its plan files are byte-equal, walleye's declaration among the inputs tested. Ask orchestration to release the edges when it starts; the pins move by rhizoid. Proof before any phone run: the root still packs to 8b06d486, and the dry runs of the modem (modem-radio), the charger check and the slot fall-back list the same steps as before; then one run from RAM that writes nothing, before anything that writes a slot. The SIM run does not wait for this.
+
+Blocked by
+: walleye-lab-cleanup
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: the pins at image-install v0.1.0 and their lpoco releases land with the migration; 8b06d486 packs byte-equal; the three dry runs list the same steps; one keeper run from RAM, nothing written, passes
+
+Rank
+: 10
+
+
+<a id="walleye-rendered-pages-marked-generated"></a>
+### walleye's .gitattributes marks exactly the pages its render writes as linguist-generated, and a check holds the marks equal to what the render writes, so land settles them by main's side
+
+Status
+: open
+
+Note
+: From orchestration 2026-12-23: land 0.3.128 settles files marked linguist-generated (or merge=binary) in a rebase by main's side, then runs make land-regen. Walleye's backlog landings were refused again and again today on the rendered docs/backlog.md (#2117 five times, #2115, #2130, #2125), never on data. Mark in walleye's own .gitattributes exactly the pages the render writes - never a blanket docs/**, since hand-written pages live there too; add a land-regen target; add a check that the marks equal what the render writes (docs' way: RENDERED in its Makefile, compared by make verify with .gitattributes). Data conflicts stay visible: no union merge. The host's land moves to 0.3.128 through lab-machine.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: make verify fails on a made-up page marked but not rendered, and on a rendered page not marked; two backlog landings made at once both land, the second rebased by land with docs/ settled from main's side and regenerated
+
+Rank
+: 8

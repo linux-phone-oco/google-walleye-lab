@@ -22,6 +22,7 @@
 //! | the install write's values | no table of `device.toml` since item walleye-lab-cleanup took the two install stage 1 procedures out (their tables and image `alpine-rootfs`): `Try::Install` is read only from [`Settings::stand_in`], by the tests of `install`, which stays for the slot reads `flash_boot`, `rootfs_boot` and `transport` import; item walleye-steps-shed-the-stage-2-kinds takes it out |
 //! | the root boot's, the rw write's, the WDT0 read's and install stage 2's values | no table of `device.toml` since item walleye-lab-cleanup took the lab's own stage-2 root out (its images, procedures and tables): `Try::RootfsBoot`, `RwWrite` and `FlashBoot` are read only from [`Settings::stand_in`], by the tests of the steps the way back still uses (`rootfs_boot`, `flash_boot`, `android`, `reboot_tool`); item walleye-steps-shed-the-stage-2-kinds takes them out |
 //! | the Alpine-in-RAM login try's values | `[procedures.alpine-login-on-the-glass-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `modules`, `identity`, `ssh_user`, `ssh_port` |
+//! | the glass read's values | `[procedures.glass-read-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `modules`, `capture`; its rehearsal's own table holds the same keys |
 //! | the display delay bisect's values | no table of `device.toml` since item walleye-lab-cleanup took the delay bisect out (its procedure, table and images but `b-d5`): `Try::DisplayDelay` is read only from [`Settings::stand_in`] and the tests' own keys, by the tests of `display_delay`, which stays for what `display_smmu` and `ramroot` import; item walleye-steps-shed-the-display-looks takes it out |
 
 use lpoco_attended::prelude::{dev, proc};
@@ -34,6 +35,8 @@ pub const PMIC_PROCEDURE: &str = "PMIC watchdog v1 on the Pixel 2";
 pub const UFS_PROCEDURE: &str = "UFS matched image on the Pixel 2";
 pub const DISPLAY_SMMU_PROCEDURE: &str = "display smmu on on the Pixel 2";
 pub const OSFACT_DISPLAY_NFC_PROCEDURE: &str = "osfact display nfc on the Pixel 2";
+pub const GLASS_READ_PROCEDURE: &str = "glass read on the Pixel 2";
+pub const REHEARSE_GLASS_READ_PROCEDURE: &str = "rehearse glass read on the Pixel 2";
 /// The osfact image's init restarts the phone by itself about 180 s after it booted (build/initramfs-osfact-display/init: 90 pets of 2 s, then reboot -f).
 pub const OSFACT_INIT_WINDOW_S: u64 = 180;
 /// The bounds the procedure declares (`check_from_within`) on the steps after the display read, each what the step usually takes at most. They are DECLARED for the dry run's window count, not enforced: each shell call keeps its own larger timeout (nfc_boot's 60 s), so a hung step can still pass the window.
@@ -105,6 +108,7 @@ pub enum Try {
     DisplayDelay,
     DisplaySmmu,
     OsfactDisplayNfc,
+    GlassRead,
     Ufs,
     Install,
     RootfsBoot,
@@ -284,6 +288,23 @@ impl Settings {
         Settings::read_linked(Try::RebootTwice, &|k| dev(k).to_string(), &|k| {
             proc(k).to_string()
         })
+    }
+
+    /// The glass read's settings (item walleye-glass-read-procedure): the display try's keys and `capture`, read from the device's `device.toml` (call after `procedure(...)`).
+    pub fn for_glass_read(image: Option<String>) -> Settings {
+        Settings::read_linked(Try::GlassRead, &|k| dev(k).to_string(), &|k| {
+            match (k, &image) {
+                ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
+                _ => proc(k).to_string(),
+            }
+        })
+    }
+
+    /// The glass read's rehearsal reads the same keys from its own table and keeps its own folder; it boots nothing and reaches no phone.
+    pub fn for_rehearse_glass_read() -> Settings {
+        let mut s = Settings::for_glass_read(None);
+        s.out = s.out_dir("glass-read-rehearsal");
+        s
     }
 
     /// The excursion's rehearsal reads the excursion's own keys, from its own table, and keeps its own folder (the real run's refuses a folder with files).
@@ -829,6 +850,17 @@ impl Settings {
                 s.device_wait = s.device_wait.min(OSFACT_DISPLAY_WAIT_S);
                 s.out = s.out_dir("osfact-display-nfc");
             }
+            Try::GlassRead => {
+                // the glass read: the display try's keys (the image is booted and judged by its steps) and the seconds one capture lasts, kept in `window`
+                let name = proc("image");
+                s.image_name = name.clone();
+                s.image = image(&name);
+                s.image_sha256 = dev(&format!("images.{name}.sha256"));
+                s.delays = vec![number("delay", proc("delay"))];
+                s.modules = number("modules", proc("modules"));
+                s.window = number("capture", proc("capture"));
+                s.out = s.out_dir("glass-read");
+            }
             Try::DisplayDelay => {
                 s.delays = proc("delays")
                     .split_whitespace()
@@ -956,6 +988,7 @@ impl Settings {
             ("fixtures", "tests/fixtures/phone-text"),
             ("image", "b-a5"),
             ("delay", "5"),
+            ("capture", "5"),
             ("images.b-a5.path", "images-display-ramroot/boot-b-a5.img"),
             ("images.b-a5.sha256", "a5a5"),
             ("images.alpine-rootfs.path", "images-rootfs/rootfs.ext4"),
@@ -1221,6 +1254,8 @@ mod tests {
             (Try::Ufs, UFS_PROCEDURE),
             (Try::DisplaySmmu, DISPLAY_SMMU_PROCEDURE),
             (Try::OsfactDisplayNfc, OSFACT_DISPLAY_NFC_PROCEDURE),
+            (Try::GlassRead, GLASS_READ_PROCEDURE),
+            (Try::GlassRead, REHEARSE_GLASS_READ_PROCEDURE),
             (Try::RebootTwice, REBOOT_TWICE_PROCEDURE),
             (Try::RebootTwice, REHEARSE_REBOOT_TWICE_PROCEDURE),
             (Try::NfcBoot, NFC_BOOT_PROCEDURE),

@@ -825,6 +825,25 @@ delay = 5                           # seconds of uptime at which the init loads 
 modules = 12                        # the display modules the init must say ok for (the default: an image without its modules_of_IMAGE)
 # An image whose init loads another number of display modules says so as modules_of_IMAGE (the [images.NAME] table and a nested table here are lpoco-lab's schema and refuse a `modules`); the image the run boots (WALLEYE_BOOT_IMAGE or `image`) reads its own, else `modules` stands.
 
+# The glass read by machine (procedures/glass-read-on-the-pixel-2.rs; item walleye-glass-read-procedure, for the run walleye-glass-read-known-case; decision 2026-12-23-walleye-glass-read-by-the-panel-s-own-answer; research walleye-glass-by-machine):
+# the image below from memory, nothing flashed - the display image the SMMU-on try boots (bound panel, display-boot-clean in its run 9: research walleye-display-panel-series-run-9-stubbed-dtb-clean). It is NOT the image the author saw lit
+# (display-panel-series-defconfig, research walleye-display-defconfig-glass-witnessed): cleanup landing 5 took that one out of this file while this procedure was built; a run of another declared image is WALLEYE_BOOT_IMAGE=NAME with no edit here.
+# The display try's signs first, then a still frame sent to /dev/fb0 and three readings
+# over the shell - lit, blanked (`echo 4 > /sys/class/graphics/fb0/blank`), lit again - each: sha256 of /dev/fb0, the pipe's CRC lines for `capture` seconds, the encoder's vsync, underrun and frame-done counts before and after, the DSI error lines of dmesg.
+# Unattended: nobody looks. Each sign is a number or "not known yet"; nothing is judged that was not counted.
+[procedures.glass-read-on-the-pixel-2]
+image = "display-panel-series"      # the name of its [images.NAME] (path, sha256)
+delay = 5                           # seconds of uptime at which the init loads the display modules (in /display-delay)
+modules = 12                        # the display modules this image's init says ok for (as [procedures.display-smmu-on-on-the-pixel-2])
+capture = 5                         # seconds one CRC capture lasts; the vsync rate is counted over the same seconds
+
+# Its rehearsal (procedures/rehearse-glass-read-on-the-pixel-2.rs): the same three readings taken from fake phones that answer in the kernel's own formats (procedures/steps/src/glass_fake.rs names each source line); no phone is reached, nothing is booted.
+[procedures.rehearse-glass-read-on-the-pixel-2]
+image = "display-panel-series"
+delay = 5
+modules = 12
+capture = 5
+
 # The osfact display-and-NFC boot (procedures/osfact-display-nfc-on-the-pixel-2.rs; item walleye-osfact-image-display-and-nfc): the image `image` names is booted once from memory (UFS off by the gate, nothing flashed); in that one boot the display's signs
 # (as display-smmu-on reads them: 13 modules at the delay, no passthrough, no SMMU fault, connected, drm up) and the NFC's (nfc-present, the nxp-nci lines, nfc0 opened) are read. The root is not pushed here: both parts live in the ramdisk. No go and no ssh key.
 [procedures.osfact-display-nfc-on-the-pixel-2]
