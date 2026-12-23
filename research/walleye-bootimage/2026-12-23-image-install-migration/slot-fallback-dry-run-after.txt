@@ -1,0 +1,13 @@
+check 1: the battery is good enough - dry run, not run
+check 2: the plan is the one image-install made for the start left to itself, its boot image the declared one, and the pinned image-install's dry run of it is the reviewed one - dry run, not run
+step 3: say what to expect, and each outcome - dry run, not run
+step 4: the slot Android runs from is read by adb - dry run, not run
+check 5: in the bootloader the slots' flags are kept, and Android's slot is current, successful and bootable: it is what the phone falls back to - dry run, not run
+step 6: the phone goes back to Android, where image-install starts - dry run, not run
+step 7: image-install, given the phone's serial from device.toml [fastboot] serial in the variable the plan names (serial_env), writes the spare slot, makes it active, starts it, hears the image answer - and stays - dry run, not run
+check 8: the tries the bootloader gave the started slot are read from what image-install said after set_active: they bound the wait - dry run, not run
+check 9: nothing is sent: Android answers by itself within the bound of the slot's tries - dry run, not run
+check 10: Android runs from the slot it ran from before, its boot complete - dry run, not run
+step 11: the slots' flags are read in the bootloader after, and the phone is back on Android - dry run, not run
+check 12: the flags say the retry count did it: the started slot unbootable with no try left, Android's slot current and good - dry run, not run
+slot fallback on the Pixel 2: all 12 steps passed (dry run: nothing was done)

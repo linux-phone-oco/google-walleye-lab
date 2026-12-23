@@ -224,8 +224,8 @@ pub struct Settings {
     /// stage 2: the partitions the flash may name (`boot_a boot_b`; the run picks the one that is not Android's) and the command that takes our slot's root to the bootloader
     pub flash_allow: String,
     pub to_bootloader: String,
-    /// the slot fall-back: the plan osfact packs for a start left to itself (its pack's install-steps-left-to-itself.toml), and the seconds a restart takes until our image answers
-    /// (the tries the bootloader gives the slot are no setting: the run reads them from what osfact says after the activation)
+    /// the slot fall-back: the plan image-install makes for a start left to itself (install-steps-left-to-itself.toml beside the pack), and the seconds a restart takes until our image answers
+    /// (the tries the bootloader gives the slot are no setting: the run reads them from what image-install says after the activation)
     pub steps_plan: PathBuf,
     pub start_wait: u64,
     /// where a try saves what it reads when a test named one, by the try's name
@@ -525,7 +525,7 @@ impl Settings {
                 s.read_wait = number("read_wait", proc("read_wait"));
             }
             Try::SlotFallback => {
-                // the slot fall-back: the plan osfact packs beside step 2's for a start left to itself; the image is named for its window and its sha256 (the plan names the files)
+                // the slot fall-back: the plan image-install makes beside step 2's for a start left to itself; the image is named for its window and its sha256 (the plan names the files)
                 let name = proc("image");
                 s.image_name = name.clone();
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));

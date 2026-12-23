@@ -2,7 +2,7 @@
 name = "walleye-enter-qemu"
 version = "0.1.0"
 edition = "2021"
-description = "Off the phone, in QEMU: an image's own kernel and ramdisk take the lines osfact sends to enter a root on a partition - mounted read-only under a tmpfs overlay, switch-root, the root's init reached, the partition never written"
+description = "Off the phone, in QEMU: an image's own kernel and ramdisk take the lines image-install sends to enter a root on a partition - mounted read-only under a tmpfs overlay, switch-root, the root's init reached, the partition never written"
 license = "0BSD"
 publish = false
 

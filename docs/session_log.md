@@ -16100,3 +16100,24 @@ Rejected
 
 About
 : walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-install-calls-move-to-image"></a>
+### walleye-builder: the install calls move to image-install
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-image-install-migration, on the three rhizoid bumps (osfact 0.61.0, lpoco-bringup and lpoco-lab 0.65.1): bin/install-image-install.sh declares image-install 0.1.0 with its proof and CI job; the slot fall-back, walleye-proven-image, walleye-enter-qemu and the host pack tests run image-install by the table of lab-tools image-install/README.md; device.toml untouched. Proof in research walleye-image-install-migrated. The code edits were made by a programmer subagent to my brief; I ran the pack proof and the dry-run comparisons.
+
+Considered
+: The bump branch is held by orchestration's worktree, so the work is on builder/walleye-image-install-migration cut from its tip, the three bump commits as rhizoid made them. The new installer is a third copy of the same shell (bringup, osfact, image-install): sharing its body is a follow-up, since rhizoid's edges match each file's version line.
+
+Rejected
+: Renewing walleye-proven-image's reviewed dry-run text to make its real-pack check pass: the missing line is not from this change, and a reviewed text is renewed by a review.
+
+About
+: walleye-bootimage

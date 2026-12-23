@@ -18,7 +18,7 @@ contract! {
         ty: Type::String,
         arg: Some(Arg { value_name: "DIR", ..Arg::long("lab") }),
         env: Some(Env::new("WALLEYE_ENTER_QEMU_LAB")),
-        summary: "The lab: its bin/install-osfact.sh gives the pinned osfact, asked for the plan's dry run (default: the current folder).",
+        summary: "The lab: its bin/install-image-install.sh gives the pinned image-install, asked for the plan's dry run (default: the current folder).",
         ..Input::EMPTY
     };
 
@@ -36,7 +36,7 @@ contract! {
         ty: Type::String,
         arg: Some(Arg { value_name: "a|b", ..Arg::long("slot") }),
         env: Some(Env::new("WALLEYE_ENTER_QEMU_SLOT")),
-        summary: "The slot that stands for the plan's {other}, which osfact reads from the phone at a run (default: b; either shows the same here).",
+        summary: "The slot that stands for the plan's {other}, which image-install reads from the phone at a run (default: b; either shows the same here).",
         ..Input::EMPTY
     };
 
@@ -88,7 +88,7 @@ contract! {
 /// The usage `--help` prints, read from the declaration above.
 pub fn usage() -> String {
     let mut out = String::from(
-        "Usage: walleye-enter-qemu [--plan FILE] [--lab DIR] [--qemu FILE] [--slot a|b] [--work DIR] [--capture DIR] [--overlay-option-added WORD] [--root-init-removed]\n\nOff the phone, on the lab host: QEMU boots the plan's boot.img - its own kernel and ramdisk - with the plan's rootfs.img as the partition [install.partition_root] names; the lines the pinned osfact's dry run of the plan sends for the enter go over the ramdisk's telnet, each after the last one's answer.\nWhat it models: the ramdisk's shell taking those lines (busybox's mount with the overlay's options, the partition found by its GPT name, the hand-over to the root's init) and the partition's sha256 unchanged when the root's init has said its first line (the machine is ended there: what the root does later is not read). What it does not: the USB gadget (QEMU's network card is named usb0 before the image's init runs), UFS (a virtio disk), the SoC watchdog, the start from the slot, the lease across the hand-over, the root's health check - those stay the phone's.\nPrints one line per check (ok|FAIL), then pass|fail|skip walleye-enter-qemu host DETAIL; exit 0 on pass, 2 on skip (what it needs is not on this machine), 1 on fail or a wrong call.\n\nArguments:\n",
+        "Usage: walleye-enter-qemu [--plan FILE] [--lab DIR] [--qemu FILE] [--slot a|b] [--work DIR] [--capture DIR] [--overlay-option-added WORD] [--root-init-removed]\n\nOff the phone, on the lab host: QEMU boots the plan's boot.img - its own kernel and ramdisk - with the plan's rootfs.img as the partition [install.partition_root] names; the lines the pinned image-install's dry run of the plan sends for the enter go over the ramdisk's telnet, each after the last one's answer.\nWhat it models: the ramdisk's shell taking those lines (busybox's mount with the overlay's options, the partition found by its GPT name, the hand-over to the root's init) and the partition's sha256 unchanged when the root's init has said its first line (the machine is ended there: what the root does later is not read). What it does not: the USB gadget (QEMU's network card is named usb0 before the image's init runs), UFS (a virtio disk), the SoC watchdog, the start from the slot, the lease across the hand-over, the root's health check - those stay the phone's.\nPrints one line per check (ok|FAIL), then pass|fail|skip walleye-enter-qemu host DETAIL; exit 0 on pass, 2 on skip (what it needs is not on this machine), 1 on fail or a wrong call.\n\nArguments:\n",
     );
     for r in &Contract::records() {
         let sig = r.usage();

@@ -374,7 +374,7 @@ mod tests {
 
     /// The plan of the lease's run carries its image's declared lease, key for key
     /// (research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml is the pack's plan, edited; a
-    /// plan is one image's, so its table stays `[install.lease]`: `osfact schema --kind install`).
+    /// plan is one image's, so its table stays `[install.lease]`: `image-install schema --kind install`).
     #[test]
     fn the_runs_plan_carries_the_declared_lease() {
         let plan: toml::Table =
@@ -414,7 +414,7 @@ mod tests {
     }
 
     /// device.toml's [install] keeps the lease this image's petter reads, and each way it could stop doing so is
-    /// refused (the keys are InstallLease's, asked of the pinned osfact: `schema --kind declaration`).
+    /// refused (the keys are InstallLease's, asked of the pinned image-install: `schema --kind install`).
     #[test]
     fn the_declared_lease_is_the_one_the_image_reads() {
         let line = lease_line_of_the_image();

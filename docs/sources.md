@@ -1639,19 +1639,6 @@ Takes
 : Same SoC and same msm8998.dtsi ufshc node (no iommus, no interconnects, legacy freq-table) is the UFS internal storage of a mainline phone: the shared driver path is not the first suspect; what is ours is
 
 
-<a id="aosp-bootloader-updating"></a>
-### Implement OTA updates (A/B bootloader requirements)
-
-Url
-: https://source.android.com/docs/core/architecture/bootloader/updating
-
-By
-: Android Open Source Project
-
-Takes
-: Under 'Support for slots': when modifying a partition that is part of a slot, the bootloader clears 'successfully booted' and resets the retry count for the slot; set_active/setActiveBootSlot clears unbootable and successful and resets the retry count
-
-
 <a id="aosp-ab-system-updates"></a>
 ### A/B (seamless) system updates
 
@@ -2940,3 +2927,32 @@ Year
 
 Takes
 : a UVC webcam known to work in Linux lists at about EUR 20-40
+
+
+<a id="abl-edk2-codelinaro"></a>
+### Qualcomm ABL (edk2 QcomModulePkg), branch uefi.lnx.2.0 at 07555f47 and the 2017-11-08 snapshot 6f5d094c
+
+Url
+: https://git.codelinaro.org/clo/la/abl/tianocore/edk2/-/tree/07555f476b2968bf95fb0eb8e5a467a380c02595/QcomModulePkg
+
+Year
+: 2022
+
+By
+: Qualcomm
+
+Takes
+: CmdBoot clears the active slot's unbootable flag and consumes no try (IsBootDevImage); an image that fails to load or verify marks the active slot unbootable, successful kept, and moves to the other slot; nothing in ABL sets successful
+
+
+<a id="aosp-bootloader-updating"></a>
+### AOSP: Implementing A/B updates (bootloader)
+
+Url
+: https://source.android.com/docs/core/architecture/bootloader/updating
+
+By
+: Google
+
+Takes
+: the bootloader never marks a slot successful; set_active is the way to clear unbootable; nothing said of fastboot boot

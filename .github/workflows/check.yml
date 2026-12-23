@@ -353,3 +353,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sh tests/ci/install-osfact.sh
+  install-image-install:
+    name: bin/install-image-install.sh installs the pinned release, refuses a wrong checksum and version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh tests/ci/install-image-install.sh

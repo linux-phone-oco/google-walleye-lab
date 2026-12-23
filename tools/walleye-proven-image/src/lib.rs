@@ -481,7 +481,7 @@ pub mod ufs {
         }
     }
 
-    /// An osfact install plan that only boots from memory: its steps are boot-from-ram, a push into /tmp and
+    /// An image-install plan that only boots from memory: its steps are boot-from-ram, a push into /tmp and
     /// an enter by switch-root (into a tmpfs), and no text of it may write the card ([`command_writes`]).
     pub fn plan_writes_nothing(plan: &Table) -> Result<String, String> {
         let install = plan

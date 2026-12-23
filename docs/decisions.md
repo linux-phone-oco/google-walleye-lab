@@ -6929,3 +6929,34 @@ Research
 
 Tracked by
 : walleye-panel-power-mode-read
+
+
+<a id="2026-12-23-ram-boot-leaves-marks-refused-image-does-not"></a>
+### 2026-12-23-ram-boot-leaves-marks-refused-image-does-not
+
+Date
+: 2026-12-23
+
+Brief
+: A candidate's RAM boot is allowed while the current slot is marked successful; none between set_active and the mark; a refused image marking the current slot unbootable is the outcome to guard
+
+Decision
+: (1) The flow may RAM-boot a candidate while the phone's current slot is marked successful, before the first write and after N is marked: such a boot marks nothing and consumes no try. (2) No RAM boot is sent while the current slot is not marked successful - between N's set_active and its mark the order is write, set_active, start from the slot, judge, mark, with nothing from RAM in between. (3) The guarded outcome is the other direction: an image the bootloader refuses marks the CURRENT slot unbootable and moves to the other slot. So the host gate on every image stays before it is sent, the flags are read before and after every RAM boot as now, and once N's slot is the current one a candidate that leaves it unbootable is put back by set_active and the mark - two writes, to be named in the one ask of the author for the first write and the slot mark, not decided here. (4) No keeper read run is asked for.
+
+Why
+: 22 kept before/after pairs around RAM boots that certainly ran, all equal, 14 of them with a slot holding an unused try; the single change in the phone's history (2026-11-17) is the one the published ABL makes for a sent image that fails to load, and that source never sets successful. The state in (2) is not measured and cannot be reached without a write, so a rule that costs nothing replaces the measure.
+
+Rejected
+: A keeper read run (getvar, RAM boot, way back, getvar): it would be a 23rd equal pair in a measured state and cannot reach the unmeasured ones. Taking the Qualcomm source as walleye's behaviour: Google's binary differs (tries 1, not 7). Measuring the unmarked-current-slot state on purpose: it needs set_active, a write before the author's ask, to learn what rule (2) makes unnecessary. A counter of our own beside the bootloader's: the design already chose ABL's.
+
+About
+: walleye-bootimage
+
+Research
+: fastboot-boot-slot-state
+
+Scope
+: walleye lane: coordinator, keeper, the flow's procedures; docs design one-flow-and-lab-layout section on open questions
+
+Tracked by
+: walleye-ram-boot-slot-rules

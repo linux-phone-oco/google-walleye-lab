@@ -509,7 +509,7 @@ pub fn root_reads_never_writes(lab: &Lab) -> Found {
     })())
 }
 
-/// The plan of the device's declared steps, where the image's row names one (`steps_plan`, with osfact's
+/// The plan of the device's declared steps, where the image's row names one (`steps_plan`, with image-install's
 /// dry run of it beside it as dry-run.txt, and `steps_rootfs_sha256`, the root it writes): it writes the
 /// spare slot's system and boot and nothing else, and the built pack's own plan - the one a run takes - is
 /// that plan, over the pack's own files. An image not built here is not known yet, never a pass.
@@ -577,7 +577,7 @@ fn named_plan_is_the_reviewed(lab: &Lab, image: &Image, plan: &str) -> Result<St
 }
 
 /// The built pack's own plan is the named plan; the files it writes are the pack's own rootfs.img and
-/// boot.img, each of the sum the plan names, as is the way back's tool; and the pinned osfact, asked for
+/// boot.img, each of the sum the plan names, as is the way back's tool; and the pinned image-install, asked for
 /// its dry run of that plan (which runs and writes nothing), prints the reviewed one.
 fn built_pack_is_the_plan(lab: &Lab, plan: &str, packed: &Path) -> Result<String, String> {
     let sum_of = |file: &Path| -> Result<String, String> {
@@ -620,11 +620,11 @@ fn built_pack_is_the_plan(lab: &Lab, plan: &str, packed: &Path) -> Result<String
     if sum_of(Path::new(&tool.file))? != tool.sha256 {
         return Err(format!("{} is not the sha256 the plan names", tool.file));
     }
-    let osfact = text("sh", &["bin/install-osfact.sh"], &lab.dir)?;
+    let image_install = text("sh", &["bin/install-image-install.sh"], &lab.dir)?;
     let printed = said(
-        &osfact,
+        &image_install,
         &[
-            "install",
+            "run",
             "now",
             "--plan",
             &packed.to_string_lossy(),
@@ -633,8 +633,8 @@ fn built_pack_is_the_plan(lab: &Lab, plan: &str, packed: &Path) -> Result<String
         &lab.dir,
     )?;
     steps::dry_run_is_the_plans(&t, &String::from_utf8_lossy(&printed))
-        .map_err(|why| format!("the pinned osfact's dry run of the built plan: {why}"))?;
-    Ok("the built pack's own plan is this plan over the pack's own rootfs.img and boot.img, each of its sum, as is the way back's tool; the pinned osfact's dry run of it is the reviewed one".to_string())
+        .map_err(|why| format!("the pinned image-install's dry run of the built plan: {why}"))?;
+    Ok("the built pack's own plan is this plan over the pack's own rootfs.img and boot.img, each of its sum, as is the way back's tool; the pinned image-install's dry run of it is the reviewed one".to_string())
 }
 
 pub fn plan_writes_nothing(lab: &Lab) -> Found {
