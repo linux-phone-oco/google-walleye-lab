@@ -15403,3 +15403,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-modem-set-mode-step-built"></a>
+### Modem set-mode step built
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-modem-set-mode-step: the modem run gained the set step (low-power, then online, once) with outcome a-e judged from the kept files, and stock Android's radio state read before the boot and after the way back. Host-proven only (research modem-set-step-built); nothing run on the phone.
+
+Considered
+: The set step after the 120 s read: the init's 180 s would not hold both sets at their bounds with the last read and the ids.
+
+Rejected
+: Setting the mode back at the run's end: the phone's restart ends the modem's firmware, its storage in that boot is RAM copies with UFS off, and Android sets its radio itself.
+
+About
+: modem-calls

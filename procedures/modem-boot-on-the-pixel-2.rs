@@ -7,6 +7,10 @@
 //! the boot chain and the slots' flags are read before and after and must be equal.
 //! Between ModemManager's list and the second read the modem's state is read, nothing set (item walleye-modem-mode-reads-built, decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio): its operating mode
 //! (operating-mode-first.txt, asked again in the second read and judged there by tests/health/base/modem-up.sh's modem-operating-mode), its bands, capabilities, SIM slots and system info (qmi-state.txt, private) and /chosen/radio as hex (chosen-radio.txt).
+//! After that state read and before the second read ONE thing is written to the modem (item walleye-modem-set-mode-step, decision 2026-12-23-walleye-modem-mode-is-ours-to-set): its operating mode set once to low-power and read,
+//! then once to online and read with the serving system and the signal; qmicli's own answers are kept (set-mode.txt, private) and the outcome (a) to (e) in set-mode-outcome.txt and verdict.txt. The mode is NOT SET BACK: the way back's restart
+//! resets it (the modem's firmware ends with the phone's restart, what it stores in this boot goes to the ramdisk's copies with UFS off, and Android sets its radio itself: research modem-set-step-built).
+//! Stock Android's radio state (dumpsys telephony.registry, the airplane setting) is read over adb before the boot and after the way back, nothing set there (android-radio-before.txt, android-radio-after.txt, private).
 //!   procedures/modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.modem-boot-on-the-pixel-2], [images.modem-defconfig])
 //!   WALLEYE_BOOT_IMAGE=NAME procedures/modem-boot-on-the-pixel-2.rs   (another declared test image of [kernels] test: no hand edit of device.toml; the firmware and rootfs tars are the same)
 //!
@@ -39,6 +43,7 @@ fn main() {
     step("the phone is on Android, adbd as root", root.the_phone_is_on_android_as_root());
     check_from("adb reads the slot Android runs from", "research:walleye-rootfs-boots-run-5-passed", b.the_slot_is_read_by_adb());
     check_from("the card is read from Android: its partition tables and the root partition", "research:walleye-stop-stage1-check-17-three-answers", root.the_card_is_read_before());
+    check_from("stock Android's radio state is read over adb, nothing set (dumpsys telephony.registry, the airplane setting), kept private", "research:modem-shutting-down-read", b.androids_radio_is_read_before());
     step("take the phone to fastboot", root.phone_is_in_fastboot());
     check_from("the slots' flags are read", "research:walleye-rootfs-boots-run-5-passed", root.the_slot_flags_are_read());
     step(&format!("boot {} once from memory, nothing flashed", b.kernel()), b.boot_the_image());
@@ -50,6 +55,7 @@ fn main() {
     check_from("mm-up runs dbus and ModemManager in the rootfs", "research:walleye-modem-mm-runs-where-research", b.the_modemmanager_is_started());
     check_from("ModemManager is asked what it lists (mmcli -L, -m 0), ids masked, and the answer is kept", "research:walleye-mmcli-list-words", b.modemmanager_lists_the_modem());
     check_from("the modem's state is read, nothing set: its operating mode a first time, its bands, capabilities, SIM slots and system info (kept private), and the device tree's /chosen/radio as hex", "research:modem-after-up-read", b.the_modem_state_is_read_and_kept());
+    check_from("the operating mode is set once to low-power, then online, qmicli's answer to each and the mode after it kept (private), the outcome (a) to (e) named; not set back, the way back's restart resets it", "research:modem-set-step-built", b.the_operating_mode_is_set_low_power_then_online());
     check_from("once the phone has been up 120 s: the modem's operating mode is asked again, then diag-router's state, the remoteproc states, the kernel's modem lines, the daemons' logs and qrtr-lookup are read again and kept; the modem-operating-mode check judges the mode", "research:modem-run-41-logs-read", b.the_modem_is_read());
     check_from("the modem is asked its device ids over QRTR, read only, and the answer is kept private (the IMEI never printed)", "research:walleye-modem-to-calls-how-it-stands", b.the_ids_are_read_and_kept_private());
     step("the phone is on Android (the way back, if it is not)", b.way_back());
@@ -58,4 +64,5 @@ fn main() {
     check_from("the partition tables and the root partition are as before", "research:walleye-stop-stage1-check-17-three-answers", root.the_card_is_as_before());
     check_from("the boot chain read again equals the stored set", "research:walleye-rootfs-boots-run-5-passed", root.the_boot_chain_is_as_stored());
     check_from("both slots' flags are as before", "research:walleye-rootfs-boots-run-5-passed", root.the_slot_flags_are_as_before());
+    check_from("stock Android's radio state is read again after the restart, nothing set, kept beside the first", "research:modem-set-step-built", b.androids_radio_is_read_again());
 }

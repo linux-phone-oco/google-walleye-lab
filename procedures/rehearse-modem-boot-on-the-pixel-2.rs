@@ -1,7 +1,7 @@
 #!/usr/bin/env rust-script
 //! The rehearsal of the modem boot (item walleye-modem-firmware-push-procedure): every step of procedures/modem-boot-on-the-pixel-2.rs except the boot, the push and the read - the battery, the image's sha256 and
 //! the UFS-off gate, the firmware tar's sha256, the stored boot chain, the card read from Android, the trip to the bootloader and the slots' flags - and after it the card, the boot chain and the flags read again
-//! and compared. Nothing is booted or written, no go is read. The phone ends on Android.
+//! and compared. Stock Android's radio state is read before and after, nothing set. Nothing is booted or written, no go is read. The phone ends on Android.
 //!   procedures/rehearse-modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.rehearse-modem-boot-on-the-pixel-2])
 //!
 //! ```cargo
@@ -33,10 +33,12 @@ fn main() {
     step("the phone is on Android, adbd as root", root.the_phone_is_on_android_as_root());
     check_from("adb reads the slot Android runs from", "research:walleye-rootfs-boots-run-5-passed", b.the_slot_is_read_by_adb());
     check_from("the card is read from Android: its partition tables and the root partition", "research:walleye-stop-stage1-check-17-three-answers", root.the_card_is_read_before());
+    check_from("stock Android's radio state is read over adb, nothing set (dumpsys telephony.registry, the airplane setting), kept private", "research:modem-shutting-down-read", b.androids_radio_is_read_before());
     step("take the phone to fastboot", root.phone_is_in_fastboot());
     check_from("the slots' flags are read", "research:walleye-rootfs-boots-run-5-passed", root.the_slot_flags_are_read());
     step("take the phone out of fastboot: Android, adbd as root", root.the_phone_is_on_android_as_root());
     check_from("the partition tables and the root partition are as before", "research:walleye-stop-stage1-check-17-three-answers", root.the_card_is_as_before());
     check_from("the boot chain read again equals the stored set", "research:walleye-rootfs-boots-run-5-passed", root.the_boot_chain_is_as_stored());
     check_from("both slots' flags are as before", "research:walleye-rootfs-boots-run-5-passed", root.the_slot_flags_are_as_before());
+    check_from("stock Android's radio state is read again, nothing set, kept beside the first", "research:modem-set-step-built", b.androids_radio_is_read_again());
 }

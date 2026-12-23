@@ -20753,7 +20753,7 @@ Needs
 : phone
 
 Proof
-: host: the root built for the newest proven image lists charger-online.sh and charger-online-selftest.sh passes; phone: a keeper root run's health csv has a charger-online line, pass or a named fail
+: host: the root packed from the kept packages lists charger-online.sh and tools/walleye-health-roots' tests (tests/charger_online.rs, which replaced charger-online-selftest.sh in #1980) pass; phone: a keeper root run's health csv has a charger-online line, pass or a named fail
 
 Rank
 : 10
@@ -20841,13 +20841,19 @@ Status
 : open
 
 Note
-: sign seen by patrol (drift round 2026-12-23, practice 21: logic is Rust; a kept check is no one-off): tests/health/base/modem-up.sh:53-72 new functions mode_asked/mode_logged with an awk parser of the logged QMI lines (#2037); procedures/steps/src/modem_reads.rs:50-72 the consts FIRST, SECOND, CHOSEN_RADIO, REST, DIAG_ROUTER hold shell until/while/for loops as strings, which the count of new .sh misses (#2025, #2037); tests/host/gadget-up.sh:37-45 a wait loop reading ip route get by a case pattern (#2046); build/initramfs-modem/log-timed.awk new, 11 lines (#2025; it has its decision 2026-12-23-walleye-modem-timed-by-awk-120-s-is-uptime, so the weakest of these). Next step: the lane says which of these stay phone-side glue and which move into the Rust that already drives them.
+: sign seen by patrol (drift round 2026-12-23, practice 21: logic is Rust; a kept check is no one-off): tests/health/base/modem-up.sh:53-72 new functions mode_asked/mode_logged with an awk parser of the logged QMI lines (#2037); procedures/steps/src/modem_reads.rs:50-72 the consts FIRST, SECOND, CHOSEN_RADIO, REST, DIAG_ROUTER hold shell until/while/for loops as strings, which the count of new .sh misses (#2025, #2037); tests/host/gadget-up.sh:37-45 a wait loop reading ip route get by a case pattern (#2046); build/initramfs-modem/log-timed.awk new, 11 lines (#2025; it has its decision 2026-12-23-walleye-modem-timed-by-awk-120-s-is-uptime, so the weakest of these). Next step: the lane says which of these stay phone-side glue and which move into the Rust that already drives them. Decided 2026-12-23 (decision 2026-12-23-walleye-gadget-up-moves-to-rust-phone-reads-stay-glue): gadget-up moves into the Rust steps; the phone-side pieces stay as glue with that decision's reasons.
 
 Opened
 : 2026-12-23
 
 Needs
 : build
+
+Proof
+: tests/host/gadget-up.sh is gone; one Rust step waits for the host's route through the gadget and pings, its host test (from run 43's journal lines) passing; the four procedures call it; their step tests pass
+
+Rank
+: 12
 
 
 <a id="walleye-install-test-reads-the-pin-by-sed"></a>
@@ -20976,10 +20982,10 @@ Rank
 ### The modem run sets the operating mode once: low-power, then online, each answer kept and the outcome (a-e) named
 
 Status
-: open
+: done
 
 Note
-: From decision 2026-12-23-walleye-modem-mode-is-ours-to-set. In procedures/steps (Rust), after the first mode read: qmicli -d qrtr://0 --dms-set-operating-mode=low-power, read; =online, read mode, --nas-get-serving-system, --nas-get-signal-strength; the refusal's word kept (DeviceNotReady, InvalidTransition, Internal). Before the boot, on stock, read only: dumpsys telephony.registry (mServiceState) and settings get global airplane_mode_on. Ids redacted as the run's other reads.
+: Done 2026-12-23, host only: the modem run sets low-power then online once after its state read and before the 120 s read (procedures/steps/src/modem_set.rs), keeps set-mode.txt, set-mode-outcome.txt and verdict.txt, and reads stock's radio state before the boot and after the way back (stock_radio.rs). Proof: cargo test modem_set, both_sets_fit_after_the_state_read_of_run_45; dry run 31 steps. Research modem-set-step-built. Next: walleye-modem-set-mode-run, on the walleye coordinator's go.
 
 About
 : modem-calls
@@ -21004,7 +21010,7 @@ Status
 : open
 
 Note
-: From decision 2026-12-23-walleye-modem-mode-is-ours-to-set: outcomes (a) both accepted, (b) online refused, (c) low-power refused, (d) both refused, (e) modem down or DOG_HB after a set. RAM boot, nothing flashed, no SIM needed; with online and no card the modem only searches. The keeper names the go's measured conditions.
+: From decision 2026-12-23-walleye-modem-mode-is-ours-to-set: outcomes (a) both accepted, (b) online refused, (c) low-power refused, (d) both refused, (e) modem down or DOG_HB after a set. RAM boot, nothing flashed, no SIM needed; with online and no card the modem only searches. The keeper names the go's measured conditions. The run is built (modem-set-step-built): bin/attended run modem-boot-on-the-pixel-2, image af5cbe0d; the outcome is in set-mode-outcome.txt and verdict.txt, the answers in set-mode.txt; the mode is not set back, the restart resets it.
 
 Blocked by
 : walleye-modem-set-mode-step
