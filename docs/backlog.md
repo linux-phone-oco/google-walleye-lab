@@ -18699,10 +18699,7 @@ Status
 : open
 
 Note
-: Orchestration 2026-12-02 (lab-tools #707, osfact 0.28.0): osfact builds a foreign-arch Debian root reproducibly on CI; walleye's declaration waits on walleye's side: device layer and kernel as .deb parts. Research lead 2026-12-02 (docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure): re-ranked to run now in the build lane beside the bring-up, not after the UFS stage and the modem; its old blocker walleye-install-rootfs-debian-min was dropped on 2026-11-20 (a stale block), now blocked by walleye-usb-access-base-neutral. The .deb parts are made locally (lpoco layer pack for the kernel and device layer; lab-tools item lpoco-health-and-ours-as-deb for lpoco-health, console-scale and neard), given to osfact through --built: no apt repository is needed for the lab image. Raised 2026-12-23 (the author, docs turn on debian-as-walleye-base: 'another point to advance in debian direction', said on Alpine dropping step 2's pins; decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure stands, the measure comes forward). Read on osfact 0.46.0 by the walleye coordinator: the item still holds as written, with three things named. (1) The lab host has no mmdebstrap (nor debootstrap), so a Debian pack cannot run here as the host is: installing it is root, the author's, unless osfact's redesign (b-of-it--builder--osfact--interworkable-tools) packs Debian in its own container; asked of the Top. (2) A Debian root's pinned .debs meet the same drop as Alpine's: the redesign's kept-packages answer (docs item osfact-keeps-a-root-s-pinned-apks) is for both. (3) Shared parts (modem userland, USB access, health) are agreed with surya's coordinator before either makes them, so none is made twice (surya-moves-to-debian). Order: the modem stays first on the phone; this build runs beside it once the host is free of surya's kernel build. Shared parts agreed 2026-12-23 with surya's coordinator (lc-s-o--lane-coordinator--surya--owner), accepted by the Top: USB access is walleye's (walleye-usb-access-base-neutral) and surya takes it as is; health .debs are lab-tools' (lab-tools' CI job osfact-deb-arm64 packs lpoco-health and lpoco-ffs-acm for arm64 and installs them in trixie under qemu; publishing is left); the Debian modem userland is surya's, from Debian's own packages (qrtr-tools, rmtfs, tqftpserv 1.3-1 from testing; surya-lab #507, research surya-debian-pieces-fit). Walleye keeps its own on top: the rmtfs fsg_oem patch (on rmtfs v1.3, the version both phones have run; trixie's 1.1-4 has run on neither) and diag-router (not in Debian under that name).
-
-Blocked by
-: walleye-usb-access-base-neutral
+: Orchestration 2026-12-02 (lab-tools #707, osfact 0.28.0): osfact builds a foreign-arch Debian root reproducibly on CI; walleye's declaration waits on walleye's side: device layer and kernel as .deb parts. Research lead 2026-12-02 (docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure): re-ranked to run now in the build lane beside the bring-up, not after the UFS stage and the modem; its old blocker walleye-install-rootfs-debian-min was dropped on 2026-11-20 (a stale block), now blocked by walleye-usb-access-base-neutral. The .deb parts are made locally (lpoco layer pack for the kernel and device layer; lab-tools item lpoco-health-and-ours-as-deb for lpoco-health, console-scale and neard), given to osfact through --built: no apt repository is needed for the lab image. Raised 2026-12-23 (the author, docs turn on debian-as-walleye-base: 'another point to advance in debian direction', said on Alpine dropping step 2's pins; decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure stands, the measure comes forward). Read on osfact 0.46.0 by the walleye coordinator: the item still holds as written, with three things named. (1) The lab host has no mmdebstrap (nor debootstrap), so a Debian pack cannot run here as the host is: installing it is root, the author's, unless osfact's redesign (b-of-it--builder--osfact--interworkable-tools) packs Debian in its own container; asked of the Top. (2) A Debian root's pinned .debs meet the same drop as Alpine's: the redesign's kept-packages answer (docs item osfact-keeps-a-root-s-pinned-apks) is for both. (3) Shared parts (modem userland, USB access, health) are agreed with surya's coordinator before either makes them, so none is made twice (surya-moves-to-debian). Order: the modem stays first on the phone; this build runs beside it once the host is free of surya's kernel build. Shared parts agreed 2026-12-23 with surya's coordinator (lc-s-o--lane-coordinator--surya--owner), accepted by the Top: USB access is walleye's (walleye-usb-access-base-neutral) and surya takes it as is; health .debs are lab-tools' (lab-tools' CI job osfact-deb-arm64 packs lpoco-health and lpoco-ffs-acm for arm64 and installs them in trixie under qemu; publishing is left); the Debian modem userland is surya's, from Debian's own packages (qrtr-tools, rmtfs, tqftpserv 1.3-1 from testing; surya-lab #507, research surya-debian-pieces-fit). Walleye keeps its own on top: the rmtfs fsg_oem patch (on rmtfs v1.3, the version both phones have run; trixie's 1.1-4 has run on neither) and diag-router (not in Debian under that name). Split 2026-12-23 (the Top): the .deb parts that do not depend on USB access go ahead now - the kernel (linux-google-walleye) and the device layer (google-walleye-config) packed by lpoco layer pack, each installed and listed in a clean arm64 trixie where the host can (lab-tools' CI has osfact-deb-arm64 under qemu-user; the lab host has no qemu-aarch64 or mmdebstrap). What waits: the root's pack and its first boot - usb0's reader on Debian goes to b-of-it-2--builder--osfact--interworkable-tools after its landing 1b (the Top's pick: a systemd-networkd file beside interfaces, so no package enters the proven Alpine root), and walleye-usb-access-base-neutral then follows it.
 
 About
 : walleye-bootimage
@@ -20647,7 +20644,7 @@ Status
 : open
 
 Note
-: From the Top Coordinator 2026-12-23, relaying b-ikb's finding: ikb compose fails here ('SELECT page, query, param FROM composed_pages', no such column) because idealkb.toml's own lists tables.toml, so follow lays none of idealkb's part of that file and the base lacks composed_pages, turns and hardware as idealkb declares them (their records are laid). ikb 0.12.3 (ideal-knowledge-base #186) names this by itself. Fix: take tables.toml out of own (and its [why] line); this base's lines outside the idealkb markers stay, compared first with idealkb's backlog fields (records/backlog.sql is the other own file, a candidate to drop: backlog tables-own-drift). Not blocking: the author's turns are recorded and read here (tad q row reads turn 2026-12-22-233513).
+: From the Top Coordinator 2026-12-23, relaying b-ikb's finding: ikb compose fails here ('SELECT page, query, param FROM composed_pages', no such column) because idealkb.toml's own lists tables.toml, so follow lays none of idealkb's part of that file and the base lacks composed_pages, turns and hardware as idealkb declares them (their records are laid). ikb 0.12.3 (ideal-knowledge-base #186) names this by itself. Fix: take tables.toml out of own (and its [why] line); this base's lines outside the idealkb markers stay, compared first with idealkb's backlog fields (records/backlog.sql is the other own file, a candidate to drop: backlog tables-own-drift). Not blocking: the author's turns are recorded and read here (tad q row reads turn 2026-12-22-233513). Surya repeated first (surya-lab #521, research surya-tables-laid-by-idealkb): compare first; outside the markers take out this base's copies of turns and hardware and the four rules the release now has; own = [] (records/backlog.sql too, if only its help differs); then idealkb's bin/follow.sh . VERSION - it ends 3 the first time and 0 the second. Read here 2026-12-23 by the coordinator: data/hardware.json has 4 rows, all about backlog item walleye-first-fastboot-boot, none about a part - so the release's rule hardware.about -> backlog holds for them. land refuses idealkb.toml while it has the key machine (the schema lacks it; told to idealkb's owner): LAND_SCHEMA_OK=1, with their item named in the commit.
 
 About
 : walleye-bootimage
@@ -20765,31 +20762,6 @@ Rank
 : 12
 
 
-<a id="walleye-modem-mode-and-radio-read"></a>
-### Read, changing nothing: /chosen/radio and the SIM state on stock Android, then on a modem run the operating mode twice, bands, slots and /chosen/radio under our kernel
-
-Status
-: open
-
-Note
-: RUN 43 (2026-12-23, research modem-run-43-stock-radio): the stock side is read - /chosen/radio exists on stock (run mode 0, pid 0x1bc, rom_ver 1.02.0.100, sku_id in the material), SIM ABSENT - so (c) is out. Our side not read: the run stopped at check 13, gadget-up pinging before the host had its lease (2.2 s late); nothing judged, the go below is used by run 43. Left: one modem run under a new go. | Decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio. Stock side over adb, read only, no Linux boot: the files under /proc/device-tree/chosen/radio (or /sys/firmware/devicetree/base/chosen/radio), getprop gsm.sim.state and gsm.version.baseband. Outcomes: (a) ours has the properties with stock's values -> build walleye-modem-htc-radio-smem from them; (b) ours lacks them, stock has them -> the same build, carrying stock's read values, the gap named; (c) stock refuses the read -> ours alone decides, and the stock side is not known yet; (d) the mode is no longer factory-test at the last read, or the bands are not zero -> the early read was too soon: drop the SMEM lead, go on to the no-SIM proofs (system info, a scan). Go (walleye coordinator 2026-12-23, after #2037, research modem-mode-reads-built): the stock side first, over adb on the phone's own Android (slot b, as it is now), read only: no setprop, no reboot into anything but our RAM image, nothing written. Then one modem run of image [images.modem-defconfig] sha256 f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d (not rebuilt by #2037; the keeper refuses any other image), fastboot boot from RAM only, bin/attended run modem-boot-on-the-pixel-2 as #2037 left it (28 steps). Instrument: modem-up's modem-operating-mode check, failing on run 42's factory-test read (tests/host/modem-up-selftest.sh on a cut of it), the known case. Outcomes (a)-(d) as above; also (e) the image does not boot or the way back does not reach Android: stop, nothing judged. Judged by the first boot only. Identifiers (ICCID, IMEI, ids) stay in the run's material folder, never in git or a record - ModemManager's debug log prints the ICCID as a digit array that redact_ids does not mask yet (item walleye-modem-redacts-iccid-digit-arrays). Run 43 (#2041, research modem-run-43-stock-radio) read the stock side: /chosen/radio exists (run mode 0, factory_reset 0, radio_dbg_flag 0, htc_smem_pid 0x1bc, rom 1.02.0.100; sku_id in the material folder only), gsm.sim.state ABSENT - outcome (c) is out; our side stopped at check 13 (gadget-up before the host's lease), the go used. Go 2 (walleye coordinator 2026-12-23, after #2046): the stock side is not read again. One modem run of image [images.modem-defconfig] sha256 f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d only, fastboot boot from RAM, bin/attended run modem-boot-on-the-pixel-2 as #2037 and #2046 left it, on pins osfact 0.48.0, lpoco-lab 0.62.0 (#2045, #2040). Only with surya's lane clear of fastboot on the shared USB (asked of surya's coordinator before the start). Judged by the first boot only. Outcomes: (a) our /chosen/radio has stock's values -> build walleye-modem-htc-radio-smem from them; (b) ours lacks them -> the same build carrying stock's values, the gap named; (d) the mode is no longer factory-test at the last read, or bands are not zero -> drop the SMEM lead, go on to the no-SIM proofs; (e) check 13 (gadget-up) stops again: its 20 s wait named the host address - a host-side fix, nothing judged; (f) the image does not boot or the way back does not reach Android: stop, nothing judged. Identifiers stay in the material folder.
-
-About
-: modem-calls
-
-Opened
-: 2026-12-23
-
-Needs
-: phone
-
-Proof
-: a research row with both sides' /chosen/radio values (or 'not readable' with the refusal), the mode at 60 s and at the last read, the bands and slot status; the way back and the card equal before and after
-
-Rank
-: 9
-
-
 <a id="walleye-charger-online-on-the-proven-root"></a>
 ### charger-online runs on the newest proven root: a root part carries tests/health/base/charger-online.sh, its comment says the kernel builds the charger in, and one keeper run reads it
 
@@ -20813,3 +20785,110 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-petter-comment-says-it-ran"></a>
+### device.toml's comment on the static petter (line ~548) says it ran on the phone in runs 36, 38 and 39, not 'NEVER BOOTED'
+
+Status
+: open
+
+Note
+: Seen by the walleye coordinator 2026-12-23 while answering orchestration on lease-petter-shared: device.toml:548 still says the static petter was never run and 'NEVER BOOTED: NOT KNOWN YET', but research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses has it running on the phone ('lease taken at 5 s', the root entered at 7.9 s, the boot held past 180 s), and runs 38 and 39 booted the same image. A stale comment; the measure is in the records.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: device.toml's comment names the run that proves the petter on the phone (research id), and no comment says NEVER BOOTED for it
+
+Rank
+: 11
+
+
+<a id="walleye-rmtfs-check-text-file-busy"></a>
+### tools/walleye-rmtfs-fsg-oem's test writes rmtfs-storage-open and runs it without the race that gives 'Text file busy' (ETXTBSY)
+
+Status
+: open
+
+Note
+: Seen by the walleye coordinator 2026-12-23 on #2051 (a data-only change): CI job 'the check that the modem image's rmtfs answers the two fsg_oem names proves itself' failed - tests/asks.rs:53 a_patched_rmtfs_passes_every_reading: could not run target/tmp/patched/rmtfs-storage-open: Text file busy (os error 26), the other five tests passing. The class: a program written by one test thread and executed while another thread (or a forked child) still holds it open for writing. Next: write it once before the tests, or to a fresh path closed and synced before exec, or run that test alone. Second case 2026-12-23 on #2053 (also data-only): tools/walleye-modem-logs-whole tests/probe.rs:141 lines_left_by_a_program_that_ended_are_not_a_running_daemons failed (left == right), 11 others passing; a timing race between a child's exit and the probe's read. Both are the modem tools' host tests flaking in parallel CI; take them together.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: the crate's tests pass 50 times in a row in parallel on the lab host and in CI; no test executes a file another thread may still hold open
+
+Rank
+: 9
+
+
+<a id="walleye-modem-mode-and-radio-read"></a>
+### Read, changing nothing: /chosen/radio and the SIM state on stock Android, then on a modem run the operating mode twice, bands, slots and /chosen/radio under our kernel
+
+Status
+: done
+
+Note
+: RUN 44 (2026-12-23, research modem-run-44-our-radio): proven by the run - both sides read. Go 2 used by run 44, ended 2026-12-23T05:28:13+01:00. OUTCOME (a): our kernel's /chosen/radio holds stock's seven values byte for byte (the bootloader writes them into our dtb); mode factory-test at 84 s and at 120 s, bands none, slot 1 absent and active, slot 2 present and inactive; way back and card equal before and after. Next: build walleye-modem-htc-radio-smem from /chosen/radio. | RUN 43 (2026-12-23, research modem-run-43-stock-radio): the stock side is read - /chosen/radio exists on stock (run mode 0, pid 0x1bc, rom_ver 1.02.0.100, sku_id in the material), SIM ABSENT - so (c) is out. Our side not read: the run stopped at check 13, gadget-up pinging before the host had its lease (2.2 s late); nothing judged, the go below is used by run 43. Left: one modem run under a new go. | Decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio. Stock side over adb, read only, no Linux boot: the files under /proc/device-tree/chosen/radio (or /sys/firmware/devicetree/base/chosen/radio), getprop gsm.sim.state and gsm.version.baseband. Outcomes: (a) ours has the properties with stock's values -> build walleye-modem-htc-radio-smem from them; (b) ours lacks them, stock has them -> the same build, carrying stock's read values, the gap named; (c) stock refuses the read -> ours alone decides, and the stock side is not known yet; (d) the mode is no longer factory-test at the last read, or the bands are not zero -> the early read was too soon: drop the SMEM lead, go on to the no-SIM proofs (system info, a scan). Go (walleye coordinator 2026-12-23, after #2037, research modem-mode-reads-built): the stock side first, over adb on the phone's own Android (slot b, as it is now), read only: no setprop, no reboot into anything but our RAM image, nothing written. Then one modem run of image [images.modem-defconfig] sha256 f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d (not rebuilt by #2037; the keeper refuses any other image), fastboot boot from RAM only, bin/attended run modem-boot-on-the-pixel-2 as #2037 left it (28 steps). Instrument: modem-up's modem-operating-mode check, failing on run 42's factory-test read (tests/host/modem-up-selftest.sh on a cut of it), the known case. Outcomes (a)-(d) as above; also (e) the image does not boot or the way back does not reach Android: stop, nothing judged. Judged by the first boot only. Identifiers (ICCID, IMEI, ids) stay in the run's material folder, never in git or a record - ModemManager's debug log prints the ICCID as a digit array that redact_ids does not mask yet (item walleye-modem-redacts-iccid-digit-arrays). Run 43 (#2041, research modem-run-43-stock-radio) read the stock side: /chosen/radio exists (run mode 0, factory_reset 0, radio_dbg_flag 0, htc_smem_pid 0x1bc, rom 1.02.0.100; sku_id in the material folder only), gsm.sim.state ABSENT - outcome (c) is out; our side stopped at check 13 (gadget-up before the host's lease), the go used. Go 2 (walleye coordinator 2026-12-23, after #2046): the stock side is not read again. One modem run of image [images.modem-defconfig] sha256 f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d only, fastboot boot from RAM, bin/attended run modem-boot-on-the-pixel-2 as #2037 and #2046 left it, on pins osfact 0.48.0, lpoco-lab 0.62.0 (#2045, #2040). Only with surya's lane clear of fastboot on the shared USB (asked of surya's coordinator before the start). Judged by the first boot only. Outcomes: (a) our /chosen/radio has stock's values -> build walleye-modem-htc-radio-smem from them; (b) ours lacks them -> the same build carrying stock's values, the gap named; (d) the mode is no longer factory-test at the last read, or bands are not zero -> drop the SMEM lead, go on to the no-SIM proofs; (e) check 13 (gadget-up) stops again: its 20 s wait named the host address - a host-side fix, nothing judged; (f) the image does not boot or the way back does not reach Android: stop, nothing judged. Identifiers stay in the material folder.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: a research row with both sides' /chosen/radio values (or 'not readable' with the refusal), the mode at 60 s and at the last read, the bands and slot status; the way back and the card equal before and after
+
+Rank
+: 9
+
+
+<a id="walleye-modem-and-gadget-checks-grow-in-shell"></a>
+### The modem and gadget checks' new logic stands in shell: functions, awk and wait loops in kept checks, and shell loops kept in Rust strings
+
+Status
+: open
+
+Note
+: sign seen by patrol (drift round 2026-12-23, practice 21: logic is Rust; a kept check is no one-off): tests/health/base/modem-up.sh:53-72 new functions mode_asked/mode_logged with an awk parser of the logged QMI lines (#2037); procedures/steps/src/modem_reads.rs:50-72 the consts FIRST, SECOND, CHOSEN_RADIO, REST, DIAG_ROUTER hold shell until/while/for loops as strings, which the count of new .sh misses (#2025, #2037); tests/host/gadget-up.sh:37-45 a wait loop reading ip route get by a case pattern (#2046); build/initramfs-modem/log-timed.awk new, 11 lines (#2025; it has its decision 2026-12-23-walleye-modem-timed-by-awk-120-s-is-uptime, so the weakest of these). Next step: the lane says which of these stay phone-side glue and which move into the Rust that already drives them.
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="walleye-install-test-reads-the-pin-by-sed"></a>
+### osfact-install-from-android.sh reads osfact's pin out of bin/install-osfact.sh by sed, where rhizoid models the pin
+
+Status
+: open
+
+Note
+: sign seen by patrol (drift round 2026-12-23, look-around-first 'Ask the model': a relation re-derived from strings that a tool models): tests/host/osfact-install-from-android.sh:15 PIN=$(sed -n 's/^version=...' "$PINNED_IN") (#2027, which closed walleye-osfact-install-from-android-test-follows-the-pin this way). Next step: ask the pin of the tool that keeps it, or have the installer print it.
+
+Opened
+: 2026-12-23
+
+Needs
+: build
