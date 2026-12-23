@@ -1,10 +1,11 @@
 //! The display delay bisect's steps (item walleye-display-delay-bisect-build; research walleye-display-b2-dsi-clock-warning): the same
 //! kernel, dtb and modules load at 2 s of uptime with three signs of trouble (SMMU context faults at the bootloader's splash buffer,
 //! `pclk0_clk_src: rcg didn't update its configuration`, DSI commands timing out with -110) and at 66 s with none. One image per delay
-//! (b-d5 ... b-d50, or the images `image_prefix` names: B2 whose init waits the number of seconds in its own /display-delay before the first insmod); this program boots
-//! them from memory one after the other and scores the three signs of each from the kernel log. Nothing is written to the phone and
-//! nobody is asked: the glass is not looked at, the console and the log are read (decision 2026-11-19-walleye-display-console-before-eyes).
-//! Each method is one step of procedures/display-delay-bisect-on-the-pixel-2.rs.
+//! (b-d5 ... b-d50, or the images `image_prefix` names: B2 whose init waits the number of seconds in its own /display-delay before the first insmod); the bisect booted
+//! them from memory one after the other and scored the three signs of each from the kernel log. Nothing was written to the phone and
+//! nobody was asked: the glass was not looked at, the console and the log were read (decision 2026-11-19-walleye-display-console-before-eyes).
+//! The bisect's procedure and its images but `b-d5` went with item walleye-lab-cleanup: `score` and `Row` are what the SMMU-on display
+//! try and the login on the glass read their logs with; [`DisplayDelay`]'s steps are run by this module's tests alone.
 
 use crate::display_boot::{loop_is_done, ok_lines};
 use crate::lab::Lab;
