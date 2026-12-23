@@ -1,6 +1,6 @@
 #!/bin/sh
 # walleye-osfact-nfc-ramdisk, run on the lab host: is the ramdisk of the osfact NFC image what the item says (item walleye-osfact-image-nfc)?
-# Passes only when the ramdisk (an xz or gzip cpio) holds: /init equal to build/initramfs-slpi/init (NO added line: the NFC open is the host's, over the shell, as the NFC boot procedure does it) and to
+# Passes only when the ramdisk (an xz or gzip cpio) holds: /init equal to build/initramfs-slpi/init (NO added line: the NFC open is the host's, over the shell, as the NFC read of procedures/steps/src/nfc_boot.rs does it) and to
 # build/initramfs-osfact-nfc/init; /bin/walleye-nfc-up byte for byte the one of the proven NFC ramdisk (NFC_RAMDISK, the part device.toml's [images.nfc.recipe] names, f4b6c1d7: the opener that
 # acked DEV_UP, research walleye-nfc-poll-no-tag-run); busybox with the sha256 of build/initramfs-modem/tools.sha256 (arm64); modes of /init and the tool 755, /bin/sh a link
 # to busybox; and NO userland.tar and NO firmware (the root comes by the osfact push; NFC needs none). Read-only; extracts to a temp folder (mode 700) that it removes.

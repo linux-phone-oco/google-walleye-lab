@@ -3,7 +3,6 @@
 # A new image never goes here: it names a stub for every target, or an allow-list line with its source.
 z21 shipped image of an older kernel, before the decision; its dtb names the real DSI host (the overlay's effect on it is not known yet)
 board shipped image of an older kernel, before the decision; its dtb names the real DSI host (not known yet)
-board-gpio shipped image of an older kernel, before the decision; its dtb names the real DSI host (not known yet)
 nfc shipped image of an older kernel, before the decision; its dtb names the real DSI host (not known yet)
 wdt1-a watchdog try, before the decision; its dtb names the real DSI host (not known yet)
 wdt1-b watchdog try, before the decision; its dtb names the real DSI host (not known yet)

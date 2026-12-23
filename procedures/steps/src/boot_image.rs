@@ -461,14 +461,13 @@ mod tests {
         assert!(choice::optional_from_env(&typo).is_err());
     }
 
-    /// The lab's own device.toml is the source: `board` and `board-gpio` are declared there, `walleye-reboot` (a tool, not a boot image) and a misspelling are not test images.
+    /// The lab's own device.toml is the source: `board` and `b-r5-smmu-id` are declared there, `walleye-reboot` (a tool, not a boot image) and a misspelling are not test images.
     #[test]
     fn a_name_is_a_test_image_of_the_labs_own_device_toml() {
         let toml =
             std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
                 .unwrap();
         the_name_is_a_declared_test_image("board", &toml).unwrap();
-        the_name_is_a_declared_test_image("board-gpio", &toml).unwrap();
         the_name_is_a_declared_test_image("b-r5-smmu-id", &toml).unwrap();
         let e = the_name_is_a_declared_test_image("walleye-reboot", &toml).unwrap_err();
         assert!(e.contains("not a test image") && e.contains("board"), "{e}");
@@ -641,8 +640,8 @@ mod walkthrough {
 
     #[test]
     fn the_image_is_named_to_phone_ready_as_declared() {
-        let b = boot("board-gpio", tmp("name"), fake::closed());
-        assert_eq!(b.kernel(), "board-gpio");
+        let b = boot("board", tmp("name"), fake::closed());
+        assert_eq!(b.kernel(), "board");
     }
 }
 

@@ -3,7 +3,7 @@
 The ramdisk part of `osfact pack` for the osfact walleye image that carries NFC: slpi's init **unchanged** (gadget, USB network, telnet on
 172.16.43.1:23, the 180 s window, the SoC watchdog's petter) plus `/bin/walleye-nfc-up`, the nfc0 opener of the NFC image (research
 walleye-nfc-poll-in-tool-built). The root (Alpine) is not in it: osfact pushes it and enters it. The NFC open is the host's, over the telnet shell,
-as the NFC boot procedure does it (`walleye-nfc-up --index 0 --poll 10`, procedures/steps/src/nfc_boot.rs): the image only has to carry the tool.
+as the NFC read does it (`walleye-nfc-up --index 0 --poll 10`, procedures/steps/src/nfc_boot.rs): the image only has to carry the tool.
 
 | File | What |
 |---|---|

@@ -1,9 +1,8 @@
-//! The NFC boot (item walleye-nfc-boot-procedure; decision 2026-11-26-walleye-ramdisk-on-net-43; research walleye-nfc-image-built):
-//! the NFC image ([images.nfc]: the ufs-off kernel with NFC built in, the dtb with the nfc@28 node on blsp2_i2c2, the roof's init at walleye's net 43) is
-//! booted ONCE from memory by the library's group `steps::phone_ready(kernel), the image `[procedures.nfc-boot-on-the-pixel-2] image` names or WALLEYE_BOOT_IMAGE` (nothing flashed by this procedure), the gadget's serial is checked, and over
-//! the image's telnet the lab runs the health check `tests/health/base/nfc-present.sh` and reads the kernel's lines on nxp-nci. The deferred devices and the clock lines are read too (said in the verdict when nxp-nci never
-//! probed), because the controller's clock (Android: BBCLK3, pm8998 gpio21 clkreq) is NOT KNOWN YET.
-//! Whatever the phone says is the answer, kept in the run's folder (read.txt, dmesg.txt, verdict.txt); the way back is the library's `steps::leave_known_good`.
+//! The NFC half of a boot (item walleye-nfc-boot-procedure; research walleye-nfc-image-built), as procedures/osfact-display-nfc-on-the-pixel-2.rs runs it: over the booted
+//! image's telnet the lab runs the health check `tests/health/base/nfc-present.sh`, reads the kernel's lines on nxp-nci and opens nfc0. The deferred devices and the clock lines
+//! are read too (said in the verdict when nxp-nci never probed), because the controller's clock (Android: BBCLK3, pm8998 gpio21 clkreq) is NOT KNOWN YET.
+//! Whatever the phone says is the answer, kept in the run's folder (read.txt, dmesg.txt, verdict.txt). The NFC boot procedure of its own went with walleye-lab-cleanup;
+//! the steps only it ran are still here (item walleye-steps-shed-the-display-looks).
 //!
 //! Where each judged word comes from (no text of the NFC image running was captured yet: the first real run is the capture):
 //!  - the health line `pass|fail|skip TEST COMPONENT detail`: lab-tools health/suite/lib.sh, `say` and `check` (copied below as [`LIB`]); the test and component names
@@ -864,35 +863,6 @@ mod tests {
             assert!(READ_COMMAND.contains(&format!("echo ---{part}")), "{part}");
         }
         assert!(judge("pass nfc-present nfc x", "nothing").is_err());
-    }
-
-    /// Read from the entry file itself: it boots the declared image through the library's group and ends in the shared way back; it reads no go.
-    #[test]
-    fn the_entry_boots_the_image_and_leaves_known_good_last() {
-        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../procedures/");
-        let real = std::fs::read_to_string(format!("{dir}nfc-boot-on-the-pixel-2.rs")).unwrap();
-        assert!(
-            real.contains("steps::phone_ready(&kernel)")
-                && real.contains("the_nfc_is_read")
-                && real.contains("the_nfc0_is_opened_and_the_pins_read")
-        );
-        assert!(
-            real.contains("the_image_is_the_declared_ufs_off_image")
-                && real.contains("Settings::for_nfc_boot(image)")
-                && real.contains("boot_image::override_from_process_env(\"nfc\")")
-        );
-        for banned in ["author_has_said_go", "set_active", "the_guard_holds"] {
-            assert!(!real.contains(banned), "{banned}");
-        }
-        let last = real
-            .lines()
-            .rfind(|l| {
-                l.trim_start().starts_with("run_group")
-                    || l.trim_start().starts_with("check_from")
-                    || l.trim_start().starts_with("step(")
-            })
-            .unwrap();
-        assert!(last.contains("steps::leave_known_good()"), "{last}");
     }
 
     /// The phone's own pin table (Android, slot b, 2026-11-25, tests/fixtures/phone-text/SOURCES.toml): the msm pinctrl's line format, the one /sys/kernel/debug/gpio prints on mainline too (drivers/pinctrl/qcom/pinctrl-msm.c, msm_gpio_dbg_show_one).

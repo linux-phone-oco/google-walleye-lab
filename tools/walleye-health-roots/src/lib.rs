@@ -130,6 +130,35 @@ pub fn said(check: &str, root: &Path) -> String {
     String::from_utf8_lossy(&out.stdout).trim_end().to_string()
 }
 
+/// The line a check without `LPOCO_HEALTH_LIB` sources the suite's library by, at its path on the phone.
+const LIB_LINE: &str = ". /usr/lib/devlab/health/lib.sh\n";
+
+/// The one line the lab's check `check` says when the kernel log is the file `log`. For a check that sources
+/// the library by its fixed path: that line is cut out, the two words stand in its place and `klog` prints
+/// `log`. A check without the line is refused: nothing would have been replaced.
+pub fn said_on_log(check: &str, log: &Path) -> String {
+    let path = lab().join(check);
+    let script = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    assert!(
+        script.contains(LIB_LINE),
+        "{check} has no line {LIB_LINE:?}"
+    );
+    let words = format!("{HEALTH_WORDS}klog() {{ cat \"$KLOG\"; }}\n");
+    let out = Command::new("timeout")
+        .args(["20", "sh", "-c"])
+        .arg(script.replacen(LIB_LINE, &words, 1))
+        .env("KLOG", log)
+        .output()
+        .expect("timeout sh");
+    assert!(
+        out.status.success(),
+        "{check} ended {}: {}",
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8_lossy(&out.stdout).trim_end().to_string()
+}
+
 /// Whether `line` starts with `starts` and then holds each of `then`, in that order.
 pub fn reads(line: &str, starts: &str, then: &[&str]) -> bool {
     let Some(mut rest) = line.strip_prefix(starts) else {

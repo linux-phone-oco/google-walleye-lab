@@ -266,7 +266,7 @@ jobs:
         run: sh tests/host/layer-kernel-tag-is-proven.sh
       - name: the touch-axes check passes run 21's input list (EV_ABS, ABS_MT_POSITION_X/Y) and fails run 19's (EV=1, no axes), as each phone printed them (docs decision 2026-12-02-walleye-proven-touch-is-an-unattended-axes-check)
         run: sh tests/host/touch-axes-selftest.sh
-      - name: the on-phone charger and fuel gauge checks pass the supplies our kernel printed (ufs-root, fg1) and fail Android's and a phone with none (docs decision 2026-12-01-bringup-on-the-composed-base, point 6)
+      - name: the on-phone charger and fuel gauge checks pass the supplies our kernel printed (ufs-root, fg1) and fail Android's and a phone with none, and the display's boot check reads a clean, a faulty and an empty kernel log (docs decision 2026-12-01-bringup-on-the-composed-base, point 6)
         run: |
           cd tools/walleye-health-roots
           cargo test --locked
@@ -287,13 +287,11 @@ jobs:
         run: |
           cargo install --locked rust-script
           # boot_once plans `lpoco-bringup image ensure` for an image not on disk, which needs Nix: a dry run reads no image bytes, so
-          # the pon-read, nfc ... images are stand-in files here (the real run checks its sha256 before booting it)
+          # the pon-read, z21 ... images are stand-in files here (the real run checks its sha256 before booting it)
           mkdir -p build/images/images-wdt1-sysfsless
           : > build/images/images-wdt1-sysfsless/boot-wdt1-a.img
           mkdir -p build/images/images-pon-read
           : > build/images/images-pon-read/boot-pon-read.img
-          mkdir -p build/images/images-nfc
-          : > build/images/images-nfc/boot-nfc.img
           mkdir -p build/images/images-z21
           : > build/images/images-z21/boot-z21.img
           mkdir -p build/images/images-board
@@ -306,11 +304,7 @@ jobs:
           : > build/images/images-display-panel-series/boot-display-panel-series.img
           mkdir -p build/images/images-osfact-display-nfc
           : > build/images/images-osfact-display-nfc/boot-osfact-display-nfc.img
-          mkdir -p build/images/images-proven-1
-          : > build/images/images-proven-1/boot-proven-1.img
           bin/attended check
-      - name: the proven/1 health procedure walks its steps in order with the way back last, and its verdict is pass only when every check run said pass (tests/host/proven-health-selftest.sh)
-        run: sh tests/host/proven-health-selftest.sh
       - name: no procedure, script or brief calls a bare lpoco-attended; bin/attended runs the one the steps crate is locked to
         run: sh tests/host/no-bare-lpoco-attended.sh
       - name: a check or dry run through bin/attended never reads the author's notify file
