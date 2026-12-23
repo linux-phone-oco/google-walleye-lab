@@ -15262,3 +15262,42 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-0515-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 44, item walleye-modem-mode-and-radio-read under go 2: nothing run on the phone, no fastboot call made, the go NOT used. Lease taken, image [images.modem-defconfig] hashed f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d, bin/attended run modem-boot-on-the-pixel-2 --dry-run 28 of 28 on main b9c3b999 (host lpoco 0.62.1). Held before the start by go 2's own condition: the shared USB showed surya in fastboot (18d1:d00d, serial fcbd04b4) from 04:46 to 05:13 without a break, measured by fastboot devices every 10 s. Asked surya's lane coordinator at 04:46 and walleye's at 04:56 (queued behind its turn); no answer reached the keeper in 27 minutes. Phone now: Android slot b, stock kept, adb device, 4370 mV (battery-ok pass), idle-android pass. Suite not read: no login. No step claimed: no proof ran. Nothing of the keeper's left running.
+
+Considered
+: next: the coordinator's - whether surya idle in fastboot counts as clear (every fastboot call of ours names serial FA81N1A00790) or surya leaves fastboot first; then the launcher again, go 2 still open for one modem run. The other ready items (walleye-root-dnsmasq-serves-a-lease, walleye-slot-fallback-run-on-the-packed-plan) need fastboot on the same bus too, so none was taken.
+
+Rejected
+: starting under the serial alone: the go names the condition and its decider is the lane coordinator, not the keeper
+
+About
+: modem-calls
+
+---
+
+
+<a id="2026-12-23-0535-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 44 (second start, after the hold 2026-12-23-0515-how-the-phone-stands; the walleye coordinator's way (1): surya idle in fastboot counts as clear), item walleye-modem-mode-and-radio-read under go 2, used by run 44: bin/attended run modem-boot-on-the-pixel-2 once, image f59a6fbf hashed before the boot, RAM boot only, nothing flashed, 28 of 28 pass - research modem-run-44-our-radio. Outcome (a): our /chosen/radio equals stock's; the modem stays up, factory-test at 84 s and 120 s, bands none. Item done; step modem-registered claimed failing by modem-operating-mode. Phone now: Android slot b, stock kept, adb device, idle-android and battery-ok pass; card, boot chain and both slots' flags equal before and after. Suite not read: no login. Nothing of the keeper's left running.
+
+Considered
+: next: the coordinator's - a builder for walleye-modem-htc-radio-smem (write the SMEM item from /chosen/radio before the modem starts), then a go for its run. Ready for a keeper: walleye-root-dnsmasq-serves-a-lease (rides the next root run), walleye-slot-fallback-run-on-the-packed-plan (rank 20). Surya still sat in fastboot on port 3-2 at the end.
+
+About
+: modem-calls

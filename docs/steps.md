@@ -983,7 +983,7 @@ Updated
 ### Row 72
 
 Step
-: modem-registered
+: proximity-reads
 
 Status
 : open
@@ -995,7 +995,7 @@ Updated
 ### Row 73
 
 Step
-: proximity-reads
+: auto-rotate-follows
 
 Status
 : open
@@ -1007,7 +1007,7 @@ Updated
 ### Row 74
 
 Step
-: auto-rotate-follows
+: brightness-follows-light
 
 Status
 : open
@@ -1019,7 +1019,7 @@ Updated
 ### Row 75
 
 Step
-: brightness-follows-light
+: video-recorded
 
 Status
 : open
@@ -1031,7 +1031,7 @@ Updated
 ### Row 76
 
 Step
-: video-recorded
+: sensors-across-suspend
 
 Status
 : open
@@ -1043,7 +1043,7 @@ Updated
 ### Row 77
 
 Step
-: sensors-across-suspend
+: sms-both-ways
 
 Status
 : open
@@ -1055,7 +1055,7 @@ Updated
 ### Row 78
 
 Step
-: sms-both-ways
+: mobile-data
 
 Status
 : open
@@ -1067,7 +1067,7 @@ Updated
 ### Row 79
 
 Step
-: mobile-data
+: call-audio-path
 
 Status
 : open
@@ -1079,7 +1079,7 @@ Updated
 ### Row 80
 
 Step
-: call-audio-path
+: resume-without-stall
 
 Status
 : open
@@ -1091,7 +1091,7 @@ Updated
 ### Row 81
 
 Step
-: resume-without-stall
+: coprocessor-restart-recovers
 
 Status
 : open
@@ -1103,7 +1103,7 @@ Updated
 ### Row 82
 
 Step
-: coprocessor-restart-recovers
+: mms-both-ways
 
 Status
 : open
@@ -1115,7 +1115,7 @@ Updated
 ### Row 83
 
 Step
-: mms-both-ways
+: voice-call-both-ways
 
 Status
 : open
@@ -1127,7 +1127,7 @@ Updated
 ### Row 84
 
 Step
-: voice-call-both-ways
+: hotspot-shares-data
 
 Status
 : open
@@ -1139,7 +1139,7 @@ Updated
 ### Row 85
 
 Step
-: hotspot-shares-data
+: real-suspend-under-shell
 
 Status
 : open
@@ -1151,7 +1151,7 @@ Updated
 ### Row 86
 
 Step
-: real-suspend-under-shell
+: notifications-arrive
 
 Status
 : open
@@ -1163,7 +1163,7 @@ Updated
 ### Row 87
 
 Step
-: notifications-arrive
+: cycles-repeat-clean
 
 Status
 : open
@@ -1175,7 +1175,7 @@ Updated
 ### Row 88
 
 Step
-: cycles-repeat-clean
+: proximity-blanks-in-call
 
 Status
 : open
@@ -1187,7 +1187,7 @@ Updated
 ### Row 89
 
 Step
-: proximity-blanks-in-call
+: volte-call
 
 Status
 : open
@@ -1199,7 +1199,7 @@ Updated
 ### Row 90
 
 Step
-: volte-call
+: call-wakes-from-sleep
 
 Status
 : open
@@ -1211,7 +1211,7 @@ Updated
 ### Row 91
 
 Step
-: call-wakes-from-sleep
+: standby-current
 
 Status
 : open
@@ -1223,7 +1223,7 @@ Updated
 ### Row 92
 
 Step
-: standby-current
+: alarm-wakes-from-sleep
 
 Status
 : open
@@ -1235,7 +1235,7 @@ Updated
 ### Row 93
 
 Step
-: alarm-wakes-from-sleep
+: all-day-battery
 
 Status
 : open
@@ -1247,7 +1247,7 @@ Updated
 ### Row 94
 
 Step
-: all-day-battery
+: days-without-reboot
 
 Status
 : open
@@ -1259,7 +1259,7 @@ Updated
 ### Row 95
 
 Step
-: days-without-reboot
+: daily-usable-phone
 
 Status
 : open
@@ -1271,18 +1271,6 @@ Updated
 ### Row 96
 
 Step
-: daily-usable-phone
-
-Status
-: open
-
-Updated
-: 2026-11-18
-
-
-### Row 97
-
-Step
 : complete-phone
 
 Status
@@ -1292,7 +1280,7 @@ Updated
 : 2026-11-18
 
 
-### Row 98
+### Row 97
 
 Step
 : haptics-buzz
@@ -1316,7 +1304,7 @@ Updated
 : 2026-11-19
 
 
-### Row 99
+### Row 98
 
 Step
 : watchdog-way-back
@@ -1340,7 +1328,7 @@ Updated
 : 2026-11-19
 
 
-### Row 100
+### Row 99
 
 Step
 : display-any-order
@@ -1364,7 +1352,7 @@ Updated
 : 2026-11-23
 
 
-### Row 101
+### Row 100
 
 Step
 : storage-full-speed
@@ -1388,7 +1376,7 @@ Updated
 : 2026-11-24
 
 
-### Row 102
+### Row 101
 
 Step
 : test-layer-boots
@@ -1403,7 +1391,7 @@ Updated
 : 2026-11-26
 
 
-### Row 103
+### Row 102
 
 Step
 : display-boots-any-order
@@ -1424,7 +1412,7 @@ Updated
 : 2026-11-26
 
 
-### Row 104
+### Row 103
 
 Step
 : remoteprocs-running
@@ -1448,7 +1436,7 @@ Updated
 : 2026-11-27
 
 
-### Row 105
+### Row 104
 
 Step
 : panel-lit
@@ -1475,7 +1463,7 @@ Updated
 : 2026-12-01
 
 
-### Row 106
+### Row 105
 
 Step
 : battery-gauge-reads
@@ -1499,7 +1487,7 @@ Updated
 : 2026-12-01
 
 
-### Row 107
+### Row 106
 
 Step
 : pmic-bound
@@ -1523,7 +1511,7 @@ Updated
 : 2026-12-01
 
 
-### Row 108
+### Row 107
 
 Step
 : kernel-reaches-init
@@ -1550,7 +1538,7 @@ Updated
 : 2026-12-01
 
 
-### Row 109
+### Row 108
 
 Step
 : gadget-enumerates
@@ -1574,7 +1562,7 @@ Updated
 : 2026-12-01
 
 
-### Row 110
+### Row 109
 
 Step
 : usb-network
@@ -1598,7 +1586,7 @@ Updated
 : 2026-12-01
 
 
-### Row 111
+### Row 110
 
 Step
 : shell-on-console
@@ -1622,7 +1610,7 @@ Updated
 : 2026-12-01
 
 
-### Row 112
+### Row 111
 
 Step
 : dmesg-clean
@@ -1646,7 +1634,7 @@ Updated
 : 2026-12-01
 
 
-### Row 113
+### Row 112
 
 Step
 : dtbo-accepted
@@ -1670,7 +1658,7 @@ Updated
 : 2026-12-01
 
 
-### Row 114
+### Row 113
 
 Step
 : touch-input
@@ -1694,7 +1682,7 @@ Updated
 : 2026-12-03
 
 
-### Row 115
+### Row 114
 
 Step
 : storage-readonly
@@ -1718,7 +1706,7 @@ Updated
 : 2026-12-03
 
 
-### Row 116
+### Row 115
 
 Step
 : rootfs-boots
@@ -1742,7 +1730,7 @@ Updated
 : 2026-12-13
 
 
-### Row 117
+### Row 116
 
 Step
 : modem-seen
@@ -1761,6 +1749,30 @@ Proven on
 
 Notes
 : run modem-boot-20261223-005640: ModemManager lists 1 modem (qcom-soc, qrtr0 qmi, rmnet_ipa0 net) from about 82 s of uptime; no DOG_HB to the 121 s read; state failed, sim-missing; RAM-booted test image, not an installed system
+
+Updated
+: 2026-12-23
+
+
+### Row 117
+
+Step
+: modem-registered
+
+Status
+: failing
+
+Proof
+: modem-operating-mode
+
+Run
+: modem-run-44-our-radio
+
+Proven on
+: modem image f59a6fbf (kernel int/walleye/ufs-off-modem-part/v7.3/1)
+
+Notes
+: run modem-boot-20261223-052122: the modem stays up but its operating mode is factory-test at 84 s and 120 s, bands none, no SIM in slot 1 - it cannot register; RAM-booted test image
 
 Updated
 : 2026-12-23

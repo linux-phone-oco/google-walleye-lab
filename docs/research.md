@@ -13176,3 +13176,33 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-23/
+
+
+<a id="modem-run-44-our-radio"></a>
+### modem-run-44-our-radio
+
+Date
+: 2026-12-23
+
+Brief
+: Run 44, image f59a6fbf: our kernel's /chosen/radio holds stock's seven values byte for byte; the modem is in factory-test at 84 s and 120 s, bands none - outcome (a) of go 2
+
+Question
+: Item walleye-modem-mode-and-radio-read, go 2: under our kernel, what does /chosen/radio hold beside stock's read (modem-run-43-stock-radio), and what are the modem's operating mode twice, its bands and its SIM slots?
+
+Found
+: MEASURED, walleye-keeper run 44, 2026-12-23 05:19-05:26, bin/attended run modem-boot-on-the-pixel-2 once, 28 of 28 steps pass, image [images.modem-defconfig] sha256 f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d (hashed by the keeper and by check 2 before the boot), fastboot boot from RAM only, nothing flashed, the first boot judged; main b332a0ed, host lpoco 0.62.1; files in ~/lab-material/walleye/modem-boot-20261223-052122 (mode 700; the id-free ones copied to the material folder, chosen-radio without its sku_id line). OUTCOME (a) of go 2.
+- /proc/device-tree/chosen/radio exists under our kernel too - the bootloader writes it into the dtb we boot, our dts has none - seven files, each equal byte for byte to stock's read of run 43: htc_rom_ver '1.02.0.100' then zeros (16 bytes); htc_smem_app_run_mode 00 00 00 00; htc_smem_factory_reset 00 00 00 00; htc_smem_pid 00 00 01 bc; htc_smem_radio_dbg_flag 00 00 00 00; name 'radio'; sku_id 48 bytes, equal to stock's, kept whole in the lab-material files only. /chosen beside it: bootargs, kaslr-seed, linux,initrd-start, linux,initrd-end, radio.
+- Operating mode (qmicli DMS over QRTR, read only): factory-test, HW restricted no, at 84.32 s of uptime and again at 120.17 s; the modem-operating-mode check fails both times (wanted online or low-power), as on run 42's read - so not (d).
+- Band capabilities: Bands 'none', LTE bands 'none'. Slot status: 2 physical slots; slot 1 card absent, active, logical slot 1; slot 2 card present, inactive (the eSIM). ModemManager lists 1 modem, state failed, reason sim-missing.
+- The modem: 'now up' once at 24.338 s; no DOG_HB and no failure line to the second read (began 120.28 s, 115 s of the init's 180 s); remoteproc 4080000 running; qrtr-lookup 61 services (38 at the check: NAS, WDS, voice present); every daemon still runs; diag-router pid 268 state S in pselect6, none of 8 samples in io_submit.
+- Check 13 (gadget-up, after #2046's wait for the host's side) passed on the phone for the first time: outcome (e) did not happen.
+- The way back: fastboot reboot brought Android back after 30 s; card tables and the root partition (6 disks and system_a hashed), the boot chain and both slots' flags equal before and after. Phone after: Android slot b, adb device.
+- The bus: surya (fastboot serial fcbd04b4, port 3-2) sat idle in fastboot through the whole run, by its lane coordinator's word and the walleye coordinator's way (1); every fastboot call of the run named FA81N1A00790 and no check refused for two phones.
+WHAT IT SHOWS: the values stock's kernel would copy into the HTC radio SMEM item reach our kernel unchanged, and nothing of ours writes the item; the modem sits in factory-test with no bands. INFERRED, not measured: that the missing SMEM item is why - walleye-modem-htc-radio-smem's run decides it. Suite not read: no login.
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-23-run-44/
