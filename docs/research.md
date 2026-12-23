@@ -13568,3 +13568,72 @@ About
 
 Material
 : research/walleye-userdata-read/2026-12-23/
+
+
+<a id="walleye-glass-by-machine"></a>
+### walleye-glass-by-machine
+
+Date
+: 2026-12-23
+
+Brief
+: Six ways a machine can read the glass, none measured yet: the panel answers by its TE rate and DCS 0x0A; fb0 and the pipe CRC prove only the frame; no writeback; only a camera proves the picture
+
+Question
+: How can a machine tell lit, right glass from dark or wrong glass on the Pixel 2, and which way is cheapest and proven on a known case (item walleye-display-seen-by-machine)?
+
+Found
+: Read 2026-12-23 from the lab kernel (linux-phone-oco/linux topic/walleye-panel-s6e3fa5, v7.3-7-g635fe258b944), the commons, surya-lab, and one outside round by a researcher. NOTHING below was measured on the phone: every way is "read in source, not measured" until the keeper runs it. WHAT IS: walleye runs DPU (catalog dpu_3_0_msm8998.h), not MDP5; our panel driver panel-samsung-s6e3fa5.c is COMMAND mode (the host follows the tearing-effect line, pin state panel_te_state in the dts) and does no DCS read at all; docs research phone-screen-capture-over-usb already says a capture never proves the panel lights. THE WAYS. (1) Frame in memory, /dev/fb0 by sha256 (run 33, 12 of 12 equal): measured, proves the frame the kernel holds, not the glass. (2) The panel answering over DSI: DCS 0x0A get_power_mode, bit 2 display on, bit 3 normal, bit 4 sleep out; mipi_dsi_dcs_get_power_mode exists and msm_dsi_host_cmd_rx is the host read path; no mainline DSI panel driver calls it and there is no userspace DCS read in mainline, so it needs a few lines in our driver. Stock Android declares no register status check for this panel (only te-check on the TE pin), so what the s6e3fa5 answers to 0x0A is not known yet; stock mdss_debug.c has a root-only debugfs panel register read, default register 0x0A, which can give the reference answer with the screen on and off. Whether reads work on our DSI host: not known yet (writes timed out -110 on early images, later ones bound clean). (3) The panel answering by its TE pulse: in command mode on msm8998 the vsync count comes from the pingpong rd_ptr interrupt, synced to the TE pin; tearcheck sets sync_cfg_height = vtotal*2, so with TE the count runs at the panel rate (60 per second) and with no TE the internal counter wraps at about half that (inference from the code and its comment). DCS holds TE low in sleep mode (TI document quoting the spec, through a search summary). So a steady 60 per second says the panel controller is awake and scanning; this needs no kernel change: debugfs dri/N/encoderM/status prints vsync, underrun and frame_done, counted while a vblank user holds the interrupt on (a CRC capture does). Whether the s6e3fa5 pulses TE while display-off but sleep-out: not known yet. (4) The pipe CRC: debugfs dri/N/crtc-M/crc/control takes auto or layer_mixer (LM MISR) and encoder (INTF MISR); the MISR ops are set for every DPU version, CONFIG_DEBUG_FS=y in the defconfig. It is a signature of the composed frame inside the SoC: it proves the pipe carries the right picture, never the panel. drm-ci has no msm8998, sdm845 or command-mode expectations, so whether the MISR updates on walleye is not known yet; in command mode it probably updates only on a kicked frame, so a reader must keep flipping. (5) DSI errors: dsi_host.c dsi_err_worker prints status=... in dmesg, DPU prints underrun and frame-done timeouts; absence is a necessary sign, not a proof. (6) Writeback: none - the msm8998 catalog has no WB block. (7) A physical witness: (a) battery current, white against black - an AMOLED of this size draws about 0.5 W at 200 nits, of the order of 100 mA; the fuel gauge of topic/walleye-fuel-gauge-rfc probed once (research walleye-fg1-tried-capacity-matches) but its current_now resolution is not known yet, and nobody was found using this as a display test; on Android the stock gauge reads current over adb; (b) surya face to face, its camera or light sensor: no money, but a placement by hands, face to face, which is the opposite of the back-to-back placement item walleye-nfc-peer-to-peer-with-surya wants, and surya has no working camera on mainline (item surya-cameras-from-public-work), so it would run on its Android; (c) a USB UVC webcam on the lab machine: about EUR 20-40 (Logitech C270 list price), the author-s money, a mount made once by hands; the only way that proves the picture itself. The postmarketOS rig (Braam 2022) has no display check; no other unattended panel test was found. WHAT NO SOFTWARE WAY PROVES: that the OLED supply is up and light leaves the glass; (2)+(3) prove the panel controller is awake, shows, and scans; (1)+(4) prove the right frame was sent; in command mode the panel keeps the frame it was sent in its own memory (inference). THE LOOK ITEMS IT FREES, once the known case has passed (not before): walleye-osfact-image-witnessed, walleye-display-at-boot, walleye-display-look-b2, walleye-display-backlight-sysfs-write (their question is lit or dark, and which frame); walleye-display-stripes-try-held asks whether the picture stays right, answered by repeated fb0 hashes plus a stable CRC. Decision 2026-12-23-walleye-glass-read-by-the-panel-s-own-answer chooses; items walleye-glass-read-procedure, walleye-glass-read-known-case, walleye-glass-android-reference-read, walleye-panel-power-mode-read carry it.
+
+Sources
+: dpu-crc-and-te-v7-3,dpu-crc-support-2021,drm-ci-msm-xfails-v7-3,mipi-dcs-power-mode-bits,wahoo-s6e3fa5-panel-dtsi,amoled-power-anandtech-2015,braam-phone-testing-2022,logitech-c270-price
+
+About
+: walleye-display-s6e3fa5
+
+
+<a id="walleye-glass-android-ref"></a>
+### walleye-glass-android-ref
+
+Date
+: 2026-12-23
+
+Brief
+: Stock Android, slot b: DCS 0x0A reads 0x9c with the screen on, no value with it off (DSI clock -110); battery current is flat while Full on USB, not a sign; USB input current differs, not settled
+
+Question
+: What does Android's own system answer for the glass - DCS 0x0A through the stock debugfs and the battery current - with the screen on and with it off?
+
+Found
+: walleye-keeper run 49, item walleye-glass-android-reference-read, go 1 of its note, used by run 49 (2026-12-23 16:15-16:21 +01:00). On Android slot b over adb (adbd already root: build type userdebug), no boot of ours, no fastboot, nothing flashed. The files, found by listing: /sys/kernel/debug/mdp/panel_off (reads '0x0a 1', the default, not written), panel_cmd_data_type (0x39), panel_reg; there is no /sys/kernel/debug/mdss, and mdss_panel_fb0/intf0 holds no register file. SCREEN ON (mWakefulness=Awake): panel_reg reads '0x0a: 0x9c' five times of five (as found at brightness 14 automatic, and under a white picture at brightness 255): bits 7 booster on, 4 sleep out, 3 normal mode, 2 display on - the reference our driver's read must equal, the two expected bits set. Each read leaves one dmesg line 'mdss_dsi_ack_err_status: status=1008000' (5 lines for 5 reads), whose meaning is not known yet. SCREEN OFF (Asleep, mScreenState=OFF, gone off by its own timeout): panel_reg reads '0x0a:' with no value, rc 0, and dmesg says mdss_dsi_clk_req_state failed rc -110 and 'mdss_dsi_cmds_rx: failed to tx max_pkt_size': dark on Android is no answer, not a value. BATTERY CURRENT (status Full, 100 %, on a PC port): current_now is 9765 or 10742 uA in every reading of every state - white at 255 mean 10351, off mean 10156, a difference of 195 uA against a step of 977 uA: not three times the spread, so battery current is dropped as a sign in this state (a full battery on USB carries none of the load); whether it is one on a discharging battery is not known yet. EXTRA, not asked: usb/input_current_now, ten readings each - off mean 88 mA (46-175), on as found dark 149 mA (87-290), white at 255 second reading 400 mA (313-474) with Awake read at both ends, but the first white reading 191 mA (64-345) with Awake read only at its start: the two white readings disagree, so USB input current as a sign is not known yet. The white picture was made by SurfaceFlinger's colour matrix (service call 1015, not kept), and was NOT confirmed: screencap shows black pixels under it (it may not see the matrix), and nobody looked. Put back: colour matrix off, brightness 14 and automatic mode 1 written back (the automatic mode has since set it to 8 by itself), screen off (keyevent 223, Asleep read). One read of mine (a pixel count of a screen capture on the phone) ran too long and was stopped; nothing of it is left on the phone.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-s6e3fa5/2026-12-23-android-reference/
+
+
+<a id="walleye-glass-read-kernel-formats"></a>
+### walleye-glass-read-kernel-formats
+
+Date
+: 2026-12-23
+
+Brief
+: The kernel's print formats the glass read parses, by source line; with the CRTC off or no capture open the encoder counts no TE, so blanked cannot be told by vsync; nothing measured
+
+Question
+: What exactly does v7.3 print in debugfs crc/data, encoder status, the DRM state and dmesg for the display, and when does the encoder's vsync counter run (item walleye-glass-read-procedure)?
+
+Found
+: Read 2026-12-23 in the lab kernel at int/walleye/ufs-off-panel-series/v7.3/4 (stock v7.3 for these files); NOTHING was measured on the phone. Material: formats.md, each format with its source line. NAMES: debugfs folders are crtc-M and encoder-K (a hyphen, the index), files crtc-M/crc/control, crtc-M/crc/data, encoder-K/status; the item's note said encoderK. CRC: DPU's sources are none, auto, lm, encoder (auto is the layer mixer; layer_mixer, named in source dpu-crc-and-te-v7-3, is refused); a data line is 0x%08x (or XXXXXXXXXX) then one ' 0x%08x' per mixer, each record ended by a NUL; opening data on an inactive CRTC is refused with EIO; the capture holds a vblank reference and skips its first two frames. STATUS: one line per physical encoder, 'intf:%d  wb:%d  vsync:%8d     underrun:%8d    frame_done_cnt:%d' run together with 'mode: %s'; frame_done_cnt is the frame-done TIMEOUT count. DMESG: 'dsi_err_worker: status=%x'; '[dpu error]encN frame done timeout'; 'kickoff timeout'; DPU prints NO underrun line, it only counts. BLANK: 4 to fb0/blank is DPMS off, 0 is on; the write returns 0 whatever happened, the CRTC's active= in the state shows it. WHEN THE ENCODER COUNTS (found by the review of the builder's branch, then read by the builder): with the CRTC off the tearcheck is disabled and the read-pointer interrupt unregistered; with the CRTC on but idle (msm8998 has idle power collapse) only a vblank user, the open CRC capture, holds it. SO: the TE rate is counted only lit, during an open capture; blanked through fbdev the counter stands still whatever the panel does. The known case of decision 2026-12-23-walleye-glass-read-by-the-panel-s-own-answer (lit 60 against blanked 30 or none) cannot be answered this way: its outcomes 'both 60' and 'both 30' for the blanked reading cannot occur. What a run of procedures/glass-read-on-the-pixel-2.rs can still show: lit, whether the rate is 60 (TE reaches the pingpong) or about half, whether the MISR gives CRC lines on this command-mode panel, and whether the blanked counter really stands still. The procedure shows the blanked rate as not known yet and the raw counter beside it. NOT KNOWN YET: values per CRC line on walleye; whether MSM8998 takes TE at the INTF or the pingpong; whether idle power collapse stops the count even with a capture open. The rehearsal's own output for its fake display image is kept beside formats.md.
+
+Sources
+: dpu-crc-and-te-v7-3
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-s6e3fa5/2026-12-23-glass-read-kernel-formats/

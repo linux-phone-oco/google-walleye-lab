@@ -1,0 +1,19 @@
+frame_sent_sha256 0f44d0242bd37696cb7d2ccedd7cb929c7d3fab5b5ba4d0236826ddaee86d3de
+fb0_sha256: lit=0f44d0242bd37696cb7d2ccedd7cb929c7d3fab5b5ba4d0236826ddaee86d3de | blanked=0f44d0242bd37696cb7d2ccedd7cb929c7d3fab5b5ba4d0236826ddaee86d3de | lit-again=0f44d0242bd37696cb7d2ccedd7cb929c7d3fab5b5ba4d0236826ddaee86d3de
+fb0_is_the_frame_sent: lit=yes | blanked=yes | lit-again=yes
+fb_blank: lit=0 | blanked=4 | lit-again=0  <- differs
+crtc_active: lit=1 | blanked=0 | lit-again=1  <- differs
+crc_lines: lit=298 | blanked=not known yet (the phone said: cat: can't open '/sys/kernel/debug/dri/0/crtc-0/crc/data': Input/output error) | lit-again=298  <- differs
+crc_distinct_values: lit=1 | blanked=not known yet (the phone said: cat: can't open '/sys/kernel/debug/dri/0/crtc-0/crc/data': Input/output error) | lit-again=1  <- differs
+vsync_per_second: lit=60 | blanked=not known yet (the CRTC is off: the encoder does not count, whatever the panel does) | lit-again=60  <- differs
+vsync_counter_moved: lit=300 in 5.00 s | blanked=0 in 5.00 s | lit-again=300 in 5.00 s
+underruns_counted: lit=0 | blanked=not known yet (the CRTC is off: the encoder does not count, whatever the panel does) | lit-again=0  <- differs
+frame_done_timeouts_counted: lit=0 | blanked=not known yet (the CRTC is off: the encoder does not count, whatever the panel does) | lit-again=0  <- differs
+encoder_mode: lit=INTF_MODE_CMD | blanked=INTF_MODE_CMD | lit-again=INTF_MODE_CMD
+dsi_err_worker_lines: lit=0 | blanked=0 | lit-again=0
+frame_done_timeout_lines: lit=0 | blanked=0 | lit-again=0
+kickoff_timeout_lines: lit=0 | blanked=0 | lit-again=0
+dpu_error_lines: lit=0 | blanked=0 | lit-again=0
+underrun_lines: lit=0 | blanked=0 | lit-again=0
+These are the pipe's and the panel's own answers as counted; nobody saw light.
+

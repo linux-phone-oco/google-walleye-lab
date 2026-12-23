@@ -2821,3 +2821,122 @@ By
 
 Takes
 : enum State: UNKNOWN, ABSENT, PIN_REQUIRED, PUK_REQUIRED, NETWORK_LOCKED, READY, NOT_READY, PERM_DISABLED, CARD_IO_ERROR, CARD_RESTRICTED, LOADED; iccCardExist() is true for every name but UNKNOWN and ABSENT
+
+
+<a id="dpu-crc-and-te-v7-3"></a>
+### Linux v7.3 drm/msm DPU: CRC sources, MISR, command-mode tearcheck, encoder status, msm8998 catalog
+
+Url
+: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/msm/disp/dpu1?h=v7.3
+
+Year
+: 2026
+
+By
+: the freedreno/msm developers
+
+Takes
+: dpu_crtc.c: CRC sources auto/layer_mixer (LM MISR) and encoder (INTF MISR); dpu_hw_lm.c and dpu_hw_intf.c set the MISR ops for every version; catalog/dpu_3_0_msm8998.h has no writeback block; dpu_encoder_phys_cmd.c: vsync counts come from the pingpong rd_ptr interrupt, tearcheck sync_cfg_height = vtotal*2 so a lost TE does not stall; dpu_encoder.c status prints vsync, underrun, frame_done per encoder; dsi_host.c dsi_err_worker prints status on a DSI error
+
+
+<a id="dpu-crc-support-2021"></a>
+### drm/msm/dpu: Add CRC support for DPU
+
+Url
+: https://lore.kernel.org/all/20211011234123.1033-1-jesszhan@codeaurora.org/T/
+
+Author
+: Jessica Zhang
+
+Year
+: 2021
+
+Takes
+: the layer-mixer MISR as the DRM CRC source of DPU; a MISR is a signature of the composed frame inside the SoC, not of the panel
+
+
+<a id="drm-ci-msm-xfails-v7-3"></a>
+### Linux v7.3 drm-ci expectations for msm
+
+Url
+: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/ci/xfails?h=v7.3
+
+Year
+: 2026
+
+Takes
+: msm lists exist for apq8016, apq8096, sc7180-trogdor and sm8350-hdk only: no msm8998, no sdm845, no command-mode panel, so CRC on walleye is tested by nobody
+
+
+<a id="mipi-dcs-power-mode-bits"></a>
+### Linux v7.3 MIPI DCS helpers: get_power_mode and what display-on means
+
+Url
+: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/gpu/drm/drm_mipi_dbi.c?h=v7.3
+
+Year
+: 2026
+
+Takes
+: DCS 0x0A get_power_mode: bit 2 display on, bit 3 normal mode, bit 4 sleep out; mipi_dbi_display_is_on wants all three; mipi_dsi_dcs_get_power_mode exists in drm_mipi_dsi.c and no mainline DSI panel driver calls it; 0x52 brightness reads are common (panel-samsung-s6e3fa7.c)
+
+
+<a id="wahoo-s6e3fa5-panel-dtsi"></a>
+### android-msm-wahoo-4.4-android11: dsi-panel-walleye-s6e3fa5.dtsi and mdss_debug.c
+
+Url
+: https://android.googlesource.com/kernel/msm/+/refs/heads/android-msm-wahoo-4.4-android11/arch/arm64/boot/dts/htc/dsi-panel-walleye-s6e3fa5.dtsi
+
+Year
+: 2020
+
+By
+: Google, HTC, Qualcomm (GPL kernel)
+
+Takes
+: the stock kernel declares te-check-enable and te-using-te-pin and no register ESD check (no status command or value); backlight is bl_ctrl_dcs; drivers/video/fbdev/msm/mdss_debug.c offers a root-only debugfs panel register read whose default register is 0x0A
+
+
+<a id="amoled-power-anandtech-2015"></a>
+### Analysing AMOLED Power Efficiency Improvements
+
+Url
+: https://www.anandtech.com/show/9394
+
+Author
+: AnandTech
+
+Year
+: 2015
+
+Takes
+: through a search summary only, the page not opened: a 5.1 inch AMOLED (Galaxy S5) draws about 0.5 W of screen power at 200 nits; so white against black is of the order of 100 mA at the battery
+
+
+<a id="braam-phone-testing-2022"></a>
+### Automated Phone Testing pt.1
+
+Url
+: https://blog.brixit.nl/automated-phone-testing-pt-1/
+
+Author
+: Martijn Braam
+
+Year
+: 2022
+
+Takes
+: the postmarketOS test rig drives buttons and reads UART; it has no check of the display
+
+
+<a id="logitech-c270-price"></a>
+### Logitech C270 HD webcam, list price
+
+Url
+: https://www.logitech.com/de-de/shop/p/c270-hd-webcam
+
+Year
+: 2026
+
+Takes
+: a UVC webcam known to work in Linux lists at about EUR 20-40

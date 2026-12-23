@@ -343,10 +343,10 @@ impl<L: Line> Glass for FbGlass<L> {
     }
 }
 
-#[cfg(test)]
 pub(crate) mod stand_in {
     //! A stand-in for the phone's glass: it keeps what was staged, decodes it into its framebuffer as the phone's `base64 -d | gunzip`
     //! would, and a console that still has the glass draws over it when the kernel log gets a line.
+    //! Built outside the tests too since the glass read's fake phone (`glass_fake`, its rehearsal's) answers the glass commands through it.
     use super::*;
     use std::io::Read;
 

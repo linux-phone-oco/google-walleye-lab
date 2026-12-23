@@ -14,6 +14,8 @@ pub mod display_smmu;
 #[cfg(test)]
 mod fixture;
 pub mod flash_boot;
+pub mod glass_fake;
+pub mod glass_read;
 pub mod host;
 pub mod id_fields;
 pub mod install;
