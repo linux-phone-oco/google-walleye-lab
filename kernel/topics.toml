@@ -150,7 +150,7 @@ state = "trying"
 
 [[lists.ufs-off-modem-radio.entries]]
 branch = "topic/htc-radio-smem"
-for = "the HTC radio shared memory item: what the modem reads its radio description from (without it: factory-test, no bands)"
+for = "the HTC radio shared memory item: what stock gives the modem as its radio description (whether its absence is why ours sits in factory-test is the run's to show)"
 state = "trying"
 
 # FROZEN lists: what the shipped images were built from (decision 2026-11-23-walleye-frozen-lists-reproduce-shipped-images).
