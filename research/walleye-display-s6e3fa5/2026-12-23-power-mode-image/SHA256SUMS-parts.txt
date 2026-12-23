@@ -1,0 +1,4 @@
+5f79a401bbf47d58e9c5b00ca7abab97adbeea9303a467615710a69b345fb954  parts/kernel
+486a0e0a6c93725642766b2d450443b98bb9d6c077d86652aae4fca6f43e1f4e  parts/ramdisk
+1736f2598cf3e7ed05d55c8acbc477e9a29c57632c42af0969485274b3604199  kernel.config
+a76e7d74c71fb54c68fc90b67a1ed96d6c041e4e27b1542af39bafdb0d2f0e8c  ../images-display-panel-series/boot-display-panel-power-mode.img

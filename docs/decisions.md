@@ -6743,3 +6743,189 @@ Scope
 
 Tracked by
 : walleye-glass-read-known-case
+
+
+<a id="2026-12-23-walleye-userdata-holds-surya-way-back-tell-surya-before-a-wipe"></a>
+### 2026-12-23-walleye-userdata-holds-surya-way-back-tell-surya-before-a-wipe
+
+Date
+: 2026-12-23
+
+Brief
+: The Pixel 2's userdata holds surya's way back; no walleye run wipes, resets or formats userdata without telling surya's lane first
+
+Decision
+: The copy at /data/local/tmp/surya-way-back/surya-way-back.tar.zst (688858621 bytes, sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d) stays there. Before any fastboot -w, erase or format of userdata, a factory reset, or a slot write that takes userdata with it, walleye's coordinator tells surya's coordinator first and the copy is moved or surya's lane says it is no longer needed. A go that could reach userdata names this decision.
+
+Why
+: Run 50 (#2143) put the copy there, its sum equal before and after a restart; the lab machine has one disk, so the Pixel is the only other medium (the Top 2026-12-23); surya-lab research surya-way-back-two-places points to it, and surya's flashing page says to ask walleye's lane for the archive if the disk is lost.
+
+Rejected
+: No rule, trusting that no walleye procedure wipes userdata today: a later procedure or a factory reset could, and the copy would vanish unseen.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-way-back-copy
+
+
+<a id="2026-12-23-walleye-charger-restart-gate-is-overtaken"></a>
+### 2026-12-23-walleye-charger-restart-gate-is-overtaken
+
+Date
+: 2026-12-23
+
+Brief
+: The charger restart gate of 2026-11-18 is overtaken: its tries are closed, restart-check.sh is out, and the proven root with the charger built in came back by sysrq b (run 47)
+
+Decision
+: Decision 2026-11-18-walleye-restart-gate-before-charger-try binds nothing any more: no image has to pass tests/host/restart-check.sh before it is tried. The script and its selftest are removed (walleye-lab-cleanup, landing 6). A try of a charger-probing image keeps the way back its own plan or procedure declares.
+
+Why
+: The gate's scope is the tries of c4, c5 and c6: c5 ran and passed (research walleye-c5-tried); c6 and c4 are dropped as moot by the coordinator's word of 2026-12-23. The charger is online on the proven kernel, where its driver is built in, and that run came back by sysrq b (research charger-root-run-47). NOT measured: c6 and c4, so the cause of c3's hang is still not known (research walleye-c3-hang-how-it-stands).
+
+Rejected
+: Keeping restart-check.sh for a decision whose tries are all closed: no image left to gate, and every proven kernel probes the charger, so read literally the gate would hold them all. Leaving the decision as it was: a standing rule would name a script that is gone.
+
+About
+: walleye-first-fastboot-boot
+
+Research
+: charger-root-run-47
+
+Supersedes
+: 2026-11-18-walleye-restart-gate-before-charger-try
+
+Scope
+: google-walleye-lab; walleye keeper, builder
+
+Tracked by
+: walleye-lab-cleanup
+
+
+<a id="2026-12-23-walleye-proven-1-health-procedure-goes"></a>
+### 2026-12-23-walleye-proven-1-health-procedure-goes
+
+Date
+: 2026-12-23
+
+Brief
+: The proven/1 health procedure goes: the root's suite read through osfact's install is how a proven root's health is read
+
+Decision
+: Cleanup landing 8 removes procedures/proven-1-health-on-the-pixel-2.rs, its table and its steps module. The sentence of 2026-12-02 that the procedure stays as the ramdisk-shell check of the three kernel-side checks no longer holds; the rest of that decision stands. The three checks stay as tests/health/base files; the host tests of display-boot-clean.sh and kernel-from-proven-list.sh moved to tools/walleye-health-roots.
+
+Why
+: The Top's ruling on the cleanup (item walleye-lab-cleanup): proven-1-health is removed if no open item names it, and none does (searched 2026-12-23). kernel-from-proven-list and touch-axes are in the composed root's own suite (parts/lab/health.toml), and the display try and glass read judge display-boot-clean's signs.
+
+Rejected
+: Keeping the procedure as CI-guarded code no item waits on: the ruling's condition for keeping it (an open item naming it) is not met. Removing the moved host tests with the procedure: the checks stay, so their proof stays.
+
+About
+: walleye-bootimage
+
+Amends
+: 2026-12-02-walleye-root-suite-read-through-osfact-install
+
+Scope
+: google-walleye-lab; walleye-builder, the walleye coordinator and keeper
+
+Tracked by
+: walleye-lab-cleanup
+
+
+<a id="2026-12-23-walleye-modules-expected-from-the-image"></a>
+### 2026-12-23-walleye-modules-expected-from-the-image
+
+Date
+: 2026-12-23
+
+Brief
+: The modules a display boot must load are the image's own /display-modules.list, read from the image file, in the dry run too; no count is kept in any table
+
+Decision
+: procedures/steps/src/image_modules.rs reads the list from the declared image's ramdisk; display-smmu-on, osfact-display-nfc, glass-read and its rehearsal expect every name of it to say ok; the modules and modules_of_IMAGE keys are gone from device.toml.
+
+Why
+: Two keeper runs stopped on a count that was not the image's (display-defconfig run 1, glass read run 51: 15 loaded, 12 expected, though modules_of_IMAGE said 15 in another procedure's table). The coordinator's item walleye-module-count-from-the-image asked for the root fix.
+
+Rejected
+: A count per image in each procedure table (the decision this replaces): every procedure must remember to take it, and one did not. Reading the list only from the booted phone's /display-modules.list: the dry run could not refuse before a boot.
+
+About
+: walleye-display-s6e3fa5
+
+Research
+: walleye-module-list-read-from-image
+
+Supersedes
+: 2026-11-30-walleye-display-modules-per-image-flat-key
+
+Scope
+: walleye display procedures
+
+Tracked by
+: walleye-module-count-from-the-image
+
+
+<a id="2026-12-23-walleye-cleanup-takes-what-of-rootfs-nothing-reads"></a>
+### 2026-12-23-walleye-cleanup-takes-what-of-rootfs-nothing-reads
+
+Date
+: 2026-12-23
+
+Brief
+: The cleanup takes rootfs/'s unread files and leaves its pins, which one kept host test reads; dt/ stays whole
+
+Decision
+: Landing 9 of walleye-lab-cleanup removed rootfs/packages, rootfs/runlevels and rootfs/overlay, and kept rootfs/pins with its README: tests/host/qrtr-lookup.sh reads the qrtr row of pins. dt/ is kept whole: build/build-kernel.sh, build/gen-overlay-stubs.sh, tools/walleye-tas2557-builds and tests/host/audio-adsp-q6-builds.sh read it.
+
+Why
+: The item's ruling takes rootfs/ and dt/ last, once nothing kept reads them, and this is the last group landing. Nothing kept reads those three, and no open item names them. The inventory's one doubt about them - whether system_a still holds the root they made - is answered by the record: run 38 wrote the composed root to system_a and read it back equal after it ran (research step-2-run-38-root-boots).
+
+Rejected
+: Keeping rootfs/ whole until the qrtr row has another home: three parts with no reader would stay only for their folder's sake. Moving the qrtr row in this landing so the folder could go: a change to a kept test, not a removal.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-lab-inventory
+
+Amends
+: 2026-12-23-walleye-cleanup-takes-a-groups-readers-with-it
+
+Scope
+: google-walleye-lab; walleye-builder
+
+Tracked by
+: walleye-lab-cleanup
+
+
+<a id="2026-12-23-the-panel-s-on-demand-power-mode-read-is-a"></a>
+### 2026-12-23-the-panel-s-on-demand-power-mode-read-is-a
+
+Date
+: 2026-12-23
+
+Brief
+: The panel's on-demand power-mode read is a carried topic of its own; the read after display on never fails prepare
+
+Decision
+: The upstreamable half (DCS 0x0A read after display on, an error line when display-on or sleep-out is not set) is a commit of topic/walleye-panel-s6e3fa5. The lab's on-demand read (debugfs power_mode) is topic/panel-power-mode-debugfs, one commit on the panel topic, held (upstream item panel-power-mode-debugfs), and an entry of list ufs-off-panel-series. A failed read or a panel that says it does not show is logged; prepare still succeeds. An unprepared panel is not asked. The file gives the read's own return code beside the value; the DSI host's error status stays the log's dsi_err_worker line.
+
+Why
+: A topic is one upstream series alone (MAP.md, the kernel's branches): send-back drafts the whole branch, so a lab-only commit on it would go into the draft. Whether a DSI read returns on our host is not known yet, and the display works today without it, so a read that fails must not take the picture away. With the panel unprepared its DSI host may be down (stock Android: no value and DSI clock -110 with the screen off, research walleye-glass-android-ref). A panel driver has no call that returns the host's ack/error status.
+
+Rejected
+: Both commits on topic/walleye-panel-s6e3fa5 (the item's wording): the carried commit would ride into every send-back draft. Failing prepare on a bad read: it would turn a working display dark on a host whose read path does not work. Reading DCS 0x05 (the panel's DSI error count) beside 0x0A: the read clears the count, and nothing asks for it yet. A new list for the debugfs topic: one more tag to keep in step for one carried commit.
+
+About
+: walleye-display-s6e3fa5
+
+Research
+: walleye-panel-power-mode-image-built
+
+Tracked by
+: walleye-panel-power-mode-read

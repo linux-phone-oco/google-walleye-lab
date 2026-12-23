@@ -1,0 +1,12 @@
+#!/bin/sh
+# one-off: build the tag's kernel as the 2026-11-30 display image was built (defconfig + build/walleye.config)
+set -eu
+LAB=$1; K=$2; O=$3
+cd "$K"
+export KBUILD_BUILD_TIMESTAMP="$(git log -1 --format=%cD)" KBUILD_BUILD_USER=lab KBUILD_BUILD_HOST=lab
+make LLVM=1 ARCH=arm64 O="$O" defconfig >/dev/null
+(cd "$O" && ARCH=arm64 LLVM=1 "$K"/scripts/kconfig/merge_config.sh -m -O "$O" .config "$LAB"/build/walleye.config >/dev/null)
+make LLVM=1 ARCH=arm64 O="$O" olddefconfig >/dev/null
+grep -E "CONFIG_(DRM|DRM_MSM|DRM_PANEL_SAMSUNG_S6E3FA5|BACKLIGHT_CLASS_DEVICE|QCOM_LLCC|QCOM_MDT_LOADER|DEBUG_FS)=" "$O"/.config
+make -j12 LLVM=1 ARCH=arm64 O="$O" DTC_FLAGS=-@ Image.gz modules qcom/msm8998-google-walleye.dtb > "$O"/build.log 2>&1
+tail -2 "$O"/build.log

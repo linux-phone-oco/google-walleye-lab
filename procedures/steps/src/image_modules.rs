@@ -39,11 +39,7 @@ impl ModuleList {
     }
 
     fn of_bytes(image: &[u8]) -> Result<ModuleList, String> {
-        let ramdisk = android_bootimg::read(image)?.ramdisk;
-        let mut archive = Vec::new();
-        xz2::read::XzDecoder::new(ramdisk)
-            .read_to_end(&mut archive)
-            .map_err(|e| format!("the ramdisk is not an xz archive: {e}"))?;
+        let archive = archive_of(image)?;
         let (files, list) = held(&archive).map_err(|e| format!("the ramdisk: {e}"))?;
         let list = list.ok_or_else(|| format!("the ramdisk has no /{LIST}"))?;
         ModuleList::of_list(&list, &files)
@@ -106,6 +102,54 @@ impl ModuleList {
                 .map(|n| format!("insmod /lib/modules/m{n}.ko"))
                 .collect(),
         )
+    }
+}
+
+/// The unpacked ramdisk of a boot image: the newc archive inside its xz stream.
+fn archive_of(image: &[u8]) -> Result<Vec<u8>, String> {
+    let ramdisk = android_bootimg::read(image)?.ramdisk;
+    let mut archive = Vec::new();
+    xz2::read::XzDecoder::new(ramdisk)
+        .read_to_end(&mut archive)
+        .map_err(|e| format!("the ramdisk is not an xz archive: {e}"))?;
+    Ok(archive)
+}
+
+/// The bytes of the module file `name` (`msm.ko`) that the list of the boot image at `path` loads, or why they cannot be read: no such image, no such line in its list.
+pub fn module_of_image(path: &Path, name: &str) -> Result<Vec<u8>, String> {
+    let list = ModuleList::of_image(path)?;
+    let at = |e: String| format!("{}: {e}", path.display());
+    let line = list
+        .0
+        .iter()
+        .find(|l| module_file(l) == name)
+        .ok_or_else(|| at(format!("/{LIST} loads no {name}")))?;
+    let file = line.split_whitespace().nth(1).unwrap_or_default();
+    let image = std::fs::read(path).map_err(|e| at(e.to_string()))?;
+    file_of(
+        &archive_of(&image).map_err(at)?,
+        file.trim_start_matches('/'),
+    )
+    .map_err(|e| at(format!("the ramdisk: {e}")))
+}
+
+/// The bytes of the archive's entry called `wanted` (no leading `/`).
+fn file_of(archive: &[u8], wanted: &str) -> Result<Vec<u8>, String> {
+    let mut rest = archive;
+    loop {
+        let mut entry = Reader::new(rest).map_err(|e| format!("not a newc archive: {e}"))?;
+        if entry.entry().is_trailer() {
+            return Err(format!("no {wanted}"));
+        }
+        let name = entry.entry().name().to_string();
+        if name.trim_start_matches("./").trim_start_matches('/') == wanted {
+            let mut bytes = Vec::new();
+            entry
+                .read_to_end(&mut bytes)
+                .map_err(|e| format!("{wanted}: {e}"))?;
+            return Ok(bytes);
+        }
+        rest = entry.finish().map_err(|e| format!("cut short: {e}"))?;
     }
 }
 

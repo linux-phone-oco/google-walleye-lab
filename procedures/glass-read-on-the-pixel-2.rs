@@ -4,7 +4,8 @@
 //! once from memory, nothing flashed; the display try's own signs are read first (every module of the image's own list, read from the image file, loaded; the SMMU on, connected, drm up). Then a still frame is sent to /dev/fb0 and read back equal,
 //! the DSI output's CRTC and encoder are found in the DRM state, and the glass is read three times over the shell - lit, blanked (`echo 4 > /sys/class/graphics/fb0/blank`), lit again. Each reading:
 //! the sha256 of /dev/fb0, the CRTC's CRC lines for `capture` seconds (debugfs crtc-M/crc/data, source auto), the encoder's vsync, underrun and frame-done-timeout counts before and after
-//! (debugfs encoder-K/status; the vsync count over the phone's uptime is the panel's tearing-effect rate), the blank state, the CRTC's `active`, and the kernel log's DSI and DPU error lines.
+//! (debugfs encoder-K/status; the vsync count over the phone's uptime is the panel's tearing-effect rate), the blank state, the CRTC's `active`, and the kernel log's DSI and DPU error lines;
+//! and the panel's own answer to DCS 0x0A, where the image's panel driver has the debugfs file power_mode ([images.display-panel-power-mode]; steps/src/panel_power_mode.rs) - else "not known yet".
 //! It judges nothing it has not counted: each sign is a number or "not known yet" with what the phone said, and a reading fails only when the phone does not answer.
 //! Blanked, the CRTC is off and the kernel's encoder counts no tearing-effect pulse (read in source: steps/src/glass_read.rs): that reading's rate is "not known yet" by construction,
 //! and the raw counter beside it (vsync_counter_moved) shows whether the source was read rightly. What the run can show: lit, the rate (60 a second, or about half with no TE at the pingpong) and whether the pipe's CRC gives lines on this command-mode panel.

@@ -508,3 +508,71 @@ Note
 
 Last update
 : 2026-12-23
+
+
+<a id="smbx-typec-role-mask"></a>
+### power: supply: qcom_smbx: smb_init_seq clears all of TYPEC_POWER_ROLE_CMD_MASK while its comment says it configures an upstream facing port (UFP_EN_CMD_BIT is never set)
+
+Upstream
+: linux-pm
+
+Form
+: finding
+
+State
+: draft
+
+From work
+: walleye-charger-init-bisect
+
+Domain
+: power-supply
+
+About
+: walleye-charger-smb2
+
+Waits
+: a reading of what the cleared role bits do on PMI8998 (the downstream driver and its register docs), then the author's word; nothing is posted without him
+
+Note
+: FOUND, not measured on the phone (state draft: found and not yet checked by a run). Checked against the newest mainline 2026-12-23: torvalds/linux master be3ef4e8a41c, drivers/power/supply/qcom_smbx.c - smb_init_seq's TYPE_C_INTRPT_ENB_SOFTWARE_CTRL entry has mask TYPEC_POWER_ROLE_CMD_MASK | VCONN_EN_SRC_BIT | VCONN_EN_VALUE_BIT and val VCONN_EN_SRC_BIT, under the comment 'By default configure us as an upstream facing port / FIXME: This will be handled by the type-c driver'; UFP_EN_CMD_BIT (BIT 2 of the mask) is cleared, so the comment and the value disagree. Not known yet: whether clearing all three role bits leaves the hardware's own dual-role default (which may be what was meant), and what the downstream driver writes. From the dropped item walleye-charger-init-bisect (lab cleanup, landing 6). Next: read the downstream smb2 init and the register's meaning; then either a one-line comment fix or a value fix, as a patch, and the author's word.
+
+Last update
+: 2026-12-23
+
+
+<a id="panel-power-mode-debugfs"></a>
+### drm/panel: samsung-s6e3fa5: a debugfs power_mode file that reads DCS 0x0A on demand (carried for the lab's glass read, not for upstream)
+
+Upstream
+: fork-linux
+
+Form
+: patch
+
+State
+: held
+
+From work
+: walleye-panel-power-mode-read
+
+Domain
+: display
+
+Tags
+: kernel,panel,debugfs
+
+About
+: walleye-display-s6e3fa5
+
+Local ref
+: linux-phone-oco/linux topic/panel-power-mode-debugfs, one commit on topic/walleye-panel-s6e3fa5
+
+Carried in
+: fork-linux/topic/panel-power-mode-debugfs
+
+Note
+: One commit, 48fd46906737, on topic/walleye-panel-s6e3fa5 @ f2ea0c8d8aa3 (which gained the upstreamable half: the read after display on, an error line when display-on or sleep-out is not set). Held: a per-driver debugfs register read is the lab's tool, kept out of the panel series so send-back drafts only what goes upstream. The file is power_mode in the panel's debugfs folder (drm_panel_funcs.debugfs_init, under the panel bridge's 'panel' folder: drivers/gpu/drm/bridge/panel.c panel_bridge_debugfs_init); its one line is 'panel=prepared|unprepared rc=N power_mode=0xNN|unread'. checkpatch --strict clean but for the sign-off; W=1 compile clean. Pushed and read back with git ls-remote.
+
+Last update
+: 2026-12-23

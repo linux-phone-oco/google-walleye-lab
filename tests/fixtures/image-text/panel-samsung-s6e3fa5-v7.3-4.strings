@@ -1,0 +1,95 @@
+samsung,s6e3fa5
+Failed to attach to DSI host: %d
+Failed to enable regulators: %d
+panel-samsung-s6e3fa5
+Failed to create backlight
+Failed to get reset-gpios
+Failed to initialize panel: %d
+Failed to detach from DSI host: %d
+Failed to get regulators
+author=Jami Kettunen <jami.kettunen@protonmail.com>
+description=DRM driver for the Samsung S6E3FA5 command mode AMOLED DSI panel
+license=GPL
+name=panel_samsung_s6e3fa5
+intree=Y
+depends=drm,backlight
+alias=of:N*T*Csamsung,s6e3fa5
+alias=of:N*T*Csamsung,s6e3fa5C*
+vermagic=7.3.0-00013-g2fec0ce5d135 SMP preempt mod_unload aarch64
+panel_samsung_s6e3fa5
+clang version 23.1.5
+.note.gnu.property
+.note.Linux
+.rela.exit.text
+.rela.init.text
+.rela.text
+.comment
+.init.plt
+.modinfo
+.note.GNU-stack
+.llvm_addrsig
+.init.text.ftrace_trampoline
+.rela.gnu.linkonce.this_module
+.note.gnu.build-id
+.shstrtab
+.rela.rodata
+.rela.exit.data
+.rela.init.data
+.rela.data
+devm_regulator_bulk_get
+devm_gpiod_get
+s6e3fa5_bl_update_status
+s6e3fa5_bl_ops
+s6e3fa5_get_modes
+s6e3fa5_panel_funcs
+_dev_err
+s6e3fa5_driver
+mipi_dsi_driver_unregister
+devm_backlight_device_register
+gpiod_set_value_cansleep
+mipi_dsi_driver_register_full
+__stack_chk_fail
+mipi_dsi_dcs_write_buffer_multi
+mipi_dsi_dcs_set_display_on_multi
+mipi_dsi_dcs_set_tear_on_multi
+mipi_dsi_dcs_set_display_off_multi
+mipi_dsi_dcs_exit_sleep_mode_multi
+mipi_dsi_dcs_enter_sleep_mode_multi
+__mod_device_table__kmod_panel_samsung_s6e3fa5__of__s6e3fa5_of_match
+mipi_dsi_attach
+mipi_dsi_detach
+drm_panel_remove
+s6e3fa5_remove
+mipi_dsi_dcs_write
+usleep_range_state
+drm_mode_duplicate
+s6e3fa5_unprepare
+s6e3fa5_prepare
+drm_mode_set_name
+init_module
+__this_module
+cleanup_module
+regulator_bulk_disable
+regulator_bulk_enable
+s6e3fa5_mode
+dev_err_probe
+s6e3fa5_probe
+drm_panel_add
+drm_mode_probed_add
+s6e3fa5_on.d
+__devm_drm_panel_alloc
+__UNIQUE_ID_modinfo_667
+__UNIQUE_ID_modinfo_666
+__UNIQUE_ID_modinfo_436
+__UNIQUE_ID_modinfo_665
+__UNIQUE_ID_modinfo_435
+__UNIQUE_ID_addressable_cleanup_module_664
+__UNIQUE_ID_modinfo_434
+__UNIQUE_ID_addressable_init_module_663
+__UNIQUE_ID_modinfo_433
+__UNIQUE_ID_note_433
+s6e3fa5_on.d.13
+__UNIQUE_ID_modinfo_432
+__UNIQUE_ID_note_432
+s6e3fa5_on.d.12
+s6e3fa5_on.d.11
