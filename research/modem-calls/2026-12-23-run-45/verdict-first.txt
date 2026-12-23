@@ -1,0 +1,1 @@
+the first read began 9.09 s after the modem's first up (24.29 s): inside its 12 s; diag-router (pid 269): state S, in system call 72, 9 stack line(s), the top: [<0>] do_select+0x5c4/0x65c; of 8 samples from 25.25 to 32.35 s: none in io_submit
