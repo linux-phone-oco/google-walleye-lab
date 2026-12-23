@@ -16,6 +16,7 @@ pub mod display_smmu;
 mod fixture;
 pub mod flash_boot;
 pub mod host;
+pub mod id_fields;
 pub mod install;
 pub mod lab;
 pub mod modem_boot;

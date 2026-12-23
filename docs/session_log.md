@@ -15424,3 +15424,57 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-23-0905-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 46, item walleye-modem-set-mode-run under go 1, used by run 46 (ended 2026-12-23T08:58:53+01:00): bin/attended run modem-boot-on-the-pixel-2 once with WALLEYE_BOOT_IMAGE=modem-radio, image af5cbe0d hashed before the boot, RAM boot only, nothing flashed, 31 of 31 pass - research modem-run-46-set-mode. Outcome (a): the modem accepts low-power, then online; it reads online at the 120 s read, stays up, no DOG_HB; modem-operating-mode passes; the item is done; step modem-registered claimed partial (online, not registered: no SIM). Phone now: Android slot b, stock kept, adb device, battery 100; card, boot chain and both slots' flags equal before and after. Suite not read: no login. The item needs no witness, so backlog-go refused to end a go on it: go 1 lived in its note and ends with the item done. Nothing of the keeper's left running. Surya sat in fastboot on port 3-2 from start to end.
+
+Considered
+: next: the coordinator's - a SIM and ModemManager's enable (walleye-modemmanager-reads-mode-5, walleye-modem-call-signalling waits on a SIM placed by the author). Ready for a keeper: walleye-charger-online-on-the-proven-root (rank 10, a root run with its own go), walleye-root-dnsmasq-serves-a-lease (rides that root run), walleye-slot-fallback-run-on-the-packed-plan (rank 20).
+
+About
+: modem-calls
+
+---
+
+
+<a id="2026-12-23-0925-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 47, item walleye-charger-online-on-the-proven-root under go 1, used by run 47 (ended 2026-12-23T09:22:37+01:00): osfact 0.48.0 install now with the lease plan pack-charger-kept/install.toml (e239d309, hashed before; dry run first), RAM boot only, nothing flashed, rc=0 - research charger-root-run-47. Outcome (a): charger-online passes (pmi8998-charger: type USB, online 1); the item is done; step charger-online claimed partial (one cable state). Phone now: Android slot b, stock kept, adb device, boot completed, battery 100. Suite not read: no login. Slot flags after not known yet: Android's bootctl answered 'Failed to get bootctl module' after the boot (it answered before the run); the plan has no slot step. The item needs no witness: go 1 lived in its note and ends with the item done. Surya sat in fastboot on port 3-2 from start to end. Nothing of the keeper's left running.
+
+Considered
+: next: walleye-root-dnsmasq-serves-a-lease (rank 11) did not ride this run - go 1 covered the plan as packed, and its proof needs the host to drop its lease first, which the plan does not do: it needs a root run that does, with its own go. Then walleye-slot-fallback-run-on-the-packed-plan (rank 20). For the coordinator: whether bootctl's refusal after a RAM-boot return is worth a read (fastboot getvar reads the flags without it).
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-kept-reads-mask-ids-by-their"></a>
+### walleye-builder: the kept reads mask ids by their field
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-redaction-masks-plain-iccid-and-eid: a new module procedures/steps/src/id_fields.rs, called by redact_ids; forms read from libqmi 1.38.0 and ModemManager 1.24.2 sources; 18 tests, failing first on a stub (9 of 12 then), the crate's 777 pass; a captured band-mask fixture; a programmer review whose seven findings were taken (research redact-ids-by-field).
+
+Rejected
+: Widening the digit rule to 19-20 and 32 digits: a band mask is as long. Masking by TLV state only: qmicli and mmcli print no TLV. Keeping unnamed TLVs' bytes: libqmi prints them whatever is hidden and nothing says what they hold.
+
+About
+: modem-calls

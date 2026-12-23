@@ -288,15 +288,16 @@ fn mask_iccid_arrays(text: &str) -> String {
     out
 }
 
-/// The kept reads hold no device id: touch::redact's serial, a card's ICCID where ModemManager's debug log prints it as an array of bytes, and every run of 14 to 16 digits
-/// (an IMEI, which that log may print) is masked.
+/// The kept reads hold no device, card or network id: touch::redact's serial, a card's ICCID where ModemManager's debug log prints it as an array of bytes, every id that
+/// follows its field's name in qmicli's and ModemManager's forms ([`crate::id_fields`]: ICCID, EID, IMSI, phone number, area codes, cell id), and every run of 14 to 16 digits
+/// (an IMEI, which that log may print with no name before it) is masked.
 pub fn redact_ids(text: &str) -> String {
-    let text = mask_iccid_arrays(&crate::touch::redact(text));
+    let text = crate::id_fields::mask_id_fields(&mask_iccid_arrays(&crate::touch::redact(text)));
     let mut out = String::with_capacity(text.len());
     let mut run = String::new();
     let flush = |run: &mut String, out: &mut String| {
         out.push_str(if (14..=16).contains(&run.len()) {
-            "<id masked>"
+            crate::id_fields::MASKED
         } else {
             run
         });
