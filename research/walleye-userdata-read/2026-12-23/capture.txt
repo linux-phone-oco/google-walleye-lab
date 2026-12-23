@@ -1,0 +1,20 @@
+2026-12-23T15:02:10+01:00
+$ df -h /data
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/sda45  51G  33G   19G  64% /data/user/0
+$ df -k /data
+Filesystem       1K-blocks     Used Available Use% Mounted on
+/dev/block/sda45  53671844 34107672  19416716  64% /data/user/0
+$ du -sk /data/local/tmp
+4	/data/local/tmp
+$ ls -la /data/local/tmp
+total 8
+drwxrwx--x 2 shell shell 4096 2026-12-14 00:18 .
+drwxr-x--x 5 root  root  4096 2025-12-07 14:09 ..
+$ getprop
+_b
+1
+encrypted
+file
+$ mount | grep " /data "
+/dev/block/sda45 on /data type ext4 (rw,seclabel,nosuid,nodev,noatime,noauto_da_alloc,resgid=1065,errors=panic,stripe=4096,data=ordered)
