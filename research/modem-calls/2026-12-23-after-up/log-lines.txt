@@ -1,0 +1,32 @@
+Lines of run 42's daemon-logs.txt (modem-boot-20261223-005640) this research rests on; identifiers left out.
+2279:ModemManager[487]: <dbg> [000000058.001467] [modem0] couldn't load carrier config: Operation timed out
+2387:ModemManager[487]: <dbg> [000000058.015804] [modem0] couldn't load supported modes: No supported modes reported
+2441:ModemManager[487]: <dbg> [000000058.021577] [modem0] couldn't load supported bands: Couldn't parse the list of supported bands
+2487:ModemManager[487]: <dbg> [000000058.027179] [modem0] couldn't load power state: Unhandled power state: 'factory-test' (2)
+2702:ModemManager[487]: <dbg> [000000058.051333] [modem0] slot status retrieval succeeded
+2804:ModemManager[487]: <dbg> [000000058.065153] [modem0] not creating SIM object: no SIM in slot 1
+2902:ModemManager[487]: <dbg> [000000058.079219] [modem0] couldn't check if unlock required: QMI operation failed: No card found (retry)
+2961:ModemManager[487]: <dbg> [000000060.007846] [modem0] couldn't check if unlock required: QMI operation failed: No card found (retry)
+3020:ModemManager[487]: <dbg> [000000062.007130] [modem0] couldn't check if unlock required: QMI operation failed: No card found (retry)
+3079:ModemManager[487]: <dbg> [000000064.007391] [modem0] couldn't check if unlock required: QMI operation failed: No card found (retry)
+3138:ModemManager[487]: <dbg> [000000066.009415] [modem0] couldn't check if unlock required: QMI operation failed: No card found (retry)
+3197:ModemManager[487]: <dbg> [000000068.009489] [modem0] couldn't check if unlock required: QMI operation failed: No card found (retry)
+3256:ModemManager[487]: <dbg> [000000070.004205] [modem0] couldn't check if unlock required: QMI operation failed: No card found (retry)
+3315:ModemManager[487]: <dbg> [000000072.003501] [modem0] couldn't check if unlock required: QMI operation failed: GW primary session index unknown
+3316:ModemManager[487]: <msg> [000000072.003658] [modem0] state changed (unknown -> locked)
+3317:ModemManager[487]: <wrn> [000000072.003926] [modem0] modem couldn't be initialized: Couldn't check unlock status: QMI operation failed: GW primary session index unknown
+3318:ModemManager[487]: <msg> [000000072.004078] [modem0] state changed (locked -> failed)
+3579:ModemManager[487]: <wrn> [000000082.002431] [device qcom-soc] error initializing: Modem in failed state: sim-missing
+2007:<<<<<<   translated = [ max_tx_channel_rate = '0' max_rx_channel_rate = '0' data_service_capability = 'non-simultaneous-cs-ps' sim_capability = 'supported' radio_interface_list = '{}' ]
+2485:<<<<<<   translated = factory-test
+[       24.10] [RMTFS] open /boot/modem_fs1 => 0 (0:0)
+[       24.11] [RMTFS] open /boot/modem_fs2 => 1 (0:0)
+[       24.11] [RMTFS] open /boot/modem_fsg => 2 (0:0)
+[       24.12] [RMTFS] open /boot/modem_fsc => 3 (0:0)
+[       24.12] [RMTFS] open /boot/modem_fsg_oem_1 => 4 (0:0)
+[       24.12] [RMTFS] open /boot/modem_fsg_oem_2 => 5 (0:0)
+[       24.13] [RMTFS]       read 1:1 0x88f00200
+[       24.13] [RMTFS]       read 1:1 0x88f00200
+[       24.14] [RMTFS]       read 2:4094 0x88f00400
+[       24.48] [RMTFS]       write 0:4096 0x88f00000
+[      114.68] [RMTFS]       write 0:4096 0x88f00000
