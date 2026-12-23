@@ -13,10 +13,11 @@
 //! After the sets the SIM card is read, nothing entered (item walleye-modem-card-reads-step; steps/src/modem_card.rs): its status (card-status.txt, private; card-outcome.txt), and with a card in that asks for no PIN the network,
 //! right then and again at 140 s of uptime (network-first.txt, network-later.txt, private). A PIN asked stops those reads: the author is asked. No PIN is entered, no call, SMS, data bearer or connect is made.
 //! The run's FIRST step reads the SIM tray on stock Android (item walleye-modem-run-reads-the-tray-first; steps/src/sim_tray.rs): `getprop gsm.sim.state` over adb, nothing set. ABSENT stops the run there,
-//! before the battery, the bootloader and the boot: an empty tray costs one read. A run without a card is not this procedure's any more.
+//! before the battery, the bootloader and the boot: an empty tray costs one read. A run WITHOUT a card says so
+//! (item walleye-modem-run-takes-the-card-expectation): WALLEYE_MODEM_CARD=none - the tray is read and said, ABSENT goes on, and the card reads are skipped; a run that says neither word stops at check 1, naming it.
 //! Stock Android's radio state (dumpsys telephony.registry, the airplane setting) is read over adb before the boot and after the way back, nothing set there (android-radio-before.txt, android-radio-after.txt, private).
-//!   procedures/modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.modem-boot-on-the-pixel-2], [images.modem-defconfig])
-//!   WALLEYE_BOOT_IMAGE=NAME procedures/modem-boot-on-the-pixel-2.rs   (another declared test image of [kernels] test: no hand edit of device.toml; the firmware and rootfs tars are the same)
+//!   WALLEYE_MODEM_CARD=required|none procedures/modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.modem-boot-on-the-pixel-2], [images.modem-defconfig]; the word: steps/src/sim_tray.rs `choice` - a real run without it stops at check 1)
+//!   WALLEYE_MODEM_CARD=required|none WALLEYE_BOOT_IMAGE=NAME procedures/modem-boot-on-the-pixel-2.rs   (another declared test image of [kernels] test: no hand edit of device.toml; the firmware and rootfs tars are the same)
 //!
 //! ```cargo
 //! [dependencies]
@@ -25,20 +26,21 @@
 
 use walleye_tries::lpoco_attended::prelude::*;
 use walleye_tries::modem_boot::ModemBoot;
-use walleye_tries::{boot_image, settings::{Settings, MODEM_BOOT_PROCEDURE}, watch};
+use walleye_tries::{boot_image, settings::{Settings, MODEM_BOOT_PROCEDURE}, sim_tray, watch};
 
 
 fn main() {
     let _run = procedure(MODEM_BOOT_PROCEDURE, "google-walleye");
     let image = boot_image::override_from_process_env("modem-defconfig").unwrap_or_else(|e| panic!("{e}")); // WALLEYE_BOOT_IMAGE names another declared test image
-    let b = ModemBoot::new(Settings::for_modem_boot(image)); // every key from device.toml, read here
+    let card = sim_tray::choice::from_process_env().unwrap_or_else(|e| panic!("{e}")); // WALLEYE_MODEM_CARD: required or none; not said, check 1 stops the run
+    let b = ModemBoot::new(Settings::for_modem_boot(image)).expecting(card); // every key from device.toml, read here
     let root = b.shared();
     let args: Vec<String> = std::env::args().skip(1).collect();
     if watch::watches(&args) {
         watch::watch_the_try(b.way_back()); // whatever ends a real run, the way back runs after
     }
 
-    check_from("a card is in the SIM tray: stock Android's gsm.sim.state is read over adb, nothing set; ABSENT stops the run here, before anything else", "research:modem-run-43-stock-radio", b.the_sim_tray_holds_a_card());
+    check_from("the SIM tray is read and agrees with WALLEYE_MODEM_CARD: stock Android's gsm.sim.state over adb, nothing set; required - ABSENT stops the run here, before anything else; none - it goes on and the card reads are skipped; no word - the run stops here", "research:modem-run-43-stock-radio", b.the_sim_tray_holds_a_card());
     check_from("the battery is good enough", "research:walleye-rootfs-boots-run-5-passed", root.battery_is_good());
     check_from("the image is the declared modem image and UFS is off in it", "research:walleye-modem-image-built", b.the_image_is_the_declared_ufs_off_image());
     check_from("the firmware tar is the declared one", "research:walleye-modem-image-built", b.the_firmware_is_the_declared_tar());
@@ -61,7 +63,7 @@ fn main() {
     check_from("ModemManager is asked what it lists (mmcli -L, -m 0), ids masked, and the answer is kept", "research:walleye-mmcli-list-words", b.modemmanager_lists_the_modem());
     check_from("the modem's state is read, nothing set: its operating mode a first time, its bands, capabilities, SIM slots and system info (kept private), and the device tree's /chosen/radio as hex", "research:modem-after-up-read", b.the_modem_state_is_read_and_kept());
     check_from("the operating mode is set once to low-power, then online, qmicli's answer to each and the mode after it kept (private), the outcome (a) to (e) named; not set back, the way back's restart resets it", "research:modem-set-step-built", b.the_operating_mode_is_set_low_power_then_online());
-    check_from("the SIM card is read, nothing entered: UIM get-card-status (card absent, present, PIN-locked: its state, PIN1 state and tries left), kept private, the outcome named; with a card in and no PIN asked the network is read a first time (NAS get-serving-system, get-signal-info, get-rf-band-info, mmcli -m 0); a PIN asked stops the reads and the author is asked; no call, no SMS, no data", "research:modem-card-reads-built", b.the_card_is_read_and_the_network_when_one_is_in());
+    check_from("the SIM card is read, nothing entered (WALLEYE_MODEM_CARD=none: skipped, nothing read):UIM get-card-status (card absent, present, PIN-locked: its state, PIN1 state and tries left), kept private, the outcome named; with a card in and no PIN asked the network is read a first time (NAS get-serving-system, get-signal-info, get-rf-band-info, mmcli -m 0); a PIN asked stops the reads and the author is asked; no call, no SMS, no data", "research:modem-card-reads-built", b.the_card_is_read_and_the_network_when_one_is_in());
     check_from("once the phone has been up 120 s: the modem's operating mode is asked again, then diag-router's state, the remoteproc states, the kernel's modem lines, the daemons' logs and qrtr-lookup are read again and kept; the modem-operating-mode check judges the mode", "research:modem-run-41-logs-read", b.the_modem_is_read());
     check_from("with a card in and no PIN asked: the network is read again once the phone has been up 140 s, or at once when the init's window does not cover the wait (registered or searching, radio, band, signal, ModemManager's state), kept private", "research:modem-card-reads-built", b.the_network_is_read_again_when_a_card_is_in());
     check_from("the modem is asked its device ids over QRTR, read only, and the answer is kept private (the IMEI never printed)", "research:walleye-modem-to-calls-how-it-stands", b.the_ids_are_read_and_kept_private());
