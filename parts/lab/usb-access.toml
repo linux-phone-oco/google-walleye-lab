@@ -6,17 +6,10 @@ for = "the lab's way into the test root: usb0 172.16.43.1/24, one DHCP lease for
 packages = ["dnsmasq"]
 services = ["dnsmasq"]
 
-[[file]]
-path = "etc/network/interfaces"
-content = """
-auto lo
-iface lo inet loopback
-
-auto usb0
-iface usb0 inet static
-    address 172.16.43.1
-    netmask 255.255.255.0
-"""
+# usb0's address as a fact: the distribution names the program that sets it and osfact writes its file (Alpine: etc/network/interfaces, lo included; Debian: etc/systemd/network/50-usb0.network).
+[[network]]
+interface = "usb0"
+address = "172.16.43.1/24"
 
 [[file]]
 path = "etc/dnsmasq.conf"

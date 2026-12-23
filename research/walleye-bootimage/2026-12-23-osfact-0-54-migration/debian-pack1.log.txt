@@ -1,0 +1,10 @@
+lease for image proven-4-lease: /run/walleye/lease every 30 s, 90 s ahead, never past 900 s of uptime
+root sum: the root's sum is not declared for image proven-4-lease (no [images.proven-4-lease] root_sha256)
+composition: usr/share/osfact/composition, kernel int/walleye/proven/v7.3/4, 8 parts
+date: the root's packages are the archive's as of 20261218T000000Z
+image: debian parts: console/readable, core, health/suite, lab/health, lab/usb-access, nfc, qcom/modem-userland, modem
+kernel asks: topics [], config [build/walleye.config], overlays []
+health after the install: [console-readable, nfc-device, modem-seen, modem-registered]; firmware read from the phone: [modem, mba]
+build 1: install the packages into $AGENT_BUILD/out-debian-profile/pack1/work/tree-1
+osfact: no source gives lpoco-console-scale, lpoco-health, neard
+osfact: unshare --map-auto --map-root-user --mount --kill-child -- ~/.local/share/walleye-lab/bin/osfact-0.54.0 tree now --distro $AGENT_BUILD/out-debian-profile/pack1/distribution.toml --arch aarch64 --work $AGENT_BUILD/out-debian-profile/pack1/work --tree $AGENT_BUILD/out-debian-profile/pack1/work/tree-1 --tarball $AGENT_BUILD/out-debian-profile/pack1/work/tree-1.tar failed (exit status: 2)

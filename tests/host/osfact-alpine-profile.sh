@@ -11,15 +11,16 @@
 # Sources of what is expected: the item's proof (data/backlog.json walleye-profile-drops-script-glue), lab-tools osfact/docs/design.md section 4 (walleye's parts) and the
 # fixtures tests/fixtures/apk/init-scripts of osfact (each service's -openrc package ships /etc/init.d/NAME).
 # Environment: OSFACT (an osfact binary; first run with the release research version-words-moved names), LAB_TOOLS (a lab-tools checkout at that release's tag), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), OUT (a new or empty folder); no defaults.
+# IMAGE: the [images.NAME] whose built files BUILT holds (the pinned osfact refuses a pack that names none while device.toml declares a lease: `--image NAME`; research charger-online-root); no default.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-profile-drops-script-glue root $2"; [ "$1" = pass ]; exit $?; }
-[ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, LAB_TOOLS=folder, BUILT=folder and OUT=folder: not known yet"
+[ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] && [ -n "${IMAGE:-}" ] || say skip "need OSFACT=binary, LAB_TOOLS=folder, BUILT=folder, OUT=folder and IMAGE=name: not known yet"
 . "$HERE/tests/host/osfact-pack-env.sh"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
 [ ! -e "$HERE/rootfs/osfact-alpine.toml" ] && ! grep -rlE "^\[(\[enable\]|\[link_list\]|distro)\]" "$HERE/rootfs" --include=*.toml >/dev/null 2>&1 || say fail "a distro profile of this lab's own is in rootfs/"
 for n in 1 2; do
-  "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --out "$OUT/pack$n" > "$OUT/pack$n.log" 2>&1 || say fail "pack $n stopped: see $OUT/pack$n.log"
+  "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --image "$IMAGE" --out "$OUT/pack$n" > "$OUT/pack$n.log" 2>&1 || say fail "pack $n stopped: see $OUT/pack$n.log"
   grep -q '^built twice: equal$' "$OUT/pack$n.log" || say fail "pack $n did not build its root twice equal"
 done
 for f in rootfs.img boot.img root.tar.gz; do
@@ -62,4 +63,6 @@ for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz; do grep -q
 while read -r path; do
   grep -qxF "./$path" "$OUT/root.list" || say fail "file $path is not in root.tar.gz"
 done < "$OUT/files"
-say pass "$(wc -l < "$OUT/services") services linked with their init scripts, messagebus user and /sbin/init present, $(wc -l < "$OUT/files") part files, two packs equal (root.tar.gz $(sha256sum < "$OUT/pack1/root.tar.gz" | cut -c1-8))"
+tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" ./etc/network || say fail "etc/network not extractable"
+NET=$(osfact_network_files_in_root "$OUT/x" "$DISTRO" "$COMMONS" "$WITH" "$OUT") || say fail "the root does not hold, byte for byte, the file osfact composes for the part's [[network]] (usb0): see $OUT/composition.json"
+say pass "$(wc -l < "$OUT/services") services linked with their init scripts, messagebus user and /sbin/init present, $(wc -l < "$OUT/files") part files, usb0's address in $NET as osfact composes it, two packs equal (root.tar.gz $(sha256sum < "$OUT/pack1/root.tar.gz" | cut -c1-8))"

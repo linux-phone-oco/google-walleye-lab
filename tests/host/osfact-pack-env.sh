@@ -14,3 +14,17 @@ osfact_pack_env() {
 	COMMONS="$LAB_TOOLS"
 	WITH="nfc,modem"
 }
+
+# usb0's address is a fact the lab part says ([[network]] of parts/lab/usb-access.toml); which file carries it is the distribution's
+# (osfact docs/design.md, "An interface's address"). So the file is asked of osfact, never typed here: `osfact compose --format json`
+# lists every file it lays, and each under etc/network/ or etc/systemd/network/ must be in the unpacked root ROOT with those bytes.
+# Takes ROOT, the distribution file, the commons, the --with list and a work folder; prints the paths found, fails on none or a differing one.
+osfact_network_files_in_root() {
+	"$OSFACT" compose --device "$HERE/device.toml" --distro "$2" --commons "$3" --with "$4" --format json > "$5/composition.json" || return 1
+	jq -r '.files[] | select(.content != null) | select(.path | test("^etc/(systemd/)?network/")) | .path' "$5/composition.json" > "$5/network-files" || return 1
+	[ -s "$5/network-files" ] || return 1
+	while read -r p; do
+		jq -j --arg p "$p" '.files[] | select(.path == $p) | .content' "$5/composition.json" | cmp -s - "$1/$p" || return 1
+	done < "$5/network-files"
+	cat "$5/network-files"
+}
