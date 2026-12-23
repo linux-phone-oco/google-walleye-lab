@@ -1,0 +1,4 @@
+ModemManager[492]: <dbg> [000000059.049989] [modem0] getting device operating mode...
+ModemManager[492]: <dbg> [000000059.066030] [modem0] couldn't load power state: Unhandled power state: 'shutting-down' (5)
+ModemManager[492]: <dbg> [000000059.176233] [modem0] not creating SIM object: no SIM in slot 1
+ModemManager[492]: <wrn> [000000083.004545] [device qcom-soc] error initializing: Modem in failed state: sim-missing
