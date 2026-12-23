@@ -81,9 +81,6 @@ unsourced = "no text of our kernel's qcom-battery supply was captured (fg1 was t
 [scripts."gadget-up.sh"]
 source = "research:walleye-try-s1-gadget-up"
 
-[scripts."gpio-diag-boot.sh"]
-source = "research:walleye-touch-gpio-defer-leaves"
-
 [scripts."i2c-qup-after-merge.sh"]
 source = "research:walleye-z16-built"
 
@@ -153,9 +150,6 @@ source = "research:walleye-z9-tried-pmic-wdt-bites"
 [scripts."pmic-wdt-pon-regs-banner.sh"]
 source = "research:walleye-z10-tried-pon-regs-not-read"
 
-[scripts."pmic-wdt-s2-regs-read.sh"]
-source = "research:walleye-pon-reasons-after-a-bite-how-to-read"
-
 [scripts."pmic-wdt-v1-init-selftest.sh"]
 source = "research:walleye-pmic-wdt-v1-images-built"
 
@@ -174,9 +168,6 @@ source = "research:walleye-z21-touch-events-pass"
 [scripts."touch-gpio-single-claimant.sh"]
 source = "research:walleye-z20-tried-touch-gpio-leaf"
 
-[scripts."touch-gpio-specifier.sh"]
-source = "research:walleye-touch-gpio-defer-leaves"
-
 [scripts."touch-power-after-merge.sh"]
 source = "research:walleye-z17-built"
 
@@ -185,12 +176,6 @@ source = "research:walleye-z15-built"
 
 [scripts."touch-selftest.sh"]
 unsourced = "its fixtures are made-up text, not text a phone printed (item part 2: replace with captured text)"
-
-[scripts."ufs-lsblk-check.sh"]
-source = "research:walleye-z11-built"
-
-[scripts."ufs-lsblk-selftest.sh"]
-source = "research:walleye-z11-built"
 
 [scripts."ufs-match-android-selftest.sh"]
 source = "research:walleye-ufs-regs-reader-verdict"
@@ -318,9 +303,6 @@ source = "research:walleye-proven-1-root-suite-reports-unhealthy-14-of-41"
 
 [scripts."osfact-health-in-root.sh"]
 source = "file:parts/lab/health.toml"
-
-[scripts."osfact-nfc-ramdisk.sh"]
-source = "research:walleye-nfc-poll-no-tag-run"
 
 [scripts."image-without-iommu-passthrough.sh"]
 source = "research:walleye-iommu-stock-android-maps-splash-before-attach"

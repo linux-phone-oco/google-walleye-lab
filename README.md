@@ -25,7 +25,7 @@ conveyor. Start with `AGENTS.md`; ask the base with `tad q phone-stands` and `ta
 | `build/` | scripts that build the kernel, initramfs and boot images into `~/Projects/walleye-build/` |
 | `kernel/` | what the kernel is made of: `topics.toml`, the lists of topics the test kernels are assembled from, the series' records, config fragments |
 | `dt/` | device-tree sources; moving to kernel branches |
-| `rootfs/` | the older Alpine root for system_a (packages, pins, runlevels, overlay); the test root of today is packed by osfact from `parts/` |
+| `rootfs/` | the version pins left of the older Alpine root (`tests/host/qrtr-lookup.sh` reads one); the test root of today is packed by osfact from `parts/` |
 | `parts/` | osfact parts of this phone (`core`, `modem`, `nfc`, `ufs`, `lab/usb-access`, `lab/health`; the console font is the commons part `console/readable`): what one piece of an image needs, named by path; device.toml's `[[composition]]` names the proven ones with their runs, `osfact pack now --with` any other |
 | `provision/` | what a freshly flashed phone is given |
 | `tests/` | checks by where they run: CI, the lab machine, the phone; and the phone's reports |
