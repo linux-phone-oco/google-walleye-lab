@@ -13149,3 +13149,30 @@ NOT KNOWN YET: the wait on the real link - the keeper's next run of any procedur
 
 About
 : walleye-bootimage
+
+
+<a id="usb0-reader-on-debian"></a>
+### usb0-reader-on-debian
+
+Date
+: 2026-12-23
+
+Brief
+: On Debian the composed root gets etc/network/interfaces and nothing that reads it; the reader is the distribution's to carry, as Alpine's networking is: lab-tools' piece, no part change
+
+Question
+: What does lab/usb-access compose to on Debian and on Alpine with the pinned osfact, and can the part alone give usb0 its address on both?
+
+Found
+: Asked of osfact 0.48.0 (the pin), `compose --format json` with device.toml at b9c3b999, lab-tools' distributions at 227ac931, --with lab/usb-access; both outputs kept in the material folder.
+Debian: packages systemd-sysv, openssh-server, e2fsprogs, dnsmasq; one service (dnsmasq, by preset); files etc/network/interfaces, etc/dnsmasq.conf, root/.ssh/authorized_keys. No ifupdown and no networking unit: the address file is installed and nothing reads it, and compose and check do not say so.
+Alpine: the same three files; the reader is the distribution's own - its [services] boot = networking, and ifupdown-ng comes with alpine-base (ifupdown-ng-0.13.0-r0.apk in the proven root's kept packages 8b06d486). The part names neither.
+Why the part alone cannot do it: a package a part names with no entry in the distribution's [names.packages] is installed under its own name (lab-tools osfact/src/distro.rs packages_of). 'ifupdown' in the part would give Debian its reader but would add a package named ifupdown to the proven Alpine root, whose package list is pinned (the charger root must equal 8b06d486's but for its part). A networkd file would need systemd-networkd named as a service, which Alpine has not. Both ways bend the part around a relation osfact models.
+What fits: the reader on the distribution's side, as on Alpine - Debian's distribution.toml carrying ifupdown and its networking unit switched on, or Alpine mapping ifupdown to ifupdown-ng so a part may name it - and lab-tools' open item osfact-file-names-its-reader (docs base; first case this very file, reads_by = ifupdown), whose blocker osfact-check-sees-a-distribution-gap is done. Then tests/host/osfact-debian-profile.sh step (5) asks osfact instead of looking for usr/sbin/ifup.
+Not known yet: whether ifupdown's package script leaves networking.service switched on in a root osfact builds (osfact presets its own units only), and the Debian pack itself - the lab host has no mmdebstrap and no qemu-aarch64 (read 2026-12-23).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23/

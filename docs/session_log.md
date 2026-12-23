@@ -15241,3 +15241,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-usb0-s-reader-on-debian-is-the"></a>
+### walleye-builder: usb0's reader on Debian is the distribution's piece
+
+Entry date
+: 2026-12-23
+
+Done
+: Asked osfact 0.48.0 what lab/usb-access composes to on Debian and Alpine (research usb0-reader-on-debian, both outputs kept); the item walleye-usb-access-base-neutral now waits on lab-tools, the part unchanged.
+
+Considered
+: ifupdown named in the part's packages; a networkd file beside interfaces with systemd-networkd as a service.
+
+Rejected
+: Both: the first adds a package to the pinned proven Alpine root, the second names a service Alpine has not; each bends the part around a relation osfact models (practice 26).
+
+About
+: walleye-bootimage

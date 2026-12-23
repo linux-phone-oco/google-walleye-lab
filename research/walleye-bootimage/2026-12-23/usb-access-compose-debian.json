@@ -1,0 +1,93 @@
+{
+  "device": "google-walleye",
+  "distribution": {
+    "name": "debian",
+    "release": "trixie",
+    "format": "deb",
+    "init": "systemd"
+  },
+  "kernel_tag": "int/walleye/proven/v7.3/4",
+  "parts": [
+    {
+      "name": "lab/usb-access",
+      "origin": "device",
+      "proven": null,
+      "packages": [
+        {
+          "neutral": "dnsmasq",
+          "names": [
+            "dnsmasq"
+          ]
+        }
+      ],
+      "services": [
+        {
+          "neutral": "dnsmasq",
+          "name": "dnsmasq",
+          "init_package": null
+        }
+      ],
+      "files": [
+        "etc/network/interfaces",
+        "etc/dnsmasq.conf",
+        "root/.ssh/authorized_keys"
+      ],
+      "health": []
+    }
+  ],
+  "packages": [
+    "systemd-sysv",
+    "openssh-server",
+    "e2fsprogs",
+    "dnsmasq"
+  ],
+  "services": [
+    {
+      "name": "dnsmasq",
+      "wiring": {
+        "kind": "preset",
+        "file": "etc/systemd/system-preset/50-osfact.preset",
+        "line": "enable dnsmasq.service"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "etc/network/interfaces",
+      "mode": "644",
+      "content": "auto lo\niface lo inet loopback\n\nauto usb0\niface usb0 inet static\n    address 172.16.43.1\n    netmask 255.255.255.0\n"
+    },
+    {
+      "path": "etc/dnsmasq.conf",
+      "mode": "644",
+      "content": "# usb0 only, DHCP only: one lease for the lab host\ninterface=usb0\nbind-dynamic\nport=0\n# no router and no DNS server offered: this cable is not the host's way out\ndhcp-option=3\ndhcp-option=6\ndhcp-range=172.16.43.2,172.16.43.2,255.255.255.0,12h\n"
+    },
+    {
+      "path": "root/.ssh/authorized_keys",
+      "mode": "600",
+      "content": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIABDgtKBSUKzdJhommQadLse8FP4c6WT9ZsAoRAch5CD walleye-test-image-key (replaceable)\n"
+    },
+    {
+      "path": "etc/systemd/system-preset/50-osfact.preset",
+      "mode": "644",
+      "content": "enable dnsmasq.service\n"
+    },
+    {
+      "path": "usr/share/osfact/composition",
+      "mode": "644",
+      "content": "kernel int/walleye/proven/v7.3/4\npart lab/usb-access unproven\n"
+    }
+  ],
+  "ramdisk": {
+    "modules": [],
+    "files": [],
+    "links": []
+  },
+  "kernel": {
+    "topics": [],
+    "config": [],
+    "overlays": []
+  },
+  "health": [],
+  "firmware_from_partitions": []
+}
