@@ -15178,3 +15178,66 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-23-0240-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 43, item walleye-modem-mode-and-radio-read under the go in its note: the stock side read over adb, nothing set (/chosen/radio exists on stock: run mode 0, pid 0x1bc, rom_ver 1.02.0.100; SIM ABSENT) - research modem-run-43-stock-radio. Then bin/attended run modem-boot-on-the-pixel-2 once, image f59a6fbf hashed before the boot, RAM boot only, nothing flashed: 12 steps passed, stopped at check 13 - gadget-up pinged before the host had its lease (2.2 s after the gadget; 0.3 s in run 42). The modem never started; nothing judged; the go is used by run 43, no second boot. Phone now: Android slot b, stock kept, adb device, 4385 mV; card, boot chain and both slots' flags equal before and after. Suite not read on Android: no login. No step claimed: no proof ran. Nothing of the keeper's left running.
+
+Considered
+: next: the coordinator's - gadget-up waits for the host's address before its ping (a builder's change, the class in the research row), then a new go for one modem run; the item waits on both. Ready after this: walleye-root-dnsmasq-serves-a-lease (rides the next keeper root run), walleye-slot-fallback-run-on-the-packed-plan (rank 20).
+
+Rejected
+: A second run at once: the go is for one run, judged by the first boot. Patching gadget-up myself: a check is not narrowed by the keeper after its stop, and the go names the procedure as #2037 left it.
+
+About
+: modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-iccid-arrays-masked"></a>
+### walleye-builder: the kept reads mask an ICCID array; the run folders hold none
+
+Entry date
+: 2026-12-23
+
+Done
+: Read all 22 modem-boot folders without printing a value: the slot status array holds '###' for every byte (libqmi's hiding), no ICCID digit anywhere. redact_ids now replaces each iccid = '{ ...}' whole; two tests failed first, a third holds the fixtures free of such lines. Research modem-iccid-arrays-read; item walleye-modem-redacts-iccid-digit-arrays done.
+
+Considered
+: Masking the four files in place as the item's note asked: with no digit in them it would only rewrite what the phone printed. Widening the 14-to-16 digit rule to an ICCID's 19-20: band masks in the same logs are numbers of that length.
+
+Rejected
+: Running redact_ids over whole old run folders: it would rewrite sha256sums, dmesg addresses and the private qmi-ids.txt. A CI job for modem-up-selftest.sh with lab-tools checked out at an unpinned main: the lane's choice, named in the research.
+
+About
+: modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-gadget-up-waits-for-the-host-s"></a>
+### walleye-builder: gadget-up waits for the host's address
+
+Entry date
+: 2026-12-23
+
+Done
+: tests/host/gadget-up.sh waits, bounded (GADGET_ADDR_WAIT, default 20 s), until the host's route to the phone goes through the gadget's own interface (its address and link route are there) before ping and telnet, and names the host address at the bound; a Rust test on a stand-in host built from run 43's journal lines and the host's own route answers, seen failing first (research gadget-up-host-address). Reviewed by the programmer subagent. Item done on its host proof.
+
+Considered
+: Moving gadget-up whole into the Rust steps (left: its next change of substance); any IPv4 address on the interface as the sign (the first build; NetworkManager lays the route after the address, and a link-local address would pass).
+
+Rejected
+: A fixed sleep before the ping: it guesses the lease time, 0.3 s in run 42 and 2.2 s in run 43. A retry of the ping alone: its stop would still name the phone, not the host's side. ip route get with oif: the kernel answers on-link for an interface with no address (measured on a veth).
+
+About
+: walleye-bootimage

@@ -20641,13 +20641,16 @@ Rank
 ### Read, changing nothing: /chosen/radio and the SIM state on stock Android, then on a modem run the operating mode twice, bands, slots and /chosen/radio under our kernel
 
 Status
-: open
+: in-progress
 
 Note
-: Decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio. Stock side over adb, read only, no Linux boot: the files under /proc/device-tree/chosen/radio (or /sys/firmware/devicetree/base/chosen/radio), getprop gsm.sim.state and gsm.version.baseband. Outcomes: (a) ours has the properties with stock's values -> build walleye-modem-htc-radio-smem from them; (b) ours lacks them, stock has them -> the same build, carrying stock's read values, the gap named; (c) stock refuses the read -> ours alone decides, and the stock side is not known yet; (d) the mode is no longer factory-test at the last read, or the bands are not zero -> the early read was too soon: drop the SMEM lead, go on to the no-SIM proofs (system info, a scan).
+: RUN 43 (2026-12-23, research modem-run-43-stock-radio): the stock side is read - /chosen/radio exists on stock (run mode 0, pid 0x1bc, rom_ver 1.02.0.100, sku_id in the material), SIM ABSENT - so (c) is out. Our side not read: the run stopped at check 13, gadget-up pinging before the host had its lease (2.2 s late); nothing judged, the go below is used by run 43. Left: one modem run under a new go. | Decision 2026-12-23-walleye-modem-read-mode-and-chosen-radio. Stock side over adb, read only, no Linux boot: the files under /proc/device-tree/chosen/radio (or /sys/firmware/devicetree/base/chosen/radio), getprop gsm.sim.state and gsm.version.baseband. Outcomes: (a) ours has the properties with stock's values -> build walleye-modem-htc-radio-smem from them; (b) ours lacks them, stock has them -> the same build, carrying stock's read values, the gap named; (c) stock refuses the read -> ours alone decides, and the stock side is not known yet; (d) the mode is no longer factory-test at the last read, or the bands are not zero -> the early read was too soon: drop the SMEM lead, go on to the no-SIM proofs (system info, a scan). Go (walleye coordinator 2026-12-23, after #2037, research modem-mode-reads-built): the stock side first, over adb on the phone's own Android (slot b, as it is now), read only: no setprop, no reboot into anything but our RAM image, nothing written. Then one modem run of image [images.modem-defconfig] sha256 f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d (not rebuilt by #2037; the keeper refuses any other image), fastboot boot from RAM only, bin/attended run modem-boot-on-the-pixel-2 as #2037 left it (28 steps). Instrument: modem-up's modem-operating-mode check, failing on run 42's factory-test read (tests/host/modem-up-selftest.sh on a cut of it), the known case. Outcomes (a)-(d) as above; also (e) the image does not boot or the way back does not reach Android: stop, nothing judged. Judged by the first boot only. Identifiers (ICCID, IMEI, ids) stay in the run's material folder, never in git or a record - ModemManager's debug log prints the ICCID as a digit array that redact_ids does not mask yet (item walleye-modem-redacts-iccid-digit-arrays).
+
+Waits
+: the walleye coordinator: a go for a second modem run, and gadget-up waiting for the host's address first (research modem-run-43-stock-radio)
 
 Blocked by
-: walleye-modem-mode-reads-built
+: walleye-gadget-up-waits-for-the-host-address
 
 About
 : modem-calls
@@ -20691,3 +20694,128 @@ Proof
 
 Rank
 : 10
+
+
+<a id="walleye-tables-toml-not-own"></a>
+### idealkb.toml no longer lists tables.toml under own, so ikb follow lays idealkb's part of it and ikb compose works in this base
+
+Status
+: open
+
+Note
+: From the Top Coordinator 2026-12-23, relaying b-ikb's finding: ikb compose fails here ('SELECT page, query, param FROM composed_pages', no such column) because idealkb.toml's own lists tables.toml, so follow lays none of idealkb's part of that file and the base lacks composed_pages, turns and hardware as idealkb declares them (their records are laid). ikb 0.12.3 (ideal-knowledge-base #186) names this by itself. Fix: take tables.toml out of own (and its [why] line); this base's lines outside the idealkb markers stay, compared first with idealkb's backlog fields (records/backlog.sql is the other own file, a candidate to drop: backlog tables-own-drift). Not blocking: the author's turns are recorded and read here (tad q row reads turn 2026-12-22-233513).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: ikb compose runs in google-walleye-lab; ikb follow lays idealkb's part of tables.toml; tad q next, phone-queue and the turns read as before; the base's own lines outside the markers kept
+
+Rank
+: 11
+
+
+<a id="walleye-modem-redacts-iccid-digit-arrays"></a>
+### The modem run's redaction masks the ICCID in ModemManager's digit-array form (iccid = '{ [0] = ...'), and any fixture cut from its logs leaves those lines out
+
+Status
+: done
+
+Note
+: Done 2026-12-23 (research modem-iccid-arrays-read): redact_ids masks every iccid = '{ ...}' array whole (a cut line to its end), failing first on the shown form; a test refuses a phone-text fixture holding such an array. Read first: no run folder holds an ICCID digit - libqmi prints each byte as '###' - so nothing was masked in place (0 lines in each of the 22 folders; the four files with the hidden form are named in the research). modem-up-selftest.sh is no CI job because CI has no lab-tools clone for lib.sh (four more selftests the same); it runs on the lab host. Open beside it: a plain 19-20 digit ICCID or 32 digit EID is outside the 14-to-16 rule.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a host test: redact_ids on a line of that digit-array form leaves no digit of it; the selftest fixtures carry no such line; run 42's two files masked in place or their lines named as kept private
+
+Rank
+: 9
+
+
+<a id="walleye-gadget-up-waits-for-the-host-address"></a>
+### tests/host/gadget-up.sh pings the phone only once the host's own address on the gadget link is set, bounded, instead of as soon as the gadget enumerates
+
+Status
+: done
+
+Note
+: Done 2026-12-23 (builder, research gadget-up-host-address): gadget-up.sh waits up to 20 s (GADGET_ADDR_WAIT) until the host's route to the phone goes through the gadget's own interface, then pings; at the bound it names the host address. Proof: procedures/steps/tests/gadget_up_waits_for_the_host_address.rs (a route two rounds late passes, one that never comes stops at the bound, no interface is named), the crate's step tests pass. On the real link it shows at check 13 of the keeper's next modem run. Next change of substance to the script moves it into the Rust steps.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a host test: gadget-up on a link whose host address comes 3 s after enumeration passes; on one whose address never comes it stops at its bound naming the host address, not the ping; the procedures' step tests pass
+
+Rank
+: 8
+
+
+<a id="walleye-redaction-masks-plain-iccid-and-eid"></a>
+### redact_ids masks a plain ICCID (19-20 digits) and an EID (32 digits) as well as the 14-16 digit rule, without masking band masks
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-23 (#2043, research modem-iccid-arrays-read): no run folder held an ICCID digit (libqmi printed '###'), but a plain 19-20 digit ICCID or a 32 digit EID is outside today's 14-to-16 rule, which stays narrow because band masks are numbers of that length. Before any run with a SIM or a read of the embedded one: name the forms by the field they follow (ICCID, EID, IMSI keys in qmicli and ModemManager output), not by length alone.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a host test: lines with a plain 19 and 20 digit ICCID and a 32 digit EID after their field names are masked; a band-mask line of the same length is not
+
+Rank
+: 10
+
+
+<a id="walleye-host-selftests-in-ci"></a>
+### CI checks lab-tools out, so modem-up-selftest.sh and the four other selftests that need its lib.sh run as jobs, or each says why not
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-23 (#2037, #2043): tests/host/modem-up-selftest.sh and four more selftests need lab-tools' lib.sh and are no CI job; they ran only by hand. Check out lab-tools at the pinned version in CI (as the land check does) and add each as a job.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: the five selftests are CI jobs and pass on main; a broken fixture fails its job
+
+Rank
+: 12
