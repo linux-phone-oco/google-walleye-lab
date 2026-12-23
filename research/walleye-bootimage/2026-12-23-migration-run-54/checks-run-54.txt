@@ -1,0 +1,42 @@
+fail bluetooth/bt-controller :: 
+fail camera-front/image-sensor :: image sensors bound: 0
+fail camera-rear/image-sensor :: image sensors bound: 0
+fail haptics/vibrator :: no force-feedback input device
+fail kernel/root-has-room :: / is % full
+fail nfc/nfc-device :: no NFC device
+fail sensors/motion-and-light :: IIO sensors: 0 (voltage meters not counted); through iio-sensor-proxy: none
+fail sensors/proximity-reads :: no proximity sensor exposed (iio-sensor-proxy has none)
+fail usb-otg/usb-role :: no USB role switch
+fail wifi/wifi-interface :: interface none
+pass battery/charger-online :: pmi8998-charger: type USB, online 1 (a cable is in)
+pass deep-sleep/awake-service-active :: lpoco-awake: active
+pass deep-sleep/awake-wakelock-held :: wake lock lpoco-awake in /sys/power/wake_lock: lpoco-awake
+pass display-panel/backlight :: brightness 255
+pass display-panel/console-readable :: a row of tty1 is 2.7 mm tall (40 rows on 110 mm of 62x110 mm; at least 2.2 mm wanted)
+pass display-panel/panel-connected :: panel: connected
+pass fingerprint/reader-exposed :: fingerprint reader devices: 1
+pass kernel/boot-warnings :: 0 warnings, all known
+pass kernel/composed-base :: kernel int/walleye/proven/v7.3/4; parts: console/readable core health/awake health/suite lab/health lab/usb-access ufs; brought up now: ufs
+pass kernel/kernel-from-proven-list :: release 7.3.0-proven-4 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)
+pass kernel/no-failed-units :: no unit failed but the known: none
+pass kernel/no-oops :: 0 oops, BUG or panic lines this boot
+pass kernel/no-processor-crashes :: no signal processor crashed this boot
+pass kernel/root-writable :: writing a file under /var
+pass lab-pieces/piece-file:/usr/lib/lpoco-health/device/base/charger-online.sh :: /usr/lib/lpoco-health/device/base/charger-online.sh 7bd59c2405bbcf9e01b73a5495409c0078b638a8
+pass lab-pieces/piece-file:/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh :: /usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh 126f046d363d46737bc4dd7cb1c5be9a2a273d70
+pass lab-pieces/piece-file:/usr/lib/lpoco-health/device/base/touch-axes.sh :: /usr/lib/lpoco-health/device/base/touch-axes.sh 1949f8ad1baf324880624cbd49566cdcbb1a0e48
+pass lab-pieces/piece-package-lpoco-health :: lpoco-health 0.60.5-r0
+pass storage-ufs/ufs-sustained-read :: steps in /tmp/ramp.log
+pass touchscreen/touch-device :: "Synaptics S3708AR"
+pass touch/touch-axes :: EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)
+skip audio-headphone/jack-detector :: the manifest says this phone has no jack
+skip audio-speaker/default-output :: no graphical session: the base alone
+skip audio-speaker/sound-card :: the manifest names no sound card
+skip bluetooth/bt-powered :: no bluetoothctl
+skip deep-sleep/soc-sleeps :: the SoC's own sleep counters cannot be read (no qcom_stats cxsd or aosd); suspends this boot: 0
+skip deep-sleep/suspend-irq-quiet :: not measured: no threshold in the manifest ([health] suspend_irq_max), and none is guessed
+skip kernel/remoteprocs :: the manifest names no signal processors
+skip kernel/root-fills-its-partition :: the partition under / () could not be measured
+skip modem-data/mobile-data :: no ModemManager
+skip modem-data/modem-seen :: no ModemManager on the phone
+skip test-layer/test-layer-quiet :: which layer the phone booted is not known yet (running: no shell seen)
