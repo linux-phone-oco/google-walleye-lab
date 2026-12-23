@@ -1,0 +1,1 @@
+outcome (a): both sets accepted, the mode reads online; the mode read after low-power: low-power, after online: online, at the last read: online; the mode is not set back: the way back's restart resets it (the modem's firmware ends with the phone's restart, its storage in this boot is the ramdisk's copies, and Android sets its radio itself)

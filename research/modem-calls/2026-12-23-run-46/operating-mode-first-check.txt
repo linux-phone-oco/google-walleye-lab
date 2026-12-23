@@ -1,0 +1,1 @@
+fail modem-operating-mode modem-data DMS operating mode: shutting-down (qmicli's answer); wanted online or low-power
