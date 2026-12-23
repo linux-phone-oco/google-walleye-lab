@@ -20741,7 +20741,7 @@ Status
 : open
 
 Note
-: Build half done 2026-12-22 (#2020): charger-online.sh enters the root through parts/lab/health.toml, host tests pass. Phone half waits (decision 2026-12-23-walleye-charger-root-waits-for-its-pins): a root with only the check cannot be packed while Alpine has dropped the pinned busybox r32, apk-tools 3.0.12 and mdev-conf r1; docs item osfact-keeps-a-root-s-pinned-apks (lab-tools) is the way. Then one keeper root run reads charger-online. Unblocked 2026-12-23: osfact 0.48.0 is walleye's pin (#2045) and packs from kept packages; b-of-it packed the proven root 8b06d486 byte-equal from ~/lab-material/walleye/kept-packages/8b06d486/ (its build tools in tools/ there). Next, build: pack proven-4-lease's root with only the charger-online part added, its pins kept, from that folder, into a fresh output folder (a second pack into the same folder is refused unless its pins name exactly those files); the package list equals 8b06d486's but for the part; then a keeper root run, with its own go. Order (the Top): after the modem mode read on the phone, unless the host is idle earlier.
+: Build half done 2026-12-22 (#2020): charger-online.sh enters the root through parts/lab/health.toml. Packed as one change 2026-12-23 (walleye-builder, research charger-root-kept): osfact 0.48.0 from the kept packages of 8b06d486, pins kept: rootfs.img 50fa1f0aadeca3a0b4e105be5917e2765cded6fa7d44304961f4526567d5ffb6 in ~/Projects/walleye-build/proven-4-lease/pack-charger-kept (twice equal; boot.img proven-4-lease's own 9cc8c10a; the 72 packages equal 8b06d486's, diff empty; the root differs by charger-online.sh added and health.env's PIECE_FILES naming it). tests/host/charger-selftest.sh passes; the proof's charger-online-selftest.sh is no file of the lab - the coordinator says which test is meant. Next, phone: one keeper root run of this root (the step-2 path: a slot write and set_active), with its own go; its health csv has a charger-online line, pass or a named fail.
 
 About
 : walleye-bootimage
@@ -20750,7 +20750,7 @@ Opened
 : 2026-12-20
 
 Needs
-: build
+: phone
 
 Proof
 : host: the root built for the newest proven image lists charger-online.sh and charger-online-selftest.sh passes; phone: a keeper root run's health csv has a charger-online line, pass or a named fail
@@ -20876,7 +20876,7 @@ Status
 : open
 
 Note
-: Agreed with orchestration 2026-12-23. At walleye's next image that is rebuilt anyway, not a rebuild of its own: the init's line gains --lease /run/walleye/lease, --watchdog DEVICE and --watchdog-driver qcom_wdt (LEASE_PETTER_* env), none of which has a default in the shared petter. Before the line changes, read on the phone which /dev/watchdogN's sysfs names the driver qcom_wdt (the SoC watchdog, qcom,kpss-wdt at /soc@0/watchdog@17817000; /dev/watchdog may be the PMIC's, and opening that arms it): lease-petter refuses a watchdog whose sysfs names no driver (orchestration's decision; build/initramfs-mainline/init-wdt1:31-40 read such a one by its '.watchdog' link). The petter's phone proof today: run 36 (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Then remove tools/walleye-petter, tools/walleye-reboot and their build scripts, with Takes-out lines.
+: Agreed with orchestration 2026-12-23. At walleye's next image that is rebuilt anyway, not a rebuild of its own: the init's line gains --lease /run/walleye/lease, --watchdog DEVICE and --watchdog-driver qcom_wdt (LEASE_PETTER_* env), none of which has a default in the shared petter. Before the line changes, read on the phone which /dev/watchdogN's sysfs names the driver qcom_wdt (the SoC watchdog, qcom,kpss-wdt at /soc@0/watchdog@17817000; /dev/watchdog may be the PMIC's, and opening that arms it): lease-petter refuses a watchdog whose sysfs names no driver (orchestration's decision; build/initramfs-mainline/init-wdt1:31-40 read such a one by its '.watchdog' link). The petter's phone proof today: run 36 (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Then remove tools/walleye-petter, tools/walleye-reboot and their build scripts, with Takes-out lines. One difference from walleye-petter (orchestration 2026-12-23): when lpoco-lease-petter holds no watchdog (driver mismatch, no driver link, no device) it reads no lease, and the boot ends at --window even while the host renews; walleye-petter would let a renewing host hold such an unguarded boot to --hard-limit. With walleye's correct line (--watchdog-driver qcom_wdt on the right device) nothing changes; so a lease run that ends at the window while the host renews means the watchdog line is wrong, and is read as that.
 
 Waits
 : lab-tools' release of lpoco-lease-petter and restart2 (docs items lease-petter-shared, reboot-to-a-word-shared)

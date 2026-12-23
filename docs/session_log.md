@@ -15382,3 +15382,24 @@ Rejected
 
 About
 : modem-calls
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-charger-root-packed-with-its"></a>
+### walleye-builder: the charger root packed with its pins kept
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-charger-online-on-the-proven-root, placed by the lane coordinator: proven-4-lease's root packed on osfact 0.48.0 from ~/lab-material/walleye/kept-packages/8b06d486 with only the charger-online part added - rootfs 50fa1f0a, twice equal, package list equal to 8b06d486's, the root differing by two files (research charger-root-kept). Queued for the phone; nothing run on it.
+
+Considered
+: Packing into the earlier pack-charger folder.
+
+Rejected
+: pack-charger holds the unpinned root 8be70f14 of 2026-12-22: a fresh folder was asked, and osfact refuses a second pack into a folder whose pins name other files.
+
+About
+: walleye-bootimage

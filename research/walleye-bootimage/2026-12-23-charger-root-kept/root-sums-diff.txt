@@ -1,0 +1,6 @@
+120c120
+< 182811fff3485961e372fff6f461cc9f123bb80c35102c1ba835492949aa5828  ./etc/lpoco-health/health.env
+---
+> ebc02d48064872e4f63534f2c2f20c1931f9b535cc5eea6fa78766e60ed867d8  ./etc/lpoco-health/health.env
+432a433
+> ed91142c03eb21dc20ed7f41a98db9d790f7c8d31d3ba76f834ba5b06903ae90  ./usr/lib/lpoco-health/device/base/charger-online.sh

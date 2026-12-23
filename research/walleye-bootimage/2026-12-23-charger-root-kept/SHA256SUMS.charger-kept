@@ -1,0 +1,5 @@
+9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383  pack-charger-kept/boot.img
+50fa1f0aadeca3a0b4e105be5917e2765cded6fa7d44304961f4526567d5ffb6  pack-charger-kept/rootfs.img
+1ef88a63eedc9d8862e664525c7cb933877deac389a90385927b0c25908e3585  pack-charger-kept/root.tar.gz
+98bde683f4de90f0d97e0fa6bcfecfc63ef76d9ff68751ae63a9dffc1d838e39  pack-charger-kept/packages
+e677d1c6b89fb68f1293ecd799ab25310e1072a11ecbfc4121843777302ef4ef  pack-charger-kept/install-steps.toml

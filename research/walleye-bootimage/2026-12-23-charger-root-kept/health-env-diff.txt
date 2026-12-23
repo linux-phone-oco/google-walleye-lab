@@ -1,0 +1,4 @@
+20c20
+< PIECE_FILES='/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh /usr/lib/lpoco-health/device/base/touch-axes.sh'
+---
+> PIECE_FILES='/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh /usr/lib/lpoco-health/device/base/touch-axes.sh /usr/lib/lpoco-health/device/base/charger-online.sh'
