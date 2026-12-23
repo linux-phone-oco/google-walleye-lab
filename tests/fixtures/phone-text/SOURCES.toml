@@ -6,12 +6,6 @@
 [scripts."banner-z6-try1.cap"]
 source = "file:research/walleye-first-fastboot-boot/2026-11-19-z6-try1/banner.cap"
 
-[scripts."banner-loop-z6-try1.cap"]
-source = "file:research/walleye-first-fastboot-boot/2026-11-19-z6-try1/banner.cap"
-
-[scripts."banner-shell-z5b-try2.cap"]
-source = "file:research/walleye-first-fastboot-boot/2026-11-18-z5b-try2/banner.cap"
-
 [scripts."dmesg-clean-z7-try1-dmesg.cap"]
 source = "file:research/walleye-first-fastboot-boot/2026-11-19-z7-try1/read/dmesg.txt"
 

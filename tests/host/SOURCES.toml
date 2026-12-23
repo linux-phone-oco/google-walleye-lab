@@ -12,24 +12,6 @@ source = "research:walleye-smmu-timeout-gpucc-module"
 [scripts."audio-adsp-q6-builds.sh"]
 source = "research:walleye-audio-haptics-porthole-has-it"
 
-[scripts."banner-check.sh"]
-source = "research:walleye-banner-built"
-
-[scripts."banner-selftest.sh"]
-source = "file:tests/fixtures/phone-text/banner-z6-try1.cap"
-
-[scripts."banner-loop-check.sh"]
-source = "research:walleye-z6-built"
-
-[scripts."banner-loop-selftest.sh"]
-source = "file:tests/fixtures/phone-text/banner-loop-z6-try1.cap"
-
-[scripts."banner-shell-check.sh"]
-source = "research:walleye-z5-built"
-
-[scripts."banner-shell-selftest.sh"]
-source = "file:tests/fixtures/phone-text/banner-shell-z5b-try2.cap"
-
 [scripts."battery-ok.sh"]
 unsourced = "the battery voltage floor has no research row naming where it came from"
 
@@ -44,9 +26,6 @@ source = "file:tests/fixtures/phone-text/partition-table-android-b-2026-11-25.ca
 
 [scripts."bootchain-readback.sh"]
 source = "research:walleye-install-slot-readback-done-twice-same-bytes"
-
-[scripts."c5-loader-selftest.sh"]
-source = "research:walleye-c5-built"
 
 [scripts."charger-check.sh"]
 source = "file:tests/fixtures/phone-text/power-supply-facts-ufs-root-20261125-043720.cap"
@@ -129,9 +108,6 @@ source = "research:walleye-land-check-rebuilds-touched-images"
 [scripts."kernel-build.sh"]
 source = "research:walleye-kernel-build-declared-reproduces-itself"
 
-[scripts."mainline-acm-up.sh"]
-source = "research:walleye-pk5l-tried"
-
 [scripts."mainline-light-up.sh"]
 source = "research:walleye-pk1-pk2-built"
 
@@ -140,9 +116,6 @@ source = "research:2026-11-18-walleye-first-mainline-shell-map"
 
 [scripts."mainline-shell-selftest.sh"]
 unsourced = "a fake phone on a pty stands for the real one"
-
-[scripts."massstorage-read.sh"]
-source = "research:2026-11-17-walleye-m1-window-read"
 
 [scripts."ml3-ramoops-read.sh"]
 unsourced = "its claim, that pstore survives a hard reset, is not supported by walleye-pstore-warm-reset-how-it-stands and walleye-ml3-pstore-empty (stop: walleye-stop-pstore-reads-runs-4-and-7-three-answers)"
@@ -219,12 +192,6 @@ unsourced = "its claim, that pstore survives a reset, is not supported by walley
 [scripts."pstore-t3-read.sh"]
 unsourced = "its claim, that pstore survives a watchdog bite, is not supported by walleye-pstore-warm-reset-how-it-stands (stop: walleye-stop-pstore-reads-runs-4-and-7-three-answers)"
 
-[scripts."restart-check.sh"]
-source = "research:walleye-c3-hang-how-it-stands"
-
-[scripts."restart-selftest.sh"]
-source = "research:walleye-c3-hang-how-it-stands"
-
 [scripts."slot-readback-check.sh"]
 source = "research:walleye-install-slot-readback-done-twice-same-bytes"
 
@@ -267,35 +234,8 @@ source = "research:walleye-ufs-on-by-accident"
 [scripts."ufs-off-inventory.sh"]
 source = "research:walleye-ufs-on-by-accident"
 
-[scripts."vendor-facts-poll-selftest-vf4.sh"]
-source = "research:walleye-vf4-built"
-
-[scripts."vendor-facts-poll-selftest.sh"]
-source = "research:walleye-vf3-built"
-
-[scripts."vendor-facts-poll.sh"]
-source = "research:walleye-vf3-built"
-
-[scripts."vendor-facts-read.sh"]
-source = "research:walleye-vf2-built"
-
-[scripts."vendor-facts-selftest.sh"]
-source = "research:walleye-vf2-built"
-
 [scripts."walleye-reboot-restart2.sh"]
 source = "research:walleye-reboot-reason-bootloader-read-finding"
-
-[scripts."window-payload-read.sh"]
-source = "research:walleye-vfx-built"
-
-[scripts."window-payload-selftest.sh"]
-source = "research:walleye-vfx-built"
-
-[scripts."z5-console-selftest.sh"]
-source = "research:walleye-z5-built"
-
-[scripts."z6-loop-selftest.sh"]
-source = "research:walleye-z6-built"
 
 
 [scripts."no-bare-lpoco-attended.sh"]

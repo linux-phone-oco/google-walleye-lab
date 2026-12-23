@@ -5,13 +5,13 @@
 {"step":"control-image-boots","status":"done","proof":"fastboot-boot-control","run":"walleye-try-s0-control-healthy-state","topic":null,"proven_on":"control","notes":null,"updated":"2026-11-18"}
 {"step":"boot-image-packs","status":"done","proof":"build/check-bootimg.sh","run":"walleye-bootimage","topic":null,"proven_on":"pk3/y2","notes":null,"updated":"2026-11-18"}
 {"step":"initramfs-gadget-emulated","status":"done","proof":"build/build-initramfs.sh","run":"walleye-initramfs-usb-gadget","topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
-{"step":"stock-kernel-runs-our-init","status":"done","proof":"tests/host/massstorage-read.sh","run":"2026-11-17-walleye-m1-window-read","topic":null,"proven_on":"m1","notes":null,"updated":"2026-11-18"}
+{"step":"stock-kernel-runs-our-init","status":"done","proof":"massstorage-window-read","run":"2026-11-17-walleye-m1-window-read","topic":null,"proven_on":"m1","notes":null,"updated":"2026-11-18"}
 {"step":"crash-window","status":"partial","proof":"tests/host/pstore-t1-read.sh","run":"walleye-pstore-warm-reset-how-it-stands","topic":null,"proven_on":null,"notes":"mass_storage window read on the vendor kernel (m1); pstore empty after every mainline try, so a mainline crash is not yet seen","updated":"2026-11-18"}
 {"step":"kernel-builds","status":"done","proof":"dtb-builds-with-ids","run":"walleye-kernel-dts","topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"reference-kernel-boots","status":"done","proof":"reference-alive","run":"walleye-pk-bisect-returns","topic":null,"proven_on":"pk3/pk5","notes":null,"updated":"2026-11-18"}
 {"step":"first-dmesg-mapped","status":"done","proof":"dmesg-map","run":"walleye-z6-dmesg-mapped","topic":null,"proven_on":"z6","notes":null,"updated":"2026-11-18"}
 {"step":"uart-console","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":"waits the cable: walleye-get-uart-setup","updated":"2026-11-18"}
-{"step":"banner-on-console","status":"done","proof":"tests/host/banner-check.sh","run":"walleye-banner2-tried","topic":null,"proven_on":"banner2","notes":null,"updated":"2026-11-18"}
+{"step":"banner-on-console","status":"done","proof":"banner-seen","run":"walleye-banner2-tried","topic":null,"proven_on":"banner2","notes":null,"updated":"2026-11-18"}
 {"step":"firmware-reachable","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"pd-mapper-before-remoteproc","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"camera-bus-bound","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
