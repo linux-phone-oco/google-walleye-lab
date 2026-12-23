@@ -10,7 +10,7 @@
 //! | waits for the phone | `[boot] device_wait`, `back_wait` |
 //! | the battery floor | `[health] battery_floor_mv` (tests/host/battery-ok.sh reads it too) |
 //! | the images | `[images] dir`, `[images.z21]`, `[images.wdt1-a]` (`path`, `sha256`) |
-//! | the touch try's values | `[procedures.touch-events-on-z21] window`, `min_window` |
+//! | the touch count try's values | no table of `device.toml` since item walleye-lab-cleanup took the touch count on z21 out (its procedure and table): `Try::Touch` is read only from [`Settings::stand_in`], as the general stand-in of the tests of `touch` (which stays for the guided test), `lab`, `reboot_twice`, `transport` and this module; item walleye-steps-shed-the-display-looks takes it out |
 //! | the guided touch test's values | `[procedures.touch-guided-on-the-pixel-2]` `image`, `window`, `min_window`, `start_timeout`, `step_timeout`, `panel_max_x`, `panel_max_y` |
 //! | the PMIC try's values | `[procedures.pmic-watchdog-v1-on-the-pixel-2] stay`, `bite_wait` |
 //! | the PON control read's values | `[procedures.pon-control-read-on-the-pixel-2] off_wait`, `hold_wait` (image `[images.pon-read]`) |
@@ -22,18 +22,16 @@
 //! | the install write's values | no table of `device.toml` since item walleye-lab-cleanup took the two install stage 1 procedures out (their tables and image `alpine-rootfs`): `Try::Install` is read only from [`Settings::stand_in`], by the tests of `install`, which stays for the slot reads `flash_boot`, `rootfs_boot` and `transport` import; item walleye-steps-shed-the-stage-2-kinds takes it out |
 //! | the root boot's, the rw write's, the WDT0 read's and install stage 2's values | no table of `device.toml` since item walleye-lab-cleanup took the lab's own stage-2 root out (its images, procedures and tables): `Try::RootfsBoot`, `RwWrite` and `FlashBoot` are read only from [`Settings::stand_in`], by the tests of the steps the way back still uses (`rootfs_boot`, `flash_boot`, `android`, `reboot_tool`); item walleye-steps-shed-the-stage-2-kinds takes them out |
 //! | the Alpine-in-RAM login try's values | `[procedures.alpine-login-on-the-glass-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `modules`, `identity`, `ssh_user`, `ssh_port` |
-//! | the display delay bisect's values | `[images.b-d5]` ... `[images.b-d50]` (or the images `image_prefix` names: `b-s` and delays 5 give `[images.b-s5]`) (`path`, `sha256`), `[procedures.display-delay-bisect-on-the-pixel-2] delays`, `image_prefix`, `modules` |
+//! | the display delay bisect's values | no table of `device.toml` since item walleye-lab-cleanup took the delay bisect out (its procedure, table and images but `b-d5`): `Try::DisplayDelay` is read only from [`Settings::stand_in`] and the tests' own keys, by the tests of `display_delay`, which stays for what `display_smmu` and `ramroot` import; item walleye-steps-shed-the-display-looks takes it out |
 
 use lpoco_attended::prelude::{dev, proc};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// The procedure names of the tries: the entry files and the `[procedures.NAME]` tables agree on them.
-pub const TOUCH_PROCEDURE: &str = "touch events on z21";
 pub const TOUCH_GUIDED_PROCEDURE: &str = "touch guided on the Pixel 2";
 pub const PMIC_PROCEDURE: &str = "PMIC watchdog v1 on the Pixel 2";
 pub const UFS_PROCEDURE: &str = "UFS matched image on the Pixel 2";
-pub const DISPLAY_DELAY_PROCEDURE: &str = "display delay bisect on the Pixel 2";
 pub const DISPLAY_SMMU_PROCEDURE: &str = "display smmu on on the Pixel 2";
 pub const OSFACT_DISPLAY_NFC_PROCEDURE: &str = "osfact display nfc on the Pixel 2";
 /// The osfact image's init restarts the phone by itself about 180 s after it booted (build/initramfs-osfact-display/init: 90 pets of 2 s, then reboot -f).
@@ -240,35 +238,16 @@ pub struct Settings {
 }
 
 impl Settings {
-    /// The touch try's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_touch(image: Option<String>) -> Settings {
-        Settings::read_linked(
-            Try::Touch,
-            &|k| dev(k).to_string(),
-            &|k| match (k, &image) {
-                ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared z21
-                _ => proc(k).to_string(),
-            },
-        )
-    }
-
-    /// The guided touch test's settings: the touch try's, and the time for each ask and the glass (call after `procedure(...)`).
+    /// The guided touch test's settings: the image, the reader's window, the time for each ask and the glass (call after `procedure(...)`).
     pub fn for_touch_guided(image: Option<String>) -> Settings {
         Settings::read_linked(
             Try::TouchGuided,
             &|k| dev(k).to_string(),
             &|k| match (k, &image) {
-                ("image", Some(name)) => name.clone(),
+                ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
                 _ => proc(k).to_string(),
             },
         )
-    }
-
-    /// The display delay bisect's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_display_delay() -> Settings {
-        Settings::read_linked(Try::DisplayDelay, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
     }
 
     /// The SMMU-on display try's settings, read from the device's `device.toml` (call after `procedure(...)`).
@@ -1155,16 +1134,23 @@ mod tests {
         assert_eq!((b.hold, b.module_pause), (60, 0));
     }
 
-    /// The defconfig image's init loads 15 display modules (its ramdisk's list; run 1 said "15 modules ok" and check 10 stopped against 12): the procedure's table says 15 for it,
+    /// The manifest as it was while image display-panel-series-defconfig had a row (out of device.toml since item walleye-lab-cleanup).
+    const PAST_MANIFEST: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/device-toml/at-463f383b.device.toml"
+    );
+
+    /// The defconfig image's init loads 15 display modules (its ramdisk's list; run 1 said "15 modules ok" and check 10 stopped against 12): the past manifest's procedure table says 15 for it,
     /// says nothing for the panel-series image, which keeps the procedure's 12.
     #[test]
     fn an_image_may_say_its_own_module_count_and_the_procedures_stays_the_default() {
+        let past = std::fs::read_to_string(PAST_MANIFEST).unwrap();
+        let of = |image: &str| image_modules(&past, DISPLAY_SMMU_PROCEDURE, image);
+        assert_eq!(of("display-panel-series-defconfig"), Ok(Some(15)));
+        assert_eq!(of("display-panel-series"), Ok(None));
         let text =
             std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
                 .unwrap();
-        let of = |image: &str| image_modules(&text, DISPLAY_SMMU_PROCEDURE, image);
-        assert_eq!(of("display-panel-series-defconfig"), Ok(Some(15)));
-        assert_eq!(of("display-panel-series"), Ok(None));
         let raw: toml::Value = text.parse().unwrap();
         let own = &raw["procedures"]["display-smmu-on-on-the-pixel-2"];
         assert_eq!(own["modules"].as_integer(), Some(12));
@@ -1174,11 +1160,12 @@ mod tests {
     /// The wiring: the count the try checks is the image's own when it has one (also for an image WALLEYE_BOOT_IMAGE names), else the procedure's; and every `modules_of_*` key names a declared image (a typo would leave 12).
     #[test]
     fn the_try_checks_the_images_count_and_every_modules_of_key_names_an_image() {
+        let past = std::fs::read_to_string(PAST_MANIFEST).unwrap();
+        assert_eq!(modules_for(&past, "display-panel-series-defconfig", 12), 15);
+        assert_eq!(modules_for(&past, "display-panel-series", 12), 12);
         let text =
             std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
                 .unwrap();
-        assert_eq!(modules_for(&text, "display-panel-series-defconfig", 12), 15);
-        assert_eq!(modules_for(&text, "display-panel-series", 12), 12);
         let raw: toml::Value = text.parse().unwrap();
         for key in raw["procedures"]["display-smmu-on-on-the-pixel-2"]
             .as_table()
@@ -1225,7 +1212,6 @@ mod tests {
                 .unwrap_or_else(|| v.to_string())
         };
         for (which, table) in [
-            (Try::Touch, TOUCH_PROCEDURE),
             (Try::TouchGuided, TOUCH_GUIDED_PROCEDURE),
             (Try::Pmic, PMIC_PROCEDURE),
             (Try::PonControl, PON_CONTROL_PROCEDURE),
@@ -1233,7 +1219,6 @@ mod tests {
             (Try::ProvenHealth, PROVEN_HEALTH_PROCEDURE),
             (Try::SlotFallback, SLOT_FALLBACK_PROCEDURE),
             (Try::Ufs, UFS_PROCEDURE),
-            (Try::DisplayDelay, DISPLAY_DELAY_PROCEDURE),
             (Try::DisplaySmmu, DISPLAY_SMMU_PROCEDURE),
             (Try::OsfactDisplayNfc, OSFACT_DISPLAY_NFC_PROCEDURE),
             (Try::RebootTwice, REBOOT_TWICE_PROCEDURE),

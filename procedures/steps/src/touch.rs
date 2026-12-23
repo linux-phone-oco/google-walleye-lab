@@ -1,7 +1,9 @@
 //! The touch try's steps (item walleye-attend-program-touch): the touch reader open and showing EVENTS-READY BEFORE the author is
-//! asked, the window long enough for the swipe, the count. The boot of z21 and the way back are the library's groups
-//! (steps::phone_ready, steps::leave_known_good) in procedures/touch-events-on-z21.rs; each method here is one step of it and fails with
+//! asked, the window long enough for the touches, the count. The boot of the image and the way back are the library's groups
+//! (steps::phone_ready, steps::leave_known_good) in procedures/touch-guided-on-the-pixel-2.rs; each step of it is one method here and fails with
 //! what it saw, and the entry file's runner stops the run there. Nothing is written to the phone beyond /tmp.
+//! `reader_is_started`, the unguided reader of the touch count on z21, is run by this module's tests alone since item
+//! walleye-lab-cleanup took that procedure out.
 
 use crate::host;
 use crate::lab::Lab;
@@ -493,10 +495,10 @@ mod walkthrough {
     #[test]
     fn the_entry_takes_an_image_key_and_boots_the_name_it_resolved() {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../procedures/");
-        let real = std::fs::read_to_string(format!("{dir}touch-events-on-z21.rs")).unwrap();
+        let real = std::fs::read_to_string(format!("{dir}touch-guided-on-the-pixel-2.rs")).unwrap();
         for wanted in [
             "boot_image::override_from_process_env(\"z21\")",
-            "Settings::for_touch(image)",
+            "Settings::for_touch_guided(image)",
             "steps::phone_ready(&kernel)",
             "image_is_the_declared_one",
         ] {

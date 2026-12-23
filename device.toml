@@ -371,7 +371,7 @@ sha256 = "8d00ca7e86378418c2f9ac5beff37a927f3571504d95ecab0e436707d9420fe7"
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "b2","b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "b2","b-d5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "wdt1-a", "wdt1-b", "pon-read"]
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -446,24 +446,6 @@ control = "nfc"
 kernel = "3a81a3b6b7232d63bc1914ef161546372dbad7ca8ec718f35bc70086524287c0"   # Image.gz of the tag int/walleye/ufs-off-nfc/v7.3/1: defconfig + build/walleye.config
 dtb = "05299974897e224f46bee584e49936c787048c26f530f051315c3214cfd7fc24"      # the tag's board file under the wrapper, 126 stubs, clock_gcc real, mdss_dsi0 a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
 ramdisk = "6506c0a48ff054684ae9e963c5e7e9cbce02b3ad41f344e57c874b9d8858567b"  # the nfc image's files with the tag's five NFC modules, depmod files and modules.list (xz, net 43)
-
-# The touch image from the tag with NO part fragment (item walleye-touch-image, the touch part of walleye-parts-into-topics; research walleye-touch-image-built): the tag int/walleye/ufs-off-touch/v7.3/1 is the board, the watchdog and topic/walleye-touch
-# (the RMI4 node on blsp1_i2c5, its rails and pins, and defconfig's RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y). Its kernel is arm64 defconfig + build/walleye.config WITHOUT its three RMI4 =y lines (research/walleye-bootimage/2026-12-02-touch-image/walleye-without-rmi4.config:
-# the touch part retired 2026-12-03: build/walleye.config no longer has them and its config lines equal that file's; the old kernels pinned to its sha256 695954ce are held by that hash, the file as of lab commit 6b0f12a9), version 7.3.0-00013-g68069613c5c7; the grep of the built .config: RMI4_CORE=m, RMI4_I2C=m, QCOM_MDT_LOADER=y.
-# Dtb: the tag's board file under the wrapper (research/walleye-bootimage/2026-12-02-touch-image/: the PCIe deletion, tps61099 off, ramoops as stock lays it), 126 generated stubs, clock_gcc real, the QUP controller RENAMED i2c@c179000 -> qup@c179000 with the touchscreen on it
-# (tools/walleye-dtb-rename: dtc cannot rename, and /delete-node/ takes the child), mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi); no dt/ file is an input.
-# Ramdisk: the nfc image's files (init, busybox, walleye-nfc-up, udhcpd.conf) with the tag's two RMI4 modules (rmi_core, rmi_i2c), depmod files and /modules.list (xz, net 43; parents before children). Header, command line, size and AVB footer are the nfc image's.
-# Kernel, dtb and ramdisk are seeds (a rebuild of the kernel is not proved equal). NEVER BOOTED: NOT KNOWN YET (one keeper run reading touch events: a person's touch is the witness).
-[images.touch-defconfig]
-path = "images-touch-defconfig/boot-touch-defconfig.img"
-kernel_tag = "int/walleye/ufs-off-touch/v7.3/2"
-sha256 = "4176b4eb00f646922b386dfbac478c40fb3ae358f56c90b231233977db7a7466"   # tag /2: topic/walleye-touch rewritten with CONFIG_RMI4_F12=y (research walleye-touch-run-19-no-f12); was de62d24f on tag /1, run 19 saw no touch events
-
-[images.touch-defconfig.recipe]
-control = "nfc"
-kernel = "98d64b867ec7702ccbae8d2bcf36560ed70b06da88c7f2f88fdaffb88a38b726"   # Image.gz of the tag int/walleye/ufs-off-touch/v7.3/2: defconfig (its RMI4_CORE=m, RMI4_I2C=m, RMI4_F12=y) + build/walleye.config without its RMI4 =y lines (was b403d5eb on tag /1)
-dtb = "5f3ac41b2d749e11585fc0724bbe33260568b272d379d950a70d5c54f45354b5"      # the tag's board file under the wrapper, 126 stubs, clock_gcc real, qup@c179000 renamed, mdss_dsi0 a stub
-ramdisk = "310fe2051a2e83dac3a54a781f674a184b1ca4d9c3038aa0f443814c0e80e095"  # the nfc image's files with the tag's two RMI4 modules, depmod files and modules.list (xz, net 43)
 
 # The composed touch image (item walleye-touch-composed-image; decision 2026-12-01-walleye-touch-on-the-composed-base-guided-on-screen): the glass AND the touch panel in one kernel, in the osfact root that logs in on tty1.
 # Kernel: Image.gz of the tag int/walleye/ufs-off-display-touch/v7.3/1 (7.3.0-00023-g8a39de51296d; list ufs-off-display-touch: the board, the watchdog, the panel series, the MDSS reset, the identity topic, the touch topic with RMI4 F12), arm64 defconfig + build/walleye.config
@@ -668,11 +650,6 @@ control = "wdt1-a"
 ramdisk = "b252dda6b66d8b15fa5ca23e28297eea3d8026eb143a64dfcb89a0de9a4b32c4"
 
 # The values only one procedure uses (the procedure's name in lowercase words joined by -).
-[procedures.touch-events-on-z21]
-image = "z21"                         # the test image it boots ([images.NAME], listed in [kernels] test); WALLEYE_BOOT_IMAGE names another
-window = 120                        # seconds the touch reader stays open at most (the phone restarts by itself at 180 s of uptime: cut to what is left)
-min_window = 40                     # the shortest window worth asking the author for
-
 [procedures.touch-guided-on-the-pixel-2]
 image = "z21"                         # the test image it boots; WALLEYE_BOOT_IMAGE names another declared one (the composed base image once it is declared)
 window = 165                        # seconds the touch reader stays open at most (the phone restarts by itself at 180 s of uptime: cut to what is left); the first touch and five asks should fit
@@ -719,8 +696,9 @@ luns = 6             # the disks the card has (sda to sdf, as in try 1)
 ramp_mb = "64,256,1024"    # the ramp: each step is one bounded read of this many MiB, a RAM log line before it, the shell polled every second (decision 2026-11-23-walleye-ufs-silent-one-ramped-pinned-try)
 devfreq = "1da4000.ufshc"  # the UFS host's devfreq node: its clock is pinned at 50 MHz (userspace governor) before the first step and read back; absent, or not 50 MHz: the run stops before any load
 
-# The delay bisect (item walleye-display-delay-bisect-build): B2 whose init waits the number of seconds of uptime in its own /display-delay before it loads the
-# display modules (its script is retired, the images rebuild from their recipes: `lpoco bringup image ensure`; kernel, dtb, modules, header and size are B2's). One RAM boot per image; the signs are read from the kernel log.
+# B-d5 (item walleye-display-delay-bisect-build): B2 whose init waits the number of seconds of uptime in its own /display-delay before it loads the display modules
+# (its script is retired, it rebuilds from its recipe: `lpoco bringup image ensure`; kernel, dtb, modules, header and size are B2's). The control of B-r5; the delay bisect's procedure and its
+# other images went with item walleye-lab-cleanup (in git history; research walleye-display-delay-bisect-flips-at-25s).
 [images.b-d5]
 path = "images-display-delay/boot-b-d5.img"
 sha256 = "0c285abb05d5d001c58adc9f33d79654fd541e056bd68cbc2c5577f061099973"
@@ -729,49 +707,7 @@ sha256 = "0c285abb05d5d001c58adc9f33d79654fd541e056bd68cbc2c5577f061099973"
 control = "b2"
 ramdisk = "0b6e0a6bcb07a3216deca0c735c7ceafd794e7d72b5f6d0436261282f09dd8c5"   # B2 with the init that waits 5 s before the display modules; the rest is B2s
 
-[images.b-d15]
-path = "images-display-delay/boot-b-d15.img"
-sha256 = "d678b2d5a07dbc5796091e868d8c3fbd55d959f387912e83a96fa84b5f573e72"
-
-[images.b-d15.recipe]
-control = "b2"
-ramdisk = "ffa8e213e3bd2a11006583b4eed2a78d149e44b47d62e59f616a8c6596f45a4c"   # B2 with the init that waits 15 s before the display modules; the rest is B2s
-
-[images.b-d25]
-path = "images-display-delay/boot-b-d25.img"
-sha256 = "76976e0bb88ef0ad46f4639fc11de5f71e872480fa65c331d7a5da83ccc6f445"
-
-[images.b-d25.recipe]
-control = "b2"
-ramdisk = "0567e2dd60b3dedde9b8e8f48d5934971bccbaf2332915fc2752d8371c7580da"   # B2 with the init that waits 25 s before the display modules; the rest is B2s
-
-[images.b-d35]
-path = "images-display-delay/boot-b-d35.img"
-sha256 = "d10f607691aa8c8d892008878b5069a06692aef9a627cc6335798dc4e527cbfa"
-
-[images.b-d35.recipe]
-control = "b2"
-ramdisk = "8d912489c6f23787d8b1de53fde8c698616a2aeb23f62ee5970df9088f4533c0"   # B2 with the init that waits 35 s before the display modules; the rest is B2s
-
-[images.b-d50]
-path = "images-display-delay/boot-b-d50.img"
-sha256 = "f6ea1d15fd149ab886c086db4ef24fcd77e5a6517737aa22388fa161a62b88b2"
-
-[images.b-d50.recipe]
-control = "b2"
-ramdisk = "22e73e5fdab27b49434da7c7ecfca36de7d18425737db2388bba1cd01d3ce18f"   # B2 with the init that waits 50 s before the display modules; the rest is B2s
-
-# The splash image B-s5 (item walleye-display-splash-region-dts): B-d5 whose dtb reserves the bootloader splash (memory@9d400000, no-map) and holds it with a simple-framebuffer
-# (script retired, rebuilt from its recipe; kernel, ramdisk with its 5 s delay, header and size are B-d5's). The proof: the delay bisect at 5 s, do the faults and warnings vanish?
-[images.b-s5]
-path = "images-display-splash/boot-b-s5.img"
-sha256 = "b7c827e9a3f55a7ee6e68752430a19bdad2de3262bc22a5cc0379cd3df80df58"
-
-[images.b-s5.recipe]
-control = "b-d5"
-dtb = "13c63135fccb2ac527f5202fccfbc7615259f67c71e815080b2480b1727f6ab2"      # the splash dtb (memory@9d400000 no-map, simple-framebuffer); kernel, ramdisk, header and cmdline are b-d5s
-
-# The reset image B-r5 (item walleye-display-reset-image): B-d5 plus resets = <&mmcc MDSS_BCR> on mdss (script retired, rebuilt from its recipe). Run with delays = "5" and image_prefix = "b-r".
+# The reset image B-r5 (item walleye-display-reset-image): B-d5 plus resets = <&mmcc MDSS_BCR> on mdss (script retired, rebuilt from its recipe).
 [images.b-r5]
 path = "images-display-reset/boot-b-r5.img"
 sha256 = "6dc0239e93b4f4b3a01aa1fd3c308aa5208d16f9545b900bfcc38f1ea70904d8"
@@ -831,21 +767,6 @@ sha256 = "3abf8a3c3d02e4ebb7c247988b8dad1f742859602c92f565a610a7919c1ad801"
 control = "display-panel-series-unstubbed"
 dtb = "fb5ed14e49b2a7e85ac984a84c1d1c2a52162181f3be85463d5377f7cf2a0869"      # the panel series' dtb with mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
 
-# The display image from the tag with NO part fragment (item walleye-parts-into-topics, the display part; research walleye-display-defconfig-image-built): the tag int/walleye/ufs-off-panel-series/v7.3/4 is /3 plus one commit on the panel topic,
-# `arm64: defconfig: Enable the Samsung S6E3FA5 panel` (CONFIG_DRM_PANEL_SAMSUNG_S6E3FA5=m). Its kernel is arm64 defconfig + build/walleye.config only (build/walleye-display-late.config is not an input; the grep in
-# parts/display-defconfig/kernel.config: DRM, DRM_MSM and the panel are =m, QCOM_LLCC =m, MDT_LOADER =y from walleye.config), version 7.3.0-00013-g2fec0ce5d135. The dtb, header words and command line are display-panel-series' (the board topic is the same).
-# Ramdisk: display-panel-series' files (init, busybox, walleye-stripes, udhcpd.conf, display-delay, each equal to the control's) with the tag's 15 modules (backlight, ocmem and llcc-qcom are modules here, built in on /3) and depmod files.
-# Kernel and ramdisk are seeds (a rebuild of the kernel is not proved equal); swapped twice equal. BOOTED from RAM once: run 20261130-195140 passed (15 of 15 modules, SMMU on, signs 0, connected, drm up, panel driver bound by sysfs link; research walleye-display-defconfig-image-run-2-display-boot-clean).
-[images.display-panel-series-defconfig]
-path = "images-display-panel-series/boot-display-panel-series-defconfig.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/4"
-sha256 = "f954ffb397604537d715d536547003586628c26d2ba1eb2639c34ab1483f91b0"
-
-[images.display-panel-series-defconfig.recipe]
-control = "display-panel-series"
-kernel = "a7a8c11b24cc439a12b4f0881c5b3a5dec515e9757771fbd92bf3d64f00e4411"   # Image.gz of the tag int/walleye/ufs-off-panel-series/v7.3/4: defconfig + build/walleye.config
-ramdisk = "6522e290c28c00817c9919db4f506dea31f10e6b26650e7a4b6e010ca5586b49"  # the control's files with the tag's 15 display modules and depmod files (xz, net 42)
-
 # The upstream tries image (item walleye-upstream-tries-image; research walleye-upstream-tries-image-built, material research/walleye-bootimage/2026-11-30-upstream-tries/): the display image's set (the board, the panel series, the MDSS reset, the identity topic)
 # and four series of others' carried by message-id: Dybcio's icc-rpm fixes (the aux_qos_port field), Baryshkov's MSM8998 interconnect provider, his clock stability fixes, Packett's q6afe clk vote fix. Kernel: Image.gz of the tag int/walleye/ufs-off-upstream-tries/v7.3/1 (7.3.0-00041-gaccb71eadac6),
 # built with clang on a detached worktree of the tag with build/walleye.config, build/walleye-display-late.config (retired 2026-11-30, in git history) and build/walleye-upstream-tries.config (INTERCONNECT_QCOM_MSM8998=y checked in the built .config); a seed (two builds not proved equal).
@@ -884,17 +805,6 @@ kernel_tag = "int/walleye/display-smmu-id/v7.3/1"
 sha256 = "c96d34bb6af63eaa2d38e1cfa99ab692c7dceb7134fde720b77ec217ffe740c9"   # with the switch_root hand-over (item walleye-osfact-switch-root-handover; before it 5e294989, never booted); packed twice equal, UFS-off gate pass; NOT BOOTED: NOT KNOWN YET
 self_reboot_window = 180   # the init pets 90 times 2 s, then reboot -f (build/initramfs-osfact-display/init); settings.rs OSFACT_INIT_WINDOW_S counts the same
 boot_wait = 10   # the gadget answered at uptime 5 s in one run (research/osfact/2026-11-28-stack-whole/run3-uptimes.txt), so the boot waits 10 s, not [boot] device_wait 170 s; settings.rs OSFACT_BOOT_WAIT_S counts the same
-# The registers image B-q5 (item walleye-display-scanout-registers): B-d5 whose init also reads the DPU, interface, pingpong and DSI registers with devmem (read only) at 4, 10 and 30 s and says them to the kernel log
-# (script retired, rebuilt from its recipe; kernel, dtb, command line, header words, size and the 5 s delay are B-d5's). Run: delays = "5" and image_prefix = "b-q" (set both, run, put them back); the run waits for
-# the init's "registers: done" and keeps regs-d5.txt (the register table, which registers change between the samples) beside dmesg-d5.txt in the lab's material.
-[images.b-q5]
-path = "images-display-regs/boot-b-q5.img"
-sha256 = "86d0813a1ae47ab0d33803d4c4d5a1e24df0988aae760d83e0605b584e80596d"
-
-[images.b-q5.recipe]
-control = "b-d5"
-ramdisk = "2e3cf0cf5767c2ae912708e2bb0c18b0f70198dff45b68d5998777d84d6e2541"   # b-d5s init plus the devmem register reads; kernel, dtb, header and cmdline are b-d5s
-
 # The Alpine-in-RAM image B-a5 (item walleye-display-alpine-ramroot-image; rebuilt by item walleye-display-alpine-getty-on-the-glass with the getty on tty1, then the prompt last and the console quiet: [images.alpine-rootfs-v5]): B-r5's kernel, dtb (mdss reset), command line, header words, size and 13 display modules as they are; its ramdisk adds the userland of
 # [images.alpine-rootfs-v5] (read out of it by tools/walleye-ramroot) as /userland.tar, which build/initramfs-ramroot/init unpacks into a tmpfs after the modules load at 5 s, then switch_root to
 # Alpine's /sbin/init: OpenRC, getty on tty1 (the glass) and ttyGS0, sshd over the usb gadget network. UFS is OFF (the gate passes it): nothing of the card is touched. Built twice with this one sha256 and checked by
@@ -907,11 +817,6 @@ sha256 = "83b9c4c644ffb8de03f5b5f1d6eaf8c6fa72ea7121699d0cab1cf2a53034f981"   # 
 control = "b-r5"
 ramdisk = "55c1145efc535fbee6a42e877bc403fb445a7818f48a36a144aeafee8b7bcb08"   # the Alpine-in-RAM ramdisk (init-ramroot, the display modules, /userland.tar of alpine-rootfs-v5); kernel, dtb, header and cmdline are b-r5s (unpacked: kernel 3a53bdda and appended.dtb 95f3a8a0 equal in b-r5 and b-a5)
 
-[procedures.display-delay-bisect-on-the-pixel-2]
-delays = "5 15 25 35 50"           # the delays tried, in this order, seconds of uptime at which each image's init loads the display modules; an image b-dN must exist for each
-image_prefix = "b-d"                # the images are named PREFIX+delay in [images.*]: b-d5, b-d15 ...; the splash image B-s5 is run with delays = "5" and image_prefix = "b-s" (set both, run, put them back)
-modules = 13                        # the display modules each init loads, each said "walleye-display: ok": a row with fewer says nothing about the signs (the ramdisk's /display-modules.list has this many lines)
-
 # The SMMU-on display try (item walleye-display-smmu-on-procedure; procedures/display-smmu-on-on-the-pixel-2.rs): the image below (display-panel-series, from the panel series tag, since 2026-11-30; B-r5-smmu-id before it; its readings keep the folder name display-smmu-on-DAY, so say the image in the run note; 12 modules, not 13: mdt_loader is built in) from memory, nothing flashed, then the signs read:
 # no iommu.passthrough on the command line, no arm-smmu context fault, rcg warning or DSI -110, the connector connected, the panel bound, drm initialized. Unattended; the glass is not looked at.
 [procedures.display-smmu-on-on-the-pixel-2]
@@ -919,8 +824,6 @@ image = "display-panel-series"            # the name of its [images.NAME] (path,
 delay = 5                           # seconds of uptime at which the init loads the display modules (B-r5's own, in /display-delay)
 modules = 12                        # the display modules the init must say ok for (the default: an image without its modules_of_IMAGE)
 # An image whose init loads another number of display modules says so as modules_of_IMAGE (the [images.NAME] table and a nested table here are lpoco-lab's schema and refuse a `modules`); the image the run boots (WALLEYE_BOOT_IMAGE or `image`) reads its own, else `modules` stands.
-# display-panel-series-defconfig: the tag's 15 (its ramdisk's list; run 1 said "15 modules ok" and check 10 stopped against 12: item walleye-display-modules-want-per-image).
-modules_of_display-panel-series-defconfig = 15
 
 # The osfact display-and-NFC boot (procedures/osfact-display-nfc-on-the-pixel-2.rs; item walleye-osfact-image-display-and-nfc): the image `image` names is booted once from memory (UFS off by the gate, nothing flashed); in that one boot the display's signs
 # (as display-smmu-on reads them: 13 modules at the delay, no passthrough, no SMMU fault, connected, drm up) and the NFC's (nfc-present, the nxp-nci lines, nfc0 opened) are read. The root is not pushed here: both parts live in the ramdisk. No go and no ssh key.
@@ -1003,26 +906,6 @@ modules = 13                    # the display modules the init must say ok for
 identity = "~/lab-material/walleye/walleye-lab-ed25519"   # the lab-only ssh key (mode 600; its public half is root's authorized_keys in the image's userland)
 ssh_user = "root"
 ssh_port = 22
-
-# The any-order images (item walleye-display-dts-any-order; build/build-display-any-order-images.sh (retired 2026-11-30, in git history)): B-r5's kernel, command line, header words, size and modules, on a dtb built from the kernel tree with kernel/display-mdss-reset
-# (the mdss reset as the kernel's own msm8998.dtsi has it; the lab levers the display dtbs carry are added as before) and the modules loaded at 2 s of uptime. B-r2 keeps B-r5's module order; B-rp2 loads the panel module BEFORE msm.
-# Run with delays = "2" and image_prefix = "b-r" (B-r2) or "b-rp" (B-rp2), as the delay bisect runs B-r5.
-[images.b-r2]
-path = "images-display-any-order/boot-b-r2.img"
-sha256 = "c05ae4ec273b8c1245eb5c98197832a8c2fe9b6282e486ac706a4b5ca8ac779b"
-
-[images.b-r2.recipe]
-control = "b-r5"
-dtb = "1c3b57f01c9fac97c75ce9373cd8be8f9fd7b3780e15aa6b78bfb98e0b1f346a"       # the any-order dtb (research walleye-image-recipes-any-order-rebuilt-equal; SHA256SUMS-display-any-order)
-ramdisk = "b6ff834eacda259dbd303b60e5acfd0d7418bc3ed85686faa59f1149d55d933b"   # the 2 s delay ramdisk (build-display-any-order-images.sh (retired 2026-11-30, in git history)); the rest is b-r5s
-
-[images.b-rp2]
-path = "images-display-any-order/boot-b-rp2.img"
-sha256 = "29fce8b7a9720302583d42d52f5756756ff38a2d66280f4546280b9541301ce6"
-
-[images.b-rp2.recipe]
-control = "b-r2"
-ramdisk = "fcff3297d7868f6a434ac3baba07626b35c99d09f14a761cb6dfdcf9cc47f96e"   # the ramdisk with the module list in the other order (panel before msm, b-rp2.diff); the rest is b-r2s
 
 # The way back's reboot tool (item walleye-reboot-reason-restart2-tool): tools/walleye-reboot built static for aarch64 by build/build-reboot-bin.sh (reproducible: two builds, the same bytes), kept in the images folder.
 # The way back checks this sha256, pushes the file over ssh into the phone's /tmp (the overlay's tmpfs: nothing touches the card) and runs it with `--command bootloader`: reboot(2) RESTART2, which busybox's `reboot bootloader` never sends.
