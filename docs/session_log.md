@@ -15580,3 +15580,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-steward-lab-inventory"></a>
+### steward: the walleye lab's inventory
+
+Entry date
+: 2026-12-23
+
+Done
+: Read main e8f449a9 in five parts (top-level folders by the steward; images and build/, procedures and tools, host tests, open items by four forks in parallel), reconciled the parts against each other (an entry kept only by an item found answered follows that item; proven-1..3 kept for walleye-proven-image-checks-one-tool's proof), unified the landing groups, checked the Top's counts. Research walleye-lab-inventory, table and README in research/walleye-bootimage/2026-12-23-lab-inventory/. Nothing removed, moved, or run on a phone.
+
+Considered
+: One file per part; a markdown table; separating context notes from real doubts in unsure_why row by row
+
+Rejected
+: A markdown table: 675 rows read better as TSV for duckdb or awk. Re-reading every keep row's note by hand: the 133 not-kept rows with a note are the doubts a landing reads; the rest are context.
+
+About
+: walleye-bootimage
