@@ -5,7 +5,7 @@
 //! them from memory one after the other and scored the three signs of each from the kernel log. Nothing was written to the phone and
 //! nobody was asked: the glass was not looked at, the console and the log were read (decision 2026-11-19-walleye-display-console-before-eyes).
 //! The bisect's procedure and its images but `b-d5` went with item walleye-lab-cleanup: `score` and `Row` are what the SMMU-on display
-//! try and the login on the glass read their logs with; [`DisplayDelay`]'s steps are run by this module's tests alone.
+//! try and `ramroot` (no procedure runs it) read their logs with; [`DisplayDelay`]'s steps are run by this module's tests alone.
 
 use crate::display_boot::{loop_is_done, ok_lines};
 use crate::lab::Lab;

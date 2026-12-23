@@ -2,7 +2,7 @@
 
 The ramdisk part of `osfact pack` for the osfact walleye image that lights the glass: slpi's init (gadget, USB network,
 telnet on 172.16.43.1:23, the 180 s window, the SoC watchdog's petter) plus **one line**, `/bin/display-load &`, which
-loads the 13 display modules at 5 s exactly as b-a5's init did (`build/initramfs-ramroot/init`, step 1) and ends with
+loads the 13 display modules at 5 s exactly as b-a5's init did (`build/initramfs-ramroot/init`, step 1; in git history) and ends with
 `dmesg -n 3` so the getty prompt stays the last row. The root (Alpine) is not in it: osfact pushes it and enters it;
 `device.toml` `[install.root] binds` gives it /dev (tty1), so its inittab's `getty tty1` writes to the glass.
 
@@ -13,7 +13,7 @@ loads the 13 display modules at 5 s exactly as b-a5's init did (`build/initramfs
 | `spec` | the cpio spec: busybox (arm64, `build/initramfs-modem/tools.sha256`), init, display-load, `/display-delay`, `/display-modules.list`, the 13 modules |
 
 The kernel, the dtb and the delay, list and modules are b-a5's (boot-b-a5.img, sha256 83b9c4c6, the image whose rootfs v5 showed the
-prompt on the glass). Build, from a folder `ROOT` that holds `busybox` (the recorded arm64 build), `init`, `display-load`, `udhcpd.conf`
+prompt on the glass; its `[images.b-a5]` row left device.toml with item walleye-lab-cleanup, the file stays in the lab's images-display-ramroot/). Build, from a folder `ROOT` that holds `busybox` (the recorded arm64 build), `init`, `display-load`, `udhcpd.conf`
 (`build/initramfs-slpi/udhcpd.conf`) and b-a5's ramdisk unpacked beside (`display-delay`, `display-modules.list`, `lib/modules`):
 
     lpoco-bringup initramfs build --spec build/initramfs-osfact-display/spec --root ROOT --codec xz --out RAMDISK

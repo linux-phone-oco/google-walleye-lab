@@ -4,9 +4,6 @@
 # or it stands here; a row for an image that is gone, or that something names, is refused.
 # Each why is device.toml's own comment above the image, in short.
 
-[outside.alpine-rootfs-v5]
-why = "a root filesystem (ext4), not a boot image: b-a5's userland, read by tools/walleye-ramroot (device.toml)"
-
 [outside.walleye-nfc-up]
 why = "a static aarch64 program, not a boot image: packed in [images.nfc]'s ramdisk as /bin/walleye-nfc-up (device.toml, item walleye-nfc-nfc0-opener-in-ramdisk)"
 

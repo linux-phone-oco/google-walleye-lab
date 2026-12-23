@@ -66,12 +66,6 @@ source = "file:tests/fixtures/phone-text/walleye-running-fdt-memory.cap"
 [scripts."dtbo-overlay-merges.sh"]
 source = "research:walleye-dtbo-overlay-merge-why-how-it-stands"
 
-[scripts."dtb-overlay-stub-refs.sh"]
-source = "research:walleye-overlay-stub-refs-other-nodes"
-
-[scripts."ffs-acm-up.sh"]
-source = "research:walleye-ffs-acm-helper-how-it-stands"
-
 [scripts."fixture-shell-read-per-command.sh"]
 source = "research:2026-11-18-walleye-first-mainline-shell-map"
 
@@ -108,23 +102,11 @@ source = "research:walleye-land-check-rebuilds-touched-images"
 [scripts."kernel-build.sh"]
 source = "research:walleye-kernel-build-declared-reproduces-itself"
 
-[scripts."mainline-light-up.sh"]
-source = "research:walleye-pk1-pk2-built"
-
 [scripts."mainline-shell-read.sh"]
 source = "research:2026-11-18-walleye-first-mainline-shell-map"
 
 [scripts."mainline-shell-selftest.sh"]
 unsourced = "a fake phone on a pty stands for the real one"
-
-[scripts."ml3-ramoops-read.sh"]
-unsourced = "its claim, that pstore survives a hard reset, is not supported by walleye-pstore-warm-reset-how-it-stands and walleye-ml3-pstore-empty (stop: walleye-stop-pstore-reads-runs-4-and-7-three-answers)"
-
-[scripts."ml4-bin-table.sh"]
-source = "research:walleye-ml4-built"
-
-[scripts."ml5-bin-table.sh"]
-source = "research:walleye-ml5-built"
 
 [scripts."overlay-clock-gcc.sh"]
 source = "research:walleye-clock-gcc-stub-no-cells"
@@ -185,12 +167,6 @@ source = "research:walleye-pon-subtype-values"
 
 [scripts."pon-regs-selftest.sh"]
 source = "research:walleye-z10-built"
-
-[scripts."pstore-t1-read.sh"]
-unsourced = "its claim, that pstore survives a reset, is not supported by walleye-pstore-warm-reset-how-it-stands (stop: walleye-stop-pstore-reads-runs-4-and-7-three-answers)"
-
-[scripts."pstore-t3-read.sh"]
-unsourced = "its claim, that pstore survives a watchdog bite, is not supported by walleye-pstore-warm-reset-how-it-stands (stop: walleye-stop-pstore-reads-runs-4-and-7-three-answers)"
 
 [scripts."slot-readback-check.sh"]
 source = "research:walleye-install-slot-readback-done-twice-same-bytes"

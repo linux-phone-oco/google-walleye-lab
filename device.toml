@@ -820,18 +820,6 @@ kernel_tag = "int/walleye/display-smmu-id/v7.3/1"
 sha256 = "c96d34bb6af63eaa2d38e1cfa99ab692c7dceb7134fde720b77ec217ffe740c9"   # with the switch_root hand-over (item walleye-osfact-switch-root-handover; before it 5e294989, never booted); packed twice equal, UFS-off gate pass; NOT BOOTED: NOT KNOWN YET
 self_reboot_window = 180   # the init pets 90 times 2 s, then reboot -f (build/initramfs-osfact-display/init); settings.rs OSFACT_INIT_WINDOW_S counts the same
 boot_wait = 10   # the gadget answered at uptime 5 s in one run (research/osfact/2026-11-28-stack-whole/run3-uptimes.txt), so the boot waits 10 s, not [boot] device_wait 170 s; settings.rs OSFACT_BOOT_WAIT_S counts the same
-# The Alpine-in-RAM image B-a5 (item walleye-display-alpine-ramroot-image; rebuilt by item walleye-display-alpine-getty-on-the-glass with the getty on tty1, then the prompt last and the console quiet: [images.alpine-rootfs-v5]): B-r5's kernel, dtb (mdss reset), command line, header words, size and 13 display modules as they are; its ramdisk adds the userland of
-# [images.alpine-rootfs-v5] (read out of it by tools/walleye-ramroot) as /userland.tar, which build/initramfs-ramroot/init unpacks into a tmpfs after the modules load at 5 s, then switch_root to
-# Alpine's /sbin/init: OpenRC, getty on tty1 (the glass) and ttyGS0, sshd over the usb gadget network. UFS is OFF (the gate passes it): nothing of the card is touched. Built twice with this one sha256 and checked by
-# `walleye-ramroot --build now`; booted from memory only by procedures/alpine-login-on-the-glass-on-the-pixel-2.rs.
-[images.b-a5]
-path = "images-display-ramroot/boot-b-a5.img"
-sha256 = "83b9c4c644ffb8de03f5b5f1d6eaf8c6fa72ea7121699d0cab1cf2a53034f981"   # rebuilt 2026-11-23 on rootfs v5 (dmesg -n 3 before the respawn); was ad91dcd7 on v4
-
-[images.b-a5.recipe]
-control = "b-r5"
-ramdisk = "55c1145efc535fbee6a42e877bc403fb445a7818f48a36a144aeafee8b7bcb08"   # the Alpine-in-RAM ramdisk (init-ramroot, the display modules, /userland.tar of alpine-rootfs-v5); kernel, dtb, header and cmdline are b-r5s (unpacked: kernel 3a53bdda and appended.dtb 95f3a8a0 equal in b-r5 and b-a5)
-
 # The SMMU-on display try (item walleye-display-smmu-on-procedure; procedures/display-smmu-on-on-the-pixel-2.rs): the image below (display-panel-series, from the panel series tag, since 2026-11-30; B-r5-smmu-id before it; its readings keep the folder name display-smmu-on-DAY, so say the image in the run note; 12 modules, not 13: mdt_loader is built in) from memory, nothing flashed, then the signs read:
 # no iommu.passthrough on the command line, no arm-smmu context fault, rcg warning or DSI -110, the connector connected, the panel bound, drm initialized. Unattended; the glass is not looked at.
 [procedures.display-smmu-on-on-the-pixel-2]
@@ -867,13 +855,6 @@ capture = 5
 image = "osfact-display-nfc"
 delay = 5                           # seconds of uptime at which the init loads the display modules (the identity image's /display-delay)
 modules = 13                        # the display modules the init must say ok for
-
-# The Alpine hardware-test rootfs v5 (item walleye-display-alpine-getty-console-loglevel): b-a5's userland. It is v2 - what the write of 2026-11-22 put on system_a (item walleye-install-write-rootfs) - with the glass's getty on tty1,
-# that getty respawned at the end of the default runlevel so the login prompt prints below the init output, and `dmesg -n 3` first, so the kernel's late sync_state() info lines no longer print below the prompt.
-# Built twice with this one sha256, every check ok, by the lab's own rootfs builder, which went with rootfs v1 to v4 (item walleye-lab-cleanup, 2026-12-23; in git history).
-[images.alpine-rootfs-v5]
-path = "images-rootfs/walleye-alpine-v5-key.ext4"
-sha256 = "e893dbe1eb9f1208c00230514bda6da36a75ea459b67ac241d3df813e5a50bd3"
 
 # The timed fastboot excursion (procedures/fastboot-reboot-twice-on-the-pixel-2.rs; item walleye-fastboot-reboot-twice-procedure, for the try walleye-fastboot-reboot-twice-timed-try; research walleye-fastboot-reboot-stays-in-fastboot-causes-ranked):
 # from the bootloader `fastboot reboot` is sent and timed, a second one when the phone still lists in fastboot, then `fastboot continue` on a second excursion. It boots no image and flashes nothing, so it has no `image`, no `go_item` and no ssh key; the card's tables, the boot chain and the slots' flags are read before and after and must be equal.
@@ -932,16 +913,6 @@ rootfs_sha256 = "5484b5704d21b8774025ad872404ce27af3c1081d42d58c724a7a221c499dd2
 bootchain = "~/lab-material/walleye/bootchain-2026-11-19"
 by_name = "/dev/block/by-name"
 luns = 6
-
-# The Alpine login prompt on the glass (item walleye-display-alpine-ramroot-image; procedures/alpine-login-on-the-glass-on-the-pixel-2.rs): image B-a5, B-r5's kernel, dtb and 13 display modules with the
-# Alpine userland unpacked into a tmpfs root (UFS off), booted once from memory; ssh over usb-network by the lab key; then the author's look. Run unattended by the keeper it stops at the look; the way back runs after.
-[procedures.alpine-login-on-the-glass-on-the-pixel-2]
-image = "b-a5"                  # the name of its [images.NAME] (path, sha256)
-delay = 5                       # seconds of uptime at which the init loads the display modules (B-r5's own)
-modules = 13                    # the display modules the init must say ok for
-identity = "~/lab-material/walleye/walleye-lab-ed25519"   # the lab-only ssh key (mode 600; its public half is root's authorized_keys in the image's userland)
-ssh_user = "root"
-ssh_port = 22
 
 # The way back's reboot tool (item walleye-reboot-reason-restart2-tool): tools/walleye-reboot built static for aarch64 by build/build-reboot-bin.sh (reproducible: two builds, the same bytes), kept in the images folder.
 # The way back checks this sha256, pushes the file over ssh into the phone's /tmp (the overlay's tmpfs: nothing touches the card) and runs it with `--command bootloader`: reboot(2) RESTART2, which busybox's `reboot bootloader` never sends.
