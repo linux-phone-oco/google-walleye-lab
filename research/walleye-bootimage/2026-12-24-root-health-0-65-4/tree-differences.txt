@@ -1,0 +1,15 @@
+Files gaps-kept/lib/apk/db/installed and health-0-65-4/lib/apk/db/installed differ
+Files gaps-kept/usr/bin/lpoco-health and health-0-65-4/usr/bin/lpoco-health differ
+Files gaps-kept/usr/lib/lpoco-health/checks/base/10-storage.sh and health-0-65-4/usr/lib/lpoco-health/checks/base/10-storage.sh differ
+Files gaps-kept/usr/lib/lpoco-health/checks/base/50-wifi.sh and health-0-65-4/usr/lib/lpoco-health/checks/base/50-wifi.sh differ
+Files gaps-kept/usr/lib/lpoco-health/checks/base/60-modem.sh and health-0-65-4/usr/lib/lpoco-health/checks/base/60-modem.sh differ
+Files gaps-kept/usr/lib/lpoco-health/checks/base/70-bluetooth.sh and health-0-65-4/usr/lib/lpoco-health/checks/base/70-bluetooth.sh differ
+Files gaps-kept/usr/lib/lpoco-health/checks/base/80-display-input.sh and health-0-65-4/usr/lib/lpoco-health/checks/base/80-display-input.sh differ
+Files gaps-kept/usr/lib/lpoco-health/checks/base/85-components.sh and health-0-65-4/usr/lib/lpoco-health/checks/base/85-components.sh differ
+Files gaps-kept/usr/lib/lpoco-health/checks/base/87-sensors.sh and health-0-65-4/usr/lib/lpoco-health/checks/base/87-sensors.sh differ
+Files gaps-kept/usr/lib/lpoco-health/checks/base/93-awake.sh and health-0-65-4/usr/lib/lpoco-health/checks/base/93-awake.sh differ
+Files gaps-kept/usr/lib/lpoco-health/checks/base/94-lab-pieces.sh and health-0-65-4/usr/lib/lpoco-health/checks/base/94-lab-pieces.sh differ
+Files gaps-kept/usr/lib/lpoco-health/checks/shell/10-sound-output.sh and health-0-65-4/usr/lib/lpoco-health/checks/shell/10-sound-output.sh differ
+Only in health-0-65-4/usr/lib/lpoco-health/conditions: 05-declaration.sh
+Files gaps-kept/usr/lib/lpoco-health/lib.sh and health-0-65-4/usr/lib/lpoco-health/lib.sh differ
+Files gaps-kept/usr/share/osfact/packages and health-0-65-4/usr/share/osfact/packages differ

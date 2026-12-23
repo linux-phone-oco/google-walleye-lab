@@ -1,0 +1,3 @@
+#!/bin/sh
+# df as the phone has it: the lab ramdisk busybox (aarch64), under qemu-user
+exec /nix/store/xpzp1g6k9328b96c8gwv16kkh5vpysh9-qemu-11.1.2/bin/qemu-aarch64 /busybox df "$@"

@@ -16178,3 +16178,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-lpoco-health-0-65-4-in-walleye-s"></a>
+### walleye-builder: lpoco-health 0.65.4 in walleye's root
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-root-says-healthy, second piece: the root packed with lpoco-health 0.65.4-r0 by pins and kept files (kept-packages/fa0bd96f), kept as pack-gaps-health-0-65-4 with its plans; run 54 replayed through 0.65.4 with its own storage check; 8b06d486 re-proved on osfact 0.61.1. Research walleye-root-health-0-65-4.
+
+Considered
+: The first replay's df wrapper called the busybox by another name and got 'applet not found': the check then said skip, not known - the no-number path, kept as the second row of the table.
+
+Rejected
+: An unpinned pack taking the newest of everything: it would move packages nobody asked to move; only lpoco-health's two lines move.
+
+About
+: walleye-bootimage
