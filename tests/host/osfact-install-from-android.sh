@@ -1,19 +1,19 @@
 #!/bin/sh
 # walleye-osfact-install-from-android, run on the lab host: does device.toml declare [install.from_android] as the PINNED osfact reads it (items walleye-install-from-android, walleye-osfact-install-from-android-test-follows-the-pin)?
-# Passes only when (0) OSFACT is the release bin/install-osfact.sh pins - the number is read from that file's version line, no release is named here -, (1) `osfact check` accepts device.toml,
+# Passes only when (0) OSFACT is the release bin/install-osfact.sh pins - the number is asked of the installer (`sh bin/install-osfact.sh pin`), no release is named here and no line of it is read as text -, (1) `osfact check` accepts device.toml,
 # (2) device.toml's [install.from_android] table is, line for line, the table of the captured plan research/osfact/2026-12-23-install-from-android/install.toml, and
 # (3) `osfact install now --dry-run` on that plan prints exactly the captured dry run's lines, the first of which brings the phone to fastboot before the plan's first step.
 # The capture was printed by the release its checked-with.txt names; a later pin that prints the same lines needs nothing, one that prints others fails (3) with both releases named, and the capture's README says how to renew it.
 # Read-only; writes only under OUT. Prints `pass|fail|skip walleye-osfact-install-from-android plan DETAIL`; exit 0 only on pass.
 # Environment: OSFACT (the pinned release: `sh bin/install-osfact.sh` prints its path), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb; only their names are read), LAB_TOOLS (a lab-tools checkout at that release's tag), OUT (a new or empty folder); no defaults.
-# INSTALL_OSFACT (default bin/install-osfact.sh): the file the pin is read from; for the known bad case hand it a copy with another number (no selftest runs that: the four runs are kept in research/osfact/2026-12-23-install-from-android/proof.txt).
+# INSTALL_OSFACT (default bin/install-osfact.sh): the installer the pin is asked of; for the known bad case hand it a copy with another number (no selftest runs that: the four runs are kept in research/osfact/2026-12-23-install-from-android/proof.txt).
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-install-from-android plan $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder and OUT=folder: not known yet"
 CAP="$HERE/research/osfact/2026-12-23-install-from-android"
 PINNED_IN=${INSTALL_OSFACT:-$HERE/bin/install-osfact.sh}
-PIN=$(sed -n 's/^version="${OSFACT_VERSION:-\([0-9][0-9.]*\)}"$/\1/p' "$PINNED_IN")
-[ -n "$PIN" ] || say fail "$PINNED_IN has no version line: the pin is not read"
+PIN=$(env -u OSFACT_VERSION sh "$PINNED_IN" pin) || PIN=
+[ -n "$PIN" ] || say fail "$PINNED_IN pin answered nothing: the pin is not known"
 IS=$("$OSFACT" --version)
 [ "$IS" = "osfact $PIN" ] || say fail "OSFACT is $IS and $PINNED_IN pins osfact $PIN"
 CAPTURED_WITH=$(cat "$CAP/checked-with.txt") || say fail "no $CAP/checked-with.txt: the release that printed this capture"
