@@ -1,0 +1,11 @@
+Dec 23 02:25:16 grig kernel: usb 3-1: New USB device found, idVendor=1d6b, idProduct=0104, bcdDevice= 1.00
+Dec 23 02:25:16 grig kernel: usb 3-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Dec 23 02:25:16 grig kernel: usb 3-1: Product: Pixel 2 walleye (mainline banner shell)
+Dec 23 02:25:16 grig kernel: usb 3-1: Manufacturer: linux-phone-oco
+Dec 23 02:25:16 grig kernel: usb 3-1: SerialNumber: walleye-first-boot
+Dec 23 02:25:16 grig kernel: cdc_acm 3-1:1.0: ttyACM0: USB ACM device
+Dec 23 02:25:16 grig kernel: cdc_ether 3-1:1.2 usb0: register 'cdc_ether' at usb-0000:0a:00.3-1, CDC Ethernet Device, 02:42:ac:10:2b:02
+Dec 23 02:25:16 grig NetworkManager[880]: <info>  [1797989116.8039] manager: (usb0): new Ethernet device (/org/freedesktop/NetworkManager/Devices/57)
+Dec 23 02:25:16 grig kernel: cdc_ether 3-1:1.2 enp10s0f3u1i2: renamed from usb0
+Dec 23 02:25:18 grig NetworkManager[880]: <info>  [1797989118.9748] dhcp4 (enp10s0f3u1i2): state changed new lease, address=172.16.43.2, acd pending
+Dec 23 02:25:19 grig NetworkManager[880]: <info>  [1797989119.1661] dhcp4 (enp10s0f3u1i2): state changed new lease, address=172.16.43.2

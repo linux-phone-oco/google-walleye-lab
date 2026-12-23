@@ -13065,3 +13065,87 @@ About
 
 Material
 : research/modem-calls/2026-12-23-mode-reads-built/
+
+
+<a id="modem-run-43-stock-radio"></a>
+### modem-run-43-stock-radio
+
+Date
+: 2026-12-23
+
+Brief
+: Stock Android has /chosen/radio (run mode 0, pid 0x1bc, rom_ver 1.02.0.100, sku_id 48 bytes), SIM ABSENT; run 43 stopped at gadget-up: the host's lease came 3 s late, nothing judged on our side
+
+Question
+: Item walleye-modem-mode-and-radio-read: what does stock Android hold under /chosen/radio and say of the SIM, and what does our modem run read - the mode twice, bands, slots, /chosen/radio?
+
+Found
+: STOCK SIDE, READ (adb through lpoco lab phone --connection android sh, uid 0 by the library's adb root, nothing set, no reboot; Android 11 RP1A.201005.004.A1, slot _b, uptime 4922 s; material ~/lab-material/walleye/modem-mode-radio-read-stock-20261223-*/, mode 600, not in git):
+- /proc/device-tree/chosen/radio exists on stock, written by the bootloader (our dts has none): seven files, each world-readable. As od prints them: htc_rom_ver 16 bytes "1.02.0.100" then zeros; htc_smem_app_run_mode 00 00 00 00; htc_smem_factory_reset 00 00 00 00; htc_smem_pid 00 00 01 bc (444); htc_smem_radio_dbg_flag 00 00 00 00; name "radio"; sku_id 48 bytes, kept whole in the material file stock-chosen-radio.txt only (whether it is this one phone's own is not known yet, so it is not quoted here).
+- /chosen beside it: bootargs (1370 bytes), kaslr-seed, linux,initrd-start, linux,initrd-end, stdout-path.
+- getprop gsm.sim.state ABSENT; gsm.version.baseband g8998-00034-2006052136; gsm.network.type Unknown; gsm.operator.numeric empty. Stock's own operating mode was not asked (not in the item).
+So the run mode stock hands the modem is 0 on this phone, and the node is there to be read: outcome (c) is ruled out.
+
+OUR SIDE, NOT READ: run 43 (bin/attended run modem-boot-on-the-pixel-2, 28 steps, image f59a6fbf hashed by check 2, RAM boot, nothing flashed; material ~/lab-material/walleye/modem-boot-20261223-022428/, run.out.txt and host-journal.txt) passed 12 steps and stopped at check 13: "fail walleye-gadget-up kernel gadget 3-1 enumerated but 172.16.43.1 does not answer ping". Read from the host's journal, before anything was changed:
+- 02:25:11 fastboot left the bus, 02:25:16 our gadget (1d6b:0104, cdc_acm and cdc_ether) enumerated: the image booted as in run 42.
+- NetworkManager began DHCP at 02:25:16.87, restarted it at .93, and had the lease 172.16.43.2 only at 02:25:18.97 (acd pending) / 19.17 - 2.2 to 2.3 s after the gadget. In run 42 the same lease came 0.2 to 0.4 s after the gadget (00:57:29.65 to 29.83 / 30.03).
+- tests/host/gadget-up.sh pings once it sees the gadget (ping -c 2 -W 3, line 28), with no wait for the host's own address: with no route yet ping ends at once and the check fails. The phone served the lease, so its network was up; the check failed on the host's side of the link.
+- 02:25:21 the procedure's way back sent reboot -f on the image's shell (the gadget gone 5 s after it came, about 10 s of uptime: before the firmware push, so the modem never started); Android back; a second leg by fastboot reboot brought Android again after 31 s.
+WAY BACK, MEASURED by the procedure after the stop: the partition tables and system_a, the boot chain and both slots' flags as before (card-before/after and slots-before/after equal by cmp; current-slot b, b successful, a unbootable, as before the run). End state: tests/host/idle-android.sh pass (Android, adb device), battery 4385 mV.
+OUTCOME: none of (a)-(d) - nothing of our side was read; nearest (e) "nothing judged", though the image did boot and the way back did reach Android: the stop is the host check's race with the host's lease. The go's one run is used by run 43; no second boot was made.
+THE CLASS (after a stop read): a check that asks once at the moment a thing appears, before the host's own side of the link is settled. Where else: every procedure that calls gadget-up.sh after a fastboot boot (the slpi, display, touch, NFC and root runs); it passed 27 times with the lease inside a second. The root: gadget-up.sh has GADGET_WAIT for the enumeration and none for the address. Not changed here: the go names the procedure as #2037 left it, and a check is not patched by the keeper after its stop.
+NOT KNOWN YET: whether /chosen/radio exists under our kernel (the bootloader may add it to any dtb it boots, or only to its own); our modem's mode at the two reads, its bands and slots; qmicli's own answer form; why NetworkManager's lease took 2 s longer this time (the phone's dnsmasq start, or the restarted transaction).
+
+About
+: modem-calls
+
+
+<a id="modem-iccid-arrays-read"></a>
+### modem-iccid-arrays-read
+
+Date
+: 2026-12-23
+
+Brief
+: No run folder holds an ICCID digit: libqmi prints each byte of the slot status array as '###'; redact_ids now masks the array whole, shown or hidden; no file changed in place
+
+Question
+: Where do the modem runs' kept files hold the embedded SIM's ICCID as ModemManager's digit array, and what must the redaction and the run folders' cleaning cover?
+
+Found
+: Read 2026-12-23 on the lab host, values never printed (counts and digit-replaced lines only), all 22 ~/lab-material/walleye/modem-boot-* folders. 1. THE ARRAY HOLDS NO DIGIT OF THE ICCID. The line is the translated UIM Get Slot Status answer in ModemManager's debug log: iccid = '{ [0] = ''###'' ... [9] = ''###''}' - ten elements, every one '###', libqmi's own hiding of personal fields; the TLV's value line is '###...' and every RAW data line is cut after 12 bytes (the QMUX and QMI headers). Lines of that form per folder: modem-boot-20261201-205923 daemon-logs.txt 2, read.txt 2; modem-boot-20261223-005640 daemon-logs.txt 2, read.txt 2; the other 20 folders 0. Elements that are not '###': 0 in all four files. No run of 18 or more digits starting 89, and no ten-byte hex run starting 98 (the BCD form), in any folder. So #2037's reading (the files hold the ICCID) does not hold: they hold its place, not its value. 2. NOTHING MASKED IN PLACE: lines masked per folder 0. The four files are kept as the phone printed them; the item's other end, 'their lines named as kept private', is this row. Running redact_ids over whole old folders was rejected: its 14-to-16-digit rule would also rewrite sha256sums, dmesg addresses and the private qmi-ids.txt. The newest folder (modem-boot-20261223-022428, a run minutes old at the read) was only read; it has no such line. 3. THE REDACTION (procedures/steps/src/modem_boot.rs, mask_iccid_arrays in redact_ids): every iccid = '{ ...}' is replaced whole by iccid = '<id masked>', indexes and bytes, hidden or shown; a line cut inside the array is masked to its end; the empty slot's iccid = '{}' is kept. Tests: the captured line (hidden form, phone text) and the same line with each ### replaced by a made-up byte 90..99 - the shown form, which no phone of ours has printed, so its quoting is libqmi's hidden form assumed unchanged; both failed before the mask and pass with it; a third test reads every file of tests/fixtures/phone-text and refuses one holding such an array. 4. STILL OPEN, not this item's: an ICCID or EID printed plain (19-20 and 32 digits: mmcli -i, qmicli) is outside redact_ids' 14-to-16 rule, which cannot simply widen - a band mask is a 17-to-20-digit number in the same logs (12 such lines); today the only plain source, qmicli's slot status, goes whole to the private qmi-state.txt. 5. CI: tests/host/modem-up-selftest.sh is no CI job because it reads lab-tools' health/suite/lib.sh from a clone's origin/main, and CI has no lab-tools clone; four more selftests stand the same (modem-mm-starts, part-compare, slpi-sensor-service, touch-axes). They run on the lab host. A CI job would check lab-tools out beside the lab at an unpinned main - a choice for the lane, not made here.
+
+About
+: modem-calls
+
+
+<a id="gadget-up-host-address"></a>
+### gadget-up-host-address
+
+Date
+: 2026-12-23
+
+Brief
+: gadget-up.sh waits, bounded at 20 s, until the host's route to the phone goes through the gadget's link before it pings; host-proven on run 43's journal lines, not yet on the phone
+
+Question
+: Item walleye-gadget-up-waits-for-the-host-address: how does gadget-up ask the phone only once the host's side of the link is settled, with a bound and a named stop?
+
+Found
+: BUILT, HOST-PROVEN ONLY (nothing run on the phone):
+- tests/host/gadget-up.sh, once it has found the gadget (by our strings, as before), waits until this host's route to the phone's address goes through the gadget's own network interface - which it does only once the host has its address on that link and NetworkManager has laid the link's route - and only then pings and asks telnet. The interface is the one under /sys/bus/usb/devices/DEV:*/net/ (run 43's journal: cdc_ether 3-1:1.2, usb0 renamed enp10s0f3u1i2), looked up again each second because udev renames it; the route is asked of `ip -4 -o route get ADDR` and matched on ' dev IF src '.
+- Measured on the lab host 2026-12-23: with no link to the phone `ip -4 -o route get 172.16.43.1` names the default gateway's interface, so an early ping goes there; and `ip route get ADDR oif IF` answers on-link for an interface with no address at all (a veth with none), so it cannot be the question.
+- The wait is bounded: GADGET_ADDR_WAIT seconds, default 20 (run 43's lease came 2.2 s after the gadget, run 42's 0.3 s; NetworkManager's own DHCP bound is 45 s). At the bound it stops with "gadget DEV enumerated but the host has no IPv4 address with a route to ADDR on IF after N s (the host's side of the link; the phone was not asked)", or, with no interface at all, "shows no network interface on this host after N s". The ping's own stop stays for a phone that does not answer once the host's side is settled.
+- Fixed once in the script, so boot_image.rs, nfc_boot.rs, proven_health.rs and slpi_boot.rs (they pass only GADGET_WAIT=60; the script run has no time limit of its own) and the modem's procedure take it with no change of theirs.
+- GADGET_SYS (default /sys) is the script's new seam for the test.
+
+THE TEST: procedures/steps/tests/gadget_up_waits_for_the_host_address.rs (Rust, run by the attended-tries job). Its stand-in host is built from lines the lab host printed: run 43's journal (procedures/steps/fixtures/gadget-link-run43-host-journal.txt, from ~/lab-material/walleye/modem-boot-20261223-022428/host-journal.txt) gives the device, serial, interface and leased address; fixtures/host-ip-route-get-20261223.txt gives the two route answers. The stand-in ip counts the script's asks, renames usb0 at the first as udev did, and routes through the gadget from the ask the test names; no clock is read.
+- Seen failing first on the script without the wait, with run 43's own words: "gadget 3-1 enumerated but 172.16.43.1 does not answer ping".
+- Now: a route that comes two rounds after the gadget passes at the third ask; one that never comes stops at a 2 s bound naming the host address, not the ping; a gadget with no network interface is named so. 5 tests pass; the crate's others pass; fmt, clippy, sh -n, shellcheck clean. Reviewed by the programmer subagent: its two points (ask for the route, not any address; count rounds, not seconds) are taken.
+
+KEPT IN SHELL: 13 lines in a script that exists, no new script (ideal-agent shell-logic counts none). Moving gadget-up whole into the Rust steps was weighed and left for this stop; the script now holds two polling loops, so its next change of substance is that move, which also makes one step of the four copies of the_gadget_is_up.
+
+NOT KNOWN YET: the wait on the real link - the keeper's next run of any procedure that calls gadget-up shows it (check 13 of modem-boot-on-the-pixel-2).
+
+About
+: walleye-bootimage
