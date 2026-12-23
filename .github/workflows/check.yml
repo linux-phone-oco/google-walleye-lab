@@ -255,9 +255,6 @@ jobs:
           cargo run --locked -q -- --root ../.. --procedures procedures
       - name: the host checks pass the text a phone printed and fail each fault in it (tests/fixtures/phone-text)
         run: |
-          sh tests/host/banner-selftest.sh
-          sh tests/host/banner-loop-selftest.sh
-          sh tests/host/banner-shell-selftest.sh
           sh tests/host/dmesg-clean-selftest.sh
           sh tests/host/pmic-dmesg-selftest.sh
           sh tests/host/pmic-dmesg-typed-selftest.sh

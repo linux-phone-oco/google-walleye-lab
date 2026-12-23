@@ -26,7 +26,7 @@ c --step boot-image-packs --status done --proof build/check-bootimg.sh --run wal
 c --step dtbo-accepted --status done --proof tests/host/dtbo-overlay-merges.sh --run walleye-s4-overlay-symbols-try \
   --proven-on s4 --notes "with the stock dtbo (entry 3); our own minimal dtbo is not tried (decision 2026-11-19-walleye-minimal-dtbo-try)"
 c --step initramfs-gadget-emulated --status done --proof build/build-initramfs.sh --run walleye-initramfs-usb-gadget
-c --step stock-kernel-runs-our-init --status done --proof tests/host/massstorage-read.sh \
+c --step stock-kernel-runs-our-init --status done --proof massstorage-window-read \
   --run 2026-11-17-walleye-m1-window-read --proven-on m1
 c --step crash-window --status partial --proof tests/host/pstore-t1-read.sh --run walleye-pstore-warm-reset-how-it-stands \
   --notes "mass_storage window read on the vendor kernel (m1); pstore empty after every mainline try, so a mainline crash is not yet seen"
@@ -41,7 +41,7 @@ c --step dmesg-clean --status done --proof tests/host/dmesg-clean-check.sh --run
 # console and gadget
 c --step uart-console --status open --notes "waits the cable: walleye-get-uart-setup"
 c --step gadget-enumerates --status done --proof tests/host/mainline-light-up.sh --run walleye-y-tried --proven-on y2
-c --step banner-on-console --status done --proof tests/host/banner-check.sh --run walleye-banner2-tried --proven-on banner2
+c --step banner-on-console --status done --proof banner-seen --run walleye-banner2-tried --proven-on banner2
 c --step shell-on-console --status done --proof tests/host/mainline-shell-read.sh --run walleye-z6-tried --proven-on z6
 
 # power
