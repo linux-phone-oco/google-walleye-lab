@@ -1,4 +1,5 @@
-//! One group of a known-good dtb's differences laid over another dtb (item walleye-display-dsi-crossover-bisect-images).
+//! One dtsi laid over a dtb. Built for the crossover bisect of the DSI defer (item walleye-display-dsi-crossover-bisect-images);
+//! it now lays the stub DSI symbol (build/dtb-crossover/s1-dsi-symbol-stub.dtsi). The dtsi is the `group` below.
 //!
 //! The base dtb is decompiled with its labels (`dtc -I dtb -O dts -s`; research walleye-display-dsi-whole-tree-dtb-diff
 //! shows the round trip keeps every property), the group's dtsi is appended as an `/include/`, and dtc compiles the

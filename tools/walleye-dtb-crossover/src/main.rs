@@ -1,4 +1,4 @@
-//! walleye-dtb-crossover: one group of a known-good dtb's differences laid over another dtb.
+//! walleye-dtb-crossover: one dtsi laid over a dtb.
 
 mod cli;
 

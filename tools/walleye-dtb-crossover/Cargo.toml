@@ -2,7 +2,7 @@
 name = "walleye-dtb-crossover"
 version = "0.1.0"
 edition = "2021"
-description = "One group of a known-good dtb's differences laid over another dtb: the base's source, a group's dtsi appended, compiled again (the crossover bisect images of the display's DSI defer)"
+description = "One dtsi laid over a dtb: the base's source, the dtsi appended, compiled again (the stub DSI symbol of the images' dtbs)"
 license = "0BSD"
 publish = false
 
