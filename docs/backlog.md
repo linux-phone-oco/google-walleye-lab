@@ -17396,10 +17396,10 @@ Rank
 ### The next lpoco-attended/lpoco pin bump renames lab-tools #597's old words in walleye's procedures and health runs
 
 Status
-: open
+: done
 
 Note
-: From orchestration 2026-11-30 (lab-tools #597): the old names are refused, so rhizoid's next bump of attended/lpoco fails until renamed. Surya's row for the same rename waits with its pause.
+: Already met, read 2026-12-23 at main 0d148185: the pin is lpoco-attended-v0.47.45 (bump #2088 landed with its checks) and device.toml's schema is lpoco-lab-v0.62.8, both holding lab-tools #597 (6994580b is an ancestor of the tag). git grep outside data/, docs/ and research/ finds no --part, unknown_part, [part_builds], recipe parts = or 85-parts.sh; parts/nfc.toml names 85-components.sh. The part() left in procedures/steps (nfc_boot.rs, ramroot.rs, rootfs_boot.rs) and tests/host are the lab's own local closures and shell helpers, not lpoco-attended's part(); walleye calls neither part() nor stage() of that crate. The old words stay only in dated records (research walleye-part-builds-nix-bytes-differ, items walleye-part-builds-reboot-nfc-up and walleye-busybox-part, which say [part_builds] and are [static_builds] when built).
 
 About
 : walleye-bootimage
@@ -18699,7 +18699,10 @@ Status
 : open
 
 Note
-: Orchestration 2026-12-02 (lab-tools #707, osfact 0.28.0): osfact builds a foreign-arch Debian root reproducibly on CI; walleye's declaration waits on walleye's side: device layer and kernel as .deb parts. Research lead 2026-12-02 (docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure): re-ranked to run now in the build lane beside the bring-up, not after the UFS stage and the modem; its old blocker walleye-install-rootfs-debian-min was dropped on 2026-11-20 (a stale block), now blocked by walleye-usb-access-base-neutral. The .deb parts are made locally (lpoco layer pack for the kernel and device layer; lab-tools item lpoco-health-and-ours-as-deb for lpoco-health, console-scale and neard), given to osfact through --built: no apt repository is needed for the lab image. Raised 2026-12-23 (the author, docs turn on debian-as-walleye-base: 'another point to advance in debian direction', said on Alpine dropping step 2's pins; decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure stands, the measure comes forward). Read on osfact 0.46.0 by the walleye coordinator: the item still holds as written, with three things named. (1) The lab host has no mmdebstrap (nor debootstrap), so a Debian pack cannot run here as the host is: installing it is root, the author's, unless osfact's redesign (b-of-it--builder--osfact--interworkable-tools) packs Debian in its own container; asked of the Top. (2) A Debian root's pinned .debs meet the same drop as Alpine's: the redesign's kept-packages answer (docs item osfact-keeps-a-root-s-pinned-apks) is for both. (3) Shared parts (modem userland, USB access, health) are agreed with surya's coordinator before either makes them, so none is made twice (surya-moves-to-debian). Order: the modem stays first on the phone; this build runs beside it once the host is free of surya's kernel build. Shared parts agreed 2026-12-23 with surya's coordinator (lc-s-o--lane-coordinator--surya--owner), accepted by the Top: USB access is walleye's (walleye-usb-access-base-neutral) and surya takes it as is; health .debs are lab-tools' (lab-tools' CI job osfact-deb-arm64 packs lpoco-health and lpoco-ffs-acm for arm64 and installs them in trixie under qemu; publishing is left); the Debian modem userland is surya's, from Debian's own packages (qrtr-tools, rmtfs, tqftpserv 1.3-1 from testing; surya-lab #507, research surya-debian-pieces-fit). Walleye keeps its own on top: the rmtfs fsg_oem patch (on rmtfs v1.3, the version both phones have run; trixie's 1.1-4 has run on neither) and diag-router (not in Debian under that name). Split 2026-12-23 (the Top): the .deb parts that do not depend on USB access go ahead now - the kernel (linux-google-walleye) and the device layer (google-walleye-config) packed by lpoco layer pack, each installed and listed in a clean arm64 trixie where the host can (lab-tools' CI has osfact-deb-arm64 under qemu-user; the lab host has no qemu-aarch64 or mmdebstrap). What waits: the root's pack and its first boot - usb0's reader on Debian goes to b-of-it-2--builder--osfact--interworkable-tools after its landing 1b (the Top's pick: a systemd-networkd file beside interfaces, so no package enters the proven Alpine root), and walleye-usb-access-base-neutral then follows it.
+: Orchestration 2026-12-02 (lab-tools #707, osfact 0.28.0): osfact builds a foreign-arch Debian root reproducibly on CI; walleye's declaration waits on walleye's side: device layer and kernel as .deb parts. Research lead 2026-12-02 (docs decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure): re-ranked to run now in the build lane beside the bring-up, not after the UFS stage and the modem; its old blocker walleye-install-rootfs-debian-min was dropped on 2026-11-20 (a stale block), now blocked by walleye-usb-access-base-neutral. The .deb parts are made locally (lpoco layer pack for the kernel and device layer; lab-tools item lpoco-health-and-ours-as-deb for lpoco-health, console-scale and neard), given to osfact through --built: no apt repository is needed for the lab image. Raised 2026-12-23 (the author, docs turn on debian-as-walleye-base: 'another point to advance in debian direction', said on Alpine dropping step 2's pins; decision 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure stands, the measure comes forward). Read on osfact 0.46.0 by the walleye coordinator: the item still holds as written, with three things named. (1) The lab host has no mmdebstrap (nor debootstrap), so a Debian pack cannot run here as the host is: installing it is root, the author's, unless osfact's redesign (b-of-it--builder--osfact--interworkable-tools) packs Debian in its own container; asked of the Top. (2) A Debian root's pinned .debs meet the same drop as Alpine's: the redesign's kept-packages answer (docs item osfact-keeps-a-root-s-pinned-apks) is for both. (3) Shared parts (modem userland, USB access, health) are agreed with surya's coordinator before either makes them, so none is made twice (surya-moves-to-debian). Order: the modem stays first on the phone; this build runs beside it once the host is free of surya's kernel build. Shared parts agreed 2026-12-23 with surya's coordinator (lc-s-o--lane-coordinator--surya--owner), accepted by the Top: USB access is walleye's (walleye-usb-access-base-neutral) and surya takes it as is; health .debs are lab-tools' (lab-tools' CI job osfact-deb-arm64 packs lpoco-health and lpoco-ffs-acm for arm64 and installs them in trixie under qemu; publishing is left); the Debian modem userland is surya's, from Debian's own packages (qrtr-tools, rmtfs, tqftpserv 1.3-1 from testing; surya-lab #507, research surya-debian-pieces-fit). Walleye keeps its own on top: the rmtfs fsg_oem patch (on rmtfs v1.3, the version both phones have run; trixie's 1.1-4 has run on neither) and diag-router (not in Debian under that name). Split 2026-12-23 (the Top): the .deb parts that do not depend on USB access go ahead now - the kernel (linux-google-walleye) and the device layer (google-walleye-config) packed by lpoco layer pack, each installed and listed in a clean arm64 trixie where the host can (lab-tools' CI has osfact-deb-arm64 under qemu-user; the lab host has no qemu-aarch64 or mmdebstrap). What waits: the root's pack and its first boot - usb0's reader on Debian goes to b-of-it-2--builder--osfact--interworkable-tools after its landing 1b (the Top's pick: a systemd-networkd file beside interfaces, so no package enters the proven Alpine root), and walleye-usb-access-base-neutral then follows it. Built 2026-12-23 (walleye's builder, research deb-parts-packed): lpoco layer pack 0.62.9 writes linux-google-walleye_0.1.0_arm64.deb (19cbeea3: proven-4's kernel as vmlinuz and its dtb 1755e49b) and google-walleye-boot_0.1.0_all.deb (644031e1), two packs equal, kept with SHA256SUMS in ~/Projects/walleye-build/deb-parts; both install and list in a clean trixie container on amd64 with arm64 foreign. Not known yet: the install in an arm64 trixie (no emulator on the host). No google-walleye-config is written ([layer] declares no file): the device layer's .deb is google-walleye-boot. Left: the root's pack and first boot, after usb0's reader on Debian. Since #2102 (osfact 0.54.0): usb0 is a [[network]] fact and Debian packs through osfact's own pinned Debian, so the root's pack now stops only at 'no source gives lpoco-console-scale, lpoco-health, neard'. Also (surya's coordinator 2026-12-23): a small Debian root has no udev (docs osfact-debian-root-has-udev), so nothing would load by itself; surya names udev in its core part until osfact has it - walleye takes the same until then.
+
+Waits
+: lab-tools: our own packages as an apt source osfact reads (docs osfact-deb-publish-kept-and-repository) and the device .debs whole (docs lpoco-layer-pack-device-debs-whole); usb0's reader is in since #2102
 
 About
 : walleye-bootimage
@@ -18799,10 +18802,10 @@ Rank
 ### parts/lab/usb-access says the lab's way in once for any base: usb0's address read by both inits (ifupdown named as a package, or a networkd file beside interfaces) and dnsmasq run as root without OpenRC's etc/conf.d
 
 Status
-: open
+: done
 
 Note
-: osfact 0.37.0 (lab-tools #757): a systemd root's composed units are switched on at build (systemctl --root preset on ours only, machine-id empty) - a host building walleye's Debian root needs systemctl. osfact 0.36.0 (lab-tools #755): osfact check --distro FILE --index FILES refuses a package none of the given (unpacked, never fetched) indexes holds - walleye's Debian check can take trixie's indexes and ours. Lab-tools #753 (osfact 0.35.0, relayed by the Top 2026-12-03): osfact check with distributions/debian now refuses lab/usb-access - etc/conf.d/dnsmasq is read only by OpenRC; the part needs an init-neutral form before any Debian check or pack uses it (the Debian research's failing test, now caught by osfact itself). 2026-12-03 (builder, item walleye-usb-access-drops-dnsmasq-user-root): the part no longer writes etc/conf.d/dnsmasq and dnsmasq runs as its own user on any base, so osfact-debian-profile.sh passes step (1). Left: usb0's address on a Debian root (ifupdown named as a package, or a networkd file beside interfaces); the Debian pack itself is not known yet on the lab host, which has no mmdebstrap. 2026-12-23 (builder, research usb0-reader-on-debian): osfact 0.48.0 composes this part on Debian with etc/network/interfaces and nothing that reads it (no ifupdown, no networking unit); on Alpine the reader is the distribution's own (networking in [services], ifupdown-ng with alpine-base). The part alone cannot name the reader without adding a package to the proven Alpine root, so the part is not changed. Waits on lab-tools: the reader on the distribution's side (Debian's distribution carries ifupdown and its networking unit on, or Alpine maps ifupdown to ifupdown-ng) and osfact-file-names-its-reader (docs base). Next, once that is released and pinned here: reads_by on the part's interfaces file if osfact asks for it, and osfact-debian-profile.sh step (5) asks osfact; the Debian pack still needs a host with mmdebstrap. The way (the Top's choice, built by b-of-it-2): a part states the address as a fact - [[network]] interface = "usb0", address = "172.16.43.1/24" - and places no file for it; the distribution names the program that sets it (ifupdown on Alpine, networkd on Debian) and osfact writes that program's file. Checked by b-of-it-2: walleye's device.toml and parts with lab/usb-access as it is compose on Alpine to the same bytes as before, and the interfaces file written from [[network]] equals the one the part places. At the bump: lab/usb-access as it is is refused on Debian, naming etc/network/interfaces; the change is one [[network]] table in place of that [[file]].
+: osfact 0.37.0 (lab-tools #757): a systemd root's composed units are switched on at build (systemctl --root preset on ours only, machine-id empty) - a host building walleye's Debian root needs systemctl. osfact 0.36.0 (lab-tools #755): osfact check --distro FILE --index FILES refuses a package none of the given (unpacked, never fetched) indexes holds - walleye's Debian check can take trixie's indexes and ours. Lab-tools #753 (osfact 0.35.0, relayed by the Top 2026-12-03): osfact check with distributions/debian now refuses lab/usb-access - etc/conf.d/dnsmasq is read only by OpenRC; the part needs an init-neutral form before any Debian check or pack uses it (the Debian research's failing test, now caught by osfact itself). 2026-12-03 (builder, item walleye-usb-access-drops-dnsmasq-user-root): the part no longer writes etc/conf.d/dnsmasq and dnsmasq runs as its own user on any base, so osfact-debian-profile.sh passes step (1). Left: usb0's address on a Debian root (ifupdown named as a package, or a networkd file beside interfaces); the Debian pack itself is not known yet on the lab host, which has no mmdebstrap. 2026-12-23 (builder, research usb0-reader-on-debian): osfact 0.48.0 composes this part on Debian with etc/network/interfaces and nothing that reads it (no ifupdown, no networking unit); on Alpine the reader is the distribution's own (networking in [services], ifupdown-ng with alpine-base). The part alone cannot name the reader without adding a package to the proven Alpine root, so the part is not changed. Waits on lab-tools: the reader on the distribution's side (Debian's distribution carries ifupdown and its networking unit on, or Alpine maps ifupdown to ifupdown-ng) and osfact-file-names-its-reader (docs base). Next, once that is released and pinned here: reads_by on the part's interfaces file if osfact asks for it, and osfact-debian-profile.sh step (5) asks osfact; the Debian pack still needs a host with mmdebstrap. The way (the Top's choice, built by b-of-it-2): a part states the address as a fact - [[network]] interface = "usb0", address = "172.16.43.1/24" - and places no file for it; the distribution names the program that sets it (ifupdown on Alpine, networkd on Debian) and osfact writes that program's file. Checked by b-of-it-2: walleye's device.toml and parts with lab/usb-access as it is compose on Alpine to the same bytes as before, and the interfaces file written from [[network]] equals the one the part places. At the bump: lab/usb-access as it is is refused on Debian, naming etc/network/interfaces; the change is one [[network]] table in place of that [[file]]. Done 2026-12-23 in #2102: parts/lab/usb-access.toml states usb0 as [[network]] (172.16.43.1/24) on osfact 0.54.0, places no interfaces file; Alpine composes the same root bytes (8b06d486 equal), and the Debian test holds the root to the network file osfact compose names.
 
 Waits
 : the osfact release with [[network]] (b-of-it-2--builder--osfact--interworkable-tools, built and sent to land 2026-12-23) and walleye's bump to it, on the Top's word
@@ -20488,19 +20491,19 @@ Rank
 ### walleye's host pack scripts run on osfact 0.46.0: osfact-alpine-profile, -debian-profile, -root-health-read and -switch-root-plan give --image and pass, or name their stop
 
 Status
-: open
+: done
 
 Note
-: From walleye's builder 2026-12-22 (#2020, research charger-online-root): osfact 0.46.0 needs --image in the pack scripts of tests/host, and the four named are likely to fail the same way (not run). Host only; no image goes to the phone. A pinned root that the mirror has dropped stops with its URL (docs item osfact-keeps-a-root-s-pinned-apks): name it, do not unpin.
+: Done 2026-12-23 inside walleye-osfact-0-54-migration (research osfact-0-54-on-walleye): the four take IMAGE and give --image on osfact 0.54.0; three pass, osfact-debian-profile.sh stops at 'no source gives lpoco-console-scale, lpoco-health, neard' (no dropped pin; none unpinned: these tests name no pins). Done in #2102 (walleye-osfact-0-54-migration): the four scripts give IMAGE; three pass on 0.54.0; the Debian one stops at our own packages' missing .deb source (docs osfact-deb-publish-kept-and-repository), a named stop, not unpinned.
+
+Waits
+: walleye-osfact-0-54-migration: the scripts are fixed there, three pass, the Debian one stops at a missing .deb source of our own packages
 
 About
 : walleye-bootimage
 
 Opened
 : 2026-12-22
-
-Needs
-: build
 
 Proof
 : each of the four scripts run on the pin: passing, or stopping at a named dropped pin; none passes by unpinning
@@ -20882,7 +20885,7 @@ Status
 : open
 
 Note
-: Agreed with orchestration 2026-12-23. At walleye's next image that is rebuilt anyway, not a rebuild of its own: the init's line gains --lease /run/walleye/lease, --watchdog DEVICE and --watchdog-driver qcom_wdt (LEASE_PETTER_* env), none of which has a default in the shared petter. Before the line changes, read on the phone which /dev/watchdogN's sysfs names the driver qcom_wdt (the SoC watchdog, qcom,kpss-wdt at /soc@0/watchdog@17817000; /dev/watchdog may be the PMIC's, and opening that arms it): lease-petter refuses a watchdog whose sysfs names no driver (orchestration's decision; build/initramfs-mainline/init-wdt1:31-40 read such a one by its '.watchdog' link). The petter's phone proof today: run 36 (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Then remove tools/walleye-petter, tools/walleye-reboot and their build scripts, with Takes-out lines. One difference from walleye-petter (orchestration 2026-12-23): when lpoco-lease-petter holds no watchdog (driver mismatch, no driver link, no device) it reads no lease, and the boot ends at --window even while the host renews; walleye-petter would let a renewing host hold such an unguarded boot to --hard-limit. With walleye's correct line (--watchdog-driver qcom_wdt on the right device) nothing changes; so a lease run that ends at the window while the host renews means the watchdog line is wrong, and is read as that. Also (orchestration 2026-12-23): lpoco-lease-petter needs /proc, /sys and /dev mounted before it starts (it opens the watchdog through an O_PATH handle checked against sysfs, via /proc/self/fd); build/initramfs-osfact-lease/init mounts all three (lines 18-20) before the petter's line (28), so nothing new. When it holds nothing its log line starts 'UNGUARDED:'. Correction (orchestration 2026-12-23, the log contract held by a test): with --root several UNGUARDED lines before the hand-over are normal (the root's /dev is empty until then), so the move's run judges the LAST lpoco-lease-petter line, written on each change and every 60 s: it must be '<4>lpoco-lease-petter: GUARDED: <watchdog path> qcom_wdt <node>' - search for 'lpoco-lease-petter: GUARDED: ' (a bare GUARDED also matches UNGUARDED).
+: Agreed with orchestration 2026-12-23. At walleye's next image that is rebuilt anyway, not a rebuild of its own: the init's line gains --lease /run/walleye/lease, --watchdog DEVICE and --watchdog-driver qcom_wdt (LEASE_PETTER_* env), none of which has a default in the shared petter. Before the line changes, read on the phone which /dev/watchdogN's sysfs names the driver qcom_wdt (the SoC watchdog, qcom,kpss-wdt at /soc@0/watchdog@17817000; /dev/watchdog may be the PMIC's, and opening that arms it): lease-petter refuses a watchdog whose sysfs names no driver (orchestration's decision; build/initramfs-mainline/init-wdt1:31-40 read such a one by its '.watchdog' link). The petter's phone proof today: run 36 (research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses). Then remove tools/walleye-petter, tools/walleye-reboot and their build scripts, with Takes-out lines. One difference from walleye-petter (orchestration 2026-12-23): when lpoco-lease-petter holds no watchdog (driver mismatch, no driver link, no device) it reads no lease, and the boot ends at --window even while the host renews; walleye-petter would let a renewing host hold such an unguarded boot to --hard-limit. With walleye's correct line (--watchdog-driver qcom_wdt on the right device) nothing changes; so a lease run that ends at the window while the host renews means the watchdog line is wrong, and is read as that. Also (orchestration 2026-12-23): lpoco-lease-petter needs /proc, /sys and /dev mounted before it starts (it opens the watchdog through an O_PATH handle checked against sysfs, via /proc/self/fd); build/initramfs-osfact-lease/init mounts all three (lines 18-20) before the petter's line (28), so nothing new. When it holds nothing its log line starts 'UNGUARDED:'. Correction (orchestration 2026-12-23, the log contract held by a test): with --root several UNGUARDED lines before the hand-over are normal (the root's /dev is empty until then), so the move's run judges the LAST lpoco-lease-petter line, written on each change and every 60 s: it must be '<4>lpoco-lease-petter: GUARDED: <watchdog path> qcom_wdt <node>' - search for 'lpoco-lease-petter: GUARDED: ' (a bare GUARDED also matches UNGUARDED). The form it takes (orchestration 2026-12-23): lab-tools' init-starts-a-program lands [[boot.start]] in osfact's generated init, with on_exit = "restart" in the petter's own order (log line, sysrq s, b, reboot(2) last). Walleye keeps its hand-written init until its held lpoco-bringup, lpoco-lab and osfact edges are released and its pins move; then walleye's line becomes after = its watchdog module, run = [lpoco-lease-petter --lease /run/walleye/lease --watchdog DEVICE --watchdog-driver qcom_wdt ...], on_exit = "restart" - one way for both phones.
 
 Waits
 : lab-tools' release of lpoco-lease-petter and restart2 (docs items lease-petter-shared, reboot-to-a-word-shared)
@@ -21116,7 +21119,7 @@ Status
 : open
 
 Note
-: By hand, the author, before the run (asked by the Top): with the Pixel 2 in Android on the lab's USB, power it off (hold power, Power off); open the nano-SIM tray on its left edge with the SIM tool and put the card in (the tray is physical slot 1; slot 2 is the embedded SIM, left alone); push the tray in and power it on into Android; leave it on the cable. Tell the walleye coordinator the card is in, and whether it has a PIN (never its digits). The keeper's go is written after walleye-modem-card-reads-step lands. Read only: no PIN entered, no call, no SMS, no data. Order: the charger root run (k-w-crr) first; this run when the card is in. Before its boot (from run 47, #2091, research charger-root-run-47): read both slots' flags over fastboot (getvar slot-successful, slot-unbootable, slot-retry-count for a and b, current-slot) and compare them with run 46's after-read - run 47's after-read could not be made (Android's bootctl answered 'Failed to get bootctl module'; the plan has no slot step, and current slot read _b). A difference stops the run before the boot: read and report, nothing judged. After the run (from #2093, research redact-ids-by-field): the run is the redaction's first real text, so before any of its files is shown or copied out of the 0700 folder, the keeper reads the kept files for identifiers that got through (an ICCID, IMSI, MSISDN, IMEI, cell or area id in clear) and names each in the research, masked; none is shown. Not covered by the rule: SMS sender numbers, CDMA base station id and position, mmcli -K output - this run sends no SMS and keeps no mmcli -K; TMSI/GUTI have no print form at these versions. The card status answers' raw TLV bytes are no longer kept: the card's state is read from qmicli's parsed lines.
+: By hand, the author, before the run (asked by the Top): with the Pixel 2 in Android on the lab's USB, power it off (hold power, Power off); open the nano-SIM tray on its left edge with the SIM tool and put the card in (the tray is physical slot 1; slot 2 is the embedded SIM, left alone); push the tray in and power it on into Android; leave it on the cable. Tell the walleye coordinator the card is in, and whether it has a PIN (never its digits). The keeper's go is written after walleye-modem-card-reads-step lands. Read only: no PIN entered, no call, no SMS, no data. Order: the charger root run (k-w-crr) first; this run when the card is in. Before its boot (from run 47, #2091, research charger-root-run-47): read both slots' flags over fastboot (getvar slot-successful, slot-unbootable, slot-retry-count for a and b, current-slot) and compare them with run 46's after-read - run 47's after-read could not be made (Android's bootctl answered 'Failed to get bootctl module'; the plan has no slot step, and current slot read _b). A difference stops the run before the boot: read and report, nothing judged. After the run (from #2093, research redact-ids-by-field): the run is the redaction's first real text, so before any of its files is shown or copied out of the 0700 folder, the keeper reads the kept files for identifiers that got through (an ICCID, IMSI, MSISDN, IMEI, cell or area id in clear) and names each in the research, masked; none is shown. Not covered by the rule: SMS sender numbers, CDMA base station id and position, mmcli -K output - this run sends no SMS and keeps no mmcli -K; TMSI/GUTI have no print form at these versions. The card status answers' raw TLV bytes are no longer kept: the card's state is read from qmicli's parsed lines. The reads as built (#2096, research modem-card-reads-built): after the set-mode step, UIM get-card-status once, its outcome named (absent; present and ready; PIN-locked with tries left - nothing entered, the author asked; PUK asked; in error; not ready; not known yet); with a ready card, NAS serving-system, signal-info, rf-band-info and mmcli -m 0 at once (about 88 s of uptime) and again at 140 s, inside the 180 s window; private files card-status.txt, card-status-later.txt, network-first.txt, network-later.txt, the public sentence card-outcome.txt. Every card and registration form is read from source (libqmi 1.38.0, ModemManager 1.24.2), none captured yet: after the leak read, this run's kept files (masked) become the host tests' fixtures. Now it waits only on the card in the tray.
 
 Blocked by
 : walleye-modem-card-reads-step
@@ -21135,3 +21138,112 @@ Proof
 
 Rank
 : 8
+
+
+<a id="walleye-modem-lease-held-image"></a>
+### A modem image held by the host's lease instead of the fixed 180 s window, so a run can watch registration for minutes
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-23 (#2096): with online set at about 86 s and the init's restart at 180 s, a card run reads registration only at about 88 s and 140 s. A longer watch needs the modem ramdisk to carry the lease petter (as proven-4-lease's init does, build/initramfs-osfact-lease/init) so the host holds the boot. Only if the first card run shows registration still searching at 140 s; otherwise not needed.
+
+Waits
+: the first card run's outcome: needed only if registration is still searching at 140 s
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a modem image whose init runs the lease petter; a keeper run holds it past 180 s by the lease and reads registration at least once a minute to 600 s
+
+Rank
+: 12
+
+
+<a id="walleye-osfact-0-54-migration"></a>
+### walleye moves to osfact 0.54.0, the last release before the install command moves: device.toml and parts migrated, and root 8b06d486 proven byte-equal from its kept packages
+
+Status
+: done
+
+Note
+: 2026-12-23 (research osfact-0-54-on-walleye; the bump is #2101): migrated and proven but for one script. osfact check 0.54.0 took device.toml unchanged; parts/lab/usb-access.toml says usb0 as [[network]]. Proof: root 8b06d486 from its kept packages byte-equal on 0.54.0, with lab/usb-access as it was and with [[network]] (the declaration before #2020); main's declaration gives 50fa1f0a, pack-charger-kept's. osfact-alpine-profile, -root-health-read and -switch-root-plan (capture renewed) pass with IMAGE. Left: osfact-debian-profile.sh stops at 'no source gives lpoco-console-scale, lpoco-health, neard'; the coordinator closes this item with that stop accepted, or keeps it until the .deb exist. Done 2026-12-23 (#2102, research osfact-0-54-on-walleye): root 8b06d486 comes out byte-equal on 0.54.0 from its kept packages, with lab/usb-access as it was and with [[network]]; only parts/lab/usb-access.toml changed; three host pack scripts pass. Accepted by the coordinator: osfact-debian-profile.sh stops at 'no source gives lpoco-console-scale, lpoco-health, neard' - our own packages are built as .deb (lab-tools #719, ours-as-deb-arm64) but published in no source osfact reads: docs item osfact-deb-publish-kept-and-repository (lab-tools), which walleye-debian-root-deb-parts waits on.
+
+Waits
+: our own packages as .deb (lpoco-health, lpoco-console-scale, neard): lab-tools' to make, asked through the walleye coordinator - the last of the four host pack scripts stops there
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: the bump lands with the migration; the four host pack scripts pass on 0.54.0; the proven root from its kept packages is byte-equal to 8b06d486 (or each difference named with its cause, read and accepted by the coordinator before landing)
+
+Rank
+: 9
+
+
+<a id="walleye-proven-kernel-keeps-modules"></a>
+### The next proven kernel build keeps its modules, so linux-google-walleye carries them
+
+Status
+: open
+
+Note
+: From #2099 (research deb-parts-packed) and the Top 2026-12-23: proven-4's build kept no modules though its config has 1503 =m, so the Debian kernel package has none. Planned with the next kernel build walleye makes anyway (not a rebuild of its own): keep the built modules beside the kernel, with their sums. Docs item lpoco-layer-pack-device-debs-whole (lab-tools) carries them into the package. A trap (surya's coordinator 2026-12-23): lpoco layer's --kernel-build modules/ must hold the release's own content - a folder named by the release inside it installs without a word, one level too deep, and modprobe then finds nothing. The proof asks for one module by name (modprobe -n or modinfo of a named module, e.g. qcom_q6v5_mss), not only 'installed'.
+
+Waits
+: the next kernel build walleye makes for another reason
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: the next proven kernel's build keeps its modules with sums; lpoco layer pack's linux-google-walleye lists them
+
+Rank
+: 13
+
+
+<a id="walleye-debs-install-in-arm64-trixie"></a>
+### walleye's two .debs install in an arm64 trixie on the lab host, in a user namespace as surya's debian/check.sh does, nothing installed on the host
+
+Status
+: open
+
+Note
+: From surya's coordinator 2026-12-23: surya-lab debian/check.sh opens the official arm64 trixie root in a user namespace with qemu-aarch64 registered only there (nothing installed on the host), and surya's kernel .deb from the same lpoco layer installs there with its 838 modules resolving (surya-lab research surya-kernel-is-a-deb). That answers deb-parts-packed's 'not known yet: the install in an arm64 trixie' for linux-google-walleye_0.1.0_arm64.deb 19cbeea3 and google-walleye-boot_0.1.0_all.deb 644031e1 (~/Projects/walleye-build/deb-parts). Take surya's way (read its script; share it rather than copy if it can be a lab-tools tool).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: both .debs install and are listed in an arm64 trixie under that user namespace; dpkg -L shows the kernel and the dtb at their paths
+
+Rank
+: 11
