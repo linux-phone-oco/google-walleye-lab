@@ -175,8 +175,8 @@ rndis = false
 # owns it (decision 2026-11-19-attended-keys-in-the-manifest). Every key is read at the top of main: a missing one fails --dry-run.
 # How an image of this phone reaches it, as osfact reads the declaration of a device (lab-tools 0.54.3, items osfact-device-declaration and
 # osfact-pack-writes-the-ram-root-plan; item walleye-device-arch-declared). Proven by walleye today: the steps, address, shell_port, port, path, size_mib and way_back (sources below); PROPOSALS of lab-tools for an Alpine image, not yet run on the phone (NOT KNOWN YET until walleye-osfact-image-installs): receive, to, wait, command, check:
-#   [[install.step]]: procedures/install-rootfs-on-the-pixel-2.rs (rootfs by dd from Android to the slot Android is not on)
-#     and install-boot-on-the-pixel-2.rs (retired 2026-12-23 with the lab's own stage 2 root, in git history; its steps stay in procedures/steps/src/flash_boot.rs: boot.img by fastboot to that slot's boot partition, then set_active); {other} is that slot, read at the run;
+#   [[install.step]]: the lab's own two programs, both retired 2026-12-23 and in git history: install-rootfs-on-the-pixel-2.rs (rootfs by dd from Android to the slot Android is not on; its steps stay in procedures/steps/src/install.rs)
+#     and install-boot-on-the-pixel-2.rs (its steps stay in procedures/steps/src/flash_boot.rs: boot.img by fastboot to that slot's boot partition, then set_active); {other} is that slot, read at the run;
 #   [install.*]: the modem boot's push into RAM (build/initramfs-modem/rootfs-recv, procedures/steps/src/modem_boot.rs: port 9001, /mm tmpfs,
 #     the USB gadget address 172.16.43.1 on telnet port 23; decisions 2026-11-27-walleye-mm-runs-in-a-pushed-alpine-rootfs and
 #     2026-11-28-walleye-modem-push-the-rootfs-compressed), the way back its init's window end (build/initramfs-modem/window-end: sync; sysrq b).
@@ -212,7 +212,7 @@ via = "fastboot"
 
 # What Android needs said for the declared steps to be carried out from it (osfact since lab-tools #796: with this table `osfact pack` writes install-steps.toml beside
 # install.toml, and `osfact install now --plan install-steps.toml` writes NAME_{other}, reads each write back, activates {other}; without it the steps above are read only).
-# stage and by_name are the proven write's own ([procedures.install-rootfs-on-the-pixel-2] stage_dir and by_name; run 2026-11-22, 16 of 16, item walleye-install-write-rootfs).
+# stage and by_name are the proven write's own (the lab's write run of 2026-11-22, 16 of 16, item walleye-install-write-rootfs).
 # wait is [boot] back_wait, the lab's bound for Android answering adb after a restart (Android was back after 31 s: research walleye-install-flash-boot-rehearsal-7-passed).
 # write_wait is a bound, not a measurement: how long the 2026-11-22 write with its read-back took was not kept (NOT KNOWN YET; the first keeper run under osfact reads it).
 # Read on the phone, the whole 2684354560-byte system_a hashed in 12 s (the same research row), so the read-back is a small part of the bound.
@@ -896,7 +896,7 @@ control = "b-d5"
 ramdisk = "2e3cf0cf5767c2ae912708e2bb0c18b0f70198dff45b68d5998777d84d6e2541"   # b-d5s init plus the devmem register reads; kernel, dtb, header and cmdline are b-d5s
 
 # The Alpine-in-RAM image B-a5 (item walleye-display-alpine-ramroot-image; rebuilt by item walleye-display-alpine-getty-on-the-glass with the getty on tty1, then the prompt last and the console quiet: [images.alpine-rootfs-v5]): B-r5's kernel, dtb (mdss reset), command line, header words, size and 13 display modules as they are; its ramdisk adds the userland of
-# [images.alpine-rootfs-v3] (v2 with the glass getty on tty1 instead of tty0, read out of it by tools/walleye-ramroot) as /userland.tar, which build/initramfs-ramroot/init unpacks into a tmpfs after the modules load at 5 s, then switch_root to
+# [images.alpine-rootfs-v5] (read out of it by tools/walleye-ramroot) as /userland.tar, which build/initramfs-ramroot/init unpacks into a tmpfs after the modules load at 5 s, then switch_root to
 # Alpine's /sbin/init: OpenRC, getty on tty1 (the glass) and ttyGS0, sshd over the usb gadget network. UFS is OFF (the gate passes it): nothing of the card is touched. Built twice with this one sha256 and checked by
 # `walleye-ramroot --build now`; booted from memory only by procedures/alpine-login-on-the-glass-on-the-pixel-2.rs.
 [images.b-a5]
@@ -929,49 +929,12 @@ image = "osfact-display-nfc"
 delay = 5                           # seconds of uptime at which the init loads the display modules (the identity image's /display-delay)
 modules = 13                        # the display modules the init must say ok for
 
-# The Alpine hardware-test rootfs v2: v1 plus root's authorized_keys (the lab-only key ~/lab-material/walleye/walleye-lab-ed25519.pub; the private key never in the image),
-# built by tools/walleye-rootfs --build now --authorized-key, twice with this one sha256, 54+ checks ok (root's .ssh 700, authorized_keys 600, no private key in the image).
-# The write command (item walleye-install-write-procedure) takes this sha256. Not booted yet. The consoles keep their empty root password.
-[images.alpine-rootfs]
-path = "images-rootfs/walleye-alpine-v2-key.ext4"
-sha256 = "57ea715200ee68430d5417ae30334ae774eaef9028621209e10a1778e193de75"
-
-# The Alpine hardware-test rootfs v3 (item walleye-display-alpine-getty-on-the-glass): v2 with the glass's getty on tty1 (Alpine's own line, VT 1 under fbcon) instead of tty0, and tty1 in securetty;
-# built by tools/walleye-rootfs --build now --authorized-key, twice with this one sha256, every check ok. [images.alpine-rootfs] (v2) stays: it is what the stage 1 write put on system_a; the next write takes v3.
-[images.alpine-rootfs-v3]
-path = "images-rootfs/walleye-alpine-v3-key.ext4"
-sha256 = "886ef625690b22b1b26a3875753a02aa118e206dbf639dead3c624cfb8bbdfe2"
-
-# The Alpine hardware-test rootfs v4 (item walleye-display-alpine-getty-experiments): v3 plus /etc/local.d/50-glass-prompt.start, which makes init respawn the tty1 getty at the end of the default runlevel so the
-# login prompt prints BELOW all the init output (the cursor row), built by tools/walleye-rootfs --build now --authorized-key, twice with this one sha256, every check ok. v3 stays as history; the next write takes v4.
-[images.alpine-rootfs-v4]
-path = "images-rootfs/walleye-alpine-v4-key.ext4"
-sha256 = "93ed231a64f5a751ec1a28380f43716b52c7dafedb4289a5c468db7f3ec8aba4"
-
-# The Alpine hardware-test rootfs v5 (item walleye-display-alpine-getty-console-loglevel): v4 whose local.d script first runs `dmesg -n 3`, so the console shows warnings and worse and the kernel's late sync_state() info lines no longer print below the
-# respawned login prompt; built by tools/walleye-rootfs --build now --authorized-key, twice with this one sha256, every check ok (the script is checked: the line is there and comes before the pkill). v4 stays as history; the next write takes v5.
+# The Alpine hardware-test rootfs v5 (item walleye-display-alpine-getty-console-loglevel): b-a5's userland. It is v2 - what the write of 2026-11-22 put on system_a (item walleye-install-write-rootfs) - with the glass's getty on tty1,
+# that getty respawned at the end of the default runlevel so the login prompt prints below the init output, and `dmesg -n 3` first, so the kernel's late sync_state() info lines no longer print below the prompt.
+# Built twice with this one sha256, every check ok, by the lab's own rootfs builder, which went with rootfs v1 to v4 (item walleye-lab-cleanup, 2026-12-23; in git history).
 [images.alpine-rootfs-v5]
 path = "images-rootfs/walleye-alpine-v5-key.ext4"
 sha256 = "e893dbe1eb9f1208c00230514bda6da36a75ea459b67ac241d3df813e5a50bd3"
-
-# v1 without an ssh key, kept under its own name until the write (item walleye-install-write-procedure) has used the keyed image.
-[images.alpine-rootfs-v1-no-key]
-path = "images-rootfs/walleye-alpine-v1.ext4"
-sha256 = "57cf5fd1425787eaa3399484d449e544057cac862308881069581b232fc89939"
-
-# Install stage 1 (item walleye-install-write-procedure; decision 2026-11-20-walleye-install-stage-1-go): the Alpine image [images.alpine-rootfs] written from Android to the
-# system partition of the slot Android is NOT on. The slot is read at the run (fastboot getvar current-slot, equal to adb's ro.boot.slot_suffix), never typed here.
-[procedures.install-rootfs-on-the-pixel-2]
-backup = "~/lab-material/walleye/slot-readback-2026-11-20-2"   # the slots' read-back (the way back): tests/host/slot-readback-check.sh must pass on it, and the target partition read fresh must equal its sha256
-stage_dir = "/data/local/tmp"                                  # where on the phone the image is staged before the one dd (removed after)
-by_name = "/dev/block/by-name"                                 # the phone's partition names: the write goes to by_name/system_a or system_b, nothing else
-
-# The rehearsal of the same write (procedures/rehearse-install-rootfs-on-the-pixel-2.rs): every step but the write, and a dd probe on a file in stage_dir.
-# It writes no partition, so it needs no go; the keys are the write's, read from this table.
-[procedures.rehearse-install-rootfs-on-the-pixel-2]
-backup = "~/lab-material/walleye/slot-readback-2026-11-20-2"
-stage_dir = "/data/local/tmp"
-by_name = "/dev/block/by-name"
 
 # The timed fastboot excursion (procedures/fastboot-reboot-twice-on-the-pixel-2.rs; item walleye-fastboot-reboot-twice-procedure, for the try walleye-fastboot-reboot-twice-timed-try; research walleye-fastboot-reboot-stays-in-fastboot-causes-ranked):
 # from the bootloader `fastboot reboot` is sent and timed, a second one when the phone still lists in fastboot, then `fastboot continue` on a second excursion. It boots no image and flashes nothing, so it has no `image`, no `go_item` and no ssh key; the card's tables, the boot chain and the slots' flags are read before and after and must be equal.

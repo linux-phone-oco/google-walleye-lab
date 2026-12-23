@@ -1,6 +1,8 @@
 //! Install stage 1 as ONE command (item walleye-install-write-procedure; decision 2026-11-20-walleye-install-stage-1-go): the Alpine
 //! image written from Android to the system partition of the slot Android is NOT on, read back and compared. Each method is one
-//! step of procedures/install-rootfs-on-the-pixel-2.rs, returns what that step runs and fails with what it saw.
+//! step of that command, returns what the step runs and fails with what it saw. The command (procedures/install-rootfs-on-the-pixel-2.rs)
+//! and its rehearsal went out with item walleye-lab-cleanup (in git history): of this module other modules import only the slot
+//! reads (`flash_boot`, `rootfs_boot`, `transport`) and the recorded sha256 (`flash_boot`).
 //!
 //! What it writes: one `dd` to `by_name/system_a` or `by_name/system_b` - the slot Android is not on, read at the run (fastboot's
 //! `current-slot` equal to adb's `ro.boot.slot_suffix`, never typed) - and nothing else: no boot, no set_active, no GPT, no erase.

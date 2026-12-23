@@ -2,7 +2,7 @@
 # walleye-qrtr-lookup (item walleye-slpi-boot-procedure), run on the lab host: does the pinned qrtr source build, static for aarch64 and twice equal, to the sha256 declared for the SLPI ramdisk's qrtr-lookup? With RAMDISK=FILE (the cpio.xz) the binary inside it is also compared to that sha256: without it the ramdisk is NOT proved to hold this build (it is a seed with no recipe).
 # Same on this host only: the toolchain is the host's aarch64-linux-gnu gcc and static glibc, not pinned (rootfs/pins says the same); a failure on another host may be the compiler, not the source.
 # The ramdisk spec lists /bin/qrtr-lookup, and its declared sha256 is build/initramfs-slpi/qrtr-lookup.sha256.
-# Usage: qrtr-lookup.sh [TARBALL]  Environment: QRTR_TARBALL (the archive; default the one the rootfs build downloads, under $AGENT_BUILD/../*/rootfs/dl or ~/.cache/agent-build), CROSS (default aarch64-linux-gnu-), DECLARED (a file in place of the declared sha256 line)
+# Usage: qrtr-lookup.sh [TARBALL]  Environment: QRTR_TARBALL (the archive; default one an earlier rootfs build downloaded (that builder is out of the lab: else give the archive), under $AGENT_BUILD/../*/rootfs/dl or ~/.cache/agent-build), CROSS (default aarch64-linux-gnu-), DECLARED (a file in place of the declared sha256 line)
 # Prints `pass|fail|skip walleye-qrtr-lookup DETAIL`; exit 0 only on pass. Writes only a temp dir.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-qrtr-lookup $2"; [ "$1" = pass ]; exit $?; }
