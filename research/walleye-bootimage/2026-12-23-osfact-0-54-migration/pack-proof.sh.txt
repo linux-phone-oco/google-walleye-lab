@@ -1,0 +1,14 @@
+#!/bin/sh
+# The proof of item walleye-osfact-0-54-migration, as run 2026-12-23 on the lab host: root 8b06d486 (proven-4-lease's, packed 2026-12-13 and again 2026-12-20,
+# ~/Projects/walleye-build/proven-4-lease/pack) packed again by osfact 0.54.0 from its kept package files, nothing taken from a repository, into fresh folders.
+# DECL: a folder holding device.toml and parts/ of the declaration packed. LT: lab-tools at tag osfact-v0.54.0 (git archive). OUT: a folder that does not exist yet.
+#   proof-as-is-old     DECL = google-walleye-lab at 63907c77~1 (the last commit before #2020 put charger-online into parts/lab/health.toml: the declaration 8b06d486 was packed from)
+#   proof-network       the same DECL, parts/lab/usb-access.toml's etc/network/interfaces [[file]] replaced by [[network]] usb0 172.16.43.1/24 (this change's edit)
+#   proof-main-network  DECL = this change's worktree (main at 588f2790 with the [[network]] part): the root pack-charger-kept made on osfact 0.48.0 (50fa1f0a)
+set -eu
+OS=${OS:?osfact 0.54.0}; DECL=${DECL:?}; LT=${LT:?}; OUT=${OUT:?}; P=$HOME/Projects/walleye-build/proven-4-lease; KEPT=$HOME/lab-material/walleye/kept-packages/8b06d486
+[ ! -e "$OUT" ] || { echo "$OUT is there: a fresh folder is asked" >&2; exit 1; }
+"$OS" pack now --device "$DECL/device.toml" --distro "$LT/osfact/distributions/alpine/distribution.toml" --commons "$LT" --built "$P/parts" --with ufs --image proven-4-lease --pins "$P/pack/packages" --kept "$KEPT" --out "$OUT" > "$OUT.log" 2>&1
+grep -qx 'built twice: equal' "$OUT.log"
+cmp "$OUT/packages" "$P/pack/packages"
+sha256sum "$OUT/rootfs.img" "$OUT/root.tar.gz" "$OUT/boot.img"

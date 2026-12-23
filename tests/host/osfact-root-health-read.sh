@@ -12,12 +12,13 @@
 # health/src/main.rs (OUT /var/lib/lpoco-health, latest.jsonl; BOOT_SETTLE default 120), research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered (run 25: none of them existed in the ramdisk's shell).
 # Read-only on the lab; writes only under OUT. Prints `pass|fail|skip walleye-root-health-suite-reports-on-the-phone plan DETAIL`; exit 0 only on pass.
 # Environment: OSFACT (an osfact binary; first run with the release research version-words-moved names, or a later one), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), LAB_TOOLS (a lab-tools checkout at the tag bin/install-osfact.sh pins: osfact-vVERSION), OUT (a new or empty folder); no defaults.
+# IMAGE: the [images.NAME] whose built files BUILT holds (the pinned osfact refuses a pack that names none while device.toml declares a lease: `--image NAME`; research charger-online-root); no default.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-root-health-suite-reports-on-the-phone plan $2"; [ "$1" = pass ]; exit $?; }
-[ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder and OUT=folder: not known yet"
+[ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] && [ -n "${IMAGE:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder, OUT=folder and IMAGE=name: not known yet"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 . "$HERE/tests/host/osfact-pack-env.sh"; osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
-"$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
+"$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --image "$IMAGE" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
 "$OSFACT" install now --plan "$OUT/pack/install.toml" --dry-run > "$OUT/dry-run.txt" 2>&1 || say fail "the dry run stopped: see $OUT/dry-run.txt"
 grep -E -q '^over ssh to root@172\.16\.43\.1:22: sh -c .*test -e /sbin/init' "$OUT/dry-run.txt" || say fail "the dry run's ssh check does not start with sh -c 'test -e /sbin/init"
 CHECK=$(grep -E '^over ssh to root@172\.16\.43\.1:22: ' "$OUT/dry-run.txt" | head -1 | tr -d "'\"" | sed 's/ (tried every second for [0-9]* s)$//')   # the dry run quotes each word for display; ssh gets them joined by spaces

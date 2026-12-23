@@ -1,18 +1,19 @@
 #!/bin/sh
 # walleye-osfact-switch-root-plan, run on the lab host: does device.toml, packed by osfact, give the switch_root plan (item walleye-osfact-switch-root-handover)?
 # Passes only when `osfact pack now` takes device.toml's [install.root_connection], how = "switch-root" and way_back.root_command, and `osfact install now --dry-run` on the plan
-# prints, from "enter root:" to its end (the way back after the root check included: after = "way-back", declared by device.toml), exactly the lines of the captured dry run research/osfact/2026-12-02-root-health-plan/dry-run.txt (before: research/osfact/2026-12-01-neard-run-plan, the neard check; before that a hand-edited
+# prints, from "enter root:" to its end (the way back after the root check included: after = "way-back", declared by device.toml), exactly the lines of the captured dry run research/osfact/2026-12-23-switch-root-plan/dry-run.txt (research switch-root-plan-on-pin; before: research/osfact/2026-12-02-root-health-plan, the background enter; before that research/osfact/2026-12-01-neard-run-plan, the neard check; before that a hand-edited
 # plan on an earlier osfact; the same lines, the shape osfact reads since switch_root came - both releases in research version-words-moved); and root.tar.gz holds root/.ssh/authorized_keys mode 600 with exactly the profile's key line and no private key.
 # The key file itself (mode 600, outside git) is checked when it exists. Read-only on the lab; writes only under OUT.
 # Prints `pass|fail|skip walleye-osfact-switch-root-plan plan DETAIL`; exit 0 only on pass.
 # Environment: OSFACT (an osfact binary; first run with the release research version-words-moved names, or a later one), BUILT (kernel, ramdisk, qcom/msm8998-google-walleye.dtb), LAB_TOOLS (a lab-tools checkout at the tag research version-words-moved names: the Alpine distribution and the commons parts), OUT (a new or empty folder); no defaults.
+# IMAGE: the [images.NAME] whose built files BUILT holds (the pinned osfact refuses a pack that names none while device.toml declares a lease: `--image NAME`; research charger-online-root); no default.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-switch-root-plan plan $2"; [ "$1" = pass ]; exit $?; }
-[ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder and OUT=folder: not known yet"
-CAP="$HERE/research/osfact/2026-12-02-root-health-plan/dry-run.txt"
+[ -x "${OSFACT:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] && [ -n "${IMAGE:-}" ] || say skip "need OSFACT=binary, BUILT=folder, LAB_TOOLS=folder, OUT=folder and IMAGE=name: not known yet"
+CAP="$HERE/research/osfact/2026-12-23-switch-root-plan/dry-run.txt"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 . "$HERE/tests/host/osfact-pack-env.sh"; osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
-"$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
+"$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --image "$IMAGE" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
 "$OSFACT" install now --plan "$OUT/pack/install.toml" --dry-run > "$OUT/dry-run.txt" 2>&1 || say fail "the dry run stopped: see $OUT/dry-run.txt"
 sed -n '/^enter root:/,$p' "$OUT/dry-run.txt" > "$OUT/got"
 sed -n '/^enter root:/,$p' "$CAP" > "$OUT/want"

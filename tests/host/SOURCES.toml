@@ -485,7 +485,7 @@ source = "file:parts/lab/usb-access.toml"
 source = "research:walleye-osfact-switch-root-handover-built"
 
 [scripts."osfact-switch-root-plan.sh"]
-source = "research:walleye-osfact-switch-root-handover-declared"
+source = "research:switch-root-plan-on-pin"
 
 [scripts."osfact-root-health-read.sh"]
 source = "research:walleye-root-health-plan-read"
