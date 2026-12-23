@@ -18,3 +18,4 @@
 {"id":"2026-12-14-005500","at":"2026-12-14T00:55:00+01:00","by":"author","text":"not  \"linux-phone-oco: progress stories\" , just \"Smartphones On Linux\" or something","about":"walleye-bootimage","after":"2026-12-14-005000"}
 {"id":"2026-12-14-010000","at":"2026-12-14T01:00:00+01:00","by":"author","text":"doesnt markdown has some native diagrams support ? i've seen that a text can be selected in some diagrams, meaning they arent just embeded images","about":"walleye-bootimage","after":"2026-12-14-005500"}
 {"id":"2026-12-22-233513","at":"2026-12-22T23:35:13+01:00","by":"author","text":"let walleye lane work in parallel, where works dont collide, for now","about":"walleye-bootimage","after":null}
+{"id":"2026-12-23-124400","at":"2026-12-23T12:44:00+01:00","by":"author","text":"walleye would probably need the same reinventarization,cleanup,realighnment","about":"walleye-bootimage","after":null}
