@@ -13524,3 +13524,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-23-deb-parts-arm64/
+
+
+<a id="walleye-lab-inventory"></a>
+### walleye-lab-inventory
+
+Date
+: 2026-12-23
+
+Brief
+: The walleye lab, 675 entries read on main e8f449a9: keep 430, remove 219, fold 15, move to lab-tools 11; the largest landing is the lab's own stage-2 UFS root (41 entries)
+
+Question
+: What does every folder, image, procedure, ramdisk, tool, host test and open item of the walleye lab serve today, who uses it, what replaced it, and what is its verdict (keep, move-to-lab-tools, fold-into-part-or-topic, remove)?
+
+Found
+: Table in inventory.tsv (675 rows; README.md says how it was read). Counts by verdict: keep 430, remove 219, fold-into-part-or-topic 15, move-to-lab-tools 11. Kept by rule: proven-4-lease and its kept packages, modem-defconfig, modem-radio, pack-charger-kept, what they are built from, the slot fall-back with the 25 steps modules it reaches and the walleye-reboot image, the CI checks guarding them, and finished images that are a kept image's recipe control (l6..b-r5-smmu-id, z20..ufs-on-board, z20..wdt2-hard). Counts measured: device.toml 1581 lines, 36 [procedures.*] (not about 30), 75 images, 6 kernel builds, 1 lease; build/ 147 files, 19 ramdisk folders (not 18: initramfs-vendor5), 21 folders; procedures 36 .rs (10 rehearse-*); shell outside research 9750 lines in 217 *.sh (15865 with 65 shebang-only inits; 9828 matched no method); 143 open items (134 open, 9 in progress). Largest landings: own-ufs-root-stage2 41 (replaced by osfact step 2), display-finished 18, try-display-dsi-crossover 17, own-alpine-root-stage1 14, old-board-file 9. Runs 40-46 answer four modem items by modem-run-42-stays-up; sim-registers is not answered (no SIM, modem-after-up-read), by-root-services and tqftpserv fold into walleye-modem-on-composed-base and walleye-modem-tqftpserv-clean-reads-the-new-words. 133 not-kept rows carry an unsure note, named in README.md.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23-lab-inventory/

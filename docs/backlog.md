@@ -21272,3 +21272,28 @@ Proof
 
 Rank
 : 11
+
+
+<a id="walleye-lab-inventory"></a>
+### An inventory of the walleye lab, nothing removed: every folder, image, procedure, ramdisk, tool, host test and open item, with what it serves today, who uses it, what replaced it, and one verdict
+
+Status
+: done
+
+Note
+: Done 2026-12-23 (research walleye-lab-inventory, table research/walleye-bootimage/2026-12-23-lab-inventory/inventory.tsv): 675 entries, keep 430, remove 219, fold 15, move to lab-tools 11; the unsure entries named in its README. Next: walleye-lab-cleanup, one group per landing, largest own-ufs-root-stage2 (41). | From the author's turn 2026-12-23 ('walleye would probably need the same reinventarization, cleanup, realignment') and the Top's order. A steward's read, not by the builders who wrote the things. Verdicts: keep, move to lab-tools, fold into a part or topic, or remove. Kept whatever a still-open proof, the proven images (proven-4-lease, modem-defconfig, modem-radio, pack-charger-kept) or the way back (slot fall-back) needs. Counted by the Top on main (to check, not to take on trust): device.toml 1581 lines with about 30 [procedures.*] tables and images from z20, z21, wdt1, wdt2; build/ 147 files, 18 ramdisk folders (initramfs-vendor, -vendor3, -vendor4 named only by build/README.md); procedures/ about 38 programs, ten rehearse-*; 9828 lines of shell outside research/; 142 open items, ranks to 999, several answered by the modem work (sim-registers, modem-by-root-services, tqftpserv). Then the cleaning, in small landings one kind at a time (walleye-lab-cleanup), and one layout for both phones (agreed with surya's coordinator, written in docs, carried into device-template).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: research
+
+Proof
+: a research row with the inventory table (or a file it names) - every entry with its use, users, replacement and verdict - and counts by verdict; the unsure entries named
+
+Rank
+: 9
