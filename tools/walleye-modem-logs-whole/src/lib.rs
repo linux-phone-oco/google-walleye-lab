@@ -40,6 +40,10 @@ const LINE_1: &str = "stdout-probe: line 1\n";
 const LINE_2: &str = "stdout-probe: line 2\n";
 const READY: &str = "stdout-probe: ready\n";
 const POLL: Duration = Duration::from_millis(25);
+/// How long after the read a program must still run to count as running. The probe waits for ever at its
+/// `ready`; a program that only printed the lines is past its last write and on its way out, and read at
+/// once it was still there (CI on #2053, 2026-12-23). The length is a choice, not a measure: ten polls.
+const SETTLE: Duration = Duration::from_millis(250);
 
 /// One daemon: its name in the image and the built file, when one was given.
 pub struct Daemon {
@@ -248,7 +252,8 @@ pub fn judge(mode: Mode, reading: &Reading) -> (bool, String) {
 }
 
 /// Run `file` (under `qemu` when given) with the probe in `mode`, its stdout and stderr each in a file of
-/// its own; read them once the probe said `ready`, the program ended or `wait` is over; then end the program.
+/// its own; read them once the probe said `ready`, the program ended or `wait` is over; it counts
+/// as running only if it still runs [`SETTLE`] later; then end the program.
 /// `ready` is written past stdio after the two lines, so what stdio let through is in the file by then.
 pub fn probe(
     file: &Path,
@@ -311,7 +316,7 @@ pub fn probe_through(
         }
         std::thread::sleep(POLL);
     }
-    let running = !child.has_ended()?;
+    let running = child.still_runs_after(SETTLE)?;
     let complaint = err.text()?.lines().next().unwrap_or_default().to_string();
     let text = out.text()?;
     let timed = started
@@ -334,6 +339,18 @@ impl Ended {
             .try_wait()
             .map(|s| s.is_some())
             .map_err(|e| format!("could not ask the program's state: {e}"))
+    }
+
+    /// Whether it still runs once `settle` is over; an end seen earlier answers at once.
+    fn still_runs_after(&mut self, settle: Duration) -> Result<bool, String> {
+        let end = Instant::now() + settle;
+        while Instant::now() < end {
+            if self.has_ended()? {
+                return Ok(false);
+            }
+            std::thread::sleep(POLL);
+        }
+        Ok(!self.has_ended()?)
     }
 }
 

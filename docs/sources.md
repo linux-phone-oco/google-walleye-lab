@@ -2655,3 +2655,137 @@ By
 
 Takes
 : The Pixel 2 carries an embedded SIM beside its nano-SIM tray, at launch for Project Fi only
+
+
+<a id="libqmi-dms-operating-mode"></a>
+### libqmi qmi-enums-dms.h: QmiDmsOperatingMode
+
+Url
+: https://gitlab.freedesktop.org/mobile-broadband/libqmi/-/blob/main/src/libqmi-glib/qmi-enums-dms.h
+
+Year
+: 2026
+
+By
+: the libqmi project
+
+Takes
+: At 1cad4859: 0 online, 1 low-power, 2 factory-test, 3 offline, 4 reset, 5 shutting-down ('Device is in the process of shutting down'), 6 persistent-low-power, 7 mode-only-low-power; nothing in libqmi, qmi-proxy or qmicli sends Set Operating Mode unasked
+
+
+<a id="mm-qmi-power-state"></a>
+### ModemManager mm-broadband-modem-qmi.c, mm-iface-modem.c, mm-broadband-modem.c: power state load, enable and set
+
+Url
+: https://gitlab.freedesktop.org/mobile-broadband/ModemManager/-/blob/main/src/mm-broadband-modem-qmi.c
+
+Year
+: 2026
+
+By
+: the ModemManager project
+
+Takes
+: At 2c0ecd73: dms_get_operating_mode_ready maps online to on, the three low-power modes to low, offline and shutting-down to off, and factory-test, reset, unknown to 'Unhandled power state'; initialization only loads the state; Set Operating Mode online is sent only in enabling, refused for a failed modem; set-power-state on is allowed in failed and sends one online, retried once after FCC auth on Internal or InvalidTransition
+
+
+<a id="mm-mr-1448-shutting-down"></a>
+### ModemManager MR 1448: handle QMI_DMS_OPERATING_MODE_SHUTTING_DOWN similar as OFFLINE
+
+Url
+: https://gitlab.freedesktop.org/mobile-broadband/ModemManager/-/merge_requests/1448
+
+Author
+: Alexander Couzens
+
+Year
+: 2026
+
+By
+: a OnePlus 6T (sdm845) user on postmarketOS
+
+Takes
+: Commit 31cbf9c1, merged 2026-05-12, after 1.24.2: shutting-down at start was seen on an sdm845 phone under mainline and is now read as power state off; its discussion was not readable
+
+
+<a id="mm-issue-583-shutting-down"></a>
+### ModemManager issue 583: couldn't load power state: Unhandled power state: 'shutting-down' (5)
+
+Url
+: https://gitlab.freedesktop.org/mobile-broadband/ModemManager/-/work_items/583
+
+Year
+: 2022
+
+By
+: a Samsung A5 2015 (msm8916) user
+
+Takes
+: The same line our ModemManager 1.24.2 logs, at start, on another Qualcomm phone under mainline
+
+
+<a id="fp3-modem-cold-boot-mode"></a>
+### fp3_modem README: the FP3+ modem does not put itself online on a cold boot
+
+Url
+: https://github.com/mlainez/fp3_modem
+
+Author
+: mlainez
+
+By
+: a Fairphone 3+ (msm8953) user driving QMI without ModemManager
+
+Takes
+: On a cold boot Get Operating Mode reports shutting_down and SIM reads fail with internal until a client sets online; its set-online retry is not re-verified on the device
+
+
+<a id="qcril-radio-power-mode"></a>
+### qcril_qmi_nas.c (public copy, LeEco msm8996 tree): radio power and DMS operating mode
+
+Url
+: https://github.com/bcyj/android_tools_leeco_msm8996/blob/master/qcril/qcril_qmi/qcril_qmi_nas.c
+
+By
+: Qualcomm's RIL, as a public copy shows it
+
+Takes
+: Observed behaviour only, no code taken: radio power off asks DMS for shutting-down; low-power, offline, resetting and shutting-down are read back as radio off, factory-test as radio unavailable; telephony sends radio power off at bootup, then on
+
+
+<a id="aosp-send-shutdown-to-modem"></a>
+### AOSP frameworks/opt/telephony: Send shutdown command to modem
+
+Url
+: https://android.googlesource.com/platform/frameworks/opt/telephony/+/008dd343e2799636600ffc0db37e72cd8c78f8e2
+
+Author
+: Wileen Chiu
+
+Year
+: 2017
+
+By
+: Android's telephony framework
+
+Takes
+: A radio power off request is rejected when the modem is in offline state: offline, not shutting-down, is the mode others found hard to leave
+
+
+<a id="fp4-mm-device-not-ready"></a>
+### modemmanager-devel: Fairphone 4 power state off, enable fails DeviceNotReady
+
+Url
+: https://www.mail-archive.com/modemmanager-devel@lists.freedesktop.org/msg07100.html
+
+Author
+: Luca Weiss
+
+Year
+: 2022
+
+By
+: a Fairphone 4 (sm7225) developer
+
+Takes
+: A refusal others met when setting online: QMI protocol error 52 DeviceNotReady; one of the errors the next run names beforehand
