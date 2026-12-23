@@ -1,0 +1,12 @@
+$ the test now (the pin asked of the installer), with the pinned osfact
+pass walleye-osfact-install-from-android plan OSFACT is the pinned osfact 0.48.0; device.toml's [install.from_android] is the captured plan's; the dry run brings the phone to fastboot before step 1
+exit 0
+$ the same with INSTALL_OSFACT naming a copy of bin/install-osfact.sh whose version line says 0.0.0 (sed): the known bad case
+fail walleye-osfact-install-from-android plan OSFACT is osfact 0.48.0 and BUILD/other-pin.sh pins osfact 0.0.0
+exit 1
+$ the same with OSFACT_VERSION=0.0.0 in the environment: the override is not the pin
+pass walleye-osfact-install-from-android plan OSFACT is the pinned osfact 0.48.0; device.toml's [install.from_android] is the captured plan's; the dry run brings the phone to fastboot before step 1
+exit 0
+$ the same with INSTALL_OSFACT naming an installer that answers nothing
+fail walleye-osfact-install-from-android plan BUILD/silent.sh pin answered nothing: the pin is not known
+exit 1

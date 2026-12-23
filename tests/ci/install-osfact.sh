@@ -11,7 +11,7 @@ rel() { # VERSION SAYS: a stand-in release osfact-vVERSION whose program says SA
   printf '#!/bin/sh\necho "osfact %s"\n' "$2" >"$d/osfact-x86_64"
   (cd "$d" && sha256sum osfact-x86_64 >osfact-x86_64.sha256)
 }
-run() { OSFACT_BASE="file://$w/rel" OSFACT_VERSION=$1 OSFACT_DEST="$w/bin" sh "$here/bin/install-osfact.sh" 2>"$w/err"; }
+run() { v=$1; shift; OSFACT_BASE="file://$w/rel" OSFACT_VERSION=$v OSFACT_DEST="$w/bin" sh "$here/bin/install-osfact.sh" "$@" 2>"$w/err"; }
 fail() { echo "FAIL: $1" >&2; cat "$w/err" >&2; exit 1; }
 refused() { # NAME VERSION WORDS
   if run "$2" >"$w/out"; then fail "$1: installed"; fi
@@ -30,4 +30,16 @@ refused "wrong sha256" 9.8.6 "does not match the release's checksum"
 
 rel 9.8.5 "9.8.4"
 refused "wrong --version" 9.8.5 "is not osfact 9.8.5"
+
+# `pin` answers the release this installer would install and installs nothing: the number the host tests ask for
+# (item walleye-install-test-reads-the-pin-by-sed), so none reads the version line as text.
+rel 9.8.3 "9.8.3"
+[ "$(run 9.8.3 pin)" = 9.8.3 ] || fail "pin with OSFACT_VERSION=9.8.3 did not print 9.8.3"
+[ ! -e "$w/bin/osfact-9.8.3" ] || fail "pin installed the release"
+own=$(env -u OSFACT_VERSION sh "$here/bin/install-osfact.sh" pin 2>"$w/err") || fail "pin without OSFACT_VERSION"
+echo "$own" | grep -Eqx "[0-9]+(\.[0-9]+)+" || fail "the file own pin printed is \"$own\", not one release number"
+rc=0; run 9.8.3 other >"$w/out" || rc=$?
+[ "$rc" = 2 ] || fail "an unknown argument ended $rc, not 2"
+grep -q "takes no argument but pin" "$w/err" || fail "an unknown argument: did not say so"
+[ ! -e "$w/bin/osfact-9.8.3" ] || fail "an unknown argument installed the release"
 echo "install-osfact: ok"
