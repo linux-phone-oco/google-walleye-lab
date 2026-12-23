@@ -1,0 +1,12 @@
+#!/bin/sh
+# The modem image with the HTC radio item (item walleye-modem-htc-radio-smem) from its parts: the kernel and modules of int/walleye/ufs-off-modem-radio/v7.3/1, the dtb of [images.modem-defconfig]
+# (the two tags' trees differ in four files, none a device tree: Kconfig, Makefile, the driver, its binding), the ramdisk packed anew with the new kernel's modules.
+set -eu
+B=/home/mll/.cache/agent-build/040ba8/smem
+LAB=/home/mll/.local/share/agent-worktrees/google-walleye-lab/builder/htc-radio-smem
+TREE=/home/mll/.local/share/agent-worktrees/linux/rhizoid/int-walleye-ufs-off-modem-radio-v7.3-1
+umask 077
+RMTFS=$B/tools-rmtfs/bin/rmtfs RMTFS_STORAGE_OPEN=$B/tools-rmtfs-storage-open/bin/rmtfs-storage-open QRTR_NS=$B/tools-qrtr/bin/qrtr-ns QRTR_LOOKUP=$B/tools-qrtr/bin/qrtr-lookup TQFTPSERV=$B/tools-tqftpserv/bin/tqftpserv QMICLI=$B/tools-qmicli/bin/qmicli DIAG_ROUTER=$B/tools-diag-router/bin/diag-router \
+  MODROOT=$B/modem-mods/modroot sh $LAB/build/build-modem-ramdisk.sh $B/mw $B/modem-ramdisk.cpio.xz $B/modem-firmware.tar > $B/ramdisk-build.txt 2>&1
+MODULES=1 STUBBED=1 DTB_TESTS="overlay-collisions dtbo-overlay-merges overlay-clock-gcc adreno-smmu-disabled" \
+  sh $LAB/build/build-modem-image.sh ~/Projects/walleye-build/images-slpi/boot-slpi.img $TREE/arch/arm64/boot/Image.gz ~/Projects/walleye-build/images-modem-defconfig/parts/dtb $B/modem-ramdisk.cpio.xz $B/modem-out > $B/image-build.txt 2>&1
