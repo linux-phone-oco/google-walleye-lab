@@ -1,7 +1,7 @@
 #!/usr/bin/env rust-script
 //! The glass read by machine, as one command (item walleye-glass-read-procedure, for the run walleye-glass-read-known-case; decision 2026-12-23-walleye-glass-read-by-the-panel-s-own-answer;
-//! research walleye-glass-by-machine). The declared display image ([images.display-panel-series], the SMMU-on try's; the one the author saw lit, display-panel-series-defconfig, went out of device.toml in cleanup landing 5) is booted
-//! once from memory, nothing flashed; the display try's own signs are read first (the modules loaded, the SMMU on, connected, drm up). Then a still frame is sent to /dev/fb0 and read back equal,
+//! research walleye-glass-by-machine). The declared display image ([images.display-panel-series], the SMMU-on try's; the one the author saw lit is [images.display-panel-series-defconfig], by WALLEYE_BOOT_IMAGE) is booted
+//! once from memory, nothing flashed; the display try's own signs are read first (every module of the image's own list, read from the image file, loaded; the SMMU on, connected, drm up). Then a still frame is sent to /dev/fb0 and read back equal,
 //! the DSI output's CRTC and encoder are found in the DRM state, and the glass is read three times over the shell - lit, blanked (`echo 4 > /sys/class/graphics/fb0/blank`), lit again. Each reading:
 //! the sha256 of /dev/fb0, the CRTC's CRC lines for `capture` seconds (debugfs crtc-M/crc/data, source auto), the encoder's vsync, underrun and frame-done-timeout counts before and after
 //! (debugfs encoder-K/status; the vsync count over the phone's uptime is the panel's tearing-effect rate), the blank state, the CRTC's `active`, and the kernel log's DSI and DPU error lines.
@@ -29,7 +29,7 @@ use walleye_tries::{
 fn main() {
     let _run = procedure(GLASS_READ_PROCEDURE, "google-walleye");
     let image = boot_image::override_from_process_env("display-panel-series").unwrap_or_else(|e| panic!("{e}")); // WALLEYE_BOOT_IMAGE names another declared test image
-    let settings = Settings::for_glass_read(image); // every key from device.toml, read here
+    let settings = Settings::for_glass_read(image); // every key from device.toml and the image's own module list, read here
     let display = DisplaySmmu::new(settings.clone());
     let glass = GlassRead::new(settings);
 
@@ -43,7 +43,7 @@ fn main() {
     run_group(ready); // boots the image the manifest names from memory, nothing flashed, its gadget on the bus
     step("the shell answers and the image has its delay", display.shell_answers_and_the_image_has_its_delay());
     check_from(
-        "the display is up as in the image's clean run: the modules loaded, no passthrough, no fault, no warning, connected, drm up",
+        &format!("the display is up as in the image's clean run: all {} modules of the image's own list loaded, no passthrough, no fault, no warning, connected, drm up", display.modules_expected()),
         "research:walleye-display-panel-series-run-9-stubbed-dtb-clean",
         display.the_signs_are_read_and_judged(),
     );

@@ -5,6 +5,7 @@
 //! run takes them, and the signs a fake is known to give are checked - above all that what nothing counted reads "not known yet", never 0: blanked, the CRTC is off and the encoder counts nothing,
 //! so the panel's rate while blanked is not known yet; without a capture nothing holds the encoder's interrupt, so the rate is not known yet either. Kept in ~/lab-material/walleye/glass-read-rehearsal-DAY/CASE/.
 //! It proves the steps and the reading of the kernel's formats; what the Pixel 2 answers is the keeper's run (item walleye-glass-read-known-case).
+//! It reads the module list of the image the run would boot, as the run does, so a list that cannot be expected is refused here first.
 //!   procedures/rehearse-glass-read-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.rehearse-glass-read-on-the-pixel-2])
 //!
 //! ```cargo
@@ -12,6 +13,7 @@
 //! walleye-tries = { path = "steps" }
 //! ```
 
+use walleye_tries::boot_image;
 use walleye_tries::glass_fake::Phone;
 use walleye_tries::glass_read::{GlassRead, BLANKED, LIT, LIT_AGAIN, NOT_KNOWN};
 use walleye_tries::lpoco_attended::prelude::*;
@@ -34,7 +36,9 @@ fn read_three_times(case: &str, settings: &Settings, phone: Phone) -> GlassRead 
 
 fn main() {
     let _run = procedure(REHEARSE_GLASS_READ_PROCEDURE, "google-walleye");
-    let settings = Settings::for_rehearse_glass_read(); // every key from device.toml, read here
+    let image = boot_image::override_from_process_env("display-panel-series").unwrap_or_else(|e| panic!("{e}")); // as the run: WALLEYE_BOOT_IMAGE names another declared test image
+    let settings = Settings::for_rehearse_glass_read(image); // every key from device.toml and the image's own module list, read here
+    println!("the image the run would boot lists {} display modules", settings.modules.len());
 
     let image = read_three_times("display-image", &settings, Phone::new());
     check_from("display-image: lit reads 60 vsync per second", "research:walleye-glass-read-kernel-formats",image.the_reading_says(LIT, "vsync_per_second", "60"));

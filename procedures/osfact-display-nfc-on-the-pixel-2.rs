@@ -1,7 +1,7 @@
 #!/usr/bin/env rust-script
 //! The osfact display-and-NFC image, both parts read in ONE boot (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run; the image is the one
 //! `osfact pack now` made: the identity-client kernel with NFC built in, B-r5-smmu's dtb with the nfc@28 node, slpi's init with the display-load line and /bin/walleye-nfc-up). The gate, the phone to fastboot, the image from memory
-//! (nothing flashed), the shell answering with the image's delay of 5 s; then, in this order (decision 2026-11-28-walleye-osfact-shell-death-told-by-order), the DISPLAY's signs, read as display-smmu-on reads them (13 modules ok, no iommu.passthrough, no SMMU fault, no rcg warning, no DSI -110,
+//! (nothing flashed), the shell answering with the image's delay of 5 s; then, in this order (decision 2026-11-28-walleye-osfact-shell-death-told-by-order), the DISPLAY's signs, read as display-smmu-on reads them (every module of the image's own list ok, no iommu.passthrough, no SMMU fault, no rcg warning, no DSI -110,
 //! DSI-1 connected, drm initialized, the CRTC's thread) and the NFC's, read as the steps of nfc_boot.rs read them (tests/health/base/nfc-present.sh, the nxp-nci lines, nfc0 opened by walleye-nfc-up, the pins), kept in the run's folder
 //! (the NFC's in its nfc/ folder). The phone's uptime is kept after each phone step (uptimes.txt; a shell that stops answering is told with the last uptime it answered), a failed display judgement is given back after the NFC's reads. Then the way back to Android and the previous boot's console from the pstore. No person step: the glass is not looked at. The root is not pushed by this procedure: both parts are in the ramdisk.
 //!   procedures/osfact-display-nfc-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.osfact-display-nfc-on-the-pixel-2], [images.osfact-display-nfc])
@@ -24,12 +24,13 @@ use walleye_tries::{
 
 fn main() {
     let _run = procedure(OSFACT_DISPLAY_NFC_PROCEDURE, "google-walleye");
-    let display = DisplaySmmu::new(Settings::for_osfact_display_nfc());
-    let mut nfc_settings = Settings::for_osfact_display_nfc();
+    let settings = Settings::for_osfact_display_nfc(); // every key from device.toml and the image's own module list, read once for both halves
+    let display = DisplaySmmu::new(settings.clone());
+    let mut nfc_settings = settings.clone();
     nfc_settings.out = nfc_settings.out.join("nfc"); // the two halves keep files of the same names (dmesg.txt, verdict.txt): each in its own folder
     let nfc = NfcBoot::new(nfc_settings);
 
-    let out = Settings::for_osfact_display_nfc().out;
+    let out = settings.out;
     step("the display half's files of an earlier run are forgotten", move || -> Result<(), String> {
         for name in ["dmesg.txt", "drm.txt", "ps.txt", "drm-state.txt", "panel-driver.txt", "signs.txt", "pstore-console.txt", "uptimes.txt", "dmesg-partial.txt", "dmesg-stall.txt"] {
             let _ = std::fs::remove_file(out.join(name));
@@ -88,7 +89,7 @@ fn main() {
         judged.alongside(lab.timed("the clk_summary read", nfc.the_clock_summary_is_read())),
     );
     check_from(
-        "the display was clean on this kernel: no passthrough, no fault, no warning, connected, drm up",
+        &format!("the display was clean on this kernel: all {} modules of the image's own list loaded, no passthrough, no fault, no warning, connected, drm up", display.modules_expected()),
         "research:walleye-display-reset-image-b-r5-tried-signs-vanish",
         judged.give_back(),
     );

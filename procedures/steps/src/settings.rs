@@ -21,9 +21,11 @@
 //! | the install write's values | no table of `device.toml` since item walleye-lab-cleanup took the two install stage 1 procedures out (their tables and image `alpine-rootfs`): `Try::Install` is read only from [`Settings::stand_in`], by the tests of `install`, which stays for the slot reads `flash_boot`, `rootfs_boot` and `transport` import; item walleye-steps-shed-the-stage-2-kinds takes it out |
 //! | the root boot's, the rw write's, the WDT0 read's and install stage 2's values | no table of `device.toml` since item walleye-lab-cleanup took the lab's own stage-2 root out (its images, procedures and tables): `Try::RootfsBoot`, `RwWrite` and `FlashBoot` are read only from [`Settings::stand_in`], by the tests of the steps the way back still uses (`rootfs_boot`, `flash_boot`, `android`, `reboot_tool`); item walleye-steps-shed-the-stage-2-kinds takes them out |
 //! | the Alpine-in-RAM login try's values | no table of `device.toml` since item walleye-lab-cleanup took the login on the glass out (its procedure, table and images `b-a5` and `alpine-rootfs-v5`): `Try::Ramroot` is read only from [`Settings::stand_in`], by the tests of `ramroot`, which stays for the kernel trouble lines `boot_image` imports; item walleye-steps-shed-the-display-looks takes the rest out |
-//! | the glass read's values | `[procedures.glass-read-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `modules`, `capture`; its rehearsal's own table holds the same keys |
+//! | the glass read's values | `[procedures.glass-read-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `capture`; its rehearsal's own table holds the same keys |
+//! | the display modules a boot must load | no key: the image's own list, read from the image file ([`crate::image_modules`]), for the SMMU-on display try, the osfact display-and-NFC boot and the glass read |
 //! | the display delay bisect's values | no table of `device.toml` since item walleye-lab-cleanup took the delay bisect out (its procedure, table and images but `b-d5`): `Try::DisplayDelay` is read only from [`Settings::stand_in`] and the tests' own keys, by the tests of `display_delay`, which stays for what `display_smmu` and `ramroot` import; item walleye-steps-shed-the-display-looks takes it out |
 
+use crate::image_modules::ModuleList;
 use lpoco_attended::prelude::{dev, proc};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -175,8 +177,9 @@ pub struct Settings {
     /// the display try: seconds the drawer holds the stripes, seconds between two module loads
     pub hold: u64,
     pub module_pause: u64,
-    /// the display-at-boot try: how many display modules the init must say ok for, and the sha256 its image must have
-    pub modules: u64,
+    /// the display modules the init must say ok for: the image's own list, read from the image file; empty for a try that judges none
+    pub modules: ModuleList,
+    /// the sha256 the try's image must have
     pub image_sha256: String,
     /// the display delay bisect: the delays (seconds of uptime) in the order they are tried, each with its image and the sha256 device.toml records
     pub delays: Vec<u64>,
@@ -245,21 +248,17 @@ impl Settings {
 
     /// The SMMU-on display try's settings, read from the device's `device.toml` (call after `procedure(...)`).
     pub fn for_display_smmu(image: Option<String>) -> Settings {
-        let mut s = Settings::read_linked(Try::DisplaySmmu, &|k| dev(k).to_string(), &|k| match (
-            k, &image,
-        ) {
-            ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
-            _ => proc(k).to_string(),
-        });
-        // an image whose init loads another number of display modules says so itself (`modules_of_IMAGE` in the procedure's table); the procedure's `modules` is the default
-        let path = s.lab.join("device.toml");
-        let text =
-            std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-        s.modules = modules_for(&text, &s.image_name, s.modules);
-        s
+        Settings::read_linked(
+            Try::DisplaySmmu,
+            &|k| dev(k).to_string(),
+            &|k| match (k, &image) {
+                ("image", Some(name)) => name.clone(), // the choice the entry resolved (WALLEYE_BOOT_IMAGE), in place of the declared image
+                _ => proc(k).to_string(),
+            },
+        )
     }
 
-    /// The osfact display-and-NFC boot's settings (one image, both parts read in one boot): the keys of the SMMU-on display try (image, delay, modules) from its own procedure table; the NFC half
+    /// The osfact display-and-NFC boot's settings (one image, both parts read in one boot): the keys of the SMMU-on display try (image, delay) from its own procedure table; the NFC half
     /// reads the same Settings (call after `procedure(...)`).
     pub fn for_osfact_display_nfc() -> Settings {
         Settings::read_linked(Try::OsfactDisplayNfc, &|k| dev(k).to_string(), &|k| {
@@ -289,9 +288,9 @@ impl Settings {
         })
     }
 
-    /// The glass read's rehearsal reads the same keys from its own table and keeps its own folder; it boots nothing and reaches no phone.
-    pub fn for_rehearse_glass_read() -> Settings {
-        let mut s = Settings::for_glass_read(None);
+    /// The glass read's rehearsal reads the same keys from its own table, the same image's module list, and keeps its own folder; it boots nothing and reaches no phone.
+    pub fn for_rehearse_glass_read(image: Option<String>) -> Settings {
+        let mut s = Settings::for_glass_read(image);
         s.out = s.out_dir("glass-read-rehearsal");
         s
     }
@@ -385,18 +384,32 @@ impl Settings {
 
     /// Read every key through `dev` (a dotted key of a table) and `proc` (a key of the try's own table); a value
     /// of the wrong kind stops the program naming the key.
-    /// `read`, then the images folder linked as AGENTS.md says a fresh worktree needs (see `link_images`): what the `for_*` constructors call.
+    /// `read`, then the images folder linked as AGENTS.md says a fresh worktree needs (see `link_images`), then, for a try that judges the display modules, the image's own list read from the
+    /// image file: in a dry run too, so an image whose list cannot be expected is refused before any boot. What the `for_*` constructors call.
     fn read_linked(
         which: Try,
         dev: &dyn Fn(&str) -> String,
         proc: &dyn Fn(&str) -> String,
     ) -> Settings {
-        let s = Settings::read(which, dev, proc);
+        let mut s = Settings::read(which, dev, proc);
         let home = std::env::var_os("HOME")
             .map(PathBuf::from)
             .unwrap_or_default();
         if let Err(e) = link_images(&s.lab, &dev("images.dir"), &home) {
             panic!("{e}");
+        }
+        if matches!(
+            which,
+            Try::DisplaySmmu | Try::OsfactDisplayNfc | Try::GlassRead
+        ) {
+            let name = &s.image_name;
+            s.modules = ModuleList::of_image(&s.image).unwrap_or_else(|e| {
+                panic!("[images.{name}]: {e}\nan image with a recipe that is not on disk: `lpoco-bringup image ensure {name} --device device.toml` prints its store path; copy that file to the path above")
+            });
+            // the list is that of the file on disk: said when that is not the declared image (the run's own image step replaces it or stops, and reads the list again)
+            if let Err(e) = crate::host::image_has_sha256(&s.image, &s.image_sha256) {
+                println!("NOTE: [images.{name}]: {e}: the module list expected is this file's, not yet the declared image's");
+            }
         }
         s
     }
@@ -448,7 +461,7 @@ impl Settings {
             self_reboot_window: 0,
             hold: 0,
             module_pause: 0,
-            modules: 0,
+            modules: ModuleList::default(),
             image_sha256: String::new(),
             image_name: String::new(),
             delays: Vec::new(),
@@ -702,7 +715,6 @@ impl Settings {
                 s.image = image(&name);
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));
                 s.delays = vec![number("delay", proc("delay"))];
-                s.modules = number("modules", proc("modules"));
                 s.identity = home_path(&proc("identity"));
                 s.ssh_user = proc("ssh_user");
                 s.ssh_port = u16::try_from(number("ssh_port", proc("ssh_port")))
@@ -751,7 +763,6 @@ impl Settings {
                 s.image = image(crate::display_boot::KERNEL);
                 s.image_sha256 = dev(&format!("images.{}.sha256", crate::display_boot::KERNEL));
                 s.hold = number("hold", proc("hold"));
-                s.modules = number("modules", proc("modules"));
                 s.out = s.out_dir("display-boot");
             }
             Try::DisplaySmmu => {
@@ -760,7 +771,6 @@ impl Settings {
                 s.image = image(&name);
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));
                 s.delays = vec![number("delay", proc("delay"))];
-                s.modules = number("modules", proc("modules"));
                 s.out = s.out_dir("display-smmu-on");
             }
             Try::OsfactDisplayNfc => {
@@ -770,7 +780,6 @@ impl Settings {
                 s.image = image(&name);
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));
                 s.delays = vec![number("delay", proc("delay"))];
-                s.modules = number("modules", proc("modules"));
                 s.device_wait = s.device_wait.min(OSFACT_DISPLAY_WAIT_S);
                 s.out = s.out_dir("osfact-display-nfc");
             }
@@ -781,7 +790,6 @@ impl Settings {
                 s.image = image(&name);
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));
                 s.delays = vec![number("delay", proc("delay"))];
-                s.modules = number("modules", proc("modules"));
                 s.window = number("capture", proc("capture"));
                 s.out = s.out_dir("glass-read");
             }
@@ -806,7 +814,6 @@ impl Settings {
                         sha256: dev(&format!("images.{prefix}{n}.sha256")),
                     })
                     .collect();
-                s.modules = number("modules", proc("modules"));
                 s.out = s.out_dir(&format!("display-delay-{prefix}"));
             }
         }
@@ -934,50 +941,14 @@ impl Settings {
         keys.extend(over.iter().copied());
         let get = |k: &str| keys[k].to_string();
         let mut s = Settings::read(which, &get, &get);
+        // no image file stands behind a stand-in: its list is a made one of `modules` lines
+        s.modules = ModuleList::stand_in(keys["modules"].parse().expect("a count"));
         // a test never spends a go of the lab machine: each stand-in has its own folder of spent gos
         static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         s.go_state = std::env::temp_dir().join(format!("wt-spent-gos-{}-{n}", std::process::id()));
         s
     }
-}
-
-/// The number of display modules an image's init loads when the procedure's table has `modules_of_IMAGE`, none when it does not (the procedure's `modules` then stands).
-/// `device_toml` is the file's text, `procedure` the procedure's name as `procedure(...)` takes it; a value that is not a whole number is an error, never a silent default.
-pub fn image_modules(
-    device_toml: &str,
-    procedure: &str,
-    name: &str,
-) -> Result<Option<u64>, String> {
-    let raw: toml::Value = device_toml
-        .parse()
-        .map_err(|e| format!("device.toml does not parse: {e}"))?;
-    let table: Vec<String> = procedure
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|w| !w.is_empty())
-        .map(str::to_ascii_lowercase)
-        .collect();
-    let Some(v) = raw
-        .get("procedures")
-        .and_then(|p| p.get(table.join("-")))
-        .and_then(|p| p.get(format!("modules_of_{name}")))
-    else {
-        return Ok(None);
-    };
-    v.as_integer()
-        .and_then(|n| u64::try_from(n).ok())
-        .map(Some)
-        .ok_or(format!(
-            "[procedures.{}] modules_of_{name} in device.toml is not a whole number: {v}",
-            table.join("-")
-        ))
-}
-
-/// The module count the SMMU-on display try checks for an image: its `modules_of_IMAGE`, else the procedure's `default`; a bad value ends the run naming it.
-pub fn modules_for(device_toml: &str, image: &str, default: u64) -> u64 {
-    image_modules(device_toml, DISPLAY_SMMU_PROCEDURE, image)
-        .unwrap_or_else(|e| panic!("{e}"))
-        .unwrap_or(default)
 }
 
 /// A path with a leading `~/` taken from the home folder.
@@ -1080,72 +1051,26 @@ mod tests {
     }
 
     #[test]
-    fn the_display_at_boot_try_reads_its_image_its_sha256_and_its_module_count() {
+    fn the_display_at_boot_try_reads_its_image_its_sha256_and_its_module_list() {
         let b = Settings::stand_in(Try::DisplayBoot);
         assert_eq!(b.image, b.lab.join("images/boot-b2.img"));
-        assert_eq!((b.modules, b.image_sha256.as_str()), (13, "e4c8"));
+        assert_eq!((b.modules.len(), b.image_sha256.as_str()), (13, "e4c8"));
         assert!(b.out.ends_with(format!("display-boot-{}", b.day)));
         assert_eq!((b.hold, b.module_pause), (60, 0));
     }
 
-    /// The manifest as it was while image display-panel-series-defconfig had a row (out of device.toml since item walleye-lab-cleanup).
-    const PAST_MANIFEST: &str = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../tests/fixtures/device-toml/at-463f383b.device.toml"
-    );
-
-    /// The defconfig image's init loads 15 display modules (its ramdisk's list; run 1 said "15 modules ok" and check 10 stopped against 12): the past manifest's procedure table says 15 for it,
-    /// says nothing for the panel-series image, which keeps the procedure's 12.
+    /// No table of the lab's device.toml says how many modules a boot loads: the image's own list is the only place (item walleye-module-count-from-the-image).
     #[test]
-    fn an_image_may_say_its_own_module_count_and_the_procedures_stays_the_default() {
-        let past = std::fs::read_to_string(PAST_MANIFEST).unwrap();
-        let of = |image: &str| image_modules(&past, DISPLAY_SMMU_PROCEDURE, image);
-        assert_eq!(of("display-panel-series-defconfig"), Ok(Some(15)));
-        assert_eq!(of("display-panel-series"), Ok(None));
-        let text =
-            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
-                .unwrap();
-        let raw: toml::Value = text.parse().unwrap();
-        let own = &raw["procedures"]["display-smmu-on-on-the-pixel-2"];
-        assert_eq!(own["modules"].as_integer(), Some(12));
-        assert_eq!(own["image"].as_str(), Some("display-panel-series"));
-    }
-
-    /// The wiring: the count the try checks is the image's own when it has one (also for an image WALLEYE_BOOT_IMAGE names), else the procedure's; and every `modules_of_*` key names a declared image (a typo would leave 12).
-    #[test]
-    fn the_try_checks_the_images_count_and_every_modules_of_key_names_an_image() {
-        let past = std::fs::read_to_string(PAST_MANIFEST).unwrap();
-        assert_eq!(modules_for(&past, "display-panel-series-defconfig", 12), 15);
-        assert_eq!(modules_for(&past, "display-panel-series", 12), 12);
-        let text =
-            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../device.toml"))
-                .unwrap();
-        let raw: toml::Value = text.parse().unwrap();
-        for key in raw["procedures"]["display-smmu-on-on-the-pixel-2"]
-            .as_table()
-            .unwrap()
-            .keys()
-        {
-            if let Some(image) = key.strip_prefix("modules_of_") {
+    fn no_procedure_table_keeps_a_module_count() {
+        let raw: toml::Value = include_str!("../../../device.toml").parse().unwrap();
+        for (name, table) in raw["procedures"].as_table().unwrap() {
+            for key in table.as_table().unwrap().keys() {
                 assert!(
-                    raw["images"].get(image).is_some(),
-                    "{key} names no [images.{image}]"
+                    !key.starts_with("modules"),
+                    "[procedures.{name}] {key}: the image's list says it"
                 );
             }
         }
-    }
-
-    #[test]
-    fn a_module_count_that_is_no_whole_number_is_named() {
-        let of = |text: &str| image_modules(text, DISPLAY_SMMU_PROCEDURE, "x");
-        let head = "[procedures.display-smmu-on-on-the-pixel-2]\n";
-        assert!(of(&format!("{head}modules_of_x = \"fifteen\"\n"))
-            .unwrap_err()
-            .contains("modules_of_x"));
-        assert!(of(&format!("{head}modules_of_x = -1\n")).is_err());
-        assert_eq!(of(&format!("{head}modules_of_y = 15\n")), Ok(None));
-        assert_eq!(of("[images.x]\npath = \"p\"\n"), Ok(None));
-        assert_eq!(of(&format!("{head}modules_of_x = 15\n")), Ok(Some(15)));
     }
 
     /// Every key the program reads is in this lab's real device.toml (a renamed key fails here, not at the author's dry run).

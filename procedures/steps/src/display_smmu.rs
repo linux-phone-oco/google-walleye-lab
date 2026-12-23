@@ -2,13 +2,14 @@
 //! 2026-11-28-walleye-iommu-stays-on-per-device-fix; research walleye-display-reset-smmu-on-image-built): image B-r5-smmu (since 2026-11-28 B-r5-smmu-id, with the identity-client kernel line), B-r5 with the board's own
 //! command line (no `iommu.passthrough=1`), booted once from memory. The MDSS reset (B-r5's dtb) removes the bootloader's scan-out, so the SMMU can stay on;
 //! the try reads whether it did: the kernel command line has no passthrough word, no arm-smmu context fault, no `rcg` warning and no DSI -110 after the
-//! init loaded the 13 display modules, the DSI-1 connector reads connected, drm is initialized, the panel is read from sysfs and not judged yet (its dmesg sign is `None` while the log is silent), and the CRTC's thread is there.
+//! init loaded every display module of the image's own list ([`crate::image_modules`]), the DSI-1 connector reads connected, drm is initialized, the panel is read from sysfs and not judged yet (its dmesg sign is `None` while the log is silent), and the CRTC's thread is there.
 //! Nothing is written to the phone and nobody is asked: the glass is not looked at (decision 2026-11-19-walleye-display-console-before-eyes).
 //! Each method is one step of procedures/display-smmu-on-on-the-pixel-2.rs. The checks' expected words come from captured text (tests/fixtures/phone-text/SOURCES.toml).
 
 use crate::android::Android;
-use crate::display_boot::{drm_command, drm_of, drm_problem, loop_is_done};
+use crate::display_boot::{drm_command, drm_of, drm_problem, loop_is_done, not_ok};
 use crate::display_delay::{score, Row};
+use crate::image_modules::ModuleList;
 use crate::lab::Lab;
 use crate::lpoco_attended::{group, Group, Kind, Step};
 use crate::settings::Settings;
@@ -111,6 +112,8 @@ pub fn crtc_thread_is_listed(ps: &str) -> bool {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Signs {
     pub row: Row,
+    /// the modules of the image's list that the log did not say ok for, each with what it said
+    pub not_ok: Vec<String>,
     /// `None`: the log has no kernel command line to read, which is not a pass
     pub passthrough: Option<bool>,
     pub autorefresh_failures: usize,
@@ -133,11 +136,15 @@ pub fn problems(s: &Signs) -> Vec<String> {
     if s.passthrough == Some(true) {
         out.push("the kernel command line still has iommu.passthrough: the SMMU is off, this is not the SMMU-on image".to_string());
     }
-    if !s.row.loaded() {
-        out.push(format!(
+    if !s.row.loaded() || !s.not_ok.is_empty() {
+        let mut why = format!(
             "the init did not finish the list with every module ok ({} of {} ok, finished {})",
             s.row.modules_ok, s.row.modules_want, s.row.finished
-        ));
+        );
+        if !s.not_ok.is_empty() {
+            why += &format!("; of the image's list not ok: {}", s.not_ok.join(", "));
+        }
+        out.push(why);
     }
     for (n, what) in [
         (s.row.smmu_faults, "arm-smmu context fault lines"),
@@ -257,6 +264,25 @@ impl DisplaySmmu {
         self.s.image_name.clone()
     }
 
+    /// How many display modules the image's own list names: what the judged step's name says, in a dry run too.
+    pub fn modules_expected(&self) -> usize {
+        self.s.modules.len()
+    }
+
+    /// The list the run expects (read when it began) is the list of the file now known to be the declared one: a file replaced in between is refused before the boot.
+    fn the_list_is_the_images(&self) -> Done {
+        let now = ModuleList::of_image(&self.s.image)?;
+        if now == self.s.modules {
+            return Ok(());
+        }
+        Err(format!(
+            "mismatch: the run expects the {} modules of the list it read when it began, the declared image's list has {} ({}): the file changed, run again",
+            self.s.modules.len(),
+            now.len(),
+            now.names().join(", ")
+        ))
+    }
+
     /// The delay the image's init waits before it loads the modules (seconds of uptime).
     fn delay(&self) -> u64 {
         self.s.delays[0]
@@ -286,7 +312,8 @@ impl DisplaySmmu {
                     &d.s.image_sha256
                 )?
             );
-            crate::host::image_has_sha256(&d.s.image, &d.s.image_sha256)
+            crate::host::image_has_sha256(&d.s.image, &d.s.image_sha256)?;
+            d.the_list_is_the_images()
         }
     }
 
@@ -330,7 +357,7 @@ impl DisplaySmmu {
                 let mut last: Option<Row> = None;
                 loop {
                     let dmesg = redact(&d.lab.read_dmesg(&mut sh, Duration::from_secs(20))?);
-                    let row = score(d.delay(), d.s.modules as usize, &dmesg);
+                    let row = score(d.delay(), d.s.modules.len(), &dmesg);
                     let settled = loop_is_done(&dmesg) && last.as_ref() == Some(&row);
                     if settled || Instant::now() >= until {
                         break (dmesg, row);
@@ -352,6 +379,7 @@ impl DisplaySmmu {
             d.lab.save("devices-deferred.txt", &redact(&deferred))?;
             let signs = Signs {
                 row,
+                not_ok: not_ok(&d.s.modules.names(), &dmesg),
                 passthrough: command_line_has_passthrough(&dmesg),
                 autorefresh_failures: autorefresh_failures(&dmesg),
                 connected: drm_problem(&drm_of(&drm)),
@@ -425,6 +453,7 @@ impl DisplaySmmu {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::display_boot::module_names;
 
     /// B-r5's kernel log at its 5 s load (iommu.passthrough=1; the signs vanished): tests/fixtures/phone-text/SOURCES.toml names its source.
     const CLEAN: &str =
@@ -438,13 +467,21 @@ mod tests {
     /// Android's own command line (no passthrough word): procedures/steps/fixtures/android-b-cmdline.txt, read by the phone's own /proc/cmdline.
     const ANDROID_CMDLINE: &str = include_str!("../fixtures/android-b-cmdline.txt");
 
+    /// The osfact display-and-NFC image's own list (13 modules), the same files B-r5's captured log loaded: crate::image_modules' tests name the image it was cut from.
+    const LIST_13: &str =
+        include_str!("../../../tests/fixtures/image-text/display-modules-c96d34bb.list");
+    /// The defconfig image's own list: 15 modules, two more than B-r5 had.
+    const LIST_15: &str =
+        include_str!("../../../tests/fixtures/image-text/display-modules-f954ffb3.list");
+
     fn row_of(dmesg: &str) -> Row {
-        score(5, 13, dmesg)
+        score(5, module_names(LIST_13).len(), dmesg)
     }
 
     fn signs_of(dmesg: &str, ps: &str, cmdline: &str, connected: &str) -> Signs {
         Signs {
             row: row_of(dmesg),
+            not_ok: not_ok(&module_names(LIST_13), dmesg),
             passthrough: Some(has_passthrough(cmdline)),
             autorefresh_failures: autorefresh_failures(dmesg),
             connected: drm_problem(&drm_of(connected)),
@@ -452,6 +489,42 @@ mod tests {
             drm_initialized: drm_is_initialized(dmesg),
             crtc_listed: crtc_thread_is_listed(ps),
         }
+    }
+
+    /// The run expects the list it read when it began: a declared image whose list is another (the file was replaced in between) stops at its image step, before the boot.
+    #[test]
+    fn a_declared_image_whose_list_is_not_the_one_expected_is_refused_at_its_step() {
+        let dir = std::env::temp_dir().join(format!("wt-list-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut s = Settings::stand_in(crate::settings::Try::DisplaySmmu);
+        s.image = dir.join("boot.img");
+        let device = include_str!("../../../device.toml");
+        let image = crate::image_modules::stand_in_image(device, LIST_15, &[]).unwrap();
+        std::fs::write(&s.image, image).unwrap();
+        s.image_sha256 = crate::host::sha256_of(&s.image).unwrap();
+        s.modules = ModuleList::of_image(&s.image).unwrap();
+        (DisplaySmmu::new(s.clone()).the_image_is_the_declared_one())().unwrap();
+        s.modules = ModuleList::stand_in(13);
+        let why = (DisplaySmmu::new(s).the_image_is_the_declared_one())().unwrap_err();
+        assert!(
+            why.contains("mismatch") && why.contains("13 modules") && why.contains("has 15"),
+            "{why}"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_module_of_the_images_list_that_the_log_never_said_ok_is_named() {
+        let s = Signs {
+            row: score(5, module_names(LIST_15).len(), CLEAN),
+            not_ok: not_ok(&module_names(LIST_15), CLEAN),
+            ..signs_of(CLEAN, PS, ANDROID_CMDLINE, DRM_OK)
+        };
+        let p = problems(&s);
+        assert!(
+            p[0].contains("13 of 15 ok") && p[0].contains("llcc-qcom.ko (not started)"),
+            "{p:?}"
+        );
     }
 
     const DRM_OK: &str = "card0\ncard0-DSI-1\nrenderD128\nversion\ndsi=connected\n"; // the shape of ~/lab-material/walleye/display-boot-20261126-084113/drm.txt
