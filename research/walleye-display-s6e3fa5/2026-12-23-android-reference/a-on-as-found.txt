@@ -1,0 +1,23 @@
+2026-12-23T16:15:29+01:00
+  mWakefulness=Awake
+brightness_setting 14 mode 1 led 14
+panel_off: 0x0a 1 rc=0
+panel_cmd_data_type: 0x39 rc=0
+panel_reg: 0x0a: 0x9c rc=0
+boost_current ctm_current_max current_max device hw_current_max input_current_now input_current_settled online pd_active pd_allowed pd_apsd_done pd_current_max pe_start power pr_swap present subsystem temp type typec_cc_orientation typec_mode typec_power_role uevent use_external_vbus_output vbus_output_status voltage_max voltage_min voltage_now 
+r 1 bat_uA 9765 bat_uV 4369373 usb_uA 290083
+r 2 bat_uA 9765 bat_uV 4369617 usb_uA 92089
+r 3 bat_uA 9765 bat_uV 4369617 usb_uA 92089
+r 4 bat_uA 9765 bat_uV 4369617 usb_uA 105903
+r 5 bat_uA 9765 bat_uV 4369617 usb_uA 87485
+r 6 bat_uA 9765 bat_uV 4368397 usb_uA 221015
+r 7 bat_uA 9765 bat_uV 4369129 usb_uA 193388
+r 8 bat_uA 9765 bat_uV 4369129 usb_uA 193388
+r 9 bat_uA 9765 bat_uV 4368397 usb_uA 124321
+r 10 bat_uA 9765 bat_uV 4370106 usb_uA 87485
+panel_reg_again: 0x0a: 0x9c rc=0
+[24783.239030] binder: 10925:10925 ioctl 40046210 7ff5fe8ff4 returned -22
+[24783.339046] binder: 10929:10929 ioctl 40046210 7fe07509e4 returned -22
+[24783.560268] mdss_dsi_ack_err_status: status=1008000
+[24785.919058] healthd: battery l=100 v=4369 t=30.0 h=2 st=5 c=9765 fc=2709000 cc=926 chg=u
+[24795.455096] mdss_dsi_ack_err_status: status=1008000

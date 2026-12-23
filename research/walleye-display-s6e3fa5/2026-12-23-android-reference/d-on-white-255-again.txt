@@ -1,0 +1,26 @@
+2026-12-23T16:20:40+01:00
+before: mWakefulness=Awake led 10
+panel_reg_on_as_found: 0x0a: 0x9c rc=0
+dark 1 bat_uA 10742 usb_uA 87485
+dark 2 bat_uA 10742 usb_uA 115112
+dark 3 bat_uA 9765 usb_uA 96694
+dark 4 bat_uA 9765 usb_uA 161157
+dark 5 bat_uA 9765 usb_uA 161157
+Result: Parcel(NULL)
+white_start: mWakefulness=Awake led 255
+panel_reg_white: 0x0a: 0x9c rc=0
+r 1 bat_uA 10742 bat_uV 4368152 usb_uA 359150
+r 2 bat_uA 9765 bat_uV 4367908 usb_uA 317709
+r 3 bat_uA 9765 bat_uV 4367664 usb_uA 313105
+r 4 bat_uA 9765 bat_uV 4367664 usb_uA 437426
+r 5 bat_uA 9765 bat_uV 4367908 usb_uA 437426
+r 6 bat_uA 10742 bat_uV 4367908 usb_uA 432822
+r 7 bat_uA 10742 bat_uV 4367908 usb_uA 442031
+r 8 bat_uA 10742 bat_uV 4368152 usb_uA 313105
+r 9 bat_uA 10742 bat_uV 4368152 usb_uA 474262
+r 10 bat_uA 10742 bat_uV 4367664 usb_uA 474262
+white_end: mWakefulness=Awake led 255
+screencap_px: 00 00 00 ff 00 00 00 ff
+Result: Parcel(NULL)
+after: mWakefulness=Asleep brightness_setting 8 mode 1 led 0
+5
