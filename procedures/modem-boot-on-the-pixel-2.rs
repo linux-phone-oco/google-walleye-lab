@@ -12,6 +12,8 @@
 //! resets it (the modem's firmware ends with the phone's restart, what it stores in this boot goes to the ramdisk's copies with UFS off, and Android sets its radio itself: research modem-set-step-built).
 //! After the sets the SIM card is read, nothing entered (item walleye-modem-card-reads-step; steps/src/modem_card.rs): its status (card-status.txt, private; card-outcome.txt), and with a card in that asks for no PIN the network,
 //! right then and again at 140 s of uptime (network-first.txt, network-later.txt, private). A PIN asked stops those reads: the author is asked. No PIN is entered, no call, SMS, data bearer or connect is made.
+//! The run's FIRST step reads the SIM tray on stock Android (item walleye-modem-run-reads-the-tray-first; steps/src/sim_tray.rs): `getprop gsm.sim.state` over adb, nothing set. ABSENT stops the run there,
+//! before the battery, the bootloader and the boot: an empty tray costs one read. A run without a card is not this procedure's any more.
 //! Stock Android's radio state (dumpsys telephony.registry, the airplane setting) is read over adb before the boot and after the way back, nothing set there (android-radio-before.txt, android-radio-after.txt, private).
 //!   procedures/modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.modem-boot-on-the-pixel-2], [images.modem-defconfig])
 //!   WALLEYE_BOOT_IMAGE=NAME procedures/modem-boot-on-the-pixel-2.rs   (another declared test image of [kernels] test: no hand edit of device.toml; the firmware and rootfs tars are the same)
@@ -36,6 +38,7 @@ fn main() {
         watch::watch_the_try(b.way_back()); // whatever ends a real run, the way back runs after
     }
 
+    check_from("a card is in the SIM tray: stock Android's gsm.sim.state is read over adb, nothing set; ABSENT stops the run here, before anything else", "research:modem-run-43-stock-radio", b.the_sim_tray_holds_a_card());
     check_from("the battery is good enough", "research:walleye-rootfs-boots-run-5-passed", root.battery_is_good());
     check_from("the image is the declared modem image and UFS is off in it", "research:walleye-modem-image-built", b.the_image_is_the_declared_ufs_off_image());
     check_from("the firmware tar is the declared one", "research:walleye-modem-image-built", b.the_firmware_is_the_declared_tar());

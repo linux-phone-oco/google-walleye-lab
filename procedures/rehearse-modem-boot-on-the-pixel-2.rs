@@ -1,5 +1,5 @@
 #!/usr/bin/env rust-script
-//! The rehearsal of the modem boot (item walleye-modem-firmware-push-procedure): every step of procedures/modem-boot-on-the-pixel-2.rs except the boot, the push and the read - the battery, the image's sha256 and
+//! The rehearsal of the modem boot (item walleye-modem-firmware-push-procedure): every step of procedures/modem-boot-on-the-pixel-2.rs except the SIM tray's read (a rehearsal needs no card), the boot, the push and the read -the battery, the image's sha256 and
 //! the UFS-off gate, the firmware tar's sha256, the stored boot chain, the card read from Android, the trip to the bootloader and the slots' flags - and after it the card, the boot chain and the flags read again
 //! and compared. Stock Android's radio state is read before and after, nothing set. Nothing is booted or written, no go is read. The phone ends on Android.
 //!   procedures/rehearse-modem-boot-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml [procedures.rehearse-modem-boot-on-the-pixel-2])

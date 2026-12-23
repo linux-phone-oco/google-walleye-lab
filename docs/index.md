@@ -2,15 +2,15 @@
 
 # Index
 
-- [Backlog](backlog.md): 825
-- [Decisions](decisions.md): 240
+- [Backlog](backlog.md): 827
+- [Decisions](decisions.md): 241
 - [Devices](devices.md): 0
 - [Hardware](hardware.md): 4
 - [Kinds](kinds.md): 7
 - [Parts](parts.md): 22
 - [Research](research.md): 632
-- [Session Log](session_log.md): 807
-- [Sources](sources.md): 207
+- [Session Log](session_log.md): 808
+- [Sources](sources.md): 208
 - [Steps](steps.md): 117
 - [Summaries](summaries.md): 2
 - [Test Results](test_results.md): 0
@@ -18,6 +18,6 @@
 - [Thing Answers](thing_answers.md): 0
 - [Thing Questions](thing_questions.md): 11
 - [Things](things.md): 0
-- [Turns](turns.md): 21
+- [Turns](turns.md): 22
 - [Upstream Items](upstream_items.md): 13
 - [Upstreams](upstreams.md): 9
