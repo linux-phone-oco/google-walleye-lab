@@ -1,5 +1,5 @@
 //! The check against this lab's own device.toml (the real recipes) and against copies of it made longer or
-//! shorter here. No length is typed: the tool prints the lengths it measures from the manifest's own lines.
+//! shorter here; the old long headers are read from the manifest as it stood at 463f383b. No length is typed: the tool prints the lengths it measures from the manifest's own lines.
 
 use std::fs;
 use std::path::PathBuf;
@@ -32,14 +32,25 @@ fn scratch(name: &str) -> PathBuf {
     d
 }
 
-/// The lab's device.toml with the production image's recipe line lengthened by `extra` characters.
-fn device_with_longer_production(extra: usize) -> String {
+/// An image of the lab's device.toml whose recipe states its command line and which the lab keeps: z21's successor in the
+/// chain of recipe controls (research walleye-lab-inventory). The stage 2 production image stood here until item
+/// walleye-lab-cleanup took the lab's own stage 2 root out of the manifest.
+const IMAGE: &str = "slpi";
+
+/// The lab's manifest as it stood at 463f383b (tests/fixtures/device-toml/, kept for tools/walleye-images-complete): its
+/// recipes carry the old long headers (ufs-root, ufs-root-booted-slot) next to a short one (the debug image).
+fn past_manifest() -> PathBuf {
+    lab().join("tests/fixtures/device-toml/at-463f383b.device.toml")
+}
+
+/// The lab's device.toml with [`IMAGE`]'s recipe line lengthened by `extra` characters.
+fn device_with_longer_recipe(extra: usize) -> String {
     let real = fs::read_to_string(lab().join("device.toml")).unwrap();
     let mut out = String::new();
     let mut inside = false;
     for line in real.lines() {
         if line.starts_with('[') {
-            inside = line == "[images.ufs-root-booted-slot-production.recipe]";
+            inside = line == format!("[images.{IMAGE}.recipe]");
         }
         if inside && line.starts_with("cmdline = \"") {
             let cut = line.rfind('"').unwrap();
@@ -59,18 +70,18 @@ fn the_lab_manifest_passes_today() {
         &real_exceptions(),
     );
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains("ufs-root-booted-slot-production:"), "{out}");
+    assert!(out.contains(&format!("{IMAGE}:")), "{out}");
 }
 
 #[test]
 fn a_recipe_over_the_budget_fails_naming_it() {
     let d = scratch("over");
     let f = d.join("device.toml");
-    fs::write(&f, device_with_longer_production(40)).unwrap();
+    fs::write(&f, device_with_longer_recipe(40)).unwrap();
     let (code, out) = run(f.to_str().unwrap(), &real_exceptions());
     assert_eq!(code, 1, "{out}");
     assert!(
-        out.contains("fail walleye-cmdline-budget ufs-root-booted-slot-production:"),
+        out.contains(&format!("fail walleye-cmdline-budget {IMAGE}:")),
         "{out}"
     );
 }
@@ -80,7 +91,7 @@ fn an_exception_for_an_image_no_longer_over_is_refused() {
     let d = scratch("stale");
     let f = d.join("exceptions.toml");
     let mut t = fs::read_to_string(real_exceptions()).unwrap();
-    t.push_str("\n[over.ufs-root-booted-slot-production]\nwhy = \"stale\"\n");
+    t.push_str(&format!("\n[over.{IMAGE}]\nwhy = \"stale\"\n"));
     fs::write(&f, t).unwrap();
     let (code, out) = run(
         lab().join("device.toml").to_str().unwrap(),
@@ -108,10 +119,7 @@ fn an_exception_without_a_reason_is_refused() {
     let d = scratch("nowhy");
     let f = d.join("exceptions.toml");
     fs::write(&f, "[over.ufs-root]\n").unwrap();
-    let (code, out) = run(
-        lab().join("device.toml").to_str().unwrap(),
-        f.to_str().unwrap(),
-    );
+    let (code, out) = run(past_manifest().to_str().unwrap(), f.to_str().unwrap());
     assert_eq!(code, 1, "{out}");
     assert!(out.contains("the exception has no why"), "{out}");
 }
@@ -121,10 +129,7 @@ fn the_long_recipes_without_their_exceptions_fail() {
     let d = scratch("none");
     let f = d.join("exceptions.toml");
     fs::write(&f, "").unwrap();
-    let (code, out) = run(
-        lab().join("device.toml").to_str().unwrap(),
-        f.to_str().unwrap(),
-    );
+    let (code, out) = run(past_manifest().to_str().unwrap(), f.to_str().unwrap());
     assert_eq!(code, 1, "{out}");
     assert!(
         out.contains("fail walleye-cmdline-budget ufs-root:"),

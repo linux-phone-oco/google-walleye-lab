@@ -15,6 +15,6 @@ fresh; out=$(BUILD_DIR=$T/b sh "$C"); case "$out" in "skip walleye-kernel-pd-map
 fresh; sed -i '/^CONFIG_QCOM_PD_MAPPER=y/d' "$T/b/walleye.config"; want "the symbol missing" fail
 fresh; sed -i 's/^CONFIG_QCOM_PD_MAPPER=y/CONFIG_QCOM_PD_MAPPER=m/' "$T/b/walleye.config"; want "the symbol =m" fail
 fresh; sed -i 's/^CONFIG_QRTR=y/CONFIG_QRTR=m/' "$T/b/walleye.config"; want "QRTR =m, which would make the symbol =m" fail
-fresh; echo "# CONFIG_QCOM_PD_MAPPER is not set" >>"$T/b/walleye-diag.config"; want "another fragment takes it back" fail
+fresh; echo "# CONFIG_QCOM_PD_MAPPER is not set" >>"$T/b/walleye-wdt.config"; want "another fragment takes it back" fail
 fresh; echo "CONFIG_QCOM_PD_MAPPER=y" >>"$T/b/walleye.config"; want "the symbol set twice" fail
 echo "pass walleye-kernel-pd-mapper-selftest the fragments pass and each of five edits fails"

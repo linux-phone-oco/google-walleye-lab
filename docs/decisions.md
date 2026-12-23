@@ -6560,3 +6560,34 @@ Rejected
 
 About
 : walleye-bootimage
+
+
+<a id="2026-12-23-walleye-cleanup-takes-a-groups-readers-with-it"></a>
+### 2026-12-23-walleye-cleanup-takes-a-groups-readers-with-it
+
+Date
+: 2026-12-23
+
+Brief
+: A cleanup landing takes with its group the entries of later groups that stand only on what it removes; steps modules the way back uses stay whole
+
+Decision
+: Landing 1 of walleye-lab-cleanup (group own-ufs-root-stage2) also took out, from later groups: cmdline-cut-c1 with its rehearsal, tables and steps module cmdline_cut.rs (group try-cmdline-cut, whole: its image was this group's debug image); install-boot with its rehearsal and tables (two of own-alpine-root-stage1's members: their image was this group's production image); tests/host/ramroot-init.sh (of try-alpine-ramroot: it compared its init with build/initramfs-root/init). Kept whole: steps rootfs_boot.rs, rw_write.rs, wdt0.rs and flash_boot.rs with the Try variants their tests' stand-ins read, since the slot fall-back and the modem boot use them; shedding their stage 2 kinds is item walleye-steps-shed-the-stage-2-kinds. Tests that read a removed file were removed where their subject went (three rehearsal-entry tests, the init loop of the flash gate's test, the manifest-does-not-declare-2477 test) and re-pointed to the kept past manifest tests/fixtures/device-toml/at-463f383b.device.toml where the function they prove stays (the rw recipe's header test, the slot guard's line, the go gate's 64 hex; the budget tool's long-header and no-why cases); the budget tool's tests on the live manifest moved to image slpi. build/build-initramfs.sh lost its ufs-root modes; the five kernel selftests append to walleye-wdt.config. The group's six items are dropped, not done, each with what was not measured.
+
+Why
+: The inventory's groups are landings that CAN go together, and its README asks that no kept entry read a removed one: the three images could not leave while a procedure's table named them, and CI walks every procedure's dry run. The item's bounds were kept: nothing on the lab disk or the phone was touched, removal not archive, the Top's ruling that items closed by inference are dropped with what was not measured. Measured after the change: steps 778 tests, the budget tool 9, bin/attended check 26 procedures ok, the three named dry runs pass, root 8b06d486 packs byte-equal from its kept packages (and main's declaration to 50fa1f0a, as before).
+
+Rejected
+: Keeping the debug and production images (and their recipe controls) until their procedures' own groups land: leaves most of the group in, against largest-first. Leaving the procedures with a table that names no image: their dry runs fail in CI. Excising the rw-write and wdt0 kinds from rootfs_boot.rs in this landing: a refactor of the code the way back runs, wider than a removal; it gets its own item and review.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-lab-inventory
+
+Scope
+: google-walleye-lab; walleye-builder, the walleye coordinator
+
+Tracked by
+: walleye-lab-cleanup

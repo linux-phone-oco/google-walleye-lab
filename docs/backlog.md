@@ -9462,10 +9462,10 @@ Rank
 ### Stage 2: fastboot flash boot of the unused slot with our image and set_active; the phone starts Linux by itself; the fall back to Android proven
 
 Status
-: open
+: dropped
 
 Note
-: UMBRELLA (the coordinator, 2026-11-23): off the phone queue. The rehearsal is item walleye-install-flash-boot-rehearsal; the stage 2 RUN is item walleye-install-flash-boot-run (its go is CLOSED until the Top Coordinator has seen walleye-stage2-forced-way-back-argument and the reboot reason works). This item closes when the run item is done. | ~3 keeper-h. Read back boot, dtbo, vbmeta first (walleye-install-slot-readback). Way back: fastboot flash the stored boot, set_active the Android slot. 2026-11-22 (the author's standing rule, decision 2026-11-22-walleye-author-research-then-proceed): no word of his is waited for once the research verdict (item walleye-install-stage2-android-comparison) says our steps do nothing Android's OTA does not; the step is then ONE tested command, rehearsed, with a way back (fastboot set_active b; fastboot flash boot_a from the stored backup); the coordinator opens the go, a keeper runs it, the result and the verdict go to the Top Coordinator. NEVER, whatever the research says: xbl, abl and other bootloader partitions, the GPT, erase, purge. 2026-11-22 (research walleye-install-stage2-android-verdict, PR 703): VERDICT: our two steps (flash boot_<other>, then fastboot set_active) are what Android's OTA does in kind. ONE NAMED FACT: set_active is a GPT write (the slot attribute bits of the A/B entries, the type GUIDs swapped, the boot LUN set, both headers rewritten), done by the bootloader's own code, and the OTA's setActiveBootSlot is the same write; a failed boot's retry count is also decremented by the bootloader on every try boot. The decision's 'never the GPT' is read by the research as covering OUR writes to the table; whether it covers the bootloader's own slot switch is the author's reading to give: the research did not treat the verdict as a go. Not known yet: walleye's real ABL is proprietary and was not read (the open CAF ABL stands in), the AVB vbmeta flags for our boot slot. Cheap read-only check: fastboot getvar slot-successful, slot-unbootable, slot-retry-count for both slots before and after a RAM boot, none should change, and getvar all twice identical (the stage 1 boot already reads the slot flags before and after). 2026-11-22 (the Top Coordinator's reading, recorded on the decision): set_active by the bootloader is ALLOWED, 'never the GPT' is OUR edits of the table. The author is told; if he objects it stops. The waits for the reading is cleared; this item now waits for the stage 1 boot (blocked_by) and the one command with its rehearsal. 2026-11-22: the one command is item walleye-install-flash-boot-procedure.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (the Top Coordinator's go of 2026-12-23 on that item; research walleye-lab-inventory, group own-ufs-root-stage2: the lab's own stage 2 root went out of the lab in this landing, replaced by osfact's step 2 with proven-4-lease). The umbrella's own note says it closes when walleye-install-flash-boot-run is done; that run is done (run 12, all 29 steps with production image b74af863). Dropped, not marked done: its proof's words were not read against that run's row here. | UMBRELLA (the coordinator, 2026-11-23): off the phone queue. The rehearsal is item walleye-install-flash-boot-rehearsal; the stage 2 RUN is item walleye-install-flash-boot-run (its go is CLOSED until the Top Coordinator has seen walleye-stage2-forced-way-back-argument and the reboot reason works). This item closes when the run item is done. | ~3 keeper-h. Read back boot, dtbo, vbmeta first (walleye-install-slot-readback). Way back: fastboot flash the stored boot, set_active the Android slot. 2026-11-22 (the author's standing rule, decision 2026-11-22-walleye-author-research-then-proceed): no word of his is waited for once the research verdict (item walleye-install-stage2-android-comparison) says our steps do nothing Android's OTA does not; the step is then ONE tested command, rehearsed, with a way back (fastboot set_active b; fastboot flash boot_a from the stored backup); the coordinator opens the go, a keeper runs it, the result and the verdict go to the Top Coordinator. NEVER, whatever the research says: xbl, abl and other bootloader partitions, the GPT, erase, purge. 2026-11-22 (research walleye-install-stage2-android-verdict, PR 703): VERDICT: our two steps (flash boot_<other>, then fastboot set_active) are what Android's OTA does in kind. ONE NAMED FACT: set_active is a GPT write (the slot attribute bits of the A/B entries, the type GUIDs swapped, the boot LUN set, both headers rewritten), done by the bootloader's own code, and the OTA's setActiveBootSlot is the same write; a failed boot's retry count is also decremented by the bootloader on every try boot. The decision's 'never the GPT' is read by the research as covering OUR writes to the table; whether it covers the bootloader's own slot switch is the author's reading to give: the research did not treat the verdict as a go. Not known yet: walleye's real ABL is proprietary and was not read (the open CAF ABL stands in), the AVB vbmeta flags for our boot slot. Cheap read-only check: fastboot getvar slot-successful, slot-unbootable, slot-retry-count for both slots before and after a RAM boot, none should change, and getvar all twice identical (the stage 1 boot already reads the slot flags before and after). 2026-11-22 (the Top Coordinator's reading, recorded on the decision): set_active by the bootloader is ALLOWED, 'never the GPT' is OUR edits of the table. The author is told; if he objects it stops. The waits for the reading is cleared; this item now waits for the stage 1 boot (blocked_by) and the one command with its rehearsal. 2026-11-22: the one command is item walleye-install-flash-boot-procedure.
 
 Blocked by
 : walleye-install-rootfs-boots-try,walleye-install-flash-boot-procedure,walleye-install-stage2-boot-image
@@ -10077,10 +10077,10 @@ Rank
 ### The fix for the reboot reason: the restart2 tool first; the IMEM syscon node and warm reset only if one RAM-boot try still misses
 
 Status
-: open
+: dropped
 
 Note
-: Narrowed by decision 2026-11-23-walleye-reboot-reason-send-the-string-first: step 2, only if the try with the tool misses. IMEM 0x146bf000 offset 0x65c value 0x77665500. | 2026-11-23: OFF the build queue: only if the ONE RAM try of the RESTART2 tool (rerun 7 under walleye-install-rootfs-boots-try) misses; then the IMEM syscon node and the warm reset come back as a builder item.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (the Top Coordinator's go of 2026-12-23 on that item; research walleye-lab-inventory, group own-ufs-root-stage2: the lab's own stage 2 root went out of the lab in this landing, replaced by osfact's step 2 with proven-4-lease). Moot: it was to come back only if the one RAM try of the RESTART2 tool missed, and research walleye-rootfs-boots-run-7-bootloader-reached-android-late has RESTART2 reaching the bootloader. The IMEM syscon node and the warm reset were never built or tried: NOT MEASURED. | Narrowed by decision 2026-11-23-walleye-reboot-reason-send-the-string-first: step 2, only if the try with the tool misses. IMEM 0x146bf000 offset 0x65c value 0x77665500. | 2026-11-23: OFF the build queue: only if the ONE RAM try of the RESTART2 tool (rerun 7 under walleye-install-rootfs-boots-try) misses; then the IMEM syscon node and the warm reset come back as a builder item.
 
 Blocked by
 : walleye-reboot-reason-restart2-tool
@@ -10717,10 +10717,10 @@ Rank
 ### Stage 2 slot a try 2: set_active a again (no flash), read pstore from Android b before any reboot
 
 Status
-: open
+: dropped
 
 Note
-: ONE VEHICLE, NOT TWO (the coordinator, 2026-11-23): this check is the stage 2 command itself once item walleye-stage2-pstore-first-on-fallback has landed (it reads /sys/fs/pstore/console-ramoops* FIRST when the new slot does not answer, with no call that restarts the phone, then the stock fdt's watchdog bark/pet values are read on the lab machine from the stored stock images): the rerun runs under item walleye-install-flash-boot-run (its go, image e337de53, set_active a again with boot_a already holding it); this item closes with that run's research row, which reads each result as research walleye-stage2-slot-a-no-ssh-causes-ranked says. Ranking in that row: (1) the bootloader arms a watchdog on a normal boot that our kernel does not pet (bootreason=watchdog; our dts has the apps kpss-wdt at 0x17817000 'not measured on this phone yet' and the PMIC wdt enabled; the mainline-light init pets one device: which, and does it start before the bootloader's timeout), (2) cold USB, then the low ones. | From research walleye-stage2-slot-a-no-ssh-causes-ranked. boot_a already holds e337de53, no flash. set_active a, wait for the fall-back to b, do NOT reboot b, adb root: cat /sys/fs/pstore/console-ramoops*, ls /sys/fs/pstore, and the stock fdt's qcom,wdt bark/pet values. Under the stage 2 go and the way back of item walleye-install-flash-boot-run; the coordinator opens the go.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (the Top Coordinator's go of 2026-12-23 on that item; research walleye-lab-inventory, group own-ufs-root-stage2: the lab's own stage 2 root went out of the lab in this landing, replaced by osfact's step 2 with proven-4-lease). It was to close with the research row of walleye-install-flash-boot-run, which is done (run 12, research walleye-stage2-run12-production-image-all-29-passed). NOT MEASURED here: whether that row read pstore from Android b before any restart, as this item asks, was not read. | ONE VEHICLE, NOT TWO (the coordinator, 2026-11-23): this check is the stage 2 command itself once item walleye-stage2-pstore-first-on-fallback has landed (it reads /sys/fs/pstore/console-ramoops* FIRST when the new slot does not answer, with no call that restarts the phone, then the stock fdt's watchdog bark/pet values are read on the lab machine from the stored stock images): the rerun runs under item walleye-install-flash-boot-run (its go, image e337de53, set_active a again with boot_a already holding it); this item closes with that run's research row, which reads each result as research walleye-stage2-slot-a-no-ssh-causes-ranked says. Ranking in that row: (1) the bootloader arms a watchdog on a normal boot that our kernel does not pet (bootreason=watchdog; our dts has the apps kpss-wdt at 0x17817000 'not measured on this phone yet' and the PMIC wdt enabled; the mainline-light init pets one device: which, and does it start before the bootloader's timeout), (2) cold USB, then the low ones. | From research walleye-stage2-slot-a-no-ssh-causes-ranked. boot_a already holds e337de53, no flash. set_active a, wait for the fall-back to b, do NOT reboot b, adb root: cat /sys/fs/pstore/console-ramoops*, ls /sys/fs/pstore, and the stock fdt's qcom,wdt bark/pet values. Under the stage 2 go and the way back of item walleye-install-flash-boot-run; the coordinator opens the go.
 
 About
 : walleye-bootimage
@@ -11042,10 +11042,10 @@ Rank
 ### The stage 2 try image is built from the live list's int/ tag (no dts change): the kernel of int/walleye/ufs-on/v7.3/N plus the debug init; its [images.*] row names the kernel_tag
 
 Status
-: open
+: dropped
 
 Note
-: NO LONGER A BUILD ITEM (the coordinator, 2026-11-23 21:05): run 8 showed the kernel runs on a normal boot and run 9 booted our root from boot_a: the watchdog was not the cause and no kernel change is needed for stage 2; the kernel stays e337de53's family. The first image from a live list's int/ tag is item walleye-next-image-from-an-int-tag, which waits for the PRODUCTION stage 2 image (after one pass with the debug image). | Rescoped by the coordinator (2026-11-23 15:30) after the researcher's prechecks (PR 879): the proposal of the Top Coordinator, make the try itself the watchdog fix, is already in the image, so the try's novelty is the DEBUG INIT (petter first, gadget first, hold) and the kernel taken from a live list tag (the author's step 3: a kernel that is an int/ tag, no worktree by hand). Whether the kernel runs at all in a normal boot's first 40 s is what the debug image settles. | The Top Coordinator's order after run 7: build the watchdog try as the FIRST image from a live list (topic or wip branch plus rhizoid assemble, kernel_tag in its row), which is also step 3 of the author's structure list (walleye-next-image-from-an-int-tag). Then ONE stage 2 run; if slot a then answers ssh stage 2 proceeds; if it still resets, cold USB is next.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (the Top Coordinator's go of 2026-12-23 on that item; research walleye-lab-inventory, group own-ufs-root-stage2: the lab's own stage 2 root went out of the lab in this landing, replaced by osfact's step 2 with proven-4-lease). Its own note says it is no longer a build item (the coordinator, 2026-11-23): runs 8 and 9 showed the watchdog was not the cause, and the stage 2 run is done (walleye-install-flash-boot-run). Nothing was built for it. | NO LONGER A BUILD ITEM (the coordinator, 2026-11-23 21:05): run 8 showed the kernel runs on a normal boot and run 9 booted our root from boot_a: the watchdog was not the cause and no kernel change is needed for stage 2; the kernel stays e337de53's family. The first image from a live list's int/ tag is item walleye-next-image-from-an-int-tag, which waits for the PRODUCTION stage 2 image (after one pass with the debug image). | Rescoped by the coordinator (2026-11-23 15:30) after the researcher's prechecks (PR 879): the proposal of the Top Coordinator, make the try itself the watchdog fix, is already in the image, so the try's novelty is the DEBUG INIT (petter first, gadget first, hold) and the kernel taken from a live list tag (the author's step 3: a kernel that is an int/ tag, no worktree by hand). Whether the kernel runs at all in a normal boot's first 40 s is what the debug image settles. | The Top Coordinator's order after run 7: build the watchdog try as the FIRST image from a live list (topic or wip branch plus rhizoid assemble, kernel_tag in its row), which is also step 3 of the author's structure list (walleye-next-image-from-an-int-tag). Then ONE stage 2 run; if slot a then answers ssh stage 2 proceeds; if it still resets, cold USB is next.
 
 Blocked by
 : walleye-stage2-cmdline-too-long
@@ -11439,10 +11439,10 @@ Rank
 ### Init pets /dev/watchdog from its first instruction through switch_root (Android's pet never depends on userspace)
 
 Status
-: open
+: dropped
 
 Note
-: RANKED 2 by the coordinator (2026-11-23): run 9 booted our root with the DEBUG init's petters (every /dev/watchdog* from uptime 1 s); the PRODUCTION init (no walleye.debug word) still pets only inside its partition wait loop and, after the hand-over, in hold.sh, so the image that stays on the phone needs the petter as its first act too, like the debug init and like Android's single non-secure WDT0 (armed at pure_initcall, bark 11 s, bite 14 s, pet 10 s, ipi-ping: research walleye-android-watchdog-read-fix, PR 916). Reuse the debug init's supervisor, no new mechanism. It belongs in the stage 2 image that is NOT the debug image, after step 21's amendment and one stage 2 pass with the debug image. | Research walleye-android-watchdog-read-fix FIX-2/3; blocked on the wdt0 read to choose between FIX-2 and not opening the device.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (the Top Coordinator's go of 2026-12-23 on that item; research walleye-lab-inventory, group own-ufs-root-stage2: the lab's own stage 2 root went out of the lab in this landing, replaced by osfact's step 2 with proven-4-lease). The production stage 2 init it names is gone with its image. Closed by inference, not by a record naming it: research walleye-proven-4-lease-run-36-the-lease-holds-and-lapses has the lease init petting from 5 s and the boot held past 180 s. NOT MEASURED: its proof test walleye-stage2-no-wdt-reset was never written, and no run showed a production stage 2 init petting from its first instruction. | RANKED 2 by the coordinator (2026-11-23): run 9 booted our root with the DEBUG init's petters (every /dev/watchdog* from uptime 1 s); the PRODUCTION init (no walleye.debug word) still pets only inside its partition wait loop and, after the hand-over, in hold.sh, so the image that stays on the phone needs the petter as its first act too, like the debug init and like Android's single non-secure WDT0 (armed at pure_initcall, bark 11 s, bite 14 s, pet 10 s, ipi-ping: research walleye-android-watchdog-read-fix, PR 916). Reuse the debug init's supervisor, no new mechanism. It belongs in the stage 2 image that is NOT the debug image, after step 21's amendment and one stage 2 pass with the debug image. | Research walleye-android-watchdog-read-fix FIX-2/3; blocked on the wdt0 read to choose between FIX-2 and not opening the device.
 
 About
 : walleye-bootimage
@@ -12907,10 +12907,10 @@ Rank
 ### C1 way back: the backgrounded nc listener is stopped by busybox job control (tty input)
 
 Status
-: open
+: dropped
 
 Note
-: Fix landed (PR 1098, 447 host tests). Its phone proof rides on the next debug-image run (step 16 passes with no hand; record busybox nc on stdin EOF and any '[1]+ Done' line before the sha256 read); no run of its own is spent on it. Set open, rank 6, by the walleye coordinator 2026-11-25 so the timed reboot-twice try goes first.
+: DROPPED 2026-12-23 by walleye-builder under item walleye-lab-cleanup (the Top Coordinator's go of 2026-12-23 on that item; research walleye-lab-inventory, group own-ufs-root-stage2: the lab's own stage 2 root went out of the lab in this landing, replaced by osfact's step 2 with proven-4-lease). Its fix landed (PR 1098) with its host test; its phone proof was to ride the next debug-image run, and the debug image, its procedure (cmdline-cut-c1) and steps module went out in this landing, so no run will carry it. NOT MEASURED: step 16 passing on the phone with no hand. | Fix landed (PR 1098, 447 host tests). Its phone proof rides on the next debug-image run (step 16 passes with no hand; record busybox nc on stdin EOF and any '[1]+ Done' line before the sha256 read); no run of its own is spent on it. Set open, rank 6, by the walleye coordinator 2026-11-25 so the timed reboot-twice try goes first.
 
 Waits
 : the next debug-image keeper run (rides on it; no boot of its own)
@@ -21297,3 +21297,53 @@ Proof
 
 Rank
 : 9
+
+
+<a id="walleye-lab-cleanup"></a>
+### The walleye lab is cleaned by its inventory, one group per landing: the remove verdicts taken out, the queue's answered items dropped or folded, device.toml left to the phone's facts
+
+Status
+: open
+
+Note
+: Go by the Top Coordinator 2026-12-23 after reading research walleye-lab-inventory (#2110, research/walleye-bootimage/2026-12-23-lab-inventory/inventory.tsv). ORDER, each its own landing, largest first: own-ufs-root-stage2 (41, replaced by osfact step 2), display-finished (18), try-display-dsi-crossover (17), own-alpine-root-stage1 (14), old-board-file (9), then the rest of the remove groups; then the queue; then device.toml. The Top's rulings: proven-1-health removed if no open item names it; transport - keep one of the pair as the check after a lab-tools bump, the rehearsal goes; nfc-boot removed (the nfc part is proven on the composed root); ufs-matched-image and walleye-ufs-pin-capture-fixture together or not at all, kept unless the fixture's reason is gone too; host tests without a caller removed unless CI or a kept image's recipe reads them; build/series to research/ with a pointer; rootfs/ and dt/ last, once nothing kept reads them (slpi_boot.rs, qrtr-lookup.sh, build-modem-image.sh) - what system_a holds is read on the next phone visit, not guessed. Items closed by inference or whose proof asks more than the record shows are NOT closed done: dropped with the reason and what was not measured, or their remainder folded into the item that will measure it. The 133 doubtful rows: each one's note read before its landing; what stays doubtful is kept. Moves to lab-tools: one list to orchestration later, after both phones' Debian needs - not in this item. BOUNDS: the repository only - no image, build or kept file on the lab disk deleted, nothing on the phone; git keeps history (remove, don't archive), with Takes-out lines as land asks; [procedures.*] values stay in device.toml until a new decision supersedes 2026-11-19-attended-keys-in-the-manifest and the runner changes. AFTER EACH LANDING: CI green; root 8b06d486 still packs byte-equal from its kept packages; dry runs of modem-boot-on-the-pixel-2 (modem-radio), the charger root's plan and slot-fallback-on-the-pixel-2 pass. The card run goes first when the SIM is in. Report to the coordinator after each of the first two landings, then at the end: files, lines, items and device.toml's length before and after. IN THE SAME LANDING as each removal (the inventory's README): drop its tests/host/SOURCES.toml row; drop its [procedures.X] table, its Try in settings.rs and any stand-in line in CI's attended-tries job; re-point any build/claim-steps.sh claim that names it as proof; remove no image a kept image's recipe names as its control. own-ufs-root-stage2 also drops cmdline-over-budget.toml's ufs-root exceptions and changes two steps-crate tests. In the queue landing: rename walleye-pmic-wdt-proof's blocked_by (it names an item the inventory finds answered).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: every remove-verdict group of the inventory is out or named as kept with its reason; the queue holds no item the record answers; device.toml holds the phone's facts and the [procedures.*] tables only; after each landing the three dry runs pass and 8b06d486 packs byte-equal
+
+Rank
+: 9
+
+
+<a id="walleye-steps-shed-the-stage-2-kinds"></a>
+### The steps crate sheds the stage 2 kinds no procedure runs: RootfsBoot's rw-write and wdt0 kinds, flash_boot's install run, and their Try variants
+
+Status
+: open
+
+Note
+: From walleye's builder 2026-12-23 (walleye-lab-cleanup, landing 1): the procedures rootfs-boots, rw-write, wdt0-state, cmdline-cut-c1 and install-boot went with the lab's own stage 2 root, but the way back (slot-fallback-on-the-pixel-2) and the modem boot still use rootfs_boot.rs and flash_boot.rs, so those modules stayed whole. Left behind as production code nothing runs: RootfsBoot::rw_write, ::rw_write_rehearsal, ::wdt0, ::wdt0_rehearsal and what only they reach in rw_write.rs and wdt0.rs; FlashBoot's install steps the fall-back does not call; Try::RootfsBoot, RwWrite, Wdt0 and FlashBoot with their arms in Settings::read, read only by the modules' tests through stand_in. Find what the kept procedures reach with the IDE (incomingCalls from procedures/*.rs), move the tests' stand-ins to a kept Try, then remove the rest. Also: procedures/steps/fixtures/rootfs-boots-run4-evidence.txt is read by nothing (so already before this landing); rw_write.rs and rootfs_boot.rs tests now read the rw image's recipe from tests/fixtures/device-toml/at-463f383b.device.toml - they go with the rw kind. Take it after walleye-lab-cleanup's last group landing, so it is done once. | From the programmer review of this landing: Try::Wdt0 and its arm went already (nothing read them); the three tests flash_boot::tests::the_init_gate_*_image_of_the_lab open the ufs-root, -booted-slot and -debug images by their path on the lab disk, whose tables and recipes are gone - once those files go they say NOT KNOWN YET and pass: they go with this item; wdt0.rs and rw_write.rs name their removed init and test as what they were (a line at the top of each).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: no Try variant of settings.rs is read only through Settings::stand_in; cargo test, fmt and clippy of procedures/steps pass; the dry runs of slot-fallback-on-the-pixel-2 and modem-boot-on-the-pixel-2 pass; bin/attended check passes
+
+Rank
+: 12

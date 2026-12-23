@@ -108,9 +108,6 @@ source = "research:walleye-dtbo-overlay-merge-why-how-it-stands"
 [scripts."dtb-overlay-stub-refs.sh"]
 source = "research:walleye-overlay-stub-refs-other-nodes"
 
-[scripts."dtb-pon-reboot-mode.sh"]
-source = "research:walleye-pon-reboot-mode-already-in-the-board-dtb"
-
 [scripts."ffs-acm-up.sh"]
 source = "research:walleye-ffs-acm-helper-how-it-stands"
 
@@ -240,9 +237,6 @@ unsourced = "its claim, that pstore survives a reset, is not supported by walley
 [scripts."pstore-t3-read.sh"]
 unsourced = "its claim, that pstore survives a watchdog bite, is not supported by walleye-pstore-warm-reset-how-it-stands (stop: walleye-stop-pstore-reads-runs-4-and-7-three-answers)"
 
-[scripts."ramroot-init.sh"]
-source = "research:walleye-ramroot-b-a5-getty-tty1-rebuilt"
-
 [scripts."restart-check.sh"]
 source = "research:walleye-c3-hang-how-it-stands"
 
@@ -291,18 +285,6 @@ source = "research:walleye-ufs-on-by-accident"
 [scripts."ufs-off-inventory.sh"]
 source = "research:walleye-ufs-on-by-accident"
 
-[scripts."ufs-root-debug-init.sh"]
-source = "research:walleye-stage2-run8-debug-image-kernel-runs-slot-suffix-missing"
-
-[scripts."ufs-root-display-init.sh"]
-source = "research:walleye-ufs-root-display-image-u-d5-built"
-
-[scripts."ufs-root-init.sh"]
-source = "research:walleye-stage2-run8-debug-image-kernel-runs-slot-suffix-missing"
-
-[scripts."ufs-root-production-init.sh"]
-source = "research:walleye-stage2-run12-production-image-all-29-passed"
-
 [scripts."vendor-facts-poll-selftest-vf4.sh"]
 source = "research:walleye-vf4-built"
 
@@ -334,12 +316,6 @@ source = "research:walleye-z5-built"
 source = "research:walleye-z6-built"
 
 
-[scripts."ufs-root-rw-init.sh"]
-source = "research:walleye-rw-write-image-built"
-
-[scripts."rw-root-clean-end.sh"]
-source = "research:walleye-rw-clean-end-holders-and-alpine-path"
-
 [scripts."no-bare-lpoco-attended.sh"]
 source = "file:data/backlog.json"  # item walleye-procedures-run-own-cli: from orchestration 2026-11-24 (docs item attended-pin-is-one-pin)
 
@@ -354,9 +330,6 @@ source = "file:tests/fixtures/kernel-text/pd-mapper-Kconfig.txt"
 
 [scripts."kernel-pd-mapper-selftest.sh"]
 source = "file:tests/fixtures/kernel-text/pd-mapper-Kconfig.txt"
-
-[scripts."wdt0-init.sh"]
-source = "research:walleye-android-watchdog-read-fix"
 
 [scripts."kernel-slpi-pas.sh"]
 source = "file:tests/fixtures/kernel-text/slpi-pas-Kconfig.txt"

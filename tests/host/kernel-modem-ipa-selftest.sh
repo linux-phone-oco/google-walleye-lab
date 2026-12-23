@@ -15,7 +15,7 @@ want() { out=$(BUILD_DIR=$T/b CONFIG=$T/built sh "$C"); rc=$?
 fresh; out=$(BUILD_DIR=$T/b CONFIG=$T/built sh "$C"); case "$out" in "skip walleye-kernel-modem-ipa host no fragment names it"*) ;; *) echo "fail walleye-kernel-modem-ipa-selftest: $out"; exit 1 ;; esac
 fresh; echo "CONFIG_QCOM_IPA=y" >"$T/b/walleye-modem.config"; want "a part fragment builds ipa in again" "names QCOM_IPA"
 fresh; echo "CONFIG_QCOM_IPA=m" >>"$T/b/walleye-wdt.config"; want "another fragment names it" "names QCOM_IPA"
-fresh; echo "# CONFIG_QCOM_IPA is not set" >>"$T/b/walleye-diag.config"; want "another fragment takes it away" "names QCOM_IPA"
+fresh; echo "# CONFIG_QCOM_IPA is not set" >>"$T/b/walleye-wdt.config"; want "another fragment takes it away" "names QCOM_IPA"
 fresh; rm "$T/b/walleye.config"; want "no base fragment" "no "
 fresh; sed -i 's/^CONFIG_QCOM_IPA=m/CONFIG_QCOM_IPA=y/' "$T/built"; want "the built config has ipa built in" "does not read CONFIG_QCOM_IPA=m"
 fresh; sed -i '/^CONFIG_QCOM_QMI_HELPERS=y/d' "$T/built"; want "the built config lacks the QMI helpers" "which QCOM_IPA selects"

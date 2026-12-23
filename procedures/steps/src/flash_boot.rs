@@ -2,8 +2,9 @@
 //! 2026-11-19-walleye-attended-tries-one-command; research walleye-install-stage2-android-verdict): our boot image flashed to the boot
 //! partition of the slot Android is NOT on, read back, that slot made active by the bootloader's own `fastboot set_active` (the call
 //! Android's OTA makes, a GPT write by the bootloader's code, not ours), the phone observed coming up from the card on ssh, and the way
-//! back `fastboot set_active <Android's slot>` made and checked in the same run. Each method is one step of
-//! procedures/install-boot-on-the-pixel-2.rs (or of its rehearsal), returns what that step runs and fails with what it saw.
+//! back `fastboot set_active <Android's slot>` made and checked in the same run. Each method was one step of
+//! procedures/install-boot-on-the-pixel-2.rs or of its rehearsal (both out of the lab since item walleye-lab-cleanup, in git history; the slot
+//! fall-back still takes its steps from here), returns what that step runs and fails with what it saw.
 //!
 //! What it writes: ONE `fastboot flash boot_<other>` (the name is built from the slot read two ways, checked against the allow-list of
 //! device.toml, never typed), and the bootloader's `set_active` of the slot just flashed and read back, and `set_active` of Android's slot
@@ -2376,31 +2377,10 @@ mod tests {
 
     // ---- the image's init ----
 
+    /// The lab's own stage 2 inits (build/initramfs-root, -display) this gate was first proven on went with item walleye-lab-cleanup;
+    /// its cases on made-up inits, and on the stage 2 images where the lab's disk still holds them, follow below.
     #[test]
-    fn the_images_inits_pass_the_stage_2_gate_and_keep_the_stage_1_guard_behind_the_word() {
-        for path in [
-            concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../build/initramfs-root/init"
-            ),
-            concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../build/initramfs-root-display/init"
-            ),
-        ] {
-            let init = std::fs::read_to_string(path).unwrap();
-            assert!(
-                init_accepts_the_booted_slot(&init).is_ok(),
-                "{path}: {:?}",
-                init_accepts_the_booted_slot(&init)
-            );
-            // the stage 1 guard is still there, asked for only without the word
-            assert!(
-                init.contains("walleye.booted-slot")
-                    && init.contains("is the system of the slot Android is on"),
-                "{path}: the guard of stage 1 is gone"
-            );
-        }
+    fn an_init_that_only_mentions_the_slot_does_not_refuse_it() {
         assert!(!init_refuses_its_own_slot(
             "#!/bin/sh\n# the slot Android runs from is only a comment here\nexec /sbin/init\n"
         ));

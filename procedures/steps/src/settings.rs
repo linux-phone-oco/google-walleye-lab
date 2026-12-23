@@ -20,8 +20,7 @@
 //! | the display try's values | `[images.l7]`, `[procedures.display-stripes-on-the-pixel-2] hold`, `module_pause` |
 //! | the UFS try's values | `[images.ufs-match]` (`path`, `sha256`), `[procedures.ufs-matched-image-on-the-pixel-2]` `dtb`, `kernel_tree`, `go_item`, `lun`, `load_mb`, `load_limit`, `luns`, `ramp_mb`, `devfreq` |
 //! | the install write's values | `[images.alpine-rootfs]` (`path`, `sha256`), `[procedures.install-rootfs-on-the-pixel-2]` `backup`, `stage_dir`, `by_name` |
-//! | the root boot's values | `[images.ufs-root]` (`path`, `sha256`), `[procedures.rootfs-boots-on-the-pixel-2]` `go_item`, `identity`, `ssh_user`, `ssh_port`, `bootchain`, `by_name`, `luns`, `fixtures` |
-//! | the rw write's values | `[images.ufs-root-booted-slot-production-rw]` (`path`, `sha256`; named by `image`), `[procedures.rw-write-on-the-pixel-2]` `image`, `go_item`, `identity`, `ssh_user`, `ssh_port`, `bootchain`, `by_name`, `luns`, `write_mib` |
+//! | the root boot's, the rw write's, the WDT0 read's and install stage 2's values | no table of `device.toml` since item walleye-lab-cleanup took the lab's own stage-2 root out (its images, procedures and tables): `Try::RootfsBoot`, `RwWrite` and `FlashBoot` are read only from [`Settings::stand_in`], by the tests of the steps the way back still uses (`rootfs_boot`, `flash_boot`, `android`, `reboot_tool`); item walleye-steps-shed-the-stage-2-kinds takes them out |
 //! | the display-at-boot try's values | `[images.b2]` (`path`, `sha256`), `[procedures.display-at-boot-on-the-pixel-2] modules, hold` |
 //! | the Alpine-in-RAM login try's values | `[procedures.alpine-login-on-the-glass-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `modules`, `identity`, `ssh_user`, `ssh_port` |
 //! | the display delay bisect's values | `[images.b-d5]` ... `[images.b-d50]` (or the images `image_prefix` names: `b-s` and delays 5 give `[images.b-s5]`) (`path`, `sha256`), `[procedures.display-delay-bisect-on-the-pixel-2] delays`, `image_prefix`, `modules` |
@@ -81,14 +80,6 @@ pub const OSFACT_DISPLAY_WAIT_S: u64 = OSFACT_INIT_WINDOW_S
 pub const OSFACT_DISPLAY_READ_S: u64 = OSFACT_DISPLAY_WAIT_S + OSFACT_DMESG_READ_S;
 pub const INSTALL_PROCEDURE: &str = "install rootfs on the Pixel 2";
 pub const REHEARSE_INSTALL_PROCEDURE: &str = "rehearse install rootfs on the Pixel 2";
-pub const ROOTFS_BOOT_PROCEDURE: &str = "rootfs boots on the Pixel 2";
-pub const REHEARSE_ROOTFS_BOOT_PROCEDURE: &str = "rehearse rootfs boots on the Pixel 2";
-pub const RW_WRITE_PROCEDURE: &str = "rw write on the Pixel 2";
-pub const REHEARSE_RW_WRITE_PROCEDURE: &str = "rehearse rw write on the Pixel 2";
-pub const WDT0_PROCEDURE: &str = "wdt0 state on the Pixel 2";
-pub const REHEARSE_WDT0_PROCEDURE: &str = "rehearse wdt0 state on the Pixel 2";
-pub const CMDLINE_CUT_PROCEDURE: &str = "cmdline cut c1 on the Pixel 2";
-pub const REHEARSE_CMDLINE_CUT_PROCEDURE: &str = "rehearse cmdline cut c1 on the Pixel 2";
 pub const REBOOT_TWICE_PROCEDURE: &str = "fastboot reboot twice on the Pixel 2";
 pub const REHEARSE_REBOOT_TWICE_PROCEDURE: &str = "rehearse fastboot reboot twice on the Pixel 2";
 pub const NFC_BOOT_PROCEDURE: &str = "nfc boot on the Pixel 2";
@@ -97,8 +88,6 @@ pub const REHEARSE_SLPI_BOOT_PROCEDURE: &str = "rehearse slpi boot on the Pixel 
 pub const MODEM_BOOT_PROCEDURE: &str = "modem boot on the Pixel 2";
 pub const REHEARSE_MODEM_BOOT_PROCEDURE: &str = "rehearse modem boot on the Pixel 2";
 pub const RAMROOT_PROCEDURE: &str = "alpine login on the glass on the Pixel 2";
-pub const FLASH_BOOT_PROCEDURE: &str = "install boot on the Pixel 2";
-pub const REHEARSE_FLASH_BOOT_PROCEDURE: &str = "rehearse install boot on the Pixel 2";
 pub const TRANSPORT_PROCEDURE: &str = "transport on the Pixel 2";
 pub const REHEARSE_TRANSPORT_PROCEDURE: &str = "rehearse transport on the Pixel 2";
 pub const WAY_BACK_PROCEDURE: &str = "way back on the Pixel 2";
@@ -107,7 +96,7 @@ pub const BOOT_IMAGE_PROCEDURE: &str = "boot image on the Pixel 2";
 pub const PROVEN_HEALTH_PROCEDURE: &str = "proven 1 health on the Pixel 2";
 pub const SLOT_FALLBACK_PROCEDURE: &str = "slot fallback on the Pixel 2";
 
-/// The image of the root boot: the name of its `[images.NAME]` table.
+/// The image of the root boot: the name its `[images.NAME]` table had (out of device.toml since item walleye-lab-cleanup; the tests' stand-in still names it).
 pub const ROOT_IMAGE: &str = "ufs-root";
 /// The `[images.NAME]` row of the static reboot tool the way back pushes to the phone (path under the images folder, sha256).
 pub const REBOOT_TOOL: &str = "walleye-reboot";
@@ -127,8 +116,6 @@ pub enum Try {
     Install,
     RootfsBoot,
     RwWrite,
-    Wdt0,
-    CmdlineCut,
     RebootTwice,
     SlpiBoot,
     ModemBoot,
@@ -339,46 +326,6 @@ impl Settings {
         })
     }
 
-    /// The root boot's rehearsal reads the boot's own keys, from its own table (call after `procedure(...)`).
-    pub fn for_rehearse_rootfs_boot() -> Settings {
-        let mut s = Settings::for_rootfs_boot();
-        s.out = s.out_dir("rootfs-boots-rehearsal"); // never the real boot's folder: its boot chain read-back refuses a folder with files
-        s
-    }
-
-    /// The root's boot try's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_rootfs_boot() -> Settings {
-        Settings::read_linked(Try::RootfsBoot, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
-    }
-
-    /// The WDT0 try's settings (item walleye-wdt0-try-procedure), read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_wdt0() -> Settings {
-        Settings::read_linked(Try::Wdt0, &|k| dev(k).to_string(), &|k| proc(k).to_string())
-    }
-
-    /// The WDT0 try's rehearsal reads the try's own keys, from its own table, and keeps its own folder (the real run's refuses a folder with files).
-    pub fn for_rehearse_wdt0() -> Settings {
-        let mut s = Settings::for_wdt0();
-        s.out = s.out_dir("wdt0-state-rehearsal");
-        s
-    }
-
-    /// Check C1's settings (item walleye-cmdline-cut-check-slot-a-procedure), read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_cmdline_cut() -> Settings {
-        Settings::read_linked(Try::CmdlineCut, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
-    }
-
-    /// Check C1's rehearsal reads the check's own keys, from its own table, and keeps its own folder (the real run's refuses a folder with files).
-    pub fn for_rehearse_cmdline_cut() -> Settings {
-        let mut s = Settings::for_cmdline_cut();
-        s.out = s.out_dir("cmdline-cut-c1-rehearsal");
-        s
-    }
-
     /// The timed fastboot excursion's settings (item walleye-fastboot-reboot-twice-procedure), read from the device's `device.toml` (call after `procedure(...)`).
     pub fn for_reboot_twice() -> Settings {
         Settings::read_linked(Try::RebootTwice, &|k| dev(k).to_string(), &|k| {
@@ -456,34 +403,6 @@ impl Settings {
     pub fn for_rehearse_modem_boot(image: Option<String>) -> Settings {
         let mut s = Settings::for_modem_boot(image);
         s.out = s.out_dir("modem-boot-rehearsal");
-        s
-    }
-
-    /// The rw write's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_rw_write() -> Settings {
-        Settings::read_linked(Try::RwWrite, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
-    }
-
-    /// The rw write's rehearsal reads the write's own keys, from its own table, and keeps its own folder (the real run's refuses a folder with files).
-    pub fn for_rehearse_rw_write() -> Settings {
-        let mut s = Settings::for_rw_write();
-        s.out = s.out_dir("rw-write-rehearsal");
-        s
-    }
-
-    /// Install stage 2's settings (flash the boot partition of the slot Android is not on, set_active it, the way back), read from the device's `device.toml`.
-    pub fn for_flash_boot() -> Settings {
-        Settings::read_linked(Try::FlashBoot, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
-    }
-
-    /// The rehearsal of stage 2 reads the command's own keys, from its own table, and keeps its own folder.
-    pub fn for_rehearse_flash_boot() -> Settings {
-        let mut s = Settings::for_flash_boot();
-        s.out = s.out_dir("install-boot-rehearsal");
         s
     }
 
@@ -819,45 +738,6 @@ impl Settings {
                 );
                 s.out = s.out_dir("rw-write");
             }
-            Try::Wdt0 => {
-                // the WDT0 try: the root boot's keys, the image named by its [images.NAME] row (the sha256 the go names)
-                let name = proc("image");
-                s.image = image(&name);
-                s.image_name = name.clone();
-                s.image_sha256 = dev(&format!("images.{name}.sha256"));
-                s.go_item = proc("go_item");
-                s.identity = home_path(&proc("identity"));
-                s.ssh_user = proc("ssh_user");
-                s.ssh_port = u16::try_from(number("ssh_port", proc("ssh_port")))
-                    .expect("ssh_port in device.toml is a port number");
-                s.bootchain = home_path(&proc("bootchain"));
-                s.by_name = proc("by_name");
-                s.luns = number("luns", proc("luns"));
-                s.reboot_tool = image(REBOOT_TOOL);
-                s.reboot_tool_sha256 = dev(&format!("images.{REBOOT_TOOL}.sha256"));
-                assert!(
-                    s.by_name.starts_with('/') && (1..=26).contains(&s.luns),
-                    "by_name in device.toml is an absolute path on the phone, luns is 1 to 26"
-                );
-                s.out = s.out_dir("wdt0-state");
-            }
-            Try::CmdlineCut => {
-                // check C1: the debug image named by its [images.NAME] row (the sha256 the go names); no ssh - the image's telnet is read - and the way back's reboot tool
-                let name = proc("image");
-                s.image = image(&name);
-                s.image_sha256 = dev(&format!("images.{name}.sha256"));
-                s.go_item = proc("go_item");
-                s.bootchain = home_path(&proc("bootchain"));
-                s.by_name = proc("by_name");
-                s.luns = number("luns", proc("luns"));
-                s.reboot_tool = image(REBOOT_TOOL);
-                s.reboot_tool_sha256 = dev(&format!("images.{REBOOT_TOOL}.sha256"));
-                assert!(
-                    s.by_name.starts_with('/') && (1..=26).contains(&s.luns),
-                    "by_name in device.toml is an absolute path on the phone, luns is 1 to 26"
-                );
-                s.out = s.out_dir("cmdline-cut-c1");
-            }
             Try::WayBack => {
                 // the lab's way back as a command of its own (`[kernels] way_back` names it): no image, no go, no card read - only the shared keys (adb, fastboot, shell address, device_wait, back_wait)
                 s.out = s.out_dir("way-back");
@@ -932,7 +812,7 @@ impl Settings {
                 s.out = s.out_dir("alpine-login");
             }
             Try::FlashBoot => {
-                // stage 2: the boot image is named by its [images.NAME] row, never typed here (the ufs-root image is rebuilt with a new sha256 by other items)
+                // stage 2: the boot image is named by its [images.NAME] row, never typed here
                 let name = proc("image");
                 s.image = image(&name);
                 s.image_sha256 = dev(&format!("images.{name}.sha256"));
@@ -1386,14 +1266,6 @@ mod tests {
             (Try::OsfactDisplayNfc, OSFACT_DISPLAY_NFC_PROCEDURE),
             (Try::Install, INSTALL_PROCEDURE),
             (Try::Install, REHEARSE_INSTALL_PROCEDURE),
-            (Try::RootfsBoot, ROOTFS_BOOT_PROCEDURE),
-            (Try::RootfsBoot, REHEARSE_ROOTFS_BOOT_PROCEDURE),
-            (Try::RwWrite, RW_WRITE_PROCEDURE),
-            (Try::RwWrite, REHEARSE_RW_WRITE_PROCEDURE),
-            (Try::Wdt0, WDT0_PROCEDURE),
-            (Try::Wdt0, REHEARSE_WDT0_PROCEDURE),
-            (Try::CmdlineCut, CMDLINE_CUT_PROCEDURE),
-            (Try::CmdlineCut, REHEARSE_CMDLINE_CUT_PROCEDURE),
             (Try::RebootTwice, REBOOT_TWICE_PROCEDURE),
             (Try::RebootTwice, REHEARSE_REBOOT_TWICE_PROCEDURE),
             (Try::NfcBoot, NFC_BOOT_PROCEDURE),
@@ -1402,8 +1274,6 @@ mod tests {
             (Try::ModemBoot, MODEM_BOOT_PROCEDURE),
             (Try::ModemBoot, REHEARSE_MODEM_BOOT_PROCEDURE),
             (Try::Ramroot, RAMROOT_PROCEDURE),
-            (Try::FlashBoot, FLASH_BOOT_PROCEDURE),
-            (Try::FlashBoot, REHEARSE_FLASH_BOOT_PROCEDURE),
             (Try::Transport, TRANSPORT_PROCEDURE),
             (Try::Transport, REHEARSE_TRANSPORT_PROCEDURE),
             (Try::WayBack, WAY_BACK_PROCEDURE),
