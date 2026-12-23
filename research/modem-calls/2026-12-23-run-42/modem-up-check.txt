@@ -1,0 +1,2 @@
+pass modem-remoteproc-running modem-data 4080000.remoteproc: running (listed: 4080000.remoteproc running)
+pass modem-qrtr-services modem-data 38 services; required 2 and 21; NAS 3 present, WDS 1 present, voice 9 present

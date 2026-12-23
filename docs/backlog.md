@@ -20321,37 +20321,6 @@ Rank
 : 12
 
 
-<a id="walleye-modem-run-with-diag-router"></a>
-### One modem run with diag-router: remoteproc up past 120 s with no DOG_HB; qrtr-lookup read for service 4097 on the AP, diag-router's and tqftpserv's logs kept
-
-Status
-: open
-
-Note
-: Image ready 2026-12-23 (item walleye-modem-image-fsg-oem-timed done, research modem-fsg-oem-timed-built): [images.modem-defconfig] f59a6fbf0745c5a6cfab2d7c88b8dd6914994fdd2f34930e970cc72648071d2d - rmtfs answers /boot/modem_fsg_oem_1 and _2 from fsg, the four daemon logs carry the kernel's uptime, and bin/attended run modem-boot-on-the-pixel-2 reads twice: inside 12 s of the modem's first up (read-first.txt, daemon-logs-first.txt, verdict-first.txt: diag-router's syscall, stat, stack and 8 samples) and once the phone's uptime is 120 s (read.txt, verdict.txt with the DOG_HB count and times). One run, a new go from the walleye coordinator, judged by the first boot; outcomes 1-4 in decision 2026-12-22-walleye-modem-fsg-oem-and-timed-logs. To look at in the run's files: rmtfs.log's own '[RMTFS] open /boot/modem_fsg_oem_1' lines (not shown on the host); whether verdict-first.txt says inside its 12 s; what the phone prints for /proc/PID/syscall and stack (no capture yet).
-
-Waits
-: a new go from the walleye coordinator
-
-Blocked by
-: walleye-modem-image-fsg-oem-timed
-
-About
-: modem-calls
-
-Opened
-: 2026-12-20
-
-Needs
-: phone
-
-Proof
-: the modem run's verdict (it says CRASHED today, run modem-boot-20261201-205923) passes on the first boot: no 'fatal error received' line in a dmesg read after 120 s
-
-Rank
-: 9
-
-
 <a id="walleye-modem-whole-logs-run-41-read"></a>
 ### Read run 41's whole logs (research modem-whole-logs-run): tqftpserv refusing /readonly/mbn/mcfg/configs/* as an invalid path, the empty ruleset read failing 4 times, diag-router's 11 failed aio writes and packet 28's bytes - which one starves the modem's DOG_HB
 
@@ -20588,6 +20557,31 @@ Opened
 
 Proof
 : every package the 3.24 index dropped from step 2's root is in kept-apks with its sha256, and its control checksum equals the C: line of the root 8b06d486's lib/apk/db/installed; any that the CDN no longer serves, or that does not match, is named
+
+Rank
+: 9
+
+
+<a id="walleye-modem-run-with-diag-router"></a>
+### One modem run with diag-router: remoteproc up past 120 s with no DOG_HB; qrtr-lookup read for service 4097 on the AP, diag-router's and tqftpserv's logs kept
+
+Status
+: done
+
+Note
+: proven by run 42 (research modem-run-42-stays-up), run modem-boot-20261223-005640: the modem run's verdict passes on the first boot - no 'fatal error received' line in the read begun at 121.00 s of uptime, remoteproc running, 61 QRTR services, ModemManager lists the modem. Outcome 1 of go 3; go 3 used by run 42. Next, the coordinator's: the rmtfs fsg_oem entry goes upstream.
+
+About
+: modem-calls
+
+Opened
+: 2026-12-20
+
+Needs
+: phone
+
+Proof
+: the modem run's verdict (it says CRASHED today, run modem-boot-20261201-205923) passes on the first boot: no 'fatal error received' line in a dmesg read after 120 s
 
 Rank
 : 9

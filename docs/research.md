@@ -12987,3 +12987,25 @@ Material
 
 Supersedes
 : walleye-osfact-install-from-android-declared
+
+
+<a id="modem-run-42-stays-up"></a>
+### modem-run-42-stays-up
+
+Date
+: 2026-12-23
+
+Brief
+: Run 42, image f59a6fbf: the modem stays up past 120 s with no DOG_HB once rmtfs answers fsg_oem_1/2; 61 QRTR services, ModemManager lists the modem (sim-missing)
+
+Question
+: With rmtfs answering /boot/modem_fsg_oem_1 and _2 from the fsg copy, does the modem's DOG_HB after the first up end (go 3 of walleye-modem-run-with-diag-router)?
+
+Found
+: MEASURED, walleye-keeper run 42, 2026-12-23 00:56-01:02, bin/attended run modem-boot-on-the-pixel-2, 27 of 27 steps pass, image [images.modem-defconfig] sha256 f59a6fbf (hashed by the keeper and by check 2 before the boot), RAM boot only, nothing flashed; files in ~/lab-material/walleye/modem-boot-20261223-005640 (the four without ids copied to the material folder). Outcome 1 of go 3. dmesg: the modem is 'now up' once, at 24.107 s; no 'fatal error received' line and no DOG_HB in dmesg.txt, read-first.txt or read.txt; the second read began at 121.00 s of the phone's uptime (116 s of the init's 180 s) with remoteproc 4080000 running - 97 s after the up, where runs 40 and 41 crashed 16 s after it. rmtfs.log: '[RMTFS] open /boot/modem_fsg_oem_1 => 4 (0:0)' and '_2 => 5 (0:0)' at 24.12 s, 0.01 s after the up. First read (9.06 s after the up, inside its 12 s): diag-router pid 260 state S, /proc/PID/syscall prints 'syscall 72 0x1e ...' (pselect6), 9 stack lines, top do_select; none of 8 samples from 25.02 to 32.13 s in io_submit; the same at 121 s. diag-router logged 'unsupported control packet: 28' once (24.25 s), as in run 40. modem-up-check: pass modem-remoteproc-running; pass modem-qrtr-services (38 services at that moment; 2 and 21, NAS 3, WDS 1, voice 9 present); qrtr-lookup lists 61 services at the 120 s read. ModemManager: no modem from 49 s to about 82 s of uptime, then 1 modem (pass modem-mm-starts): qcom-soc plugin, primary port qrtr0 (qmi), rmnet_ipa0 (net), firmware revision g8998-00034-2006052136, current cdma-evdo, gsm-umts, lte; state failed, failed reason sim-missing. qmicli DMS get-ids answered (5 lines, kept private). Way back: fastboot reboot, Android after 31 s; the card's 6 disks and system_a, the boot chain and both slots' flags equal before and after. NOT KNOWN YET (not measured): whether the modem stays up beyond the 180 s window; its operating mode (online or not); whether a SIM is in the phone or the slot is read wrongly; whether the 17 'aio' or 'failed' lines of the daemon logs matter now. INFERRED only: that the fsg_oem answer is what ended the starvation - it is the one behaviour change against run 41, the rest of the image is instrument.
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-23-run-42/
