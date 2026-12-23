@@ -1,0 +1,19 @@
+name: google-walleye-boot
+arch: all
+platform: linux
+version: "0.1.0"
+section: misc
+maintainer: linux-phone-oco
+description: "google-walleye: boot image trigger"
+license: 0BSD
+depends:
+- mkbootimg
+contents:
+- src: "BUILD/out1/stage/google-walleye-boot/usr/libexec/google-walleye-bootimg"
+  dst: "/usr/libexec/google-walleye-bootimg"
+  file_info:
+    mode: 0755
+- src: "BUILD/out1/stage/google-walleye-boot/usr/lib/kernel/install.d/95-google-walleye-bootimg.install"
+  dst: "/usr/lib/kernel/install.d/95-google-walleye-bootimg.install"
+  file_info:
+    mode: 0755
