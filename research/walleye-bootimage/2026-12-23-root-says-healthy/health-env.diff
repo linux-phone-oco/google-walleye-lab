@@ -1,0 +1,4 @@
+8c8
+< GAPS=''
+---
+> GAPS='wifi bluetooth camera-rear camera-front haptics nfc sensors usb-otg'

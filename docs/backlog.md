@@ -21644,10 +21644,10 @@ Rank
 ### The s6e3fa5 driver reads DCS 0x0A after display-on and on demand, so the panel says whether it shows
 
 Status
-: open
+: done
 
 Note
-: BUILT 2026-12-23 (walleye-builder), host half of the proof passed; the phone half is the keeper's. Kernel: topic/walleye-panel-s6e3fa5 @ f2ea0c8d8aa3 reads DCS 0x0A after display on (in prepare: the driver has no enable, display on is prepare's last write) and says a panel that does not show; the on-demand read is the carried topic/panel-power-mode-debugfs @ 48fd46906737 (decision 2026-12-23-the-panel-s-on-demand-power-mode-read-is-a), file /sys/kernel/debug/dri/N/DSI-1/panel/power_mode, one line 'panel=prepared|unprepared rc=N power_mode=0xNN|unread'. Tag int/walleye/ufs-off-panel-series/v7.3/5, published. Image display-panel-power-mode a76e7d74 (control display-panel-series-defconfig), twice equal, ensured from its recipe (research walleye-panel-power-mode-image-built). Host check: cargo run --manifest-path procedures/steps/Cargo.toml --example panel_holds_power_mode_read -- IMAGE passes it and fails the control. The glass read asks the file in every reading (signs panel_prepared, panel_power_mode, panel_display_on, panel_sleep_out). THE TRY, unattended, from RAM, nothing flashed: WALLEYE_BOOT_IMAGE=display-panel-power-mode procedures/glass-read-on-the-pixel-2.rs. OUTCOMES: if lit says panel_power_mode with display_on 1 and sleep_out 1 (stock Android said 0x9c), the panel's own answer is a sign and the item is done; if it says rc=-110 or another errno (not known yet, with the return code), DSI reads do not return on our host: recorded as such, the log's 'Failed to read the power mode' and any dsi_err_worker line kept, and the read path is the next research; if the file is missing, the image is not the one built here; if the image does not come up as its control did (display-boot-clean), the read in prepare is the first suspect: the control image is the comparison. Blanked is expected to say panel_prepared 0 (read in source, not measured). GO 1 (walleye coordinator, 2026-12-23): run THE TRY once, as written, with its outcomes as written. Conditions, all measured by the keeper: the lease free (lpoco lab keeper status); the Pixel 2 FA81N1A00790 on Android slot b, battery at or above 3700 mV; surya's way-back archive at /data/local/tmp/surya-way-back/ sums f1a46ab7... before and after; the dry run lists all modules of the image's own /display-modules.list before the boot, else stop with nothing judged. Nothing flashed, no slot state written, no erase. Outcomes are placed as the note names them; an outcome none names is recorded as not known yet with its readings, and the keeper stops there. The way back ends in Android slot b. Walleye's coordinator tells surya's 'run starts' and 'run ended'.
+: DONE 2026-12-23, proven by run 53 (research walleye-panel-power-mode-run-53), go 1 used by run 53: WALLEYE_BOOT_IMAGE=display-panel-power-mode procedures/glass-read-on-the-pixel-2.rs passed all 19 steps; lit and lit again say panel=prepared rc=0 power_mode=0x9c, panel_display_on 1, panel_sleep_out 1 (stock Android said 0x9c); blanked says panel_prepared 0, not asked. The note's first outcome: the panel's own answer is a sign. Image a76e7d74, tag int/walleye/ufs-off-panel-series/v7.3/5, from RAM, nothing flashed.
 
 About
 : walleye-display-s6e3fa5
@@ -21697,10 +21697,10 @@ Rank
 ### walleye moves its held osfact, lpoco-bringup and lpoco-lab edges to image-install v0.1.0, as one migration of its own, after the cleanup groups that touch the procedures' install calls
 
 Status
-: open
+: done
 
 Note
-: MIGRATED ON THE HOST 2026-12-23 (walleye-builder), research walleye-image-install-migrated: pins osfact 0.61.0, lpoco-bringup and lpoco-lab 0.65.1 (rhizoid's bumps), image-install 0.1.0 declared by bin/install-image-install.sh (no rhizoid edge yet: orchestration's graph); the install calls moved by lab-tools' table; device.toml as it was. Shown: 8b06d486 packs byte-equal from its kept packages; the plans are byte-equal; the dry runs of the proven and charger plans equal the old ones; modem-boot (modem-radio) lists the same 34 steps, the slot fall-back the same 12. LEFT: one keeper run from RAM, nothing written, under the coordinator's go. Beside it, on main too: walleye-proven-image fails 1 of 12 on the real pack (its reviewed dry-run text lacks the started_slot line).
+: DONE 2026-12-23, proven by run 54 (research walleye-migration-run-54), go 1 used by run 54: image-install 0.1.0 run now with the charger plan (e239d309) from RAM, rc=0, outcome (A) - the root's health report equals run 47's in all 42 outcomes and details, charger-online pass, way back to Android slot b; slot b read successful by getvar before the boot; nothing flashed. Host half: research walleye-image-install-migrated. Left beside it, filed apart: walleye-proven-image's 1 of 12 on the real pack.
 
 Blocked by
 : walleye-lab-cleanup
@@ -21855,6 +21855,9 @@ Status
 Note
 : Piece 3 of docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default (design research/bringup/2026-12-23/one-flow-and-lab-layout.md; its section 13, the Top's reading, wins where they differ): one change per proven step. After walleye-image-install-migration lands. The charger root 50fa1f0a is proven-4's root plus charger-online.sh, packed byte-for-byte from its kept packages, passed on the phone in run 47. Proven/5 takes it whole with proven-4's kernel; proven/6 is the modem, proven/7 the glass read.
 
+Waits
+: walleye-root-says-healthy: proven/5 starts from a root that says healthy with 0 fail (the Top 2026-12-23)
+
 About
 : walleye-bootimage
 
@@ -21978,7 +21981,10 @@ Status
 : open
 
 Note
-: From decision 2026-12-23-ram-boot-leaves-marks-refused-image-does-not (research fastboot-boot-slot-state). Today every procedure stops on any flag difference; nothing refuses a RAM boot when fastboot says the current slot is not successful, and the 2026-11-17 outcome (current slot unbootable, the other slot current) has no name or way back in a plan. Where it lives (walleye's steps crate, or osfact's RAM-boot plan for both phones) is the coordinator's to route: the rule is the same on surya if its bootloader has slots. Fixtures: research/walleye-first-fastboot-boot/2026-11-17-on-b/getvar-before.txt (after) and research/google-walleye/2026-11-17/getvar-all.txt (before).
+: From decision 2026-12-23-ram-boot-leaves-marks-refused-image-does-not (research fastboot-boot-slot-state). Today every procedure stops on any flag difference; nothing refuses a RAM boot when fastboot says the current slot is not successful, and the 2026-11-17 outcome (current slot unbootable, the other slot current) has no name or way back in a plan. Where it lives (walleye's steps crate, or osfact's RAM-boot plan for both phones) is the coordinator's to route: the rule is the same on surya if its bootloader has slots. Fixtures: research/walleye-first-fastboot-boot/2026-11-17-on-b/getvar-before.txt (after) and research/google-walleye/2026-11-17/getvar-all.txt (before). Routed 2026-12-23 (walleye coordinator): to the lab's shared RAM-boot plan, not walleye's steps crate, because docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default makes one fall-back rule for both phones. Walleye's part, after it lands: the steps crate asks the plan instead of judging slots itself, and walleye-slot-fallback-asks-osfact-not-its-text uses the same answer.
+
+Waits
+: lab-tools item ram-boot-slot-rules (image-install; rank 7, filed by orchestration 2026-12-23): a RAM boot refused by name while the current slot is not successful, and a put-back plan naming set_active and the mark
 
 About
 : walleye-bootimage
@@ -21994,3 +22000,179 @@ Proof
 
 Rank
 : 13
+
+
+<a id="walleye-proven-image-lease-dry-run-text"></a>
+### walleye-proven-image --image proven-4-lease passes all 12 on the real pack: its reviewed dry-run text gains the started_slot line
+
+Status
+: open
+
+Note
+: Seen by b-w-iim 2026-12-23, on main before and after the migration (#2177): 1 of 12 fails because the reviewed dry-run text lacks the 'started_slot ... not asked' line the tool now prints. Read why the line is there (osfact's plan since 0.5x), then renew the reviewed text by the tool, not by hand.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: walleye-proven-image --image proven-4-lease passes 12 of 12 on the real pack; the reviewed text's change is read in the diff
+
+Rank
+: 14
+
+
+<a id="walleye-installer-scripts-share-one-body"></a>
+### bin/install-osfact.sh, install-bringup.sh and install-image-install.sh share one body instead of three copies
+
+Status
+: open
+
+Note
+: Seen by b-w-iim 2026-12-23 (#2177): the new installer is a third copy of the same shell. Look first at how lab-tools or surya install their pinned tools (a shared installer may already exist), then take it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: one installer body, the three pins call it, each tool installs at its pin (CI)
+
+Rank
+: 18
+
+
+<a id="walleye-install-log-per-run"></a>
+### A pack's install.log holds one run each, not every run appended; and a RAM-boot go reads the slot flags after the way back too
+
+Status
+: open
+
+Note
+: From run 54's keeper (#2180): the charger pack's install.log was appended to - it still held run 47's 271 lines - so the keeper kept only run 54's part by hand. Find who writes it (image-install's or osfact's run, or walleye's procedure) and make it per run (a run-stamped file, or truncate at start); if it is lab-tools', file it for its owner through the coordinator. Also: run 54 read slot b successful before the boot but not after; walleye's gos read getvar slot-* both before and after from now on (decision 2026-12-23-ram-boot-leaves-marks-refused-image-does-not).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: two runs of one pack leave two separate logs, each with only its run; the keeper procedure reads slot-* after the way back
+
+Rank
+: 15
+
+
+<a id="walleye-root-says-healthy"></a>
+### Walleye's root says healthy with 0 fail: the nine parts not brought up are known gaps naming their items, and root-has-room reads its number
+
+Status
+: open
+
+Note
+: DECLARED 2026-12-23 (walleye-builder), research walleye-root-gaps-replayed: [health] gaps names the eight components (nine checks), each with its open item (filed: walleye-haptics-on-the-base, walleye-sensors-on-the-base, walleye-usb-role-switch, walleye-nfc-part-in-composition); the root from it is 3981a59f (one line of health.env from run 54's 50fa1f0a), kept as ~/Projects/walleye-build/proven-4-lease/pack-gaps-kept with its plans. Host replay of run 54's readings through lpoco-health 0.60.5: 'UNHEALTHY: 1 failing of 42 - kernel/root-has-room'. NOT YET 0 FAIL: root-has-room is lab-tools' check (10-storage.sh asks df --output=pcent, busybox df refuses it, the unread number becomes a fail); its fix is asked of lab-tools through the coordinator, then its lpoco-health release goes into the root. THE TRY (unattended, from RAM, nothing written): image-install run now --plan pack-gaps-kept/install.toml. OUTCOMES: if the report says 1 failing, root-has-room, and the other 41 as run 54, the declaration reaches the phone as replayed; if it names another failing check, that check differs from run 54 and is read; if it still says 10 failing, the root run is not 3981a59f.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: one keeper run from RAM of pack-gaps-kept/install.toml: the report says the nine in known gaps; 0 fail once lab-tools' root-has-room says a number or not known (host replay shown 2026-12-23: research walleye-root-gaps-replayed)
+
+Rank
+: 10
+
+
+<a id="walleye-haptics-on-the-base"></a>
+### Haptics on the composed base: the DRV2624 vibrator as a force-feedback input device in the root
+
+Status
+: open
+
+Note
+: Filed 2026-12-23 by walleye-builder for item walleye-root-says-healthy: the root's haptics/vibrator check fails 'no force-feedback input device' (runs 47 and 54) and device.toml [health] gaps names haptics until this is done. What exists: topic/walleye-drv2624 (the driver series, kernel/README.md) - not in the proven list. Not known yet: whether the driver probes on the proven kernel. Unranked: the coordinator places it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Proof
+: the root's health report says pass for haptics/vibrator on a proven image; then haptics leaves [health] gaps
+
+
+<a id="walleye-sensors-on-the-base"></a>
+### Sensors on the composed base: motion, light and proximity exposed to the root (IIO, through the sensor DSP)
+
+Status
+: open
+
+Note
+: Filed 2026-12-23 by walleye-builder for item walleye-root-says-healthy: sensors/motion-and-light fails 'IIO sensors: 0' and sensors/proximity-reads 'no proximity sensor exposed' (runs 47 and 54); device.toml [health] gaps names sensors until this is done. What exists: the SLPI start from the phone's own firmware (procedures/slpi-boot-on-the-pixel-2.rs); how its sensors reach IIO on mainline is not known yet - a research first. Unranked: the coordinator places it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Proof
+: the root's health report says pass for sensors/motion-and-light and sensors/proximity-reads on a proven image; then sensors leaves [health] gaps
+
+
+<a id="walleye-usb-role-switch"></a>
+### USB role switch on the composed base: the Type-C port's role exposed, so the phone can be a host
+
+Status
+: open
+
+Note
+: Filed 2026-12-23 by walleye-builder for item walleye-root-says-healthy: usb-otg/usb-role fails 'no USB role switch' (runs 47 and 54); device.toml [health] gaps names usb-otg until this is done. Beside it: upstream finding smbx-typec-role-mask (#2169). Not known yet: what the board needs declared for a role switch on the PMI8998 Type-C. Unranked: the coordinator places it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Proof
+: the root's health report says pass for usb-otg/usb-role on a proven image; then usb-otg leaves [health] gaps
+
+
+<a id="walleye-nfc-part-in-composition"></a>
+### NFC in the proven composition: the nfc part and its kernel topic join the proven image, so the root's nfc-device check passes
+
+Status
+: open
+
+Note
+: Filed 2026-12-23 by walleye-builder for item walleye-root-says-healthy: nfc/nfc-device fails 'no NFC device' on the proven root (runs 47 and 54) because the composition of distribution alpine has no nfc part and the proven list no topic/walleye-nfc; NFC itself is proven elsewhere on the base (image nfc-defconfig: nfc0 opens). device.toml [health] gaps names nfc only until this is done. Unranked: the coordinator places it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Proof
+: the root's health report says pass for nfc/nfc-device on a proven image whose composition names nfc; then nfc leaves [health] gaps

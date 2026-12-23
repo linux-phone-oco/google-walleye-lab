@@ -1,0 +1,7 @@
+$ busybox df --output=pcent /   (the ramdisk busybox 1.36.1, ~/Projects/walleye-build/busybox-arm64, under qemu-aarch64 on the lab host; the root has busybox 1.37.0-r32 and no coreutils or util-linux: pack-gaps-kept/packages)
+df: unrecognized option '--output=pcent'
+BusyBox v1.36.1 (2026-11-17 17:11:45 CET) multi-call binary.
+
+Usage: df [-PkmhTai] [-B SIZE] [-t TYPE] [FILESYSTEM]...
+$ busybox findmnt -no SOURCE /
+findmnt: applet not found

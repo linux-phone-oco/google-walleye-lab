@@ -13782,3 +13782,69 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-23-image-install-migration/
+
+
+<a id="walleye-panel-power-mode-run-53"></a>
+### walleye-panel-power-mode-run-53
+
+Date
+: 2026-12-23
+
+Brief
+: Panel power-mode run 53 (go 1 used): lit and lit again the panel answers DCS 0x0A with 0x9c (display on 1, sleep out 1), as stock Android did; blanked the driver says unprepared and does not ask
+
+Question
+: Does a DSI read return on our host: does the s6e3fa5 driver's DCS 0x0A read (after display on, and on demand in debugfs power_mode) give the panel's own answer on the phone, in the image display-panel-power-mode a76e7d74?
+
+Found
+: walleye-keeper run 53, item walleye-panel-power-mode-read, under go 1 of its note: used by run 53 (2026-12-23T22:08:39+01:00 to 22:10:16+01:00). The one command, as written: WALLEYE_BOOT_IMAGE=display-panel-power-mode procedures/glass-read-on-the-pixel-2.rs, after its dry run (19 steps, check 10 naming all 15 modules of the image's own list). Go conditions measured before: lease walleye-keeper's; adb device, slot _b, boot completed, battery 4373 mV; surya's way-back archive sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d. Booted once from memory, nothing flashed, no slot state written; slot flags before the boot: current b, a unbootable, b successful, retry 0. All 19 steps passed. MEASURED: check 10 display-boot-clean (15 of 15 modules, SMMU faults 0, rcg warnings 0, dsi -110 0, connected, drm up; panel_bound and crtc active not judged). Lit: debugfs power_mode printed 'panel=prepared rc=0 power_mode=0x9c', so panel_display_on 1, panel_sleep_out 1; power_mode_read_failed_lines 0, panel_not_showing_lines 0; 59 vsync/s (299 in 5.05 s), CRC 96 lines 1 value, 0 underruns, 0 frame-done timeouts, 0 DSI or DPU error lines. Blanked (fb0/blank 4): panel_prepared 0, power mode not asked by the driver (as read in source, now measured); crtc_active 0, vsync counter still, CRC file gives Input/output error. Lit again: 'panel=prepared' 0x9c again, display on 1, sleep out 1, 59 vsync/s, CRC no line in 5 s (as in run 52, still not known why). OUTCOME: the note's first - the panel's own answer is a sign, equal to stock Android's 0x9c (research walleye-glass-android-ref); DSI reads return on our host. Seen beside it, not explained: the first lit reading says fb_blank 4 while crtc_active is 1 and the panel answers on (the fb0/blank file's value before any write; not known yet what it means there). The boot's console: not known yet (pstore empty after the way back, as in run 52: that path is still unproven on this image). Way back passed; after: verdict android, slot _b, boot completed, 4384 mV, idle-android pass, surya's archive sum read equal. Suite not read: no login. Nobody saw light. Kept: ~/lab-material/walleye/glass-read-20261223-220839/ (with dmesg.txt and drm-state.txt); the readings and signs copied to the material folder.
+
+About
+: walleye-display-s6e3fa5
+
+Material
+: research/walleye-display-s6e3fa5/2026-12-23-run-53/
+
+
+<a id="walleye-migration-run-54"></a>
+### walleye-migration-run-54
+
+Date
+: 2026-12-23
+
+Brief
+: Run 54 (go 1 used): image-install 0.1.0 starts the charger plan from RAM as osfact did in run 47 - rc 0, the health report's 42 outcomes equal run 47's, charger-online pass; Android b back
+
+Question
+: Does a run on the phone go as before on the migrated pins: the charger plan (root 50fa1f0a, proven-4's kernel) started from RAM through image-install 0.1.0?
+
+Found
+: Measured, walleye-keeper run 54, item walleye-image-install-migration under go 1 of its note: used by run 54 (2026-12-23T22:38:13+01:00 to 22:41:22+01:00). Command: the pinned image-install 0.1.0 (bin/install-image-install.sh) run now --plan ~/Projects/walleye-build/proven-4-lease/pack-charger-kept/install.toml (sha256 e239d309; boot.img 9cc8c10a, root.tar.gz 1ef88a63 checked on the device), main at a12e4369. Conditions before: lease walleye-keeper's; adb device on slot _b, boot completed, 4374 mV (battery-ok pass); surya's way-back archive sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d; the dry run's 17 lines byte-equal to the host's (research walleye-image-install-migrated, charger-plan-dry-run.txt); then the phone taken to fastboot by adb reboot bootloader (the plan's own first step) and lpoco-lab fastboot state read: current-slot b, slot-unbootable:b no, slot-successful:b yes, retry 0; a unbootable, not successful, retry 0. The run: rc=0; steps boot, push root, enter root as the dry run listed; the lease written 5 times; the report read on the check's fourth try (three waited 40 s with no latest.jsonl, as in run 47), at 168.0 s (run 47: 194.6 s). OUTCOME (A): the root's lpoco-health report (run 19700101-000222, kernel 7.3.0-proven-4) has 42 checks - 21 pass, 10 fail, 11 skip - each with the same outcome and the same detail text as run 47's (checks-run-47.txt and checks-run-54.txt, equal by diff); charger-online pass 'pmi8998-charger: type USB, online 1 (a cable is in)'; composed-base, kernel-from-proven-list, ufs-sustained-read pass; UNHEALTHY 10 of 42 as in run 47, none a proven part. Way back by sysrq b over ssh, adb answered 15.6 s later; after: adb device, slot _b, boot completed, boot reason reboot, 4384 mV, idle-android pass, surya's archive sum equal. Nothing flashed, no slot state written, no erase. Not known yet: the slot flags after the run (the phone is on Android; the go asked them before the boot only). Suite not read: no login. Seen beside it: the pack's install.log is appended to, not replaced - it held run 47's 271 lines first; only this run's part is kept here.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23-migration-run-54/
+
+
+<a id="walleye-root-gaps-replayed"></a>
+### walleye-root-gaps-replayed
+
+Date
+: 2026-12-23
+
+Brief
+: With the nine known gaps declared, run 54's readings give 'UNHEALTHY: 1 failing of 42' (root-has-room); the empty number is busybox df refusing --output; replayed on the host
+
+Question
+: What does walleye's root say of run 54's readings once the parts never brought up are declared as known gaps, and why does root-has-room read no number?
+
+Found
+: Replayed on the host through the root's own lpoco-health 0.60.5: with GAPS empty the verdict is run 54's (10 failing of 42, the known case); with the eight components declared (nine checks) it is 'UNHEALTHY: 1 failing of 42 - kernel/root-has-room'; with that check said as not measured it would be 'healthy: 21 pass, 9 in known gaps, 12 not measured, 0 fail'. The root packed from the declaration (3981a59f) differs from run 54's (50fa1f0a) in one line of health.env. root-has-room is lab-tools' check: it asks df --output=pcent, which busybox df refuses (walleye's root has no coreutils), and an unread number becomes a fail. Not measured on a phone.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23-root-says-healthy/
