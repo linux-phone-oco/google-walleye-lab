@@ -255,9 +255,32 @@ impl Answer {
     }
 }
 
-/// The kept reads hold no device id: touch::redact's serial, and every run of 14 to 16 digits (an IMEI, which ModemManager's debug log may print) is masked.
+/// How libqmi starts a card's ICCID in a translated slot status (`iccid = '{ [0] = ...}'`; an empty slot's is `iccid = '{}'`, which this does not match).
+/// Source: run modem-boot-20261223-005640's daemon-logs.txt (research modem-iccid-arrays-read).
+const ICCID_ARRAY_START: &str = "iccid = '{ ";
+
+/// Each ICCID array is replaced whole, indexes and bytes, through its closing brace; one with no closing brace on its line is masked to the line's end.
+fn mask_iccid_arrays(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(ICCID_ARRAY_START) {
+        let array = &rest[at + ICCID_ARRAY_START.len()..];
+        let line = array.find('\n').unwrap_or(array.len());
+        out.push_str(&rest[..at]);
+        out.push_str("iccid = '<id masked>");
+        rest = match array[..line].find('}') {
+            Some(end) => &array[end + 1..],
+            None => &array[line..],
+        };
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The kept reads hold no device id: touch::redact's serial, a card's ICCID where ModemManager's debug log prints it as an array of bytes, and every run of 14 to 16 digits
+/// (an IMEI, which that log may print) is masked.
 pub fn redact_ids(text: &str) -> String {
-    let text = crate::touch::redact(text);
+    let text = mask_iccid_arrays(&crate::touch::redact(text));
     let mut out = String::with_capacity(text.len());
     let mut run = String::new();
     let flush = |run: &mut String, out: &mut String| {
@@ -1812,6 +1835,58 @@ mod mmcli_tests {
             !kept.contains("356938035643809") && kept.contains("<id masked>"),
             "{kept}"
         );
+    }
+
+    /// The slot status answer as ModemManager's debug log printed it on our phone (run modem-boot-20261223-005640, daemon-logs.txt, research modem-iccid-arrays-read): a card's ICCID is an
+    /// array of ten bytes, each printed by libqmi as '###' (it hides personal fields unless told to show them). SHOWN is that same line with each '###' replaced by a made-up byte
+    /// (90 to 99, no card's): the form no phone of ours has printed, and the one a libqmi told to show them would. Both lose the whole array; the empty slot's '{}' is kept.
+    const SLOT_STATUS_HIDDEN: &str = "<<<<<<   translated = { [0] = '[ physical_card_status = 'absent' physical_slot_status = 'active' logical_slot = '1' iccid = '{}' ]' [1] = '[ physical_card_status = 'present' physical_slot_status = 'inactive' logical_slot = '1' iccid = '{ [0] = ''###'' [1] = ''###'' [2] = ''###'' [3] = ''###'' [4] = ''###'' [5] = ''###'' [6] = ''###'' [7] = ''###'' [8] = ''###'' [9] = ''###''}' ]'}";
+    const SLOT_STATUS_MASKED: &str = "<<<<<<   translated = { [0] = '[ physical_card_status = 'absent' physical_slot_status = 'active' logical_slot = '1' iccid = '{}' ]' [1] = '[ physical_card_status = 'present' physical_slot_status = 'inactive' logical_slot = '1' iccid = '<id masked>' ]'}";
+
+    fn slot_status_shown() -> String {
+        (0..10).fold(SLOT_STATUS_HIDDEN.to_string(), |line, i| {
+            line.replacen("###", &format!("9{i}"), 1)
+        })
+    }
+
+    #[test]
+    fn an_iccid_printed_as_an_array_of_bytes_is_masked_whole() {
+        let shown = slot_status_shown();
+        assert!(
+            shown.contains("[9] = ''99''}") && !shown.contains("###"),
+            "{shown}"
+        );
+        assert_eq!(redact_ids(&shown), SLOT_STATUS_MASKED);
+        assert_eq!(redact_ids(SLOT_STATUS_HIDDEN), SLOT_STATUS_MASKED);
+    }
+
+    /// A line cut inside the array (a log's last line) loses everything after `iccid = '`: no byte of it is kept for want of the closing brace.
+    #[test]
+    fn an_iccid_array_cut_before_its_end_is_masked_to_the_end_of_its_line() {
+        let shown = slot_status_shown();
+        let cut = &shown[..shown.find("[4] = ").unwrap()];
+        let kept = redact_ids(&format!("{cut}\nthe next line 12"));
+        assert!(
+            kept.ends_with("iccid = '<id masked>\nthe next line 12") && !kept.contains("''9"),
+            "{kept}"
+        );
+    }
+
+    /// No fixture cut from the phone's text holds an ICCID array, hidden or shown (item walleye-modem-redacts-iccid-digit-arrays): a new one is cut without those lines.
+    #[test]
+    fn no_phone_text_fixture_holds_an_iccid_array() {
+        let folder = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/fixtures/phone-text"
+        );
+        let mut read = 0;
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            let text = String::from_utf8_lossy(&std::fs::read(&path).unwrap()).into_owned();
+            assert!(!text.contains(ICCID_ARRAY_START), "{}", path.display());
+            read += 1;
+        }
+        assert!(read > 30, "{read} fixtures read in {folder}");
     }
 }
 
