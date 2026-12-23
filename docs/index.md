@@ -8,8 +8,8 @@
 - [Hardware](hardware.md): 4
 - [Kinds](kinds.md): 7
 - [Parts](parts.md): 22
-- [Research](research.md): 626
-- [Session Log](session_log.md): 800
+- [Research](research.md): 627
+- [Session Log](session_log.md): 801
 - [Sources](sources.md): 207
 - [Steps](steps.md): 117
 - [Summaries](summaries.md): 2
