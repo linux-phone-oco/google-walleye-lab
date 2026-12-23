@@ -1,0 +1,10 @@
+Failed to get bootctl module.
+slot 0 bootable rc=70
+Failed to get bootctl module.
+slot 0 successful rc=70
+Failed to get bootctl module.
+slot 1 bootable rc=70
+Failed to get bootctl module.
+slot 1 successful rc=70
+_b
+95.35 620.19

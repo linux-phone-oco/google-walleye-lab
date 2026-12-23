@@ -1,0 +1,11 @@
+2026-12-23T09:22:57+01:00
+_b
+reboot
+1
+  level: 100
+  Capacity level: -1
+slot 0 bootable rc=70
+slot 0 successful rc=70
+slot 1 bootable rc=70
+slot 1 successful rc=70
+verdict android adb lists the serial as device (usb pixel:18d1:4ee7); a stale listing cannot outvote it
