@@ -1,0 +1,5 @@
+---operating-mode
+at 84.40
+[qrtr://0] Operating mode retrieved:
+        Mode: 'shutting-down'
+        HW restricted: 'no'

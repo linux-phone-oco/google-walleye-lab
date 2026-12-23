@@ -6538,3 +6538,25 @@ Research
 
 Tracked by
 : walleye-modem-set-mode-run
+
+
+<a id="2026-12-23-walleye-gadget-up-moves-to-rust-phone-reads-stay-glue"></a>
+### 2026-12-23-walleye-gadget-up-moves-to-rust-phone-reads-stay-glue
+
+Date
+: 2026-12-23
+
+Brief
+: Of the shell the drift round counted: the host's gadget-up wait moves into the Rust steps; the phone-side reads, modem-up's mode parse and log-timed.awk stay as phone-side glue
+
+Decision
+: tests/host/gadget-up.sh moves into procedures/steps as one Rust step in place of the four copies of the_gadget_is_up (its wait for the host's route through the gadget's interface, then the ping, bounded, the stop naming the host address) - it runs on the host, where the Rust already drives it. Stay: modem_reads.rs's FIRST, SECOND, CHOSEN_RADIO, REST, DIAG_ROUTER strings and tests/health/base/modem-up.sh's mode_asked/mode_logged run on the phone's ramdisk, which has busybox and no Rust program of ours; each loop stays bounded and its words are proven by the host tests that already parse their output; log-timed.awk keeps its own decision (2026-12-23-walleye-modem-timed-by-awk-120-s-is-uptime).
+
+Why
+: Practice 21: logic in Rust where a Rust program already runs; the phone side runs from a busybox ramdisk where a static Rust reader would be a new binary in every modem image, for reads the host already checks. The builder of #2046 named gadget-up's two polling loops as the next change of substance.
+
+Rejected
+: A static Rust reader for the phone side now: one more binary in the image beside a working, host-proven read, while the modem work is in flight. Leaving gadget-up as shell: it is host code beside the Rust that calls it.
+
+About
+: walleye-bootimage

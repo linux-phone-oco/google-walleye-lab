@@ -72,8 +72,13 @@ const MODE: &str = "echo ---operating-mode; echo \"at $(cut -d' ' -f1 UPTIME)\";
 const CHOSEN_RADIO: &str = "echo ---chosen-radio; d=PROC/device-tree/chosen/radio; [ -d $d ] || echo \"no $d\"; find $d -type f 2>/dev/null | sort | while read f; do echo \"$f$(od -A n -t x1 -v $f | tr -d '\\n')\"; done; echo ---chosen; ls PROC/device-tree/chosen 2>&1; echo ---end";
 
 /// One read-only QMI question over QRTR, as the ids read asks (`-d qrtr://0`), bounded by [`QMI_ASK_S`].
-fn qmi(option: &str) -> String {
-    format!("timeout -k 1 {QMI_ASK_S} qmicli -d qrtr://0 {option} 2>&1")
+pub(crate) fn qmi(option: &str) -> String {
+    qmi_within(QMI_ASK_S, option)
+}
+
+/// One QMI message over QRTR, ended by the phone's own `timeout` after `bound_s` seconds (its KILL a second later).
+pub(crate) fn qmi_within(bound_s: u64, option: &str) -> String {
+    format!("timeout -k 1 {bound_s} qmicli -d qrtr://0 {option} 2>&1")
 }
 
 /// The modem's operating mode, asked once: DMS Get Operating Mode, read only. tests/health/base/modem-up.sh judges the part (modem-operating-mode).
@@ -103,7 +108,7 @@ pub fn chosen_radio_command_on(at: &Places) -> String {
 
 /// What a question cut by the phone's `timeout` leaves in its part: the shell's word for a job ended by TERM or by KILL (the image's busybox ash, `sh -i` on a pty under the pinned qemu with a
 /// stand-in that hangs printed `Terminated`, and `Killed` when it ignored TERM: the review of builder/walleye-modem-mode-reads-built, 2026-12-23), and qmicli's own word on a TERM (a string of the image's qmicli).
-const CUT_WORDS: [&str; 3] = ["Terminated", "Killed", "cancelling the operation..."];
+pub(crate) const CUT_WORDS: [&str; 3] = ["Terminated", "Killed", "cancelling the operation..."];
 
 /// What the state read says WITHOUT its values: per question, whether qmicli answered, was cut by the phone's `timeout` ([`CUT_WORDS`]), said an error (every error of qmicli starts `error:`) or printed nothing. The answers stay in the kept file.
 pub fn state_says(text: &str) -> String {
@@ -305,7 +310,7 @@ impl DiagRouter {
 }
 
 /// The kernel's time before a line of dmesg: `[`, seconds, `]`.
-fn kernel_time(line: &str) -> Option<f64> {
+pub(crate) fn kernel_time(line: &str) -> Option<f64> {
     line.trim_start()
         .strip_prefix('[')?
         .split_once(']')?

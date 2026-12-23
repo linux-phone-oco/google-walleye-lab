@@ -2789,3 +2789,19 @@ By
 
 Takes
 : A refusal others met when setting online: QMI protocol error 52 DeviceNotReady; one of the errors the next run names beforehand
+
+
+<a id="libqmi-138-qmicli-set"></a>
+### libqmi 1.38.0 qmicli-dms.c: the words and timeout of a set operating mode
+
+Url
+: https://gitlab.freedesktop.org/mobile-broadband/libqmi/-/blob/1.38.0/src/qmicli/qmicli-dms.c
+
+Year
+: 2026
+
+By
+: the libqmi project
+
+Takes
+: Accepted: 'Operating mode set successfully'; refused: 'error: couldn't set operating mode: QMI protocol error (N): WORD'; qmicli waits 10 s for a set. Read from the 1.38.0 source in the host's nix store

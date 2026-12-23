@@ -10,6 +10,10 @@
 //!      its operating mode (asked again in the second read, where tests/health/base/modem-up.sh's modem-operating-mode judges it), bands, capabilities, SIM slots, system info, and /chosen/radio as hex.
 //!   4. asks `qmicli -d qrtr://0 --dms-get-ids` (read only), and keeps the answer, which holds the IMEI, only in the run's folder under ~/lab-material (item walleye-modem-qmicli-in-image).
 //!
+//! One thing is written to the modem (item walleye-modem-set-mode-step, decision 2026-12-23-walleye-modem-mode-is-ours-to-set): after the state read and before the second read, its operating
+//! mode is set once to low-power and once to online (modem_set.rs; kept in set-mode.txt, the outcome (a) to (e) in set-mode-outcome.txt and verdict.txt). It is NOT set back: the restart of the
+//! way back resets it ([`crate::modem_set::NOT_SET_BACK`]). Stock Android's radio state is read over adb before the boot and after the way back, nothing set there (stock_radio.rs).
+//!
 //! Whatever the modem did is the answer. The whole must end inside the init's self-reboot window ([`INIT_WINDOW_S`]); each step says before it starts whether the time left covers it.
 //!
 //! Where each judged word comes from (no text of the modem running was captured yet: the first real run is the capture):
@@ -19,6 +23,7 @@
 //!  - the words `firmware-recv: done` and `modem-up: qrtr-ns, diag-router, tqftpserv and rmtfs run`: the scripts build/initramfs-modem/firmware-recv and modem-up, whose text the image's ramdisk holds;
 //!  - the port 9000 and the folder: the same firmware-recv script.
 
+use crate::android::Android;
 use crate::host;
 use crate::lab::Lab;
 use crate::modem_reads::{
@@ -26,9 +31,11 @@ use crate::modem_reads::{
     mode_command, second_read_at, second_read_commands, second_read_says, state_command,
     state_says, FIRST_READ_S, FIRST_READ_USUAL_S, QMI_ASK_S, STATE_ASKS,
 };
+use crate::modem_set::set_the_mode;
 use crate::rootfs_boot::RootfsBoot;
 use crate::settings::Settings;
 use crate::slpi_boot::{log_says_for, remoteprocs_in, section, services_in, Log, SlpiBoot, State};
+use crate::{modem_set, stock_radio};
 use std::cell::Cell;
 use std::io::Write;
 use std::net::{Shutdown, TcpStream, ToSocketAddrs};
@@ -38,7 +45,7 @@ use std::time::{Duration, Instant};
 type Done = Result<(), String>;
 
 /// The files of the run's folder; an earlier run of the day's are forgotten at the start (a stale answer is never this run's).
-pub const STALE: [&str; 19] = [
+pub const STALE: [&str; 23] = [
     "read-first.txt",
     "daemon-logs-first.txt",
     "verdict-first.txt",
@@ -58,6 +65,10 @@ pub const STALE: [&str; 19] = [
     "operating-mode-first-check.txt",
     "qmi-state.txt",
     "chosen-radio.txt",
+    "set-mode.txt",
+    "set-mode-outcome.txt",
+    "android-radio-before.txt",
+    "android-radio-after.txt",
 ];
 /// The modem's remoteproc: its device's name (see the sources above).
 pub const MSS_NAME: &str = "4080000.remoteproc";
@@ -464,12 +475,12 @@ pub fn time_left_covers(elapsed: Duration, need_s: u64) -> Done {
 
 /// What the author is told before the run.
 pub fn expect(luns: u64) -> String {
-    format!("The modem boot, about 8 minutes: the modem image is booted once from memory (UFS off by the gate, nothing flashed, no slot changed); over its USB network the lab pushes the 61 MB firmware tar (no nc: a Rust copy to port {PUSH_PORT}), runs modem-up (it checks the tar's own SHA256SUMS first), reads the modem and diag-router's state inside 12 s of the modem's first up, pushes the ModemManager rootfs tar (about 185 MiB, to port {ROOTFS_PORT}; its sha256 checked first) and runs mm-up (dbus and ModemManager in a chroot), asks the modem read-only for its operating mode, bands, capabilities, SIM slots and system info and reads the device tree's /chosen/radio (nothing is set, no slot is switched; the slots' answer is kept private) and, once the phone has been up 120 s, asks the mode again and reads again every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, then asks the modem its device ids over QRTR (qmicli, read only; the answer holds the IMEI, so it is kept in ~/lab-material and never shown). All of it ends inside the image's {INIT_WINDOW_S} s before it restarts the phone by itself; whatever the modem did is the answer. Android is checked back with the card's {luns} disks, the boot chain and the slots' flags read as before.")
+    format!("The modem boot, about 8 minutes: the modem image is booted once from memory (UFS off by the gate, nothing flashed, no slot changed); over its USB network the lab pushes the 61 MB firmware tar (no nc: a Rust copy to port {PUSH_PORT}), runs modem-up (it checks the tar's own SHA256SUMS first), reads the modem and diag-router's state inside 12 s of the modem's first up, pushes the ModemManager rootfs tar (about 185 MiB, to port {ROOTFS_PORT}; its sha256 checked first) and runs mm-up (dbus and ModemManager in a chroot), asks the modem read-only for its operating mode, bands, capabilities, SIM slots and system info and reads the device tree's /chosen/radio (the slots' answer is kept private), then sets the modem's operating mode once to low-power and once to online and reads each back (no SIM needed: online, the modem searches; no slot is switched; the mode is not set back, the restart at the end resets it) and, once the phone has been up 120 s, asks the mode again and reads again every remoteproc's state, the kernel's modem lines, the daemons' logs and qrtr-lookup, then asks the modem its device ids over QRTR (qmicli, read only; the answer holds the IMEI, so it is kept in ~/lab-material and never shown). All of it ends inside the image's {INIT_WINDOW_S} s before it restarts the phone by itself; whatever the modem did is the answer. Android is checked back with the card's {luns} disks, the boot chain and the slots' flags read as before; its radio state is read before and after, nothing set on it.")
 }
 
 /// What the author is told before the rehearsal.
 pub fn expect_rehearsal(luns: u64) -> String {
-    format!("The rehearsal of the modem boot, about 5 minutes: every step but the boot, the push and the read - the image's, the firmware tar's and the rootfs tar's sha256, the UFS-off gate, the stored boot chain, the card read from Android ({luns} disks and the root hashed), the trips to the bootloader and back, the slots' flags. Nothing is booted or written; the phone ends on Android. No go is needed or read.")
+    format!("The rehearsal of the modem boot, about 5 minutes: every step but the boot, the push and the read - the image's, the firmware tar's and the rootfs tar's sha256, the UFS-off gate, the stored boot chain, the card read from Android ({luns} disks and the root hashed), Android's radio state read (nothing set), the trips to the bootloader and back, the slots' flags. Nothing is booted or written; the phone ends on Android. No go is needed or read.")
 }
 
 /// The firmware tar is sent to the phone's receiver: connected within `wait` (the listener starts a moment after `firmware-recv`), the file copied, the write side closed so `nc -l` on the phone ends.
@@ -751,13 +762,19 @@ impl ModemBoot {
             wait + READ_S + 10,
             &LAST_READ,
         )?;
-        let said = format!(
+        let mut said = format!(
             "{}; {}; {}; the mode check: {}",
             judge(&text)?.said(),
             daemons_say(&text),
             second_read_says(&text),
             check_line(&checked.unwrap_or_default(), MODE_TEST)
         );
+        // the outcome of the sets, judged again with this read: a DOG_HB may come after them (the file is this run's: STALE)
+        if let Ok(set) = std::fs::read_to_string(self.s.out.join("set-mode.txt")) {
+            let outcome = modem_set::said(&set, Some(&text));
+            self.lab.save("set-mode-outcome.txt", &outcome)?;
+            said = format!("{said}; the set: {outcome}");
+        }
         self.lab.save(
             "verdict.txt",
             &format!(
@@ -809,6 +826,55 @@ impl ModemBoot {
             if let Err(stop) = u.keep_the_state_reads(&mut sh) {
                 println!("  not read further: {stop}; the last read still asks the mode");
             }
+            Ok(())
+        }
+    }
+
+    /// The one write of the run (decision 2026-12-23-walleye-modem-mode-is-ours-to-set), after the state read and before the last read, in the same idle time: the operating mode set once to
+    /// low-power and read, then once to online and read with the serving system and the signal. Each set is sent only when it, the last read and the ids still fit the init's window.
+    /// The answers are kept whole and private (set-mode.txt: the serving system can hold the cell), the outcome (a) to (e) in set-mode-outcome.txt; the last read judges it again.
+    /// Whatever the modem answers, the step passes: the answer is the finding. Nothing is set back: the way back's restart resets it.
+    pub fn the_operating_mode_is_set_low_power_then_online(
+        &self,
+    ) -> impl FnOnce() -> Done + 'static {
+        let u = self.clone();
+        move || {
+            let mut sh = u.lab.shell_when_up()?;
+            let answers = set_the_mode(
+                |line, bound_s| {
+                    // what a line cut short had printed is kept: it may hold the modem's answer
+                    let (lines, finished) = sh.run_partial(line, Duration::from_secs(bound_s))?;
+                    Ok((lines.join("\n"), finished))
+                },
+                |needs_s| time_left_covers(u.elapsed()?, needs_s + READ_S + IDS_S),
+            );
+            let answers = redact_ids(&answers);
+            keep_private(&u.s.out, "set-mode.txt", &answers)?;
+            let outcome = modem_set::said(&answers, None);
+            u.lab.save("set-mode-outcome.txt", &outcome)?;
+            println!("  {outcome}");
+            Ok(())
+        }
+    }
+
+    /// Stock Android's radio state before the boot, read over adb, nothing set (stock_radio.rs); kept private as android-radio-before.txt.
+    pub fn androids_radio_is_read_before(&self) -> impl FnOnce() -> Done + 'static {
+        self.androids_radio_is_read("android-radio-before.txt")
+    }
+
+    /// The same read after the way back (android-radio-after.txt): what the restart left of the run's sets, seen from Android.
+    pub fn androids_radio_is_read_again(&self) -> impl FnOnce() -> Done + 'static {
+        self.androids_radio_is_read("android-radio-after.txt")
+    }
+
+    /// A read that fails is kept as its reason and the step passes: it is a reference, not the run's question.
+    fn androids_radio_is_read(&self, kept: &'static str) -> impl FnOnce() -> Done + 'static {
+        let u = self.clone();
+        move || {
+            let android = Android::new(u.s.clone(), u.lab.clone());
+            let text = redact_ids(&stock_radio::read(|args| android.adb(args)));
+            keep_private(&u.s.out, kept, &text)?;
+            println!("  {} (kept in {kept})", stock_radio::says(&text));
             Ok(())
         }
     }
@@ -1304,6 +1370,22 @@ mod tests {
         );
     }
 
+    /// Run 45 (the files' own times in modem-boot-20261223-072408: chosen-radio.txt 07:26:16, read.txt 07:26:52, the last read "at 115 s of the init's 180 s"): the state read ended 79 s in.
+    /// Sets that take every second of their bound from there still leave the last read and the ids inside the window.
+    #[test]
+    fn both_sets_fit_after_the_state_read_of_run_45() {
+        use crate::modem_set::{LOW_POWER_S, ONLINE_S};
+        let start = 79;
+        let after = READ_S + IDS_S;
+        assert!(time_left_covers(Duration::from_secs(start), LOW_POWER_S + after).is_ok());
+        assert!(
+            time_left_covers(Duration::from_secs(start + LOW_POWER_S), ONLINE_S + after).is_ok()
+        );
+        assert!(
+            time_left_covers(Duration::from_secs(start + LOW_POWER_S + ONLINE_S), after).is_ok()
+        );
+    }
+
     /// Run 3 stopped at mm-up and the card, boot chain and flags were not read after: the modem boot's way back is the measuring one, read from its source.
     #[test]
     fn the_modem_boot_ends_in_the_way_back_that_measures() {
@@ -1363,6 +1445,10 @@ mod tests {
         .unwrap();
         let at = |s: &str| real.find(s).unwrap_or_else(|| panic!("{s}"));
         let order = [
+            "b.the_slot_is_read_by_adb",
+            "b.androids_radio_is_read_before",
+            "root.phone_is_in_fastboot",
+            "b.boot_the_image",
             "b.the_firmware_is_pushed",
             "b.the_modem_is_started",
             "b.the_modem_is_read_at_its_first_up",
@@ -1370,8 +1456,11 @@ mod tests {
             "b.the_modemmanager_is_started",
             "b.modemmanager_lists_the_modem",
             "b.the_modem_state_is_read_and_kept",
+            "b.the_operating_mode_is_set_low_power_then_online",
             "b.the_modem_is_read()",
             "b.the_ids_are_read_and_kept_private",
+            "root.android_is_back",
+            "b.androids_radio_is_read_again",
         ];
         // nothing stands between modem-up and the first read: its 12 s count from the modem's up, which follows modem-up by seconds
         let between =
@@ -1408,6 +1497,10 @@ mod tests {
             "operating-mode-first-check.txt",
             "qmi-state.txt",
             "chosen-radio.txt",
+            "set-mode.txt",
+            "set-mode-outcome.txt",
+            "android-radio-before.txt",
+            "android-radio-after.txt",
         ] {
             assert!(
                 text.matches(&format!("\"{name}\"")).count() >= 3,
@@ -1681,6 +1774,7 @@ mod tests {
             "the_rootfs_is_pushed",
             "the_modemmanager_is_started",
             "the_modem_state_is_read_and_kept",
+            "the_operating_mode_is_set_low_power_then_online",
             "the_modem_is_read()",
             "the_ids_are_read_and_kept_private",
         ] {

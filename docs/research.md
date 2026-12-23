@@ -13325,3 +13325,31 @@ Material
 
 Supersedes
 : charger-online-root
+
+
+<a id="modem-set-step-built"></a>
+### modem-set-step-built
+
+Date
+: 2026-12-23
+
+Brief
+: The modem run sets low-power, then online, once, and names outcome a-e; the mode is not set back - the way back's restart resets it (inferred: the phone's flash gets none of it); host-proven only
+
+Question
+: What the modem run does for decision 2026-12-23-walleye-modem-mode-is-ours-to-set, what it keeps per outcome, and whether the mode must be set back or the restart resets it (item walleye-modem-set-mode-step; nothing run on the phone)
+
+Found
+: Built, run on no phone. After the state read (the mode read first) and before the 120 s read, the run sends low-power, reads the mode, then online, reads the mode, the serving system and the signal; each line also reads the remoteprocs and the kernel's crash and DOG_HB lines, and the first one the remoteproc state before its set. A set is given 11 s on the phone, past qmicli's own 10 s. It is sent only when it, the last read and the ids still fit the init's 180 s (run 45 reached this point at 79 s; both sets at their bounds take 44 s). A modem down after low-power: online is not sent. A line that does not finish keeps what it printed; its set reads as sent and unanswered, never as not sent.
+Kept: set-mode.txt (private: every answer whole), set-mode-outcome.txt (the letter, the mode after each set and at the last read, why the sets ended early), the same in verdict.txt after the last read; android-radio-before.txt and android-radio-after.txt (stock's airplane_mode_on, uptime and dumpsys telephony.registry, private, not judged: no capture of this phone's dump yet).
+Letters: (a) both accepted, mode online; (b) low-power accepted, online refused, its word; (c) low-power refused, online accepted and read; (d) both refused; (e) a crash or DOG_HB line after the first set, or the modem remoteproc not running after it. No letter, said why: an unanswered or unsent set, online accepted without the mode reading online, or a modem already down before the first set.
+SET BACK OR RESET: the restart resets it; the run sets nothing back. From the modem's behaviour, not yet measured: the mode is state of the running modem firmware, which the restart of the phone ends and Android's kernel loads anew; whatever the firmware stores goes to the ramdisk's copies (rmtfs -r, modem-up) and the image has UFS off, so the phone's flash gets nothing of the sets even if a mode were persisted; and Android's telephony sets radio power itself at each boot (research modem-shutting-down-read). The stock read after the way back is the run's own look from Android's side.
+
+Sources
+: libqmi-138-qmicli-set,libqmi-dms-operating-mode
+
+About
+: modem-calls
+
+Material
+: research/modem-calls/2026-12-23-set-mode-step/

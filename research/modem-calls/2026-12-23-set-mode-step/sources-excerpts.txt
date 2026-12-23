@@ -1,0 +1,54 @@
+libqmi 1.38.0 (the image qmicli's version, sha256 acd5b8b5), source in the lab host's nix store: what the set step's words come from.
+
+== src/qmicli/qmicli-dms.c set_operating_mode_ready
+static void
+set_operating_mode_ready (QmiClientDms *client,
+                          GAsyncResult *res)
+{
+    QmiMessageDmsSetOperatingModeOutput *output;
+    GError *error = NULL;
+
+    output = qmi_client_dms_set_operating_mode_finish (client, res, &error);
+    if (!output) {
+        g_printerr ("error: operation failed: %s\n", error->message);
+        g_error_free (error);
+        operation_shutdown (FALSE);
+        return;
+    }
+
+    if (!qmi_message_dms_set_operating_mode_output_get_result (output, &error)) {
+        g_printerr ("error: couldn't set operating mode: %s\n", error->message);
+        g_error_free (error);
+        qmi_message_dms_set_operating_mode_output_unref (output);
+        operation_shutdown (FALSE);
+        return;
+    }
+
+    g_print ("[%s] Operating mode set successfully\n",
+             qmi_device_get_path_display (ctx->device));
+
+    qmi_message_dms_set_operating_mode_output_unref (output);
+    operation_shutdown (TRUE);
+}
+
+== src/qmicli/qmicli-dms.c, the set's own timeout (10 s)
+            return;
+        }
+        qmi_client_dms_set_operating_mode (ctx->client,
+                                           input,
+                                           10,
+                                           ctx->cancellable,
+                                           (GAsyncReadyCallback)set_operating_mode_ready,
+                                           NULL);
+        qmi_message_dms_set_operating_mode_input_unref (input);
+== build-aux/qmi-codegen/FieldResult.py, the refusal's words
+103-            '                 (QmiProtocolError) self->${variable_name}_error_code,\n'
+104:            '                 "QMI protocol error (%u): \'%s\'",\n'
+105-            '                 self->${variable_name}_error_code,\n'
+== src/libqmi-glib/qmi-errors.h
+233:  QMI_PROTOCOL_ERROR_INTERNAL                         = 3,  /*< nick=Internal >*/
+279:  QMI_PROTOCOL_ERROR_DEVICE_NOT_READY                 = 52, /*< nick=DeviceNotReady >*/
+287:  QMI_PROTOCOL_ERROR_INVALID_TRANSITION               = 60, /*< nick=InvalidTransition >*/
+
+== build/initramfs-modem/modem-up (this repository): the modem's storage
+40:setsid rmtfs -r -s -v -o /rmtfs 2>&1 | setsid awk -f /bin/log-timed.awk > /tmp/rmtfs.log &
