@@ -2805,3 +2805,19 @@ By
 
 Takes
 : Accepted: 'Operating mode set successfully'; refused: 'error: couldn't set operating mode: QMI protocol error (N): WORD'; qmicli waits 10 s for a set. Read from the 1.38.0 source in the host's nix store
+
+
+<a id="aosp-11-icc-card-constants"></a>
+### AOSP android-11.0.0_r1: IccCardConstants.java (the SIM states' names)
+
+Url
+: https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-11.0.0_r1/telephony/java/com/android/internal/telephony/IccCardConstants.java
+
+Year
+: 2020
+
+By
+: The Android Open Source Project
+
+Takes
+: enum State: UNKNOWN, ABSENT, PIN_REQUIRED, PUK_REQUIRED, NETWORK_LOCKED, READY, NOT_READY, PERM_DISABLED, CARD_IO_ERROR, CARD_RESTRICTED, LOADED; iccCardExist() is true for every name but UNKNOWN and ABSENT

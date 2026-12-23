@@ -36,7 +36,7 @@ use crate::modem_set::set_the_mode;
 use crate::rootfs_boot::RootfsBoot;
 use crate::settings::Settings;
 use crate::slpi_boot::{log_says_for, remoteprocs_in, section, services_in, Log, SlpiBoot, State};
-use crate::{modem_set, stock_radio};
+use crate::{modem_set, sim_tray, stock_radio};
 use std::cell::Cell;
 use std::io::Write;
 use std::net::{Shutdown, TcpStream, ToSocketAddrs};
@@ -487,7 +487,7 @@ pub fn expect(luns: u64) -> String {
 
 /// What the author is told before the rehearsal.
 pub fn expect_rehearsal(luns: u64) -> String {
-    format!("The rehearsal of the modem boot, about 5 minutes: every step but the boot, the push and the read - the image's, the firmware tar's and the rootfs tar's sha256, the UFS-off gate, the stored boot chain, the card read from Android ({luns} disks and the root hashed), Android's radio state read (nothing set), the trips to the bootloader and back, the slots' flags. Nothing is booted or written; the phone ends on Android. No go is needed or read.")
+    format!("The rehearsal of the modem boot, about 5 minutes: every step but the SIM tray's read, the boot, the push and the read -the image's, the firmware tar's and the rootfs tar's sha256, the UFS-off gate, the stored boot chain, the card read from Android ({luns} disks and the root hashed), Android's radio state read (nothing set), the trips to the bootloader and back, the slots' flags. Nothing is booted or written; the phone ends on Android. No go is needed or read.")
 }
 
 /// The firmware tar is sent to the phone's receiver: connected within `wait` (the listener starts a moment after `firmware-recv`), the file copied, the write side closed so `nc -l` on the phone ends.
@@ -983,6 +983,16 @@ impl ModemBoot {
         keep_private(&self.s.out, kept, &text)?;
         println!("  {} (kept in {kept})", modem_card::network_says(&text));
         Ok(())
+    }
+
+    /// The run's first step: the SIM tray, read on stock Android over adb, nothing set (sim_tray.rs). An empty tray, or a read Android did not answer, stops the run here.
+    pub fn the_sim_tray_holds_a_card(&self) -> impl FnOnce() -> Done + 'static {
+        let u = self.clone();
+        move || {
+            let android = Android::new(u.s.clone(), u.lab.clone());
+            println!("  {}", sim_tray::goes_on(android.adb(&sim_tray::ASK))?);
+            Ok(())
+        }
     }
 
     /// Stock Android's radio state before the boot, read over adb, nothing set (stock_radio.rs); kept private as android-radio-before.txt.
@@ -1572,7 +1582,18 @@ mod tests {
         ))
         .unwrap();
         let at = |s: &str| real.find(s).unwrap_or_else(|| panic!("{s}"));
+        // the tray is read before any other step: an empty one stops the run with nothing asked of the phone but that read
+        let first = real
+            .lines()
+            .find(|l| {
+                let l = l.trim_start();
+                l.starts_with("check_from(") || l.starts_with("step(")
+            })
+            .expect("the entry has steps");
+        assert!(first.contains("b.the_sim_tray_holds_a_card()"), "{first}");
         let order = [
+            "b.the_sim_tray_holds_a_card",
+            "root.battery_is_good",
             "b.the_slot_is_read_by_adb",
             "b.androids_radio_is_read_before",
             "root.phone_is_in_fastboot",

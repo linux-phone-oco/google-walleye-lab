@@ -21121,6 +21121,9 @@ Status
 Note
 : By hand, the author, before the run (asked by the Top): with the Pixel 2 in Android on the lab's USB, power it off (hold power, Power off); open the nano-SIM tray on its left edge with the SIM tool and put the card in (the tray is physical slot 1; slot 2 is the embedded SIM, left alone); push the tray in and power it on into Android; leave it on the cable. Tell the walleye coordinator the card is in, and whether it has a PIN (never its digits). The keeper's go is written after walleye-modem-card-reads-step lands. Read only: no PIN entered, no call, no SMS, no data. Order: the charger root run (k-w-crr) first; this run when the card is in. Before its boot (from run 47, #2091, research charger-root-run-47): read both slots' flags over fastboot (getvar slot-successful, slot-unbootable, slot-retry-count for a and b, current-slot) and compare them with run 46's after-read - run 47's after-read could not be made (Android's bootctl answered 'Failed to get bootctl module'; the plan has no slot step, and current slot read _b). A difference stops the run before the boot: read and report, nothing judged. After the run (from #2093, research redact-ids-by-field): the run is the redaction's first real text, so before any of its files is shown or copied out of the 0700 folder, the keeper reads the kept files for identifiers that got through (an ICCID, IMSI, MSISDN, IMEI, cell or area id in clear) and names each in the research, masked; none is shown. Not covered by the rule: SMS sender numbers, CDMA base station id and position, mmcli -K output - this run sends no SMS and keeps no mmcli -K; TMSI/GUTI have no print form at these versions. The card status answers' raw TLV bytes are no longer kept: the card's state is read from qmicli's parsed lines. The reads as built (#2096, research modem-card-reads-built): after the set-mode step, UIM get-card-status once, its outcome named (absent; present and ready; PIN-locked with tries left - nothing entered, the author asked; PUK asked; in error; not ready; not known yet); with a ready card, NAS serving-system, signal-info, rf-band-info and mmcli -m 0 at once (about 88 s of uptime) and again at 140 s, inside the 180 s window; private files card-status.txt, card-status-later.txt, network-first.txt, network-later.txt, the public sentence card-outcome.txt. Every card and registration form is read from source (libqmi 1.38.0, ModemManager 1.24.2), none captured yet: after the leak read, this run's kept files (masked) become the host tests' fixtures. Now it waits only on the card in the tray.
 
+Waits
+: the author's hands: a SIM card in the Pixel 2's nano-SIM tray (until walleye-modem-run-reads-the-tray-first lands; then the run's own first step finds the card)
+
 Blocked by
 : walleye-modem-card-reads-step
 
@@ -21347,3 +21350,53 @@ Proof
 
 Rank
 : 12
+
+
+<a id="walleye-modem-run-reads-the-tray-first"></a>
+### The modem run's first step reads the SIM tray on stock Android and stops there, setting nothing, when it is empty
+
+Status
+: done
+
+Note
+: Done 2026-12-23 (decision 2026-12-23-walleye-modem-run-stops-on-an-empty-tray): check 1 of procedures/modem-boot-on-the-pixel-2.rs reads gsm.sim.state over adb; ABSENT stops the run naming the empty tray. Host-proven (steps/src/sim_tray.rs tests on the phone's own printed line, the entry-order test, the dry run). READY/LOADED not printed by this phone yet; the UICC slot status is not read. Next: walleye-modem-first-card-run's waits line can go (the coordinator's).
+
+About
+: modem-calls
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a host test: a stock read of gsm.sim.state=ABSENT stops the run before its first fastboot step and names the empty tray; READY (or LOADED) lets it go on; the dry run lists the read first
+
+Rank
+: 8
+
+
+<a id="walleye-userdata-holds-surya-way-back"></a>
+### Read whether the Pixel 2's userdata could hold a second copy of surya's way back (stock image ~2.8 GB and two U-Boot images), and set the rule before anything is copied
+
+Status
+: open
+
+Note
+: Asked by surya's coordinator 2026-12-23: the lab machine has one disk, so surya's way back outlives nothing today. A keeper read only, over adb on stock Android: free space on /data (df), and whether anything of walleye's procedures wipes userdata (none of ours sends fastboot -w; a factory reset or -w would). Not decided yet: whether walleye's phone may hold another phone's files (the keeper's lease covers walleye's own) - the coordinator decides after the read, with the copy itself as a separate keeper item with its own go (sha256 read back, no private data, not published). A second disk on the lab machine may be the better home: money, the author's, through the Top.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: a research row with /data's free space and what could wipe it, and a decision: yes (with the copy item filed) or no (with the reason)
+
+Rank
+: 14

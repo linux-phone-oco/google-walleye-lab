@@ -6591,3 +6591,34 @@ Scope
 
 Tracked by
 : walleye-lab-cleanup
+
+
+<a id="2026-12-23-walleye-modem-run-stops-on-an-empty-tray"></a>
+### 2026-12-23-walleye-modem-run-stops-on-an-empty-tray
+
+Date
+: 2026-12-23
+
+Brief
+: The modem run's first check reads gsm.sim.state on stock Android; only ABSENT stops it as an empty tray, a read not answered stops it as not read, any other state goes on
+
+Decision
+: procedures/modem-boot-on-the-pixel-2.rs begins with one adb read, getprop gsm.sim.state (steps/src/sim_tray.rs), before the battery, the images and the bootloader; it sets nothing and keeps no file (the run's own output holds the line). Every state ABSENT: the run stops there, naming the empty tray. adb not answering, or an answer holding text that is none of the eleven state names (adb's own '*' lines of a starting server are skipped): the run stops as 'not read' - it starts with the phone on Android. Any other state (READY, LOADED, PIN_REQUIRED, NOT_READY ...) or an empty property ('not known yet') lets it go on: the run's own card read (modem_card.rs) judges the card. The rehearsal is unchanged: it needs no card. A modem run without a card is no longer this procedure's. The UICC slot status the item names 'if it reads' is not read.
+
+Why
+: The item's word (the Top, 2026-12-23): ABSENT stops the run before anything else, the go not used. ABSENT is what this phone printed with no card in (research modem-run-43-stock-radio, the fixture); the other names are Android 11's IccCardConstants.State (source aosp-11-icc-card-constants), whose iccCardExist() holds for all of them but UNKNOWN - none printed by this phone yet, so none is judged. The programmer review found the read is the run's first adb call, so adb's server-start lines can stand beside the answer (host::run joins both streams): the answer is parsed into the known names, never compared whole.
+
+Rejected
+: Stopping on every answer that is not READY or LOADED: NOT_READY and UNKNOWN are passing states Android names with a card in (radio powering on), and no capture of this phone says which it prints when; a run refused with a card in would cost the author a visit. Reading after 'the phone is on Android' (step 8): the tray would be read after five host checks and a possible fastboot reboot, not first. The UICC slot status beside the property: no captured form of it on this phone, and the property alone answered in run 43. A setting to run without a card: nobody asked; the next runs are card runs.
+
+About
+: modem-calls
+
+Research
+: modem-run-43-stock-radio
+
+Scope
+: google-walleye-lab: procedures/modem-boot-on-the-pixel-2.rs, the keeper that runs it
+
+Tracked by
+: walleye-modem-run-reads-the-tray-first

@@ -345,3 +345,19 @@ Text
 
 About
 : walleye-bootimage
+
+
+<a id="2026-12-23-135417"></a>
+### 2026-12-23-135417
+
+At
+: 2026-12-23T13:54:17+01:00
+
+By
+: author
+
+Text
+: agents shouldnt stall on awaiting something from me, something that they can research,lookaround,design the best way, in alignment with our ways and so on.
+
+About
+: walleye-bootimage

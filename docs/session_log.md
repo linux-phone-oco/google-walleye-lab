@@ -15622,3 +15622,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-modem-run-reads-the-sim-tray"></a>
+### walleye-builder: the modem run reads the SIM tray first
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-modem-run-reads-the-tray-first: procedures/modem-boot-on-the-pixel-2.rs now begins with check 1, stock Android's gsm.sim.state over adb (steps/src/sim_tray.rs, ModemBoot::the_sim_tray_holds_a_card); ABSENT stops the run naming the empty tray, nothing set. Host proof: sim_tray's tests on the line this phone printed (fixtures/stock-getprop-gsm-sim-state-20261223.txt, from research modem-run-43-stock-radio), the entry-order test (the tray before the battery and the first fastboot step; seen failing before the entry changed), and bin/attended run modem-boot-on-the-pixel-2 --dry-run listing it as check 1. cargo fmt, clippy -D warnings, 783 tests pass. Nothing on the phone.
+
+Considered
+: Where 'first' is: literally the entry's first line, so an empty tray costs one read and no host check.
+
+Rejected
+: See decision 2026-12-23-walleye-modem-run-stops-on-an-empty-tray.
+
+About
+: modem-calls

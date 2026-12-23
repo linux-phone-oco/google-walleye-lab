@@ -1206,7 +1206,7 @@ bootchain = "~/lab-material/walleye/bootchain-2026-11-19"   # the stored boot ch
 by_name = "/dev/block/by-name"                              # the phone's partition names on Android
 luns = 6                                                    # the card's disks (sda to sdf): the partition table of each is hashed before and after
 
-# The rehearsal of the modem boot (procedures/rehearse-modem-boot-on-the-pixel-2.rs): every step but the boot, the push and the read; nothing booted. The keys are the boot's.
+# The rehearsal of the modem boot (procedures/rehearse-modem-boot-on-the-pixel-2.rs): every step but the SIM tray's read, the boot, the push and the read; nothing booted. The keys are the boot's.
 [procedures.rehearse-modem-boot-on-the-pixel-2]
 image = "modem-defconfig"
 firmware = "images-modem/modem-firmware.tar"
