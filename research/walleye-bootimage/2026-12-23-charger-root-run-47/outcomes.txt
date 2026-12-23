@@ -1,0 +1,13 @@
+Run 47 (walleye-keeper, 2026-12-23 09:19:01-09:22:37 +01:00): osfact 0.48.0 install now --plan ~/Projects/walleye-build/proven-4-lease/pack-charger-kept/install.toml
+(sha256 e239d309, hashed before the run; boot.img 9cc8c10a, root.tar.gz 1ef88a63 checked on the device, rootfs.img 50fa1f0a), from RAM, the root pushed, UFS on and read only, nothing flashed. rc=0.
+Item walleye-charger-online-on-the-proven-root under go 1 (walleye coordinator, 2026-12-23): used by run 47.
+Measured conditions before: walleye adb device on slot b, battery 100; surya idle in fastboot (18d1:d00d, fcbd04b4, port 3-2), before and after.
+Outcomes as the go wrote them: (a) charger-online passes; (b) fails, no pmi8998-charger; (c) supply present, online 0 with the cable in; (d) report not read; (e) lease lapses or falls back before the read; (f) no boot or no way back.
+Outcome: (a). The root's own lpoco-health report (latest.jsonl, read over ssh at 194.6 s of the run, the report's run 19700101-000231):
+  charger-online battery pass "pmi8998-charger: type USB, online 1 (a cable is in)"
+  piece-file:/usr/lib/lpoco-health/device/base/charger-online.sh pass (7bd59c24)
+  UNHEALTHY: 10 failing of 42 (root-has-room, wifi-interface, bt-controller, vibrator, nfc-device, usb-role, image-sensor x2, motion-and-light, proximity-reads) - none a proven part; composed-base, kernel-from-proven-list, ufs-sustained-read pass.
+The report came on the fourth try of the check (three tries waited 40 s each with no latest.jsonl yet); the lease was written 6 times.
+Way back: sysrq b over ssh at 194.6 s, adb device again; Android slot _b, boot reason reboot, boot completed, battery 100.
+Not known yet: the slot flags after - Android's bootctl answered "Failed to get bootctl module" three times after the boot (before-android.txt holds the read before; after-android-flags.txt the refusals). The plan has no slot step and no fastboot call but getvar product and boot.
+Only one cable state was seen (the cable is the link): online 0 with no cable is not known yet.

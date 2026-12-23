@@ -1,0 +1,9 @@
+_b
+0
+slot 0 bootable rc=70
+0
+slot 0 successful rc=70
+1
+slot 1 bootable rc=0
+1
+slot 1 successful rc=0
