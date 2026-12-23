@@ -1,0 +1,561 @@
+== echo auto > /sys/kernel/debug/dri/0/crtc-0/crc/control
+
+== cat /proc/uptime; for e in 0; do cat /sys/kernel/debug/dri/0/encoder-$e/status 2>&1; done
+12.95 97.63
+intf:1  wb:-1  vsync:     163     underrun:       0    frame_done_cnt:0mode: INTF_MODE_CMD
+== (cat /sys/kernel/debug/dri/0/crtc-0/crc/data 2>&1 & p=$!; sleep 5; kill $p 2>/dev/null) | tr -d '\000'
+0x0000016f 0xea931f84
+0x00000170 0xea931f84
+0x00000171 0xea931f84
+0x00000172 0xea931f84
+0x00000173 0xea931f84
+0x00000174 0xea931f84
+0x00000175 0xea931f84
+0x00000176 0xea931f84
+0x00000177 0xea931f84
+0x00000178 0xea931f84
+0x00000179 0xea931f84
+0x0000017a 0xea931f84
+0x0000017b 0xea931f84
+0x0000017c 0xea931f84
+0x0000017d 0xea931f84
+0x0000017e 0xea931f84
+0x0000017f 0xea931f84
+0x00000180 0xea931f84
+0x00000181 0xea931f84
+0x00000182 0xea931f84
+0x00000183 0xea931f84
+0x00000184 0xea931f84
+0x00000185 0xea931f84
+0x00000186 0xea931f84
+0x00000187 0xea931f84
+0x00000188 0xea931f84
+0x00000189 0xea931f84
+0x0000018a 0xea931f84
+0x0000018b 0xea931f84
+0x0000018c 0xea931f84
+0x0000018d 0xea931f84
+0x0000018e 0xea931f84
+0x0000018f 0xea931f84
+0x00000190 0xea931f84
+0x00000191 0xea931f84
+0x00000192 0xea931f84
+0x00000193 0xea931f84
+0x00000194 0xea931f84
+0x00000195 0xea931f84
+0x00000196 0xea931f84
+0x00000197 0xea931f84
+0x00000198 0xea931f84
+0x00000199 0xea931f84
+0x0000019a 0xea931f84
+0x0000019b 0xea931f84
+0x0000019c 0xea931f84
+0x0000019d 0xea931f84
+0x0000019e 0xea931f84
+0x0000019f 0xea931f84
+0x000001a0 0xea931f84
+0x000001a1 0xea931f84
+0x000001a2 0xea931f84
+0x000001a3 0xea931f84
+0x000001a4 0xea931f84
+0x000001a5 0xea931f84
+0x000001a6 0xea931f84
+0x000001a7 0xea931f84
+0x000001a8 0xea931f84
+0x000001a9 0xea931f84
+0x000001aa 0xea931f84
+0x000001ab 0xea931f84
+0x000001ac 0xea931f84
+0x000001ad 0xea931f84
+0x000001ae 0xea931f84
+0x000001af 0xea931f84
+0x000001b0 0xea931f84
+0x000001b1 0xea931f84
+0x000001b2 0xea931f84
+0x000001b3 0xea931f84
+0x000001b4 0xea931f84
+0x000001b5 0xea931f84
+0x000001b6 0xea931f84
+0x000001b7 0xea931f84
+0x000001b8 0xea931f84
+0x000001b9 0xea931f84
+0x000001ba 0xea931f84
+0x000001bb 0xea931f84
+0x000001bc 0xea931f84
+0x000001bd 0xea931f84
+0x000001be 0xea931f84
+0x000001bf 0xea931f84
+0x000001c0 0xea931f84
+0x000001c1 0xea931f84
+0x000001c2 0xea931f84
+0x000001c3 0xea931f84
+0x000001c4 0xea931f84
+0x000001c5 0xea931f84
+0x000001c6 0xea931f84
+0x000001c7 0xea931f84
+0x000001c8 0xea931f84
+0x000001c9 0xea931f84
+0x000001ca 0xea931f84
+0x000001cb 0xea931f84
+0x000001cc 0xea931f84
+0x000001cd 0xea931f84
+0x000001ce 0xea931f84
+== cat /proc/uptime; for e in 0; do cat /sys/kernel/debug/dri/0/encoder-$e/status 2>&1; done
+18.00 138.07
+intf:1  wb:-1  vsync:     462     underrun:       0    frame_done_cnt:0mode: INTF_MODE_CMD
+== mount -t debugfs none /sys/kernel/debug 2>/dev/null; for s in /sys/kernel/debug/dri/*/state; do echo "== $s"; cat "$s" 2>&1; done
+== /sys/kernel/debug/dri/0/state
+plane[37]: plane-0
+        crtc=crtc-0
+        fb=86
+                allocated by = [fbcon]
+                refcount=2
+                format=XR24 little-endian (0x34325258)
+                modifier=0x0
+                size=1080x1920
+                layers:
+                        size[0]=1080x1920
+                        pitch[0]=4352
+                        offset[0]=0
+                        obj[0]:
+                                name=0
+                                refcount=4
+                                start=00100001
+                                size=8355840
+                                imported=no
+        crtc-pos=1080x1920+0+0
+        src-pos=1080.000000x1920.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=1
+        sspp[0]=sspp_8
+        multirect_mode[0]=none
+        multirect_index[0]=solo
+        src[0]=1080x1920+0+0
+        dst[0]=1080x1920+0+0
+plane[43]: plane-1
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[49]: plane-2
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[55]: plane-3
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[61]: plane-4
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[67]: plane-5
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[73]: plane-6
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[79]: plane-7
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+crtc[85]: crtc-0
+        enable=1
+        active=1
+        self_refresh_active=0
+        planes_changed=1
+        mode_changed=0
+        active_changed=0
+        connectors_changed=0
+        color_mgmt_changed=0
+        plane_mask=1
+        connector_mask=1
+        encoder_mask=1
+        mode: "1080x1920": 60 138944 1080 1098 1108 1190 1920 1928 1930 1946 0x48 0x0
+        background_color=ffff000000000000
+        lm[0]=0
+        ctl[0]=1
+connector[36]: DSI-1
+        crtc=crtc-0
+        self_refresh_aware=0
+        interlace_allowed=0
+        ycbcr_420_allowed=0
+        max_requested_bpc=0
+        colorspace=Default
+resource mapping:
+        pingpong=85 # # # - - - - - - - - - 
+        mixer=85 # # - - # - - 
+        ctl=# 85 # # # - - - 
+        dspp=# # - - - - - - 
+        dsc=# # - - - - - - 
+        cdm=# 
+        sspp=# # # # - - - - 85 # # # - - - - 
+        cwb=- - - - 
+== /sys/kernel/debug/dri/128/state
+plane[37]: plane-0
+        crtc=crtc-0
+        fb=86
+                allocated by = [fbcon]
+                refcount=2
+                format=XR24 little-endian (0x34325258)
+                modifier=0x0
+                size=1080x1920
+                layers:
+                        size[0]=1080x1920
+                        pitch[0]=4352
+                        offset[0]=0
+                        obj[0]:
+                                name=0
+                                refcount=4
+                                start=00100001
+                                size=8355840
+                                imported=no
+        crtc-pos=1080x1920+0+0
+        src-pos=1080.000000x1920.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=1
+        sspp[0]=sspp_8
+        multirect_mode[0]=none
+        multirect_index[0]=solo
+        src[0]=1080x1920+0+0
+        dst[0]=1080x1920+0+0
+plane[43]: plane-1
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[49]: plane-2
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[55]: plane-3
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[61]: plane-4
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[67]: plane-5
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[73]: plane-6
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[79]: plane-7
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+crtc[85]: crtc-0
+        enable=1
+        active=1
+        self_refresh_active=0
+        planes_changed=1
+        mode_changed=0
+        active_changed=0
+        connectors_changed=0
+        color_mgmt_changed=0
+        plane_mask=1
+        connector_mask=1
+        encoder_mask=1
+        mode: "1080x1920": 60 138944 1080 1098 1108 1190 1920 1928 1930 1946 0x48 0x0
+        background_color=ffff000000000000
+        lm[0]=0
+        ctl[0]=1
+connector[36]: DSI-1
+        crtc=crtc-0
+        self_refresh_aware=0
+        interlace_allowed=0
+        ycbcr_420_allowed=0
+        max_requested_bpc=0
+        colorspace=Default
+resource mapping:
+        pingpong=85 # # # - - - - - - - - - 
+        mixer=85 # # - - # - - 
+        ctl=# 85 # # # - - - 
+        dspp=# # - - - - - - 
+        dsc=# # - - - - - - 
+        cdm=# 
+        sspp=# # # # - - - - 85 # # # - - - - 
+        cwb=- - - - 
+== /sys/kernel/debug/dri/c901000.display-controller/state
+plane[37]: plane-0
+        crtc=crtc-0
+        fb=86
+                allocated by = [fbcon]
+                refcount=2
+                format=XR24 little-endian (0x34325258)
+                modifier=0x0
+                size=1080x1920
+                layers:
+                        size[0]=1080x1920
+                        pitch[0]=4352
+                        offset[0]=0
+                        obj[0]:
+                                name=0
+                                refcount=4
+                                start=00100001
+                                size=8355840
+                                imported=no
+        crtc-pos=1080x1920+0+0
+        src-pos=1080.000000x1920.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=1
+        sspp[0]=sspp_8
+        multirect_mode[0]=none
+        multirect_index[0]=solo
+        src[0]=1080x1920+0+0
+        dst[0]=1080x1920+0+0
+plane[43]: plane-1
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[49]: plane-2
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[55]: plane-3
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[61]: plane-4
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[67]: plane-5
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[73]: plane-6
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+plane[79]: plane-7
+        crtc=(null)
+        fb=0
+        crtc-pos=0x0+0+0
+        src-pos=0.000000x0.000000+0.000000+0.000000
+        rotation=1
+        normalized-zpos=0
+        color-encoding=ITU-R BT.601 YCbCr
+        color-range=YCbCr limited range
+        color_mgmt_changed=0
+        color-pipeline=0
+        stage=0
+crtc[85]: crtc-0
+        enable=1
+        active=1
+        self_refresh_active=0
+        planes_changed=1
+        mode_changed=0
+        active_changed=0
+        connectors_changed=0
+        color_mgmt_changed=0
+        plane_mask=1
+        connector_mask=1
+        encoder_mask=1
+        mode: "1080x1920": 60 138944 1080 1098 1108 1190 1920 1928 1930 1946 0x48 0x0
+        background_color=ffff000000000000
+        lm[0]=0
+        ctl[0]=1
+connector[36]: DSI-1
+        crtc=crtc-0
+        self_refresh_aware=0
+        interlace_allowed=0
+        ycbcr_420_allowed=0
+        max_requested_bpc=0
+        colorspace=Default
+resource mapping:
+        pingpong=85 # # # - - - - - - - - - 
+        mixer=85 # # - - # - - 
+        ctl=# 85 # # # - - - 
+        dspp=# # - - - - - - 
+        dsc=# # - - - - - - 
+        cdm=# 
+        sspp=# # # # - - - - 85 # # # - - - - 
+        cwb=- - - - 
+== dd if=/dev/fb0 bs=4352 count=1920 2>/dev/null | sha256sum
+d1a476428efe5d38f99a72fb9f95387ac1e8c8c89ab00dd17552121ad9dd5225  -
+== cat /sys/class/graphics/fb0/blank 2>&1
+4
+== dmesg | grep -E 'dsi_err_worker|dpu error|underrun|kickoff timeout|frame done|power mode'
+
+== cat /sys/kernel/debug/dri/0/DSI-*/panel/power_mode 2>&1
+panel=prepared rc=0 power_mode=0x9c
