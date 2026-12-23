@@ -9,7 +9,7 @@ contract! {
         ty: Type::String,
         arg: Some(Arg { value_name: "DTB", ..Arg::long("base") }),
         env: Some(Env::new("WALLEYE_DTB_CROSSOVER_BASE")),
-        summary: "The dtb the group is laid over (built with symbols: dtc -@).",
+        summary: "The dtb the dtsi is laid over (built with symbols: dtc -@).",
         ..Input::EMPTY
     };
 
@@ -18,7 +18,7 @@ contract! {
         ty: Type::String,
         arg: Some(Arg { value_name: "DTSI", ..Arg::long("group") }),
         env: Some(Env::new("WALLEYE_DTB_CROSSOVER_GROUP")),
-        summary: "The group's dtsi: the nodes and properties of the known-good dtb, named by the base's labels.",
+        summary: "The dtsi to lay over it: its nodes and properties, named by the base's labels.",
         ..Input::EMPTY
     };
 
@@ -61,7 +61,7 @@ contract! {
 /// The usage `--help` prints, read from the declaration above.
 pub fn usage() -> String {
     let mut out = String::from(
-        "Usage: walleye-dtb-crossover --base DTB --group DTSI --out DTB [--include-dir DIR] [--dtc PROGRAM]\n\nDecompile the base dtb, append one group's dtsi, compile again with symbols: the base with that group of the known-good dtb's differences laid over it.\n\nArguments:\n",
+        "Usage: walleye-dtb-crossover --base DTB --group DTSI --out DTB [--include-dir DIR] [--dtc PROGRAM]\n\nDecompile the base dtb, append the dtsi, compile again with symbols: the base with the dtsi laid over it.\n\nArguments:\n",
     );
     for r in &Contract::records() {
         let sig = r.usage();

@@ -453,8 +453,8 @@ mod tests {
         assert_eq!(choice::optional_from_env(&env(None)), Ok(None));
         assert_eq!(choice::optional_from_env(&env(Some("  "))), Ok(None));
         assert_eq!(
-            choice::optional_from_env(&env(Some(" display-panel-series-drmdebug\n"))),
-            Ok(Some("display-panel-series-drmdebug".into()))
+            choice::optional_from_env(&env(Some(" b-r5-smmu-id\n"))),
+            Ok(Some("b-r5-smmu-id".into()))
         );
         let typo: BTreeMap<String, String> =
             [("WALLEYE_BOOT_IMG".to_string(), "board".to_string())].into();
@@ -469,7 +469,7 @@ mod tests {
                 .unwrap();
         the_name_is_a_declared_test_image("board", &toml).unwrap();
         the_name_is_a_declared_test_image("board-gpio", &toml).unwrap();
-        the_name_is_a_declared_test_image("display-panel-series-drmdebug", &toml).unwrap();
+        the_name_is_a_declared_test_image("b-r5-smmu-id", &toml).unwrap();
         let e = the_name_is_a_declared_test_image("walleye-reboot", &toml).unwrap_err();
         assert!(e.contains("not a test image") && e.contains("board"), "{e}");
         assert!(the_name_is_a_declared_test_image("bord", &toml).is_err());

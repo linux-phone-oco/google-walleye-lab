@@ -371,7 +371,7 @@ sha256 = "8d00ca7e86378418c2f9ac5beff37a927f3571504d95ecab0e436707d9420fe7"
 
 # The kernels the attended procedures' boot_once and back_to_known_good name. Walleye boots only by fastboot boot and nothing is written to it: "kept" names the image the way back returns to, not a kernel stored on the phone.
 [kernels]
-test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "b2","b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "display-panel-series-dyndbg", "display-panel-series-drmdebug", "display-panel-series-xdtb", "display-panel-series-xg1", "display-panel-series-xg2", "display-panel-series-xg3", "display-panel-series-xg4", "display-panel-series-xg5", "display-panel-series-xr1", "display-panel-series-xr2", "display-panel-series-xr3", "display-panel-series-xr4", "display-panel-series-xr5", "display-panel-series-xr6", "display-panel-series-xstub", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
+test = ["z21", "board", "board-gpio", "nfc", "nfc-defconfig", "touch-defconfig", "touch-composed", "proven-1", "proven-2", "proven-3", "modem-defconfig", "modem-radio", "b2","b-d5", "b-d15", "b-d25", "b-d35", "b-d50", "b-s5", "b-r5", "b-r5-smmu", "b-r5-smmu-id", "display-panel-series", "display-panel-series-defconfig", "upstream-tries", "upstream-tries-noclkignore", "osfact-display-nfc", "b-r2", "b-rp2", "b-q5", "wdt1-a", "wdt1-b", "pon-read"]   # b-*: the delay bisect's images (its image_prefix)
 boot = "fastboot"                   # a test image is booted from memory (its [images.NAME]), nothing written: boot_once and phone_ready read this
 kept = "z21"
 # How the phone comes back to Android after a try (lpoco-attended 0.46.3 runs each line in this folder, as argv, in order, then waits for `back_on` to answer; a test image has no systemd, so the library's `systemctl reboot` does not fit):
@@ -821,7 +821,7 @@ sha256 = "f43d8bd5309fee6040aacfb011eb438e9c1e4c548831628a46d39685b857fd3b"
 
 # The display image since 2026-11-30 (item walleye-vendor-overlay-targets-stubbed; decision 2026-11-30-walleye-vendor-overlay-targets-resolve-to-stubs; research walleye-display-panel-series-xstub-binds):
 # the image above with its dtb's symbol mdss_dsi0 naming an empty stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi), so the bootloader's merge of the phone's dtbo entry 3 no longer pours its supplies and pinctrl into the real DSI host.
-# Its bytes are display-panel-series-xstub's (3abf8a3c: only that dtb differs) and the host check tests/host/dtb-overlay-targets-stubbed.sh passes it. The image before it (f43d8bd5, runs 1 to 7) is [images.display-panel-series-unstubbed]; its file is kept beside this one.
+# Its bytes are the ones that bound the DSI host (3abf8a3c: only that dtb differs; research walleye-display-panel-series-xstub-binds) and the host check tests/host/dtb-overlay-targets-stubbed.sh passes it. The image before it (f43d8bd5, runs 1 to 7) is [images.display-panel-series-unstubbed]; its file is kept beside this one.
 [images.display-panel-series]
 path = "images-display-panel-series/boot-display-panel-series.img"
 kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
@@ -873,176 +873,6 @@ sha256 = "6fbeaca98e78283a8ba93e477ec4dc2dbc17b8ab4c320c14581d6f3f4823025a"
 [images.upstream-tries-noclkignore.recipe]
 control = "upstream-tries"
 cmdline = "ignore_loglevel panic=5 androidboot.hardware=walleye androidboot.console=ttyMSM0 androidboot.dtbo_idx=3"   # upstream-tries' without clk_ignore_unused
-
-# The same image with a command line that reads why c994000.dsi defers (item walleye-display-dsi-defer-dyndbg-image; decision 2026-11-30-walleye-msm-silent-read-by-dtb-diff-first, step two): the control's kernel, dtb and ramdisk, and a command line that adds
-# log_buf_len=1M and dyndbg for the msm DSI files (dsi*.c by basename), the regulator core ('*regulator/core.c': a query matches the whole path or the basename) and the driver core's dd.c (probe deferral). To stay within the 160-byte header budget
-# (tools/walleye-cmdline-budget) it leaves out ignore_loglevel (pr_debug lines go to the log buffer whatever the console level, and the run reads dmesg over the gadget) and androidboot.console (Android's init reads it; stage 2's fix left it out too).
-# NEVER BOOTED: NOT KNOWN YET (one keeper run of procedures.display-smmu-on-on-the-pixel-2 with WALLEYE_BOOT_IMAGE=display-panel-series-dyndbg).
-[images.display-panel-series-dyndbg]
-path = "images-display-panel-series/boot-display-panel-series-dyndbg.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "3a0c8b9f544ae80dd4c09e77acd9927c4c30a8b3f90e4c70b1ee0c3037864f07"
-
-[images.display-panel-series-dyndbg.recipe]
-control = "display-panel-series-unstubbed"   # booted in run 4 on this dtb: its bytes stay as they ran (the check tests/host/dtb-overlay-targets-stubbed.exempt names it)
-cmdline = 'clk_ignore_unused panic=5 androidboot.hardware=walleye androidboot.dtbo_idx=3 log_buf_len=1M dyndbg="file dsi*.c +p;file *regulator/core.c +p;file dd.c +p"'
-
-# The same control with drm.debug=0x2 in place of the dyndbg words (item walleye-display-dsi-defer-drm-debug-image; research walleye-display-panel-series-run-4-dyndbg-dsi-defer-silent): run 4 booted the dyndbg image and c994000.dsi
-# deferred at 6.2 s with no dsi*.c, regulator or dd.c line, because msm's DBG() is DRM_DEBUG_DRIVER, which only drm.debug turns on. 0x2 is that category. log_buf_len=1M stays (the debug lines are many); the kernel, dtb and ramdisk are the control's.
-# Run it by its key: WALLEYE_BOOT_IMAGE=display-panel-series-drmdebug procedures/display-smmu-on-on-the-pixel-2.rs (the procedure's own image stays display-panel-series). NEVER BOOTED: NOT KNOWN YET.
-[images.display-panel-series-drmdebug]
-path = "images-display-panel-series/boot-display-panel-series-drmdebug.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "fe3e35ba95f2c47a0b6fe708d2680737d3eaf4e0df24bf92e997a23fa4c2a20d"   # since 2026-11-30 on the stubbed dtb (never booted: before it ba3e0afe)
-
-[images.display-panel-series-drmdebug.recipe]
-control = "display-panel-series"
-cmdline = 'clk_ignore_unused panic=5 androidboot.hardware=walleye androidboot.dtbo_idx=3 log_buf_len=1M drm.debug=0x2'
-
-# The crossover image (item walleye-display-dsi-crossover-image; decision 2026-11-30-walleye-dsi-defer-halved-by-crossover): the panel series' kernel and ramdisk (tag v7.3/3) with the dtb of B-r5-smmu-id (c6d840a7), the known-good pair's.
-# Everything else is the control's (header words, command line). c994000.dsi bound: the cause is in the dtb; still deferred: it is in the kernel or its modules. Run it by its key:
-# WALLEYE_BOOT_IMAGE=display-panel-series-xdtb procedures/display-smmu-on-on-the-pixel-2.rs. NEVER BOOTED: NOT KNOWN YET.
-[images.display-panel-series-xdtb]
-path = "images-display-panel-series/boot-display-panel-series-xdtb.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "05aeb536a95f0e13ce643b243658b2c342a9c13375cc5797affdd8e22de3ce50"
-
-[images.display-panel-series-xdtb.recipe]
-control = "display-panel-series"
-dtb = "c6d840a79fb0c0c2e77ce939de5d503f71274d1e9e0add7fcc566ab35696a87e"      # B-r5-smmu-id's dtb (its control B-r5-smmu's: ramoops as stock Android lays it)
-
-# The crossover bisect images (item walleye-display-dsi-crossover-bisect-images; decision 2026-11-30-walleye-dsi-defer-halved-by-crossover; research walleye-display-dsi-whole-tree-dtb-diff): run 6 showed the cause of the c994000.dsi defer is in the dtb (xdtb bound it),
-# and five groups of the dtbs' differences are left (that research). Each image is the panel series' kernel, ramdisk, header and command line (the control display-panel-series, tag v7.3/3) with the panel series' dtb plus ONE group of the known-good dtb's differences,
-# made by tools/walleye-dtb-crossover from build/dtb-crossover/gN-*.dtsi (tests/host/dtb-crossover.sh proves each group removes only its own differences of the captured diff and adds none). Run each by its key, one keeper run after another:
-# WALLEYE_BOOT_IMAGE=display-panel-series-xgN procedures/display-smmu-on-on-the-pixel-2.rs. The first that binds c994000.dsi (panel-samsung-s6e3fa5 bound to c994000.dsi.0) names the group; one halving of that group names the node. NEVER BOOTED: NOT KNOWN YET.
-# Group 1: the panel's pinctrl sleep state (mdss-dsi-suspend-state, mdss-te-state) and the states' names.
-[images.display-panel-series-xg1]
-path = "images-display-panel-series/boot-display-panel-series-xg1.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "1dfb17ec200e3988d36d27ee825842543cd115bd89eeaea538bcad36df00920a"
-
-[images.display-panel-series-xg1.recipe]
-control = "display-panel-series"
-dtb = "3fab8de8f5a18ccec13d197e40535d5b3de80b18edf00939d0ec0db0a9986a21"      # the panel series' dtb with group 1 (build/dtb-crossover/g1-panel-sleep-pinctrl.dtsi)
-
-# Group 2: the rpm regulator constraints: allow-set-load on l14 and l22, the rails l6 (1.8 V) and l28 (3.0 V) with their voltages.
-[images.display-panel-series-xg2]
-path = "images-display-panel-series/boot-display-panel-series-xg2.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "76c60f8830c67600dd0c95f1594ccf9d9b3ab563fc3ec7bc3ab879d179b638c6"
-
-[images.display-panel-series-xg2.recipe]
-control = "display-panel-series"
-dtb = "8a08c8c2e2b26018011d59ea4cf3913b44017d0d6bbee706d216e025ddb08fd3"      # the panel series' dtb with group 2 (build/dtb-crossover/g2-rpm-regulator-constraints.dtsi)
-
-# Group 3: the touchscreen on qup@c179000 with its touch-power regulator and pins, the pm8998 watchdog, the pmi8998 fuel gauge. It carries the rails l6 and l28 its supplies need (group 2's nodes with their voltages), so an image that binds with this
-# group and not with group 2 says the nodes, not the voltages.
-[images.display-panel-series-xg3]
-path = "images-display-panel-series/boot-display-panel-series-xg3.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "18e4e8592afa1ba61cfe3d564819db138ddb03e6df81d9ea1780d4f053cba7ff"
-
-[images.display-panel-series-xg3.recipe]
-control = "display-panel-series"
-dtb = "9cff252b4be1cfb0aa62a60b6bcd4e2bef3fb752d85f9185363e176dcfe27139"      # the panel series' dtb with group 3 (build/dtb-crossover/g3-touch-wdt-fuel-gauge.dtsi)
-
-# Group 4: the stock Android reserved-memory layout (venus 94400000, mba 94900000, slpi 94b00000, ipa firmware and gsi, gpu, wlan msa) in place of mainline's, the consumers pointing at it.
-[images.display-panel-series-xg4]
-path = "images-display-panel-series/boot-display-panel-series-xg4.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "7ea74b4351bb3838b9d90af6a99beba9e9849159dcdc38448286596b7c3f59d6"
-
-[images.display-panel-series-xg4.recipe]
-control = "display-panel-series"
-dtb = "8ec9ffe67b7d3dce634cdc9cc42ac6a75509e5a338c6124b6af9634c863a2a14"      # the panel series' dtb with group 4 (build/dtb-crossover/g4-reserved-memory-layout.dtsi)
-
-# Group 5: the root compatible with "google,wahoo".
-[images.display-panel-series-xg5]
-path = "images-display-panel-series/boot-display-panel-series-xg5.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "c0fc9a23983f23c941777aed07929f5b8f50582f81b5af46672a61caf8ef1ce2"
-
-[images.display-panel-series-xg5.recipe]
-control = "display-panel-series"
-dtb = "d02f8ef51e3b93c14bd9d5b026ad468f28f80899c8400c1c839dbcfd5bd023c6"      # the panel series' dtb with group 5 (build/dtb-crossover/g5-wahoo-compatible.dtsi)
-
-# The reverse bisect images (item walleye-display-dsi-reverse-bisect-images; decision 2026-11-30-walleye-dsi-defer-halved-by-crossover; research walleye-display-dsi-reverse-bisect-images-built): run 7 left all five forward images (xg1..xg5) deferred while xdtb binds,
-# so the cause is a combination or outside the five groups. Each xrN is the panel series' kernel, ramdisk, header and command line (the control display-panel-series, tag v7.3/3) with the KNOWN-GOOD dtb (xdtb's, c6d840a7) minus ONE group:
-# the group taken back to the panel series' value (build/dtb-crossover/rN-*.dtsi laid by tools/walleye-dtb-crossover; tests/host/dtb-crossover-reverse.sh proves each changes only its own differences of the captured diff). Run each by its key, one keeper run after another:
-# WALLEYE_BOOT_IMAGE=display-panel-series-xrN procedures/display-smmu-on-on-the-pixel-2.rs. The one that LOSES c994000.dsi's bind (panel-samsung-s6e3fa5 not bound to c994000.dsi.0) names a necessary piece. NEVER BOOTED: NOT KNOWN YET.
-# xstub is the one image the groups cannot make: see its comment. Boot xstub FIRST: if it binds, the cause is the symbol and the six xrN are not needed.
-
-# Group 1: the panel's pinctrl as the panel series has it: no sleep state, the states named panel-active-state / panel-te-state.
-[images.display-panel-series-xr1]
-path = "images-display-panel-series/boot-display-panel-series-xr1.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "b1d7fdbdd277e23dc97909452b203c85e86f388e7aef300de73882f4d9212886"
-
-[images.display-panel-series-xr1.recipe]
-control = "display-panel-series"
-dtb = "e33012699e9e8342b4a18790f531c0b4c56d5a93ca536bf1c12f4c53f1b12bfe"      # the known-good dtb minus group 1 (build/dtb-crossover/r1-panel-sleep-pinctrl.dtsi)
-
-# Group 2: the rpm regulators as the panel series has them: no allow-set-load on l14 and l22, no voltages on the rails l6 and l28.
-[images.display-panel-series-xr2]
-path = "images-display-panel-series/boot-display-panel-series-xr2.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "b3ae3becf28795843433b3636af52f85a1d1011ae5568d5638669be831da1a01"
-
-[images.display-panel-series-xr2.recipe]
-control = "display-panel-series"
-dtb = "89ecaab6999bf170e8f67d2c05870a76526307d01ef6a53b16c4b73acec35880"      # the known-good dtb minus group 2 (build/dtb-crossover/r2-rpm-regulator-constraints.dtsi)
-
-# Group 3: without the touchscreen, its touch-power regulator and pins, the pm8998 watchdog and the pmi8998 fuel gauge (the rails keep their voltages).
-[images.display-panel-series-xr3]
-path = "images-display-panel-series/boot-display-panel-series-xr3.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "d48dfe51283cefee06ef2dd0771c2333a48f8d510c4cb91d3b43f8dcdc516d29"
-
-[images.display-panel-series-xr3.recipe]
-control = "display-panel-series"
-dtb = "6d83ca2e83079ecdcc8a67bd6e8bba044b8581fc2713afcd4717ea8f766d153c"      # the known-good dtb minus group 3 (build/dtb-crossover/r3-touch-wdt-fuel-gauge.dtsi)
-
-# Group 4: mainline's reserved-memory layout of the panel series (mba 94500000, venus 94700000, slpi 94c00000, ipa_gpu 95b00000), no wifi memory-region.
-[images.display-panel-series-xr4]
-path = "images-display-panel-series/boot-display-panel-series-xr4.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "231f15307444d13d59512551fc5a8c1427c60afef64592caa04ea9e6963bbdc5"
-
-[images.display-panel-series-xr4.recipe]
-control = "display-panel-series"
-dtb = "2414098764f2ad32ee6ab414ab185cc052b059393bddbae5e93e9e91f8db8e21"      # the known-good dtb minus group 4 (build/dtb-crossover/r4-reserved-memory-layout.dtsi)
-
-# Group 5: the root compatible without "google,wahoo".
-[images.display-panel-series-xr5]
-path = "images-display-panel-series/boot-display-panel-series-xr5.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "5db7565dee3c4b093f687875a6c1d8f8da33b5ec2967a9e7964adb61a6c8aec8"
-
-[images.display-panel-series-xr5.recipe]
-control = "display-panel-series"
-dtb = "3706b3365bf2ff65f9a2815a8b54ed7442be146bd8f79098d56b6dde12f67ef1"      # the known-good dtb minus group 5 (build/dtb-crossover/r5-wahoo-compatible.dtsi)
-
-# Group 6: the fuel gauge without its power-supplies cell (the mmcc clocks list is equal by meaning, nothing to set).
-[images.display-panel-series-xr6]
-path = "images-display-panel-series/boot-display-panel-series-xr6.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "79a787d48188a4f1695cd9f4153c1e2931017ce1fe4a608376f5711613a83923"
-
-[images.display-panel-series-xr6.recipe]
-control = "display-panel-series"
-dtb = "8d421bfce95e80bac60c7edebbeec3bf1246617b3b0dbd51e9ebc3dcd669a864"      # the known-good dtb minus group 6 (build/dtb-crossover/r6-fuel-gauge-supplies.dtsi)
-
-# xstub: the panel series' dtb whose symbol mdss_dsi0 names an empty stub, as the known-good dtb has it (build/dtb-crossover/s1-dsi-symbol-stub.dtsi; research walleye-display-dsi-reverse-bisect-images-built, "Found beyond the groups"):
-# the phone's own dtbo entry 3 targets mdss_dsi0, and merged onto the panel series' dtb it puts pinctrl-0 (on stubs), lab-supply, ibb-supply, vci-supply, wqhd-vddio-supply and the platform gpios into the real dsi@c994000; merged onto the known-good dtb it leaves the node alone.
-# Nothing else differs from the panel series. NEVER BOOTED: NOT KNOWN YET (one keeper run of procedures.display-smmu-on-on-the-pixel-2 with WALLEYE_BOOT_IMAGE=display-panel-series-xstub).
-[images.display-panel-series-xstub]
-path = "images-display-panel-series/boot-display-panel-series-xstub.img"
-kernel_tag = "int/walleye/ufs-off-panel-series/v7.3/3"
-sha256 = "3abf8a3c3d02e4ebb7c247988b8dad1f742859602c92f565a610a7919c1ad801"
-
-[images.display-panel-series-xstub.recipe]
-control = "display-panel-series"
-dtb = "fb5ed14e49b2a7e85ac984a84c1d1c2a52162181f3be85463d5377f7cf2a0869"      # the panel series' dtb with mdss_dsi0 naming a stub (build/dtb-crossover/s1-dsi-symbol-stub.dtsi)
 
 # The osfact display-and-NFC image (item walleye-osfact-image-display-and-nfc; decision 2026-11-28-walleye-osfact-parts-join-in-one-build-and-run): one boot.img from `osfact pack now` (parts in ~/Projects/walleye-build/osfact-display-nfc, SHA256SUMS there), built twice equal.
 # Kernel: the tag int/walleye/display-smmu-id/v7.3/1 (the identity-client line) built by build/build-display-late.sh (retired 2026-11-30, in git history) of lab commit e121ca26 with build/walleye-nfc.config (retired 2026-12-01, in git history) added (EXTRA_CONFIG): its .config differs from the identity image's only in RFKILL, NFC, NFC_NCI,

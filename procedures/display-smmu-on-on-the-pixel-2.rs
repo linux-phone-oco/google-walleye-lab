@@ -7,7 +7,7 @@
 //! then the way back to Android, and the previous boot's console read from its pstore (kept as pstore-console.txt, judged: does it hold our kernel's lines?). NO person step: the glass is not looked at. The readings are kept in ~/lab-material/walleye/display-smmu-on-DAY/.
 //! A failed step or a panic ends with the way back to Android (the phone_ready group's own), then the console read from the pstore (the owed group's); a signal runs the owed way backs too.
 //!   procedures/display-smmu-on-on-the-pixel-2.rs [--dry-run] [--log FILE]   (its values: device.toml, keys listed in procedures/steps/src/settings.rs)
-//!   WALLEYE_BOOT_IMAGE=NAME procedures/display-smmu-on-on-the-pixel-2.rs   (a variant of the declared image, e.g. display-panel-series-drmdebug: no hand edit of device.toml)
+//!   WALLEYE_BOOT_IMAGE=NAME procedures/display-smmu-on-on-the-pixel-2.rs   (a variant of the declared image, e.g. b-r5-smmu-id: no hand edit of device.toml)
 //!
 //! ```cargo
 //! [dependencies]

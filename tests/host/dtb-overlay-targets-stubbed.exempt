@@ -8,9 +8,3 @@ nfc shipped image of an older kernel, before the decision; its dtb names the rea
 wdt1-a watchdog try, before the decision; its dtb names the real DSI host (not known yet)
 wdt1-b watchdog try, before the decision; its dtb names the real DSI host (not known yet)
 pon-read PON read try, before the decision; its dtb names the real DSI host (not known yet)
-display-panel-series-dyndbg booted in run 4 on the unstubbed dtb: its bytes stay as they ran (device.toml: control display-panel-series-unstubbed)
-display-panel-series-xg1 crossover group over the unstubbed panel-series dtb; the bisect it belongs to is closed (the reverse six and the groups are not booted after the symbol image binds); not rebuilt
-display-panel-series-xg2 as xg1
-display-panel-series-xg3 as xg1
-display-panel-series-xg4 as xg1
-display-panel-series-xg5 as xg1

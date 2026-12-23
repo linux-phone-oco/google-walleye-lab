@@ -147,7 +147,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: tests, fmt, clippy (the groups themselves are proven on the lab host by tests/host/dtb-crossover.sh, which needs the two real dtbs)
+      - name: tests, fmt, clippy (the images' dtbs are read on the lab host by tests/host/dtb-overlay-targets-stubbed.sh)
         run: |
           cd tools/walleye-dtb-crossover
           cargo test --locked
