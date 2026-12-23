@@ -21647,7 +21647,7 @@ Status
 : open
 
 Note
-: BUILT 2026-12-23 (walleye-builder), host half of the proof passed; the phone half is the keeper's. Kernel: topic/walleye-panel-s6e3fa5 @ f2ea0c8d8aa3 reads DCS 0x0A after display on (in prepare: the driver has no enable, display on is prepare's last write) and says a panel that does not show; the on-demand read is the carried topic/panel-power-mode-debugfs @ 48fd46906737 (decision 2026-12-23-the-panel-s-on-demand-power-mode-read-is-a), file /sys/kernel/debug/dri/N/DSI-1/panel/power_mode, one line 'panel=prepared|unprepared rc=N power_mode=0xNN|unread'. Tag int/walleye/ufs-off-panel-series/v7.3/5, published. Image display-panel-power-mode a76e7d74 (control display-panel-series-defconfig), twice equal, ensured from its recipe (research walleye-panel-power-mode-image-built). Host check: cargo run --manifest-path procedures/steps/Cargo.toml --example panel_holds_power_mode_read -- IMAGE passes it and fails the control. The glass read asks the file in every reading (signs panel_prepared, panel_power_mode, panel_display_on, panel_sleep_out). THE TRY, unattended, from RAM, nothing flashed: WALLEYE_BOOT_IMAGE=display-panel-power-mode procedures/glass-read-on-the-pixel-2.rs. OUTCOMES: if lit says panel_power_mode with display_on 1 and sleep_out 1 (stock Android said 0x9c), the panel's own answer is a sign and the item is done; if it says rc=-110 or another errno (not known yet, with the return code), DSI reads do not return on our host: recorded as such, the log's 'Failed to read the power mode' and any dsi_err_worker line kept, and the read path is the next research; if the file is missing, the image is not the one built here; if the image does not come up as its control did (display-boot-clean), the read in prepare is the first suspect: the control image is the comparison. Blanked is expected to say panel_prepared 0 (read in source, not measured).
+: BUILT 2026-12-23 (walleye-builder), host half of the proof passed; the phone half is the keeper's. Kernel: topic/walleye-panel-s6e3fa5 @ f2ea0c8d8aa3 reads DCS 0x0A after display on (in prepare: the driver has no enable, display on is prepare's last write) and says a panel that does not show; the on-demand read is the carried topic/panel-power-mode-debugfs @ 48fd46906737 (decision 2026-12-23-the-panel-s-on-demand-power-mode-read-is-a), file /sys/kernel/debug/dri/N/DSI-1/panel/power_mode, one line 'panel=prepared|unprepared rc=N power_mode=0xNN|unread'. Tag int/walleye/ufs-off-panel-series/v7.3/5, published. Image display-panel-power-mode a76e7d74 (control display-panel-series-defconfig), twice equal, ensured from its recipe (research walleye-panel-power-mode-image-built). Host check: cargo run --manifest-path procedures/steps/Cargo.toml --example panel_holds_power_mode_read -- IMAGE passes it and fails the control. The glass read asks the file in every reading (signs panel_prepared, panel_power_mode, panel_display_on, panel_sleep_out). THE TRY, unattended, from RAM, nothing flashed: WALLEYE_BOOT_IMAGE=display-panel-power-mode procedures/glass-read-on-the-pixel-2.rs. OUTCOMES: if lit says panel_power_mode with display_on 1 and sleep_out 1 (stock Android said 0x9c), the panel's own answer is a sign and the item is done; if it says rc=-110 or another errno (not known yet, with the return code), DSI reads do not return on our host: recorded as such, the log's 'Failed to read the power mode' and any dsi_err_worker line kept, and the read path is the next research; if the file is missing, the image is not the one built here; if the image does not come up as its control did (display-boot-clean), the read in prepare is the first suspect: the control image is the comparison. Blanked is expected to say panel_prepared 0 (read in source, not measured). GO 1 (walleye coordinator, 2026-12-23): run THE TRY once, as written, with its outcomes as written. Conditions, all measured by the keeper: the lease free (lpoco lab keeper status); the Pixel 2 FA81N1A00790 on Android slot b, battery at or above 3700 mV; surya's way-back archive at /data/local/tmp/surya-way-back/ sums f1a46ab7... before and after; the dry run lists all modules of the image's own /display-modules.list before the boot, else stop with nothing judged. Nothing flashed, no slot state written, no erase. Outcomes are placed as the note names them; an outcome none names is recorded as not known yet with its readings, and the keeper stops there. The way back ends in Android slot b. Walleye's coordinator tells surya's 'run starts' and 'run ended'.
 
 About
 : walleye-display-s6e3fa5
@@ -21700,7 +21700,7 @@ Status
 : open
 
 Note
-: The Top 2026-12-23: image-install v0.1.0 is released; the edges may move when walleye chooses, not in the middle of a cleanup landing - after the cleanup group touching the procedures' install calls, so nothing is moved over that is about to be removed. The table 'Coming from osfact's install' in lab-tools image-install/README.md names every change; device.toml stays as it is; its plan files are byte-equal, walleye's declaration among the inputs tested. Ask orchestration to release the edges when it starts; the pins move by rhizoid. Proof before any phone run: the root still packs to 8b06d486, and the dry runs of the modem (modem-radio), the charger check and the slot fall-back list the same steps as before; then one run from RAM that writes nothing, before anything that writes a slot. The SIM run does not wait for this. Target since 2026-12-23 (orchestration): osfact 0.61.0 or later (lab-tools #900/#901: systemd parts name a timer), which walleye's Debian root needs (its distribution_sha256 c5e105f9...4c57bf; the Alpine root is untouched), with image-install and the lpoco family of that round; orchestration bumps all three held edges as one migration when walleye asks.
+: MIGRATED ON THE HOST 2026-12-23 (walleye-builder), research walleye-image-install-migrated: pins osfact 0.61.0, lpoco-bringup and lpoco-lab 0.65.1 (rhizoid's bumps), image-install 0.1.0 declared by bin/install-image-install.sh (no rhizoid edge yet: orchestration's graph); the install calls moved by lab-tools' table; device.toml as it was. Shown: 8b06d486 packs byte-equal from its kept packages; the plans are byte-equal; the dry runs of the proven and charger plans equal the old ones; modem-boot (modem-radio) lists the same 34 steps, the slot fall-back the same 12. LEFT: one keeper run from RAM, nothing written, under the coordinator's go. Beside it, on main too: walleye-proven-image fails 1 of 12 on the real pack (its reviewed dry-run text lacks the started_slot line).
 
 Blocked by
 : walleye-lab-cleanup
@@ -21712,10 +21712,10 @@ Opened
 : 2026-12-23
 
 Needs
-: build
+: phone
 
 Proof
-: the pins at image-install v0.1.0 and their lpoco releases land with the migration; 8b06d486 packs byte-equal; the three dry runs list the same steps; one keeper run from RAM, nothing written, passes
+: one keeper run from RAM, nothing written, passes on the migrated pins (host half shown 2026-12-23: research walleye-image-install-migrated)
 
 Rank
 : 10
@@ -21925,10 +21925,10 @@ Rank
 ### Does fastboot boot touch slot state on the Pixel 2? It must not mark N's slot before walleye's first write
 
 Status
-: open
+: done
 
 Note
-: From docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default (design research/bringup/2026-12-23/one-flow-and-lab-layout.md; its section 13, the Top's reading, wins where they differ): one fall-back rule on both phones. Once a slot is marked successful, ABL stops counting, so the lease petter keeps the watchdog until the root is up; else the phone goes to the bootloader by the word and the lab puts N-1 back. ABL's tries guard only the first starts after a write; a hang before the petter runs is covered only by the power key. Read first: walleye's records of fastboot getvar slot-successful/slot-retry-count/slot-unbootable before and after every RAM boot (runs 42-52 keep getvar all?), then the ABL source as far as published. The first write and the slot mark are asked of the author once, after this.
+: Answered by research fastboot-boot-slot-state and decision 2026-12-23-ram-boot-leaves-marks-refused-image-does-not: a RAM boot that starts changes no flag (22 kept pairs); a refused image marked the current slot unbootable once; no read run needed. Follow-up: walleye-ram-boot-slot-rules.
 
 About
 : walleye-bootimage
@@ -21969,3 +21969,28 @@ Proof
 
 Rank
 : 15
+
+
+<a id="walleye-ram-boot-slot-rules"></a>
+### The flow holds the two slot rules of a RAM boot: none while the current slot is unmarked, and a current slot found unbootable after one is a named outcome with its way back
+
+Status
+: open
+
+Note
+: From decision 2026-12-23-ram-boot-leaves-marks-refused-image-does-not (research fastboot-boot-slot-state). Today every procedure stops on any flag difference; nothing refuses a RAM boot when fastboot says the current slot is not successful, and the 2026-11-17 outcome (current slot unbootable, the other slot current) has no name or way back in a plan. Where it lives (walleye's steps crate, or osfact's RAM-boot plan for both phones) is the coordinator's to route: the rule is the same on surya if its bootloader has slots. Fixtures: research/walleye-first-fastboot-boot/2026-11-17-on-b/getvar-before.txt (after) and research/google-walleye/2026-11-17/getvar-all.txt (before).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a host test in the owner's crate: with the 2026-11-17 readings as fixtures the after-read names the outcome 'current slot marked unbootable by a refused image'; with current slot not successful the plan refuses to send a RAM boot
+
+Rank
+: 13

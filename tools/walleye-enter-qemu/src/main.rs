@@ -85,7 +85,7 @@ fn main() {
 fn run(call: &Call) -> Result<Vec<Check>, Stop> {
     let declared = declared_by_the_plan(call)?;
     let parts = parts_on_this_machine(call, &declared)?;
-    let enter = enter_osfact_sends(call)?;
+    let enter = enter_image_install_sends(call)?;
     let seen = machine::seen(&parts, &declared, &enter).map_err(Stop::Wrong);
     if call.work.is_none() {
         let _ = std::fs::remove_dir_all(&parts.work);
@@ -138,8 +138,8 @@ fn parts_on_this_machine(call: &Call, declared: &Declared) -> Result<Parts, Stop
     })
 }
 
-/// The pinned osfact's dry run of the plan (it runs and writes nothing), and the enter's lines in it.
-fn enter_osfact_sends(call: &Call) -> Result<Enter, Stop> {
+/// The pinned image-install's dry run of the plan (it runs and writes nothing), and the enter's lines in it.
+fn enter_image_install_sends(call: &Call) -> Result<Enter, Stop> {
     let said = |program: &str, arguments: &[&str]| -> Result<String, Stop> {
         let out = Command::new(program)
             .args(arguments)
@@ -156,17 +156,17 @@ fn enter_osfact_sends(call: &Call) -> Result<Enter, Stop> {
         }
         Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     };
-    if !call.lab.join("bin/install-osfact.sh").is_file() {
+    if !call.lab.join("bin/install-image-install.sh").is_file() {
         return Err(Stop::Wrong(format!(
-            "{} is not the lab: no bin/install-osfact.sh",
+            "{} is not the lab: no bin/install-image-install.sh",
             call.lab.display()
         )));
     }
-    let osfact = said("sh", &["bin/install-osfact.sh"])?;
+    let image_install = said("sh", &["bin/install-image-install.sh"])?;
     let plan = call.plan.to_string_lossy();
     let dry_run = said(
-        osfact.trim(),
-        &["install", "now", "--plan", &plan, "--dry-run"],
+        image_install.trim(),
+        &["run", "now", "--plan", &plan, "--dry-run"],
     )?;
     let mut enter = Enter::of(&dry_run, &call.slot).map_err(Stop::Wrong)?;
     if let Some(word) = &call.overlay_option_added {

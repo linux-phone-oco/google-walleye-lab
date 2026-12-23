@@ -13735,3 +13735,50 @@ About
 
 Material
 : research/walleye-display-s6e3fa5/2026-12-23-power-mode-image/
+
+
+<a id="fastboot-boot-slot-state"></a>
+### fastboot-boot-slot-state
+
+Date
+: 2026-12-23
+
+Brief
+: A RAM boot that starts leaves every slot flag as it was (22 kept pairs, b successful and current); an image the bootloader refuses marked the current slot unbootable once (2026-11-17)
+
+Question
+: Does fastboot boot (a RAM boot, nothing flashed) change slot-successful, slot-retry-count or slot-unbootable of either slot on the Pixel 2?
+
+Found
+: From kept records and published source; nothing run on the phone. MEASURED: of the run folders in ~/lab-material/walleye keeping fastboot's slot lines before and after (52 pairs, table pairs.txt), 51 are equal; the one that differs is run 39, which wrote and started slot a. 22 of the equal ones keep our own kernel's dmesg beside the pair, so a RAM boot certainly ran (19 modem-boot, 1 slpi-boot, 2 ufs, 2026-11-24 to 2026-12-23): current slot b successful retry 0 in all; slot a not successful with a try left (retry 1) in 14, unbootable in 6, not successful retry 0 bootable in 2. No flag of either slot changed: no try consumed, nothing marked successful, nothing marked or cleared unbootable. 14 more real runs are equal too (5 with a successful); 7 devlab tries of 2026-11-17 equal. THE ONE CHANGE: 2026-11-17 try b, an image that did not start, no write sent: before current a bootable, after current b, a unbootable yes with successful still yes, Android up on b. READ: Google published no source of walleye's bootloader; Qualcomm's edk2 ABL (codelinaro, uefi.lnx.2.0 at 07555f47 and 6f5d094c of 2017-11) has CmdBoot clear the active slot's unbootable flag, consume no try (the decrement is skipped for a boot-device image), write nothing to a successful slot, and on a sent image that fails to load or verify call HandleActiveSlotUnbootable: unbootable set, successful kept, the other slot made active if it is successful, reset - 2026-11-17's change bit for bit. Nothing in ABL sets successful. Walleye's binary differs from that source at least in the tries (1 here, 7 there), so the source is a reading, not a measure. osfact's RAM-boot plan sends only fastboot boot, getvar and reboot (run 47's log). NOT MEASURED: a RAM boot while the current slot is unsuccessful with tries left (between set_active and the mark; the source says no try is consumed), and one while the current slot is unbootable (the source clears it). No run that writes nothing can make either state: set_active is a write.
+
+Sources
+: abl-edk2-codelinaro,aosp-bootloader-updating
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23-fastboot-boot-slots/
+
+
+<a id="walleye-image-install-migrated"></a>
+### walleye-image-install-migrated
+
+Date
+: 2026-12-23
+
+Brief
+: walleye on image-install 0.1.0 and osfact 0.61.0: root 8b06d486 packs byte-equal, the plans and their dry runs are what they were; no phone run yet
+
+Question
+: Does walleye's move of its install calls to image-install change what is packed, planned or sent?
+
+Found
+: No, on the host: with osfact 0.61.0 the proven root packs twice equal to 8b06d486 from its kept packages (root.tar.gz 6d8bec42, boot.img 9cc8c10a); image-install 0.1.0 makes the proven pack's three plans byte for byte but for the folder; their dry runs and the charger plan's equal osfact 0.54.0's; the modem-boot (modem-radio) dry run lists the same 34 steps and the slot fall-back the same 12, four texts naming image-install. Found beside it, on main too: walleye-proven-image fails 1 of 12 on the real pack, its reviewed dry-run text lacks the started_slot line. Not known yet: a run on the phone.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-23-image-install-migration/

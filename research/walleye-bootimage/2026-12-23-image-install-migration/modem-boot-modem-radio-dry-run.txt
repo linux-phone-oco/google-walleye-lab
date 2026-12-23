@@ -1,0 +1,36 @@
+image: modem-radio (WALLEYE_BOOT_IMAGE; declared: modem-defconfig)
+check 1: the SIM tray is read and agrees with WALLEYE_MODEM_CARD: stock Android's gsm.sim.state over adb, nothing set; required - ABSENT stops the run here, before anything else; none - it goes on and the card reads are skipped; no word - the run stops here - dry run, not run
+check 2: the battery is good enough - dry run, not run
+check 3: the image is the declared modem image and UFS is off in it - dry run, not run
+check 4: the firmware tar is the declared one - dry run, not run
+check 5: the ModemManager rootfs tar is the declared one - dry run, not run
+check 6: the stored boot chain is whole - dry run, not run
+step 7: say what to expect - dry run, not run
+step 8: the phone is on Android, adbd as root - dry run, not run
+check 9: adb reads the slot Android runs from - dry run, not run
+check 10: the card is read from Android: its partition tables and the root partition - dry run, not run
+check 11: stock Android's radio state is read over adb, nothing set (dumpsys telephony.registry, the airplane setting), kept private - dry run, not run
+step 12: take the phone to fastboot - dry run, not run
+check 13: the slots' flags are read - dry run, not run
+step 14: boot modem-radio once from memory, nothing flashed - dry run, not run
+check 15: the gadget is up and the shell answers - dry run, not run
+check 16: the firmware tar is pushed and the phone unpacked it - dry run, not run
+check 17: modem-up checks the set and starts qrtr-ns, diag-router, tqftpserv and rmtfs - dry run, not run
+check 18: inside 12 s of the modem's first up: diag-router's state (syscall, stat, stack), the remoteprocs, the kernel's modem lines and the timed daemon logs are read and kept - dry run, not run
+check 19: the rootfs tar is pushed and the phone unpacked it - dry run, not run
+check 20: mm-up runs dbus and ModemManager in the rootfs - dry run, not run
+check 21: ModemManager is asked what it lists (mmcli -L, -m 0), ids masked, and the answer is kept - dry run, not run
+check 22: the modem's state is read, nothing set: its operating mode a first time, its bands, capabilities, SIM slots and system info (kept private), and the device tree's /chosen/radio as hex - dry run, not run
+check 23: the operating mode is set once to low-power, then online, qmicli's answer to each and the mode after it kept (private), the outcome (a) to (e) named; not set back, the way back's restart resets it - dry run, not run
+check 24: the SIM card is read, nothing entered (WALLEYE_MODEM_CARD=none: skipped, nothing read):UIM get-card-status (card absent, present, PIN-locked: its state, PIN1 state and tries left), kept private, the outcome named; with a card in and no PIN asked the network is read a first time (NAS get-serving-system, get-signal-info, get-rf-band-info, mmcli -m 0); a PIN asked stops the reads and the author is asked; no call, no SMS, no data - dry run, not run
+check 25: once the phone has been up 120 s: the modem's operating mode is asked again, then diag-router's state, the remoteproc states, the kernel's modem lines, the daemons' logs and qrtr-lookup are read again and kept; the modem-operating-mode check judges the mode - dry run, not run
+check 26: with a card in and no PIN asked: the network is read again once the phone has been up 140 s, or at once when the init's window does not cover the wait (registered or searching, radio, band, signal, ModemManager's state), kept private - dry run, not run
+check 27: the modem is asked its device ids over QRTR, read only, and the answer is kept private (the IMEI never printed) - dry run, not run
+step 28: the phone is on Android (the way back, if it is not) - dry run, not run
+check 29: the phone is back on Android - dry run, not run
+step 30: Android answers as root again - dry run, not run
+check 31: the partition tables and the root partition are as before - dry run, not run
+check 32: the boot chain read again equals the stored set - dry run, not run
+check 33: both slots' flags are as before - dry run, not run
+check 34: stock Android's radio state is read again after the restart, nothing set, kept beside the first - dry run, not run
+modem boot on the Pixel 2: all 34 steps passed (dry run: nothing was done)

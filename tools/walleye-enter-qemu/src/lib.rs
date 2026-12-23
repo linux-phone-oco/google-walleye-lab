@@ -1,8 +1,8 @@
-//! walleye-enter-qemu: an image's own kernel and ramdisk take, in QEMU, the lines osfact sends to enter a
+//! walleye-enter-qemu: an image's own kernel and ramdisk take, in QEMU, the lines image-install sends to enter a
 //! root on a partition (item walleye-step-2-mount-proven-in-qemu). This file is what is read and how a run
 //! is judged; machine.rs runs the machine.
 //!
-//! Sources of what is expected: the lines sent are the pinned osfact's dry run of the plan (its `on the
+//! Sources of what is expected: the lines sent are the pinned image-install's dry run of the plan (its `on the
 //! device:` lines after `enter the root on`, and its lease line); the mounts are judged against those same
 //! lines and the plan's `[install.partition_root]`; the root's init is known by OpenRC's first line, as the
 //! root printed it in research/walleye-bootimage/2026-12-13-switch-root-foreground/pass/console.txt; a
@@ -198,10 +198,10 @@ impl Declared {
     }
 }
 
-/// What osfact sends over the image's telnet for the enter, read from its dry run.
+/// What image-install sends over the image's telnet for the enter, read from its dry run.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Enter {
-    /// The lease's line: sent first, as osfact keeps the lease from the connection's answer.
+    /// The lease's line: sent first, as image-install keeps the lease from the connection's answer.
     pub lease: String,
     /// The enter's lines in order. The last asks for the hand-over in the foreground: its status says whether
     /// the image took the ask (0), or refused it and why (the image's `switch_root` ends 2 with its reason);

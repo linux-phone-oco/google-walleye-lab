@@ -1,4 +1,4 @@
-//! The plan of the steps a device declares (osfact pack's install-steps.toml) and its dry run: what is written
+//! The plan of the steps a device declares (install-steps.toml, `image-install plan`'s over osfact's pack) and its dry run: what is written
 //! is the spare slot's system and boot and nothing else.
 //!
 //! Nothing here judges a command or a word: a plan passes only when, but for its two images, it IS the plan
@@ -9,7 +9,7 @@
 use toml::{Table, Value};
 
 /// The reviewed plan without its `[[install.image]]` rows: UFS step 2 whole. Source: what osfact's
-/// pack wrote from this lab's device.toml for proven-4-lease,
+/// pack wrote, when it still planned (`image-install plan` writes the same bytes), from this lab's device.toml for proven-4-lease,
 /// research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml: rootfs to system_{other} by
 /// Android's dd, boot to boot_{other} by fastboot, {other} made active, the device started from it under the
 /// lease, the root on system_{other} entered read-only under a tmpfs overlay, and the way back through the
@@ -18,8 +18,8 @@ use toml::{Table, Value};
 const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 
 /// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`. Source:
-/// research/walleye-bootimage/2026-12-20-step-2-on-the-pin/dry-run.txt, what the pinned osfact's
-/// `install now --plan ... --dry-run` printed of that plan once it asked the bootloader the activated
+/// research/walleye-bootimage/2026-12-20-step-2-on-the-pin/dry-run.txt, what osfact's
+/// `install now --plan ... --dry-run` printed of that plan (`image-install run now` prints the same) once it asked the bootloader the activated
 /// slot's tries after the activation's read back (line 9, said and never judged; lab-tools #811). Before
 /// it: 2026-12-13-switch-root-foreground/dry-run.txt, the hand-over line in the foreground
 /// (`switch_root ROOT COMMAND`, its status and words read by the plan), and run 38's in the older folder,
@@ -114,9 +114,9 @@ pub fn plan_is_the_reviewed_one(plan: &Table) -> Result<String, String> {
     Ok("but for its images the plan is the reviewed one: rootfs to system_{other}, boot to boot_{other}, {other} made active and started from {other}, its root entered read-only under a tmpfs overlay, the way back through the bootloader by the lab's reboot tool".to_string())
 }
 
-/// The declared `[[install.step]]` rows as this plan carries them: each row whole but for `also_left_to_itself`, the start step's word for the device's second install - osfact
-/// packs that one into a plan of its own (install-steps-left-to-itself.toml) and writes the word into neither (docs decision 2026-12-20-osfact-a-device-s-second-install-its-start-left;
-/// held here against the plan osfact packed from this lab's device.toml, tests/steps.rs). Anything that is not a list of tables is given back as it is, and so differs from a plan's.
+/// The declared `[[install.step]]` rows as this plan carries them: each row whole but for `also_left_to_itself`, the start step's word for the device's second install - image-install
+/// makes that one a plan of its own (install-steps-left-to-itself.toml) and writes the word into neither (docs decision 2026-12-20-osfact-a-device-s-second-install-its-start-left;
+/// held here against the plan made from this lab's device.toml, tests/steps.rs). Anything that is not a list of tables is given back as it is, and so differs from a plan's.
 fn steps_of_this_plan(declared: Option<&Value>) -> Option<Value> {
     let Some(Value::Array(rows)) = declared else {
         return declared.cloned();
@@ -130,8 +130,8 @@ fn steps_of_this_plan(declared: Option<&Value>) -> Option<Value> {
     Some(Value::Array(rows.collect()))
 }
 
-/// The plan carries what the device declares for the image `name`: the tables osfact copies whole, the
-/// [[install.step]] rows, that image's lease and the way back's tool, so a plan packed from another
+/// The plan carries what the device declares for the image `name`: the tables image-install copies whole, the
+/// [[install.step]] rows, that image's lease and the way back's tool, so a plan made from another
 /// declaration, or for another image, is refused.
 pub fn plan_is_the_declarations(
     plan: &Table,
@@ -144,7 +144,7 @@ pub fn plan_is_the_declarations(
     );
     if declared.get("android").is_none() {
         return Err(
-            "device.toml has no [install.android]: osfact pack makes no steps plan".to_string(),
+            "device.toml has no [install.android]: image-install makes no steps plan".to_string(),
         );
     }
     for (in_plan, in_manifest) in [
