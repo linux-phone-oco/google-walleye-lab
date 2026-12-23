@@ -1,0 +1,6 @@
+50,51c50,51
+< package lpoco-health 0.60.5-r0
+< package lpoco-health-openrc 0.60.5-r0
+---
+> package lpoco-health 0.65.4-r0
+> package lpoco-health-openrc 0.65.4-r0

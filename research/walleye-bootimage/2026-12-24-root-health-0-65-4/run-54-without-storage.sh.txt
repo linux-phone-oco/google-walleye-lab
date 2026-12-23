@@ -1,0 +1,43 @@
+# run 54 as the phone said it (research/walleye-bootimage/2026-12-23-migration-run-54/checks-run-54.txt), a line per check: OUTCOME TEST COMPONENT detail;
+# its three storage lines left out: lpoco-health 0.65.4's own 10-storage.sh says them beside this file
+cat <<'RUN54'
+fail bt-controller bluetooth 
+fail image-sensor camera-front image sensors bound: 0
+fail image-sensor camera-rear image sensors bound: 0
+fail vibrator haptics no force-feedback input device
+fail nfc-device nfc no NFC device
+fail motion-and-light sensors IIO sensors: 0 (voltage meters not counted); through iio-sensor-proxy: none
+fail proximity-reads sensors no proximity sensor exposed (iio-sensor-proxy has none)
+fail usb-role usb-otg no USB role switch
+fail wifi-interface wifi interface none
+pass charger-online battery pmi8998-charger: type USB, online 1 (a cable is in)
+pass awake-service-active deep-sleep lpoco-awake: active
+pass awake-wakelock-held deep-sleep wake lock lpoco-awake in /sys/power/wake_lock: lpoco-awake
+pass backlight display-panel brightness 255
+pass console-readable display-panel a row of tty1 is 2.7 mm tall (40 rows on 110 mm of 62x110 mm; at least 2.2 mm wanted)
+pass panel-connected display-panel panel: connected
+pass reader-exposed fingerprint fingerprint reader devices: 1
+pass boot-warnings kernel 0 warnings, all known
+pass composed-base kernel kernel int/walleye/proven/v7.3/4; parts: console/readable core health/awake health/suite lab/health lab/usb-access ufs; brought up now: ufs
+pass kernel-from-proven-list kernel release 7.3.0-proven-4 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)
+pass no-failed-units kernel no unit failed but the known: none
+pass no-oops kernel 0 oops, BUG or panic lines this boot
+pass no-processor-crashes kernel no signal processor crashed this boot
+pass piece-file:/usr/lib/lpoco-health/device/base/charger-online.sh lab-pieces pass lab-pieces/piece-file:/usr/lib/lpoco-health/device/base/charger-online.sh :: /usr/lib/lpoco-health/device/base/charger-online.sh 7bd59c2405bbcf9e01b73a5495409c0078b638a8
+pass piece-file:/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh lab-pieces pass lab-pieces/piece-file:/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh :: /usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh 126f046d363d46737bc4dd7cb1c5be9a2a273d70
+pass piece-file:/usr/lib/lpoco-health/device/base/touch-axes.sh lab-pieces pass lab-pieces/piece-file:/usr/lib/lpoco-health/device/base/touch-axes.sh :: /usr/lib/lpoco-health/device/base/touch-axes.sh 1949f8ad1baf324880624cbd49566cdcbb1a0e48
+pass piece-package-lpoco-health lab-pieces lpoco-health 0.60.5-r0
+pass ufs-sustained-read storage-ufs steps in /tmp/ramp.log
+pass touch-device touchscreen "Synaptics S3708AR"
+pass touch-axes touch EV=b ABS=6f3800001000003 (wanted EV_ABS, ABS_MT_POSITION_X/Y)
+skip jack-detector audio-headphone the manifest says this phone has no jack
+skip default-output audio-speaker no graphical session: the base alone
+skip sound-card audio-speaker the manifest names no sound card
+skip bt-powered bluetooth no bluetoothctl
+skip soc-sleeps deep-sleep the SoC's own sleep counters cannot be read (no qcom_stats cxsd or aosd); suspends this boot: 0
+skip suspend-irq-quiet deep-sleep not measured: no threshold in the manifest ([health] suspend_irq_max), and none is guessed
+skip remoteprocs kernel the manifest names no signal processors
+skip mobile-data modem-data no ModemManager
+skip modem-seen modem-data no ModemManager on the phone
+skip test-layer-quiet test-layer which layer the phone booted is not known yet (running: no shell seen)
+RUN54

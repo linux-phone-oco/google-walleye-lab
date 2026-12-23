@@ -1,0 +1,5 @@
+lpoco-health 20261223-232551: healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail [conditions: no-modem]
+rc=0
+"detail":"the partition under / () could not be measured"	"outcome":"skip"	"test":"root-fills-its-partition"
+"detail":"/ is 0% full"	"outcome":"pass"	"test":"root-has-room"
+"detail":"writing a file under /var"	"outcome":"pass"	"test":"root-writable"

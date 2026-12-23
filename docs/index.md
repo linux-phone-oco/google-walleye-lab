@@ -8,11 +8,11 @@
 - [Hardware](hardware.md): 4
 - [Kinds](kinds.md): 7
 - [Parts](parts.md): 22
-- [Research](research.md): 646
-- [Session Log](session_log.md): 833
+- [Research](research.md): 647
+- [Session Log](session_log.md): 834
 - [Sources](sources.md): 217
 - [Steps](steps.md): 117
-- [Summaries](summaries.md): 2
+- [Summaries](summaries.md): 3
 - [Test Results](test_results.md): 0
 - [Test Runs](test_runs.md): 0
 - [Thing Answers](thing_answers.md): 0

@@ -15443,7 +15443,7 @@ Status
 : open
 
 Note
-: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author. What the glass shows is read by a machine: blocked by research walleye-display-seen-by-machine, whose way replaces the person's look in the proof. The author is pinged when the image has everything working and may look if he likes; his look no longer closes it. blocked_by drops walleye-osfact-image-display (the inventory's part D finds it answered by run 4, #1471; the cleanup b-w-lc closes it) and the done walleye-osfact-image-nfc; walleye-osfact-image-modem stays. The witness field still reads person only because no record clears it yet (a gap sent to the coordinator). | 2026-11-28: the procedure's asks now reach the author's phone directly (lpoco-attended 0.46.15, already locked in procedures/steps; his notify file in place, the Top). The first of these two to run is that path's live test: say so in its run's record. | The author looks only when the image has everything found working (his word 2026-11-28 via the Top): display, touch, NFC, modem - checked against walleye's how-it-stands list before his go, anything else found working added as its own item first.
+: 2026-12-23 (steward's queue triage, s-w-qt): FREE of the author. What the glass shows is read by a machine: blocked by research walleye-display-seen-by-machine, whose way replaces the person's look in the proof. The author is pinged when the image has everything working and may look if he likes; his look no longer closes it. blocked_by drops walleye-osfact-image-display (the inventory's part D finds it answered by run 4, #1471; the cleanup b-w-lc closes it) and the done walleye-osfact-image-nfc; walleye-osfact-image-modem stays. The witness field still reads person only because no record clears it yet (a gap sent to the coordinator). | 2026-11-28: the procedure's asks now reach the author's phone directly (lpoco-attended 0.46.15, already locked in procedures/steps; his notify file in place, the Top). The first of these two to run is that path's live test: say so in its run's record. | The author looks only when the image has everything found working (his word 2026-11-28 via the Top): display, touch, NFC, modem - checked against walleye\'s how-it-stands list and the quality gate (docs decision 2026-12-23-the-gate-to-the-first-write-is-quality) before he is pinged; no go of his is asked, anything else found working added as its own item first.
 
 Blocked by
 : walleye-osfact-image-modem,walleye-display-seen-by-machine
@@ -21981,7 +21981,7 @@ Status
 : open
 
 Note
-: From decision 2026-12-23-ram-boot-leaves-marks-refused-image-does-not (research fastboot-boot-slot-state). Today every procedure stops on any flag difference; nothing refuses a RAM boot when fastboot says the current slot is not successful, and the 2026-11-17 outcome (current slot unbootable, the other slot current) has no name or way back in a plan. Where it lives (walleye's steps crate, or osfact's RAM-boot plan for both phones) is the coordinator's to route: the rule is the same on surya if its bootloader has slots. Fixtures: research/walleye-first-fastboot-boot/2026-11-17-on-b/getvar-before.txt (after) and research/google-walleye/2026-11-17/getvar-all.txt (before). Routed 2026-12-23 (walleye coordinator): to the lab's shared RAM-boot plan, not walleye's steps crate, because docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default makes one fall-back rule for both phones. Walleye's part, after it lands: the steps crate asks the plan instead of judging slots itself, and walleye-slot-fallback-asks-osfact-not-its-text uses the same answer.
+: From decision 2026-12-23-ram-boot-leaves-marks-refused-image-does-not (research fastboot-boot-slot-state). Today every procedure stops on any flag difference; nothing refuses a RAM boot when fastboot says the current slot is not successful, and the 2026-11-17 outcome (current slot unbootable, the other slot current) has no name or way back in a plan. Where it lives (walleye's steps crate, or osfact's RAM-boot plan for both phones) is the coordinator's to route: the rule is the same on surya if its bootloader has slots. Fixtures: research/walleye-first-fastboot-boot/2026-11-17-on-b/getvar-before.txt (after) and research/google-walleye/2026-11-17/getvar-all.txt (before). Routed 2026-12-23 (walleye coordinator): to the lab's shared RAM-boot plan, not walleye's steps crate, because docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default makes one fall-back rule for both phones. Walleye's part, after it lands: the steps crate asks the plan instead of judging slots itself, and walleye-slot-fallback-asks-osfact-not-its-text uses the same answer. Since 2026-12-23 late (docs decision 2026-12-23-the-gate-to-the-first-write-is-quality, the author's words 'the gate isnt about it me its about quality'): the first write of a default to our slot and its mark (set_active plus the mark) no longer wait on a question to the author. They wait on the evidence: the composition proven by the flow's rule, the write and the fall-back shown, the way back checked that day, nothing written beside our slot, and the walleye coordinator and the Top each having read it. Android's slot b stays as it is, as our fall-back. The 'one ask of the author' in decision 2026-12-23-ram-boot-leaves-marks-refused-image-does-not is superseded by it.
 
 Waits
 : lab-tools item ram-boot-slot-rules (image-install; rank 7, filed by orchestration 2026-12-23): a RAM boot refused by name while the current slot is not successful, and a put-back plan naming set_active and the mark
@@ -22084,7 +22084,10 @@ Status
 : open
 
 Note
-: DECLARED 2026-12-23 (walleye-builder), research walleye-root-gaps-replayed: [health] gaps names the eight components (nine checks), each with its open item (filed: walleye-haptics-on-the-base, walleye-sensors-on-the-base, walleye-usb-role-switch, walleye-nfc-part-in-composition); the root from it is 3981a59f (one line of health.env from run 54's 50fa1f0a), kept as ~/Projects/walleye-build/proven-4-lease/pack-gaps-kept with its plans. Host replay of run 54's readings through lpoco-health 0.60.5: 'UNHEALTHY: 1 failing of 42 - kernel/root-has-room'. NOT YET 0 FAIL: root-has-room is lab-tools' check (10-storage.sh asks df --output=pcent, busybox df refuses it, the unread number becomes a fail); its fix is asked of lab-tools through the coordinator, then its lpoco-health release goes into the root. THE TRY (unattended, from RAM, nothing written): image-install run now --plan pack-gaps-kept/install.toml. OUTCOMES: if the report says 1 failing, root-has-room, and the other 41 as run 54, the declaration reaches the phone as replayed; if it names another failing check, that check differs from run 54 and is read; if it still says 10 failing, the root run is not 3981a59f.
+: HOST HALF SHOWN 2026-12-24 (walleye-builder), research walleye-root-health-0-65-4: gaps declared (#2183); the root with lpoco-health 0.65.4-r0 is fa0bd96f (root.tar.gz f20bcf21, boot.img the proven 9cc8c10a), kept as ~/Projects/walleye-build/proven-4-lease/pack-gaps-health-0-65-4 (install.toml b15178b8; kept packages ~/lab-material/walleye/kept-packages/fa0bd96f). Run 54's readings replayed through 0.65.4 with its own storage check: healthy, 9 in known gaps, 0 fail - root-has-room pass with busybox df, skip 'not known' when df gives no number. 8b06d486 byte-equal on osfact 0.61.1. THE TRY (unattended, from RAM, nothing written): image-install run now --plan pack-gaps-health-0-65-4/install.toml. OUTCOMES: if the report says healthy, 0 fail, the nine in known gaps and root-has-room a number or not known, the item is done and proven/5 starts from this root; if a check 0.65.4 changed since 0.60.5 (wifi, modem, bluetooth, display-input, components, sensors, awake, lab-pieces) says other than in run 54, it is read against its source before anything is declared; if root-has-room fails with a number of 90 or more, the RAM root is full and that is a finding of its own; if the report is still 0.60.5's, the root run is not fa0bd96f.
+
+Waits
+: lab-tools storage-check-reads-busybox-df (rank 2): root-has-room reads busybox df -P and says not known when no number comes; then that lpoco-health release goes into walleye's root
 
 About
 : walleye-bootimage
@@ -22096,7 +22099,7 @@ Needs
 : phone
 
 Proof
-: one keeper run from RAM of pack-gaps-kept/install.toml: the report says the nine in known gaps; 0 fail once lab-tools' root-has-room says a number or not known (host replay shown 2026-12-23: research walleye-root-gaps-replayed)
+: one keeper run from RAM of pack-gaps-health-0-65-4/install.toml: healthy, 0 fail, nine in known gaps, root-has-room a number or not known (host replay shown 2026-12-24: research walleye-root-health-0-65-4)
 
 Rank
 : 10
@@ -22120,6 +22123,9 @@ Opened
 Proof
 : the root's health report says pass for haptics/vibrator on a proven image; then haptics leaves [health] gaps
 
+Rank
+: 20
+
 
 <a id="walleye-sensors-on-the-base"></a>
 ### Sensors on the composed base: motion, light and proximity exposed to the root (IIO, through the sensor DSP)
@@ -22138,6 +22144,9 @@ Opened
 
 Proof
 : the root's health report says pass for sensors/motion-and-light and sensors/proximity-reads on a proven image; then sensors leaves [health] gaps
+
+Rank
+: 20
 
 
 <a id="walleye-usb-role-switch"></a>
@@ -22158,6 +22167,9 @@ Opened
 Proof
 : the root's health report says pass for usb-otg/usb-role on a proven image; then usb-otg leaves [health] gaps
 
+Rank
+: 19
+
 
 <a id="walleye-nfc-part-in-composition"></a>
 ### NFC in the proven composition: the nfc part and its kernel topic join the proven image, so the root's nfc-device check passes
@@ -22176,3 +22188,6 @@ Opened
 
 Proof
 : the root's health report says pass for nfc/nfc-device on a proven image whose composition names nfc; then nfc leaves [health] gaps
+
+Rank
+: 16

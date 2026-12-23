@@ -13848,3 +13848,28 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-23-root-says-healthy/
+
+
+<a id="walleye-root-health-0-65-4"></a>
+### walleye-root-health-0-65-4
+
+Date
+: 2026-12-23
+
+Brief
+: Root fa0bd96f with lpoco-health 0.65.4 and the nine gaps: run 54's readings replay to 'healthy ... 9 in known gaps, 0 fail' on the host; 8b06d486 byte-equal on osfact 0.61.1
+
+Question
+: Does walleye's root say healthy with 0 fail once it carries lpoco-health 0.65.4, by run 54's readings?
+
+Found
+: On the host, pins osfact 0.61.1, lpoco-bringup and lpoco-lab 0.65.4, image-install 0.1.0: the root packed with lpoco-health 0.65.4-r0 from kept files (fa0bd96f, root.tar.gz f20bcf21, twice equal; pack-gaps-health-0-65-4, install.toml b15178b8, dry run 17 lines as run 54's) differs from 3981a59f only in lpoco-health's files and the package records. Run 54's lines with 0.65.4's own storage check: with the phone's busybox df 'healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail'; with a df that gives no number 'healthy: 21 pass, 9 in known gaps, 12 not measured, 0 fail' (root-has-room skip, not known). 8b06d486 packs byte-equal on 0.61.1. Not measured on a phone; the checks 0.65.4 changed beside storage were given run 54's lines, not run.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-24-root-health-0-65-4/
+
+Supersedes
+: walleye-root-gaps-replayed
