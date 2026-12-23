@@ -3,8 +3,9 @@
 //! into a tmpfs root by the image's own init, UFS off) booted once from the phone's fastboot, from memory. The lab logs in over
 //! usb-network by ssh with its declared key and proves, from what the phone says, that the display modules loaded at the delay with none
 //! of the three signs, that a getty runs on the glass (tty1) and on the gadget serial (ttyGS0), that sshd runs, that the kernel log has
-//! fbcon, and that the root is a tmpfs; then the author looks at the glass. Each method is one step of
-//! procedures/alpine-login-on-the-glass-on-the-pixel-2.rs.
+//! fbcon, and that the root is a tmpfs; then the author looks at the glass. Each method was one step of
+//! procedures/alpine-login-on-the-glass-on-the-pixel-2.rs, which went with image B-a5 (item walleye-lab-cleanup, in git history): no
+//! procedure runs these steps now; `boot_image` imports [`trouble`] (item walleye-steps-shed-the-display-looks takes the rest out).
 //!
 //! What the image's init must say (the proof reads these, so they are the contract between the image and this program):
 //!   - to the kernel log, `walleye-display: delay N s reached at uptime T s`, then per module `walleye-display: insmod ...` and

@@ -4,7 +4,7 @@
 //! kernel log are recorded, the author is asked to look at the glass, and the phone goes back to Android.
 //! Each method was one step of the at-boot look's procedure, which item walleye-lab-cleanup took out; no entry file runs
 //! `DisplayBoot` now (item walleye-steps-shed-the-display-looks). The readers of the kernel log and of the DRM class
-//! below are what `display_delay`'s scorer and steps, the SMMU-on display try and the login on the glass use.
+//! below are what `display_delay`'s scorer and steps, the SMMU-on display try and `ramroot` (no procedure runs it) use.
 
 use crate::display::{
     drawer_has_drawn, drawer_rc, module_file, module_lines, DRAWER_LOG, DRAW_WAIT_S, END_SLACK_S,

@@ -339,12 +339,6 @@ jobs:
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
-      - name: the Alpine-in-RAM image tool (what the ramdisk may hold), clippy clean (no phone)
-        run: |
-          cd tools/walleye-ramroot
-          cargo test --locked
-          cargo fmt --check
-          cargo clippy --locked --all-targets -- -D warnings
   device-toml:
     name: device.toml is read by its pinned lpoco-lab and the newest
     runs-on: ubuntu-latest

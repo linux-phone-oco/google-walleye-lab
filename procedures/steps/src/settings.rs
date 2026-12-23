@@ -21,7 +21,7 @@
 //! | the UFS try's values | `[images.ufs-match]` (`path`, `sha256`), `[procedures.ufs-matched-image-on-the-pixel-2]` `dtb`, `kernel_tree`, `go_item`, `lun`, `load_mb`, `load_limit`, `luns`, `ramp_mb`, `devfreq` |
 //! | the install write's values | no table of `device.toml` since item walleye-lab-cleanup took the two install stage 1 procedures out (their tables and image `alpine-rootfs`): `Try::Install` is read only from [`Settings::stand_in`], by the tests of `install`, which stays for the slot reads `flash_boot`, `rootfs_boot` and `transport` import; item walleye-steps-shed-the-stage-2-kinds takes it out |
 //! | the root boot's, the rw write's, the WDT0 read's and install stage 2's values | no table of `device.toml` since item walleye-lab-cleanup took the lab's own stage-2 root out (its images, procedures and tables): `Try::RootfsBoot`, `RwWrite` and `FlashBoot` are read only from [`Settings::stand_in`], by the tests of the steps the way back still uses (`rootfs_boot`, `flash_boot`, `android`, `reboot_tool`); item walleye-steps-shed-the-stage-2-kinds takes them out |
-//! | the Alpine-in-RAM login try's values | `[procedures.alpine-login-on-the-glass-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `modules`, `identity`, `ssh_user`, `ssh_port` |
+//! | the Alpine-in-RAM login try's values | no table of `device.toml` since item walleye-lab-cleanup took the login on the glass out (its procedure, table and images `b-a5` and `alpine-rootfs-v5`): `Try::Ramroot` is read only from [`Settings::stand_in`], by the tests of `ramroot`, which stays for the kernel trouble lines `boot_image` imports; item walleye-steps-shed-the-display-looks takes the rest out |
 //! | the glass read's values | `[procedures.glass-read-on-the-pixel-2]` `image` (the name of its `[images.NAME]`: `path`, `sha256`), `delay`, `modules`, `capture`; its rehearsal's own table holds the same keys |
 //! | the display delay bisect's values | no table of `device.toml` since item walleye-lab-cleanup took the delay bisect out (its procedure, table and images but `b-d5`): `Try::DisplayDelay` is read only from [`Settings::stand_in`] and the tests' own keys, by the tests of `display_delay`, which stays for what `display_smmu` and `ramroot` import; item walleye-steps-shed-the-display-looks takes it out |
 
@@ -83,7 +83,6 @@ pub const SLPI_BOOT_PROCEDURE: &str = "slpi boot on the Pixel 2";
 pub const REHEARSE_SLPI_BOOT_PROCEDURE: &str = "rehearse slpi boot on the Pixel 2";
 pub const MODEM_BOOT_PROCEDURE: &str = "modem boot on the Pixel 2";
 pub const REHEARSE_MODEM_BOOT_PROCEDURE: &str = "rehearse modem boot on the Pixel 2";
-pub const RAMROOT_PROCEDURE: &str = "alpine login on the glass on the Pixel 2";
 pub const TRANSPORT_PROCEDURE: &str = "transport on the Pixel 2";
 pub const REHEARSE_TRANSPORT_PROCEDURE: &str = "rehearse transport on the Pixel 2";
 pub const WAY_BACK_PROCEDURE: &str = "way back on the Pixel 2";
@@ -378,13 +377,6 @@ impl Settings {
         let mut s = Settings::for_modem_boot(image);
         s.out = s.out_dir("modem-boot-rehearsal");
         s
-    }
-
-    /// The Alpine-in-RAM login try's settings, read from the device's `device.toml` (call after `procedure(...)`).
-    pub fn for_ramroot() -> Settings {
-        Settings::read_linked(Try::Ramroot, &|k| dev(k).to_string(), &|k| {
-            proc(k).to_string()
-        })
     }
 
     /// The PON control read's settings, read from the device's `device.toml` (call after `procedure(...)`).
@@ -1263,7 +1255,6 @@ mod tests {
             (Try::SlpiBoot, REHEARSE_SLPI_BOOT_PROCEDURE),
             (Try::ModemBoot, MODEM_BOOT_PROCEDURE),
             (Try::ModemBoot, REHEARSE_MODEM_BOOT_PROCEDURE),
-            (Try::Ramroot, RAMROOT_PROCEDURE),
             (Try::Transport, TRANSPORT_PROCEDURE),
             (Try::Transport, REHEARSE_TRANSPORT_PROCEDURE),
             (Try::WayBack, WAY_BACK_PROCEDURE),
