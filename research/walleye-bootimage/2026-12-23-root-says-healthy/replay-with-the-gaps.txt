@@ -1,0 +1,2 @@
+lpoco-health 20261223-215324: UNHEALTHY: 1 failing of 42 - kernel/root-has-room (/ is % full); evidence in /var/lib/lpoco-health/20261223-215324.evidence
+rc=1

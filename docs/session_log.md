@@ -16121,3 +16121,60 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-2215-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 53, item walleye-panel-power-mode-read under go 1 of its note, used by run 53 (ended 2026-12-23T22:10:16+01:00): research walleye-panel-power-mode-run-53. display-panel-power-mode (a76e7d74) booted once from memory, nothing flashed; all 19 steps passed: 15 of 15 modules, lit and lit again the panel answers DCS 0x0A with 0x9c (display on 1, sleep out 1), blanked the driver says unprepared; 59 vsync/s lit, 0 errors. The item is done. Way back passed. Phone now: Android slot b, stock kept, adb device, boot completed, battery 4384 mV, idle-android pass; surya's way-back archive sum read equal before and after (f1a46ab7...d98d). Slot flags before the boot: current b, a unbootable, b successful, retry 0; after: not read (the phone is not in fastboot). The boot's console: not known yet (pstore empty). Suite not read: no login. Lease released at the run's end; nothing of the keeper's left running, on the host or on the phone.
+
+Considered
+: next: the two rows above this one in tad q ready (walleye-display-at-boot, walleye-display-backlight-sysfs-write) were held: neither has its outcomes or one command written; the coordinator writes them, the proofs now able to name panel_power_mode 0x9c beside the TE rate. Open, each a possible item: the first lit reading's fb_blank 4 with the CRTC active; the CRC giving no line after blank and unblank (runs 52 and 53); the pstore path never proven on this image. No docs bring-up step claimed: panel-lit already stands done on proven/1, and no step names the panel's own answer.
+
+About
+: walleye-display-s6e3fa5
+
+---
+
+
+<a id="2026-12-23-2245-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: walleye-keeper run 54, item walleye-image-install-migration under go 1 of its note, used by run 54 (ended 2026-12-23T22:41:22+01:00): research walleye-migration-run-54. The charger plan (root 50fa1f0a, proven-4's kernel) started from RAM through image-install 0.1.0 on main's pins, nothing flashed: rc 0, outcome A, the health report's 42 outcomes equal run 47's, charger-online pass. The item is done. Before it, the same session's run 53 (walleye-panel-power-mode-read, done, #2175). Phone now: Android slot b, stock kept, adb device, boot completed, boot reason reboot, battery 4384 mV, idle-android pass; surya's way-back archive sum read equal before and after (f1a46ab7...d98d). Slot flags before the boot, by getvar: current b, b successful and bootable, retry 0, a unbootable; after: not read. Suite not read: no login. Lease released at the run's end; nothing of the keeper's left running, on the host or on the phone.
+
+Considered
+: next: tad q ready; walleye-display-at-boot and walleye-display-backlight-sysfs-write still wait on their outcomes and one command from the coordinator. Open from run 54: the pack's install.log grows by appending, so a record must cut its own run out of it. Open from run 53: fb_blank 4 on the first lit reading, the CRC silent after unblank, the pstore path unproven.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-23-walleye-builder-the-root-s-known-gaps-are"></a>
+### walleye-builder: the root's known gaps are declared
+
+Entry date
+: 2026-12-23
+
+Done
+: Item walleye-root-says-healthy: device.toml [health] gaps and parts/lab/health.toml's GAPS name wifi, bluetooth, camera-rear, camera-front, haptics, nfc, sensors, usb-otg, each with its open item (four filed); the root packed from it (3981a59f) kept as pack-gaps-kept with its plans; run 54's readings replayed through lpoco-health 0.60.5 on the host. Research walleye-root-gaps-replayed.
+
+Considered
+: The gaps as a list of one component a line with its item beside it: tests/host/osfact-health-in-root.sh reads device.toml's [health] with awk, one line a key, and failed on it. The list is on one line with the items in comments above. No tool prints the manifest's health.env on the host (lpoco-lab manifest has only check), so the test and parts/lab/health.toml keep a typed copy: a gap for lab-tools, named to the coordinator.
+
+Rejected
+: Adding coreutils to the root so df answers: the item changes nothing in the image but the declaration, and the check should say not known for a number it cannot read on any root.
+
+About
+: walleye-bootimage
