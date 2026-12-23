@@ -1,0 +1,23 @@
+fb0_sha256 d1a476428efe5d38f99a72fb9f95387ac1e8c8c89ab00dd17552121ad9dd5225
+fb0_is_the_frame_sent yes
+fb_blank 0
+crtc_active 1
+crc_lines not known yet (no line in 5 s)
+crc_distinct_values not known yet (no line in 5 s)
+vsync_per_second 59
+vsync_counter_moved 299 in 5.09 s
+underruns_counted 0
+frame_done_timeouts_counted 0
+encoder_mode INTF_MODE_CMD
+dsi_err_worker_lines 0
+frame_done_timeout_lines 0
+kickoff_timeout_lines 0
+dpu_error_lines 0
+underrun_lines 0
+power_mode_read_failed_lines 0
+panel_not_showing_lines 0
+panel_prepared 1
+panel_power_mode 0x9c
+panel_display_on 1
+panel_sleep_out 1
+

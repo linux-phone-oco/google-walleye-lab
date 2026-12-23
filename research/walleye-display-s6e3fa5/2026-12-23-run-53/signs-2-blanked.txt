@@ -1,0 +1,23 @@
+fb0_sha256 d1a476428efe5d38f99a72fb9f95387ac1e8c8c89ab00dd17552121ad9dd5225
+fb0_is_the_frame_sent yes
+fb_blank 4
+crtc_active 0
+crc_lines not known yet (the phone said: cat: can't open '/sys/kernel/debug/dri/0/crtc-0/crc/data': Input/output error)
+crc_distinct_values not known yet (the phone said: cat: can't open '/sys/kernel/debug/dri/0/crtc-0/crc/data': Input/output error)
+vsync_per_second not known yet (the CRTC is off: the encoder does not count, whatever the panel does)
+vsync_counter_moved 0 in 0.09 s
+underruns_counted not known yet (the CRTC is off: the encoder does not count, whatever the panel does)
+frame_done_timeouts_counted not known yet (the CRTC is off: the encoder does not count, whatever the panel does)
+encoder_mode INTF_MODE_CMD
+dsi_err_worker_lines 0
+frame_done_timeout_lines 0
+kickoff_timeout_lines 0
+dpu_error_lines 0
+underrun_lines 0
+power_mode_read_failed_lines 0
+panel_not_showing_lines 0
+panel_prepared 0
+panel_power_mode not known yet (the panel is not prepared: the driver does not ask it)
+panel_display_on not known yet (the panel is not prepared: the driver does not ask it)
+panel_sleep_out not known yet (the panel is not prepared: the driver does not ask it)
+

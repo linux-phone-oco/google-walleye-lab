@@ -1,0 +1,25 @@
+frame_sent_sha256 d1a476428efe5d38f99a72fb9f95387ac1e8c8c89ab00dd17552121ad9dd5225
+fb0_sha256: lit=d1a476428efe5d38f99a72fb9f95387ac1e8c8c89ab00dd17552121ad9dd5225 | blanked=d1a476428efe5d38f99a72fb9f95387ac1e8c8c89ab00dd17552121ad9dd5225 | lit-again=d1a476428efe5d38f99a72fb9f95387ac1e8c8c89ab00dd17552121ad9dd5225
+fb0_is_the_frame_sent: lit=yes | blanked=yes | lit-again=yes
+fb_blank: lit=4 | blanked=4 | lit-again=0  <- differs
+crtc_active: lit=1 | blanked=0 | lit-again=1  <- differs
+crc_lines: lit=96 | blanked=not known yet (the phone said: cat: can't open '/sys/kernel/debug/dri/0/crtc-0/crc/data': Input/output error) | lit-again=not known yet (no line in 5 s)  <- differs
+crc_distinct_values: lit=1 | blanked=not known yet (the phone said: cat: can't open '/sys/kernel/debug/dri/0/crtc-0/crc/data': Input/output error) | lit-again=not known yet (no line in 5 s)  <- differs
+vsync_per_second: lit=59 | blanked=not known yet (the CRTC is off: the encoder does not count, whatever the panel does) | lit-again=59  <- differs
+vsync_counter_moved: lit=299 in 5.05 s | blanked=0 in 0.09 s | lit-again=299 in 5.09 s
+underruns_counted: lit=0 | blanked=not known yet (the CRTC is off: the encoder does not count, whatever the panel does) | lit-again=0  <- differs
+frame_done_timeouts_counted: lit=0 | blanked=not known yet (the CRTC is off: the encoder does not count, whatever the panel does) | lit-again=0  <- differs
+encoder_mode: lit=INTF_MODE_CMD | blanked=INTF_MODE_CMD | lit-again=INTF_MODE_CMD
+dsi_err_worker_lines: lit=0 | blanked=0 | lit-again=0
+frame_done_timeout_lines: lit=0 | blanked=0 | lit-again=0
+kickoff_timeout_lines: lit=0 | blanked=0 | lit-again=0
+dpu_error_lines: lit=0 | blanked=0 | lit-again=0
+underrun_lines: lit=0 | blanked=0 | lit-again=0
+power_mode_read_failed_lines: lit=0 | blanked=0 | lit-again=0
+panel_not_showing_lines: lit=0 | blanked=0 | lit-again=0
+panel_prepared: lit=1 | blanked=0 | lit-again=1  <- differs
+panel_power_mode: lit=0x9c | blanked=not known yet (the panel is not prepared: the driver does not ask it) | lit-again=0x9c  <- differs
+panel_display_on: lit=1 | blanked=not known yet (the panel is not prepared: the driver does not ask it) | lit-again=1  <- differs
+panel_sleep_out: lit=1 | blanked=not known yet (the panel is not prepared: the driver does not ask it) | lit-again=1  <- differs
+These are the pipe's and the panel's own answers as counted; nobody saw light.
+

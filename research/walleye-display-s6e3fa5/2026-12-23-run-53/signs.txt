@@ -1,0 +1,12 @@
+passthrough_on_cmdline no
+smmu_faults 0
+rcg_warnings 0
+dsi_110 0
+modules_ok 15 of 15
+connector connected
+panel_bound not known yet (sysfs read kept in panel-driver.txt, no captured text to judge it by)
+drm_initialized yes
+crtc_thread yes
+crtc_active not known yet (debugfs state kept in drm-state.txt, no captured text to judge it by)
+verdict display-boot-clean (panel_bound and crtc active not judged)
+
