@@ -3,7 +3,7 @@
 # the asset for this machine, checked against the release's own sha256 and against --version before it is kept. Prints
 # the program's path (one line); `pin` prints the pinned number instead. The version line below is the one rhizoid's edge bumps. Place by environment.
 set -eu
-version="${OSFACT_VERSION:-0.61.1}"
+version="${OSFACT_VERSION:-0.61.2}"
 # `pin` answers that number and installs nothing: who needs the pinned release asks here, never reads the line as text.
 case "${1:-}" in pin) echo "$version"; exit 0 ;; "") ;; *) echo "install-osfact: takes no argument but pin" >&2; exit 2 ;; esac
 [ "$(uname -m)" = x86_64 ] || { echo "install-osfact: no osfact release asset for $(uname -m)" >&2; exit 1; }
