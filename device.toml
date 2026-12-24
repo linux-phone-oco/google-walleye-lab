@@ -333,21 +333,31 @@ wait = 60                          # seconds the shell may take to answer after 
 
 [install.root]
 port = 9001                        # the device's port the receiver listens on (rootfs-recv's MM_PORT)
-receive = "nc -l -p 9001"          # PROPOSED (the modem boot's receiver is build/initramfs-modem/rootfs-recv)
+# The receiver is where the run's log learns, before the root is entered, whether the boot's watchdog is held (item walleye-debian-root-boots-and-reports,
+# the Top's word): image-install writes the receiver's exit status into install.log, never its words. An image with the released petter
+# (/bin/lpoco-lease-petter, the Debian image's) takes the root only once that petter has said GUARDED on the kernel log, waited for at most 30 s; the
+# petter says it only of a watchdog whose sysfs driver is the one asked, qcom_wdt (surya's lab gates its receiver the same way). Else the push is
+# drained, so that the send ends and the status is read, and the receiver ends with 3 (an UNGUARDED line: another driver, or it did not open) or
+# 4 (neither line found in 30 s: the petter did not run, or its line is not in the kernel log). install.log then shows `> cat /tmp/root.tar.gz.status`
+# answered `< 3` or `< 4`, the run fails at that step and takes the way back at once. An image with a hand-written init (walleye-petter) is received as before.
+receive = """sh -c 'if [ -x /bin/lpoco-lease-petter ]; then n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); if [ $n -ge 30 ]; then nc -l -p 9001 >/dev/null; dmesg | grep -q "lpoco-lease-petter: UNGUARDED: " && exit 3; exit 4; fi; sleep 1; done; fi; exec nc -l -p 9001'"""
 to = "/tmp/root.tar.gz"            # PROPOSED: the compressed shape of decision 2026-11-28-walleye-modem-push-the-rootfs-compressed; rootfs-recv writes /tmp/modem-mm-rootfs.tar uncompressed today
 wait = 180                         # seconds the whole push may take (surya's value; the Debian root is 100 MB compressed; not measured: an uncompressed 194 MB push takes about 81 s)
 path = "/mm"                       # the folder the root is unpacked into (a tmpfs; rootfs-recv's MM_ROOT)
 size_mib = 1024                    # a tmpfs limit, not memory taken (surya's value): walleye's Debian root unpacks to 292 MB, too near rootfs-recv's 400 MiB to leave it room
 command = "/sbin/init"             # PROPOSED for the Alpine image (mm-up starts dbus, udevd and ModemManager under /env/bin instead)
 # The same check reads both roots: under systemd (Debian, item walleye-debian-root-boots-and-reports) the boot log is the service's journal, and it says the failed units and the boot time (systemd-analyze); under OpenRC (Alpine) it says rc-status and the boot log as before.
+# Every try begins with the released petter's kernel-log lines (`---petter`: GUARDED or UNGUARDED, the driver, the kernel's time; one at the
+# watchdog's open and one a minute while the petter runs). While there is no report yet the FIRST try says those lines and ends at once, before any
+# wait: a try the phone dies in, or one cut at 60 s, leaves nothing in install.log.
 # The check reads the root's own health suite (decision 2026-12-02-walleye-root-suite-read-through-osfact-install; research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered): it starts with `test -e /sbin/init`, then waits up to 40 s per try (osfact ends an ssh try at 60 s: install.rs root_shell(c, 60)) for
 # /var/lib/lpoco-health/latest.jsonl, and osfact retries every second until check_wait (the after-boot service waits 120 s after boot, then runs the suite; sshd answers at about 41 s), prints rc-status of every runlevel, the service's status, its boot log and the report, and ends in the report's existence test,
 # so a root whose suite never reported fails the check, after printing what it can. Whether the suite reports on the phone is NOT KNOWN YET (the keeper's run: root.txt = install.log).
 # It also JUDGES the verdict (item walleye-proven-5-charger): the last verdict line of the boot log must say healthy with 0 fail - `lpoco-health RUN: healthy: P pass, G in known gaps, S not measured,
 # 0 fail` (lab-tools health/src/main.rs `verdict` and the eprintln after it, tag lpoco-health-v0.65.4) - else it says so and ends 1, after the report. HEALTH_SAID names another file to judge:
 # the hour's plan sets it to its own run's output (procedures/steps/src/hour_plan.rs), so the judging is written here once. A failed check is tried again until check_wait (image-install
-# v0.1.0 install.rs `Started::run`: no status says "failed for good"), each try saying the whole again; the run then ends with the last try's words and takes its way back.
-check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; if command -v rc-status >/dev/null; then L=/var/log/lpoco-health-boot.log; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; else L=/run/lpoco-health-boot.log; journalctl -b -o cat -u lpoco-health.service >$L; echo ---failed-units; systemctl --failed --no-legend --plain; echo ---boot-time; systemd-analyze time; echo ---boot-log; cat $L; fi; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep \"^lpoco-health [^ ]*: \" ${HEALTH_SAID:-$L} | tail -n 1 | grep -q \"^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail\" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"   # after switch_root the root is /, so /sbin/init, not /mm/sbin/init
+# v0.1.0 install.rs `Started::run`: no status says "failed for good"), each try saying the whole again (all but the first with no report yet, which says the petter's lines alone); the run then ends with the last try's words and takes its way back.
+check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; echo ---petter; dmesg | grep lpoco-lease-petter; if [ ! -e /tmp/walleye-petter-said ] && ! test -s /var/lib/lpoco-health/latest.jsonl; then : >/tmp/walleye-petter-said; echo ---no report yet, ending this try so that the lines are in the log; exit 1; fi; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; if command -v rc-status >/dev/null; then L=/var/log/lpoco-health-boot.log; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; else L=/tmp/lpoco-health-boot.log; journalctl -b -o cat -u lpoco-health.service >/tmp/lpoco-health-boot.log; echo ---failed-units; systemctl --failed --no-legend --plain; echo ---boot-time; systemd-analyze time; echo ---boot-log; cat $L; fi; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep \"^lpoco-health [^ ]*: \" ${HEALTH_SAID:-$L} | tail -n 1 | grep -q \"^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail\" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"   # after switch_root the root is /, so /sbin/init, not /mm/sbin/init
 check_wait = 300                   # sshd answers at about 41 s, the service settles 120 s after boot, then runs the suite: the retries cover that; each try ends by itself before the 60 s cap, with its output
 # The root is entered by switch_root, not a chroot: no binds (osfact refuses them on a switch-root plan; the ramdisk's walleye-handover moves proc, sys and dev
 # into the root, tests/host/osfact-handover.sh). The telnet shell ends at the handover, so the check below and the way back go over ssh ([install.root_connection]); after
@@ -640,7 +650,7 @@ boot_wait = 10   # as proven-4
 # ~/Projects/walleye-build/debian-root/root/SHA12 and names it; an edit of [device], [boot] or [install] makes another folder, so `path` moves with it.
 # Its plan and dry run lie beside it there. NEVER BOOTED: not known yet.
 [images.debian-1]
-path = "debian-root/root/8248ca994673/boot.img"
+path = "debian-root/root/8710176f88a5/boot.img"
 sha256 = "4a7c17828057f049ef407bf1d2ba1719e961771a8de5cdc93998c46d27c0940f"
 root_sha256 = "1118c6b94c33f24ec1c011ec350a65688942aea4bba95974cae69c7dcb25ea7b"
 kernel_tag = "int/walleye/proven/v7.3/4"
