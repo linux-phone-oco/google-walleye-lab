@@ -18,7 +18,7 @@ conveyor. Start with `AGENTS.md`; ask the base with `tad q phone-stands` and `ta
 
 | folder or file | what it is |
 |---|---|
-| `device.toml` | the phone as facts: transports, partitions, images (`[images.*]`, by sha256), kernel, health |
+| `device.toml` | the phone as facts: transports, partitions, images (`[images.*]`, by sha256: those something still reads; a retired one stays in git, named by its batch's research row), kernel, health |
 | `boot-chain.toml` | the boot chain's partitions, which a flash must never change |
 | `procedures/` | one whole try per file, as one command a keeper runs under a go |
 | `tools/` | this lab's own programs (boot images, the tries' plumbing) |

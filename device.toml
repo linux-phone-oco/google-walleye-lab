@@ -370,7 +370,8 @@ targets = ["Image.gz"]
 sha256 = "07e7b68a29a09cb2351e668f40c360f8e2a929fbc7b5c5e113505f4b188811f8"
 
 # The kernel of the four PMIC bites (item walleye-wdt2-images-from-tag): the tag int/walleye/ufs-off-wdt2/v7.3/1 (the watchdog topic and, on it, the S2 reset type from qcom,s2-type; UFS off), built with build/walleye.config
-# and build/walleye-wdt.config (CONFIG_DYNAMIC_DEBUG, so the command line's dyndbg shows the driver's lines), in Nix's sandbox as the kernels above. Image.gz holds no dtb: the wdt2 images take theirs as a recipe part.
+# and build/walleye-wdt.config (CONFIG_DYNAMIC_DEBUG, so the command line's dyndbg shows the driver's lines), in Nix's sandbox as the kernels above. Image.gz holds no dtb: the wdt2 images took theirs as a recipe part
+# (retired, research walleye-w1-unread-images; the parked pon-bites build declares them again).
 [kernel_builds.walleye-wdt2]
 tag = "int/walleye/ufs-off-wdt2/v7.3/1"
 rev = "ea5b65b121907e9c292f1c536e4753cac3591599"          # the commit the tag points at (git rev-parse TAG^{commit})
@@ -602,21 +603,13 @@ sha256 = "fe9e0cce681a3956b9c80955b0cb6447494793ef42b4eee453d31fbce52ec4c4"
 path = "images-display-stripes/boot-l6.img"
 sha256 = "8ca3af879b4c9d87ff98f8d269282557131ca8eef5d39bc42d5a97eb5e587bad"   # the late-probe kernel, display drivers as modules, the full display dtb, /bin/walleye-stripes
 
-[images.b1]
-path = "images-display-at-boot/boot-b1.img"
-sha256 = "57ab1b69de78a304e0fba1b2576a1781de2b9cbc41a02c2d73b5328c67b8ebd7"   # L5's kernel and dtb, init-display as /init: the init loads the 13 display modules itself (item walleye-display-at-boot)
-
-[images.b1.recipe]
-control = "l6"
-ramdisk = "9ff9e6f79fd77fd5dd062770cb34419b097a3b0dfc4ec24fc3370fe37496c1f1"   # init-display as /init; kernel, dtb, header and cmdline are l6s
-
 [images.b2]
 path = "images-display-look/boot-b2.img"
 sha256 = "b9dbd16290e7cbfe2a9550b80d5673b7bb5499be4f492f0a09b1508570038915"   # B1 plus /bin/walleye-stripes (KD_GRAPHICS on /dev/tty0 while held, KD_TEXT after; item walleye-display-look-b2); the author's look at the Pixel's screen
 
 [images.b2.recipe]
-control = "b1"
-ramdisk = "c2848c1eac82a61451eb9ba32fc1ec137ba0d93f30579f27d1316bbfee3fd63a"   # b1 plus /bin/walleye-stripes; the rest is b1s
+control = "l6"   # B1 (retired, research walleye-w1-unread-images) was l6 with another ramdisk, so l6 with this one is the same image, byte for byte (`image swap`, b9dbd162)
+ramdisk = "c2848c1eac82a61451eb9ba32fc1ec137ba0d93f30579f27d1316bbfee3fd63a"   # B1's ramdisk (init-display as /init) plus /bin/walleye-stripes
 
 [images.wdt1-a]
 path = "images-wdt1-sysfsless/boot-wdt1-a.img"
@@ -677,22 +670,6 @@ bite_wait = 150                     # seconds to see the phone restart by itself
 path = "NOT-TO-BOOT-ufs-on-images-ufs-match2/NOT-TO-BOOT-ufs-on-ufs-match.img"
 kernel_tag = "int/walleye/ufs-on-3644090c7/v7.3/1"
 sha256 = "461077869fb275ab8803b8bb771050d4f19724ccfd62e197dc1f3fe3a6297df5"   # the matched UFS-ON image (PR 555): NOT to boot without the author's go; tests/host/ufs-off-image.sh refuses it by design
-
-# The UFS image from the tag with NO part fragment (item walleye-ufs-image, the UFS part of walleye-parts-into-topics; research walleye-ufs-image-built): the tag int/walleye/ufs-on-board/v7.3/1 is the board, the watchdog, topic/ufs-match-android and topic/walleye-ufs (ufshc and ufsphy on, the card's reset line, l26 always on, overlayfs built in).
-# Its kernel is arm64 defconfig + build/walleye.config only (build/walleye-ufs-root.config and dt/ are not inputs; walleye.config's SCSI_UFS_QCOM=y and PHY_QCOM_QMP_UFS=y redefine defconfig's =m), version 7.3.0 at 8d146d13d6c3.
-# Dtb: the tag's board file under the wrapper (research/walleye-bootimage/2026-12-02-ufs-image/: the PCIe and QUP deletions, tps61099 off, ramoops as stock lays it), 126 generated stubs, clock_gcc real, mdss_dsi0 naming a stub; no dt/ file is an input.
-# Ramdisk: the ufs-match image's, byte for byte; header, size and AVB footer are its; the command line is the manifest's (the dyndbg words of ufs-match left out).
-# NEVER TO BOOT before the author's word (decision 2026-11-18-walleye-ufs-wait): tests/host/ufs-off-image.sh refuses it by design, and it is in no [kernels] test list.
-[images.ufs-on-board]
-path = "NOT-TO-BOOT-ufs-on-images-ufs-on-board/NOT-TO-BOOT-ufs-on-ufs-on-board.img"
-kernel_tag = "int/walleye/ufs-on-board/v7.3/1"
-sha256 = "7b4015223c5a587a88d83450d1973c30dec842106ea5f0848981b1ea2aa9ba4f"
-
-[images.ufs-on-board.recipe]
-control = "nfc-defconfig"
-kernel = "450a6f4988796da5dc7e6ec1b3b4d0a122c1315a060c06544d7059fcf3852a81"   # Image.gz of the tag int/walleye/ufs-on-board/v7.3/1: defconfig + build/walleye.config
-dtb = "d8a4f8c5569c0d8dcddf61d430e8b718155d5c81638489af2f94ad86e0c1f652"      # the tag's board file under the wrapper, 126 stubs, clock_gcc real, mdss_dsi0 a stub
-ramdisk = "37e61b1b4e16ba7801d8cbb1ae6ed188e9671485bb5c770d1c558c3a664bc2d4"  # the ufs-match image's ramdisk
 
 [procedures.ufs-matched-image-on-the-pixel-2]
 dtb = "NOT-TO-BOOT-ufs-on-images-ufs-match2/msm8998-google-walleye-ufs-match.dtb"   # the dtb in that image (a path under [images] dir), for tests/host/ufs-match-android.sh
@@ -940,27 +917,3 @@ plan = "~/Projects/walleye-build/proven-4-lease/pack/install-steps-left-to-itsel
 # No tries here: the tries the bootloader gives a slot at set_active are read in the run from what osfact says after the activation (1 when this phone last printed them, not the 7 of Qualcomm's source: research walleye-stage2-forced-way-back-argument-finding; procedures/steps/fixtures/stage2-run9-slots-after-switch.txt)
 start_wait = 60                     # seconds from a restart to our image's answer, between two tries of the slot ([install.connection] wait; 21 s in run 38): counted only where the tries are more than 1
 fallback_wait = 240                 # seconds from the image's own end of its last try to Android answering adb ([boot] back_wait's 240; run 38's restart to adb took under 60 s; run 4's fall-back came through a watchdog reset in 3 to 4 minutes, this image restarts by itself)
-
-[images.wdt2-hard]
-path = "images-wdt2/boot-wdt2-hard.img"
-kernel_tag = "int/walleye/ufs-off-wdt2/v7.3/1"
-sha256 = "6694fef24c1a53acb2577a7c84951eb512520e81dc2b19dacc0b9b7bc545e95b"
-
-[images.wdt2-warm]
-path = "images-wdt2/boot-wdt2-warm.img"
-kernel_tag = "int/walleye/ufs-off-wdt2/v7.3/1"
-sha256 = "a9167b4dc18a3c2181df452408bfc8db3036e10db361c60b3eac88727350c548"
-
-# wdt2-hard and wdt2-warm (item walleye-wdt2-images-from-tag; decision 2026-11-20-pon-bites-two-images-and-one-ask-before-the-bite): wdt1-a's header and command line (dyndbg on the watchdog driver) with the kernel of [kernel_builds.walleye-wdt2]
-# (the tag's own sandbox build), the dtb made from this lab's dt/msm8998-google-walleye.dts in a worktree of that tag (the tag has no fuel gauge: its three commits cherry-picked there, as build-kernel.sh does; DTC_FLAGS=-@; clock_gcc set to the real gcc)
-# DTB SOURCE: dt/msm8998-google-walleye.dts as of lab commit c8e579ca, built by hand (make DTC_FLAGS=-@ qcom/msm8998-google-walleye.dtb in a worktree of the tag with the fuel gauge commits), so the dtb enters the store from the seed once; it is NOT wdt1-a's dts: SLPI remoteproc is okay (its firmware is not in the ramdisk), the NFC node and the later carve-outs are in, and none of that was run on the phone with this watchdog kernel.
-# and init-wdt2 as the ramdisk (packed as wdt1-a's is: the same packing of init-wdt1 gives wdt1-a's own ramdisk a491e1a2). warm is hard with one more property in the watchdog node: qcom,s2-type = <1>; the dts names no type, so hard is the driver's default.
-[images.wdt2-hard.recipe]
-control = "wdt1-a"
-kernel = "8d00ca7e86378418c2f9ac5beff37a927f3571504d95ecab0e436707d9420fe7"
-dtb = "8394516ba1bbf69d4d1af1cea7e6b0e536ca64a806bf9bc7a737257f0c214498"
-ramdisk = "c0bcdf6edae72886e40e4599672e53cbcac7aa174675ab052471ec2d6c315451"
-
-[images.wdt2-warm.recipe]
-control = "wdt2-hard"
-dtb = "d2ebe997e821c11bb121fe17d8c5f70a4916b5483ee60027076f8cb8f2b6c291"
