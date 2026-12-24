@@ -1,0 +1,4 @@
+# the same run: the mode read after the set to low-power (set-mode.txt)
+[qrtr://0] Operating mode retrieved:
+        Mode: 'low-power'
+        HW restricted: 'no'

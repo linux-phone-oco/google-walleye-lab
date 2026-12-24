@@ -2,8 +2,10 @@
 //! walleye-proven-image (the reading of the kernel clone, the built folder and the root is main.rs's).
 //!
 //! The model (docs decision 2026-12-01-bringup-on-the-composed-base, points 1 and 2): the kernel is the list
-//! proven plus the part's topics, tagged int/walleye/proven/v7.3/N (N counts kernels: an image proven-M of a
-//! later number whose step changes no kernel stands on the same tag, keeping an earlier image's kernel); the root is the proven parts, each with
+//! proven plus the part's topics, tagged int/walleye/proven/v7.3/N (N counts kernels, an image's number counts
+//! compositions: an image proven-M of a later number whose step changes no kernel stands on the same tag,
+//! keeping an earlier image's kernel, and one whose step changes it stands on the next tag after the earlier
+//! images'); the root is the proven parts, each with
 //! the run that proved it, plus that ONE part, which its composition calls `unproven` (lab-tools
 //! health/suite/checks/base/96-composed-base.sh reads the file and fails two). The lab names the part an
 //! image brings up as `unproven_part` in its row of tests/host/proven-images.toml, with the part's kernel `topics`: entries of the list, `trying`
@@ -33,6 +35,9 @@ pub struct Image {
     pub unproven_part: Option<String>,
     /// The kernel topics of that part, as its row of [`TOLD`] names them.
     pub part_topics: Vec<String>,
+    /// The topics the rows of later images name and this one's does not: they stand in the list for those
+    /// images, not for this one, whose tag need not hold them.
+    pub later_topics: Vec<String>,
     /// The part's check as this image's root was packed with it, a file of the lab its row of [`TOLD`]
     /// names (`check_as_packed`) once the lab's check has changed since; none while the root holds the lab's.
     pub check_as_packed: Option<String>,
@@ -112,11 +117,89 @@ fn kept_kernel(
     })
 }
 
-/// The image as the manifest declares it: a tag of the list proven whose number is the name's (proven-N, or a
-/// variant proven-N-WORD: the same kernel under another ramdisk) - or an earlier tag, where the image's row of
-/// [`TOLD`] names the image whose kernel it keeps - and the
-/// manifest's `[layer.kernel] tag` (what osfact writes into the root) the same tag; the part it brings up is
-/// its row of [`TOLD`], when it has one.
+/// The tag number of each declared proven image of a proven-N name, with that N: `(N, tag number)`.
+fn declared_proven(manifest: &Table) -> Vec<(u32, u32)> {
+    manifest
+        .get("images")
+        .and_then(Value::as_table)
+        .into_iter()
+        .flatten()
+        .filter_map(|(name, row)| {
+            let tag = row.as_table().and_then(|row| text_of(row, "kernel_tag"))?;
+            Some((
+                proven_number(name)?,
+                tag.strip_prefix(TAG_STEM)?.parse().ok()?,
+            ))
+        })
+        .collect()
+}
+
+/// The next tag after the images of an earlier number than `number`: their highest tag's number and one;
+/// none when no earlier proven image is declared.
+fn next_tag(manifest: &Table, number: u32) -> Option<u32> {
+    let earlier = declared_proven(manifest).into_iter();
+    let highest = earlier
+        .filter(|(n, _)| *n < number)
+        .map(|(_, tag)| tag)
+        .max()?;
+    highest.checked_add(1)
+}
+
+/// The image `name`, of the number `number`, stands on the tag `tag` with a kernel of its own: the next tag
+/// after the earlier images' (with no earlier one declared, the tag of its number), never past its number; a
+/// variant stands on its proven-N's tag where that image is declared.
+fn on_its_tag(manifest: &Table, name: &str, number: u32, tag: u32) -> bool {
+    let base = format!("proven-{number}");
+    let base_tag = declared_row(manifest, &base)
+        .ok()
+        .and_then(|row| text_of(row, "kernel_tag"));
+    if name != base && base_tag.is_some_and(|t| t != format!("{TAG_STEM}{tag}")) {
+        return false;
+    }
+    tag <= number && next_tag(manifest, number).map_or(tag == number, |next| tag == next)
+}
+
+/// The layer's tag (what osfact writes into the root it packs) fits the image of `number` on `tag`: it is that
+/// tag, or the tag of a declared proven image of a later number - that image's root is the one packed now, and
+/// this one's stands built (its composition file is read against its own tag).
+fn layer_fits(manifest: &Table, layer: &str, number: u32, tag: &str) -> bool {
+    layer == tag
+        || declared_proven(manifest)
+            .into_iter()
+            .any(|(n, t)| n > number && layer == format!("{TAG_STEM}{t}"))
+}
+
+/// The topics the rows of [`TOLD`] name for images of a later number than `number`.
+fn topics_after(told: &Table, number: u32) -> Vec<String> {
+    let later = told
+        .iter()
+        .filter(|(name, _)| proven_number(name).is_some_and(|n| n > number));
+    let mut topics: Vec<String> = Vec::new();
+    for topic in later.flat_map(|(name, _)| topics_of(told, name)) {
+        if !topics.contains(&topic) {
+            topics.push(topic);
+        }
+    }
+    topics
+}
+
+/// The topics an image's row of [`TOLD`] names.
+fn topics_of(told: &Table, name: &str) -> Vec<String> {
+    told.get(name)
+        .and_then(|row| row.get("topics"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_string)
+        .collect()
+}
+
+/// The image as the manifest declares it: a tag of the list proven that is the next after the earlier images'
+/// (proven-N, or a variant proven-N-WORD on proven-N's tag: the same kernel under another ramdisk; never past N),
+/// or, for an image past its tag's number whose row of [`TOLD`] names the image whose kernel it keeps, that
+/// image's tag. The manifest's `[layer.kernel] tag` is the same tag, or a later image's. The part it brings up
+/// is its row of [`TOLD`], when it has one.
 pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String> {
     let row = declared_row(manifest, name)?;
     let kernel_tag =
@@ -128,23 +211,27 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         .ok_or(format!(
             "[images.{name}] kernel_tag {kernel_tag} is not {TAG_STEM}N"
         ))?;
+    let number = proven_number(name);
     let keeps_kernel_of = match told_of(told, name, KEEPS) {
         Some(kept) => Some(kept_kernel(manifest, name, (kernel_tag, tag_number), &kept)?),
-        // the tag's own image, or a variant of it: the same kernel under another ramdisk (proven-4-lease)
-        None if proven_number(name) == Some(tag_number) => None,
+        // a kernel of its own, on the next tag after the earlier images' (a variant of the tag's image,
+        // proven-4-lease, is the same kernel under another ramdisk)
+        None if number.is_some_and(|n| on_its_tag(manifest, name, n, tag_number)) => None,
         None => {
             return Err(format!(
-                "[images.{name}] names the tag {kernel_tag}: the image of that tag is proven-{tag_number}, or a variant proven-{tag_number}-WORD"
+                "[images.{name}] names the tag {kernel_tag}: the image of that tag is proven-{tag_number}, or a variant proven-{tag_number}-WORD; a later image stands on it only by keeping an earlier image's kernel ({KEEPS}), or, with a kernel of its own, on the next tag after the earlier images'"
             ))
         }
     };
+    // an accepted image's name is a proven name: each way above asked for its number
+    let number = number.ok_or(format!("{name} is not a proven image's name"))?;
     let layer = manifest
         .get("layer")
         .and_then(|l| l.get("kernel"))
         .and_then(|k| k.get("tag"))
         .and_then(Value::as_str)
         .unwrap_or("");
-    if layer != kernel_tag {
+    if !layer_fits(manifest, layer, number, kernel_tag) {
         return Err(format!(
             "[layer.kernel] tag is {layer}, the image's is {kernel_tag}: the root's composition would name another kernel"
         ));
@@ -156,14 +243,10 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         tag_number,
         keeps_kernel_of,
         unproven_part: told_of(told, name, "unproven_part"),
-        part_topics: told
-            .get(name)
-            .and_then(|row| row.get("topics"))
-            .and_then(Value::as_array)
+        part_topics: topics_of(told, name),
+        later_topics: topics_after(told, number)
             .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .map(str::to_string)
+            .filter(|t| !topics_of(told, name).contains(t))
             .collect(),
         check_as_packed: told_of(told, name, "check_as_packed"),
     })
@@ -291,15 +374,22 @@ fn twice<'a>(names: impl Iterator<Item = &'a str>) -> Option<&'a str> {
 
 /// The kernel topics of the image's unproven part are the ones its row of [`TOLD`] names: each is an entry
 /// of the list, trying until a run proves the kernel half or known-good by that run - the root part stays
-/// the image's unproven one either way, as its packed composition says. No other entry is trying, and an
-/// image that brings no part up names no topics. A named topic that is known-good is only checked to be an
+/// the image's unproven one either way, as its packed composition says. No other entry is trying but the ones a
+/// later image's row names, and an image that brings no part up names no topics. (Which entries a later image
+/// names are also not asked of this one's tag: read.rs tag_holds_every_topic, which says their names.) A named topic that is known-good is only checked to be an
 /// entry of the list: which known-good entries are a part's is the row's word, read by no other check.
 pub fn part_topics_fit(image: &Image, list: &[Entry]) -> Result<String, String> {
     let stray: Vec<&str> = list
         .iter()
         .filter(|e| matches!(e, Entry::Trying { .. }))
         .map(Entry::branch)
-        .filter(|b| !image.part_topics.iter().any(|t| t == b))
+        .filter(|b| {
+            !image
+                .part_topics
+                .iter()
+                .chain(&image.later_topics)
+                .any(|t| t == b)
+        })
         .collect();
     let Some(part) = &image.unproven_part else {
         return if !image.part_topics.is_empty() {

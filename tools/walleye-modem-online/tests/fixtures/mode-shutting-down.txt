@@ -1,0 +1,4 @@
+# the same run: the mode read before any set (operating-mode-first.txt)
+[qrtr://0] Operating mode retrieved:
+        Mode: 'shutting-down'
+        HW restricted: 'no'

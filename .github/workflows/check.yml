@@ -227,6 +227,18 @@ jobs:
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
+  modem-online:
+    name: the boot-time program that sets the modem online sets low-power then online once, reads each back and fails with qmicli's words
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tests on the answers the phone printed (run 46) and a stand-in qmicli, fmt, clippy; its OpenRC scripts' syntax (no phone)
+        run: |
+          shellcheck -S error -s sh tools/walleye-modem-online/*.initd
+          cd tools/walleye-modem-online
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
   version-words:
     name: no live file names an osfact version - the pin is in one place
     runs-on: ubuntu-latest

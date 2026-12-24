@@ -29,3 +29,7 @@ steps_plan = "research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml"
 steps_rootfs_sha256 = "46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe"   # this image's own root, as device.toml [images.proven-5] root_sha256
 steps_hard_limit = 4500   # the one value of the reviewed plan that differs for it, reviewed here: device.toml [install.lease.proven-5], the petter's limit of its /init
 steps_dry_run_of = "proven-4-lease"   # no dry run is kept for it: its plan differs from that image's only in the limit and the images, and the reviewed dry run takes both from the plan
+
+[proven-6]
+unproven_part = "modem"   # parts/modem.toml, named to the pack with --with: the root part, unproven until a keeper run shows the modem on the composed base
+topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # the part's kernel topics, trying in [lists.proven]: proven-6's kernel is the next tag, /5 (item walleye-proven-6-modem). No [images.proven-6] yet: its root waits on lab-tools item lab-built-programs-into-an-alpine-root, so no plan is named either

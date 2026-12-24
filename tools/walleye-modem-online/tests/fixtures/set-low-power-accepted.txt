@@ -1,0 +1,2 @@
+# qmicli 1.38.0 on the phone, keeper run 46 (2026-12-23), set-mode.txt: the answer to the set to low-power, copied whole
+[qrtr://0] Operating mode set successfully
