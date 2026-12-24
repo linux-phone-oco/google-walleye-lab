@@ -16301,3 +16301,66 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-24-walleye-s-debian-root-packed-on-the-host"></a>
+### walleye's Debian root packed on the host
+
+Entry date
+: 2026-12-24
+
+Done
+: Built tools/walleye-debian-root and parts/debian.toml; declared walleye's debian composition, package files, image debian-1 and its lease; [install.root]'s check now asks either init, tmpfs 1024 MiB, push wait 180 s (new capture, research switch-root-plan-two-bases). Kept root/8248ca994673; never booted (research walleye-debian-root-built).
+
+Considered
+: A second whole osfact pack from the first's kept files: one pack builds the root twice already, and a second boot now gives the image twice, at half the time.
+
+Rejected
+: [[boot.start]] in device.toml: it would start the petter and display-load in every init made from the manifest, whose ramdisks hold neither (the review's finding). A copy of lab-tools' Debian distribution file for [[from_suite]]: neard and libnl are package files instead. A tmpfs /dev of single nodes in the chroot: writes to /dev/null were refused.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-24-0820-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-24
+
+Done
+: walleye-keeper run 58 (session k-w-p5c2), item walleye-proven-5-charger under go 2, used by run 58 (ended 2026-12-24T05:39:01+01:00): research walleye-proven-5-run-58. proven-5 (boot 761d428c, root 46e7aabf) from RAM twice more and once for an hour through image-install 0.1.0, nothing flashed: each rc 0, healthy, 22 pass, 9 in known gaps, 11 not measured, 0 fail; the hour's second suite run at 3623 s; one lease write timed out then, nothing fell back. Item closed done, go 2 ended. Phone now: Android slot b, stock kept, adb device, boot completed, 4384 mV, idle-android pass; slot flags by getvar equal before start 2 and after the hour (current b, b bootable and successful, retry 0, a unbootable); surya's way-back archive sum equal. Surya's lease read free before each fastboot step. Suite not read: no login. Lease released 08:17; the hour's unit ended by itself, nothing of the keeper's left running. Earlier in this session, run 57: nothing run (2026-12-24-0300-how-the-phone-stands).
+
+Considered
+: next: the promotion's writes for proven/5 wait on the quality gate (docs decision 2026-12-23-the-gate-to-the-first-write-is-quality), the coordinator's and the Top's to read; the outside login offer is not measured (no outside-login check in lpoco-lab); why one ssh connect timed out at the second suite's start is not known yet; the three display and modem items listed ready still lack a command that meets their proof (run 57).
+
+Rejected
+: a bring-up step claim: the runs show no step beyond run 47's; committing the raw install logs: kept on the lab disk, only counted lines in git
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-24-walleye-builder-the-version-gate-takes-a-lock"></a>
+### walleye-builder: the version gate takes a lock file as derived
+
+Entry date
+: 2026-12-24
+
+Done
+: From orchestration through the walleye coordinator: tools/walleye-version-words' gate went red on every lpoco-attended bump (#2189 closed red), because procedures/steps/Cargo.lock then names two osfact releases side by side. The table gains [derived."PATH"] with a why: a derived file's version words are counted and said, never refused, also on a day it names none; tests/host/version-words-allowed.toml has the row for procedures/steps/Cargo.lock. Tested both ways, each seen failing first: the lock with two releases passes, the same file without its row is refused, a pin in another file and another lock stay refused, a row with no why, for no file, or beside an allowed row is refused. Tried on a copy of the lab whose lock names 0.61.1 and 0.59.1 as a bump does: passes, says 2.
+
+Considered
+: The lasting fix is lab-tools' attended-reexports-the-manifest (rank 4): one osfact in the steps crate again; the row then says 0 and stays harmless.
+
+Rejected
+: An [allowed] row with a releases prefix: a row that names no version is refused as stale, and the lock names one only during a bump. Marking Cargo.lock rhizoid-records in .gitattributes: it is no record, and rhizoid reads that mark for its own pins.
+
+About
+: walleye-bootimage

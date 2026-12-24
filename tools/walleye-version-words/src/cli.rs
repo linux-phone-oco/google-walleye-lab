@@ -43,7 +43,7 @@ contract! {
 /// The usage `--help` prints, read from the declaration above.
 pub fn usage() -> String {
     let mut out = String::from(
-        "Usage: walleye-version-words [--root DIR] [--tool NAME] [--allowed FILE]\n\nFail a tracked file that names a version of the tool, unless git marks it rhizoid-records (history) or the table allows it with a why; fail a table row that allows nothing.\n\nArguments:\n",
+        "Usage: walleye-version-words [--root DIR] [--tool NAME] [--allowed FILE]\n\nFail a tracked file that names a version of the tool, unless git marks it rhizoid-records (history) or the table allows it with a why; fail an allowed row that allows nothing. A lock file another tool writes (a Cargo.lock) may stand in the table as derived, with a why: its version words are counted and said, not refused.\n\nArguments:\n",
     );
     for r in &Contract::records() {
         let sig = r.usage();

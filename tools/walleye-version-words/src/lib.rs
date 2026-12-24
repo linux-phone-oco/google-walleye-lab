@@ -22,6 +22,10 @@ use std::process::{Command, Stdio};
 /// The attribute that marks a file as a record, as rhizoid reads it (git-rhizoid pins.rs, `RECORDS`).
 pub const RECORDS: &str = "rhizoid-records";
 
+/// The file names a `[derived]` row may have: lock files a tool writes from our pins. Any other file is ours to
+/// write, so a row cannot excuse the manifest or the pin file itself.
+pub const LOCK_FILES: [&str; 1] = ["Cargo.lock"];
+
 /// The most characters between the tool's name and a release for the two to be one version word.
 pub const GAP: usize = 24;
 
@@ -74,6 +78,19 @@ pub struct AllowedTable {
     /// A row per file, by its path from the root: `[allowed."PATH"]`.
     #[serde(default)]
     pub allowed: BTreeMap<String, AllowedRow>,
+    /// A row per derived file, by its path from the root: `[derived."PATH"]`. A derived file is another tool's
+    /// output from our pins (a `Cargo.lock`): what it says of a crate's releases is no pin of ours, so its version
+    /// words are counted and said, never refused - whichever releases, and also on a day it names none.
+    #[serde(default)]
+    pub derived: BTreeMap<String, DerivedRow>,
+}
+
+/// Why one file's version words are not ours to hold.
+#[derive(Debug, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DerivedRow {
+    /// Which tool writes the file and from what, in a sentence; an empty one is refused.
+    pub why: String,
 }
 
 /// Which releases one file may name, and why.
@@ -86,12 +103,10 @@ pub struct AllowedRow {
     pub why: String,
 }
 
-/// The files that may name a version: `[allowed."PATH"]` with `releases` and `why`.
-pub fn read_allowed(path: &str) -> Result<BTreeMap<String, AllowedRow>, String> {
+/// The table: `[allowed."PATH"]` with `releases` and `why`, `[derived."PATH"]` with `why`.
+pub fn read_allowed(path: &str) -> Result<AllowedTable, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {path}: {e}"))?;
-    let table: AllowedTable =
-        toml::from_str(&text).map_err(|e| format!("cannot parse {path}: {e}"))?;
-    Ok(table.allowed)
+    toml::from_str(&text).map_err(|e| format!("cannot parse {path}: {e}"))
 }
 
 fn git(root: &str, args: &[&str], input: &[u8]) -> Result<Vec<u8>, String> {
@@ -151,7 +166,7 @@ pub fn live_files(root: &str) -> Result<Vec<String>, String> {
 pub fn check(root: &str, tool: &str, allowed_file: &str) -> (String, bool) {
     let mut said: Vec<(bool, String)> = Vec::new();
     let allowed_path = Path::new(root).join(allowed_file);
-    let (allowed, files) = match (
+    let (table, files) = match (
         read_allowed(&allowed_path.to_string_lossy()),
         live_files(root),
     ) {
@@ -161,13 +176,21 @@ pub fn check(root: &str, tool: &str, allowed_file: &str) -> (String, bool) {
             return report(&said);
         }
     };
+    let (allowed, derived) = (table.allowed, table.derived);
     let mut naming = BTreeSet::new();
+    let mut derived_words: BTreeMap<&str, usize> = BTreeMap::new();
     for file in &files {
         // a file that is gone from the tree, or a link to nowhere, names nothing
         let Ok(bytes) = std::fs::read(Path::new(root).join(file)) else {
             continue;
         };
         let text = String::from_utf8_lossy(&bytes);
+        if let Some((path, _)) = derived.get_key_value(file) {
+            // counted, never judged: the releases in it are its writer's answer to our pins
+            let words = text.lines().map(|l| version_words(l, tool).len()).sum();
+            derived_words.insert(path, words);
+            continue;
+        }
         for (n, line) in text.lines().enumerate() {
             for word in version_words(line, tool) {
                 naming.insert(file.clone());
@@ -208,6 +231,40 @@ pub fn check(root: &str, tool: &str, allowed_file: &str) -> (String, bool) {
             said.push((
                 false,
                 format!("{file}: allowed in {allowed_file} but it names no {tool} version: remove the row"),
+            ));
+        }
+    }
+    for (file, row) in &derived {
+        let why = row.why.trim();
+        if allowed.contains_key(file) {
+            said.push((
+                false,
+                format!(
+                    "{file}: both allowed and derived in {allowed_file}: one row says what it is"
+                ),
+            ));
+        } else if !LOCK_FILES.contains(&file.rsplit('/').next().unwrap_or(file)) {
+            said.push((
+                false,
+                format!(
+                    "{file}: derived in {allowed_file}, but only a lock file a tool writes is ({}): a file we write holds its versions itself",
+                    LOCK_FILES.join(", ")
+                ),
+            ));
+        } else if why.is_empty() {
+            said.push((
+                false,
+                format!("{file}: derived in {allowed_file} with no why"),
+            ));
+        } else if let Some(words) = derived_words.get(file.as_str()) {
+            said.push((
+                true,
+                format!("{file}: derived, its {words} {tool} versions are not a pin: {why}"),
+            ));
+        } else {
+            said.push((
+                false,
+                format!("{file}: derived in {allowed_file} but no such live file: remove the row"),
             ));
         }
     }

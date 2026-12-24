@@ -7019,3 +7019,31 @@ Scope
 
 Tracked by
 : walleye-proven-7-glass-health
+
+
+<a id="2026-12-24-proven-6-kernel-is-tag-5"></a>
+### 2026-12-24-proven-6-kernel-is-tag-5
+
+Date
+: 2026-12-24
+
+Brief
+: proven-6's kernel is the tag int/walleye/proven/v7.3/5; the panel is held at its tested commit by an archive ref, so the step holds the modem's two topics and nothing else
+
+Decision
+: (1) The tag is /5: rhizoid numbers it, and a tag's number counts kernels (2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s). walleye-proven-image takes an image ahead of its tag on the next tag after the earlier images', or on an earlier image's tag whose kernel it keeps. (2) [lists.proven]'s panel entry names archive/walleye-panel-s6e3fa5-635fe258b until the step that brings the panel's power mode read; it then returns to topic/walleye-panel-s6e3fa5. (3) The tool does not ask an older image's tag for the topics a later image's row names.
+
+Why
+: rhizoid assemble merges an entry's branch at its tip, known-good or not: the first /5 it made held f2ea0c8d8aa3, the panel's power mode read, never booted, a second change beside the modem. proven/6 is proven/5 plus ONE change (design one-flow-and-lab-layout section 7).
+
+Rejected
+: A tag /6 made by hand, as the brief named: a git flow given to rhizoid runs through it, and tags count kernels. Merging the panel topic's tip: two changes in one step. A separate candidate list for the modem: one proven list with trying entries (decision 2026-11-29-walleye-kernel-work-in-topics-one-proven-list).
+
+About
+: walleye-bootimage
+
+Scope
+: walleye lab: kernel/topics.toml, tools/walleye-proven-image
+
+Tracked by
+: walleye-proven-6-modem
