@@ -171,7 +171,7 @@ fn a_part_without_topics_a_topic_off_the_list_and_topics_without_a_part_are_refu
         .contains("names topics but [images.proven-4] declares no unproven_part"));
     // an image with no row and no part brings nothing up: it fits a list with nothing trying but a later image's
     let mut only_later = told();
-    only_later.retain(|name, _| name == "proven-6");
+    only_later.retain(|name, _| name == "proven-8");
     let i = image(&no_part, &only_later, "proven-4").unwrap();
     assert!(part_topics_fit(&i, &list).is_ok());
     assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-ufs"))
@@ -699,7 +699,7 @@ fn only_the_newest_image_is_held_to_the_layers_tag() {
     );
 }
 
-/// The modem topics stand in [lists.proven] as trying for proven-6, whose row names them: they are not strays of
+/// The modem topics stand in [lists.proven] as trying for proven-8, whose row names them: they are not strays of
 /// an earlier image, whose tag does not hold them.
 #[test]
 fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_own() {
@@ -714,14 +714,14 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
         );
         part_topics_fit(&i, &list).unwrap();
     }
-    let six = image(&declaring("proven-6", 5, 5), &told(), "proven-6").unwrap();
-    assert_eq!(six.unproven_part.as_deref(), Some("modem"));
-    assert!(six.later_topics.is_empty());
-    let said = part_topics_fit(&six, &list).unwrap();
+    let modem = image(&declaring("proven-8", 5, 5), &told(), "proven-8").unwrap();
+    assert_eq!(modem.unproven_part.as_deref(), Some("modem"));
+    assert!(modem.later_topics.is_empty());
+    let said = part_topics_fit(&modem, &list).unwrap();
     assert!(said.contains("topic/htc-radio-smem (trying)"), "{said}");
     // with no later row that names them, the same two are strays
     let mut untold = told();
-    untold.remove("proven-6");
+    untold.remove("proven-8");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
