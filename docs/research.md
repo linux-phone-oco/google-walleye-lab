@@ -13942,3 +13942,25 @@ Material
 
 Supersedes
 : switch-root-plan-on-pin
+
+
+<a id="walleye-proven-5-run-56"></a>
+### walleye-proven-5-run-56
+
+Date
+: 2026-12-24
+
+Brief
+: Run 56 (go 1 used): the proven-5 pack was rebuilt at 02:17 between the dry run and the boot; boot 761d428c with root 46e7aabf (not fa0bd96f) says healthy, 0 fail; series stopped at one run
+
+Question
+: Does proven-5 (boot 761d428c, root fa0bd96f) come up from RAM as run 55's did, three times and for an hour (item walleye-proven-5-charger, go 1)?
+
+Found
+: Measured, walleye-keeper run 56, item walleye-proven-5-charger under go 1 of its note: used by run 56 (2026-12-24T02:20:07+01:00 to 02:23:11+01:00). ONE run of the four was made, and NOT on the artefact the go names: an outcome none names, so the keeper stopped. What happened: at 02:15 the pinned image-install 0.1.0 dry runs of ~/Projects/walleye-build/proven-5/pack/install.toml (5b8d9b9c) and install-hour.toml (cda7b9df) were byte-equal to the kept ones (research walleye-proven-5-built), boot.img 761d428c, root.tar.gz f20bcf21 in the plan. The keeper then waited four minutes for surya's lease (kept by surya-keeper until 02:19:38). At 02:17:07 to 02:17:38 the whole folder ~/Projects/walleye-build/proven-5 was packed again by another session (pack.log, pack2.log, SHA256SUMS, every file of pack/ carry that time; by whom: not known here). After it: boot.img still 761d428c, packages still c8a7e38c, but rootfs.img 46e7aabf (was fa0bd96f), root.tar.gz 37a65864 (was f20bcf21), install.toml 09e57890, install-hour.toml 5b8c35bf, distribution.toml 344851db; SHA256SUMS no longer lists the plans. The plan differs from the kept one in the root's sum alone (plan-against-kept.diff). By tar listing against run 55's root.tar.gz the new root has one file more, etc/ssh/sshd_config.d/50-key-only.conf (58 bytes); file contents were not compared. main moved lpoco-bringup 0.65.4 -> 0.65.6 at 02:10 (#2199): that the repack on the new pin made the difference is inferred, not measured. The keeper did not dry-run again after the wait, so the boot at 02:20:07 took the new pack. Conditions before the boot, measured: walleye's lease the keeper's; surya's lease free (02:19:38, and again at the boot); adb device on slot _b, boot completed, 4373 mV (battery-ok pass); surya's way-back archive sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d; in fastboot: current-slot b, slot-unbootable:b no, slot-successful:b yes, retry 0; a unbootable, not successful, retry 0. The run: rc 0, steps boot, push root (sum 37a65864 checked on the device), enter root; the lease written 5 times; the check held at 162.8 s after 7 tries that had no healthy verdict yet. The root's own line: 'lpoco-health 19700101-000218: healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail [conditions: no-modem, no-network]', kernel 7.3.0-proven-4, lpoco-health 0.65.4-r0, / is 10% full. So what IS shown: the ramdisk 25dbab3c with the petter's limit 4500 (boot.img 761d428c, never booted before) comes up and reaches a healthy root within 163 s, as run 55's did. What is NOT shown: anything of root fa0bd96f under this boot image, three starts in a row, the hour, a lease past 900 s. Way back by sysrq b; then to fastboot once more (surya's lease free): slot-* equal to before in all six flags; fastboot reboot to Android: adb device, slot _b, boot completed, 4382 mV, idle-android pass, surya's archive sum equal. Nothing flashed, no slot state written, no erase; install-steps*.toml not run. Suite not read: no login. The pack's install.log was this run's alone (kept as install.log.detail.txt). Class of the sign: a pack folder a go names by path can change between the go, the dry run and the boot; image-install checks each file against the plan, but the plan is rewritten with the pack. Where else: every install plan run from ~/Projects/walleye-build by path. For the lane coordinator: which root proven-5 is (fa0bd96f or 46e7aabf), then a new go naming the plans' sums as they then are; and the keeper compares the plan's sha256 with the go's at each boot, not only at the start.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-24-proven-5-run-56/

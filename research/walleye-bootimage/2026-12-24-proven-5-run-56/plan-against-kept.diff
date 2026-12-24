@@ -1,0 +1,6 @@
+1d0
+< #:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.1.0/image-install/schema/install.schema.json
+39c38
+< sha256 = "f20bcf21c8fb47ba8a319d3ea35e1aa157a954af1d378367a1f2fa199ca71a35"
+---
+> sha256 = "37a658640e135c38b30757fc76bfed4a193320b74492c04b93f8395e2b7581c4"
