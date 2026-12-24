@@ -12,8 +12,8 @@ use std::fs;
 use std::path::PathBuf;
 use toml::Table;
 use walleye_proven_image::{
-    apk_version, composition_is, image, part_topics_fit, proven_list, proven_parts, release_in,
-    ufs, Entry, TAG_STEM,
+    apk_version, composes, composition_is, image, part_topics_fit, proven_list, proven_parts,
+    release_in, ufs, Entry, TAG_STEM,
 };
 
 fn lab(path: &str) -> String {
@@ -627,11 +627,19 @@ fn the_modem_part_carries_the_labs_check_and_lets_rmtfs_write_nothing() {
     assert_eq!(conf, ["rmtfs_avoid_writing=\"true\""]);
 }
 
+/// The lab's words about images without proven-6's row: below, proven-6 is a made-up next image of another kernel.
+fn told_without_6() -> Table {
+    let mut told = told();
+    told.remove("proven-6");
+    told
+}
+
 /// The lab's manifest with `name` declared on `tag` (a copy of proven-5's row, its tag written over), and the
 /// layer's tag the one given: what the manifest would say the day an image of a new kernel is declared.
 fn declaring(name: &str, tag: u32, layer: u32) -> Table {
     let mut manifest = table(&lab("device.toml"));
     let images = manifest["images"].as_table_mut().unwrap();
+    images.remove("proven-6"); // below it is a made-up next image
     let mut row = images["proven-5"].clone();
     let keys = row.as_table_mut().unwrap();
     keys.insert("kernel_tag".into(), format!("{TAG_STEM}{tag}").into());
@@ -652,7 +660,8 @@ fn declaring(name: &str, tag: u32, layer: u32) -> Table {
 #[test]
 fn an_image_ahead_of_a_new_tag_stands_on_the_next_one_after_the_earlier_images() {
     for name in ["proven-6", "proven-6-lease"] {
-        let i = image(&declaring(name, 5, 5), &told(), name).unwrap();
+        let i = image(&declaring(name, 5, 5), &told_without_6(), name).unwrap();
+
         assert_eq!((i.tag_number, i.keeps_kernel_of), (5, None), "{name}");
     }
 }
@@ -668,7 +677,8 @@ fn a_tag_that_is_not_the_next_one_is_refused_for_an_image_ahead_of_it() {
         ("proven-8", 6),
         ("proven-5-x", 5),
     ] {
-        let e = image(&declaring(name, tag, tag), &told(), name).unwrap_err();
+        let e = image(&declaring(name, tag, tag), &told_without_6(), name).unwrap_err();
+
         assert!(e.contains("the next tag"), "{name} on /{tag}: {e}");
     }
     // and with no earlier proven image at all there is nothing to be next after
@@ -682,7 +692,7 @@ fn a_tag_that_is_not_the_next_one_is_refused_for_an_image_ahead_of_it() {
     for name in names {
         images.remove(&name);
     }
-    assert!(image(&alone, &told(), "proven-6").is_err());
+    assert!(image(&alone, &told_without_6(), "proven-6").is_err());
 }
 
 /// The layer's tag is the newest image's: once proven-6 is declared on /5, an image of an earlier number keeps
@@ -690,9 +700,11 @@ fn a_tag_that_is_not_the_next_one_is_refused_for_an_image_ahead_of_it() {
 #[test]
 fn only_the_newest_image_is_held_to_the_layers_tag() {
     let manifest = declaring("proven-6", 5, 5);
-    assert_eq!(image(&manifest, &told(), "proven-5").unwrap().tag_number, 4);
+    let told = told_without_6();
+    assert_eq!(image(&manifest, &told, "proven-5").unwrap().tag_number, 4);
     let stale = declaring("proven-6", 5, 4);
-    let e = image(&stale, &told(), "proven-6").unwrap_err();
+    let e = image(&stale, &told, "proven-6").unwrap_err();
+
     assert!(
         e.contains("[layer.kernel] tag is int/walleye/proven/v7.3/4"),
         "{e}"
@@ -728,4 +740,87 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
         e.contains("topic/walleye-modem, topic/htc-radio-smem"),
         "{e}"
     );
+}
+
+/// The composition file of proven-6's root (walleye-debian-root's folder f18e98949556, root.tar.gz dbf28289).
+const P6: &str = "research/walleye-bootimage/2026-12-24-proven-6-debian/composition.txt";
+
+#[test]
+fn proven_6_is_the_debian_image_that_keeps_proven_4s_kernel_and_brings_a_part_of_the_root_alone() {
+    let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
+    let i = image(&table(&lab("device.toml")), &told(), "proven-6").unwrap();
+    assert_eq!(i.pack.folder(), "debian-root/root/f18e98949556");
+    assert_eq!(i.keeps_kernel_of.as_ref().unwrap().name, "proven-4");
+    assert_eq!(i.unproven_part.as_deref(), Some("debian"));
+    let said = part_topics_fit(&i, &list).unwrap();
+    assert!(said.contains("the root's alone"), "{said}");
+}
+
+#[test]
+fn a_debian_image_that_keeps_no_images_kernel_is_refused() {
+    let mut untold = told();
+    untold["proven-6"]
+        .as_table_mut()
+        .unwrap()
+        .remove("keeps_kernel_of");
+    let e = image(&table(&lab("device.toml")), &untold, "proven-6").unwrap_err();
+    assert!(e.contains("keeps_kernel_of"), "{e}");
+}
+
+/// What the lab's manifest says once the Debian tool packs the next image: the composition is that image's, not proven-6's.
+fn moved_on() -> Table {
+    let manifest = lab("device.toml");
+    let next = manifest
+        .replacen("image = \"proven-6\"", "image = \"debian-2\"", 1)
+        .replacen(
+            "distribution = \"debian\"\n",
+            "distribution = \"debian\"\n\n[[composition.part]]\nname = \"lab/next\"\n",
+            1,
+        );
+    assert_ne!(next, manifest);
+    table(&next)
+}
+
+#[test]
+fn a_debian_root_composes_the_debian_parts_while_the_tool_packs_it_and_its_kept_file_after() {
+    let now = table(&lab("device.toml"));
+    let i = image(&now, &told(), "proven-6").unwrap();
+    assert_eq!(i.composition_as_packed.as_deref(), Some(P6));
+    let said = composes(&now, &lab(P6), &i, None).unwrap();
+    assert!(said.contains("debian the one unproven"), "{said}");
+    let said = composes(&moved_on(), &lab(P6), &i, Some(&lab(P6))).unwrap();
+    assert!(said.contains("as it was packed"), "{said}");
+}
+
+#[test]
+fn a_debian_root_that_stands_built_is_refused_when_it_differs_from_its_kept_file() {
+    let then = moved_on();
+    let i = image(&then, &told(), "proven-6").unwrap();
+    let real = lab(P6);
+    for (case, root) in [
+        (
+            "one part alone",
+            real.lines()
+                .filter(|l| l.contains("debian") || l.starts_with("kernel"))
+                .map(|l| format!("{l}\n"))
+                .collect(),
+        ),
+        ("a part gone", real.replace("part ufs 35\n", "")),
+        ("another run", real.replace("part core 26", "part core 999")),
+        ("a part twice", format!("{real}part core 26\n")),
+        (
+            "two unproven",
+            real.replace("part core 26", "part core unproven"),
+        ),
+        (
+            "another kernel",
+            real.replace("proven/v7.3/4", "proven/v7.3/3"),
+        ),
+    ] {
+        assert_ne!(root, real, "{case}");
+        assert!(composes(&then, &root, &i, Some(&real)).is_err(), "{case}");
+    }
+    // and with no kept file there is nothing to hold it to
+    let e = composes(&then, &real, &i, None).unwrap_err();
+    assert!(e.contains("composition_as_packed"), "{e}");
 }

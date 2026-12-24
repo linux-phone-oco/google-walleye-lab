@@ -29,3 +29,12 @@ steps_dry_run_of = "proven-4-lease"   # no dry run is kept for it: its plan diff
 [proven-8]
 # the part, modem (parts/modem.toml, named to the pack with --with), is said as [images.proven-8] unproven_part once that image is declared
 topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # the part's kernel topics, trying in [lists.proven]: proven-8's kernel is the next tag, /5 (item walleye-proven-6-modem). proven/6 is the Debian root and proven/7 the cable-lease cure on it (walleye coordinator and the Top, 2026-12-24), and the modem comes on those; no [images.proven-8] yet, so no plan is named either
+
+[proven-6]
+debian_pack = "debian-root/root/f18e98949556"   # the Debian root's pack, the folder tools/walleye-debian-root kept (below ~/Projects/walleye-build): its own shape, no parts/ and no pack.log
+keeps_kernel_of = "proven-4"   # proven-6 changes no kernel: its boot.img holds proven-4's kernel and dtb (tag /4); the ramdisk and the root are its own
+plan = "research/walleye-bootimage/2026-12-24-debian-hour/install.toml"   # one start from memory, nothing written (run 61's); the hour's plan is beside it (run 60's)
+composition_as_packed = "research/walleye-bootimage/2026-12-24-proven-6-debian/composition.txt"   # its root's usr/share/osfact/composition, what it is held to once the Debian tool packs another image
+# The pack also made the declared steps' plan, which writes the spare slot: it is read by the tool's check, is no part of this image's proof and was never run.
+steps_plan = "research/walleye-bootimage/2026-12-24-proven-6-debian/install-steps.toml"   # ~/Projects/walleye-build/debian-root/root/f18e98949556/install-steps.toml, kept with its schema's line and image-install's dry run of it beside it
+steps_hard_limit = 4500   # the one value of the reviewed plan that differs for it, as proven-5: device.toml [install.lease.proven-6], the petter's line of its init
