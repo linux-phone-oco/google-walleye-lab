@@ -10,7 +10,7 @@
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-switch-root-plan plan $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -x "${IMAGE_INSTALL:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] && [ -n "${IMAGE:-}" ] || say skip "need OSFACT=binary, IMAGE_INSTALL=binary, BUILT=folder, LAB_TOOLS=folder, OUT=folder and IMAGE=name: not known yet"
-CAP="$HERE/research/osfact/2026-12-23-switch-root-plan/dry-run.txt"
+CAP="$HERE/research/osfact/2026-12-24-switch-root-plan/dry-run.txt"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 . "$HERE/tests/host/osfact-pack-env.sh"; osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
 "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --image "$IMAGE" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"

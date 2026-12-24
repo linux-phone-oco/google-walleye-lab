@@ -2,7 +2,8 @@
 //! walleye-proven-image (the reading of the kernel clone, the built folder and the root is main.rs's).
 //!
 //! The model (docs decision 2026-12-01-bringup-on-the-composed-base, points 1 and 2): the kernel is the list
-//! proven plus the part's topics, tagged int/walleye/proven/v7.3/N; the root is the proven parts, each with
+//! proven plus the part's topics, tagged int/walleye/proven/v7.3/N (N counts kernels: an image proven-M of a
+//! later number whose step changes no kernel stands on the same tag, keeping an earlier image's kernel); the root is the proven parts, each with
 //! the run that proved it, plus that ONE part, which its composition calls `unproven` (lab-tools
 //! health/suite/checks/base/96-composed-base.sh reads the file and fails two). The lab names the part an
 //! image brings up as `unproven_part` in its row of tests/host/proven-images.toml, with the part's kernel `topics`: entries of the list, `trying`
@@ -23,8 +24,11 @@ pub struct Image {
     pub name: String,
     pub kernel_tag: String,
     pub sha256: String,
-    /// The N of the tag and of the name.
-    pub number: u32,
+    /// The N of the tag, which counts kernels and ends the release. The name's N counts compositions: the
+    /// same number, or a later one of an image that [`Image::keeps_kernel_of`] an earlier one.
+    pub tag_number: u32,
+    /// The earlier image of this tag whose kernel this one keeps, when its row of [`TOLD`] names one.
+    pub keeps_kernel_of: Option<Kept>,
     /// The root part this image brings up, when it brings one.
     pub unproven_part: Option<String>,
     /// The kernel topics of that part, as its row of [`TOLD`] names them.
@@ -42,41 +46,98 @@ fn text_of<'a>(t: &'a Table, key: &str) -> Option<&'a str> {
 /// refuses a key it does not know).
 pub const TOLD: &str = "tests/host/proven-images.toml";
 
-/// The image as the manifest declares it: a tag of the list proven whose number is the name's (proven-N, or a
-/// variant proven-N-WORD: the same kernel under another ramdisk), and the
-/// manifest's `[layer.kernel] tag` (what osfact writes into the root) the same tag; the part it brings up is
-/// its row of [`TOLD`], when it has one.
-pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String> {
-    let row = manifest
+/// A declared image whose kernel another keeps: its name, and the boot image it declares.
+#[derive(Debug, PartialEq)]
+pub struct Kept {
+    pub name: String,
+    pub sha256: String,
+}
+
+/// The key of a row of [`TOLD`] that names the image whose kernel this one keeps.
+const KEEPS: &str = "keeps_kernel_of";
+
+/// The N of a proven image's name: proven-N, or a variant proven-N-WORD of it.
+fn proven_number(name: &str) -> Option<u32> {
+    let rest = name.strip_prefix("proven-")?;
+    let number: u32 = rest.split('-').next()?.parse().ok()?;
+    // written as the number is: no sign, no leading zero
+    let after = rest.strip_prefix(&number.to_string())?;
+    let word = |word: &str| {
+        word.starts_with(|c: char| c.is_ascii_lowercase())
+            && word
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+    };
+    (after.is_empty() || after.strip_prefix('-').is_some_and(word)).then_some(number)
+}
+
+/// A declared image's table.
+fn declared_row<'a>(manifest: &'a Table, name: &str) -> Result<&'a Table, String> {
+    manifest
         .get("images")
         .and_then(|i| i.get(name))
         .and_then(Value::as_table)
-        .ok_or(format!("device.toml declares no [images.{name}]"))?;
+        .ok_or(format!("device.toml declares no [images.{name}]"))
+}
+
+/// The image `name`, on `tag` of the number `of_the_tag`, keeps the kernel of `kept`: an image past its tag's
+/// number, and a declared proven image of that same tag and of an earlier number than its own. That the built
+/// kernels are the same is the reading of the built folders (read.rs).
+fn kept_kernel(
+    manifest: &Table,
+    name: &str,
+    (tag, of_the_tag): (&str, u32),
+    kept: &str,
+) -> Result<Kept, String> {
+    let said = format!("[images.{name}]'s row in {TOLD} says {KEEPS} = \"{kept}\"");
+    let number = proven_number(name).filter(|n| *n > of_the_tag).ok_or(format!(
+        "{said}: the key is for an image whose number is past its tag's, and {name} on {tag} is not one"
+    ))?;
+    let row = declared_row(manifest, kept).map_err(|why| format!("{said}: {why}"))?;
+    if !proven_number(kept).is_some_and(|n| n < number) {
+        return Err(format!(
+            "{said}: {kept} is not a proven image of an earlier number than {name}"
+        ));
+    }
+    let kept_tag = text_of(row, "kernel_tag").unwrap_or("");
+    if kept_tag != tag {
+        return Err(format!(
+            "{said}: [images.{kept}] is on {kept_tag}, not on {tag}"
+        ));
+    }
+    let sha256 = text_of(row, "sha256").ok_or(format!("[images.{kept}] has no sha256"))?;
+    Ok(Kept {
+        name: kept.to_string(),
+        sha256: sha256.to_string(),
+    })
+}
+
+/// The image as the manifest declares it: a tag of the list proven whose number is the name's (proven-N, or a
+/// variant proven-N-WORD: the same kernel under another ramdisk) - or an earlier tag, where the image's row of
+/// [`TOLD`] names the image whose kernel it keeps - and the
+/// manifest's `[layer.kernel] tag` (what osfact writes into the root) the same tag; the part it brings up is
+/// its row of [`TOLD`], when it has one.
+pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String> {
+    let row = declared_row(manifest, name)?;
     let kernel_tag =
         text_of(row, "kernel_tag").ok_or(format!("[images.{name}] has no kernel_tag"))?;
     let sha256 = text_of(row, "sha256").ok_or(format!("[images.{name}] has no sha256"))?;
-    let number: u32 = kernel_tag
+    let tag_number: u32 = kernel_tag
         .strip_prefix(TAG_STEM)
         .and_then(|n| n.parse().ok())
         .ok_or(format!(
             "[images.{name}] kernel_tag {kernel_tag} is not {TAG_STEM}N"
         ))?;
-    // the tag's own image, or a variant of it: the same kernel under another ramdisk (proven-4-lease)
-    let of_the_tag = format!("proven-{number}");
-    let variant = name
-        .strip_prefix(&of_the_tag)
-        .and_then(|rest| rest.strip_prefix('-'))
-        .is_some_and(|word| {
-            word.starts_with(|c: char| c.is_ascii_lowercase())
-                && word
-                    .chars()
-                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
-        });
-    if name != of_the_tag && !variant {
-        return Err(format!(
-            "[images.{name}] names the tag {kernel_tag}: the image of that tag is proven-{number}, or a variant proven-{number}-WORD"
-        ));
-    }
+    let keeps_kernel_of = match told_of(told, name, KEEPS) {
+        Some(kept) => Some(kept_kernel(manifest, name, (kernel_tag, tag_number), &kept)?),
+        // the tag's own image, or a variant of it: the same kernel under another ramdisk (proven-4-lease)
+        None if proven_number(name) == Some(tag_number) => None,
+        None => {
+            return Err(format!(
+                "[images.{name}] names the tag {kernel_tag}: the image of that tag is proven-{tag_number}, or a variant proven-{tag_number}-WORD"
+            ))
+        }
+    };
     let layer = manifest
         .get("layer")
         .and_then(|l| l.get("kernel"))
@@ -92,7 +153,8 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         name: name.to_string(),
         kernel_tag: kernel_tag.to_string(),
         sha256: sha256.to_string(),
-        number,
+        tag_number,
+        keeps_kernel_of,
         unproven_part: told_of(told, name, "unproven_part"),
         part_topics: told
             .get(name)
@@ -113,6 +175,18 @@ pub fn told_of(told: &Table, name: &str, key: &str) -> Option<String> {
         .and_then(Value::as_table)
         .and_then(|row| text_of(row, key))
         .map(str::to_string)
+}
+
+/// One whole number of an image's row in [`TOLD`]; a value that is there and is none is refused.
+pub fn told_number(told: &Table, name: &str, key: &str) -> Result<Option<i64>, String> {
+    let row = told.get(name).and_then(Value::as_table);
+    row.and_then(|row| row.get(key))
+        .map(|value| {
+            value.as_integer().ok_or(format!(
+                "{name}'s row in {TOLD}: {key} is not a whole number"
+            ))
+        })
+        .transpose()
 }
 
 /// The proven parts of the Alpine composition, each with its run: `(name, run)`.

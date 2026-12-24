@@ -1,0 +1,73 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.1.0/image-install/schema/install.schema.json
+[install]
+device = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+after = "way-back"
+
+[install.connection]
+address = "172.16.43.1"
+shell_port = 23
+wait = 60
+
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+wait = 60
+
+[install.from_android]
+probe = ["adb", "-s", "{serial}", "get-state"]
+reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
+fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
+wait = 60
+
+[install.lease]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 4500
+
+[[install.image]]
+name = "boot"
+file = "/home/mll/Projects/walleye-build/proven-5/pack/boot.img"
+sha256 = "761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b"
+
+[[install.image]]
+name = "root"
+file = "/home/mll/Projects/walleye-build/proven-5/pack/root.tar.gz"
+sha256 = "f20bcf21c8fb47ba8a319d3ea35e1aa157a954af1d378367a1f2fa199ca71a35"
+compression = "gzip"
+
+[[install.step]]
+do = "boot-from-ram"
+write = "boot"
+via = "fastboot"
+
+[[install.step]]
+do = "push"
+write = "root"
+via = "network"
+port = 9001
+receive = "nc -l -p 9001"
+to = "/tmp/root.tar.gz"
+wait = 60
+
+[[install.step]]
+do = "enter"
+write = "root"
+via = "shell"
+how = "switch-root"
+root = "/mm"
+size_mib = 400
+command = "/sbin/init"
+check = """sh -c 'up=$(cut -d. -f1 /proc/uptime); [ $up -ge 3600 ] || { echo ---uptime $up s: waiting for 3600; sleep 30; exit 1; }; PATH=/sbin:/usr/sbin:$PATH; r=/var/lib/lpoco-health/latest.jsonl; [ -e /tmp/hour.started ] || { echo $up > /tmp/hour.started; readlink $r > /tmp/hour.boot; (lpoco-health run > /tmp/hour.out 2>&1; echo $? > /tmp/hour.rc) < /dev/null > /dev/null 2>&1 & }; n=0; while [ $n -lt 40 ] && ! test -s /tmp/hour.rc; do sleep 1; n=$((n+1)); done; test -s /tmp/hour.rc || { echo ---uptime $up s: the suite started at $(cat /tmp/hour.started) s still runs; exit 1; }; echo ---uptime $up s: the suite started at $(cat /tmp/hour.started) s ended with status $(cat /tmp/hour.rc); echo ---lease; cat /run/walleye/lease; echo ---petter; dmesg | grep -e walleye-petter -e walleye-banner; echo ---boot-report $(cat /tmp/hour.boot); echo ---hour-report $(readlink $r); echo ---dmesg-tail; dmesg | tail -n 40; echo ---verdict; cat /tmp/hour.out' && export HEALTH_SAID=/tmp/hour.out && sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep "^lpoco-health [^ ]*: " ${HEALTH_SAID:-/var/log/lpoco-health-boot.log} | tail -n 1 | grep -q "^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"""
+check_wait = 4200
+
+[install.way_back]
+via = "shell"
+do = "reboot"
+wait = 240
+command = "sync; echo b > /proc/sysrq-trigger"
+root_command = "sync; echo b > /proc/sysrq-trigger"
+back_on = ["adb", "-s", "{serial}", "get-state"]

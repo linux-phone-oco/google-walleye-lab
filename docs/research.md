@@ -13873,3 +13873,72 @@ Material
 
 Supersedes
 : walleye-root-gaps-replayed
+
+
+<a id="walleye-root-healthy-run-55"></a>
+### walleye-root-healthy-run-55
+
+Date
+: 2026-12-24
+
+Brief
+: Run 55 (go 1 used): root fa0bd96f from RAM says healthy - 22 pass, 9 in known gaps, 11 not measured, 0 fail; root-has-room reads 10% full; slot flags equal before and after
+
+Question
+: Does walleye's root with lpoco-health 0.65.4 (fa0bd96f, pack-gaps-health-0-65-4) say healthy with 0 fail on the phone, the nine parts not brought up in known gaps and root-has-room a number or not known?
+
+Found
+: Measured, walleye-keeper run 55, item walleye-root-says-healthy under go 1 of its note: used by run 55 (2026-12-24T00:41:24+01:00 to 00:44:34+01:00). Command: the pinned image-install 0.1.0 run now --plan ~/Projects/walleye-build/proven-4-lease/pack-gaps-health-0-65-4/install.toml (sha256 b15178b8; boot.img 9cc8c10a, root.tar.gz f20bcf21 checked on the device, rootfs.img fa0bd96f), main at de1bb826. Conditions before: lease walleye-keeper's; adb device on slot _b, boot completed, 4373 mV (battery-ok pass); surya's way-back archive sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d; the dry run's 17 lines byte-equal to the kept dry-run.txt (research walleye-root-health-0-65-4); in fastboot, lpoco-lab fastboot state: current-slot b, slot-unbootable:b no, slot-successful:b yes, retry 0; a unbootable, not successful, retry 0. The run: rc=0, steps boot, push root, enter root; the lease written 5 times; the report read on the check's fourth try at 168.3 s. OUTCOME, the note's first: the root's own line is 'lpoco-health 19700101-000222: healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail [conditions: no-modem, no-network]', kernel 7.3.0-proven-4, piece-package-lpoco-health pass 'lpoco-health 0.65.4-r0' (so the root is not 0.60.5's). root-has-room pass '/ is 10% full' (run 54: fail '/ is % full'). The nine rows the report's jsonl still marks fail are the nine known gaps: wifi-interface, bt-controller, vibrator, nfc-device, usb-role, image-sensor front and rear, motion-and-light, proximity-reads. Against run 54's 42 checks (checks-run-54.txt, checks-run-55.txt): only root-has-room and the package version differ; no check 0.65.4 changed says other than in run 54. Way back by sysrq b; then the phone taken to fastboot once more and slot-* read: equal to before in all six flags (b current, bootable, successful, retry 0), and fastboot reboot back to Android: adb device, slot _b, boot completed, boot reason reboot, 4318 mV, idle-android pass, surya's archive sum equal. Nothing flashed, no slot state written, no erase. The pack had no install.log before this run: the kept install.log.detail.txt is this run's alone. Suite not read: no login. ADDED after the run (the walleye coordinator's word, received when run 55 had ended): surya's run was on the USB from 00:39, so run 55 booted at 00:41:24 while surya's keeper held its phone; the keeper did not read surya's lease before the boot (the go did not yet ask it), and read it only at 00:53:24: kept by surya-keeper. The phones have their own ports and serials, and every walleye command named FA81N1A00790; nothing in run 55's log shows the other run (rc 0, every step as the dry run listed). What surya's run saw of it: not known here, surya's lane says. From now on every walleye run reads the other phone's lease before its boot (lpoco-lab keeper status --device ~/Projects/linux-phone-oco/surya-lab/device.toml).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-24-root-healthy-run-55/
+
+
+<a id="walleye-proven-5-built"></a>
+### walleye-proven-5-built
+
+Date
+: 2026-12-24
+
+Brief
+: proven-5 built on the host: proven-4's kernel, a ramdisk whose only change is the hard limit 4500, root fa0bd96f; plans for three starts and the hour that judge the verdict; never booted
+
+Question
+: What is proven-5, and is it ready for the flow's proof - three starts from memory and one that stays up an hour with health read at its end?
+
+Found
+: Built on the lab host, no phone: boot.img 761d428c (kernel 90c13323 and dtb 1755e49b proven-4's files; ramdisk 25dbab3c = proven-4-lease's with /init's petter limit 900 -> 4500 and nothing else, control ramdisk rebuilt to 956283cf, twice equal), root fa0bd96f byte for byte run 55's (pack and pack2 equal), ~/Projects/walleye-build/proven-5. Plans: install.toml 5b8d9b9c (one start: boot, push, enter, the health report, way back; run three times) and install-hour.toml cda7b9df (its check holds only at 3600 s of uptime, starts the suite once more and judges that run; check_wait 4200). Both checks fail on anything but a verdict that says healthy with 0 fail: run 54's captured UNHEALTHY report fails, run 55's healthy one holds, as the plan's check and as the line ssh sends. image-install check passes both and refuses waits past the limit; dry runs kept. walleye-proven-image --strict passes 12 for proven-5, proven-4-lease and proven-4. 8b06d486 packs byte-equal from its own declaration on the pinned osfact. proven/5 as a base of its own: against proven-4-lease's first root 9693053f, 12 of 72 packages, 54 root files, the charger check added, the UFS check with its deadline, the gaps in health.env, the limit (base-* files). The review (ideal-agent:programmer, a subagent that wrote none of it): land, no blocking defect; its findings are item walleye-proven-5-follow-ups. Not known yet: that the image boots, that a lease holds past 900 s, that USB, ssh, battery and heat last the hour, what a second suite run in one boot says.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-24-proven-5/
+
+
+<a id="switch-root-plan-judges"></a>
+### switch-root-plan-judges
+
+Date
+: 2026-12-24
+
+Brief
+: The switch-root plan's dry run on image-install with the judging check: against the capture before, only the check line, the pack's path and the root's sum differ
+
+Question
+: What does the pinned image-install's dry run of walleye's switch-root plan say once [install.root] check judges the verdict?
+
+Found
+: tests/host/osfact-switch-root-plan.sh compares against this capture: from 'enter root:' on only the check line differs from the capture of 2026-12-23 (against-the-capture-before.diff); the other two changed lines are the pack's folder and the root's sha256. Read by the review of item walleye-proven-5-charger: good.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-12-24-switch-root-plan/
+
+Supersedes
+: switch-root-plan-on-pin

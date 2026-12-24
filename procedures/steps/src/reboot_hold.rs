@@ -43,10 +43,70 @@ pub const INITS: &[(&str, &str)] = &[
     ("proven-3", "build/initramfs-osfact-display/init"),
     ("proven-4", "build/initramfs-osfact-display/init"),
     ("proven-4-lease", "build/initramfs-osfact-lease/init"),
+    ("proven-5", "build/initramfs-osfact-lease/init"),
     ("osfact-display-nfc", "build/initramfs-osfact-display/init"),
     ("modem-defconfig", "build/initramfs-slpi/init"),
     ("modem-radio", "build/initramfs-slpi/init"),
 ];
+
+/// Images of [`INITS`] whose init is that source with the petter's hard limit written as their own lease's
+/// (`[install.lease.IMAGE] hard_limit`): one source, and no second copy of an init to drift
+/// (examples/image_init.rs writes the text such an image's ramdisk is packed with).
+pub const HARD_LIMIT_OF_THE_LEASE: &[&str] = &["proven-5"];
+
+/// The init an image's ramdisk holds, from its source's text: the source itself, or, for an image of
+/// [`HARD_LIMIT_OF_THE_LEASE`], the source with the number of its petter line's hard limit changed to the image's,
+/// wherever that number stands (the line, and the comments that say it).
+pub fn init_of(image: &str, source: &str, install: &toml::Table) -> Result<String, String> {
+    if !HARD_LIMIT_OF_THE_LEASE.contains(&image) {
+        return Ok(source.to_string());
+    }
+    let line =
+        lease_line(source)?.ok_or(format!("{image}: its init's source has no petter line"))?;
+    let hard = lease_seconds(lease_of(image, install)?, image, "hard_limit")?;
+    Ok(with_number(source, line.limits.hard_s(), hard))
+}
+
+/// `text` with each whole number `from` written as `to`: a number that only holds its digits is another number.
+fn with_number(text: &str, from: u64, to: u64) -> String {
+    let (from, to) = (from.to_string(), to.to_string());
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find(|c: char| c.is_ascii_digit()) {
+        let (before, digits_on) = rest.split_at(at);
+        let end = digits_on
+            .find(|c: char| !c.is_ascii_digit())
+            .unwrap_or(digits_on.len());
+        let (digits, after) = digits_on.split_at(end);
+        out.push_str(before);
+        out.push_str(if digits == from { &to } else { digits });
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
+
+/// `[install.lease.IMAGE]` of device.toml's `[install]`.
+fn lease_of<'a>(image: &str, install: &'a toml::Table) -> Result<&'a toml::Table, String> {
+    install
+        .get("lease")
+        .and_then(|l| l.get(image))
+        .and_then(|l| l.as_table())
+        .ok_or(format!(
+            "[install.lease.{image}] is not declared: nothing renews the lease this init reads"
+        ))
+}
+
+/// One count of seconds of an image's lease.
+fn lease_seconds(lease: &toml::Table, image: &str, key: &str) -> Result<u64, String> {
+    lease
+        .get(key)
+        .and_then(|v| v.as_integer())
+        .and_then(|n| u64::try_from(n).ok())
+        .ok_or(format!(
+            "[install.lease.{image}] {key} is not a count of seconds"
+        ))
+}
 
 /// How an init names the lease's petter on its line (build/initramfs-osfact-lease/init).
 const PETTER: &str = "/bin/walleye-petter ";
@@ -138,8 +198,8 @@ pub fn declared_for(petter: &Petter) -> (u64, Option<String>) {
 /// and that IMAGE is an `[images.NAME]` is lpoco-lab's (`manifest check`): neither is repeated here.
 pub fn lease_agrees(line: &Line, image: &str, install: &toml::Table) -> Result<(), String> {
     let table = format!("[install.lease.{image}]");
-    let leases = install.get("lease");
-    if leases
+    if install
+        .get("lease")
         .and_then(|l| l.get("path"))
         .is_some_and(|p| p.is_str())
     {
@@ -147,20 +207,9 @@ pub fn lease_agrees(line: &Line, image: &str, install: &toml::Table) -> Result<(
             "[install.lease] holds a lease's own keys: since lpoco-lab 0.60.0 it is keyed by image, {table}"
         ));
     }
-    let lease = leases
-        .and_then(|l| l.get(image))
-        .and_then(|l| l.as_table())
-        .ok_or(format!(
-            "{table} is not declared: nothing renews the lease this init reads"
-        ))?;
+    let lease = lease_of(image, install)?;
     let text = |key: &str| lease.get(key).and_then(|v| v.as_str());
-    let seconds = |key: &str| {
-        lease
-            .get(key)
-            .and_then(|v| v.as_integer())
-            .and_then(|n| u64::try_from(n).ok())
-            .ok_or(format!("{table} {key} is not a count of seconds"))
-    };
+    let seconds = |key: &str| lease_seconds(lease, image, key);
     if text("path") != Some(line.lease.as_str()) {
         return Err(format!(
             "{table} path is {:?}, the petter reads {}",
@@ -233,11 +282,16 @@ mod tests {
         assert!(petter_of("no loop here").is_err());
     }
 
+    /// The init text of one row of [`INITS`], as its image's ramdisk holds it.
+    fn text_of_init(image: &str, path: &str) -> String {
+        init_of(image, &repo(path), &install()).unwrap_or_else(|e| panic!("{image}: {path}: {e}"))
+    }
+
     #[test]
     fn every_image_declares_the_window_and_the_hold_its_init_has() {
         let images = images();
         for (image, init) in INITS {
-            let (window, hold) = declared_for(&petter_of(&repo(init)).unwrap());
+            let (window, hold) = declared_for(&petter_of(&text_of_init(image, init)).unwrap());
             let row = images[*image].as_table().unwrap();
             assert_eq!(
                 row.get("self_reboot_window").and_then(|v| v.as_integer()),
@@ -372,16 +426,76 @@ mod tests {
         }
     }
 
-    /// The plan of the lease's run carries its image's declared lease, key for key
-    /// (research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml is the pack's plan, edited; a
-    /// plan is one image's, so its table stays `[install.lease]`: `image-install schema --kind install`).
+    /// The image whose boot is held for the flow's hour: the lease init with its own lease's hard limit.
+    const HOUR_IMAGE: &str = "proven-5";
+
+    /// One source, one difference: the hour image's init is the lease init with the hard limit's number changed,
+    /// wherever it stands (the petter's line and the two comments that say it), and nothing else.
+    #[test]
+    fn the_hour_images_init_is_the_lease_init_but_for_its_hard_limit() {
+        let source = repo(LEASE_INIT);
+        let hour = text_of_init(HOUR_IMAGE, LEASE_INIT);
+        assert_ne!(hour, source);
+        assert_eq!(hour.replace("4500", "900"), source);
+        let Ok(Petter::Leased(line)) = petter_of(&hour) else {
+            panic!("the hour image's init has no lease line")
+        };
+        assert_eq!(
+            (
+                line.limits.window_s(),
+                line.limits.hard_s(),
+                line.limits.lease_ahead_s()
+            ),
+            (180, 4500, 120)
+        );
+        assert!(INITS.contains(&(HOUR_IMAGE, LEASE_INIT)));
+        // an image with no such row holds its source as it is
+        assert_eq!(text_of_init(LEASE_IMAGE, LEASE_INIT), source);
+    }
+
+    /// Only the number itself is the hard limit: 1900 and 9000 are other numbers. A source with no petter line,
+    /// and an image whose lease declares no hard limit, are refused.
+    #[test]
+    fn the_hard_limit_is_written_over_that_number_alone() {
+        assert_eq!(
+            with_number("1900 900s 9000 -900 900", 900, 4500),
+            "1900 4500s 9000 -4500 4500"
+        );
+        assert!(init_of(HOUR_IMAGE, "no petter here", &install())
+            .unwrap_err()
+            .contains("no petter line"));
+        let mut none = install();
+        none["lease"].as_table_mut().unwrap().remove(HOUR_IMAGE);
+        assert!(init_of(HOUR_IMAGE, &repo(LEASE_INIT), &none)
+            .unwrap_err()
+            .contains("[install.lease.proven-5]"));
+    }
+
+    /// Each kept plan of a lease's run carries its image's declared lease, key for key (a plan is one image's, so
+    /// its table stays `[install.lease]`: `image-install schema --kind install`).
     #[test]
     fn the_runs_plan_carries_the_declared_lease() {
-        let plan: toml::Table =
-            repo("research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml")
-                .parse()
-                .expect("the plan parses");
-        assert_eq!(plan["install"]["lease"], install()["lease"][LEASE_IMAGE]);
+        for (image, plan) in [
+            (
+                LEASE_IMAGE,
+                "research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml",
+            ),
+            (
+                HOUR_IMAGE,
+                "research/walleye-bootimage/2026-12-24-proven-5/install.toml",
+            ),
+            (
+                HOUR_IMAGE,
+                "research/walleye-bootimage/2026-12-24-proven-5/install-hour.toml",
+            ),
+        ] {
+            let t: toml::Table = repo(plan).parse().expect("the plan parses");
+            assert_eq!(
+                t["install"]["lease"],
+                install()["lease"][image],
+                "{plan}: {image}"
+            );
+        }
     }
 
     /// A lease is declared for exactly the images whose init has the petter line (INITS above), and each agrees
@@ -399,7 +513,7 @@ mod tests {
             .collect();
         let mut reading = std::collections::BTreeSet::new();
         for (image, init) in INITS {
-            match petter_of(&repo(init)) {
+            match petter_of(&text_of_init(image, init)) {
                 Ok(Petter::Leased(line)) => {
                     assert_eq!(lease_agrees(&line, image, &install), Ok(()), "{image}");
                     reading.insert(*image);

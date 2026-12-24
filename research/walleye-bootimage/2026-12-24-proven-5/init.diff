@@ -1,0 +1,10 @@
+8c8
+< # The SoC watchdog is opened and petted every 2 s by /bin/walleye-petter (tools/walleye-petter, static): with no lease it restarts the phone at 180 s of uptime, as the subshell it replaces did; a lease the host renews in /run/walleye/lease holds the boot, at most to 900 s of uptime.
+---
+> # The SoC watchdog is opened and petted every 2 s by /bin/walleye-petter (tools/walleye-petter, static): with no lease it restarts the phone at 180 s of uptime, as the subshell it replaces did; a lease the host renews in /run/walleye/lease holds the boot, at most to 4500 s of uptime.
+27,28c27,28
+< # the petter (item walleye-ram-boot-held-by-a-host-lease): pets while the 180 s window is open or the host's lease is ahead (a deadline at most 120 s ahead), never past 900 s; it enters the root at /mm once that is mounted, so it reads the lease and restarts the phone after the hand-over too. A petter that ends without the restart (it could not start, or its restart did nothing) is followed by this line's own
+< ( /bin/walleye-petter --window 180 --hard-limit 900 --lease-ahead 120 --root /mm; echo "walleye-banner: the petter ended ($?): self-reboot now" > /dev/kmsg 2>/dev/null; reboot -f; sleep 5; echo b > /proc/sysrq-trigger ) &
+---
+> # the petter (item walleye-ram-boot-held-by-a-host-lease): pets while the 180 s window is open or the host's lease is ahead (a deadline at most 120 s ahead), never past 4500 s; it enters the root at /mm once that is mounted, so it reads the lease and restarts the phone after the hand-over too. A petter that ends without the restart (it could not start, or its restart did nothing) is followed by this line's own
+> ( /bin/walleye-petter --window 180 --hard-limit 4500 --lease-ahead 120 --root /mm; echo "walleye-banner: the petter ended ($?): self-reboot now" > /dev/kmsg 2>/dev/null; reboot -f; sleep 5; echo b > /proc/sysrq-trigger ) &

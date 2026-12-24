@@ -21846,34 +21846,6 @@ Rank
 : 12
 
 
-<a id="walleye-proven-5-charger"></a>
-### proven/5 is proven-4 plus the charger check alone: the root 50fa1f0a (pack-charger-kept, run 47) named the newest proven composition
-
-Status
-: open
-
-Note
-: Piece 3 of docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default (design research/bringup/2026-12-23/one-flow-and-lab-layout.md; its section 13, the Top's reading, wins where they differ): one change per proven step. After walleye-image-install-migration lands. The charger root 50fa1f0a is proven-4's root plus charger-online.sh, packed byte-for-byte from its kept packages, passed on the phone in run 47. Proven/5 takes it whole with proven-4's kernel; proven/6 is the modem, proven/7 the glass read.
-
-Waits
-: walleye-root-says-healthy: proven/5 starts from a root that says healthy with 0 fail (the Top 2026-12-23)
-
-About
-: walleye-bootimage
-
-Opened
-: 2026-12-23
-
-Needs
-: build
-
-Proof
-: [images.proven-5] declared with proven-4's kernel and root 50fa1f0a, its image built twice equal; one keeper run from memory, nothing written: every proven-4 check and charger-online pass in one health report, the way back to Android slot b
-
-Rank
-: 11
-
-
 <a id="walleye-proven-6-modem"></a>
 ### proven/6 is proven/5 plus the modem: topic/walleye-modem and topic/htc-radio-smem, parts/modem.toml, a boot-time service that sets it online
 
@@ -22006,10 +21978,10 @@ Rank
 ### walleye-proven-image --image proven-4-lease passes all 12 on the real pack: its reviewed dry-run text gains the started_slot line
 
 Status
-: open
+: done
 
 Note
-: Seen by b-w-iim 2026-12-23, on main before and after the migration (#2177): 1 of 12 fails because the reviewed dry-run text lacks the 'started_slot ... not asked' line the tool now prints. Read why the line is there (osfact's plan since 0.5x), then renew the reviewed text by the tool, not by hand.
+: Done 2026-12-24 with item walleye-proven-5-charger: tools/walleye-proven-image/src/steps-dry-run-reviewed.txt is the pinned image-install's own dry run of the step-2 plan (research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/), the started_slot line read against image-install's slot_start.rs; proven-5 holds no second text (steps_dry_run_of, steps_hard_limit). walleye-proven-image --strict passes 12 for proven-4-lease, proven-5 and proven-4 on the real packs. Read by the review (ideal-agent:programmer): good - the text equals the kept dry run apart from the placeholders, the explanation matches the source.
 
 About
 : walleye-bootimage
@@ -22081,10 +22053,10 @@ Rank
 ### Walleye's root says healthy with 0 fail: the nine parts not brought up are known gaps naming their items, and root-has-room reads its number
 
 Status
-: open
+: done
 
 Note
-: HOST HALF SHOWN 2026-12-24 (walleye-builder), research walleye-root-health-0-65-4: gaps declared (#2183); the root with lpoco-health 0.65.4-r0 is fa0bd96f (root.tar.gz f20bcf21, boot.img the proven 9cc8c10a), kept as ~/Projects/walleye-build/proven-4-lease/pack-gaps-health-0-65-4 (install.toml b15178b8; kept packages ~/lab-material/walleye/kept-packages/fa0bd96f). Run 54's readings replayed through 0.65.4 with its own storage check: healthy, 9 in known gaps, 0 fail - root-has-room pass with busybox df, skip 'not known' when df gives no number. 8b06d486 byte-equal on osfact 0.61.1. THE TRY (unattended, from RAM, nothing written): image-install run now --plan pack-gaps-health-0-65-4/install.toml. OUTCOMES: if the report says healthy, 0 fail, the nine in known gaps and root-has-room a number or not known, the item is done and proven/5 starts from this root; if a check 0.65.4 changed since 0.60.5 (wifi, modem, bluetooth, display-input, components, sensors, awake, lab-pieces) says other than in run 54, it is read against its source before anything is declared; if root-has-room fails with a number of 90 or more, the RAM root is full and that is a finding of its own; if the report is still 0.60.5's, the root run is not fa0bd96f.
+: DONE 2026-12-24, proven by run 55 (research walleye-root-healthy-run-55), go 1 used by run 55: image-install 0.1.0 run now with pack-gaps-health-0-65-4/install.toml (b15178b8, root fa0bd96f) from RAM, rc=0; the root says healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail; root-has-room pass '/ is 10% full'; lpoco-health 0.65.4-r0; only those two checks differ from run 54. Slot flags equal before and after; way back to Android slot b; nothing flashed. Host half: research walleye-root-health-0-65-4. proven/5 may start from this root.
 
 Waits
 : lab-tools storage-check-reads-busybox-df (rank 2): root-has-room reads busybox df -P and says not known when no number comes; then that lpoco-health release goes into walleye's root
@@ -22191,3 +22163,47 @@ Proof
 
 Rank
 : 16
+
+
+<a id="walleye-proven-5-follow-ups"></a>
+### After proven-5: the review's findings and the gaps it met
+
+Status
+: open
+
+Note
+: Filed 2026-12-24 by walleye-builder from the review of item walleye-proven-5-charger (an ideal-agent:programmer subagent; verdict land). (1) [install.partition_root] check, the slot-writing plans' check, does not judge the verdict yet: give it [install.root]'s judging and renew the reviewed steps plan with it. (2) Nothing ties the packed ramdisk's /init to reboot_hold::init_of: compare the unpacked /init in walleye-proven-image's image_holds_the_parts. (3) The kept image's parts are tied to its boot.img only through SHA256SUMS: unpack the kept boot.img instead. (4) hour_plan's tests of the sent line read the kept dry runs: tie the quoted word to the plan's current check. (5) init_of's number swap would rewrite any other 900 added to the init later. (6) walleye-proven-image refuses an image whose number is ahead of a NEW tag: proven-6 with the modem's kernel on tag /5 needs its own rule. For lab-tools, through the coordinator: a command that ends with the latest health report's verdict (the check greps words written for people); image-install retries every non-zero check, a check cannot say failed for good; image-install writes no #:schema line into a plan; device.toml declares no started_slot. Unranked: the coordinator places it.
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-24
+
+Proof
+: each point done with its test, or dropped with its reason
+
+
+<a id="walleye-proven-5-charger"></a>
+### proven/5 is a base of its own: proven-4's kernel, the lease ramdisk held to 4500 s, and the root fa0bd96f that says healthy (the charger check, the nine known gaps, lpoco-health 0.65.4)
+
+Status
+: open
+
+Note
+: Piece 3 of docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default. BUILT ON THE HOST 2026-12-24 (walleye-builder), research walleye-proven-5-built, decision 2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s. The root is fa0bd96f (run 55: healthy, 22 pass, 9 in known gaps, 0 fail), NOT 50fa1f0a. proven-5 DIFFERS FROM WHAT RAN in two things: the root is run 55's byte for byte, but its ramdisk carries the petter's hard limit 4500 where runs 47, 54 and 55 ran 900 - so its boot image 761d428c HAS NEVER BEEN BOOTED. Everything that differs from proven-4's root is named in the record (base-* files). The hard limit is the lab's hold for a run; the default the flow aims at will need no hard limit, or a petter-fed one, beyond a run's - the design's later piece, not this item. THE PROOF, nothing written to any slot, from ~/Projects/walleye-build/proven-5/pack: (a) image-install run now --plan install.toml (5b8d9b9c) three times in a row, each from a cold restart; THE FIRST is the one that shows the ramdisk with the new limit comes up as run 55's did. (b) image-install run now --plan install-hour.toml (cda7b9df): held an hour under the lease, the suite run again at 3600 s of uptime. Both checks judge: the run fails unless the verdict says healthy with 0 fail; still read the verdict line, not only the rc. NOT PART OF THIS PROOF, NEVER RUN FOR IT: install-steps.toml and install-steps-left-to-itself.toml in the same folder - they write the spare slot (walleye-proven-image reads install-steps.toml; its check does not judge the verdict yet, item walleye-proven-5-follow-ups). OUTCOMES: if all four runs end 0 with healthy, 0 fail, the nine in known gaps, proven/5 is shown by the flow's rule and the promotion's writes follow; if the first start does not come up as run 55's, the ramdisk's one number is the only difference and its init is read first; if the phone restarts near 900 s in the hour, the limit did not reach the petter; if the lease lapses (a quiet host, USB, ssh), the phone falls back within 90 s and the run says so; if the hour's second suite run says other than boot's, that difference is the finding (not known yet: a second run in one boot).
+
+About
+: walleye-bootimage
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Proof
+: tools/walleye-proven-image --image proven-5 --strict passes 12 (shown 2026-12-24); three keeper runs of install.toml in a row and one of install-hour.toml, nothing written: each ends 0 and its verdict line says healthy with 0 fail, the hour's read at its end; the way back to Android slot b
+
+Rank
+: 11

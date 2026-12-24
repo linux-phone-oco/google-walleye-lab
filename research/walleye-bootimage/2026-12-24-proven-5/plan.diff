@@ -1,0 +1,13 @@
+--- install.toml
++++ install-hour.toml
+@@ -61,8 +61,8 @@
+ root = "/mm"
+ size_mib = 400
+ command = "/sbin/init"
+-check = """sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep "^lpoco-health [^ ]*: " ${HEALTH_SAID:-/var/log/lpoco-health-boot.log} | tail -n 1 | grep -q "^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"""
+-check_wait = 300
++check = """sh -c 'up=$(cut -d. -f1 /proc/uptime); [ $up -ge 3600 ] || { echo ---uptime $up s: waiting for 3600; sleep 30; exit 1; }; PATH=/sbin:/usr/sbin:$PATH; r=/var/lib/lpoco-health/latest.jsonl; [ -e /tmp/hour.started ] || { echo $up > /tmp/hour.started; readlink $r > /tmp/hour.boot; (lpoco-health run > /tmp/hour.out 2>&1; echo $? > /tmp/hour.rc) < /dev/null > /dev/null 2>&1 & }; n=0; while [ $n -lt 40 ] && ! test -s /tmp/hour.rc; do sleep 1; n=$((n+1)); done; test -s /tmp/hour.rc || { echo ---uptime $up s: the suite started at $(cat /tmp/hour.started) s still runs; exit 1; }; echo ---uptime $up s: the suite started at $(cat /tmp/hour.started) s ended with status $(cat /tmp/hour.rc); echo ---lease; cat /run/walleye/lease; echo ---petter; dmesg | grep -e walleye-petter -e walleye-banner; echo ---boot-report $(cat /tmp/hour.boot); echo ---hour-report $(readlink $r); echo ---dmesg-tail; dmesg | tail -n 40; echo ---verdict; cat /tmp/hour.out' && export HEALTH_SAID=/tmp/hour.out && sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep "^lpoco-health [^ ]*: " ${HEALTH_SAID:-/var/log/lpoco-health-boot.log} | tail -n 1 | grep -q "^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"""
++check_wait = 4200
+ 
+ [install.way_back]
+ via = "shell"

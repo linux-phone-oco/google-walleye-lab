@@ -17,13 +17,22 @@ use toml::{Table, Value};
 /// before a plan of it passes.
 const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 
-/// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`. Source:
-/// research/walleye-bootimage/2026-12-20-step-2-on-the-pin/dry-run.txt, what osfact's
-/// `install now --plan ... --dry-run` printed of that plan (`image-install run now` prints the same) once it asked the bootloader the activated
-/// slot's tries after the activation's read back (line 9, said and never judged; lab-tools #811). Before
-/// it: 2026-12-13-switch-root-foreground/dry-run.txt, the hand-over line in the foreground
-/// (`switch_root ROOT COMMAND`, its status and words read by the plan), and run 38's in the older folder,
-/// which sent that line to the background.
+/// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>` and the lease's
+/// hard limit as `<<lease.hard_limit>>`: the one place an image's dry run differs where its reviewed plan does.
+/// Source: research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/dry-run.txt, what the pinned
+/// image-install 0.1.0's `run now --plan ... --dry-run` printed of that plan.
+/// Line 9: the bootloader is asked the activated slot's tries after the activation's read back, said and never
+/// judged (lab-tools #811).
+/// Line 13: after the lease of a start that hands over, image-install says whether the started image is asked
+/// which slot it started from (lab-tools tag image-install-v0.1.0, image-install/src/slot_start.rs
+/// `started_slot_said`; osfact's own `install now` said the same). It is asked only where `[install.connection]` declares
+/// `started_slot`, a shell line the started image answers with `_a` or `_b` (install.rs `Connection`);
+/// device.toml declares none, so it is not known: a bootloader that fell back to the other slot would have the
+/// root entered on the partition written while the old slot's image runs, and nothing here sees it.
+/// Before it: 2026-12-20-step-2-on-the-pin/dry-run.txt (osfact, without line 13),
+/// 2026-12-13-switch-root-foreground/dry-run.txt, the hand-over line in the foreground (`switch_root ROOT
+/// COMMAND`, its status and words read by the plan), and run 38's in the older folder, which sent that line to
+/// the background.
 const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
 
 /// The images a steps plan carries, in the order the reviewed plan has them.
@@ -96,12 +105,17 @@ pub fn images(plan: &Table) -> Result<[Image; 2], String> {
 }
 
 /// But for its images, the plan is the reviewed one: every key and value of it, and nothing beside [install].
-pub fn plan_is_the_reviewed_one(plan: &Table) -> Result<String, String> {
+/// An image whose lease lasts longer than the reviewed plan's says its `hard_limit` (its row's
+/// `steps_hard_limit`): that one value is then the reviewed one for it.
+pub fn plan_is_the_reviewed_one(plan: &Table, hard_limit: Option<i64>) -> Result<String, String> {
     if let Some(other) = plan.keys().find(|k| k.as_str() != "install") {
         return Err(format!("the plan has `{other}` beside [install]"));
     }
     images(plan)?;
-    let reviewed: Table = REVIEWED_PLAN.parse().expect("the reviewed plan is TOML");
+    let mut reviewed: Table = REVIEWED_PLAN.parse().expect("the reviewed plan is TOML");
+    if let Some(hard_limit) = hard_limit {
+        reviewed["install"]["lease"]["hard_limit"] = Value::Integer(hard_limit);
+    }
     let reviewed = install(&reviewed, "the reviewed plan")?;
     let mut rest = install(plan, "the plan")?.clone();
     rest.remove("image");
@@ -226,10 +240,15 @@ pub fn way_back_tool(plan: &Table) -> Option<Image> {
     })
 }
 
-/// The dry run is, line for line, the reviewed one with this plan's images in it.
+/// The dry run is, line for line, the reviewed one with this plan's images and its lease's hard limit in it.
 pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, String> {
     let images = images(plan)?;
-    let mut want = REVIEWED_DRY_RUN.to_string();
+    let hard_limit = install(plan, "the plan")?
+        .get("lease")
+        .and_then(|l| l.get("hard_limit"))
+        .and_then(Value::as_integer)
+        .ok_or("the plan's [install.lease] has no hard_limit")?;
+    let mut want = REVIEWED_DRY_RUN.replace("<<lease.hard_limit>>", &hard_limit.to_string());
     for (name, image) in IMAGES.iter().zip(&images) {
         want = want
             .replace(&format!("<<{name}.file>>"), &image.file)

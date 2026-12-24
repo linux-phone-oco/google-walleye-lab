@@ -1,0 +1,17 @@
+--- 9693053f/etc/lpoco-health/health.env
++++ fa0bd96f/etc/lpoco-health/health.env
+@@ -5,7 +5,7 @@
+ KNOWN_WARNINGS=''
+ KNOWN_FAILED_UNITS=''
+ ABSENT='jack'
+-GAPS=''
++GAPS='wifi bluetooth camera-rear camera-front haptics nfc sensors usb-otg'
+ DATA_BUDGET_MB='250'
+ SUSPEND_IRQ_MAX=''
+ SUSPEND_GUARD=''
+@@ -17,4 +17,4 @@
+ COMPOSED_KERNEL_MARK='-proven-'
+ TEST_TONE_DBFS='-40'
+ TEST_VOLUME='25%'
+-PIECE_FILES='/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh /usr/lib/lpoco-health/device/base/touch-axes.sh'
++PIECE_FILES='/usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh /usr/lib/lpoco-health/device/base/touch-axes.sh /usr/lib/lpoco-health/device/base/charger-online.sh'
