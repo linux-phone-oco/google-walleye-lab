@@ -28,7 +28,7 @@ conveyor. Start with `AGENTS.md`; ask the base with `tad q phone-stands` and `ta
 | `rootfs/` | the version pins left of the older Alpine root (`tests/host/qrtr-lookup.sh` reads one); the test root of today is packed by osfact from `parts/` |
 | `parts/` | osfact parts of this phone (`core`, `modem`, `nfc`, `ufs`, `lab/usb-access`, `lab/health`; the console font is the commons part `console/readable`): what one piece of an image needs, named by path; device.toml's `[[composition]]` names the proven ones with their runs, `osfact pack now --with` any other |
 | `provision/` | what a freshly flashed phone is given |
-| `tests/` | checks by where they run: CI, the lab machine, the phone; and the phone's reports |
+| `tests/` | checks by where they run: CI, the lab machine, the phone (a proven image's shell check lives while its image is declared); and the phone's reports |
 | `research/` | the material behind research rows, `research/ABOUT/DATE/` |
 | `data/`, `queries/`, `records/`, `tables.toml`, `idealkb.toml`, `devicebase.toml` | the base: its rows, its named queries and records, its schema and pins |
 | `docs/` | pages rendered from data/, for people |

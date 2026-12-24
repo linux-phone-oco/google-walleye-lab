@@ -114,12 +114,6 @@ unsourced = "made-up dtbs stand for the vendor overlay"
 [scripts."overlay-collisions.sh"]
 source = "research:walleye-dtbo-overlay-merge-why-how-it-stands"
 
-[scripts."proven-1-image.sh"]
-source = "research:walleye-proven-1-image-built"
-
-[scripts."proven-2-image.sh"]
-source = "research:walleye-proven-2-image-built"
-
 [scripts."proven-3-image.sh"]
 source = "research:walleye-proven-3-carries-q6afe-fix"
 

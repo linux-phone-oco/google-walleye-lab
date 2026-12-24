@@ -38,8 +38,6 @@ pub const INITS: &[(&str, &str)] = &[
     ("wdt1-b", "build/initramfs-mainline/init-wdt1"),
     ("pon-read", "build/initramfs-mainline/init-wdt1"),
     ("touch-composed", "build/initramfs-osfact-display/init"),
-    ("proven-1", "build/initramfs-osfact-display/init"),
-    ("proven-2", "build/initramfs-osfact-display/init"),
     ("proven-3", "build/initramfs-osfact-display/init"),
     ("proven-4", "build/initramfs-osfact-display/init"),
     ("proven-4-lease", "build/initramfs-osfact-lease/init"),
