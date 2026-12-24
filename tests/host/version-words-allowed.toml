@@ -9,14 +9,6 @@
 releases = "9.8."
 why = "the installer's own test: made-up releases served from a folder, so a refusal is seen without a real one"
 
-[allowed."tests/host/proven-1-image.sh"]
-releases = "0.26.4"
-why = "a floor held as code: the pin must be at least the first release with the commons part health/suite, or the root's health files cannot be there (research 2026-12-02-builder-health-in-root)"
-
-[allowed."tests/host/proven-2-image.sh"]
-releases = "0.26.4"
-why = "the same floor as proven-1-image.sh, in the shell copy for proven/2 (item walleye-proven-image-checks-one-tool retires the copies)"
-
 [allowed."tests/host/proven-3-image.sh"]
 releases = "0.26.4"
-why = "the same floor as proven-1-image.sh, in the shell copy for proven/3 (item walleye-proven-image-checks-one-tool retires the copies)"
+why = "a floor held as code: the pin must be at least the first release with the commons part health/suite, or the root's health files cannot be there (research 2026-12-02-builder-health-in-root); the shell check for proven/3 (item walleye-proven-image-checks-one-tool retires it)"
