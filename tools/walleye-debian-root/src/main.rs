@@ -43,7 +43,7 @@ fn packed_in(facts: &Facts, work: &Work) -> Result<(), String> {
     let packed = pack::packed_twice(facts, &ramdisk, &tools, work)?;
     let proof = proof::of_the_root(facts, &packed, &debs, &tools, work)?;
     let kept = keep::in_a_folder_named_by_content(facts, &packed, &ramdisk, &debs, &proof, work)?;
-    plan::planned_and_dry_run(facts, &kept, &tools)?;
+    plan::planned_and_dry_run(facts, &kept, &tools, &proof.off)?;
     work.remove()?;
     println!("kept: {}", kept.folder.display());
     Ok(())

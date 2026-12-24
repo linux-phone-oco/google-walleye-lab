@@ -3,6 +3,7 @@
 //! timers osfact keeps off are masked. What it cannot say: that the root boots or a service starts (the phone's run).
 
 use crate::facts::Facts;
+use crate::hour::Unit;
 use crate::inputs::Tools;
 use crate::layer::Debs;
 use crate::pack::Packed;
@@ -38,6 +39,8 @@ const OPENRC_ONLY: [&str; 2] = ["etc/conf.d/", "etc/runlevels/"];
 /// What was read, kept beside the images.
 pub struct Proof {
     pub text: String,
+    /// what the composition keeps off, read again at the hour
+    pub off: Vec<Unit>,
 }
 
 pub fn of_the_root(
@@ -63,6 +66,11 @@ pub fn of_the_root(
     if off.services_off.is_empty() {
         return Err("the composition keeps nothing off: the timers are not masked".into());
     }
+    let kept_off = off
+        .services_off
+        .iter()
+        .map(|name| Unit::parse(name))
+        .collect::<Result<Vec<_>, _>>()?;
     if let Some(file) = off
         .files
         .iter()
@@ -110,6 +118,7 @@ pub fn of_the_root(
     );
     Ok(Proof {
         text: format!("== osfact verify\n{verified}{read}"),
+        off: kept_off,
     })
 }
 

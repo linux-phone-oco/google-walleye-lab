@@ -357,7 +357,10 @@ command = "/sbin/init"             # PROPOSED for the Alpine image (mm-up starts
 # 0 fail` (lab-tools health/src/main.rs `verdict` and the eprintln after it, tag lpoco-health-v0.65.4) - else it says so and ends 1, after the report. HEALTH_SAID names another file to judge:
 # the hour's plan sets it to its own run's output (procedures/steps/src/hour_plan.rs), so the judging is written here once. A failed check is tried again until check_wait (image-install
 # v0.1.0 install.rs `Started::run`: no status says "failed for good"), each try saying the whole again (all but the first with no report yet, which says the petter's lines alone); the run then ends with the last try's words and takes its way back.
-check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; echo ---petter; dmesg | grep lpoco-lease-petter; if [ ! -e /tmp/walleye-petter-said ] && ! test -s /var/lib/lpoco-health/latest.jsonl; then : >/tmp/walleye-petter-said; echo ---no report yet, ending this try so that the lines are in the log; exit 1; fi; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; if command -v rc-status >/dev/null; then L=/var/log/lpoco-health-boot.log; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; else L=/tmp/lpoco-health-boot.log; journalctl -b -o cat -u lpoco-health.service >/tmp/lpoco-health-boot.log; echo ---failed-units; systemctl --failed --no-legend --plain; echo ---boot-time; systemd-analyze time; echo ---boot-log; cat $L; fi; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep \"^lpoco-health [^ ]*: \" ${HEALTH_SAID:-$L} | tail -n 1 | grep -q \"^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail\" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"   # after switch_root the root is /, so /sbin/init, not /mm/sbin/init
+# Boot-to-login is read the same way on both roots (`login`, after the petter's lines of every try): the start of the sshd listener /run/sshd.pid names, field 22 of
+# its /proc stat in USER_HZ ticks (Documentation/filesystems/proc.rst; 100 on arm64), and the kernel's time it was read at - with the run's time of that log line,
+# that places switch_root on the kernel's clock (procedures/steps/src/login_time.rs reads it from install.log).
+check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; login() { p=$(cat /run/sshd.pid 2>/dev/null); t=$(sed \"s/.*) //\" /proc/${p:-0}/stat 2>/dev/null | cut -d\" \" -f20); read u rest </proc/uptime; if [ -n \"$t\" ]; then echo \"reading login: sshd listener started at $((t/100)).$((t%100/10))$((t%10)) s of kernel time, read at $u s\"; else echo reading login: not read: no sshd listener named by /run/sshd.pid; fi; }; echo ---petter; dmesg | grep lpoco-lease-petter; login; if [ ! -e /tmp/walleye-petter-said ] && ! test -s /var/lib/lpoco-health/latest.jsonl; then : >/tmp/walleye-petter-said; echo ---no report yet, ending this try so that the lines are in the log; exit 1; fi; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; if command -v rc-status >/dev/null; then L=/var/log/lpoco-health-boot.log; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; else L=/tmp/lpoco-health-boot.log; journalctl -b -o cat -u lpoco-health.service >/tmp/lpoco-health-boot.log; echo ---failed-units; systemctl --failed --no-legend --plain; echo ---boot-time; systemd-analyze time; echo ---boot-log; cat $L; fi; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep \"^lpoco-health [^ ]*: \" ${HEALTH_SAID:-$L} | tail -n 1 | grep -q \"^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail\" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"   # after switch_root the root is /, so /sbin/init, not /mm/sbin/init
 check_wait = 300                   # sshd answers at about 41 s, the service settles 120 s after boot, then runs the suite: the retries cover that; each try ends by itself before the 60 s cap, with its output
 # The root is entered by switch_root, not a chroot: no binds (osfact refuses them on a switch-root plan; the ramdisk's walleye-handover moves proc, sys and dev
 # into the root, tests/host/osfact-handover.sh). The telnet shell ends at the handover, so the check below and the way back go over ssh ([install.root_connection]); after
@@ -647,10 +650,11 @@ boot_wait = 10   # as proven-4
 # The Debian image (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports; research walleye-debian-root-built): proven-4's kernel
 # and dtb (as proven-5's; tag /4, UFS ON: started from RAM by an install plan under the go), the ramdisk of lpoco-bringup's generated hand-over init
 # with the released petter (not the hand-written init), and walleye's Debian trixie root. Made by tools/walleye-debian-root, which keeps the set in
-# ~/Projects/walleye-build/debian-root/root/SHA12 and names it; an edit of [device], [boot] or [install] makes another folder, so `path` moves with it.
-# Its plan and dry run lie beside it there. NEVER BOOTED: not known yet.
+# ~/Projects/walleye-build/debian-root/root/SHA12 and names it; an edit of [device], [boot], [install] or the hour's own text or wait makes another folder, so
+# `path` moves with it. Its plans (one start, and the hour) and their dry runs lie beside it there. Booted from RAM once, run 59, as folder 8710176f88a5 (research
+# walleye-debian-1-run-59); f18e98949556 holds the same boot.img, rootfs.img and root.tar.gz bytes with the hour's plan, not yet run.
 [images.debian-1]
-path = "debian-root/root/8710176f88a5/boot.img"
+path = "debian-root/root/f18e98949556/boot.img"
 sha256 = "4a7c17828057f049ef407bf1d2ba1719e961771a8de5cdc93998c46d27c0940f"
 root_sha256 = "1118c6b94c33f24ec1c011ec350a65688942aea4bba95974cae69c7dcb25ea7b"
 kernel_tag = "int/walleye/proven/v7.3/4"
@@ -1017,6 +1021,10 @@ petter_sha256 = "32e863e9abafb535d48037f9867eb3fbf31339a9386001c6d582b203b07fef6
 # of this manifest, and no other ramdisk holds them: build/build-initramfs.sh). The released petter's line is made of these, the lease of
 # [install.lease.debian-1] and [install.root] path: it holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is
 # disabled there; NOT YET READ ON THE PHONE). display-load is proven-5's ramdisk's own and loads the display's modules 5 s in, as its init does.
+# The hour's plan (install-hour.toml, made from install.toml): the health suite is run again at hour_uptime seconds and judged, and that plan's check is tried
+# for hour_wait seconds (image-install check holds the declared waits within [install.lease.debian-1]'s hard limit). The flow's hour, as proven-5's.
+hour_uptime = 3600
+hour_wait = 4200
 petter_window = 180
 petter_lease_ahead = 120
 watchdog = "/dev/watchdog0"
