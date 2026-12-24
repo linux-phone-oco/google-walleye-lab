@@ -5,6 +5,8 @@
 
 Principles of linux-phone-oco, cited and never restated ([`tad q principles`](https://github.com/linux-phone-oco/docs) in docs): [as-good-as-android](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#as-good-as-android), [measured-not-claimed](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#measured-not-claimed), [mainline-first](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#mainline-first), [no-manual-steps](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#no-manual-steps), [rust-with-argenv](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#rust-with-argenv).
 
+- **Text taken off a phone or the lab machine is committed with stand-ins**: `make mask` puts them in (this lab machine
+  keeps the map), `make tidy` and CI refuse the rest without printing it.
 - **Everything about the phone is in `device.toml`.** No script in this repository names the phone; a
   tool that needs a fact about it reads the manifest. A fact that is missing goes into the manifest -
   and, if it is new for every phone, into lpoco lab's manifest model (linux-phone-oco/lab-tools).

@@ -1,0 +1,13 @@
+# Values `text-tidy check` passes, each with its reason: VALUE  # reason
+02:42:ac:10:2b:01  # the test images' USB network gadget, its device side: a constant of our /init spelling the cable's own network
+02:42:ac:10:2b:02  # the same gadget's host side
+fe80::42:acff:fe10:2b01  # the link-local address made from the gadget's constant
+192.168.2.15  # Halium's documented address of its initrd's telnet
+192.168.2.1  # the host side in the same Halium guide
+172.17.0.2  # a container on Docker's default bridge
+10.0.0.9  # a self-test's made-up host address
+02:aa:bb:cc:dd:ee  # a self-test's made-up address
+00:11:22:33:44:55  # a self-test's made-up address
+38:39:30:30:31:31  # a test's made-up bytes of a SIM's answer, not an address
+02:00:98:00:11:22  # a test's made-up bytes of a SIM's answer, not an address
+356938035643809  # the published example IMEI, in tests
