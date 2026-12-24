@@ -45,8 +45,6 @@ const WAIT_FILE: &str = "fallback-wait.txt";
 const BACK_FILE: &str = "android-back.txt";
 const VERDICT_FILE: &str = "verdict.txt";
 const WAY_BACK_FILE: &str = "slots-way-back.txt";
-/// Where the root a steps plan writes is recorded for its image (`steps_rootfs_sha256`; tools/walleye-proven-image reads the same row).
-const TOLD: &str = "tests/host/proven-images.toml";
 
 /// The tables of step 2's plan that are its hand-over: the lease the host keeps, the root's own connection and the root on the partition.
 const HAND_OVER: [&str; 3] = ["lease", "root_connection", "partition_root"];
@@ -375,19 +373,22 @@ impl SlotFallback {
         slots_of(&format!("_{}", self.saved(ANDROID_SLOT_FILE)?))
     }
 
-    /// The sum of the root the image's steps plan writes, as the lab records it ([`TOLD`]).
-    fn told_root(&self) -> Result<String, String> {
-        let path = self.s.lab.join(TOLD);
-        let told: toml::Table = std::fs::read_to_string(&path)
+    /// The sum of the root the image's steps plan writes, as device.toml declares it (`[images.NAME] root_sha256`;
+    /// tools/walleye-proven-image holds the plan to the same key).
+    fn declared_root(&self) -> Result<String, String> {
+        let path = self.s.device_toml();
+        let manifest: toml::Table = std::fs::read_to_string(&path)
             .map_err(|e| format!("{}: {e}", path.display()))?
             .parse()
             .map_err(|e| format!("{}: {e}", path.display()))?;
-        told.get(&self.s.image_name)
-            .and_then(|row| row.get("steps_rootfs_sha256"))
+        manifest
+            .get("images")
+            .and_then(|images| images.get(&self.s.image_name))
+            .and_then(|image| image.get("root_sha256"))
             .and_then(Value::as_str)
             .map(str::to_string)
             .ok_or(format!(
-                "{TOLD} names no steps_rootfs_sha256 for {}: the root the plan writes is tied to nothing",
+                "device.toml [images.{}] declares no root_sha256: the root the plan writes is tied to nothing",
                 self.s.image_name
             ))
     }
@@ -443,10 +444,10 @@ impl SlotFallback {
                 ));
             }
             let (file, sum) = image_of(&parsed, "rootfs")?;
-            let told = u.told_root()?;
-            if sum != told {
+            let declared = u.declared_root()?;
+            if sum != declared {
                 return Err(format!(
-                    "the plan's root {file} has the sha256 {sum}, not the steps_rootfs_sha256 {TOLD} names for {} ({told}): nothing is done",
+                    "the plan's root {file} has the sha256 {sum}, not the [images.{}] root_sha256 device.toml declares ({declared}): nothing is done",
                     u.s.image_name
                 ));
             }
@@ -1133,6 +1134,15 @@ mod tests {
             .ends_with(&format!("/{image}/pack/{PLAN_FILE}")));
     }
 
+    /// The stand-in lab's device.toml without the line that starts with `key`.
+    fn without_line(d: &std::path::Path, key: &str) {
+        let file = d.join("device.toml");
+        let text = std::fs::read_to_string(&file).unwrap();
+        let kept: Vec<&str> = text.lines().filter(|l| !l.starts_with(key)).collect();
+        assert!(kept.len() < text.lines().count(), "no line of {key}");
+        std::fs::write(&file, kept.join("\n") + "\n").unwrap();
+    }
+
     /// A lab of stand-ins in a folder of its own: an adb that says Android's slot `suffix` (and `device` while `android-up` exists), a fastboot that lists the phone while
     /// `in-fastboot` exists and prints `flags.txt` for getvar all, an image-install that prints the reviewed dry run and, on a real install, says the tries as image-install
     /// says them ([`SAID_AFTER_SET_ACTIVE`]) and ends `install_ends`, and a
@@ -1141,7 +1151,6 @@ mod tests {
         let d = std::env::temp_dir().join(format!("wt-fallback-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("tests/host")).unwrap();
-        std::fs::write(d.join("device.toml"), "[fastboot]\nserial = \"SER1\"\n").unwrap();
         std::fs::write(d.join(PLAN_FILE), LEFT_TO_ITSELF_PLAN).unwrap();
         std::fs::write(d.join("dry-run.txt"), printed()).unwrap();
         std::fs::write(d.join("said.txt"), SAID_AFTER_SET_ACTIVE).unwrap();
@@ -1171,10 +1180,10 @@ mod tests {
         ) = (1, 1, 1, 0);
         // [images.proven-4-lease]'s sha256, which step 2's plan names for its boot image
         s.image_sha256 = "9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383".into();
-        // the lab's row for the root step 2's plan writes (tests/host/proven-images.toml [proven-4-lease]), under the stand-in image's name
+        // the root step 2's plan writes, declared for the stand-in image as device.toml [images.proven-4-lease] declares it
         std::fs::write(
-            d.join(TOLD),
-            format!("[{}]\nsteps_rootfs_sha256 = \"8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778\"\n", s.image_name),
+            d.join("device.toml"),
+            format!("[fastboot]\nserial = \"SER1\"\n[images.{}]\nroot_sha256 = \"8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778\"\n", s.image_name),
         )
         .unwrap();
         // no image's shell answers on the stand-in lab: the way back's shell legs find a port that hangs up
@@ -1293,34 +1302,31 @@ mod tests {
     }
 
     #[test]
-    fn a_plan_whose_root_is_not_the_recorded_one_is_refused_before_image_install_is_asked() {
+    fn a_plan_whose_root_is_not_the_declared_one_is_refused_before_image_install_is_asked() {
         let (f, d) = bench("other-root", "_b", 0);
         let other = LEFT_TO_ITSELF_PLAN.replace("8b06d486", "00000000");
         std::fs::write(d.join(PLAN_FILE), other).unwrap();
         let why = (f.the_plan_is_the_packed_one_left_to_itself())().unwrap_err();
         assert!(
-            why.contains("not the steps_rootfs_sha256") && why.contains("(8b06d486"),
+            why.contains("not the [images.b-a5] root_sha256") && why.contains("(8b06d486"),
             "{why}"
         );
         assert_eq!(calls(&d, "image-install"), "");
-        // and a lab that records no root for the image ties the plan's root to nothing
-        std::fs::write(d.join(TOLD), "[another]\n").unwrap();
+        // and a lab that declares no root for the image ties the plan's root to nothing
+        without_line(&d, "root_sha256 = ");
         let why = (f.the_plan_is_the_packed_one_left_to_itself())().unwrap_err();
         assert!(
-            why.contains("names no steps_rootfs_sha256 for b-a5"),
+            why.contains("declares no root_sha256") && why.contains("[images.b-a5]"),
             "{why}"
         );
-        // this lab's own row for the declared image is the root step 2's plan writes
+        // this lab's own declared image names the root step 2's plan writes
         let manifest: toml::Table = include_str!("../../../device.toml").parse().unwrap();
         let image = manifest["procedures"]["slot-fallback-on-the-pixel-2"]["image"]
             .as_str()
             .unwrap();
-        let told: toml::Table = include_str!("../../../tests/host/proven-images.toml")
-            .parse()
-            .unwrap();
         let plan: toml::Table = LEFT_TO_ITSELF_PLAN.parse().unwrap();
         assert_eq!(
-            told[image]["steps_rootfs_sha256"].as_str(),
+            manifest["images"][image]["root_sha256"].as_str(),
             Some(image_of(&plan, "rootfs").unwrap().1.as_str())
         );
     }
@@ -1371,7 +1377,7 @@ mod tests {
         assert!(why.contains("names no serial_env"), "{why}");
         // a device.toml that names no serial stops the plan's check, before image-install is asked anything and before the phone is touched
         let (f, d) = bench("no-serial", "_b", 0);
-        std::fs::write(d.join("device.toml"), "[fastboot]\n").unwrap();
+        without_line(&d, "serial = ");
         let why = (f.the_plan_is_the_packed_one_left_to_itself())().unwrap_err();
         assert!(why.contains("no serial in"), "{why}");
         assert_eq!(calls(&d, "image-install"), "");

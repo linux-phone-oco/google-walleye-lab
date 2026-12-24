@@ -1,35 +1,30 @@
-# What tools/walleye-proven-image is told of a proven-N image beyond device.toml's [images.proven-N]: the ONE root part the image brings up
-# (docs decision 2026-12-01-bringup-on-the-composed-base, point 1: the last proven composition plus one unproven part) and the plan of its first run.
-# It stands here because the device manifest refuses a key it does not know (lpoco-lab 0.59.33: "unknown field `unproven_part`" in [images.NAME]): a gap for lab-tools,
-# named in the item's report. An image that brings nothing up has no row. A row goes when a run proves the part: the part then stands in device.toml's [[composition]] with that run.
+# What tools/walleye-proven-image is told of a proven-N image beyond device.toml's [images.proven-N]: the kernel topics of the ONE root part the image brings up
+# (docs decision 2026-12-01-bringup-on-the-composed-base, point 1: the last proven composition plus one unproven part) and the plans of its runs. The part itself and the
+# sum of the image's root are [images.proven-N]'s own (`unproven_part`, `root_sha256`): the tool refuses a row that says either again. What stands here is what the
+# device manifest has no key for. An image that brings nothing up has no row. A row goes when a run proves the part: the part then stands in device.toml's [[composition]] with that run.
 # An image's number counts compositions, a tag's counts kernels: an image proven-N whose step changes no kernel stands on an earlier tag /M, its row naming with `keeps_kernel_of` the earlier image
 # of that tag whose built kernel and dtb are its own byte for byte (the tool compares them); a step that changes the kernel moves the tag.
 
 [proven-4]
-unproven_part = "ufs"   # parts/ufs.toml, named to the pack with --with ufs: the root part, unproven in the packed composition until the stage ends
 topics = ["topic/ufs-match-android", "topic/walleye-ufs"]   # the part's kernel topics, entries of [lists.proven] in kernel/topics.toml: trying until a run proves the kernel half, then known-good by that run (run 35); no other entry may be trying
 plan = "research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml"   # the stage's step 1 (item walleye-ufs-on-the-base-stage-go): from memory, the card read and never written
 check_as_packed = "research/walleye-bootimage/2026-12-03-proven-4/ufs-sustained-read.sh.as-packed"   # the part's check as this root was packed with it (the lab's file until item walleye-ufs-sustained-read-has-a-deadline gave it a deadline of its own): the root, run on the phone, is held to this copy and not repacked; a root packed since holds tests/health/base/ufs-sustained-read.sh and its row has no such line
 
 [proven-4-lease]
-unproven_part = "ufs"   # as proven-4: its root is the same composition; what this image itself brings is its ramdisk's petter (device.toml [images.proven-4-lease]), which no root part names
 topics = ["topic/ufs-match-android", "topic/walleye-ufs"]   # as proven-4: the same kernel
 steps_plan = "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml"   # UFS step 2 (item walleye-step-2-declared): the plan of research/walleye-bootimage/2026-12-13-step-2-plan, kept again with its schema's line beside the dry run the pinned image-install prints of it, which says the started image's slot is not asked (item walleye-proven-image-lease-dry-run-text; osfact's dry runs before it stay in 2026-12-20-step-2-on-the-pin and 2026-12-13-switch-root-foreground, run 38's own in the older folder); what osfact's pack wrote for this image into its built folder (~/Projects/walleye-build/proven-4-lease/pack) from device.toml's [[install.step]], [install.android], [install.partition_root] and [install.way_back.to_bootloader], with its dry run beside it (dry-run.txt). The tool passes it only as the reviewed plan, and the built pack's own plan - the one a run takes - only when it is this file
-steps_rootfs_sha256 = "8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778"   # the root the plan writes to system_{other}: this image's root repacked 2026-12-13 with parts/ufs.toml's deadlined check (decision 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check), named by its own pack's sum; that pack's packages file (the pin that packs it again) is kept beside the plan. It stands here because the device manifest has no key for a root's sum: a gap, named in the item's report
 # No plan and no check_as_packed since the repack: the root built for this image now is step 2's, which holds the lab's check of today and is not run from memory. The lease's keeper run (run 36) used the 2026-12-04 pack
 # (root 9693053f, plan research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml, the check as packed then), kept on the lab as pack-2026-12-04 beside the new one.
 
 [proven-5]
-unproven_part = "ufs"   # as proven-4: its root is the same composition; what this image itself brings is its petter's hard limit and its root's checks (device.toml [images.proven-5]), which no root part names
 topics = ["topic/ufs-match-android", "topic/walleye-ufs"]   # as proven-4: the same kernel
 keeps_kernel_of = "proven-4"   # proven-5 changes no kernel: its parts/kernel and dtb are proven-4's files (the image's /init and root differ), so it stands on tag /4 and its release is 7.3.0-proven-4
 plan = "research/walleye-bootimage/2026-12-24-proven-5/install.toml"   # one start from memory, nothing written; the hour's plan is beside it (install-hour.toml)
 # The pack also made the declared steps' plan, which writes the spare slot: it is read by the tool's check, is no part of this image's proof and is never run for it.
 steps_plan = "research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml"   # ~/Projects/walleye-build/proven-5/pack/install-steps.toml, kept with its schema's line; steps-plan.diff beside it is its difference from proven-4-lease's
-steps_rootfs_sha256 = "46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe"   # this image's own root, as device.toml [images.proven-5] root_sha256
 steps_hard_limit = 4500   # the one value of the reviewed plan that differs for it, reviewed here: device.toml [install.lease.proven-5], the petter's limit of its /init
 steps_dry_run_of = "proven-4-lease"   # no dry run is kept for it: its plan differs from that image's only in the limit and the images, and the reviewed dry run takes both from the plan
 
 [proven-6]
-unproven_part = "modem"   # parts/modem.toml, named to the pack with --with: the root part, unproven until a keeper run shows the modem on the composed base
+# the part, modem (parts/modem.toml, named to the pack with --with), is said as [images.proven-6] unproven_part once that image is declared
 topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # the part's kernel topics, trying in [lists.proven]: proven-6's kernel is the next tag, /5 (item walleye-proven-6-modem). No [images.proven-6] yet: its root waits on lab-tools item lab-built-programs-into-an-alpine-root, so no plan is named either

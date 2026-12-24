@@ -164,19 +164,65 @@ fn a_part_without_topics_a_topic_off_the_list_and_topics_without_a_part_are_refu
     assert!(part_topics_fit(&i, &list)
         .unwrap_err()
         .contains("topic/walleye-nfc is not an entry of [lists.proven]"));
-    let no_part = told_text().replace("unproven_part = \"ufs\"", "note = \"ufs\"");
-    let i = image(&manifest, &table(&no_part), "proven-4").unwrap();
+    let no_part = without_key(&manifest, "proven-4", "unproven_part");
+    let i = image(&no_part, &told(), "proven-4").unwrap();
     assert!(part_topics_fit(&i, &list)
         .unwrap_err()
-        .contains("names topics but no unproven_part"));
-    // an image with no row at all brings nothing up: it fits a list with nothing trying but a later image's
+        .contains("names topics but [images.proven-4] declares no unproven_part"));
+    // an image with no row and no part brings nothing up: it fits a list with nothing trying but a later image's
     let mut only_later = told();
     only_later.retain(|name, _| name == "proven-6");
-    let i = image(&manifest, &only_later, "proven-4").unwrap();
+    let i = image(&no_part, &only_later, "proven-4").unwrap();
     assert!(part_topics_fit(&i, &list).is_ok());
     assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-ufs"))
         .unwrap_err()
-        .contains("has no unproven_part"));
+        .contains("declares no unproven_part"));
+}
+
+/// The manifest with one key of one image's table taken out.
+fn without_key(manifest: &Table, name: &str, key: &str) -> Table {
+    let mut changed = manifest.clone();
+    changed["images"][name]
+        .as_table_mut()
+        .unwrap()
+        .remove(key)
+        .unwrap_or_else(|| panic!("[images.{name}] has no {key}"));
+    changed
+}
+
+/// What the image brings up and the sum of its root are `[images.NAME]`'s (`unproven_part`, `root_sha256`, keys of
+/// lpoco-lab's manifest), said there once: a row of the told table that still says either is refused.
+#[test]
+fn the_part_and_the_root_sum_are_the_manifests_and_are_said_nowhere_else() {
+    let manifest = table(&lab("device.toml"));
+    for name in ["proven-4-lease", "proven-5"] {
+        let i = image(&manifest, &told(), name).unwrap();
+        assert_eq!(i.unproven_part.as_deref(), Some(ufs::PART), "{name}");
+        assert_eq!(
+            i.root_sha256.as_deref(),
+            manifest["images"][name]["root_sha256"].as_str(),
+            "{name}"
+        );
+        assert!(i.root_sha256.is_some(), "{name}");
+    }
+    let undeclared = without_key(&manifest, "proven-4-lease", "root_sha256");
+    let i = image(&undeclared, &told(), "proven-4-lease").unwrap();
+    assert_eq!(i.root_sha256, None);
+    for (key, is) in [
+        ("unproven_part", "unproven_part"),
+        ("steps_rootfs_sha256", "root_sha256"),
+    ] {
+        let mut told = told();
+        told["proven-4-lease"]
+            .as_table_mut()
+            .unwrap()
+            .insert(key.into(), "ufs".into());
+        let e = image(&manifest, &told, "proven-4-lease").unwrap_err();
+        assert!(
+            e.contains(key) && e.contains(&format!("[images.proven-4-lease] {is}")),
+            "{key}: {e}"
+        );
+    }
 }
 
 #[test]
@@ -577,9 +623,11 @@ fn declaring(name: &str, tag: u32, layer: u32) -> Table {
     let mut manifest = table(&lab("device.toml"));
     let images = manifest["images"].as_table_mut().unwrap();
     let mut row = images["proven-5"].clone();
-    row.as_table_mut()
-        .unwrap()
-        .insert("kernel_tag".into(), format!("{TAG_STEM}{tag}").into());
+    let keys = row.as_table_mut().unwrap();
+    keys.insert("kernel_tag".into(), format!("{TAG_STEM}{tag}").into());
+    // the modem image's own: it brings the modem up, and no root of it is packed yet
+    keys.insert("unproven_part".into(), "modem".into());
+    keys.remove("root_sha256");
     images.insert(name.into(), row);
     manifest["layer"]["kernel"]
         .as_table_mut()
