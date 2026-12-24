@@ -1,4 +1,4 @@
-# docs - pages rendered from data/
+# docs - pages for people
 
-Made by `tad render` for people reading the site; never edited, never read by agents to answer. To be made
-by CI and no longer committed (docs decision 2026-11-23-structure-rendered-pages-not-committed).
+Pages for people, never an answer for an agent, which asks a query. They are composed pages only
+([`composed/`](composed/)), each written whole by one query with `ikb compose`: change the rows, not the page.

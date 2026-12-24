@@ -22,3 +22,9 @@ jobs:
           tad canon
           git add --intent-to-add . && git diff --exit-code --stat || {
             echo "data/ is not what tad writes: run tad canon, and commit"; exit 1; }
+      - name: ikb, from its pinned release
+        run: IKB_DEST="$HOME/.local/bin" sh bin/install-ikb.sh
+      - name: the composed pages are what their queries write
+        run: |
+          tad engine
+          ikb compose --check

@@ -40,7 +40,9 @@ Principles of linux-phone-oco, cited and never restated ([`tad q principles`](ht
   what was rejected, research, the backlog (`ikb backlog`; `ikb backlog-needs` for the phone's queue), the log, and
   the parts (`ikb part`: what is claimed of each part, its evidence and date - docs pulls them and derives the
   device's support status, so type nothing of it there). What helps every device goes to linux-phone-oco/docs. The
-  record of the work itself is the commits and pull requests; land with `land`.
+  record of the work itself is the commits and pull requests; land with `land`. A record changes what `docs/composed/`
+  says: run `ikb compose` after recording and commit the pages with it (CI fails a stale one; `land` composes only when it
+  has to rebase).
 
 <!-- idealkb:begin - kept by grenudi/ideal-knowledge-base at the release idealkb.toml names: change it there -->
 ## Finding what is known
