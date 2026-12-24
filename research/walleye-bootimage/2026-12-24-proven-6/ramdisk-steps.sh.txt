@@ -2,8 +2,9 @@
 # proven-6's ramdisk and boot.img (2026-12-24, item walleye-proven-6-modem): proven-5's ramdisk unpacked - its /init with the 4500 s hard limit, busybox, display-load, the hand-over, switch-root, the petter,
 # udhcpd.conf, display-delay, byte for byte - with the modules of this kernel: proven-5's 17 (display and touch) and after them the modem's (rmtfs_mem, qcom_q6v5_mss, ipa and what kmod says they need), in
 # /display-modules.list, which display-load inserts. The root carries no modules, so the ramdisk loads them. Loading starts nothing: the mss waits for rmtfs, and ipa's probe fails here for want of its firmware
-# (ipa_fws is on the phone's vendor partition), so the root binds it again (tools/walleye-modem-online bind-ipa). boot.img is proven-5's with its kernel, dtb and ramdisk swapped (the header, the command line
-# and the AVB footer stay). The controls first: proven-5's files and spec pack to proven-5's ramdisk again, and a swap of its own three parts gives its boot.img again (761d428c). Each new file is made twice.
+# (ipa_fws is on the phone's vendor partition), so the root binds it again (tools/walleye-modem-online bind-ipa). boot.img is the one the pinned osfact packs of the three parts (the root it packs beside it, with the unproven part ufs
+# and no modem, is thrown away: proven-6's waits on lab-tools). The controls first: proven-5's files and spec pack to proven-5's ramdisk again, and osfact packs proven-5's own three parts into its boot.img again (761d428c). Each new file is made twice. (lpoco-bringup image swap into proven-5's boot.img gives the same
+# header, kernel, dtb and ramdisk but keeps that image's AVB salt, so another file: 2026-12-24.)
 # Run as `AGENT_BUILD=DIR sh ramdisk-steps.sh.txt KERNEL DTB OUT`: KERNEL the folder build-kernel.sh.txt made, DTB the one dtb-steps.sh.txt made, OUT a new folder.
 set -eu
 KERNEL=${1:?usage: ramdisk-steps.sh.txt KERNEL DTB OUT}; DTB=${2:?}; OUT=${3:?}
@@ -17,7 +18,13 @@ rm -rf "$B"; mkdir -p "$B/old" "$B/flat" "$B/stage/lib/modules" "$OUT/parts/qcom
 (cd "$B/old" && xz -dc "$P5/parts/ramdisk" | cpio -id --quiet -f 'dev/*')
 BRINGUP=$(sh "$LAB/bin/install-bringup.sh")
 pack() { "$BRINGUP" initramfs build --spec "$1" --root "$2" --codec xz --net 43 --out "$3"; }
-swap() { "$BRINGUP" image swap "$P5/pack/boot.img" --device "$LAB/device.toml" --kernel "$1" --dtb "$2" --ramdisk "$3" --out "$4"; }
+OS=$(sh "$LAB/bin/install-osfact.sh")
+mkdir -p "$B/lt"; git -C "$HOME/Projects/linux-phone-oco/lab-tools" archive "osfact-v$(sh "$LAB/bin/install-osfact.sh" pin)" | tar -x -C "$B/lt"
+# boot_of PARTS OUT: the boot.img osfact packs of a parts folder (kernel, ramdisk, dtb); the pack builds its root twice and compares, and only boot.img is taken
+boot_of() {
+	"$OS" pack now --device "$LAB/device.toml" --distro "$B/lt/osfact/distributions/alpine/distribution.toml" --commons "$B/lt" --built "$1" --with ufs --out "$B/pack" > "$B/pack.log" 2>&1
+	grep -qx "built twice: equal" "$B/pack.log"; cp "$B/pack/boot.img" "$2"; rm -rf "$B/pack"
+}
 # the files that stay, laid flat as the spec names them
 cp "$B/old/init" "$B/old/display-delay" "$B/old/display-modules.list" "$B/flat/"
 cp "$B/old/etc/udhcpd.conf" "$B/flat/udhcpd.conf"
@@ -26,7 +33,7 @@ cp -a "$B/old/lib" "$B/flat/lib"
 # the controls
 pack "$LAB/research/walleye-bootimage/2026-12-24-proven-5/ramdisk.spec" "$B/flat" "$B/control.ramdisk"
 cmp "$B/control.ramdisk" "$P5/parts/ramdisk"
-swap "$P5/parts/kernel" "$P5/parts/qcom/msm8998-google-walleye.dtb" "$P5/parts/ramdisk" "$B/control.boot.img"
+boot_of "$P5/parts" "$B/control.boot.img"
 cmp "$B/control.boot.img" "$P5/pack/boot.img"
 # the module lines: proven-5's with this release, then the modem's in the order kmod would load them, each once
 cp -a "$B/flat" "$B/rd"; rm -rf "$B/rd/lib"
@@ -55,8 +62,8 @@ pack "$D/ramdisk.spec" "$B/rd" "$OUT/parts/ramdisk"
 pack "$D/ramdisk.spec" "$B/rd" "$B/ramdisk.2"; cmp "$OUT/parts/ramdisk" "$B/ramdisk.2"
 cp "$KERNEL/Image.gz" "$OUT/parts/kernel"
 cp "$DTB/msm8998-google-walleye.dtb" "$OUT/parts/qcom/"
-swap "$OUT/parts/kernel" "$OUT/parts/qcom/msm8998-google-walleye.dtb" "$OUT/parts/ramdisk" "$OUT/boot.img"
-swap "$OUT/parts/kernel" "$OUT/parts/qcom/msm8998-google-walleye.dtb" "$OUT/parts/ramdisk" "$B/boot.2"; cmp "$OUT/boot.img" "$B/boot.2"
+boot_of "$OUT/parts" "$OUT/boot.img"
+boot_of "$OUT/parts" "$B/boot.2"; cmp "$OUT/boot.img" "$B/boot.2"
 # the read-back: beside the module tree and its list, no file of the ramdisk differs from proven-5's
 mkdir -p "$B/new"; (cd "$B/new" && xz -dc "$OUT/parts/ramdisk" | cpio -id --quiet -f 'dev/*')
 diff -rq --no-dereference -x modules -x display-modules.list "$B/old" "$B/new" || { echo "a file beside the modules differs" >&2; exit 1; }
