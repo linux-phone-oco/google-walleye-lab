@@ -1,4 +1,4 @@
-root sum for image proven-5: fa0bd96fd61c59b19f9d4c87280abb31c1fb43fdd608d53f536775a9f3893d4e declared ([images.proven-5] root_sha256): rootfs.img is refused if its sha256 differs
+root sum for image proven-5: 46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe declared ([images.proven-5] root_sha256): rootfs.img is refused if its sha256 differs
 composition: usr/share/osfact/composition, kernel int/walleye/proven/v7.3/4, 7 parts
 pins: 72 packages from /home/mll/Projects/walleye-build/proven-4-lease/pack-gaps-health-0-65-4/packages (the root installs each at its version, and no other)
 kept: 72 package files from /home/mll/lab-material/walleye/kept-packages/fa0bd96f, each held to its SHA256SUMS: the root installs from them and from no repository
@@ -24,6 +24,7 @@ wrote usr/lib/lpoco-health/device/base/touch-axes.sh
 wrote usr/lib/lpoco-health/device/base/charger-online.sh
 wrote etc/dnsmasq.conf
 wrote root/.ssh/authorized_keys
+wrote etc/ssh/sshd_config.d/50-key-only.conf
 wrote usr/lib/lpoco-health/device/base/ufs-sustained-read.sh
 wrote etc/network/interfaces
 wrote usr/share/osfact/composition
@@ -47,16 +48,17 @@ wrote usr/lib/lpoco-health/device/base/touch-axes.sh
 wrote usr/lib/lpoco-health/device/base/charger-online.sh
 wrote etc/dnsmasq.conf
 wrote root/.ssh/authorized_keys
+wrote etc/ssh/sshd_config.d/50-key-only.conf
 wrote usr/lib/lpoco-health/device/base/ufs-sustained-read.sh
 wrote etc/network/interfaces
 wrote usr/share/osfact/composition
 build 2: make the ext4 image
 built twice: equal
-rootfs.img sha256 fa0bd96fd61c59b19f9d4c87280abb31c1fb43fdd608d53f536775a9f3893d4e
+rootfs.img sha256 46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe
 packages: /home/mll/Projects/walleye-build/proven-5/pack/packages (every installed package and its version)
-root sum for image proven-5: rootfs.img sha256 fa0bd96fd61c59b19f9d4c87280abb31c1fb43fdd608d53f536775a9f3893d4e is the declared root_sha256
+root sum for image proven-5: rootfs.img sha256 46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe is the declared root_sha256
 boot image: android-bootimg from /home/mll/Projects/walleye-build/proven-5/parts (kernel, ramdisk, qcom/msm8998-google-walleye.dtb) to /home/mll/Projects/walleye-build/proven-5/pack/boot.img
 boot.img sha256 761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b
 root image: gzip of /home/mll/Projects/walleye-build/proven-5/pack/work/tree-1.tar to /home/mll/Projects/walleye-build/proven-5/pack/root.tar.gz
-root.tar.gz sha256 f20bcf21c8fb47ba8a319d3ea35e1aa157a954af1d378367a1f2fa199ca71a35
+root.tar.gz sha256 37a658640e135c38b30757fc76bfed4a193320b74492c04b93f8395e2b7581c4
 image set: /home/mll/Projects/walleye-build/proven-5/pack/image-set.json

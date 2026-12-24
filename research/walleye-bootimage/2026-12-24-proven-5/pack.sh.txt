@@ -1,7 +1,7 @@
 #!/bin/sh
 # proven-5's pack (2026-12-24, item walleye-proven-5-charger): the pinned osfact on parts/ (kernel and dtb: proven-4-lease's files; ramdisk: ramdisk-steps.sh.txt's), --with ufs --image proven-5,
 # the commons lab-tools at the pin's own tag, the packages pinned to those of the root that passed in run 55 (root-health-0-65-4) and installed from their kept files, nothing taken from a
-# repository. Twice, into pack and pack2, equal; the root and root.tar.gz must be that root's bytes (the image's name does not change them), and the boot image is the one [images.proven-5] declares.
+# repository. Twice, into pack and pack2, equal; the packages are that root's (the root itself is that root plus the key-only sshd drop-in), and the boot image is the one [images.proven-5] declares.
 # Run as `AGENT_BUILD=DIR sh pack.sh.txt` after ramdisk-steps.sh.txt.
 set -eu
 LAB=$(cd "$(dirname "$0")/../../.." && pwd)            # the lab's worktree
@@ -23,7 +23,7 @@ for n in pack pack2; do
   grep -qx 'built twice: equal' "$OUT/$n.log"
 done
 for f in rootfs.img boot.img root.tar.gz packages image-set.json; do cmp "$OUT/pack/$f" "$OUT/pack2/$f"; done
-for f in rootfs.img root.tar.gz packages; do cmp "$OUT/pack/$f" "$ROOT/$f"; done
+cmp "$OUT/pack/packages" "$ROOT/packages"   # the packages are run 55's; since the key-only sshd drop-in (parts/lab/usb-access.toml, 2026-12-24) the root is that root plus that one file: root-against-fa0bd96f.txt
 cp "$OUT/pack/boot.img" "$W/images-proven-5/boot-proven-5.img"
 (cd "$W/images-proven-5" && sha256sum boot-proven-5.img > SHA256SUMS)
 (cd "$OUT" && sha256sum kernel.config System.map parts/kernel parts/ramdisk parts/qcom/msm8998-google-walleye.dtb pack/boot.img pack/rootfs.img pack/root.tar.gz pack/packages > SHA256SUMS)

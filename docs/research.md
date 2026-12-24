@@ -13964,3 +13964,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-24-proven-5-run-56/
+
+
+<a id="walleye-proven-5-key-only"></a>
+### walleye-proven-5-key-only
+
+Date
+: 2026-12-24
+
+Brief
+: proven-5's root is fa0bd96f plus one file, the key-only sshd drop-in: 46e7aabf, twice equal; sshd -T says passwords no; run 55 replays healthy; no timers in this root
+
+Question
+: Does walleye's root take ssh keys only once the lab's access part lays a drop-in, and is anything else of the root changed?
+
+Found
+: parts/lab/usb-access.toml lays etc/ssh/sshd_config.d/50-key-only.conf (PasswordAuthentication no, KbdInteractiveAuthentication no). proven-5's root packed again from the same pins and kept packages, twice equal: rootfs.img 46e7aabf, root.tar.gz 37a65864, boot.img 761d428c as before; against fa0bd96f's tree only that file is added. sshd -T with the HOST's OpenSSH 10.6 on each root's config: passwordauthentication and kbdinteractiveauthentication yes -> no; PermitRootLogin prohibit-password and PermitEmptyPasswords no in both, so root's password was refused before too, though offered. Run 55's readings replay to its own verdict, healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail. Plans remade: install.toml 09e57890, install-hour.toml 5b8c35bf (only the root's sum differs). 8b06d486 byte-equal from its own declaration. No timers apply: no crond in any runlevel, etc/periodic empty. The review (ideal-agent:programmer, wrote none of it): the drop-in works (Include at line 15, no later password or Match line, file 0/0 644, no PAM, authorized_keys 600), sums agree; it found the outside reading as first written fails on the host key - corrected - and that no session may ssh to the phone, a gap. Beside this change: decision 2026-11-20 also says sshd listens on 172.16.43.1 only; the root sets no ListenAddress. Not known yet: that the root's own sshd 10.3 reads the drop-in as the host's does.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-24-proven-5/
