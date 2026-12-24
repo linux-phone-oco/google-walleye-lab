@@ -1,0 +1,69 @@
+== debian-1's hour: 2026-12-24T14:53:19+01:00 to 2026-12-24T15:54:07+01:00  rc 0
+pass walleye-battery-ok host 4372 mV from android (minimum 3700)
+surya: free
+surya at boot: free
+kept by walleye-keeper, renewed 0 min ago
+image-install's process: Cpus_allowed_list: 0-11
+the lease /run/walleye/lease: from the connection's answer to the plan's end, every 30 s, in a shell of its own at 172.16.43.1:23, then over ssh to root@172.16.43.1:22 once the root has taken over: mkdir -p /run/walleye && echo $(( $(cut -d. -f1 /proc/uptime) + 90 )) > /run/walleye/lease (then the lease lapses: the device falls back by itself within 90 s; never held past 4500 s of uptime; while a root hands over neither answers: the deadline written before it must reach across, or the handover lie inside the image's own window; the lease's reader holds the root's mount once it is entered: nothing unmounts it)
+the lease /run/walleye/lease was written 119 times, 2 writes failed, the last one too: over ssh it ended with status 255: ssh: connect to host 172.16.43.1 port 22: Connection timed out; it is no longer renewed: the device falls back by itself within 90 s
+# the push, the root's sum on the phone, the hand-over
+[   23.4 s] < 0
+[   32.1 s] < dbf28289aded65abbac279de8229d1375f77e3eb0f471e7de83d9f08ed4e3211  /tmp/root.tar.gz
+[   64.9 s] < switch_root: handing over to /mm /sbin/init
+[ 3632.4 s] > way back
+[ 3632.4 s] < way back sent
+[ 3632.4 s] > back on: adb -s {serial} get-state (up to 240 s)
+[ 3648.0 s] < back on answered
+# every lease write or try that did not answer 0 or 1
+[   78.8 s] second: < (up to 10 s) ssh status 255
+[ 3623.8 s] second: < (up to 10 s) ssh status 255
+[ 3632.4 s] < (up to 10 s) ssh status 255
+[ 3623.8 s] second: < ssh: connect to host 172.16.43.1 port 22: Connection timed out
+# tries of the check by status
+      1 0
+    113 1
+# the petter: distinct GUARDED lines by kernel time, gaps over 61 s
+61 lines, first:     2.025220 lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+last at 3603.768103 s
+UNGUARDED answered: 0
+# past six minutes
+[  466.6 s] < ---past six minutes, uptime 421 s
+[  466.6 s] < reading host-keys: sshd-keygen.service active, 3 private keys in /etc/ssh
+[  466.6 s] < reading failed-units: none
+[  466.6 s] < reading off apt-daily-upgrade.timer: masked, inactive; starts of apt-daily-upgrade.service this boot: none
+[  466.6 s] < reading off apt-daily.timer: masked, inactive; starts of apt-daily.service this boot: none
+[  466.6 s] < reading off dpkg-db-backup.timer: masked, inactive; starts of dpkg-db-backup.service this boot: none
+[  466.6 s] < reading off e2scrub_all.timer: masked, inactive; starts of e2scrub_all.service this boot: none
+[  466.6 s] < reading off fstrim.timer: masked, inactive; starts of fstrim.service this boot: none
+[  466.6 s] < reading off systemd-networkd-wait-online.service: masked, inactive; starts of systemd-networkd-wait-online.service this boot: none
+[  466.6 s] < reading timers-active: lpoco-health.timer systemd-tmpfiles-clean.timer
+[  466.6 s] < reading boot-time: Startup finished in 54.749s (kernel) + 16.953s (userspace) = 1min 11.702s
+[  466.6 s] < ---uptime 421 s: waiting for 3600
+# at the hour
+[ 3626.9 s] < (up to 60 s) ssh status 0
+[ 3626.9 s] < ---uptime 3600 s: the suite started at 3600 s ended with status 0
+[ 3626.9 s] < ---lease
+[ 3626.9 s] < 3665
+[ 3626.9 s] < ---boot-report 20260413-193912.jsonl
+[ 3626.9 s] < ---hour-report 20260413-203710.jsonl
+[ 3626.9 s] < ---dmesg-tail
+[ 3626.9 s] < ---readings
+[ 3626.9 s] < reading host-keys: sshd-keygen.service active, 3 private keys in /etc/ssh
+[ 3626.9 s] < reading failed-units: none
+[ 3626.9 s] < reading off apt-daily-upgrade.timer: masked, inactive; starts of apt-daily-upgrade.service this boot: none
+[ 3626.9 s] < reading off apt-daily.timer: masked, inactive; starts of apt-daily.service this boot: none
+[ 3626.9 s] < reading off dpkg-db-backup.timer: masked, inactive; starts of dpkg-db-backup.service this boot: none
+[ 3626.9 s] < reading off e2scrub_all.timer: masked, inactive; starts of e2scrub_all.service this boot: none
+[ 3626.9 s] < reading off fstrim.timer: masked, inactive; starts of fstrim.service this boot: none
+[ 3626.9 s] < reading off systemd-networkd-wait-online.service: masked, inactive; starts of systemd-networkd-wait-online.service this boot: none
+[ 3626.9 s] < reading timers-active: lpoco-health.timer systemd-tmpfiles-clean.timer
+[ 3626.9 s] < reading boot-time: Startup finished in 54.749s (kernel) + 16.953s (userspace) = 1min 11.702s
+[ 3626.9 s] < ---verdict
+[ 3626.9 s] < lpoco-health 20260413-203710: healthy: 23 pass, 9 in known gaps, 11 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-modem, no-network]
+[ 3626.9 s] < reading login: sshd listener started at 71.53 s of kernel time, read at 3612.84 s
+[ 3626.9 s] < graphical.target reached after 16.942s in userspace.
+# the hour report's outcomes (latest.jsonl after ---latest)
+      9 "outcome":"fail"
+     23 "outcome":"pass"
+     11 "outcome":"skip"
+# answered lines saying 'not as expected' or 'not healthy': 0
