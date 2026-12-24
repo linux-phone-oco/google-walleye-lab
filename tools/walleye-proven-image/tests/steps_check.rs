@@ -10,7 +10,8 @@ use std::process::Command;
 
 const CHECK: &str =
     "the plan of the declared steps writes the spare slot's system and boot and nothing else";
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-20-step-2-on-the-pin";
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install";
+const PROVEN_5_PLAN: &str = "research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml";
 const BUILT: &str = "/home/mll/Projects/walleye-build/proven-4-lease";
 
 fn lab() -> PathBuf {
@@ -26,8 +27,12 @@ fn scratch(name: &str) -> PathBuf {
 
 /// The line the program prints for the steps check of proven-4-lease, read in `lab` with `build`.
 fn steps_line(lab: &Path, build: &Path) -> String {
+    steps_line_of("proven-4-lease", lab, build)
+}
+
+fn steps_line_of(image: &str, lab: &Path, build: &Path) -> String {
     let out = Command::new(env!("CARGO_BIN_EXE_walleye-proven-image"))
-        .args(["--image", "proven-4-lease", "--lab"])
+        .args(["--image", image, "--lab"])
         .arg(lab)
         .arg("--build")
         .arg(build)
@@ -90,6 +95,76 @@ fn lab_whose_plan_writes(from: &str, to: &str, name: &str) -> (PathBuf, PathBuf)
     .unwrap();
     fs::write(build.join("pack/boot.img"), b"").unwrap();
     (made, build)
+}
+
+/// proven-5's named plan is the reviewed one with its row's hard limit (`steps_hard_limit`), and the kept
+/// dry run that stands for it is proven-4-lease's (`steps_dry_run_of`): read whole, only the built pack is
+/// left to read.
+#[test]
+fn proven_5s_named_plan_is_read_and_its_pack_not_built_here_is_not_known_yet() {
+    let build = scratch("unbuilt-5");
+    let line = steps_line_of("proven-5", &lab(), &build);
+    assert!(
+        line.starts_with(&format!("skip {CHECK}: no built image in")),
+        "{line}"
+    );
+    fs::remove_dir_all(build).unwrap();
+}
+
+#[test]
+fn proven_5s_row_that_does_not_say_what_its_plan_differs_in_fails() {
+    const LIMIT: &str = "steps_hard_limit = 4500";
+    const DRY_RUN: &str = "steps_dry_run_of = \"proven-4-lease\"";
+    for (from, to, says, name) in [
+        (
+            LIMIT,
+            "steps_hard_limit = 45000",
+            "`lease` is not the reviewed plan's",
+            "other-limit",
+        ),
+        (LIMIT, "", "`lease` is not the reviewed plan's", "no-limit"),
+        (
+            LIMIT,
+            "steps_hard_limit = \"4500\"",
+            "steps_hard_limit is not a whole number",
+            "text-limit",
+        ),
+        (DRY_RUN, "", "dry-run.txt", "no-dry-run"),
+        (
+            DRY_RUN,
+            "steps_dry_run_of = \"proven-4\"",
+            "names no steps_plan for proven-4",
+            "dry-run-of-none",
+        ),
+    ] {
+        let (made, build) = (scratch(&format!("{name}-lab")), scratch(name));
+        for file in [
+            "device.toml",
+            "tests/host/proven-images.toml",
+            "kernel/topics.toml",
+            PROVEN_5_PLAN,
+            &format!("{CAPTURE}/install-steps.toml"),
+            &format!("{CAPTURE}/dry-run.txt"),
+        ] {
+            fs::create_dir_all(made.join(file).parent().unwrap()).unwrap();
+            let mut text = fs::read_to_string(lab().join(file)).unwrap();
+            if file == "tests/host/proven-images.toml" {
+                // the key stands at a line's start, and only proven-5's row has it
+                let line = text
+                    .lines()
+                    .find(|l| l.starts_with(from))
+                    .unwrap()
+                    .to_string();
+                text = text.replace(&line, to);
+            }
+            fs::write(made.join(file), text).unwrap();
+        }
+        let line = steps_line_of("proven-5", &made, &build);
+        assert!(line.starts_with(&format!("FAIL {CHECK}")), "{name}: {line}");
+        assert!(line.contains(says), "{name}: {line}");
+        fs::remove_dir_all(made).unwrap();
+        fs::remove_dir_all(build).unwrap();
+    }
 }
 
 #[test]

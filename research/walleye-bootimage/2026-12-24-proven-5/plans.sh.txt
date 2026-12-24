@@ -1,0 +1,24 @@
+#!/bin/sh
+# proven-5's plans (2026-12-24, item walleye-proven-5-charger), after pack.sh.txt. The pinned image-install makes the pack's plans from the pack's image set (install.toml: one start from memory,
+# the report, the way back; the proof runs it three times in a row). The hour's plan is that file with two lines changed, made by procedures/steps/examples/image_hour_plan.rs: its check
+# (hour-check.toml.txt: waits for 3600 s of uptime, runs the health suite again and says its verdict; then install.toml's own check, which prints the report and judges that verdict, so the
+# judging is device.toml's [install.root] check, written once) and that check's wait, 4200 s (with the other declared waits, 180 s, within the lease's 4500: image-install refuses a sum past it).
+# Both are checked and dry run, and kept here with their difference. Nothing is sent to a device. Run as `sh plans.sh.txt`.
+set -eu
+LAB=$(cd "$(dirname "$0")/../../.." && pwd)            # the lab's worktree
+D=$LAB/research/walleye-bootimage/2026-12-24-proven-5
+P=$HOME/Projects/walleye-build/proven-5/pack
+II=$(sh "$LAB/bin/install-image-install.sh")
+cd "$LAB"
+"$II" plan now --device device.toml --set "$P/image-set.json"
+cargo run --locked -q -j4 --manifest-path "$LAB/procedures/steps/Cargo.toml" --example image_hour_plan -- --plan "$P/install.toml" --check "$D/hour-check.toml.txt" --wait 4200 > "$P/install-hour.toml"
+# the kept copies are the pack's files with one line before them: the plan's schema, generated from image-install's types, at the pinned release (image-install writes no such line itself)
+SCHEMA="#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v$(sh "$LAB/bin/install-image-install.sh" pin)/image-install/schema/install.schema.json"
+for n in install install-hour; do { echo "$SCHEMA"; cat "$P/$n.toml"; } > "$D/$n.toml"; done
+diff -u --label install.toml --label install-hour.toml "$D/install.toml" "$D/install-hour.toml" > "$D/plan.diff" || true
+[ "$(grep -c '^+[^+]' "$D/plan.diff")" = 2 ]
+for n in install install-hour; do
+  "$II" check --device device.toml --image proven-5 --plan "$P/$n.toml"
+  WALLEYE_SERIAL=dryrun "$II" run now --plan "$P/$n.toml" --dry-run > "$D/dry-run-$n.txt"
+done
+echo PLANS-DONE; (cd "$P" && sha256sum install.toml install-hour.toml)

@@ -17,6 +17,7 @@ pub mod flash_boot;
 pub mod glass_fake;
 pub mod glass_read;
 pub mod host;
+pub mod hour_plan;
 pub mod id_fields;
 pub mod image_modules;
 pub mod install;

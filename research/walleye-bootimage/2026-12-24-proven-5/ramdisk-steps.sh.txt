@@ -1,0 +1,42 @@
+#!/bin/sh
+# proven-5's ramdisk (2026-12-24, item walleye-proven-5-charger): proven-4-lease's ramdisk unpacked, its /init replaced by the same source with the hour image's hard limit
+# (procedures/steps/examples/image_init.rs: reboot_hold::init_of, the number from [install.lease.proven-5]), packed with proven-4-lease's spec (ramdisk.spec is that file).
+# Nothing else of the ramdisk changes, the static petter included. The control comes first: the unpacked files and that spec give proven-4-lease's ramdisk again (956283cf).
+# Then the read-back of the new archive against the old one (the two device nodes are not unpacked - no root here - and are compared in the archive listings). Every step stops the script when it fails. Run as `AGENT_BUILD=DIR sh ramdisk-steps.sh.txt`.
+set -eu
+LAB=$(cd "$(dirname "$0")/../../.." && pwd)            # the lab's worktree
+D=$LAB/research/walleye-bootimage/2026-12-24-proven-5
+P=$LAB/research/walleye-bootimage/2026-12-04-proven-4-lease
+L=$HOME/Projects/walleye-build/proven-4-lease          # parts/ramdisk 956283cf
+OUT=$HOME/Projects/walleye-build/proven-5
+B=${AGENT_BUILD:?}/rd5
+rm -rf "$B"; mkdir -p "$B/old" "$B/rd" "$B/new"
+(cd "$B/old" && xz -dc "$L/parts/ramdisk" | cpio -id --quiet -f "dev/*")
+cmp "$B/old/init" "$LAB/build/initramfs-osfact-lease/init"   # proven-4-lease's /init is the source
+cp "$B/old/init" "$B/old/display-delay" "$B/old/display-modules.list" "$B/old/etc/udhcpd.conf" "$B/rd/"
+for f in busybox display-load walleye-handover walleye-switch-root walleye-petter; do cp "$B/old/bin/$f" "$B/rd/$f"; done
+cp -a "$B/old/lib" "$B/rd/lib"
+BRINGUP=$(sh "$LAB/bin/install-bringup.sh")
+pack() { "$BRINGUP" initramfs build --spec "$1" --root "$B/rd" --codec xz --net 43 --out "$2"; }
+# the control: proven-4-lease's files and spec give proven-4-lease's ramdisk
+pack "$P/ramdisk.spec" "$B/ramdisk-control"
+cmp "$B/ramdisk-control" "$L/parts/ramdisk"
+# the one change
+cmp "$D/ramdisk.spec" "$P/ramdisk.spec"
+cargo run --locked -q -j4 --manifest-path "$LAB/procedures/steps/Cargo.toml" --example image_init -- --lab "$LAB" --image proven-5 > "$B/init"
+cp "$B/init" "$B/rd/init"
+pack "$D/ramdisk.spec" "$B/ramdisk"
+pack "$D/ramdisk.spec" "$B/ramdisk.2"; cmp "$B/ramdisk" "$B/ramdisk.2"
+# the read-back: the files that differ and the archive's entries that differ (modes, owners, names, nodes, sizes)
+(cd "$B/new" && xz -dc "$B/ramdisk" | cpio -id --quiet -f "dev/*")
+cmp "$B/new/init" "$B/init"
+if diff -rq --no-dereference "$B/old" "$B/new" > "$B/files.diff"; then echo "no file differs: the change is not in the ramdisk" >&2; exit 1; fi
+[ "$(cat "$B/files.diff")" = "Files $B/old/init and $B/new/init differ" ]
+xz -dc "$L/parts/ramdisk" | cpio -tvn --quiet > "$B/old.list"
+xz -dc "$B/ramdisk" | cpio -tvn --quiet > "$B/new.list"
+[ "$(wc -l < "$B/old.list")" = "$(wc -l < "$B/new.list")" ]
+diff "$B/old.list" "$B/new.list" > "$B/list.diff" || true
+[ "$(grep -c '^>' "$B/list.diff")" = 1 ] && grep -q '^> .* init$' "$B/list.diff"
+diff "$B/old/init" "$B/new/init" > "$D/init.diff" || true
+mkdir -p "$OUT/parts"; cp "$B/ramdisk" "$OUT/parts/ramdisk"
+echo RAMDISK-DONE; sha256sum < "$L/parts/ramdisk"; sha256sum < "$OUT/parts/ramdisk"; cat "$B/list.diff"

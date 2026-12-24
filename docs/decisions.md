@@ -6960,3 +6960,31 @@ Scope
 
 Tracked by
 : walleye-ram-boot-slot-rules
+
+
+<a id="2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s"></a>
+### 2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s
+
+Date
+: 2026-12-24
+
+Brief
+: proven/5 is a base of its own on proven-4's kernel: an image's number counts compositions, a tag's counts kernels; its checks judge the verdict; its hold is 4500 s
+
+Decision
+: (1) A proven image may keep an earlier proven image's kernel when its step changes none: tests/host/proven-images.toml says keeps_kernel_of, and tools/walleye-proven-image refuses it unless kernel and dtb are byte for byte the kept image's; an image on another tag with no such key stays refused. (2) proven-5's ramdisk is proven-4-lease's with the petter's hard limit 4500 (surya's hour's number), [install.lease.proven-5] the same; window 180, lease-ahead 120, reach 90, period 30 stay. The limit is the lab's hold, not a part of the composition. (3) proven/5 stands as a base of its own, everything that differs from proven-4's root named in its record; from proven/6 on a step is one change against it, held by its package pins. (4) [install.root] check and the hour's check fail the run unless the health verdict says healthy with 0 fail. (5) The reviewed steps dry-run text is the pinned image-install's own, with the started_slot line read against its source.
+
+Why
+: The design numbers proven/N by composition (5 the charger, 6 the modem, 7 the glass); the walleye coordinator's words of 2026-12-24. A quiet host is still followed by the fall-back within 90 s, the guard that matters. One image proven whole beats an hour proven on bytes that are not declared. Run 54 counted an UNHEALTHY report as passed.
+
+Rejected
+: A kernel tag /5 of the same tree: the release string changes, so kernel, modules and ramdisk become bytes no run showed. Naming the image proven-4-charger: the numbering falls out of step with the design. Proving the hour on another ramdisk than the declared one. Leaving the verdict to be read by a person after a run that ended 0.
+
+About
+: walleye-bootimage
+
+Research
+: walleye-proven-5-built
+
+Tracked by
+: walleye-proven-5-charger

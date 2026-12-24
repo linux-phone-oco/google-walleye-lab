@@ -1,0 +1,100 @@
+# proven-5: proven-4-lease held for the flow's hour, with the root that says healthy (2026-12-24, item walleye-proven-5-charger)
+
+Built on the lab host; no phone touched. **NOT BOOTED under this name: not known yet.** UFS is on in it, as in proven-4: it boots only through an install plan, under the stage go.
+
+## What it is
+
+proven-4-lease with two changes.
+
+- **The petter's hard limit, 900 -> 4500 s** (surya's lab's figure for its hour). `/init` is `build/initramfs-osfact-lease/init` with that number changed and nothing else
+  (`reboot_hold::init_of`, the number from `[install.lease.proven-5]`; `init.diff`: the petter's line and the two comments that say the limit). Window 180 and lease-ahead 120 are unchanged.
+- **The root** is that of research walleye-root-health-0-65-4 (the one that passed in run 55), byte for byte: the charger check, the nine known gaps, lpoco-health 0.65.4. Against
+  proven-4-lease's own root (9693053f) it also carries step 2's later files and packages: the ufs-sustained-read check with its deadline, and newer apk-tools, libapk, dbus,
+  lpoco-console-scale, mdev-conf and xz-libs (`packages-against-proven-4-lease.diff`). The composition file says the same parts, ufs the one unproven.
+
+Kernel (90c13323), dtb (1755e49b), kernel config and the static petter (6bd4cc9a) are proven-4-lease's files; nothing was compiled for the image.
+
+## What was built (SHA256SUMS; ~/Projects/walleye-build/proven-5 and images-proven-5)
+
+- ramdisk 25dbab3c (`ramdisk-steps.sh.txt`, `ramdisk.spec` = proven-4-lease's)
+- boot.img 761d428c, rootfs.img fa0bd96f, root.tar.gz f20bcf21, packages c8a7e38c (`pack.sh.txt`, `pack.log.txt`; osfact at the pin, lab-tools at the pin's tag)
+- install.toml 5b8d9b9c: one start from memory (boot, push, enter, the health report and its verdict, the way back). The proof runs it three times in a row.
+- install-hour.toml cda7b9df: the hour's start. `plans.sh.txt` makes both; `plan.diff` is their difference, two lines (the check and `check_wait = 4200`).
+
+The copies of the two plans kept here carry one line the built files lack, the plan's `#:schema`.
+
+## The checks judge the verdict
+
+Both plans' checks end 1 unless the verdict is healthy with 0 fail: `lpoco-health RUN: healthy: P pass, G in known gaps, S not measured, 0 fail` (lab-tools `health/src/main.rs`,
+`verdict` and the `eprintln!` after it, tag `lpoco-health-v0.65.4`). The report and the verdict are printed first, on every try. The judging is one text: device.toml's `[install.root]
+check`, which image-install writes into install.toml, judges the boot log, or the file `HEALTH_SAID` names; the hour's check is its own text (`hour-check.toml.txt`), which sets that
+name to its own run's output, and then the same check (`procedures/steps/examples/image_hour_plan.rs`). `procedures/steps/tests/hour_plan.rs` runs it, and the lines the dry runs
+say ssh sends, against what run 54 printed (UNHEALTHY: fails) and run 55 (healthy: holds).
+
+**What the keeper sees on an unhealthy report.** image-install tries a failed check again until `check_wait`, a second apart (`image-install/src/install.rs`, `Started::run`, tag
+`image-install-v0.1.0`): no status says "failed for good", a limit of image-install's. So the report stands once per try in the run's `install.log` until 300 s are over (the hour's:
+4200 s), with `---the verdict is not healthy with 0 fail` after it; the suite is not run again. The run then ends `step 3 (enter root) failed: the check ... did not hold within N s
+of the start (its last try: ...)` with that last try's words whole, takes its way back, and exits non-zero. `[install.partition_root] check` (step 2's) still judges no verdict.
+
+## The hour's check
+
+It does not hold before 3600 s of uptime (it sleeps 30 s a try). Then it starts `lpoco-health run` once, in the background, since image-install cuts one try at 60 s
+(image-install/src/install.rs, `held`), and once that run has ended says its exit status, the lease, the petter's lines, both reports' names, the end of `dmesg` and the run's output
+with its verdict; then the pack's check prints the report and judges that verdict. The boot's verdict is printed, not judged, by the hour's.
+
+The waits: connection 60 + push 60 + sshd 60 + check 4200 = 4380 s, within the lease's 4500 (image-install/src/install.rs, `read` and `bounds`; image-install/src/lease.rs, `check_bounds`).
+
+## Checks on the host
+
+- control: proven-4-lease's unpacked files and spec pack to 956283cf again; the new ramdisk twice equal; read back, `/init` is the derived text and no other file or archive entry differs.
+- pack: built twice equal, a second pack (pack2) equal; root.tar.gz, rootfs.img and packages equal to run 55's; `root_sha256` held by osfact. The three scripts run again gave every sum of SHA256SUMS again.
+- boot.img unpacked: kernel, dtb and header as proven-4-lease's (the ramdisk's size apart), ramdisk = parts/ramdisk.
+- `image-install check` of both plans: ok; the hour's plan with check_wait 4400 is refused (4580 s past 4500). Both dry runs: dry-run-install.txt, dry-run-install-hour.txt.
+- procedures/steps: `cargo test --locked` (804 + 5 + 9 pass, 1 ignored), fmt, clippy `-D warnings`. The plans' check tests run them as shell lines against stand-ins, under the host's `sh` and under busybox 1.37.0.
+  `touch::guided_walkthrough::the_right_touches_pass_and_the_glass_was_written_to` failed once in a full run under load and passed in the next three alone and two full ones.
+- `walleye-images-complete`, `walleye-version-words`, `walleye-sources`, `make land-check`, `make verify`, `bin/attended check`, `bin/check-device-toml.sh` (lpoco-lab 0.65.4): pass.
+- `walleye-proven-image --image proven-5`: 12 of 12 pass. An image's number counts compositions and a tag's counts kernels, so its row says `keeps_kernel_of = "proven-4"`
+  (the tool holds its `parts/kernel` and dtb to proven-4's) and its release is 7.3.0-proven-4.
+
+## proven/5 as a base: everything that differs from proven-4's
+
+proven/5 stands as a base of its own, not as "proven-4 plus the charger". Each line below is a diff of the unpacked packs, run on the lab host. **From proven/6 on, each step is
+one change against proven/5, held by the package pins: the pins file is `~/Projects/walleye-build/proven-5/pack/packages` (c8a7e38c).**
+
+**The same** as in both older images: kernel (90c13323), dtb (1755e49b), kernel config, the boot image's header and command line, and the root's composition file byte for byte
+(the same parts with their runs, ufs the one unproven).
+
+**Against root 9693053f** (proven-4-lease's first root, `proven-4-lease/pack-2026-12-04`, boot 9cc8c10a):
+
+- **Packages**, 12 of 72 at another version (`packages-against-proven-4-lease.diff`, which is also the diff from that root's `packages`): apk-tools and libapk 3.0.11 -> 3.0.12; dbus,
+  dbus-daemon-launch-helper, dbus-libs, dbus-openrc 1.16.2-r2 -> 1.16.6-r0; lpoco-console-scale and -openrc 0.59.42 -> 0.60.5; lpoco-health and -openrc 0.59.42 -> 0.65.4;
+  mdev-conf 4.10-r0 -> r1; xz-libs 5.8.4 -> 5.8.5.
+- **Root files**: 54 differ, 4 added, 48 changed, 2 removed (`base-root-files-against-9693053f.txt`).
+- **The lab's own health checks** (`usr/lib/lpoco-health/device/base`, `base-health-lab-checks.diff`): `charger-online.sh` added; `ufs-sustained-read.sh` changed (a deadline a
+  step); `kernel-from-proven-list.sh` and `touch-axes.sh` the same.
+- **The suite's** (lpoco-health 0.59.42 -> 0.65.4; lines differing per file in `base-health-suite-lines.txt`): `conditions/05-declaration.sh` added, none removed; changed: all 19
+  files under `checks/`, `conditions/10-modem.sh`, `conditions/20-network.sh`, `lib.sh`. Where one line differs in a check, it is a removed licence line.
+- **health.env** (`base-health-env.diff`): `GAPS` from empty to `wifi bluetooth camera-rear camera-front haptics nfc sensors usb-otg`; `PIECE_FILES` gains `charger-online.sh`.
+- **Ramdisk**: `/init` alone, one number, the petter's hard limit 900 -> 4500 s (on its line and in two comments, `init.diff`). The boot image differs in the ramdisk only.
+
+**Against proven-4** (root 4e48ad0a, boot bfc323a9), in short: health checks and `health.env` differ exactly as above (the two older roots hold the same ones). Packages: the same
+list, but from lpoco-health 0.59.40 and lpoco-console-scale 0.59.13 (`base-packages-against-4e48ad0a.diff`). Root files: the same, and `usr/share/osfact/packages` is new
+(`base-root-files-against-4e48ad0a.txt`). Ramdisk (`base-ramdisk-against-4e48ad0a.diff`): proven-4's `/init` restarts the phone itself at about 180 s, with no lease; proven-5
+adds `bin/walleye-petter` and the petter's line in `/init`.
+
+## Not for this proof
+
+The pack folder also holds `install-steps.toml` and `install-steps-left-to-itself.toml`, made by `image-install plan` from the declared steps. **They write the spare slot.**
+Neither is part of the flow's proof and neither is ever run for it: proven-5's proof writes nothing to a slot.
+
+`install-steps.toml` is read by `walleye-proven-image`'s twelfth check, which fails a pack whose steps plan nobody reviewed: it is kept here (`install-steps.toml`, with the
+schema's line), differs from proven-4-lease's reviewed plan in the lease's hard limit and the two images (`steps-plan.diff`), and is only dry-run by the check. No dry run of
+it is kept: proven-4-lease's stands for it (`steps_dry_run_of`). The check does not read `install-steps-left-to-itself.toml`.
+
+## Not known yet (no phone has shown it)
+
+- that the image boots under this name;
+- that a lease holds a boot past 900 s, and that the petter's 4500 s limit behaves on the phone as 900 did;
+- that the hour passes: the USB link, ssh and the lease's writes staying up that long, the battery and heat over it;
+- that the root's sshd and shell leave the background suite running and end the try at once (tried with a local shell only);
+- what a second `lpoco-health run` in the same boot, from ssh and not from the service, says, and so what health says at the hour's end.

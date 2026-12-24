@@ -1,0 +1,20 @@
+16a17
+> -rwxr-xr-x 0 0 bin/walleye-petter
+8c8
+< # The SoC watchdog is opened and petted every 2 s by its own subshell, which after 90 beats (~180 s from the open) does reboot -f, sysrq b behind it.
+---
+> # The SoC watchdog is opened and petted every 2 s by /bin/walleye-petter (tools/walleye-petter, static): with no lease it restarts the phone at 180 s of uptime, as the subshell it replaces did; a lease the host renews in /run/walleye/lease holds the boot, at most to 4500 s of uptime.
+27,36c27,28
+< # the petter: opens /dev/watchdog itself (its own subshell: a failed open ends only it), pets every 2 s, reboots after 90 beats
+< (
+<   if [ -e /dev/watchdog ]; then
+<     exec 3> /dev/watchdog || exit 0
+<   fi
+<   n=0
+<   while [ $n -lt 90 ]; do echo >&3 2>/dev/null; n=$((n+1)); sleep 2; done
+<   echo "walleye-banner: self-reboot now" > /dev/kmsg 2>/dev/null
+<   sync; reboot -f; sleep 5; echo b > /proc/sysrq-trigger
+< ) &
+---
+> # the petter (item walleye-ram-boot-held-by-a-host-lease): pets while the 180 s window is open or the host's lease is ahead (a deadline at most 120 s ahead), never past 4500 s; it enters the root at /mm once that is mounted, so it reads the lease and restarts the phone after the hand-over too. A petter that ends without the restart (it could not start, or its restart did nothing) is followed by this line's own
+> ( /bin/walleye-petter --window 180 --hard-limit 4500 --lease-ahead 120 --root /mm; echo "walleye-banner: the petter ended ($?): self-reboot now" > /dev/kmsg 2>/dev/null; reboot -f; sleep 5; echo b > /proc/sysrq-trigger ) &

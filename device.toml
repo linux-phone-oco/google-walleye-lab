@@ -249,7 +249,11 @@ command = "/sbin/init"             # PROPOSED for the Alpine image (mm-up starts
 # The check reads the root's own health suite (decision 2026-12-02-walleye-root-suite-read-through-osfact-install; research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered): it starts with `test -e /sbin/init`, then waits up to 40 s per try (osfact ends an ssh try at 60 s: install.rs root_shell(c, 60)) for
 # /var/lib/lpoco-health/latest.jsonl, and osfact retries every second until check_wait (the after-boot service waits 120 s after boot, then runs the suite; sshd answers at about 41 s), prints rc-status of every runlevel, the service's status, its boot log and the report, and ends in the report's existence test,
 # so a root whose suite never reported fails the check, after printing what it can. Whether the suite reports on the phone is NOT KNOWN YET (the keeper's run: root.txt = install.log).
-check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"   # after switch_root the root is /, so /sbin/init, not /mm/sbin/init
+# It also JUDGES the verdict (item walleye-proven-5-charger): the last verdict line of the boot log must say healthy with 0 fail - `lpoco-health RUN: healthy: P pass, G in known gaps, S not measured,
+# 0 fail` (lab-tools health/src/main.rs `verdict` and the eprintln after it, tag lpoco-health-v0.65.4) - else it says so and ends 1, after the report. HEALTH_SAID names another file to judge:
+# the hour's plan sets it to its own run's output (procedures/steps/src/hour_plan.rs), so the judging is written here once. A failed check is tried again until check_wait (image-install
+# v0.1.0 install.rs `Started::run`: no status says "failed for good"), each try saying the whole again; the run then ends with the last try's words and takes its way back.
+check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep \"^lpoco-health [^ ]*: \" ${HEALTH_SAID:-/var/log/lpoco-health-boot.log} | tail -n 1 | grep -q \"^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail\" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"   # after switch_root the root is /, so /sbin/init, not /mm/sbin/init
 check_wait = 300                   # sshd answers at about 41 s, the service settles 120 s after boot, then runs the suite: the retries cover that; each try ends by itself before the 60 s cap, with its output
 # The root is entered by switch_root, not a chroot: no binds (osfact refuses them on a switch-root plan; the ramdisk's walleye-handover moves proc, sys and dev
 # into the root, tests/host/osfact-handover.sh). The telnet shell ends at the handover, so the check below and the way back go over ssh ([install.root_connection]); after
@@ -258,7 +262,8 @@ how = "switch-root"
 
 # The root of step 2 (osfact since lab-tools #799): the partition the first step wrote, mounted read-only at /mm.lower with a tmpfs at /mm.overlay taking every write, put together at /mm and
 # entered by switch-root, so the first boot from the card writes nothing to it (decision 2026-12-12-ufs-step-2-root-write-and-mount; research step-2-slot-start-answers, point 2).
-# path, overlay_size_mib (the RAM root's size_mib), command, check and check_wait are [install.root]'s: the same root, the same init, the same read of its health suite, now with
+# path, overlay_size_mib (the RAM root's size_mib), command and check_wait are [install.root]'s; the check is [install.root]'s as it was before 2026-12-24: it READS the health
+# report and does NOT judge its verdict yet ([install.root]'s does since item walleye-proven-5-charger; this one changes with its reviewed plan, item walleye-proven-5-follow-ups). The same root, the same init, now with
 # parts/ufs.toml's deadlined ufs-sustained-read in it (decision 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check). Whether the ramdisk's busybox mount takes the
 # overlay's options, and whether the suite reports from this root, is NOT KNOWN YET (the keeper's run).
 [install.partition_root]
@@ -279,6 +284,14 @@ path = "/run/walleye/lease"
 reach = 90
 period = 30
 hard_limit = 900
+
+# proven-5's lease (item walleye-proven-5-charger): the flow's hour (one start of three stays up 60 minutes and its health is read at the end). Its init is the same source with this hard_limit written over the 900
+# (procedures/steps/src/reboot_hold.rs, init_of; the ramdisk holds that text), so this number is the petter's: 4500, surya's lab's for its hour. A plan's declared waits sum within it. Not run on the phone: NOT KNOWN YET.
+[install.lease.proven-5]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 4500
 
 # The root's own sshd once its init runs (decision 2026-11-30-walleye-test-images-get-their-own-ssh-key): the key is the test-image key, a new ed25519 pair of its own,
 # the private half a mode-600 file on the lab outside git (never printed, never in an image), the public half in parts/lab/usb-access.toml's root/.ssh/authorized_keys.
@@ -519,6 +532,19 @@ path = "images-proven-4-lease/boot-proven-4-lease.img"
 kernel_tag = "int/walleye/proven/v7.3/4"
 sha256 = "9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383"   # osfact pack of parts/{kernel 90c13323, ramdisk 956283cf, dtb 1755e49b}; packed twice equal
 self_reboot_window = 180   # the petter line's --window (build/initramfs-osfact-lease/init; procedures/steps/src/reboot_hold.rs asks the petter what the line says)
+boot_wait = 10   # as proven-4
+
+# The proven-5 image (item walleye-proven-5-charger): proven-4-lease with TWO changes. Kernel 90c13323 and dtb 1755e49b are proven-4's files (tag /4, UFS ON: it boots only through an install plan under the stage go, and tests/host/ufs-off-image.sh refuses it by design).
+# First, the petter's hard limit, for the flow's hour: its /init is build/initramfs-osfact-lease/init with 4500 s written over 900 ([install.lease.proven-5]; reboot_hold.rs, init_of); the ramdisk is otherwise proven-4-lease's, its static petter included.
+# Second, the root (root_sha256): the charger check, the nine known gaps each naming its item, lpoco-health 0.65.4 - the root of research walleye-root-health-0-65-4, byte for byte, packed from its kept package files. Against proven-4-lease's own root (9693053f) it also has
+# step 2's later files and packages: the ufs-sustained-read check with a deadline, and newer apk-tools, libapk, dbus, lpoco-console-scale, mdev-conf and xz-libs (research 2026-12-24-proven-5).
+# Parts and packs in ~/Projects/walleye-build/proven-5 (SHA256SUMS); research/walleye-bootimage/2026-12-24-proven-5. NOT BOOTED under this name: not known yet.
+[images.proven-5]
+path = "images-proven-5/boot-proven-5.img"
+kernel_tag = "int/walleye/proven/v7.3/4"
+sha256 = "761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b"   # osfact pack of parts/{kernel 90c13323, ramdisk 25dbab3c, dtb 1755e49b}; packed twice equal
+root_sha256 = "fa0bd96fd61c59b19f9d4c87280abb31c1fb43fdd608d53f536775a9f3893d4e"
+self_reboot_window = 180   # the petter line's --window, as proven-4-lease
 boot_wait = 10   # as proven-4
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem

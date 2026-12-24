@@ -36,7 +36,7 @@ contract! {
         ty: Type::String,
         arg: Some(Arg { value_name: "DIR", ..Arg::long("build") }),
         env: Some(Env::new("WALLEYE_PROVEN_IMAGE_BUILD")),
-        summary: "The image's built folder: parts/, pack/, kernel.config, System.map, SHA256SUMS (default: ~/Projects/walleye-build/NAME). Absent: not known yet.",
+        summary: "The image's built folder: parts/, pack/, kernel.config, System.map, SHA256SUMS (default: ~/Projects/walleye-build/NAME). The image whose kernel it keeps is read from the folder of that name beside it. Absent: not known yet.",
         ..Input::EMPTY
     };
 

@@ -16199,3 +16199,42 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-24-0050-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-24
+
+Done
+: walleye-keeper run 55, item walleye-root-says-healthy under go 1 of its note, used by run 55 (ended 2026-12-24T00:44:34+01:00): research walleye-root-healthy-run-55. Root fa0bd96f (lpoco-health 0.65.4) started from RAM through image-install 0.1.0, nothing flashed: rc 0, the root says healthy, 22 pass, 9 in known gaps, 11 not measured, 0 fail; root-has-room 10% full. The item is done. Before it, the same session's runs 53 (#2175) and 54 (#2180). Phone now: Android slot b, stock kept, adb device, boot completed, boot reason reboot, battery 4318 mV, idle-android pass; surya's way-back archive sum read equal before and after (f1a46ab7...d98d). Slot flags by getvar, before the boot and after the way back, equal: current b, b bootable and successful, retry 0, a unbootable. Suite not read: no login. Lease released; nothing of the keeper's left running, on the host or on the phone.
+
+Considered
+: next: tad q ready; proven/5 may start from root fa0bd96f (the coordinator's). walleye-display-at-boot and walleye-display-backlight-sysfs-write still wait on their outcomes and one command. This session has done three runs: the next keeper should be a fresh one.
+
+About
+: walleye-bootimage
+
+---
+
+
+<a id="2026-12-24-walleye-builder-proven-5-built-its-checks-judge"></a>
+### walleye-builder: proven-5 built, its checks judge, the proof tool takes a kept kernel
+
+Entry date
+: 2026-12-24
+
+Done
+: Items walleye-proven-5-charger and walleye-proven-image-lease-dry-run-text. Built by programmer subagents to my briefs and read by another that wrote none of it (verdict: land; findings in walleye-proven-5-follow-ups): image proven-5 and its lease, the plans for three starts and the hour, checks that fail on anything but healthy with 0 fail (tested on run 54's and run 55's captures), walleye-proven-image's keeps_kernel_of rule tested both ways, the reviewed steps text renewed, the switch-root capture renewed. I packed 8b06d486 again from its own declaration: byte-equal. Research walleye-proven-5-built.
+
+Considered
+: The coordinator's choices on the way: the hard limit 4500, the tool's rule (1) over a new kernel tag or another name, the judging checks, proven/5 as a base of its own.
+
+Rejected
+: See decision 2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s.
+
+About
+: walleye-bootimage

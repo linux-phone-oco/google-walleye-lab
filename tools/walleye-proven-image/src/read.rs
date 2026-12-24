@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 use toml::{Table, Value};
 use walleye_proven_image::{
     apk_version, composition_is, image, part_topics_fit, proven_list, proven_parts, release_in,
-    steps, told_of, ufs, Entry, Image, TOLD,
+    steps, told_number, told_of, ufs, Entry, Image, Kept, TOLD,
 };
 
 /// What one check found.
@@ -102,6 +102,27 @@ fn text(program: &str, args: &[&str], dir: &Path) -> Result<String, String> {
     said(program, args, dir).map(|b| String::from_utf8_lossy(&b).trim().to_string())
 }
 
+/// A file's sha256.
+fn sum_of(file: &Path) -> Result<String, String> {
+    let said = text("sha256sum", &[&file.to_string_lossy()], Path::new("."))?;
+    said.split_whitespace()
+        .next()
+        .map(str::to_string)
+        .ok_or(format!("sha256sum said nothing of {}", file.display()))
+}
+
+/// Whether an image's built folder is here.
+fn is_built(build: &Path) -> Result<(), Found> {
+    if build.join("pack/boot.img").is_file() {
+        Ok(())
+    } else {
+        Err(Found::Skip(format!(
+            "no built image in {}",
+            build.display()
+        )))
+    }
+}
+
 impl Lab {
     pub fn open(
         name: &str,
@@ -171,14 +192,15 @@ impl Lab {
     /// The image and its built folder; a folder that is not here is not known yet.
     fn built(&self) -> Result<&Image, Found> {
         let image = self.image()?;
-        if self.build.join("pack/boot.img").is_file() {
-            Ok(image)
-        } else {
-            Err(Found::Skip(format!(
-                "no built image in {}",
-                self.build.display()
-            )))
-        }
+        is_built(&self.build)?;
+        Ok(image)
+    }
+
+    /// Another image's built folder: the one of its name beside this image's; not here is not known yet.
+    fn built_beside(&self, name: &str) -> Result<PathBuf, Found> {
+        let other = self.build.with_file_name(name);
+        is_built(&other)?;
+        Ok(other)
     }
 
     /// The UFS checks are owed when the image brings the UFS part up or the list names the driver topic:
@@ -228,10 +250,51 @@ macro_rules! need {
 pub fn declared(lab: &Lab) -> Found {
     let image = need!(lab.image());
     let list = need!(lab.list());
+    let fits = part_topics_fit(image, list)
+        .map(|said| format!("{} on {}; {said}", image.name, image.kernel_tag));
+    let (Ok(said), Some(kept)) = (&fits, &image.keeps_kernel_of) else {
+        return Found::of(fits);
+    };
+    // it stands on an earlier image's tag: only the built folders can show the kernel did not change
+    need!(lab.built());
+    let kept_build = need!(lab.built_beside(&kept.name));
     Found::of(
-        part_topics_fit(image, list)
-            .map(|said| format!("{} on {}; {said}", image.name, image.kernel_tag)),
+        kernel_is_kept(&lab.build, &kept_build, kept).map(|kernel| format!("{said}; {kernel}")),
     )
+}
+
+/// The built parts a kernel is: the compressed kernel and the dtb appended to it.
+const KERNEL_PARTS: [&str; 2] = ["parts/kernel", DTB];
+
+/// The kept image's built folder is that of its declared boot image, its sums holding, and the image's
+/// kernel and dtb are its, byte for byte.
+fn kernel_is_kept(build: &Path, kept_build: &Path, kept: &Kept) -> Result<String, String> {
+    let boot = sum_of(&kept_build.join("pack/boot.img"))?;
+    if boot != kept.sha256 {
+        return Err(format!(
+            "{}/pack/boot.img is not the sha256 [images.{}] declares: what that image's kernel is, is not read here",
+            kept_build.display(),
+            kept.name
+        ));
+    }
+    said("sha256sum", &["--quiet", "-c", "SHA256SUMS"], kept_build)
+        .map_err(|_| format!("SHA256SUMS of {} does not hold", kept_build.display()))?;
+    for part in KERNEL_PARTS {
+        let (own, theirs) = (sum_of(&build.join(part))?, sum_of(&kept_build.join(part))?);
+        if own != theirs {
+            return Err(format!(
+                "{part} is not {}'s ({} here, {} there): the step changes the kernel, so its tag must move",
+                kept.name,
+                &own[..8],
+                &theirs[..8]
+            ));
+        }
+    }
+    Ok(format!(
+        "it keeps {}'s kernel: {} are that image's byte for byte",
+        kept.name,
+        KERNEL_PARTS.join(" and ")
+    ))
 }
 
 pub fn tag_holds_every_topic(lab: &Lab) -> Found {
@@ -362,7 +425,7 @@ pub fn release_is_exact(lab: &Lab) -> Found {
     let kernel = lab.build.join("parts/kernel");
     Found::of(said("gzip", &["-dc", &kernel.to_string_lossy()], &lab.build).and_then(|bytes| {
         let release = release_in(&bytes).ok_or("parts/kernel says no `Linux version`")?;
-        let want = format!("{mark}{}", image.number);
+        let want = format!("{mark}{}", image.tag_number);
         // the release is a version of digits and dots, the mark and the number: nothing between, nothing after
         let version = release.strip_suffix(&want).unwrap_or("");
         if !mark.is_empty() && !version.is_empty() && version.chars().all(|c| c.is_ascii_digit() || c == '.') {
@@ -510,7 +573,9 @@ pub fn root_reads_never_writes(lab: &Lab) -> Found {
 }
 
 /// The plan of the device's declared steps, where the image's row names one (`steps_plan`, with image-install's
-/// dry run of it beside it as dry-run.txt, and `steps_rootfs_sha256`, the root it writes): it writes the
+/// dry run of it beside it as dry-run.txt, and `steps_rootfs_sha256`, the root it writes; a plan that differs
+/// from another image's only in its images and its lease's limit says the limit, `steps_hard_limit`, and whose
+/// dry run stands for it, `steps_dry_run_of`, instead of keeping one): it writes the
 /// spare slot's system and boot and nothing else, and the built pack's own plan - the one a run takes - is
 /// that plan, over the pack's own files. An image not built here is not known yet, never a pass.
 pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
@@ -542,13 +607,46 @@ pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
     )
 }
 
+/// A named plan read and held to the reviewed one, with the hard limit its image's row says.
+fn reviewed_plan(lab: &Lab, image: &str, plan: &Path) -> Result<(Table, String), String> {
+    let t = table(plan)?;
+    let hard_limit = told_number(&lab.told, image, "steps_hard_limit")?;
+    let reviewed = steps::plan_is_the_reviewed_one(&t, hard_limit)?;
+    Ok((t, reviewed))
+}
+
+/// The dry run kept for an image's plan is that plan's: the one beside it (dry-run.txt), or, where the row
+/// says `steps_dry_run_of`, the one beside that image's plan, held to that plan - itself the reviewed one, so
+/// the two differ only in their images and their lease's limit.
+fn kept_dry_run(lab: &Lab, image: &str, named: &Path, plan: &Table) -> Result<String, String> {
+    let of = told_of(&lab.told, image, "steps_dry_run_of");
+    let (named, plan) = match &of {
+        None => (named.to_path_buf(), plan.clone()),
+        Some(of) => {
+            let others = told_of(&lab.told, of, "steps_plan").ok_or(format!(
+                "{TOLD} names no steps_plan for {of}, whose dry run is to stand for {image}'s"
+            ))?;
+            let others = lab.dir.join(others);
+            let (plan, _) = reviewed_plan(lab, of, &others)?;
+            (others, plan)
+        }
+    };
+    let dry_run = named.with_file_name("dry-run.txt");
+    let said = fs::read_to_string(&dry_run)
+        .map_err(|e| format!("{}: {e}", dry_run.display()))
+        .and_then(|text| steps::dry_run_is_the_plans(&plan, &text))?;
+    Ok(match of {
+        None => said,
+        Some(of) => format!("as {of}'s kept dry run shows, {said}"),
+    })
+}
+
 /// The plan a row names is the reviewed one, device.toml's for the image, and writes the declared boot
-/// image and the root the row names; the dry run kept beside it is that plan's.
+/// image and the root the row names; the dry run kept for it is that plan's.
 fn named_plan_is_the_reviewed(lab: &Lab, image: &Image, plan: &str) -> Result<String, String> {
     let named = lab.dir.join(plan);
-    let t = table(&named)?;
+    let (t, reviewed) = reviewed_plan(lab, &image.name, &named)?;
     let declared = steps::plan_is_the_declarations(&t, &lab.manifest, &image.name)?;
-    let reviewed = steps::plan_is_the_reviewed_one(&t)?;
     let tool = steps::way_back_tool_is_the_declared(&t, &lab.manifest)?;
     let [rootfs, boot] = steps::images(&t)?;
     if boot.sha256 != image.sha256 {
@@ -567,10 +665,7 @@ fn named_plan_is_the_reviewed(lab: &Lab, image: &Image, plan: &str) -> Result<St
             rootfs.sha256
         ));
     }
-    let dry_run = named.with_file_name("dry-run.txt");
-    let kept = fs::read_to_string(&dry_run)
-        .map_err(|e| format!("{}: {e}", dry_run.display()))
-        .and_then(|text| steps::dry_run_is_the_plans(&t, &text))?;
+    let kept = kept_dry_run(lab, &image.name, &named, &t)?;
     Ok(format!(
         "{declared}; {reviewed}; {tool}; its boot is the declared image and its root the named one; {kept}"
     ))
@@ -580,13 +675,6 @@ fn named_plan_is_the_reviewed(lab: &Lab, image: &Image, plan: &str) -> Result<St
 /// boot.img, each of the sum the plan names, as is the way back's tool; and the pinned image-install, asked for
 /// its dry run of that plan (which runs and writes nothing), prints the reviewed one.
 fn built_pack_is_the_plan(lab: &Lab, plan: &str, packed: &Path) -> Result<String, String> {
-    let sum_of = |file: &Path| -> Result<String, String> {
-        let said = text("sha256sum", &[&file.to_string_lossy()], &lab.dir)?;
-        said.split_whitespace()
-            .next()
-            .map(str::to_string)
-            .ok_or(format!("sha256sum said nothing of {}", file.display()))
-    };
     let t = table(&lab.dir.join(plan))?;
     if !packed.is_file() {
         return Err(format!(

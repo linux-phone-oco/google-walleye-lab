@@ -41,7 +41,7 @@ const P4: &str = "research/walleye-bootimage/2026-12-03-proven-4";
 fn proven_4_is_declared_on_its_tag_and_brings_ufs_up() {
     let i = image(&table(&lab("device.toml")), &told(), "proven-4").unwrap();
     assert_eq!(i.kernel_tag, "int/walleye/proven/v7.3/4");
-    assert_eq!(i.number, 4);
+    assert_eq!(i.tag_number, 4);
     assert_eq!(i.unproven_part.as_deref(), Some(ufs::PART));
 }
 
@@ -399,13 +399,81 @@ fn an_fstab_line_by_label_or_another_device_folder_is_refused() {
     assert!(ufs::fstab_names_no_card("# a comment\n\ntmpfs /tmp tmpfs nosuid 0 0\n").is_ok());
 }
 
+/// An image's number counts compositions, a tag's counts kernels: proven-5 changes no kernel, so it stands
+/// on proven-4's tag, and its row says whose kernel it keeps (`keeps_kernel_of`).
+#[test]
+fn an_image_that_keeps_an_earlier_images_kernel_stands_on_that_images_tag() {
+    let i = image(&table(&lab("device.toml")), &told(), "proven-5").unwrap();
+    assert_eq!(i.kernel_tag, "int/walleye/proven/v7.3/4");
+    assert_eq!(i.tag_number, 4);
+}
+
+#[test]
+fn an_earlier_tag_without_the_kept_kernels_name_or_with_a_wrong_one_is_refused() {
+    let mut manifest = table(&lab("device.toml"));
+    let images = manifest["images"].as_table_mut().unwrap();
+    let on_the_tag = images["proven-4"].clone();
+    for name in ["proven-6", "other"] {
+        images.insert(name.into(), on_the_tag.clone());
+    }
+    // `image` read as `name`, its row naming `kept` as whose kernel it keeps (none: the row has no such key)
+    let refused = |name: &str, kept: Option<&str>| {
+        let mut told = told();
+        let row = told
+            .entry(name)
+            .or_insert_with(|| Table::new().into())
+            .as_table_mut()
+            .unwrap();
+        match kept {
+            Some(kept) => row.insert("keeps_kernel_of".into(), kept.into()),
+            None => row.remove("keeps_kernel_of"),
+        };
+        image(&manifest, &told, name).expect_err(&format!("{name} keeping {kept:?}"))
+    };
+    let why = refused("proven-5", None);
+    assert!(
+        why.contains("the image of that tag is proven-4, or a variant proven-4-WORD"),
+        "{why}"
+    );
+    for (kept, says) in [
+        ("proven-4-none", "declares no [images.proven-4-none]"),
+        (
+            "proven-3",
+            "[images.proven-3] is on int/walleye/proven/v7.3/3, not on int/walleye/proven/v7.3/4",
+        ),
+        (
+            "proven-5",
+            "proven-5 is not a proven image of an earlier number than proven-5",
+        ),
+        (
+            "proven-6",
+            "proven-6 is not a proven image of an earlier number than proven-5",
+        ),
+        (
+            "other",
+            "other is not a proven image of an earlier number than proven-5",
+        ),
+    ] {
+        let why = refused("proven-5", Some(kept));
+        assert!(why.contains(says), "{kept}: {why}");
+    }
+    // the key is for an image whose number is past its tag's: not the tag's own image or its variant
+    for name in ["proven-4", "proven-4-lease"] {
+        let why = refused(name, Some("proven-4"));
+        assert!(
+            why.contains("an image whose number is past its tag's"),
+            "{name}: {why}"
+        );
+    }
+}
+
 /// A variant of a tag's image - the same kernel under another ramdisk - is read by its own name (device.toml
 /// [images.proven-4-lease], item walleye-ram-boot-held-by-a-host-lease); a name of another number is not one.
 #[test]
 fn a_variant_of_the_tags_image_is_read_and_another_number_is_refused() {
     let manifest = table(&lab("device.toml"));
     let i = image(&manifest, &told(), "proven-4-lease").unwrap();
-    assert_eq!((i.number, i.unproven_part.as_deref()), (4, Some("ufs")));
+    assert_eq!((i.tag_number, i.unproven_part.as_deref()), (4, Some("ufs")));
     for name in [
         "proven-5",
         "proven-4-",
@@ -419,7 +487,12 @@ fn a_variant_of_the_tags_image_is_read_and_another_number_is_refused() {
         let images = renamed["images"].as_table_mut().unwrap();
         let row = images["proven-4-lease"].clone();
         images.insert(name.into(), row);
-        let e = image(&renamed, &told(), name).unwrap_err();
+        // a row that names no kept kernel: proven-5's own row does, and is read elsewhere
+        let mut told = told();
+        if let Some(row) = told.get_mut(name).and_then(|row| row.as_table_mut()) {
+            row.remove("keeps_kernel_of");
+        }
+        let e = image(&renamed, &told, name).unwrap_err();
         assert!(
             e.contains("the image of that tag is proven-4"),
             "{name}: {e}"
