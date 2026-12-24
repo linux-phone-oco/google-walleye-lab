@@ -36,7 +36,7 @@ sha256 = "761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b"
 [[install.image]]
 name = "root"
 file = "/home/mll/Projects/walleye-build/proven-5/pack/root.tar.gz"
-sha256 = "f20bcf21c8fb47ba8a319d3ea35e1aa157a954af1d378367a1f2fa199ca71a35"
+sha256 = "37a658640e135c38b30757fc76bfed4a193320b74492c04b93f8395e2b7581c4"
 compression = "gzip"
 
 [[install.step]]

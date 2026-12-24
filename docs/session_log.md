@@ -16259,3 +16259,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-24-walleye-builder-proven-5-s-root-takes-ssh-keys"></a>
+### walleye-builder: proven-5's root takes ssh keys only
+
+Entry date
+: 2026-12-24
+
+Done
+: The Top's word through the walleye coordinator, before proven-5's starts: the key-only sshd drop-in in parts/lab/usb-access.toml; proven-5's root packed again (46e7aabf), plans remade, sshd -T, the replay of run 55, 8b06d486. Research walleye-proven-5-key-only. Reviewed by an ideal-agent:programmer subagent: the drop-in works, the sums agree; the outside reading's command was corrected after it. MY FAULT ON THE WAY: I packed ~/Projects/walleye-build/proven-5 again in place at 02:17 while the keeper stood between its dry run and its boot; run 56 booted the new root, not the one its go named, and stopped after one start.
+
+Considered
+: The reading from outside cannot be in the plan's check (it runs on the phone); who takes it is the coordinator's to name, the guard refuses a session's ssh. A pack a go names is never rebuilt in place again: the next is built beside it.
+
+Rejected
+: Setting the two words in the root's sshd_config itself: the package owns that file; the drop-in folder is what its Include is for.
+
+About
+: walleye-bootimage

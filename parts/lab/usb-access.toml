@@ -2,7 +2,7 @@
 # Source: google-walleye-lab rootfs/osfact-alpine.toml (tests/fixtures/walleye-today/osfact-alpine.toml, captured at google-walleye-lab ff6e148a):
 # the usb0 network, the lease for the lab host and root's way in over it; the lab's own, never taken by default.
 # No user= in etc/dnsmasq.conf and no etc/conf.d/dnsmasq: dnsmasq runs as the user its own package script made (item walleye-usb-access-drops-dnsmasq-user-root).
-for = "the lab's way into the test root: usb0 172.16.43.1/24, one DHCP lease for the lab host, root's ssh key"
+for = "the lab's way into the test root: usb0 172.16.43.1/24, one DHCP lease for the lab host, root's ssh key, and sshd taking a key only"
 packages = ["dnsmasq"]
 services = ["dnsmasq"]
 
@@ -29,4 +29,13 @@ path = "root/.ssh/authorized_keys"
 mode = 0o600
 content = """
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIABDgtKBSUKzdJhommQadLse8FP4c6WT9ZsAoRAch5CD walleye-test-image-key (replaceable)
+"""
+
+# ssh takes a key only (decision 2026-11-20-walleye-rootfs-login-console-open-ssh-key-only): OpenSSH's own default offers passwords, and the root's sshd_config
+# says nothing of them - it reads this folder first (its `Include /etc/ssh/sshd_config.d/*.conf`, before its own lines, so the first word here is the one that holds).
+[[file]]
+path = "etc/ssh/sshd_config.d/50-key-only.conf"
+content = """
+PasswordAuthentication no
+KbdInteractiveAuthentication no
 """

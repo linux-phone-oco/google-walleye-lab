@@ -1,0 +1,13 @@
+# sshd -T (the lab host's OpenSSH: OpenSSH_10.6p2, OpenSSL 4.1.1 1 Dec 2026; the root's own is openssh 10.3_p1-r2) on each root's etc/ssh, bound at /etc/ssh so its Include reads the root's own sshd_config.d; a host key made for the read
+## fa0bd96f (before)
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+PasswordAuthentication yes
+KbdInteractiveAuthentication yes
+PermitEmptyPasswords no
+## 46e7aabf (with etc/ssh/sshd_config.d/50-key-only.conf)
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no

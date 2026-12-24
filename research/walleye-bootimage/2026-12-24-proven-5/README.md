@@ -8,7 +8,7 @@ proven-4-lease with two changes.
 
 - **The petter's hard limit, 900 -> 4500 s** (surya's lab's figure for its hour). `/init` is `build/initramfs-osfact-lease/init` with that number changed and nothing else
   (`reboot_hold::init_of`, the number from `[install.lease.proven-5]`; `init.diff`: the petter's line and the two comments that say the limit). Window 180 and lease-ahead 120 are unchanged.
-- **The root** is that of research walleye-root-health-0-65-4 (the one that passed in run 55), byte for byte: the charger check, the nine known gaps, lpoco-health 0.65.4. Against
+- **The root** is, since the key-only sshd drop-in (the last section), 46e7aabf: one file more than that of research walleye-root-health-0-65-4 (the one that passed in run 55): the charger check, the nine known gaps, lpoco-health 0.65.4. Against
   proven-4-lease's own root (9693053f) it also carries step 2's later files and packages: the ufs-sustained-read check with its deadline, and newer apk-tools, libapk, dbus,
   lpoco-console-scale, mdev-conf and xz-libs (`packages-against-proven-4-lease.diff`). The composition file says the same parts, ufs the one unproven.
 
@@ -17,9 +17,9 @@ Kernel (90c13323), dtb (1755e49b), kernel config and the static petter (6bd4cc9a
 ## What was built (SHA256SUMS; ~/Projects/walleye-build/proven-5 and images-proven-5)
 
 - ramdisk 25dbab3c (`ramdisk-steps.sh.txt`, `ramdisk.spec` = proven-4-lease's)
-- boot.img 761d428c, rootfs.img fa0bd96f, root.tar.gz f20bcf21, packages c8a7e38c (`pack.sh.txt`, `pack.log.txt`; osfact at the pin, lab-tools at the pin's tag)
-- install.toml 5b8d9b9c: one start from memory (boot, push, enter, the health report and its verdict, the way back). The proof runs it three times in a row.
-- install-hour.toml cda7b9df: the hour's start. `plans.sh.txt` makes both; `plan.diff` is their difference, two lines (the check and `check_wait = 4200`).
+- boot.img 761d428c, rootfs.img 46e7aabf, root.tar.gz 37a65864 (run 55's root fa0bd96f plus the key-only sshd drop-in: the section below), packages c8a7e38c (`pack.sh.txt`, `pack.log.txt`; osfact at the pin, lab-tools at the pin's tag)
+- install.toml 09e57890: one start from memory (boot, push, enter, the health report and its verdict, the way back). The proof runs it three times in a row.
+- install-hour.toml 5b8c35bf: the hour's start. `plans.sh.txt` makes both; `plan.diff` is their difference, two lines (the check and `check_wait = 4200`).
 
 The copies of the two plans kept here carry one line the built files lack, the plan's `#:schema`.
 
@@ -98,3 +98,38 @@ it is kept: proven-4-lease's stands for it (`steps_dry_run_of`). The check does 
 - that the hour passes: the USB link, ssh and the lease's writes staying up that long, the battery and heat over it;
 - that the root's sshd and shell leave the background suite running and end the try at once (tried with a local shell only);
 - what a second `lpoco-health run` in the same boot, from ssh and not from the service, says, and so what health says at the hour's end.
+
+## 2026-12-24, later: ssh takes a key only (the root is fa0bd96f plus one file)
+
+Read on the host in root fa0bd96f by the walleye coordinator: etc/ssh/sshd_config says nothing of passwords, so OpenSSH's default offers them, against decision
+2026-11-20-walleye-rootfs-login-console-open-ssh-key-only. parts/lab/usb-access.toml (the lab's way into the root, in every composition) now lays
+`etc/ssh/sshd_config.d/50-key-only.conf`: `PasswordAuthentication no`, `KbdInteractiveAuthentication no`. The root's sshd_config reads that folder first (its Include, line 15).
+
+- **The root**: packed again by pack.sh.txt from the same pins and kept packages, twice equal: rootfs.img 46e7aabf, root.tar.gz 37a65864, packages c8a7e38c as before.
+  Against fa0bd96f's tree one thing differs, the new file (`root-against-fa0bd96f.txt`). boot.img is 761d428c as before. [images.proven-5] root_sha256 says 46e7aabf: osfact
+  refused the pack until it did.
+- **sshd -T** on each root's etc/ssh, on the host (`sshd-T.txt`; the host's OpenSSH, not the root's 10.3_p1 binary): PasswordAuthentication yes -> no,
+  KbdInteractiveAuthentication yes -> no; PubkeyAuthentication yes, PermitEmptyPasswords no and PermitRootLogin prohibit-password in both - so root's password was
+  refused before too, by sshd's own default for root, though passwords were offered; root's shadow field is empty.
+- **The replay**: run 55's 42 readings (`run-55-as-a-check.sh.txt`) through lpoco-health 0.65.4 with this root's health.env (equal to run 55's root's):
+  `healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail` (`replay-run-55.txt`), run 55's own verdict.
+- **The plans** made again (plans.sh.txt): install.toml 09e57890, install-hour.toml 5b8c35bf; against the plans before only the root's sha256 differs; `image-install check`
+  passes both, the dry runs are renewed. install-steps.toml's kept copy and steps-plan.diff carry the new sum.
+- **The reading from outside** on a started root, from the lab host: `ssh -o PubkeyAuthentication=no -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@172.16.43.1 true`
+  must end with `root@172.16.43.1: Permission denied (publickey).` - the list in the brackets `publickey` alone, not `publickey,password,keyboard-interactive` (a line
+  "Permanently added ... to the list of known hosts" comes before it). Without the two host-key options it says `Host key verification failed.` whatever the config: found by the
+  review, which measured both texts with the host's sshd on 127.0.0.1 under the old and the new config. It cannot stand in install.toml's check: that check runs on the phone,
+  and this is what the phone offers a stranger from outside. WHO RUNS IT IS NOT SETTLED: the lab's guard refuses a session's own ssh to the phone, and lpoco-lab has no
+  outside-login check - a gap named to the coordinator; until a tool takes it, the reading is taken only by the way the coordinator names.
+- **No timers**: the Debian timers surya found do not apply to this root - no crond in any runlevel (boot: networking; default: dbus dnsmasq lpoco-awake
+  lpoco-console-scale lpoco-health sshd udev-postmount; sysinit: udev udev-settle udev-trigger), and etc/periodic holds no file. Read from the unpacked root.
+- 8b06d486 packs byte-equal from its own declaration on the pinned osfact (`SHA256SUMS.8b06d486-after-the-drop-in`; packed again after this change; its declaration's usb-access is its own commit's).
+
+Not known yet: that the root's own sshd 10.3 reads the drop-in as the host's 10.6 does (the keeper's reading says).
+
+**What went wrong on the way, and what a phone then showed.** This repack was made IN PLACE, in ~/Projects/walleye-build/proven-5, at 02:17, by walleye-builder, while
+walleye-keeper stood between its dry run of the old plans and its boot: run 56 (research walleye-proven-5-run-56) therefore booted this root, 46e7aabf, not the fa0bd96f its
+go named, and the keeper stopped the series after that one start. The builder's fault; the move of a pin had no part in it. The rule taken from it: a pack a go names is never
+rebuilt in place - the new one is built beside it and the declaration moved to it. What run 56 measured is that start: boot 761d428c with root 46e7aabf, rc 0, healthy with 0 fail.
+The build folder's own SHA256SUMS lists no plan since the repack (pack.sh.txt writes it; the plans' sums are in this folder's SHA256SUMS); it was left as it is, the folder
+not touched again while a run may read it.
