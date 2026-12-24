@@ -14027,3 +14027,148 @@ Found
 
 About
 : walleye-bootimage
+
+
+<a id="walleye-w1-unread-images"></a>
+### walleye-w1-unread-images
+
+Date
+: 2026-12-24
+
+Brief
+: W1: b1, ufs-on-board, wdt2-hard, wdt2-warm are out of device.toml (facts at f11a27e1); l6 and display-panel-series-unstubbed stay - each is another image's recipe control
+
+Question
+: Which of the lab-layout design's six 'read by nothing live' images can leave device.toml, and where are their facts?
+
+Found
+: Retired, facts (path, sha256, kernel_tag, recipe) in device.toml at f11a27e1; the built files stay on the lab disk: b1 (57ab1b69...8ebd7, recipe l6 + ramdisk 9ff9e6f7), ufs-on-board (7b401522...9ba4f, recipe nfc-defconfig + kernel, dtb, ramdisk), wdt2-hard (6694fef2...e95b, recipe wdt1-a + kernel, dtb, ramdisk) and wdt2-warm (a9167b4d...c548, recipe wdt2-hard + dtb). Why: no procedure, tool, check or [kernels] test names them; proven/N carries UFS; the PMIC bites (item walleye-wdt-pon-bites-procedure, parked on its branch) declare their wdt2 pair again when resumed, and [kernel_builds.walleye-wdt2] stays for it. b2's recipe was b1 + a ramdisk; b1 was l6 + another ramdisk, so b2's control is now l6: image swap of l6 with b2's ramdisk gives b9dbd162, byte for byte. Stayed, because the design's list missed recipe controls (lpoco-manifest refuses a recipe whose control is not declared): l6 (b2's control; goes with b2, walleye-steps-shed-the-display-looks) and display-panel-series-unstubbed (display-panel-series' control; goes with display-panel-series).
+
+About
+: walleye-bootimage
+
+
+<a id="walleye-proven-6-host-half"></a>
+### walleye-proven-6-host-half
+
+Date
+: 2026-12-24
+
+Brief
+: proven-6's host half: kernel tag /5 with the modem's two topics, the modem part composes and packs, the online program and firmware package are ready; its root waits on lab-tools
+
+Question
+: Can proven/6 (proven/5 plus the modem) be built on the host?
+
+Found
+: Built on the lab host 2026-12-24 by walleye-builder; no phone touched. KERNEL: [lists.proven] with topic/walleye-modem and topic/htc-radio-smem trying, the panel held at 635fe258 by archive/walleye-panel-s6e3fa5-635fe258b (rhizoid merges a branch's tip, known-good or not: the first assembly held the panel's unbooted power mode read). Tag int/walleye/proven/v7.3/5, local, not pushed; it differs from /4 in the board dts (modem) and the HTC radio item only. Config: proven-4's plus CONFIG_QCOM_HTC_RADIO_SMEM=y; the compiler is clang 23.1.7, proven-4's was 23.1.5. The build of Image and modules (twice equal) was still running when this row was first written. PART: parts/modem.toml composes with the pinned osfact (with ufs and modem): a trial pack of the root built twice equal and osfact verify passed (rmtfs, tqftpserv, modemmanager, qmi-utils, rmtfs pinned read-only, modem-up.sh); the trial was thrown away - it carries Alpine's rmtfs without the fsg_oem patch and no diag-router. PINS: proven-5's packages file alone no longer resolves (the mirror dropped busybox 1.37.0-r32) and --kept refuses any package outside it, so adding the modem's packages needs a kept folder made by hand. FIRMWARE: lpoco layer packs google-walleye-firmware from [layer.firmware]: 37 links, an OpenRC service mounting modem_b and vendor_b ro. ONLINE: tools/walleye-modem-online, tested on run 46's qmicli answers, builds static for aarch64. TOOL: walleye-proven-image --image proven-5 --strict passes 12 with the new list and rules. CONTROL: root 8b06d486 packs byte-equal from its own declaration (rootfs 8b06d486, root.tar.gz 6d8bec42, boot.img 9cc8c10a, packages equal). NOT KNOWN: anything on the phone; whether the two unproven lines qcom/modem-userland and modem count as one part (the suite's composed-base check counts two and fails).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-24-proven-6/
+
+
+<a id="walleye-w2-proven-1-2"></a>
+### walleye-w2-proven-1-2
+
+Date
+: 2026-12-24
+
+Brief
+: W2: proven-1 and proven-2 are out of device.toml with their shell checks (facts at 2b962fa6); proven-3 stays as N-1
+
+Question
+: Can proven-1 and proven-2 leave the lab, keeping proven-3 as N-1, and where are their facts?
+
+Found
+: Retired, facts (path, sha256, kernel_tag, window, boot_wait and the build's comment) in device.toml at 2b962fa6, their checks tests/host/proven-1-image.sh and proven-2-image.sh there too; the built folders stay on the lab disk: proven-1 (images-proven-1/boot-proven-1.img, 77976778...8647, tag int/walleye/proven/v7.3/1) and proven-2 (images-proven-2/boot-proven-2.img, eae9e94c...bfc6, tag /2). Neither is a recipe control; no procedure boots them; they were in [kernels] test only. proven-3 stays as N-1 with its check. Their rows also left tests/host/SOURCES.toml, version-words-allowed.toml and reboot_hold.rs INITS. The tags and the proven list in kernel/topics.toml are untouched.
+
+About
+: walleye-bootimage
+
+
+<a id="walleye-w3-image-facts"></a>
+### walleye-w3-image-facts
+
+Date
+: 2026-12-24
+
+Brief
+: W3: a proven image's part and root sum are [images.proven-N] unproven_part and root_sha256, said once; proven-images.toml keeps only what the manifest has no key for
+
+Question
+: Can tests/host/proven-images.toml's facts move into device.toml's image tables, and what reads them?
+
+Found
+: Moved: unproven_part for proven-4, proven-4-lease and proven-5; the root sum steps_rootfs_sha256 to [images.proven-4-lease] root_sha256 (8b06d486; proven-5 already declared 46e7aabf). proven-6's row drops unproven_part = modem: it goes into [images.proven-6] when that is declared. Readers changed with their tests: tools/walleye-proven-image reads both from the manifest and refuses a row that says either again; procedures/steps slot_fallback reads root_sha256 from device.toml; tests/host/proven-parts-one-list.sh reads unproven_part there. Left in proven-images.toml, with no manifest key: topics, keeps_kernel_of, plan, check_as_packed, steps_plan, steps_hard_limit, steps_dry_run_of. The design's 'plan paths become paths under the build home' is not done: CI reads the reviewed plans from research/, and a build-home path would be a skip there. New: osfact holds a pack of an image to its root_sha256, so an unpinned host pack that names proven-4-lease (tests/host/osfact-*.sh, IMAGE=proven-4-lease) now stops when its root differs, as it does for proven-5 (item walleye-host-packs-name-a-declared-root).
+
+About
+: walleye-bootimage
+
+
+<a id="walleye-debian-root-built"></a>
+### walleye-debian-root-built
+
+Date
+: 2026-12-24
+
+Brief
+: walleye's Debian trixie root and RAM image are packed on the host, built twice equal, proven in an arm64 chroot, planned and dry-run (debian-1, root/8248ca994673); never booted
+
+Question
+: Does walleye get a Debian trixie arm64 root from the parts of its Alpine root, started from RAM through image-install with the generated init's hand-over, as far as the host can say?
+
+Found
+: Yes on the host, 2026-12-24, no phone. tools/walleye-debian-root (declaration: device.toml [procedures.walleye-debian-root], [[composition]] debian, [package_files]; parts/debian.toml) kept ~/Projects/walleye-build/debian-root/root/8248ca994673: boot.img 4a7c1782 (made twice equal), rootfs.img 1118c6b9 and root.tar.gz dbf28289 (built twice equal by osfact 0.61.2; 100 MB, 292 MB unpacked, 145 package files of Debian as of 20261218), ramdisk 5735d0fd (twice equal: lpoco-bringup 0.65.7's generated init with [boot] hand_over, lpoco-lease-petter 0.2.0 on qcom_wdt, proven-5's display-load and display modules), kernel 90c13323 and dtb 1755e49b proven-4's. The device layer by lpoco-layer 0.65.6: linux-google-walleye (in the root; no modules, proven-4 kept none), google-walleye-bootimg and google-walleye-config (kept; config is a droid-juicer firmware list from [layer.firmware], not installed in the root). neard 0.20-3 and libnl 3.12 are forky's files. Root = core, lab/usb-access, health/suite, lab/health (the same health.env, its nine known-gap checks), health/awake, console/readable, ufs (run 35) and ONE unproven part, debian, so composed-base can pass. osfact verify passes; in an arm64 chroot the boot image package installs, dpkg --audit is empty, no host keys are in the root and sshd-keygen is enabled, sshd -T says passwordauthentication no and kbdinteractiveauthentication no, and the five timers plus systemd-networkd-wait-online are masked. The plan install.toml passes image-install check and dry-runs: RAM boot, push, switch-root into a 1024 MiB tmpfs, the root's check, way back. image-install also wrote install-steps*.toml from [[install.step]]: those WRITE partitions and are not this image's to run. 8b06d486 packs byte-equal from its own declaration on osfact 0.61.2; the Alpine composition is the same as main's. NOT KNOWN YET: that it boots; that walleye's /dev/watchdog0 is qcom_wdt (read from the dtb only: else the petter logs UNGUARDED and the boot ends at 180 s); that the generated init's display-load lights the panel; that the check reads a real journal; how long the push takes; the health count on Debian and neard on it; a run past six minutes. GAPS (lab-tools): [install.root] is one per device, so both bases share one check line and tmpfs size; [[from_suite]] is the distribution's alone, so forky packages are files; lpoco-health says no init-neutral verdict; a build's qemu is reachable only in its work folder. Walleye: procedures are locked to lpoco-manifest 0.70.1, which refuses [boot] hand_over, so the tool writes it into its own copy of the declaration.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-24-debian-root/
+
+
+<a id="switch-root-plan-two-bases"></a>
+### switch-root-plan-two-bases
+
+Date
+: 2026-12-24
+
+Brief
+: The switch-root plan's dry run after [install.root] serves two bases: tmpfs 400 -> 1024 MiB and a check that asks either init; nothing else changed
+
+Question
+: What does the Alpine image's RAM plan say after [install.root] was made to serve walleye's Debian root too?
+
+Found
+: tests/host/osfact-switch-root-plan.sh on the lab host, no phone (osfact 0.61.2, image-install 0.1.0, proven-4-lease's built files): against research switch-root-plan-judges' capture only the enter lines' tmpfs size (400 -> 1024 MiB) and the check line differ. On the OpenRC root the check says what it said (rc-status, the service, the boot log, latest.jsonl, the judged verdict); where there is no rc-status it reads the health service's journal and says the failed units and the boot time. The waits still fit every declared lease (image-install check --image). Not run on the phone: not known yet. The plan files already kept with proven-5 are unchanged: a plan re-made from main has the new check line.
+
+About
+: walleye-bootimage
+
+Material
+: research/osfact/2026-12-24-switch-root-plan-two-bases/
+
+
+<a id="walleye-proven-5-run-58"></a>
+### walleye-proven-5-run-58
+
+Date
+: 2026-12-24
+
+Brief
+: Run 58 (go 2 used): proven-5 (boot 761d428c, root 46e7aabf) from RAM twice more and for an hour - each rc 0, healthy, 22 pass, 9 known gaps, 0 fail; the hour's second read at 3623 s; slot flags equal
+
+Question
+: Does proven-5 as go 2 names it (boot.img 761d428c, rootfs 46e7aabf, root.tar.gz 37a65864, install.toml 09e57890, install-hour.toml 5b8c35bf) come up healthy from RAM three times in a row and stay so for an hour under the lease (item walleye-proven-5-charger, go 2; run 56 was start 1)?
+
+Found
+: Measured, walleye-keeper run 58 (session k-w-p5c2), item walleye-proven-5-charger under go 2 of its note: used by run 58. Three runs through the pinned image-install 0.1.0, nothing flashed, no slot state written, no erase; install-steps*.toml not run. Before EACH boot, read by the keeper: all five files' sha256 equal go 2's (sha256sum -c, sums.txt); surya's lease free (twice, the second right before the boot); walleye's lease the keeper's; battery 4372, 4370, 4347 mV (minimum 3700); in fastboot current-slot b, b not unbootable, successful, retry 0, a unbootable (slots.txt). The dry runs of both plans equal run 56's kept ones but for the root's sum. START 2 (04:30:10 to 04:33:20): rc 0, verdict line at 168.4 s 'healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail [conditions: no-modem, no-network]', lease written 5 times, way back answered. START 3 (04:34:04 to 04:37:17): rc 0, the same verdict at 170.8 s, lease written 6 times. With run 56 that is three starts in a row of this boot.img and this root, each healthy with 0 fail. THE HOUR (install-hour.toml, 04:37:52 to 05:39:01, as a user unit that ended by itself with no failure line): the check waited 231 times below 3600 s of uptime, then at 3623 s the suite ran again and ended with status 0; boot report 19700101-000222 and hour report 19700101-010023 both say healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail; the hour report's kernel line says 0 warnings, all known. The phone ran past 900 s to 3648 s with no restart: the hard limit 4500 reached the petter (petter: lease taken at 5 s, then read in the root); the lease file read 3665 at uptime 3623. The lease was written 120 times; ONE write failed, at 3618.7 to 3623.8 s of the run, the moment the second suite run started: over ssh 'Connection timed out', then the shell fallback 'the shell closed the connection'; the next read at 3637 s answered and the lease stood at 3665, inside the 90 s reach, so nothing fell back. Why that one ssh connect timed out is not known yet (the suite's start is the only thing seen at that moment). The kernel names itself 7.3.0-proven-4: right, proven-5 keeps proven-4's kernel byte for byte (decision 2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s). After the hour: way back by sysrq b answered; slot flags read once more in fastboot, all six equal to before start 2; fastboot reboot printed 'usb_read failed: No such device' as the phone left and the phone came up on Android: adb device, slot _b, boot completed, idle-android pass, 4384 mV; surya's way-back archive sum f1a46ab7 equal before the first boot and after the last. NOT MEASURED in this go, said as such: the outside login offer ('Permission denied (publickey).'). NOT DONE: the run was not given all cores (taskset) - that word reached the keeper after the hour had ended. THE KEEPER'S OWN FAULT, a sign: it held walleye's lease from 03:03 to 04:29 while waiting for surya's to read free; surya's keeper was mid-run and not blocked this time, but two keepers each holding theirs would wait for ever - the order now in phone-keeper.md (wait for the other without holding, take, read the other again, start) is the one to keep. A second lapse: after the hour the keeper's session stood on a usage limit, so walleye's lease lapsed unrenewed by itself and the after-readings were taken at 08:14, not at 05:39. Raw logs stay on the lab disk, ~/lab-material/walleye/proven-5-run-58-2026-12-24/ (each run's own part of install.log; the pack's install.log holds runs 56 and 58 appended); the material here is the counted lines only, read for hardware and public addresses: none but the gadget's own 172.16.43.1. No bring-up step claim: the runs show no step beyond what run 47 claimed (charger-online stays partial: cable-in only).
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-24-proven-5-run-58/

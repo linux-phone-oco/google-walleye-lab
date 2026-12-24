@@ -10,6 +10,13 @@
       "additionalProperties": {
         "$ref": "#/definitions/AllowedRow"
       }
+    },
+    "derived": {
+      "description": "A row per derived file, by its path from the root: `[derived.\"PATH\"]`. A derived file is another tool's\noutput from our pins (a `Cargo.lock`): what it says of a crate's releases is no pin of ours, so its version\nwords are counted and said, never refused - whichever releases, and also on a day it names none.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/DerivedRow"
+      }
     }
   },
   "additionalProperties": false,
@@ -30,6 +37,20 @@
       "additionalProperties": false,
       "required": [
         "releases",
+        "why"
+      ]
+    },
+    "DerivedRow": {
+      "description": "Why one file's version words are not ours to hold.",
+      "type": "object",
+      "properties": {
+        "why": {
+          "description": "Which tool writes the file and from what, in a sentence; an empty one is refused.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
         "why"
       ]
     }

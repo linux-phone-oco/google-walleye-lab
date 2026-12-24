@@ -12,3 +12,9 @@ why = "the installer's own test: made-up releases served from a folder, so a ref
 [allowed."tests/host/proven-3-image.sh"]
 releases = "0.26.4"
 why = "a floor held as code: the pin must be at least the first release with the commons part health/suite, or the root's health files cannot be there (research 2026-12-02-builder-health-in-root); the shell check for proven/3 (item walleye-proven-image-checks-one-tool retires it)"
+
+# Derived files: another tool's output from our pins. What cargo locks is its answer to the crates' own requirements, not a pin of osfact, and the lock names a release
+# beside the crate only while two are locked at once - which every lpoco-attended bump passes through until lab-tools' attended-reexports-the-manifest gives the steps
+# crate one osfact again. Counted and said, never refused; a real pin in any other file is refused as before.
+[derived."procedures/steps/Cargo.lock"]
+why = "cargo writes it from procedures/steps/Cargo.toml's tags: a crate's locked releases are no osfact pin, and two stand side by side while lpoco-attended and lpoco-manifest ask for different ones"

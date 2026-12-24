@@ -185,6 +185,118 @@ fn an_allowed_row_with_no_why_is_refused() {
     assert!(out.contains("with no why"), "{out}");
 }
 
+/// A lock file as cargo writes it when two releases of one crate are locked: each dependent names its own (`"NAME VERSION",`).
+const LOCK: (&str, &str) = (
+    "steps/Cargo.lock",
+    "[[package]]\nname = \"a\"\ndependencies = [\n \"frob 1.2.3\",\n]\n\n[[package]]\nname = \"b\"\ndependencies = [\n \"frob 1.0.0\",\n]\n",
+);
+const DERIVED_ROW: (&str, &str) = (
+    TABLE,
+    "[derived.\"steps/Cargo.lock\"]\nwhy = \"cargo writes it\"\n",
+);
+
+#[test]
+fn a_derived_file_may_name_any_release_and_is_said() {
+    let t = Tree::of("derived", &[DERIVED_ROW, LOCK]);
+    let (code, out) = t.says();
+    assert_eq!(code, 0, "{out}");
+    assert!(
+        out.contains(
+            "steps/Cargo.lock: derived, its 2 frob versions are not a pin: cargo writes it"
+        ),
+        "{out}"
+    );
+    // without the row the same file is refused: the row is what excuses it
+    let (code, out) = Tree::of("derived-no-row", &[NO_ROWS, LOCK]).says();
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains("steps/Cargo.lock:4: names `frob 1.2.3`"),
+        "{out}"
+    );
+}
+
+#[test]
+fn a_derived_file_that_names_no_version_today_still_passes() {
+    // a lock names the release beside the crate only while two are locked: the row outlives the bump that ends that
+    let t = Tree::of(
+        "derived-quiet",
+        &[DERIVED_ROW, (LOCK.0, "[[package]]\nname = \"frob\"\n")],
+    );
+    let (code, out) = t.says();
+    assert_eq!(code, 0, "{out}");
+}
+
+#[test]
+fn a_pin_outside_the_table_is_refused_beside_a_derived_file() {
+    let t = Tree::of(
+        "derived-and-pin",
+        &[
+            DERIVED_ROW,
+            LOCK,
+            ("steps/Cargo.toml", "# built against frob 1.2.3\n"),
+            ("other/Cargo.lock", LOCK.1),
+        ],
+    );
+    let (code, out) = t.says();
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains("steps/Cargo.toml:1: names `frob 1.2.3`"),
+        "{out}"
+    );
+    // the row is one file's, by its path: another lock is not excused by it
+    assert!(
+        out.contains("other/Cargo.lock:4: names `frob 1.2.3`"),
+        "{out}"
+    );
+    assert!(!out.contains("FAIL  steps/Cargo.lock"), "{out}");
+}
+
+#[test]
+fn a_derived_row_with_no_why_or_no_file_or_an_allowed_row_too_is_refused() {
+    for (name, table, says) in [
+        (
+            "derived-no-why",
+            "[derived.\"steps/Cargo.lock\"]\nwhy = \" \"\n",
+            "with no why",
+        ),
+        (
+            "derived-no-file",
+            "[derived.\"steps/Cargo.lock\"]\nwhy = \"cargo writes it\"\n[derived.\"gone/Cargo.lock\"]\nwhy = \"cargo writes it\"\n",
+            "gone/Cargo.lock: derived in allowed.toml but no such live file: remove the row",
+        ),
+        (
+            "derived-and-allowed",
+            "[derived.\"steps/Cargo.lock\"]\nwhy = \"cargo writes it\"\n[allowed.\"steps/Cargo.lock\"]\nreleases = \"1.\"\nwhy = \"both\"\n",
+            "steps/Cargo.lock: both allowed and derived in allowed.toml",
+        ),
+    ] {
+        let (code, out) = Tree::of(name, &[(TABLE, table), LOCK]).says();
+        assert_eq!(code, 1, "{name}: {out}");
+        assert!(out.contains(says), "{name}: {out}");
+    }
+}
+
+/// A derived row cannot excuse a file we write ourselves - the manifest, a script - whatever its why: only a lock file's name is taken.
+#[test]
+fn a_derived_row_for_a_file_that_is_no_lock_file_is_refused() {
+    let t = Tree::of(
+        "derived-not-a-lock",
+        &[
+            (
+                TABLE,
+                "[derived.\"device.toml\"]\nwhy = \"it is written by a tool, honest\"\n",
+            ),
+            ("device.toml", "# packed by frob 1.2.3\n"),
+        ],
+    );
+    let (code, out) = t.says();
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains("device.toml: derived in allowed.toml, but only a lock file a tool writes is (Cargo.lock)"),
+        "{out}"
+    );
+}
+
 #[test]
 fn a_missing_table_is_an_error_not_a_pass() {
     let t = Tree::of("no-table", &[INSTALLER_TEST]);
