@@ -8,8 +8,9 @@
 //! images'); the root is the proven parts, each with
 //! the run that proved it, plus that ONE part, which its composition calls `unproven` (lab-tools
 //! health/suite/checks/base/96-composed-base.sh reads the file and fails two). The lab names the part an
-//! image brings up as `unproven_part` in its row of tests/host/proven-images.toml, with the part's kernel `topics`: entries of the list, `trying`
-//! until a run proves the kernel half and known-good by that run after, while the root part stays unproven.
+//! image brings up as `unproven_part` in its `[images.NAME]` table of device.toml, and the part's kernel
+//! `topics` in its row of tests/host/proven-images.toml: entries of the list, `trying` until a run proves the
+//! kernel half and known-good by that run after, while the root part stays unproven.
 //!
 //! The UFS part's own facts are the unit [`ufs`]: the purge guard (topic/ufs-match-android) and a root and a
 //! first-run plan that write nothing to the card (the author's stage go, item
@@ -26,12 +27,14 @@ pub struct Image {
     pub name: String,
     pub kernel_tag: String,
     pub sha256: String,
+    /// The sum of the root packed for this image (`[images.NAME] root_sha256`), when it declares one.
+    pub root_sha256: Option<String>,
     /// The N of the tag, which counts kernels and ends the release. The name's N counts compositions: the
     /// same number, or a later one of an image that [`Image::keeps_kernel_of`] an earlier one.
     pub tag_number: u32,
     /// The earlier image of this tag whose kernel this one keeps, when its row of [`TOLD`] names one.
     pub keeps_kernel_of: Option<Kept>,
-    /// The root part this image brings up, when it brings one.
+    /// The root part this image brings up (`[images.NAME] unproven_part`), when it brings one.
     pub unproven_part: Option<String>,
     /// The kernel topics of that part, as its row of [`TOLD`] names them.
     pub part_topics: Vec<String>,
@@ -47,9 +50,15 @@ fn text_of<'a>(t: &'a Table, key: &str) -> Option<&'a str> {
     t.get(key).and_then(Value::as_str)
 }
 
-/// Where the lab says which part an image brings up and the plan of its first run (the device manifest
-/// refuses a key it does not know).
+/// Where the lab says what an image has beyond its `[images.NAME]` table, which the device manifest has no key
+/// for: the kernel topics of the part it brings up, its first run's plan and the declared steps' plan.
 pub const TOLD: &str = "tests/host/proven-images.toml";
+
+/// A key a row of [`TOLD`] held until the manifest had one, and the key of `[images.NAME]` it is now.
+const MOVED_TO_THE_MANIFEST: [(&str, &str); 2] = [
+    ("unproven_part", "unproven_part"),
+    ("steps_rootfs_sha256", "root_sha256"),
+];
 
 /// A declared image whose kernel another keeps: its name, and the boot image it declares.
 #[derive(Debug, PartialEq)]
@@ -199,9 +208,17 @@ fn topics_of(told: &Table, name: &str) -> Vec<String> {
 /// (proven-N, or a variant proven-N-WORD on proven-N's tag: the same kernel under another ramdisk; never past N),
 /// or, for an image past its tag's number whose row of [`TOLD`] names the image whose kernel it keeps, that
 /// image's tag. The manifest's `[layer.kernel] tag` is the same tag, or a later image's. The part it brings up
-/// is its row of [`TOLD`], when it has one.
+/// and the sum of its root are its table's `unproven_part` and `root_sha256`; a row of [`TOLD`] that still says
+/// either is refused, so each is said once.
 pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String> {
     let row = declared_row(manifest, name)?;
+    for (key, is) in MOVED_TO_THE_MANIFEST {
+        if told.get(name).is_some_and(|row| row.get(key).is_some()) {
+            return Err(format!(
+                "{name}'s row in {TOLD} says {key}: it is said once, as [images.{name}] {is} in device.toml"
+            ));
+        }
+    }
     let kernel_tag =
         text_of(row, "kernel_tag").ok_or(format!("[images.{name}] has no kernel_tag"))?;
     let sha256 = text_of(row, "sha256").ok_or(format!("[images.{name}] has no sha256"))?;
@@ -240,9 +257,10 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         name: name.to_string(),
         kernel_tag: kernel_tag.to_string(),
         sha256: sha256.to_string(),
+        root_sha256: text_of(row, "root_sha256").map(str::to_string),
         tag_number,
         keeps_kernel_of,
-        unproven_part: told_of(told, name, "unproven_part"),
+        unproven_part: text_of(row, "unproven_part").map(str::to_string),
         part_topics: topics_of(told, name),
         later_topics: topics_after(told, number)
             .into_iter()
@@ -394,12 +412,12 @@ pub fn part_topics_fit(image: &Image, list: &[Entry]) -> Result<String, String> 
     let Some(part) = &image.unproven_part else {
         return if !image.part_topics.is_empty() {
             Err(format!(
-                "{}'s row in {TOLD} names topics but no unproven_part",
+                "{0}'s row in {TOLD} names topics but [images.{0}] declares no unproven_part",
                 image.name
             ))
         } else if !stray.is_empty() {
             Err(format!(
-                "[lists.proven] has trying topics ({}), but {} has no unproven_part in {TOLD}",
+                "[lists.proven] has trying topics ({}), but [images.{}] declares no unproven_part",
                 stray.join(", "),
                 image.name
             ))

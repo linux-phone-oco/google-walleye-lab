@@ -587,7 +587,7 @@ pub fn root_reads_never_writes(lab: &Lab) -> Found {
 }
 
 /// The plan of the device's declared steps, where the image's row names one (`steps_plan`, with image-install's
-/// dry run of it beside it as dry-run.txt, and `steps_rootfs_sha256`, the root it writes; a plan that differs
+/// dry run of it beside it as dry-run.txt; the root it writes is `[images.NAME] root_sha256`; a plan that differs
 /// from another image's only in its images and its lease's limit says the limit, `steps_hard_limit`, and whose
 /// dry run stands for it, `steps_dry_run_of`, instead of keeping one): it writes the
 /// spare slot's system and boot and nothing else, and the built pack's own plan - the one a run takes - is
@@ -656,7 +656,7 @@ fn kept_dry_run(lab: &Lab, image: &str, named: &Path, plan: &Table) -> Result<St
 }
 
 /// The plan a row names is the reviewed one, device.toml's for the image, and writes the declared boot
-/// image and the root the row names; the dry run kept for it is that plan's.
+/// image and the root `[images.NAME] root_sha256` declares; the dry run kept for it is that plan's.
 fn named_plan_is_the_reviewed(lab: &Lab, image: &Image, plan: &str) -> Result<String, String> {
     let named = lab.dir.join(plan);
     let (t, reviewed) = reviewed_plan(lab, &image.name, &named)?;
@@ -669,14 +669,14 @@ fn named_plan_is_the_reviewed(lab: &Lab, image: &Image, plan: &str) -> Result<St
             image.name
         ));
     }
-    let told_root = told_of(&lab.told, &image.name, "steps_rootfs_sha256").ok_or(format!(
-        "{TOLD} names no steps_rootfs_sha256 for {}: the root the plan writes is tied to nothing",
+    let declared_root = image.root_sha256.as_deref().ok_or(format!(
+        "[images.{}] declares no root_sha256: the root the plan writes is tied to nothing",
         image.name
     ))?;
-    if rootfs.sha256 != told_root {
+    if rootfs.sha256 != declared_root {
         return Err(format!(
-            "{plan} writes the root {}, not the steps_rootfs_sha256 {TOLD} names",
-            rootfs.sha256
+            "{plan} writes the root {}, not the root_sha256 [images.{}] declares",
+            rootfs.sha256, image.name
         ));
     }
     let kept = kept_dry_run(lab, &image.name, &named, &t)?;

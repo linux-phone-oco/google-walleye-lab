@@ -19,8 +19,8 @@ osfact_pack_env || say fail "LAB_TOOLS has no osfact/distributions/alpine/distri
 n=$(awk '/^\[/{e=($0=="[layer.kernel]")} e&&$1=="tag"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml" | sed -n 's#^int/walleye/proven/v7\.3/\([0-9][0-9]*\)$#\1#p')
 [ -n "$n" ] || say fail "device.toml's [layer.kernel] tag is not int/walleye/proven/v7.3/N"
 D=${WALLEYE_BUILD:-$HOME/Projects/walleye-build}/proven-$n
-# the ONE part the newest image brings up, when it brings one (tests/host/proven-images.toml, read by tools/walleye-proven-image: docs decision 2026-12-01-bringup-on-the-composed-base point 1): named to the pack with --with, and its composition line says unproven
-up=$(awk -v t="[proven-$n]" '/^\[/{e=($0==t)} e&&$1=="unproven_part"{gsub(/"/,"",$3);print $3}' "$HERE/tests/host/proven-images.toml")
+# the ONE part the newest image brings up, when it brings one (device.toml [images.proven-N] unproven_part, read by tools/walleye-proven-image too: docs decision 2026-12-01-bringup-on-the-composed-base point 1): named to the pack with --with, and its composition line says unproven
+up=$(awk -v t="[images.proven-$n]" '/^\[/{e=($0==t)} e&&$1=="unproven_part"{gsub(/"/,"",$3);print $3}' "$HERE/device.toml")
 [ -r "$D/pack.log" ] && [ -r "$D/pack/root.tar.gz" ] || say skip "no pack.log and pack/root.tar.gz in $D (the newest proven image is not built on this machine): not known yet"
 "$OSFACT" pack now --dry-run --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --built "$D/parts" ${up:+--with "$up"} --out "$OUT/dry" > "$OUT/dry.log" 2>&1 || say fail "the dry run of the proven list stopped: see $OUT/dry.log"
 want=$(grep '^image: ' "$OUT/dry.log")

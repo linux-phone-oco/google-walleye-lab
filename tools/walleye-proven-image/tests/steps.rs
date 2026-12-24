@@ -73,8 +73,8 @@ fn the_images_row_names_the_captured_plan_and_its_root() {
     assert_eq!(named, format!("{CAPTURE}/install-steps.toml"));
     let [rootfs, boot] = steps::images(&table(&plan())).unwrap();
     assert_eq!(
-        told_of(&told, IMAGE, "steps_rootfs_sha256").unwrap(),
-        rootfs.sha256
+        table(&lab("device.toml"))["images"][IMAGE]["root_sha256"].as_str(),
+        Some(rootfs.sha256.as_str())
     );
     // the pack's own record (its sums, how it was packed) stays where the pack was recorded, and the plan
     // kept beside the new dry run is that folder's plan

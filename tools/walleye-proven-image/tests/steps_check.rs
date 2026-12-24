@@ -56,6 +56,47 @@ fn an_image_not_built_here_is_not_known_yet_never_a_pass() {
     fs::remove_dir_all(build).unwrap();
 }
 
+/// The root the plan writes is the one `[images.NAME] root_sha256` declares: another sum, or none, fails.
+#[test]
+fn a_root_the_manifest_does_not_declare_for_the_image_fails() {
+    const ROOT: &str = "8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778";
+    for (to, says, name) in [
+        (
+            format!("root_sha256 = \"{}\"", "0".repeat(64)),
+            "not the root_sha256 [images.proven-4-lease] declares",
+            "other-root",
+        ),
+        (
+            String::new(),
+            "[images.proven-4-lease] declares no root_sha256",
+            "no-root",
+        ),
+    ] {
+        let (made, build) = (scratch(&format!("{name}-lab")), scratch(name));
+        for file in [
+            "device.toml",
+            "tests/host/proven-images.toml",
+            "kernel/topics.toml",
+            &format!("{CAPTURE}/install-steps.toml"),
+            &format!("{CAPTURE}/dry-run.txt"),
+        ] {
+            fs::create_dir_all(made.join(file).parent().unwrap()).unwrap();
+            let mut text = fs::read_to_string(lab().join(file)).unwrap();
+            if file == "device.toml" {
+                let line = format!("root_sha256 = \"{ROOT}\"");
+                assert!(text.contains(&line), "device.toml declares no {line}");
+                text = text.replace(&line, &to);
+            }
+            fs::write(made.join(file), text).unwrap();
+        }
+        let line = steps_line(&made, &build);
+        assert!(line.starts_with(&format!("FAIL {CHECK}")), "{name}: {line}");
+        assert!(line.contains(says), "{name}: {line}");
+        fs::remove_dir_all(made).unwrap();
+        fs::remove_dir_all(build).unwrap();
+    }
+}
+
 #[test]
 fn an_image_built_without_its_steps_plan_fails() {
     let build = scratch("no-plan");

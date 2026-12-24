@@ -515,11 +515,12 @@ boot_wait = 10   # as touch-composed
 # The release is exactly 7.3.0-proven-4. Image.gz 90c13323; dtb 1755e49b (proven/1's steps on this tag: it is proven/3's dtb with the UFS half and nothing else - ufshc and its PHY okay, reset-gpios TLMM 153, gpio-ranges 154 with pads 150-152 reserved, l26 always on);
 # ramdisk 80c1b7b6 (17 modules under /lib/modules/7.3.0-proven-4; the files of proven/3's ramdisk, so its init has no hold and mounts nothing of the card). Root: `osfact pack now` from device.toml's [[composition]] --with ufs (parts/ufs.toml: the suite's
 # ufs-sustained-read check, read only), the parts' tag in research version-words-moved, lpoco-health 0.59.40-r0: rootfs.img 4e48ad0a and root.tar.gz c17baf78, two packs equal; its composition says `part ufs unproven`. Parts and packs in ~/Projects/walleye-build/proven-4 (SHA256SUMS, pack.sh, System.map).
-# The part it brings up is named in tests/host/proven-images.toml (the manifest has no key for it yet). Host checks: tools/walleye-proven-image --image proven-4 (the tag holds every topic, the purge guard in the tag's source and its warning in the kernel that boots, tests/host/ufs-match-android.sh and its selftest on the tag's tree and this dtb, the root, the plan). Booted once from RAM, keeper run 35 (research walleye-proven-4-run-35-ufs-reads-on-the-composed-base): the card read, nothing written.
+# The part it brings up is its unproven_part here; its kernel topics are in tests/host/proven-images.toml. Host checks: tools/walleye-proven-image --image proven-4 (the tag holds every topic, the purge guard in the tag's source and its warning in the kernel that boots, tests/host/ufs-match-android.sh and its selftest on the tag's tree and this dtb, the root, the plan). Booted once from RAM, keeper run 35 (research walleye-proven-4-run-35-ufs-reads-on-the-composed-base): the card read, nothing written.
 [images.proven-4]
 path = "images-proven-4/boot-proven-4.img"
 kernel_tag = "int/walleye/proven/v7.3/4"
 sha256 = "bfc323a947174364bd8830cfa2e7680ce8d061a235b6f8f1c493b3121bfc33b2"   # osfact pack of parts/{kernel 90c13323, ramdisk 80c1b7b6, dtb 1755e49b}; packed twice equal
+unproven_part = "ufs"   # parts/ufs.toml, named to the pack with --with ufs: the root part, unproven in the packed composition until the stage ends
 self_reboot_window = 180   # as proven-3
 boot_wait = 10   # as proven-3
 
@@ -533,6 +534,10 @@ boot_wait = 10   # as proven-3
 path = "images-proven-4-lease/boot-proven-4-lease.img"
 kernel_tag = "int/walleye/proven/v7.3/4"
 sha256 = "9cc8c10a657bf7f4cc739731ac7f167e5a118170a182218ee3bebcbbe5033383"   # osfact pack of parts/{kernel 90c13323, ramdisk 956283cf, dtb 1755e49b}; packed twice equal
+# The root step 2's plan writes to system_{other}: this image's root repacked 2026-12-13 with parts/ufs.toml's deadlined check (decision 2026-12-12-ufs-step-2-root-repacked-with-the-deadlined-check), named by its own pack's sum; that pack's packages file (the pin that packs it
+# again, from its kept package files) is kept beside the plan. osfact holds a pack of this image to it: a root of another sum is refused, so this image is packed again only from those pins.
+root_sha256 = "8b06d4865d02f80009c859e645b166ba22ca4b93ac874caaa54941fe39ac8778"
+unproven_part = "ufs"   # as proven-4: its root is the same composition; what this image itself brings is its ramdisk's petter, which no root part names
 self_reboot_window = 180   # the petter line's --window (build/initramfs-osfact-lease/init; procedures/steps/src/reboot_hold.rs asks the petter what the line says)
 boot_wait = 10   # as proven-4
 
@@ -546,6 +551,7 @@ path = "images-proven-5/boot-proven-5.img"
 kernel_tag = "int/walleye/proven/v7.3/4"
 sha256 = "761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b"   # osfact pack of parts/{kernel 90c13323, ramdisk 25dbab3c, dtb 1755e49b}; packed twice equal
 root_sha256 = "46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe"
+unproven_part = "ufs"   # as proven-4: its root is the same composition; what this image itself brings is its petter's hard limit and its root's checks, which no root part names
 self_reboot_window = 180   # the petter line's --window, as proven-4-lease
 boot_wait = 10   # as proven-4
 
