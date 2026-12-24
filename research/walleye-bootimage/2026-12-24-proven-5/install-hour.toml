@@ -30,12 +30,12 @@ hard_limit = 4500
 
 [[install.image]]
 name = "boot"
-file = "/home/mll/Projects/walleye-build/proven-5/pack/boot.img"
+file = "/home/mll/Projects/walleye-build/proven-5/root/46e7aabf061a/boot.img"
 sha256 = "761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b"
 
 [[install.image]]
 name = "root"
-file = "/home/mll/Projects/walleye-build/proven-5/pack/root.tar.gz"
+file = "/home/mll/Projects/walleye-build/proven-5/root/46e7aabf061a/root.tar.gz"
 sha256 = "37a658640e135c38b30757fc76bfed4a193320b74492c04b93f8395e2b7581c4"
 compression = "gzip"
 

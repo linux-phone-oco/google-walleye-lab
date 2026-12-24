@@ -16364,3 +16364,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-24-walleye-builder-proven-5-s-pack-in-a-folder"></a>
+### walleye-builder: proven-5's pack in a folder named by its content
+
+Entry date
+: 2026-12-24
+
+Done
+: The top coordinator's rule through the walleye coordinator after run 56: the pack's folder is named by its content. Built by a programmer subagent to my brief (pack_place, image_pack, the two scripts, the proof tool reading root/<12 hex>), read by another that wrote none of it: do not land yet, plans.sh.txt could write into proven-5/pack; I added the refusal, tried it on the old pack and on the sealed folder, and the README's bridge and go-2 words. Research walleye-pack-by-content. Held unlanded until the four runs of go 2 ended, since the kept plans a keeper compares would change.
+
+Considered
+: Landing at once: the kept plans and dry runs in the research folder are what a keeper compares its dry run with, and they now name the new folder.
+
+Rejected
+: A symlink pack -> root/46e7aabf061a: it would make the old name point at new bytes again.
+
+About
+: walleye-bootimage
