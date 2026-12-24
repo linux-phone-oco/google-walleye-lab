@@ -1,0 +1,13 @@
+# Android before the first boot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# Android after the last way back
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+_b
+1
+pass walleye-idle-android host Android booted, adb device, not in fastboot
+pass walleye-battery-ok host 4384 mV from android (minimum 3700)
+verdict android adb lists the serial as device (usb pixel:18d1:4ee7); a stale listing cannot outvote it

@@ -1,0 +1,32 @@
+== start-2: 2026-12-24T04:30:10+01:00 to 2026-12-24T04:33:20+01:00  rc 0
+pass walleye-battery-ok host 4372 mV from android (minimum 3700)
+free
+kept by walleye-keeper, renewed 0 min ago
+the lease /run/walleye/lease was written 5 times; it is no longer renewed: the device falls back by itself within 90 s
+[  168.4 s] < lpoco-health 19700101-000223: healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail [conditions: no-modem, no-network]
+
+== start-3: 2026-12-24T04:34:04+01:00 to 2026-12-24T04:37:17+01:00  rc 0
+pass walleye-battery-ok host 4370 mV from android (minimum 3700)
+surya: free
+surya at boot: free
+kept by walleye-keeper, renewed 0 min ago
+the lease /run/walleye/lease was written 6 times; it is no longer renewed: the device falls back by itself within 90 s
+[  170.8 s] < lpoco-health 19700101-000226: healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail [conditions: no-modem, no-network]
+
+== hour: 2026-12-24T04:37:52+01:00 to 2026-12-24T05:39:01+01:00 (the unit end, journal)  rc 0 (the unit ended with no failure line)
+pass walleye-battery-ok host 4347 mV from android (minimum 3700)
+surya: free
+surya at boot: free
+kept by walleye-keeper, renewed 0 min ago
+the lease /run/walleye/lease was written 120 times, 1 writes failed, the last one too: over ssh it ended with status 255: ssh: connect to host 172.16.43.1 port 22: Connection timed out; in the booted image's shell: the shell closed the connection; it is no longer renewed: the device falls back by itself within 90 s
+[ 3623.8 s] second: < ssh: connect to host 172.16.43.1 port 22: Connection timed out
+[ 3623.8 s] second: < (up to 10 s) shell failed: the shell closed the connection
+[ 3647.9 s] < ---uptime 3623 s: the suite started at 3623 s ended with status 0
+[ 3647.9 s] < [    5.899703] walleye-petter: lease taken at 5 s: held until 94 s
+[ 3647.9 s] < [    7.900094] walleye-petter: entered the root: the lease is read there, and in the ramdisk while it is there
+[ 3647.9 s] < ---boot-report 19700101-000222.jsonl
+[ 3647.9 s] < ---hour-report 19700101-010023.jsonl
+[ 3647.9 s] < [    7.900094] walleye-petter: entered the root: the lease is read there, and in the ramdisk while it is there
+[ 3647.9 s] < lpoco-health 19700101-010023: healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail [conditions: no-modem, no-network]
+[ 3647.9 s] < lpoco-health 19700101-000222: healthy: 22 pass, 9 in known gaps, 11 not measured, 0 fail [conditions: no-modem, no-network]
+
