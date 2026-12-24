@@ -2,11 +2,11 @@
 # The two boot images of the attended PMIC watchdog v1 try (item walleye-pmic-wdt-v1-image; decisions 2026-11-19-walleye-pmic-wdt-v1-test-first and -reboot-and-next):
 #   A = the next-based v1 tree (linux-next next-20261118 + the six patches of docs research/upstream-forks/2026-11-19/pmic-wdt-gen2-v1/), so what is mailed is what boots;
 #   B = v7.3 + linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend at 8b2283da3 (the patches 1 and 2 of v1 are f5bb57d27 and 8b2283da3 there: the same code), the fallback for the same visit.
-# Both: the walleye dts of this repository (UFS off, &pm8998_wdt okay), build/walleye.config + build/walleye-wdt.config (CONFIG_DYNAMIC_DEBUG), and init-wdt1 as the ramdisk: unarmed at boot, the banner prints the PON
+# Both: the walleye dts of this repository (UFS off, &pm8998_wdt okay), kernel/walleye.config + kernel/walleye-wdt.config (CONFIG_DYNAMIC_DEBUG), and init-wdt1 as the ramdisk: unarmed at boot, the banner prints the PON
 # registers and the S2 type read back, the shell has wdt-bite and wdt-reboot. The command line is z21's with its gpio dyndbg replaced by dyndbg="file drivers/watchdog/pm8916_wdt.c +p" (the driver's two dev_dbg lines
 # reach the banner). Header (offsets, os version, page size), size and AVB footer are z21's. Built only - no phone run; the keeper tries one image once (walleye-try-pmic-wdt-v1), UFS off by the gate first.
 #   build-pmic-wdt-v1.sh WORK_DIR Z21_BOOT_IMG KERNEL_A_OUT KERNEL_B_OUT OUT_DIR
-# KERNEL_x_OUT is build-kernel.sh's OUT_DIR, run with EXTRA_CONFIG=build/walleye-wdt.config. WORK_DIR holds busybox-arm64, busybox-x86_64 (+ busybox-arm64.src). GEN_INIT_CPIO (default
+# KERNEL_x_OUT is build-kernel.sh's OUT_DIR, run with EXTRA_CONFIG=kernel/walleye-wdt.config. WORK_DIR holds busybox-arm64, busybox-x86_64 (+ busybox-arm64.src). GEN_INIT_CPIO (default
 # WORK_DIR/out-z20/b/usr/gen_init_cpio) is the kernel's own cpio packer. Environment DTBO as in ufs-gate.sh. Writes OUT_DIR/{boot-wdt1-a.img,boot-wdt1-b.img,SHA256SUMS-wdt1}; every check stops the build
 # (ok/FAIL, exit 1, nothing written).
 set -eu

@@ -16280,3 +16280,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-24-0300-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-24
+
+Done
+: walleye-keeper run 57: nothing run on the phone, nothing changed. The three items listed ready each lack one prepared command that meets their proof, read from the lab at origin/main: (1) walleye-display-at-boot - its lit half is the glass read's, already taken on images whose init loads its own modules (runs 52 and 53); its image b1 is not in [kernels] test, and no procedure reads /proc/consoles for tty0 in a glass-read run; (2) walleye-display-backlight-sysfs-write - no procedure writes the sysfs brightness and reads dsi_err_worker before and after; (3) walleye-modem-mm-sees-modem - the proof asks 10 minutes, the modem images reboot themselves at 180 s (self_reboot_window; walleye-modem-lease-held-image is open). Phone now: Android (tests/host/phone-state.sh: adb device, usb pixel 18d1:4ee7, verdict android). Surya's lease read free. Suite not read: no login. Lease released; nothing of the keeper's left running.
+
+Considered
+: next: the coordinator words display-at-boot's proof on runs 52/53 or asks a builder for the tty0 read and the backlight-write step; mm-sees-modem waits on a lease-held modem image or a proof within 180 s; until one of these the ready list offers a keeper nothing it can run - a scheduled keeper start meanwhile only repeats this. proven-5 still waits on the coordinator's new go naming the pack's sums (run 56).
+
+Rejected
+: running the glass read again on display-panel-series-defconfig: run 52 already holds that reading, a repeat shows nothing new; reading /proc/consoles or writing brightness by hand in a test image's shell: steps typed by hand, not a prepared program
+
+About
+: walleye-bootimage

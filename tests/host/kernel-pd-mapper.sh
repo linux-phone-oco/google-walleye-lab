@@ -1,11 +1,11 @@
 #!/bin/sh
 # walleye-kernel-pd-mapper (item of that name), run on the lab host or in CI: does every kernel config fragment the walleye images are built from set CONFIG_QCOM_PD_MAPPER=y,
-# and, when a kernel tree is given, does the .config of defconfig + build/walleye.config (as build/build-kernel.sh merges them) read back =y for it and the QRTR it depends on?
+# and, when a kernel tree is given, does the .config of defconfig + kernel/walleye.config (as build/build-kernel.sh merges them) read back =y for it and the QRTR it depends on?
 # Source: tests/fixtures/kernel-text/pd-mapper-Kconfig.txt (the symbol is a tristate that `depends on NET && QRTR`; defconfig has both =m; plain Alpine has no userspace pd-mapper).
-# Usage: kernel-pd-mapper.sh [KERNEL_TREE]   Environment: BUILD_DIR (the folder of the fragments, default build), CONFIG (a built .config to read back too)
+# Usage: kernel-pd-mapper.sh [KERNEL_TREE]   Environment: FRAGMENT_DIR (the folder of the fragments, default kernel), CONFIG (a built .config to read back too)
 # Prints `pass|fail|skip walleye-kernel-pd-mapper host DETAIL`; exit 0 only on pass.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-B=${BUILD_DIR:-$HERE/build}
+B=${FRAGMENT_DIR:-$HERE/kernel}
 K=${1:-}
 say() { echo "$1 walleye-kernel-pd-mapper host $2"; [ "$1" = pass ]; exit $?; }
 # the base fragment every kernel build merges first (build/build-kernel.sh and the build-display*.sh scripts)

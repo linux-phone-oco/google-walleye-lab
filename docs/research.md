@@ -13714,6 +13714,9 @@ Found
 About
 : walleye-display-s6e3fa5
 
+Material
+: research/walleye-display-s6e3fa5/2026-12-23-run-52/
+
 
 <a id="walleye-panel-power-mode-image-built"></a>
 ### walleye-panel-power-mode-image-built
@@ -13986,3 +13989,41 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-24-proven-5/
+
+
+<a id="walleye-glass-health-check"></a>
+### walleye-glass-health-check
+
+Date
+: 2026-12-24
+
+Brief
+: The glass health check can be proven on the host now; walleye's Alpine root has no way to take its program yet: osfact places only text files, and package files only in a Debian root
+
+Question
+: Where does the logic of the on-phone glass check live, and how does it reach the root that lpoco-health checks?
+
+Found
+: Read 2026-12-24 in lab-tools main: lpoco-health runs only the *.sh files of its check folders with sh (health/src/main.rs checks_in, run_check). An osfact part's [[file]] holds text (osfact/src/root_links.rs File.content: String), and [package_files] is taken for a deb root only (osfact/README.md), so walleye's Alpine root cannot take a binary this lab builds. Kernel (linux-phone-oco/linux): opening crtc-M/crc/data takes a vblank reference (dpu_crtc.c set_crc_source), which keeps an idle encoder counting; an undrained CRC buffer logs one DRM_ERROR (drm_debugfs_crc.c). The encoder's underrun count stands from the encoder's init (dpu_encoder.c), and read 0 in runs 52 and 53, blanked and lit again. Run 52's kernel had no power_mode file; run 53's answers 0x9c. The DPU vsync, underrun and DSI error signs are true of any msm DPU phone; the power_mode line is our panel driver's own.
+
+About
+: walleye-display-s6e3fa5
+
+
+<a id="walleye-layout-w4"></a>
+### walleye-layout-w4
+
+Date
+: 2026-12-24
+
+Brief
+: Layout W4: walleye's kernel fragments are in kernel/; same .config and same roots (8b06d486, 46e7aabf); the charger check's comment keeps the old path
+
+Question
+: Can build/walleye.config and build/walleye-wdt.config move to kernel/ with no change to what is built or packed?
+
+Found
+: Yes. Both fragments are in kernel/ (docs research one-flow-and-lab-layout, step W4). Read from the new path: build/build-kernel.sh, parts/core.toml, device.toml [layer.kernel] config, the tests/host/kernel-*.sh checks (their folder variable is now FRAGMENT_DIR, default kernel). On the lab host, no phone: defconfig + merge_config + olddefconfig on the tree of int/walleye/proven/v7.3/4 gives a byte-equal .config from the old and the new path, without and with walleye-wdt.config; the four checks that read a tree back pass. Root 8b06d486's declaration (63907c77~1) with the same move and the same two values packs rootfs, root tar and boot byte-equal; proven-5 from this declaration packs 46e7aabf, its declared sum. Dry runs pass: modem-boot with modem-radio, slot-fallback, the pinned image-install on proven-5's and the charger pack's plans. Left as it was: the comment in tests/health/base/charger-online.sh, and its copy inside parts/lab/health.toml, name build/walleye.config. Both are bytes of a packed root: editing them gave proven-5 another rootfs sum (measured). They change with the next root that changes that check. Dated comments in device.toml and build/README.md keep the old path.
+
+About
+: walleye-bootimage
