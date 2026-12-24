@@ -139,6 +139,75 @@ run = "29"
 name = "console/readable"
 run = "29"
 
+# The Debian root (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports): the parts above, the UFS read check proven-5's root also
+# carries (run 35: it passed on the composed base), and parts/debian.toml, the one part not proven here yet (lpoco-health's composed-base check takes one).
+# A `run` is the run that proved the part on this phone on the Alpine root; none on Debian has run yet.
+[[composition]]
+distribution = "debian"
+
+[[composition.part]]
+name = "core"
+run = "26"
+
+[[composition.part]]
+name = "lab/usb-access"
+run = "26"
+
+[[composition.part]]
+name = "health/suite"
+run = "26"
+
+[[composition.part]]
+name = "lab/health"
+run = "26"
+
+[[composition.part]]
+name = "health/awake"
+run = "29"
+
+[[composition.part]]
+name = "console/readable"
+run = "29"
+
+[[composition.part]]
+name = "ufs"
+run = "35"
+
+[[composition.part]]
+name = "debian"
+
+# The Debian root's packages that are files of the lab, held by sha256 (lab-tools osfact/README.md, "A package that is only a file of the lab").
+# tools/walleye-debian-root puts them under `dir` (a folder of this lab through its images link) from where [procedures.walleye-debian-root] says.
+[package_files]
+dir = "build/images/debian-root/packages"
+
+[package_files.debian.linux-google-walleye]
+file = "linux-google-walleye_7.3.0+proven4_arm64.deb"
+sha256 = "10e4d0c3173ab9a9e1ce3e479fd1ba56f618a418136d3de0f2958843d46ce70f"
+
+[package_files.debian.lpoco-health]
+file = "lpoco-health_0.65.6_arm64.deb"
+sha256 = "7a6535e4864871974df3a2be62c054f1f5261db82963573164aef086ed7a8b20"
+may_be_passed_on = true
+
+[package_files.debian.lpoco-console-scale]
+file = "lpoco-console-scale_0.65.6_arm64.deb"
+sha256 = "bbafb00d26a088c77fcff3b2299a2575d664e3d911f218acab35af44d021df67"
+may_be_passed_on = true
+
+[package_files.debian.neard]
+file = "neard_0.20-3_arm64.deb"
+sha256 = "01b53d637ec554cc2af810d82dd77327785e06eae00c135e698299dc678788e3"
+
+# neard 0.20-3 asks libnl >= 3.11; trixie has 3.7, so forky's two libraries come with it, as files too.
+[package_files.debian.libnl-3-200]
+file = "libnl-3-200_3.12.0-2+b1_arm64.deb"
+sha256 = "325179125aded39bed3732cfd02b6949db1058354ba8ab6762fdd320788f08eb"
+
+[package_files.debian.libnl-genl-3-200]
+file = "libnl-genl-3-200_3.12.0-2+b1_arm64.deb"
+sha256 = "c6cdfd92029b1964482adcb37f542f18d15a3bcc5072185a1ce5c28e46849749"
+
 [layer.boot]
 method = "android-bootimg"         # an Android boot.img rewritten per kernel, the addresses from [boot] below; AVB footer, algorithm NONE
 
@@ -194,8 +263,9 @@ device_wait = 170                   # seconds to wait for a test image's device 
 back_wait = 240                     # seconds to wait for the phone to be back on Android after a try
 
 # The USB gadget our init raises, declared for `lpoco-bringup initramfs init` (item walleye-init-from-roof): the names are the ones every
-# init of ours already sets (check-init-serials.sh). Declared only: no build of ours uses the generated init yet, because it still lacks
-# the 180 s hold, the watchdog petter, the raw command loop and the banner (research walleye-generated-init-gaps). console is the default acm
+# init of ours already sets (check-init-serials.sh). The images of tools/walleye-debian-root are made with the generated init (hand-over and the released
+# petter, which tools/walleye-debian-root adds to the declaration that init is made from); the other builds keep their own, whose raw command loop and banner the
+# generated init lacks (research walleye-generated-init-gaps). console is the default acm
 # (configfs ACM beside ECM); rndis false: none of our images has the second configuration.
 [boot.gadget]
 serial = "walleye-first-boot"
@@ -265,10 +335,11 @@ wait = 60                          # seconds the shell may take to answer after 
 port = 9001                        # the device's port the receiver listens on (rootfs-recv's MM_PORT)
 receive = "nc -l -p 9001"          # PROPOSED (the modem boot's receiver is build/initramfs-modem/rootfs-recv)
 to = "/tmp/root.tar.gz"            # PROPOSED: the compressed shape of decision 2026-11-28-walleye-modem-push-the-rootfs-compressed; rootfs-recv writes /tmp/modem-mm-rootfs.tar uncompressed today
-wait = 60                          # PROPOSED, assumes the compressed size (not measured; the uncompressed 194 MB push takes about 81 s)
+wait = 180                         # seconds the whole push may take (surya's value; the Debian root is 100 MB compressed; not measured: an uncompressed 194 MB push takes about 81 s)
 path = "/mm"                       # the folder the root is unpacked into (a tmpfs; rootfs-recv's MM_ROOT)
-size_mib = 400                     # rootfs-recv's MM_SIZE
+size_mib = 1024                    # a tmpfs limit, not memory taken (surya's value): walleye's Debian root unpacks to 292 MB, too near rootfs-recv's 400 MiB to leave it room
 command = "/sbin/init"             # PROPOSED for the Alpine image (mm-up starts dbus, udevd and ModemManager under /env/bin instead)
+# The same check reads both roots: under systemd (Debian, item walleye-debian-root-boots-and-reports) the boot log is the service's journal, and it says the failed units and the boot time (systemd-analyze); under OpenRC (Alpine) it says rc-status and the boot log as before.
 # The check reads the root's own health suite (decision 2026-12-02-walleye-root-suite-read-through-osfact-install; research walleye-proven-1-health-shell-is-the-ramdisks-root-never-entered): it starts with `test -e /sbin/init`, then waits up to 40 s per try (osfact ends an ssh try at 60 s: install.rs root_shell(c, 60)) for
 # /var/lib/lpoco-health/latest.jsonl, and osfact retries every second until check_wait (the after-boot service waits 120 s after boot, then runs the suite; sshd answers at about 41 s), prints rc-status of every runlevel, the service's status, its boot log and the report, and ends in the report's existence test,
 # so a root whose suite never reported fails the check, after printing what it can. Whether the suite reports on the phone is NOT KNOWN YET (the keeper's run: root.txt = install.log).
@@ -276,7 +347,7 @@ command = "/sbin/init"             # PROPOSED for the Alpine image (mm-up starts
 # 0 fail` (lab-tools health/src/main.rs `verdict` and the eprintln after it, tag lpoco-health-v0.65.4) - else it says so and ends 1, after the report. HEALTH_SAID names another file to judge:
 # the hour's plan sets it to its own run's output (procedures/steps/src/hour_plan.rs), so the judging is written here once. A failed check is tried again until check_wait (image-install
 # v0.1.0 install.rs `Started::run`: no status says "failed for good"), each try saying the whole again; the run then ends with the last try's words and takes its way back.
-check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep \"^lpoco-health [^ ]*: \" ${HEALTH_SAID:-/var/log/lpoco-health-boot.log} | tail -n 1 | grep -q \"^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail\" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"   # after switch_root the root is /, so /sbin/init, not /mm/sbin/init
+check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; if command -v rc-status >/dev/null; then L=/var/log/lpoco-health-boot.log; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; else L=/run/lpoco-health-boot.log; journalctl -b -o cat -u lpoco-health.service >$L; echo ---failed-units; systemctl --failed --no-legend --plain; echo ---boot-time; systemd-analyze time; echo ---boot-log; cat $L; fi; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep \"^lpoco-health [^ ]*: \" ${HEALTH_SAID:-$L} | tail -n 1 | grep -q \"^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail\" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"   # after switch_root the root is /, so /sbin/init, not /mm/sbin/init
 check_wait = 300                   # sshd answers at about 41 s, the service settles 120 s after boot, then runs the suite: the retries cover that; each try ends by itself before the 60 s cap, with its output
 # The root is entered by switch_root, not a chroot: no binds (osfact refuses them on a switch-root plan; the ramdisk's walleye-handover moves proc, sys and dev
 # into the root, tests/host/osfact-handover.sh). The telnet shell ends at the handover, so the check below and the way back go over ssh ([install.root_connection]); after
@@ -311,6 +382,14 @@ hard_limit = 900
 # proven-5's lease (item walleye-proven-5-charger): the flow's hour (one start of three stays up 60 minutes and its health is read at the end). Its init is the same source with this hard_limit written over the 900
 # (procedures/steps/src/reboot_hold.rs, init_of; the ramdisk holds that text), so this number is the petter's: 4500, surya's lab's for its hour. A plan's declared waits sum within it. Not run on the phone: NOT KNOWN YET.
 [install.lease.proven-5]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 4500
+
+# The Debian image's lease (tools/walleye-debian-root): the released petter's line in [[boot.start]] reads this file, its hard limit is this one, and
+# it enters the pushed root at [install.root] path. 4500 s as proven-5's, for the flow's hour. Not run on the phone: NOT KNOWN YET.
+[install.lease.debian-1]
 path = "/run/walleye/lease"
 reach = 90
 period = 30
@@ -554,6 +633,17 @@ root_sha256 = "46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe"
 unproven_part = "ufs"   # as proven-4: its root is the same composition; what this image itself brings is its petter's hard limit and its root's checks, which no root part names
 self_reboot_window = 180   # the petter line's --window, as proven-4-lease
 boot_wait = 10   # as proven-4
+
+# The Debian image (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports; research walleye-debian-root-built): proven-4's kernel
+# and dtb (as proven-5's; tag /4, UFS ON: started from RAM by an install plan under the go), the ramdisk of lpoco-bringup's generated hand-over init
+# with the released petter (not the hand-written init), and walleye's Debian trixie root. Made by tools/walleye-debian-root, which keeps the set in
+# ~/Projects/walleye-build/debian-root/root/SHA12 and names it; an edit of [device], [boot] or [install] makes another folder, so `path` moves with it.
+# Its plan and dry run lie beside it there. NEVER BOOTED: not known yet.
+[images.debian-1]
+path = "debian-root/root/8248ca994673/boot.img"
+sha256 = "4a7c17828057f049ef407bf1d2ba1719e961771a8de5cdc93998c46d27c0940f"
+root_sha256 = "1118c6b94c33f24ec1c011ec350a65688942aea4bba95974cae69c7dcb25ea7b"
+kernel_tag = "int/walleye/proven/v7.3/4"
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:
@@ -896,6 +986,41 @@ sha256 = "fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba"
 [images.walleye-nfc-up]
 path = "images-nfc/walleye-nfc-up"
 sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
+
+# walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
+# walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
+# here reaches the phone. The kernel, dtb and the display's part of the ramdisk are proven-5's (~/Projects/walleye-build/proven-5/parts).
+[procedures.walleye-debian-root]
+out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
+image = "debian-1"
+parts_dir = "~/Projects/walleye-build/proven-5/parts"
+kernel_sha256 = "90c133237813629498323743de487f1221c60e101908545ab238c76211d2f868"
+dtb_sha256 = "1755e49b413e4adc0a43dd2bce305e36c17c85edb45805ac6cfe4fe8a456bb0b"
+kernel_release = "7.3.0-proven-4"
+proven_ramdisk_sha256 = "25dbab3c15441b58b5c47e121b01ab631a71f382c94f39a33999790320a46094"
+net = 43
+source_date_epoch = 1797552000   # 2026-12-18, the Debian snapshot's day: the layer's packages give the same bytes whenever they are packed
+package_version = "7.3.0+proven4"
+petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.2.0/lpoco-lease-petter-aarch64-unknown-linux-gnu"
+petter_sha256 = "32e863e9abafb535d48037f9867eb3fbf31339a9386001c6d582b203b07fef64"
+# The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init
+# of this manifest, and no other ramdisk holds them: build/build-initramfs.sh). The released petter's line is made of these, the lease of
+# [install.lease.debian-1] and [install.root] path: it holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is
+# disabled there; NOT YET READ ON THE PHONE). display-load is proven-5's ramdisk's own and loads the display's modules 5 s in, as its init does.
+petter_window = 180
+petter_lease_ahead = 120
+watchdog = "/dev/watchdog0"
+watchdog_driver = "qcom_wdt"
+# the release of lpoco layer that packs the device layer's .debs, fetched and checked as the petter is
+layer_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-layer-v0.65.6/lpoco-layer-x86_64-unknown-linux-gnu"
+layer_sha256 = "910b0f9ffe6e14b704f54fb536f5a0f366c2e1c5c31dc960070aff6f95ecb9cf"
+
+# url_NAME: where the file of [package_files.debian.NAME] comes from, the kernel's aside (packed here); a procedure's values are flat
+url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.65.6/lpoco-health_0.65.6_arm64.deb"
+url_lpoco-console-scale = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.65.6/lpoco-console-scale_0.65.6_arm64.deb"
+url_neard = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/n/neard/neard_0.20-3_arm64.deb"
+url_libnl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-3-200_3.12.0-2+b1_arm64.deb"
+url_libnl-genl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-genl-3-200_3.12.0-2+b1_arm64.deb"
 
 # The transport run (procedures/transport-on-the-pixel-2.rs; item walleye-transport-procedure, for the run walleye-transport-real-phone-run; decision 2026-11-26-walleye-android-connection-user-root):
 # on Android, the library's read_slot (it runs adb root itself, lab-tools 0.53.5) over [connections.android], adb's own serial against [fastboot] serial, `adb reboot bootloader` honoured, fastboot's current-slot equal to adb's slot, `fastboot reboot` back to Android on that slot.

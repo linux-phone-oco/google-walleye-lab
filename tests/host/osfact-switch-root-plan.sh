@@ -1,7 +1,7 @@
 #!/bin/sh
 # walleye-osfact-switch-root-plan, run on the lab host: does device.toml, packed by osfact, give the switch_root plan (item walleye-osfact-switch-root-handover)?
 # Passes only when `osfact pack now` packs device.toml, `image-install plan now` takes its [install.root_connection], how = "switch-root" and way_back.root_command, and `image-install run now --dry-run` on the plan
-# prints, from "enter root:" to its end (the way back after the root check included: after = "way-back", declared by device.toml), exactly the lines of the captured dry run research/osfact/2026-12-23-switch-root-plan/dry-run.txt (research switch-root-plan-on-pin; before: research/osfact/2026-12-02-root-health-plan, the background enter; before that research/osfact/2026-12-01-neard-run-plan, the neard check; before that a hand-edited
+# prints, from "enter root:" to its end (the way back after the root check included: after = "way-back", declared by device.toml), exactly the lines of the captured dry run research/osfact/2026-12-24-switch-root-plan-two-bases/dry-run.txt (research switch-root-plan-two-bases: the root check asks either init, the tmpfs 1024 MiB; before: research/osfact/2026-12-02-root-health-plan, the background enter; before that research/osfact/2026-12-01-neard-run-plan, the neard check; before that a hand-edited
 # plan on an earlier osfact; the same lines, the shape osfact reads since switch_root came - both releases in research version-words-moved); and root.tar.gz holds root/.ssh/authorized_keys mode 600 with exactly the profile's key line and no private key.
 # The key file itself (mode 600, outside git) is checked when it exists. Read-only on the lab; writes only under OUT.
 # Prints `pass|fail|skip walleye-osfact-switch-root-plan plan DETAIL`; exit 0 only on pass.
@@ -10,7 +10,7 @@
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 say() { echo "$1 walleye-osfact-switch-root-plan plan $2"; [ "$1" = pass ]; exit $?; }
 [ -x "${OSFACT:-}" ] && [ -x "${IMAGE_INSTALL:-}" ] && [ -d "${BUILT:-}" ] && [ -d "${LAB_TOOLS:-}" ] && [ -n "${OUT:-}" ] && [ -n "${IMAGE:-}" ] || say skip "need OSFACT=binary, IMAGE_INSTALL=binary, BUILT=folder, LAB_TOOLS=folder, OUT=folder and IMAGE=name: not known yet"
-CAP="$HERE/research/osfact/2026-12-24-switch-root-plan/dry-run.txt"
+CAP="$HERE/research/osfact/2026-12-24-switch-root-plan-two-bases/dry-run.txt"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 . "$HERE/tests/host/osfact-pack-env.sh"; osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
 "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --image "$IMAGE" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"

@@ -1,0 +1,12 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/main/osfact/schema/part.schema.json
+# What walleye's Debian root needs beyond the parts its Alpine root shares (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports).
+# ONE part, on purpose: lpoco-health's composed-base check fails a root with two unproven parts (96-composed-base.sh), so what is new on Debian is brought up
+# as one. It takes no `run` until a run on the phone proves it.
+# The packages are files of the lab, named by sha256 (device.toml [package_files.debian]): the kernel package is `lpoco layer pack`'s own; neard is Debian
+# forky's (trixie ships none), with forky's two libnl libraries it asks for (trixie has 3.7, neard wants 3.11), not passed on from here (GPL-2.0-only).
+# The timers are surya's finding (item walleye-debian-root-boots-and-reports): a Debian root changes itself - apt-daily-upgrade started at 361 s on surya -
+# and the trim and scrub timers write to disks. Masked, so no package's preset or upgrade starts them again. It belongs in a part both phones share in the end.
+for = "walleye's Debian root: the kernel as a package, neard from forky, and the timers that change the system or write its disks kept off"
+packages = ["linux-google-walleye", "neard", "libnl-3-200", "libnl-genl-3-200"]
+services = ["neard"]
+services_off = ["apt-daily.timer", "apt-daily-upgrade.timer", "fstrim.timer", "e2scrub_all.timer", "dpkg-db-backup.timer"]

@@ -496,18 +496,30 @@ mod tests {
         }
     }
 
-    /// A lease is declared for exactly the images whose init has the petter line (INITS above), and each agrees
-    /// with its own init's line: an image whose init reads no lease has no table, so its plan carries none
-    /// (decision 2026-12-04-a-boot-lease-is-one-image-s-install-lease-image, docs).
+    /// The image tools/walleye-debian-root makes: its init is generated, no file of the lab, and that tool holds its
+    /// lease to the petter line it writes (the released petter's, asked of its own declaration).
+    fn the_generated_image() -> String {
+        let t: toml::Table = repo("device.toml").parse().expect("device.toml parses");
+        t["procedures"]["walleye-debian-root"]["image"]
+            .as_str()
+            .expect("the image the tool makes")
+            .to_string()
+    }
+
+    /// A lease is declared for exactly the images whose init has the petter line (INITS above, and the generated
+    /// one), and each agrees with its own init's line: an image whose init reads no lease has no table, so its plan
+    /// carries none (decision 2026-12-04-a-boot-lease-is-one-image-s-install-lease-image, docs).
     #[test]
     fn a_lease_is_declared_for_each_image_whose_init_reads_one_and_no_other() {
         let install = install();
+        let generated = the_generated_image();
         let declared: std::collections::BTreeSet<&str> = install
             .get("lease")
             .and_then(|l| l.as_table())
             .expect("[install.lease] is a table of images")
             .keys()
             .map(String::as_str)
+            .filter(|image| *image != generated)
             .collect();
         let mut reading = std::collections::BTreeSet::new();
         for (image, init) in INITS {

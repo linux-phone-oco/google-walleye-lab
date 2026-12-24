@@ -118,6 +118,18 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo run --locked -q -- --device ../../device.toml --outside ../../tests/host/images-outside-test.toml
+  debian-root:
+    name: the Debian root's packing tool (no packing in CI - the kernel's parts and user namespaces are the lab host's)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the declaration's petter line and lease agree, the ramdisk spec, the judge of the chroot on captured output; fmt, clippy, shellcheck of its two chroot scripts
+        run: |
+          cd tools/walleye-debian-root
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          shellcheck -s sh src/enter.sh src/in-root.sh
   enter-qemu:
     name: the enter of a root on a partition is judged from what a QEMU run left
     runs-on: ubuntu-latest
