@@ -13,7 +13,7 @@ use std::path::PathBuf;
 use toml::Table;
 use walleye_proven_image::{
     apk_version, composition_is, image, part_topics_fit, proven_list, proven_parts, release_in,
-    ufs, Entry,
+    ufs, Entry, TAG_STEM,
 };
 
 fn lab(path: &str) -> String {
@@ -52,13 +52,16 @@ fn an_image_whose_layer_tag_is_another_is_refused() {
         "tag = \"int/walleye/proven/v7.3/3\"",
         1,
     );
-    let e = image(&table(&moved), &told(), "proven-4").unwrap_err();
-    assert!(
-        e.contains("[layer.kernel] tag is int/walleye/proven/v7.3/3"),
-        "{e}"
-    );
-    // and proven-3, no longer the layer's tag, is refused the same way on the manifest as it stands
-    assert!(image(&table(&lab("device.toml")), &told(), "proven-3").is_err());
+    // /3 is an earlier image's tag: the newest image's root would be packed naming it
+    for name in ["proven-4", "proven-5"] {
+        let e = image(&table(&moved), &told(), name).unwrap_err();
+        assert!(
+            e.contains("[layer.kernel] tag is int/walleye/proven/v7.3/3"),
+            "{name}: {e}"
+        );
+    }
+    // an older image, its layer's tag moved on to a later image's: it stands built, and is read on its own tag
+    assert!(image(&table(&lab("device.toml")), &told(), "proven-3").is_ok());
 }
 
 /// Keeper run 35's research row (step 1 of the UFS stage: the composed base with UFS read from RAM).
@@ -71,10 +74,22 @@ const RUN_35: &str = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base";
 #[test]
 fn the_list_has_ten_proven_topics_and_the_ufs_topics_known_good_by_run_35() {
     let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
-    assert_eq!(list.len(), 10);
-    assert!(list.iter().all(|e| matches!(e, Entry::Proven { .. })));
+    // the ten proven, and after them proven-6's two modem topics, trying until a run proves them
+    assert_eq!(list.len(), 12);
+    assert!(list[..10].iter().all(|e| matches!(e, Entry::Proven { .. })));
     assert_eq!(
-        list[8..],
+        list[10..],
+        [
+            Entry::Trying {
+                branch: "topic/walleye-modem".into()
+            },
+            Entry::Trying {
+                branch: "topic/htc-radio-smem".into()
+            }
+        ]
+    );
+    assert_eq!(
+        list[8..10],
         [
             Entry::Proven {
                 branch: "topic/ufs-match-android".into(),
@@ -154,8 +169,10 @@ fn a_part_without_topics_a_topic_off_the_list_and_topics_without_a_part_are_refu
     assert!(part_topics_fit(&i, &list)
         .unwrap_err()
         .contains("names topics but no unproven_part"));
-    // an image with no row at all brings nothing up: it fits a list with nothing trying, and no other
-    let i = image(&manifest, &Table::new(), "proven-4").unwrap();
+    // an image with no row at all brings nothing up: it fits a list with nothing trying but a later image's
+    let mut only_later = told();
+    only_later.retain(|name, _| name == "proven-6");
+    let i = image(&manifest, &only_later, "proven-4").unwrap();
     assert!(part_topics_fit(&i, &list).is_ok());
     assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-ufs"))
         .unwrap_err()
@@ -526,5 +543,131 @@ fn a_root_packed_before_the_check_changed_is_held_to_its_copy_and_the_part_carri
     assert_eq!(
         content.strip_prefix('\n').unwrap_or(content),
         lab(ufs::CHECK_IN_LAB)
+    );
+}
+
+/// proven-6's root is packed from parts/modem.toml: its check is walleye's own, byte for byte, and its rmtfs
+/// is told never to write the phone (the modem's storage partitions are Android's too).
+#[test]
+fn the_modem_part_carries_the_labs_check_and_lets_rmtfs_write_nothing() {
+    let part = table(&lab("parts/modem.toml"));
+    let file = |path: &str| {
+        let files = part["file"].as_array().unwrap();
+        let found = files.iter().find(|f| f["path"].as_str() == Some(path));
+        let content = found.unwrap_or_else(|| panic!("no {path}"))["content"]
+            .as_str()
+            .unwrap();
+        content.strip_prefix('\n').unwrap_or(content).to_string()
+    };
+    assert_eq!(
+        file("usr/lib/lpoco-health/device/base/modem-up.sh"),
+        lab("tests/health/base/modem-up.sh")
+    );
+    let conf: Vec<String> = file("etc/conf.d/rmtfs")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(str::to_string)
+        .collect();
+    assert_eq!(conf, ["rmtfs_avoid_writing=\"true\""]);
+}
+
+/// The lab's manifest with `name` declared on `tag` (a copy of proven-5's row, its tag written over), and the
+/// layer's tag the one given: what the manifest would say the day an image of a new kernel is declared.
+fn declaring(name: &str, tag: u32, layer: u32) -> Table {
+    let mut manifest = table(&lab("device.toml"));
+    let images = manifest["images"].as_table_mut().unwrap();
+    let mut row = images["proven-5"].clone();
+    row.as_table_mut()
+        .unwrap()
+        .insert("kernel_tag".into(), format!("{TAG_STEM}{tag}").into());
+    images.insert(name.into(), row);
+    manifest["layer"]["kernel"]
+        .as_table_mut()
+        .unwrap()
+        .insert("tag".into(), format!("{TAG_STEM}{layer}").into());
+    manifest
+}
+
+/// An image past its tag's number that changes the kernel stands on the NEXT tag: proven-4, -4-lease and -5 are
+/// on /4, so proven-6 with another kernel is on /5 (item walleye-proven-5-follow-ups, point 6; decision
+/// 2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s: a tag's number counts kernels).
+#[test]
+fn an_image_ahead_of_a_new_tag_stands_on_the_next_one_after_the_earlier_images() {
+    for name in ["proven-6", "proven-6-lease"] {
+        let i = image(&declaring(name, 5, 5), &told(), name).unwrap();
+        assert_eq!((i.tag_number, i.keeps_kernel_of), (5, None), "{name}");
+    }
+}
+
+#[test]
+fn a_tag_that_is_not_the_next_one_is_refused_for_an_image_ahead_of_it() {
+    // an earlier image's own tag with no keeps_kernel_of (a kernel change would be hidden), an older tag, a tag
+    // that skips one - its own number's too - and a variant of proven-5, which keeps /4, on another kernel
+    for (name, tag) in [
+        ("proven-6", 4),
+        ("proven-6", 3),
+        ("proven-6", 6),
+        ("proven-8", 6),
+        ("proven-5-x", 5),
+    ] {
+        let e = image(&declaring(name, tag, tag), &told(), name).unwrap_err();
+        assert!(e.contains("the next tag"), "{name} on /{tag}: {e}");
+    }
+    // and with no earlier proven image at all there is nothing to be next after
+    let mut alone = declaring("proven-6", 5, 5);
+    let images = alone["images"].as_table_mut().unwrap();
+    let names: Vec<String> = images
+        .keys()
+        .filter(|k| k.starts_with("proven-") && k.as_str() != "proven-6")
+        .cloned()
+        .collect();
+    for name in names {
+        images.remove(&name);
+    }
+    assert!(image(&alone, &told(), "proven-6").is_err());
+}
+
+/// The layer's tag is the newest image's: once proven-6 is declared on /5, an image of an earlier number keeps
+/// being read on its own tag, and the newest is still held to the layer's.
+#[test]
+fn only_the_newest_image_is_held_to_the_layers_tag() {
+    let manifest = declaring("proven-6", 5, 5);
+    assert_eq!(image(&manifest, &told(), "proven-5").unwrap().tag_number, 4);
+    let stale = declaring("proven-6", 5, 4);
+    let e = image(&stale, &told(), "proven-6").unwrap_err();
+    assert!(
+        e.contains("[layer.kernel] tag is int/walleye/proven/v7.3/4"),
+        "{e}"
+    );
+}
+
+/// The modem topics stand in [lists.proven] as trying for proven-6, whose row names them: they are not strays of
+/// an earlier image, whose tag does not hold them.
+#[test]
+fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_own() {
+    let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
+    let manifest = table(&lab("device.toml"));
+    for name in ["proven-4", "proven-5"] {
+        let i = image(&manifest, &told(), name).unwrap();
+        assert_eq!(
+            i.later_topics,
+            ["topic/walleye-modem", "topic/htc-radio-smem"],
+            "{name}"
+        );
+        part_topics_fit(&i, &list).unwrap();
+    }
+    let six = image(&declaring("proven-6", 5, 5), &told(), "proven-6").unwrap();
+    assert_eq!(six.unproven_part.as_deref(), Some("modem"));
+    assert!(six.later_topics.is_empty());
+    let said = part_topics_fit(&six, &list).unwrap();
+    assert!(said.contains("topic/htc-radio-smem (trying)"), "{said}");
+    // with no later row that names them, the same two are strays
+    let mut untold = told();
+    untold.remove("proven-6");
+    let five = image(&manifest, &untold, "proven-5").unwrap();
+    let e = part_topics_fit(&five, &list).unwrap_err();
+    assert!(
+        e.contains("topic/walleye-modem, topic/htc-radio-smem"),
+        "{e}"
     );
 }

@@ -300,7 +300,12 @@ fn kernel_is_kept(build: &Path, kept_build: &Path, kept: &Kept) -> Result<String
 pub fn tag_holds_every_topic(lab: &Lab) -> Found {
     let image = need!(lab.tagged());
     let list = need!(lab.list());
-    for entry in list {
+    // a later image's topic is not in this image's tag
+    let held: Vec<&Entry> = list
+        .iter()
+        .filter(|e| !image.later_topics.iter().any(|t| t == e.branch()))
+        .collect();
+    for entry in &held {
         let (branch, commit) = match entry {
             Entry::Proven { branch, commit, .. } => (branch, commit),
             Entry::Trying { branch } => (branch, branch),
@@ -318,14 +323,23 @@ pub fn tag_holds_every_topic(lab: &Lab) -> Found {
             ));
         }
     }
-    let proven = list
+    let proven = held
         .iter()
         .filter(|e| matches!(e, Entry::Proven { .. }))
         .count();
+    let not_asked: Vec<&str> = list
+        .iter()
+        .map(Entry::branch)
+        .filter(|b| image.later_topics.iter().any(|t| t == b))
+        .collect();
+    let later = match not_asked.as_slice() {
+        [] => String::new(),
+        topics => format!("; not asked of it, a later image's: {}", topics.join(", ")),
+    };
     Found::Ok(format!(
-        "{} entries: {proven} proven commits and {} trying topics' tips, each in {}",
-        list.len(),
-        list.len() - proven,
+        "{} entries: {proven} proven commits and {} trying topics' tips, each in {}{later}",
+        held.len(),
+        held.len() - proven,
         image.kernel_tag
     ))
 }

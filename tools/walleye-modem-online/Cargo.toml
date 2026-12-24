@@ -1,0 +1,24 @@
+[package]
+name = "walleye-modem-online"
+version = "0.1.0"
+edition = "2021"
+description = "Set the Pixel 2's modem low-power, then online, once at boot (ModemManager never enables a modem with no SIM), and say what qmicli answered"
+license = "0BSD"
+publish = false
+
+[lib]
+name = "walleye_modem_online"
+
+[[bin]]
+name = "walleye-modem-online"
+path = "src/main.rs"
+
+[dependencies]
+# the command line is declared once (argenv), not parsed by hand
+argenv-resolve = "0.4"
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true

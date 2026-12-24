@@ -1,0 +1,15 @@
+#!/sbin/openrc-run
+# walleye's modem set low-power, then online, once at boot (tools/walleye-modem-online): after rmtfs, which starts the modem, and before the health suite, so its report reads a modem that is up.
+description="set the Pixel 2's modem online"
+
+depend() {
+	need rmtfs
+	after modemmanager
+	before lpoco-health
+}
+
+start() {
+	ebegin "Setting the modem online"
+	/usr/bin/walleye-modem-online online
+	eend $?
+}

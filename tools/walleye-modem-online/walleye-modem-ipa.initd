@@ -1,0 +1,15 @@
+#!/sbin/openrc-run
+# walleye's modem net port bound to its driver (tools/walleye-modem-online bind-ipa): the ramdisk loaded ipa.ko before the root had the phone's firmware, so its first probe failed; after the firmware
+# links (google-walleye-firmware, lpoco layer's) and before rmtfs starts the modem.
+description="bind the Pixel 2's modem net port"
+
+depend() {
+	need google-walleye-firmware
+	before rmtfs
+}
+
+start() {
+	ebegin "Binding the modem's net port"
+	/usr/bin/walleye-modem-online bind-ipa
+	eend $?
+}

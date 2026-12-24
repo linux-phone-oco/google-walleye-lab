@@ -1,0 +1,3 @@
+# the same run: the mode read after the set to online (set-mode.txt)
+[qrtr://0] Operating mode retrieved:
+        Mode: 'online'

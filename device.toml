@@ -144,8 +144,31 @@ method = "android-bootimg"         # an Android boot.img rewritten per kernel, t
 
 [layer.firmware]
 # The Pixel 2's own firmware is read from its vendor partitions (modem, adsp, slpi, venus, wifi), never packaged and
-# never put in a repository: they are named here as sources only. Nothing reads them yet (walleye-wifi-wcn3990 will).
+# never put in a repository: they are named here as sources only. The modem's is below (item walleye-proven-6-modem): lpoco layer packs google-walleye-firmware of it, a service that mounts
+# the partitions read-only and links the files; no root carries that package yet (lab-tools item lab-built-programs-into-an-alpine-root). The rest is not named yet (walleye-wifi-wcn3990 will).
 method = "extract-from-partitions"
+compatible = "google,walleye"   # the board file's compatible (topic/walleye-board)
+
+# The modem's: the 37 files of the firmware tar keeper runs 42-46 pushed (images-modem/modem-firmware.tar, build/build-modem-ramdisk.sh: modem_b's /image and the pull of /vendor/firmware), under the folder the
+# board file's firmware-name says. Slot b's partitions: Android's slot, which nothing of ours writes (modem.b15 and b19 are not in the partition). vendor is ext4 and is mounted `ro` without `noload`: its journal
+# is replayed only if it is dirty, which a partition Android never mounts for writing is not - not measured.
+[[layer.firmware.source]]
+partition = "modem_b"
+origin = "image"
+destination = "qcom/msm8998/google/walleye"
+files = [
+  { name = "mba.mbn" }, { name = "qdsp6m.qdb" }, { name = "modemr.jsn" }, { name = "modem.mdt" },
+  { name = "modem.b00" }, { name = "modem.b01" }, { name = "modem.b02" }, { name = "modem.b03" }, { name = "modem.b04" }, { name = "modem.b05" }, { name = "modem.b06" }, { name = "modem.b07" },
+  { name = "modem.b08" }, { name = "modem.b09" }, { name = "modem.b10" }, { name = "modem.b11" }, { name = "modem.b12" }, { name = "modem.b13" }, { name = "modem.b14" }, { name = "modem.b16" },
+  { name = "modem.b17" }, { name = "modem.b18" }, { name = "modem.b20" }, { name = "modem.b21" }, { name = "modem.b22" }, { name = "modem.b23" }, { name = "modem.b24" }, { name = "modem.b25" },
+  { name = "modem.b26" }, { name = "modem.b27" },
+]
+
+[[layer.firmware.source]]
+partition = "vendor_b"
+origin = "firmware"
+destination = "qcom/msm8998/google/walleye"
+files = [{ name = "ipa_fws.mdt" }, { name = "ipa_fws.b00" }, { name = "ipa_fws.b01" }, { name = "ipa_fws.b02" }, { name = "ipa_fws.b03" }, { name = "ipa_fws.b04" }, { name = "wlanmdsp.mbn" }]
 
 # No UCM files and no udev files yet: walleye has no sound card and no udev userland of ours. Not invented.
 

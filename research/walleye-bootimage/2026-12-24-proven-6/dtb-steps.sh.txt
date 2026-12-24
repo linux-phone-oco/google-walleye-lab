@@ -1,0 +1,44 @@
+#!/bin/sh
+# proven-6's dtb (2026-12-24, item walleye-proven-6-modem): proven-4's steps (research/walleye-bootimage/2026-12-03-proven-4/dtb-steps.sh.txt), unchanged, on the tag int/walleye/proven/v7.3/5, whose board file adds
+# the modem: stub nodes generated from the wrapper's dtb for the phone's dtbo entry 3, clock_gcc pointed at the real gcc, the QUP controller renamed, the DSI symbol stub laid. The wrapper texts are proven/1's own
+# files. Then the control: the dtb proven-5 carries (proven-4's, 1755e49b) and this one decompiled and compared, so that what differs between them is written down (OUT/dtb.diff).
+# Run as `AGENT_BUILD=DIR sh dtb-steps.sh.txt OUT` after build-kernel.sh.txt; OUT a new folder.
+set -eu
+OUT=${1:?usage: dtb-steps.sh.txt OUT}
+D=$(cd "$(dirname "$0")" && pwd)
+LAB=$(cd "$D/../../.." && pwd)                         # the lab's worktree
+P1=$LAB/research/walleye-bootimage/2026-12-02-proven-1
+W=$HOME/.local/share/agent-worktrees/linux/rhizoid/int-walleye-proven-v7.3-5
+O=${AGENT_BUILD:?}/p6d
+DTBO=$HOME/Projects/walleye-build/control/dtbo.img
+BEFORE=$HOME/Projects/walleye-build/proven-5/parts/qcom/msm8998-google-walleye.dtb
+QCOM=$W/arch/arm64/boot/dts/qcom
+LAID="msm8998-google-walleye-composed-base.dts msm8998-google-walleye-composed.dts msm8998-google-walleye-composed-stubs.dtsi"
+[ ! -e "$OUT" ] || { echo "OUT $OUT exists: a kept folder is never written again" >&2; exit 1; }
+export LOCALVERSION=
+rm -rf "$O"; mkdir -p "$O/obj" "$OUT"
+[ -z "$(git -C "$W" status --porcelain)" ] || { echo "$W is not clean" >&2; exit 1; }
+# the wrapper is laid into the tag's tree for make and taken out again, whatever ends the script
+trap 'for f in $LAID; do rm -f "$QCOM/$f"; done' EXIT
+k() { nice -n 19 ionice -c3 make -C "$W" O="$O/obj" ARCH=arm64 LLVM=1 DTC_FLAGS=-@ "$@"; }
+k defconfig >/dev/null
+e=$(xxd -s $((32+32*3)) -l 8 -p "$DTBO")
+size=$((0x$(echo "$e" | cut -c1-8)))
+off=$((0x$(echo "$e" | cut -c9-16)))
+dd if="$DTBO" of="$O/ov3.dtb" bs=1 skip="$off" count="$size" 2>/dev/null
+cp "$P1/msm8998-google-walleye-composed-base.dts" "$P1/msm8998-google-walleye-composed.dts" "$QCOM/"
+k -j4 qcom/msm8998-google-walleye-composed-base.dtb
+made=$O/obj/arch/arm64/boot/dts/qcom
+sh "$LAB/build/gen-overlay-stubs.sh" "$O/ov3.dtb" "$made/msm8998-google-walleye-composed-base.dtb" "$D/msm8998-google-walleye-composed-stubs.dtsi"
+cp "$D/msm8998-google-walleye-composed-stubs.dtsi" "$QCOM/"
+k -j4 qcom/msm8998-google-walleye-composed.dtb
+cp "$made/msm8998-google-walleye-composed.dtb" "$O/step3.dtb"
+fdtput -t s "$O/step3.dtb" /__symbols__ clock_gcc /soc@0/clock-controller@100000
+cargo run --locked -q -j4 --manifest-path "$LAB/tools/walleye-dtb-rename/Cargo.toml" -- --base "$O/step3.dtb" --path /soc@0/i2c@c179000 --name qup@c179000 --out "$O/step4.dtb"
+cargo run --locked -q -j4 --manifest-path "$LAB/tools/walleye-dtb-crossover/Cargo.toml" -- --base "$O/step4.dtb" --group "$LAB/build/dtb-crossover/s1-dsi-symbol-stub.dtsi" --out "$OUT/msm8998-google-walleye.dtb"
+dtc=$O/obj/scripts/dtc/dtc
+"$dtc" -q -s -I dtb -O dts "$BEFORE" > "$O/before.dts"
+"$dtc" -q -s -I dtb -O dts "$OUT/msm8998-google-walleye.dtb" > "$O/after.dts"
+diff -u --label proven-5 --label proven-6 "$O/before.dts" "$O/after.dts" > "$OUT/dtb.diff" || true
+rm -rf "$O"
+echo DTB-DONE; sha256sum "$BEFORE" "$OUT/msm8998-google-walleye.dtb"
