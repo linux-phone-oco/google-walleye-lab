@@ -1,0 +1,22 @@
+# go 2's files, read before each boot (sha256sum -c): start 2, start 3, the hour
+pack/boot.img: OK
+pack/rootfs.img: OK
+pack/root.tar.gz: OK
+pack/install.toml: OK
+pack/install-hour.toml: OK
+pack/boot.img: OK
+pack/rootfs.img: OK
+pack/root.tar.gz: OK
+pack/install.toml: OK
+pack/install-hour.toml: OK
+pack/boot.img: OK
+pack/rootfs.img: OK
+pack/root.tar.gz: OK
+pack/install.toml: OK
+pack/install-hour.toml: OK
+
+761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b  pack/boot.img
+46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe  pack/rootfs.img
+37a658640e135c38b30757fc76bfed4a193320b74492c04b93f8395e2b7581c4  pack/root.tar.gz
+09e5789040ee02058b22f7c7286dbbf4e3723adb1818874d72e4f13b06f7ce14  pack/install.toml
+5b8c35bf638cd1e7afb3668e081a5ab925dc9328803f894024dc55dba256e429  pack/install-hour.toml
