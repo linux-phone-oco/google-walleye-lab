@@ -342,6 +342,16 @@ fn step_1s_plan_boots_from_memory_and_names_no_write() {
     assert!(said.contains("boot-from-ram, push, enter"), "{said}");
 }
 
+/// The next image's plan is made from device.toml's own lines, so they are held to the same allow-list now.
+#[test]
+fn the_declared_receive_and_check_would_pass_in_a_plan_from_memory() {
+    let root = &table(&lab("device.toml"))["install"]["root"];
+    for key in ["receive", "check"] {
+        let line = root[key].as_str().expect("a line");
+        assert_eq!(ufs::command_writes(line), None, "{key}");
+    }
+}
+
 #[test]
 fn a_plan_that_flashes_or_whose_check_writes_a_disk_is_refused() {
     let real = lab(&format!("{P4}/install-step-1.toml"));

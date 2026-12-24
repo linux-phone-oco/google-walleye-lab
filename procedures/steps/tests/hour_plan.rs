@@ -146,7 +146,8 @@ impl Root {
             ("/sbin/init", self.at("init")),
             ("/var/lib/lpoco-health", self.at("reports")),
             ("/var/log/lpoco-health-boot.log", self.at("boot.log")),
-            ("/run/lpoco-health-boot.log", self.at("journal.log")),
+            ("/tmp/lpoco-health-boot.log", self.at("journal.log")),
+            ("/tmp/walleye-petter-said", self.at("petter-said")),
             ("/sbin:/usr/sbin:", String::new()),
             // the check's sleeps are cut short: what it waits for is judged, not the seconds (by path: busybox's
             // shell has a sleep of its own, so a stand-in program would not be asked)
@@ -251,6 +252,28 @@ fn under_systemd_the_packs_check_judges_the_verdict_of_the_journal() {
             assert!(t.said.contains(words), "not said: {words}\n{}", t.said);
         }
     }
+}
+
+/// A try the phone dies in, or one past image-install's 60 s, leaves nothing in install.log. So the first try of a
+/// root with no report yet says the petter's lines and ends at once, and only the later tries wait. The line is the
+/// petter's own format (lab-tools lease-petter/src/klog.rs).
+#[test]
+fn the_first_try_with_no_report_yet_says_the_petters_lines_and_ends_at_once() {
+    let manifest: toml::Table = repo("device.toml").parse().unwrap();
+    let check = manifest["install"]["root"]["check"].as_str().unwrap();
+    let guarded = "lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog";
+    let root = Root::new("petter", 90, "exit 0");
+    fs::remove_file(root.dir.join("reports/latest.jsonl")).unwrap();
+    root.program("dmesg", &format!("echo '{guarded}'; echo 'another line'"));
+    let first = root.try_boot(check);
+    assert!(!first.ok, "{}", first.said);
+    assert!(first.said.contains(guarded), "{}", first.said);
+    assert!(!first.said.contains("another line"), "{}", first.said);
+    assert!(!first.said.contains("---waited"), "{}", first.said);
+    let second = root.try_boot(check);
+    assert!(!second.ok, "{}", second.said);
+    assert!(second.said.contains(guarded), "{}", second.said);
+    assert!(second.said.contains("---waited 40 s"), "{}", second.said);
 }
 
 #[test]
