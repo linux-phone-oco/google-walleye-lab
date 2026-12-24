@@ -26,6 +26,6 @@ steps_plan = "research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml"
 steps_hard_limit = 4500   # the one value of the reviewed plan that differs for it, reviewed here: device.toml [install.lease.proven-5], the petter's limit of its /init
 steps_dry_run_of = "proven-4-lease"   # no dry run is kept for it: its plan differs from that image's only in the limit and the images, and the reviewed dry run takes both from the plan
 
-[proven-6]
-# the part, modem (parts/modem.toml, named to the pack with --with), is said as [images.proven-6] unproven_part once that image is declared
-topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # the part's kernel topics, trying in [lists.proven]: proven-6's kernel is the next tag, /5 (item walleye-proven-6-modem). No [images.proven-6] yet: its root waits on lab-tools item lab-built-programs-into-an-alpine-root, so no plan is named either
+[proven-8]
+# the part, modem (parts/modem.toml, named to the pack with --with), is said as [images.proven-8] unproven_part once that image is declared
+topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # the part's kernel topics, trying in [lists.proven]: proven-8's kernel is the next tag, /5 (item walleye-proven-6-modem). proven/6 is the Debian root and proven/7 the cable-lease cure on it (walleye coordinator and the Top, 2026-12-24), and the modem comes on those; no [images.proven-8] yet, so no plan is named either
