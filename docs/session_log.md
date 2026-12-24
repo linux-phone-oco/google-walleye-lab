@@ -16238,3 +16238,24 @@ Rejected
 
 About
 : walleye-bootimage
+
+---
+
+
+<a id="2026-12-24-0235-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-24
+
+Done
+: walleye-keeper run 56, item walleye-proven-5-charger under go 1, used by run 56 (ended 2026-12-24T02:23:11+01:00): research walleye-proven-5-run-56. One of the four RAM runs made, through image-install 0.1.0, nothing flashed: rc 0, healthy, 22 pass, 9 in known gaps, 11 not measured, 0 fail - on a proven-5 pack that another session rebuilt at 02:17, between the keeper's dry run and the boot (root 46e7aabf, not fa0bd96f; boot.img 761d428c unchanged). The keeper stopped the series there; the go is ended in the item's note. Phone now: Android slot b, stock kept, adb device, boot completed, 4382 mV, idle-android pass; surya's way-back archive sum equal before and after (f1a46ab7...d98d). Slot flags by getvar equal before the boot and after the way back: current b, b bootable and successful, retry 0, a unbootable. Surya's lease read free before each fastboot step. Suite not read: no login. Lease released; nothing of the keeper's left running.
+
+Considered
+: next: the coordinator decides which root proven-5 is and opens a new go naming the pack's sums; the keeper then compares the plan's and images' sha256 with the go's right before each boot, after any wait. walleye-display-at-boot and walleye-display-backlight-sysfs-write are listed ready first but have no outcomes written and no one command: not run.
+
+Rejected
+: going on with runs 2 to 4 on the rebuilt pack: the go names root fa0bd96f and plans 5b8d9b9c and cda7b9df, and says an outcome none names stops the keeper
+
+About
+: walleye-bootimage

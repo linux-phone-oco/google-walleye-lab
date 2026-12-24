@@ -1,0 +1,1 @@
+pass walleye-battery-ok host 4373 mV from android (minimum 3700)

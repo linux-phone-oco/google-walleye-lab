@@ -1,0 +1,35 @@
+761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b  pack/boot.img
+37a658640e135c38b30757fc76bfed4a193320b74492c04b93f8395e2b7581c4  pack/root.tar.gz
+46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe  pack/rootfs.img
+09e5789040ee02058b22f7c7286dbbf4e3723adb1818874d72e4f13b06f7ce14  pack/install.toml
+5b8c35bf638cd1e7afb3668e081a5ab925dc9328803f894024dc55dba256e429  pack/install-hour.toml
+c8a7e38cec32bb25ce93947f1d291cb34e20c7d2efcbb230df514516d978ea89  pack/packages
+344851db2c488fb01859c0723e6b5d4cbd760d562afd8806a73cb1fca9d181d4  pack/distribution.toml
+bac04e287e7b784721d128401348fcc8a5845031779c7e16b0150a43f32da4c7  pack/image-set.json
+
+f240b7a72a5f2640b525dd08b966f40db8e03b2145bf802c0274f1d43ebc9400  kernel.config
+56e27523b559286d6a35d4d88fd68a93936d6fdc5595c2f0c393bdff0da8b4dc  System.map
+90c133237813629498323743de487f1221c60e101908545ab238c76211d2f868  parts/kernel
+25dbab3c15441b58b5c47e121b01ab631a71f382c94f39a33999790320a46094  parts/ramdisk
+1755e49b413e4adc0a43dd2bce305e36c17c85edb45805ac6cfe4fe8a456bb0b  parts/qcom/msm8998-google-walleye.dtb
+761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b  pack/boot.img
+46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe  pack/rootfs.img
+37a658640e135c38b30757fc76bfed4a193320b74492c04b93f8395e2b7581c4  pack/root.tar.gz
+c8a7e38cec32bb25ce93947f1d291cb34e20c7d2efcbb230df514516d978ea89  pack/packages
+
+total 81108
+drwxr-xr-x 1 mll mll       334 2026-12-24 02:20:07.604586643 +0100 .
+drwxr-xr-x 1 mll mll       128 2026-12-24 02:17:23.376767616 +0100 ..
+-rw-r--r-- 1 mll mll  33554432 2026-12-24 02:17:16.004033334 +0100 boot.img
+-rw-r--r-- 1 mll mll     18533 2026-12-24 02:17:07.671784434 +0100 distribution.toml
+-rw-r--r-- 1 mll mll       912 2026-12-24 02:17:23.328767667 +0100 image-set.json
+-rw-r--r-- 1 mll mll      3213 2026-12-24 02:18:12.430714494 +0100 install-hour.toml
+-rw-r--r-- 1 mll mll     30623 2026-12-24 02:23:11.580375130 +0100 install.log
+-rw-r--r-- 1 mll mll      1201 2026-12-24 02:17:38.226751627 +0100 install-steps-left-to-itself.toml
+-rw-r--r-- 1 mll mll      2270 2026-12-24 02:17:38.226751627 +0100 install-steps.toml
+-rw-r--r-- 1 mll mll      2227 2026-12-24 02:17:38.225751628 +0100 install.toml
+drwxr-xr-x 1 mll mll      3778 2026-12-24 02:17:23.321967681 +0100 kept
+-rw-r--r-- 1 mll mll      2234 2026-12-24 02:17:14.015777652 +0100 packages
+-rw-r--r-- 1 mll mll 536870912 2026-12-24 02:17:14.014777653 +0100 rootfs.img
+-rw-r--r-- 1 mll mll  14163680 2026-12-24 02:17:19.563771708 +0100 root.tar.gz
+drwxr-xr-x 1 mll mll       236 2026-12-24 02:17:23.272767727 +0100 work
