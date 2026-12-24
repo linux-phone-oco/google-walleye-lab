@@ -1,0 +1,11 @@
+# go 1's files, read right before the boot (sha256sum -c)
+8710176f88a5/install.toml: OK
+8710176f88a5/boot.img: OK
+8710176f88a5/rootfs.img: OK
+8710176f88a5/root.tar.gz: OK
+
+774dec8042ff2e4d23340a3961bf6750bacf84a309c32ba898a38a3a758c2cd9  8710176f88a5/install.toml
+4a7c17828057f049ef407bf1d2ba1719e961771a8de5cdc93998c46d27c0940f  8710176f88a5/boot.img
+1118c6b94c33f24ec1c011ec350a65688942aea4bba95974cae69c7dcb25ea7b  8710176f88a5/rootfs.img
+dbf28289aded65abbac279de8229d1375f77e3eb0f471e7de83d9f08ed4e3211  8710176f88a5/root.tar.gz
+# the dry run of install.toml equals the pack's dry-run.txt and research walleye-debian-watchdog-line's (cmp)

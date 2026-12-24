@@ -1,0 +1,57 @@
+== debian-1 start: 2026-12-24T13:14:32+01:00 to 2026-12-24T13:17:20+01:00  rc 0
+pass walleye-battery-ok host 4370 mV from android (minimum 3700)
+surya: free
+surya at boot: free
+kept by walleye-keeper, renewed 1 min ago
+image-install's process: Cpus_allowed_list: 0-11
+the lease /run/walleye/lease was written 4 times, 1 writes failed (the last one was written); it is no longer renewed: the device falls back by itself within 90 s
+[   23.5 s] < 0
+[   94.3 s] < ---petter
+[   94.3 s] < [    1.993058] walleye-init: starting /bin/lpoco-lease-petter
+[   94.3 s] < [    2.000224] lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device 17817000.watchdog, identity not known - opening it
+[   94.3 s] < [    2.000338] lpoco-lease-petter: holding the watchdog /dev/watchdog0
+[   94.3 s] < [    2.000377] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[   94.3 s] < [    6.001013] lpoco-lease-petter: lease taken at 5 s: held until 94 s
+[   94.3 s] < [   20.003128] lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while it is there
+[   94.3 s] < [   62.010251] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[   94.3 s] < ---no report yet, ending this try so that the lines are in the log
+[  136.3 s] < ---waited 40 s
+[  136.3 s] < ---failed-units
+[  136.3 s] < ---boot-time
+[  136.3 s] < Startup finished in 54.589s (kernel) + 24.439s (userspace) = 1min 19.029s
+[  136.3 s] < graphical.target reached after 24.437s in userspace.
+[  136.3 s] < ---boot-log
+[  136.3 s] < ---latest
+[  136.3 s] < ---the verdict is not healthy with 0 fail
+[  136.3 s] < cat: /var/lib/lpoco-health/latest.jsonl: No such file or directory
+[  147.0 s] < [  122.024973] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  147.0 s] < ---waited 9 s
+[  147.0 s] < ---failed-units
+[  147.0 s] < ---boot-time
+[  147.0 s] < Startup finished in 54.589s (kernel) + 24.439s (userspace) = 1min 19.029s
+[  147.0 s] < graphical.target reached after 24.437s in userspace.
+[  147.0 s] < ---boot-log
+[   63.9 s] > switch_root /mm /sbin/init
+[   64.9 s] < switch_root /mm /sbin/init
+[   64.9 s] < switch_root: handing over to /mm /sbin/init
+[   78.8 s] second: < (up to 10 s) ssh status 255
+[   94.3 s] < (up to 60 s) ssh status 1
+[  109.2 s] second: < (up to 10 s) ssh status 0
+[  136.3 s] < (up to 60 s) ssh status 1
+[  139.2 s] second: < (up to 10 s) ssh status 0
+[  147.0 s] < (up to 60 s) ssh status 0
+[  152.3 s] < (up to 10 s) ssh status 255
+[  152.3 s] > way back
+[  152.3 s] < way back sent
+[  152.3 s] > back on: adb -s {serial} get-state (up to 240 s)
+[  168.0 s] < back on answered
+# the last report's outcomes (latest.jsonl, 43 lines)
+      9 "outcome":"fail"
+     23 "outcome":"pass"
+     11 "outcome":"skip"
+# the verdict, from the third try's boot log (journalctl -u lpoco-health.service)
+[  147.0 s] < Starting lpoco-health.service - The phone's health, measured on the phone (lpoco)...
+[  147.0 s] < lpoco-health 20260413-193912: healthy: 23 pass, 9 in known gaps, 11 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-modem, no-network]
+[  147.0 s] < lpoco-health.service: Deactivated successfully.
+[  147.0 s] < Finished lpoco-health.service - The phone's health, measured on the phone (lpoco).
+[  147.0 s] < lpoco-health.service: Consumed 4.100s CPU time, 4.5M memory peak.

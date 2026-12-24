@@ -1,0 +1,19 @@
+# slot flags in fastboot (lpoco lab fastboot state, the slot lines): before the boot, after the way back
+== before-fastboot.txt
+  slot-count: 2
+  current-slot: b
+  slot-unbootable:a: yes
+  slot-successful:a: no
+  slot-retry-count:a: 0
+  slot-unbootable:b: no
+  slot-successful:b: yes
+  slot-retry-count:b: 0
+== after-fastboot.txt
+  slot-count: 2
+  current-slot: b
+  slot-unbootable:a: yes
+  slot-successful:a: no
+  slot-retry-count:a: 0
+  slot-unbootable:b: no
+  slot-successful:b: yes
+  slot-retry-count:b: 0
