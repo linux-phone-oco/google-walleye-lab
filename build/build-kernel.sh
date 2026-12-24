@@ -31,6 +31,8 @@ if ! grep -q 'pmi8998_fg:' "$QCOM/pmi8998.dtsi"; then
   git -C "$K" cherry-pick $(git -C "$K" rev-list --reverse "v7.3..$FG") >/dev/null || { git -C "$K" cherry-pick --abort >/dev/null 2>&1; echo "build-kernel: the commits of $FG did not apply to $K" >&2; exit 1; }
 fi
 grep -q 'pmi8998_fg:' "$QCOM/pmi8998.dtsi" || { echo "build-kernel: the tree lacks the fuel gauge node (pmi8998_fg in pmi8998.dtsi)" >&2; exit 1; }
+# WORKAROUND(msm-headers-hash-order): the display driver writes its register headers in the order of Python's hash of names, so msm.ko's build id differs from one build to the next; a fixed seed makes it one.
+export PYTHONHASHSEED=0
 M="make -C $K ARCH=arm64 LLVM=1 O=$OUT/b"
 $M defconfig >/dev/null
 "$K/scripts/kconfig/merge_config.sh" -m -O "$OUT/b" "$OUT/b/.config" "$HERE/kernel/walleye.config" ${EXTRA_CONFIG:-} >/dev/null
