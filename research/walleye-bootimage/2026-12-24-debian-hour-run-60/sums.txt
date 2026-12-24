@@ -1,0 +1,4 @@
+~/Projects/walleye-build/debian-root/root/f18e98949556/install-hour.toml: OK
+~/Projects/walleye-build/debian-root/root/f18e98949556/boot.img: OK
+~/Projects/walleye-build/debian-root/root/f18e98949556/rootfs.img: OK
+~/Projects/walleye-build/debian-root/root/f18e98949556/root.tar.gz: OK
