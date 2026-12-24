@@ -27,3 +27,26 @@ verify: check     ## what CI runs: data is valid and canonical
 	  echo "data/ was not canonical and has been rewritten. Review and commit:"; \
 	  diff <(echo "$$before") <(echo "$$after") || true; exit 1; \
 	fi; echo "verify: data canonical"
+
+# Tracked text holds only stand-ins for hardware addresses, private network addresses and IMEI numbers: lab-tools'
+# text-tidy at the pinned commit (lab-tools pull request 918). `make mask` puts them in, with this lab machine's own map
+# (one map for the machine's labs: the same value has one stand-in in all of them).
+TIDY_REV := e171f474ad98d811bd932d6a95190b2cbfec8b4c
+TIDY := $(HOME)/.cache/text-tidy/$(TIDY_REV)
+TIDY_MAP ?= $(HOME)/.config/devlab/xiaomi-surya/stand-ins.txt
+.PHONY: tidy mask gather-mask-hook
+$(TIDY)/bin/text-tidy:
+	cargo install --locked -q --git https://github.com/linux-phone-oco/lab-tools --rev $(TIDY_REV) --root $(TIDY) text-tidy
+tidy: $(TIDY)/bin/text-tidy
+	$< check
+mask: $(TIDY)/bin/text-tidy
+	$< mask --map $(TIDY_MAP)
+verify: tidy
+
+# `gather --land` files a report as the phone wrote it. In the gathering's own clone a pre-commit hook puts the stand-ins
+# in before anything is committed or pushed, and a commit that cannot be masked is not made. Until lab-tools' gather
+# masks for itself; installed once on the lab machine, again if that clone is made anew.
+GATHER_CLONE ?= $(HOME)/.local/state/devlab/google-walleye/places/google-walleye-lab
+gather-mask-hook:
+	printf '#!/bin/sh\nmake -s mask && git add -A\n' >$(GATHER_CLONE)/.git/hooks/pre-commit
+	chmod 755 $(GATHER_CLONE)/.git/hooks/pre-commit
