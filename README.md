@@ -31,7 +31,7 @@ conveyor. Start with `AGENTS.md`; ask the base with `tad q phone-stands` and `ta
 | `tests/` | checks by where they run: CI, the lab machine, the phone (a proven image's shell check lives while its image is declared); and the phone's reports |
 | `research/` | the material behind research rows, `research/ABOUT/DATE/` |
 | `data/`, `queries/`, `records/`, `tables.toml`, `idealkb.toml`, `devicebase.toml` | the base: its rows, its named queries and records, its schema and pins |
-| `docs/` | pages rendered from data/, for people |
+| `docs/` | composed pages (`ikb compose`), for people |
 | `bin/` | the base's small install and check scripts |
 | `LICENSES/` | the licence texts of others' work kept here |
 

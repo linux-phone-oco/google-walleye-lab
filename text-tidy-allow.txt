@@ -5,12 +5,10 @@ hardware-address 1 tests/host/mainline-shell-selftest.sh  # a self-test's made-u
 hardware-address 1 tests/host/part-compare-selftest.sh  # a self-test's made-up address
 imei 4 procedures/steps/src/modem_boot.rs  # the published example IMEI, in tests
 private-ipv4 1 data/research.json  # Halium's documented address of its initrd's telnet
-private-ipv4 1 docs/research.md  # the same, on the rendered page
 private-ipv4 2 research/google-walleye/2026-11-17/how-others-booted-wahoo.md  # Halium's documented addresses
 private-ipv4 1 procedures/steps/fixtures/host-ip-route-get-20261223.txt  # a container on Docker's default bridge
 private-ipv4 1 tests/host/display-late-probe-selftest.sh  # a self-test's made-up host address
 public-ipv4 1 data/research.json  # a package's version, four numbers
-public-ipv4 1 docs/research.md  # the same, on the rendered page
 serial 1 procedures/steps/src/lab.rs  # a test's made-up serial
 serial 1 procedures/steps/src/touch.rs  # a test's made-up serial
 serial 1 tests/host/mainline-shell-selftest.sh  # a self-test's made-up serial

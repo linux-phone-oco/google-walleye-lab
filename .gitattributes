@@ -9,3 +9,5 @@ tests/fixtures/device-toml/** rhizoid-records
 # marks the pages it generates, and only those, in its own lines of this file (`PATH merge=binary linguist-generated=true`),
 # and land settles a conflict in one by taking main's side and writing it again where the base declares make land-regen
 # idealkb:end
+# the composed pages: written whole by ikb compose, never merged by hand
+docs/composed/** merge=binary linguist-generated=true
