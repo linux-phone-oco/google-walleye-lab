@@ -148,6 +148,10 @@ impl Root {
             ("/var/log/lpoco-health-boot.log", self.at("boot.log")),
             ("/tmp/lpoco-health-boot.log", self.at("journal.log")),
             ("/tmp/walleye-petter-said", self.at("petter-said")),
+            // the pid file and the /proc folder the login reading reads
+            ("/run/sshd.pid 2>", format!("{} 2>", self.at("sshd.pid"))),
+            ("/proc/${p:-0}/stat", self.at("proc/${p:-0}/stat")),
+            ("/proc/uptime", self.at("uptime")),
             ("/sbin:/usr/sbin:", String::new()),
             // the check's sleeps are cut short: what it waits for is judged, not the seconds (by path: busybox's
             // shell has a sleep of its own, so a stand-in program would not be asked)
@@ -274,6 +278,35 @@ fn the_first_try_with_no_report_yet_says_the_petters_lines_and_ends_at_once() {
     assert!(!second.ok, "{}", second.said);
     assert!(second.said.contains(guarded), "{}", second.said);
     assert!(second.said.contains("---waited 40 s"), "{}", second.said);
+}
+
+/// Boot-to-login is read the same way on both roots (walleye_tries::login_time): the sshd listener's start, field 22 of its /proc stat in USER_HZ
+/// ticks (Documentation/filesystems/proc.rst; USER_HZ is 100 on arm64, include/asm-generic/param.h), and the kernel's time it was read at. The stat
+/// line is the format of that file, its command with a space and a parenthesis in it.
+#[test]
+fn every_try_says_when_the_sshd_listener_started_and_when_it_was_read() {
+    let manifest: toml::Table = repo("device.toml").parse().unwrap();
+    let check = manifest["install"]["root"]["check"].as_str().unwrap();
+    let stat =
+        "1234 (sshd: a ) name) S 1 1234 1234 0 -1 4194560 100 0 0 0 5 3 0 0 20 0 1 0 8055 9000 300";
+    let root = Root::new("login", 90, "exit 0");
+    fs::remove_file(root.dir.join("reports/latest.jsonl")).unwrap();
+    fs::write(root.dir.join("sshd.pid"), "1234\n").unwrap();
+    fs::create_dir_all(root.dir.join("proc/1234")).unwrap();
+    fs::write(root.dir.join("proc/1234/stat"), format!("{stat}\n")).unwrap();
+    let said = "reading login: sshd listener started at 80.55 s of kernel time, read at 90.42 s";
+    for _ in 0..2 {
+        let t = root.try_boot(check);
+        assert!(t.said.contains(said), "not said: {said}\n{}", t.said);
+    }
+    fs::remove_file(root.dir.join("sshd.pid")).unwrap();
+    let t = root.try_boot(check);
+    assert!(
+        t.said
+            .contains("reading login: not read: no sshd listener named by /run/sshd.pid"),
+        "{}",
+        t.said
+    );
 }
 
 #[test]

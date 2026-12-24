@@ -68,6 +68,8 @@ struct Table {
     petter_lease_ahead: u64,
     watchdog: String,
     watchdog_driver: String,
+    hour_uptime: u64,
+    hour_wait: u64,
     layer_url: String,
     layer_sha256: Sum,
     #[serde(flatten)]
@@ -117,6 +119,13 @@ pub struct Petter {
     pub watchdog_driver: String,
 }
 
+/// The hour's plan: the suite is run again at `uptime_s`, and its check is tried for `wait_s`.
+#[derive(Debug, Clone, Copy)]
+pub struct Hour {
+    pub uptime_s: u64,
+    pub wait_s: u64,
+}
+
 #[derive(Debug, Clone)]
 pub struct Facts {
     /// the manifest, absolute
@@ -139,6 +148,7 @@ pub struct Facts {
     pub package_version: String,
     pub petter_release: Released,
     pub petter: Petter,
+    pub hour: Hour,
     pub layer_release: Released,
     /// `[layer] name`
     pub layer: String,
@@ -244,6 +254,10 @@ impl Facts {
                 lease_ahead: table.petter_lease_ahead,
                 watchdog: table.watchdog,
                 watchdog_driver: table.watchdog_driver,
+            },
+            hour: Hour {
+                uptime_s: table.hour_uptime,
+                wait_s: table.hour_wait,
             },
             layer_release: Released {
                 url: table.layer_url,

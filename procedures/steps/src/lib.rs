@@ -22,6 +22,7 @@ pub mod id_fields;
 pub mod image_modules;
 pub mod install;
 pub mod lab;
+pub mod login_time;
 pub mod modem_boot;
 pub mod modem_card;
 pub mod modem_reads;

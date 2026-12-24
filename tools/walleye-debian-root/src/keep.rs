@@ -4,6 +4,7 @@
 use crate::facts::Facts;
 use crate::layer::Debs;
 use crate::pack::{Packed, IMAGES};
+use crate::plan;
 use crate::proof::Proof;
 use crate::ramdisk::Ramdisk;
 use crate::run;
@@ -58,10 +59,11 @@ pub fn in_a_folder_named_by_content(
         "walleye's Debian root and its RAM-boot image (tools/walleye-debian-root). For the phone by the lane coordinator's go only, started from RAM by image-install; never booted unless a record says so. It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n",
     )?;
 
-    let folder = facts
-        .out
-        .join("root")
-        .join(name_of(&sums, &facts.install_tables));
+    let folder = facts.out.join("root").join(name_of(
+        &sums,
+        &facts.install_tables,
+        &plan::hour_declared(facts, &proof.off),
+    ));
     if !folder.exists() {
         let parent = folder.parent().ok_or("no parent")?;
         std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
@@ -89,10 +91,10 @@ pub fn in_a_folder_named_by_content(
     Ok(Kept { folder })
 }
 
-/// The folder's name: the files' sums and the tables the plan beside them is made from, so a change of either is
-/// another folder and a plan that is kept is never one of an older declaration.
-fn name_of(sums: &str, install_tables: &str) -> String {
-    Sum::of(format!("{sums}{install_tables}").as_bytes())
+/// The folder's name: the files' sums, the tables the plan beside them is made from and the hour's own declaration, so a
+/// change of any is another folder and a plan that is kept is never one of an older declaration.
+fn name_of(sums: &str, install_tables: &str, hour: &str) -> String {
+    Sum::of(format!("{sums}{install_tables}{hour}").as_bytes())
         .short()
         .to_string()
 }
