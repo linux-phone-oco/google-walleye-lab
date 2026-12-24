@@ -36,7 +36,7 @@ contract! {
         ty: Type::String,
         arg: Some(Arg { value_name: "DIR", ..Arg::long("build") }),
         env: Some(Env::new("WALLEYE_PROVEN_IMAGE_BUILD")),
-        summary: "The image's built folder: parts/, pack/, kernel.config, System.map, SHA256SUMS (default: ~/Projects/walleye-build/NAME). The image whose kernel it keeps is read from the folder of that name beside it. Absent: not known yet.",
+        summary: "The image's built folder (default: ~/Projects/walleye-build/NAME): parts/ and its pack - root/<first 12 hex of root_sha256>/, with SHA256SUMS and pack.log in it, where device.toml declares a root_sha256; else (and where the image's row says pack_beside) pack/, with SHA256SUMS and pack.log beside it. The image whose kernel it keeps is read from the folder of that name beside it. Absent: not known yet.",
         ..Input::EMPTY
     };
 

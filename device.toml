@@ -624,7 +624,7 @@ boot_wait = 10   # as proven-4
 # First, the petter's hard limit, for the flow's hour: its /init is build/initramfs-osfact-lease/init with 4500 s written over 900 ([install.lease.proven-5]; reboot_hold.rs, init_of); the ramdisk is otherwise proven-4-lease's, its static petter included.
 # Second, the root (root_sha256): the charger check, the nine known gaps each naming its item, lpoco-health 0.65.4 - the root of research walleye-root-health-0-65-4 (fa0bd96f, run 55) plus ONE file, etc/ssh/sshd_config.d/50-key-only.conf (parts/lab/usb-access.toml: ssh takes a key only), packed from its kept package files. Against proven-4-lease's own root (9693053f) it also has
 # step 2's later files and packages: the ufs-sustained-read check with a deadline, and newer apk-tools, libapk, dbus, lpoco-console-scale, mdev-conf and xz-libs (research 2026-12-24-proven-5).
-# Parts and packs in ~/Projects/walleye-build/proven-5 (SHA256SUMS); research/walleye-bootimage/2026-12-24-proven-5. NOT BOOTED under this name: not known yet.
+# Parts in ~/Projects/walleye-build/proven-5/parts, the pack in proven-5/root/46e7aabf061a - a folder named by its root's content, its SHA256SUMS in it (proven-5/pack is the earlier one, left as it was); research/walleye-bootimage/2026-12-24-proven-5. NOT BOOTED under this name: not known yet.
 [images.proven-5]
 path = "images-proven-5/boot-proven-5.img"
 kernel_tag = "int/walleye/proven/v7.3/4"

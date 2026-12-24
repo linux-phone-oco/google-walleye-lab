@@ -14172,3 +14172,25 @@ About
 
 Material
 : research/walleye-bootimage/2026-12-24-proven-5-run-58/
+
+
+<a id="walleye-pack-by-content"></a>
+### walleye-pack-by-content
+
+Date
+: 2026-12-24
+
+Brief
+: proven-5's pack also stands in a folder named by its root's sum, root/46e7aabf061a: root and boot image byte-equal to proven-5/pack, plans differ by paths alone; the old folder untouched
+
+Question
+: Can a new pack of walleye's still land on one a go names?
+
+Found
+: Not through the recorded scripts any more: pack.sh.txt packs in scratch and image_pack (procedures/steps) moves the pack to ~/Projects/walleye-build/proven-5/root/<first 12 hex of rootfs.img's sha256>, comparing byte for byte and failing on other bytes under the same name; plans.sh.txt writes only into a folder so named, its SHA256SUMS last, and refuses one that has its sums. Folder root/46e7aabf061a: rootfs.img 46e7aabf, root.tar.gz 37a65864, boot.img 761d428c, packages - cmp equal to proven-5/pack's; install.toml a1676dd1, install-hour.toml a203b522 (the old 09e57890 and 5b8c35bf with the folder's paths, two lines each). walleye-proven-image reads root/<12 hex of root_sha256> where an image declares a root (--strict 12 for proven-5, proven-4-lease, proven-4). proven-5/pack is as it was (its files older than run 56's boot but that run's own log) and is what go 2 names. A bridge until lab-tools' osfact pack names the folder itself. The review (ideal-agent:programmer, wrote none of it) first refused the landing: plans.sh.txt could still write into proven-5/pack - corrected and tried on both folders, each refused. Its lesser findings: the name covers the root alone; a copy that dies leaves a part file a rerun refuses but does not repair; ramdisk-steps.sh.txt still writes parts/ramdisk in place.
+
+About
+: walleye-bootimage
+
+Material
+: research/walleye-bootimage/2026-12-24-proven-5/

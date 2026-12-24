@@ -1,0 +1,208 @@
+//! Where an image's pack is found, run as the program. An image whose root device.toml declares (`root_sha256`) has its pack in a folder named by that
+//! content, `root/<first 12 hex>/` of its built folder - a new pack never lands on an old one; an image without one keeps `pack/`. The lab is this
+//! repository's device.toml, tests/host/proven-images.toml and kernel/topics.toml; the built folders are made up in a temporary folder and hold no
+//! real image, so only the lines of the checks named here are read.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+const COMPOSES: &str = "the root composes the proven parts and the one unproven part";
+const HOLDS: &str = "the image holds the built parts and is the declared one";
+const STEPS: &str =
+    "the plan of the declared steps writes the spare slot's system and boot and nothing else";
+
+fn real(path: &str) -> String {
+    let p = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(path);
+    fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+/// The folder of a pack of an image's declared root, from device.toml.
+fn by_content(image: &str) -> String {
+    let manifest: toml::Table = real("device.toml").parse().unwrap();
+    let root = manifest["images"][image]["root_sha256"].as_str().unwrap();
+    format!("root/{}", &root[..12])
+}
+
+fn put(folder: &Path, file: &str, holds: &str) {
+    let at = folder.join(file);
+    fs::create_dir_all(at.parent().unwrap()).unwrap();
+    fs::write(at, holds).unwrap();
+}
+
+/// A temporary folder with a lab (`lab/`) and one built folder (`build/`).
+struct Made {
+    dir: PathBuf,
+}
+
+impl Made {
+    fn new(name: &str) -> Made {
+        let dir = std::env::temp_dir().join(format!("by-content-{}-{name}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let made = Made { dir };
+        for file in [
+            "device.toml",
+            "tests/host/proven-images.toml",
+            "kernel/topics.toml",
+        ] {
+            put(&made.dir.join("lab"), file, &real(file));
+        }
+        made
+    }
+
+    fn build(&self) -> PathBuf {
+        self.dir.join("build")
+    }
+
+    /// A pack in `folder` of the built folder whose root.tar.gz composes what `composition` says.
+    fn pack(&self, folder: &str, composition: &str) {
+        let pack = self.build().join(folder);
+        put(&pack, "boot.img", "a boot image");
+        let tree = self.dir.join("tree");
+        put(&tree, "usr/share/osfact/composition", composition);
+        let done = Command::new("tar")
+            .arg("-czf")
+            .arg(pack.join("root.tar.gz"))
+            .arg("-C")
+            .arg(&tree)
+            .arg("./usr/share/osfact/composition")
+            .status()
+            .unwrap();
+        assert!(done.success());
+    }
+
+    fn line(&self, image: &str, check: &str) -> String {
+        let out = Command::new(env!("CARGO_BIN_EXE_walleye-proven-image"))
+            .args(["--image", image, "--lab"])
+            .arg(self.dir.join("lab"))
+            .arg("--build")
+            .arg(self.build())
+            .output()
+            .unwrap();
+        let text = String::from_utf8_lossy(&out.stdout).to_string();
+        text.lines()
+            .find(|l| l.contains(check))
+            .unwrap_or_else(|| panic!("no line of the check in:\n{text}"))
+            .to_string()
+    }
+}
+
+impl Drop for Made {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.dir);
+    }
+}
+
+/// proven-4's composition is proven-5's too: the same parts with their runs on the same tag.
+fn composition() -> String {
+    real("research/walleye-bootimage/2026-12-03-proven-4/composition.txt")
+}
+
+#[test]
+fn an_image_whose_root_is_declared_is_read_from_the_folder_named_by_it() {
+    let folder = by_content("proven-5");
+    let made = Made::new("declared");
+    made.pack("pack", "part other unproven\n");
+    let line = made.line("proven-5", COMPOSES);
+    assert!(
+        line.starts_with(&format!("skip {COMPOSES}: no built image in")) && line.ends_with(&folder),
+        "{line}"
+    );
+    made.pack(&folder, &composition());
+    let line = made.line("proven-5", COMPOSES);
+    assert!(line.starts_with(&format!("ok   {COMPOSES}")), "{line}");
+}
+
+#[test]
+fn an_image_without_a_declared_root_keeps_pack() {
+    let made = Made::new("undeclared");
+    made.pack(&by_content("proven-5"), &composition());
+    let line = made.line("proven-4", COMPOSES);
+    assert!(line.starts_with(&format!("skip {COMPOSES}")), "{line}");
+    made.pack("pack", &composition());
+    let line = made.line("proven-4", COMPOSES);
+    assert!(line.starts_with(&format!("ok   {COMPOSES}")), "{line}");
+}
+
+/// proven-4-lease was packed before a pack's folder was named by its content: device.toml declares its root,
+/// its row says its pack lies in `pack/` (`pack_beside`), and that folder is held to the declared root too.
+#[test]
+fn an_image_packed_before_folders_were_named_by_content_keeps_pack_and_its_root_is_held() {
+    let folder = by_content("proven-4-lease");
+    let made = Made::new("beside");
+    made.pack("pack", &composition());
+    let line = made.line("proven-4-lease", COMPOSES);
+    assert!(line.starts_with(&format!("ok   {COMPOSES}")), "{line}");
+    put(&made.build(), "pack/rootfs.img", "another root");
+    let line = made.line("proven-4-lease", HOLDS);
+    assert!(
+        line.contains(
+            "pack/rootfs.img is not the sha256 [images.proven-4-lease] declares as root_sha256"
+        ),
+        "{line}"
+    );
+    // without the row's word its pack is the folder its root names; a word that is neither true nor false is refused
+    let rows = made.dir.join("lab/tests/host/proven-images.toml");
+    let real = fs::read_to_string(&rows).unwrap();
+    let word = real
+        .lines()
+        .find(|l| l.starts_with("pack_beside = "))
+        .expect("the lease's row says where its pack lies");
+    fs::write(&rows, real.replace(word, "")).unwrap();
+    let line = made.line("proven-4-lease", COMPOSES);
+    assert!(
+        line.starts_with(&format!("skip {COMPOSES}")) && line.ends_with(&folder),
+        "{line}"
+    );
+    fs::write(&rows, real.replace(word, "pack_beside = \"yes\"")).unwrap();
+    let line = made.line("proven-4-lease", COMPOSES);
+    assert!(line.contains("pack_beside is not true or false"), "{line}");
+}
+
+#[test]
+fn a_folder_whose_rootfs_is_not_the_declared_root_is_refused_by_name() {
+    let folder = by_content("proven-5");
+    let made = Made::new("other-root");
+    made.pack(&folder, &composition());
+    put(&made.build().join(&folder), "rootfs.img", "another root");
+    let line = made.line("proven-5", HOLDS);
+    assert!(line.starts_with(&format!("FAIL {HOLDS}")), "{line}");
+    assert!(
+        line.contains(&format!(
+            "{folder}/rootfs.img is not the sha256 [images.proven-5] declares as root_sha256"
+        )),
+        "{line}"
+    );
+}
+
+/// The declared steps' plan a run would take is that folder's, never `pack/`'s.
+#[test]
+fn the_steps_plan_is_read_from_the_folder_named_by_the_root() {
+    let folder = by_content("proven-5");
+    let made = Made::new("steps");
+    made.pack("pack", &composition());
+    put(&made.build(), "pack/install-steps.toml", "");
+    // the plan proven-5's row names, and the plan and dry run that stand for its dry run
+    for file in [
+        "2026-12-24-proven-5/install-steps.toml",
+        "2026-12-24-step-2-dry-run-on-image-install/install-steps.toml",
+        "2026-12-24-step-2-dry-run-on-image-install/dry-run.txt",
+    ] {
+        let at = format!("research/walleye-bootimage/{file}");
+        put(&made.dir.join("lab"), &at, &real(&at));
+    }
+    let line = made.line("proven-5", STEPS);
+    assert!(
+        line.starts_with(&format!("skip {STEPS}: no built image in")) && line.ends_with(&folder),
+        "{line}"
+    );
+    put(&made.build().join(&folder), "boot.img", "a boot image");
+    let line = made.line("proven-5", STEPS);
+    assert!(line.starts_with(&format!("FAIL {STEPS}")), "{line}");
+    assert!(
+        line.contains(&format!("{folder}/install-steps.toml is not there")),
+        "{line}"
+    );
+}

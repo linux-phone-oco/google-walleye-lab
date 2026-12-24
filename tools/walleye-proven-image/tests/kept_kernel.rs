@@ -26,6 +26,16 @@ fn put(folder: &Path, file: &str, holds: &str) {
     fs::write(at, holds).unwrap();
 }
 
+/// The folder of proven-5's pack: device.toml declares its root, so it is named by that content.
+fn pack_of_proven_5() -> String {
+    let real = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../device.toml");
+    let manifest: toml::Table = fs::read_to_string(real).unwrap().parse().unwrap();
+    let root = manifest["images"]["proven-5"]["root_sha256"]
+        .as_str()
+        .unwrap();
+    format!("root/{}", &root[..12])
+}
+
 /// A temporary folder with a lab (`lab/`) and the built folders of proven-4 and proven-5 (`build/NAME`),
 /// their kernel and dtb the same, proven-4's with its sums and its boot image declared.
 struct Made {
@@ -41,7 +51,11 @@ impl Made {
             let build = made.build(image);
             put(&build, KERNEL, "the kernel of tag 4");
             put(&build, DTB, "the dtb of tag 4");
-            put(&build, BOOT, &format!("the boot image of {image}"));
+            let boot = match image {
+                "proven-5" => format!("{}/boot.img", pack_of_proven_5()),
+                _ => BOOT.to_string(),
+            };
+            put(&build, &boot, &format!("the boot image of {image}"));
         }
         let kept = made.build("proven-4");
         let sums: String = [KERNEL, DTB, BOOT]
@@ -119,15 +133,54 @@ fn a_step_that_changes_the_kernel_or_the_dtb_while_the_tag_does_not_move_is_refu
 
 #[test]
 fn a_kept_images_folder_that_is_not_here_is_not_known_yet_never_a_pass() {
-    for (gone, name) in [("proven-4", "no-kept"), ("proven-5", "unbuilt")] {
+    let fives = format!("proven-5/{}", pack_of_proven_5());
+    for (gone, name, says) in [
+        ("proven-4", "no-kept", "proven-4"),
+        ("proven-5", "unbuilt", fives.as_str()),
+    ] {
         let made = Made::new(name);
         fs::remove_dir_all(made.build(gone)).unwrap();
         let line = made.line();
         assert!(
-            line.starts_with(&format!("skip {CHECK}: no built image in")) && line.ends_with(gone),
+            line.starts_with(&format!("skip {CHECK}: no built image in")) && line.ends_with(says),
             "{line}"
         );
     }
+}
+
+/// Where the kept image's root is declared, its pack is in the folder named by that content, its sums in it: that is what is read, not `pack/`.
+#[test]
+fn a_kept_image_whose_root_is_declared_is_read_from_its_folder_named_by_it() {
+    let made = Made::new("kept-by-content");
+    let manifest = made.dir.join("lab/device.toml");
+    let root = "0123456789ab".to_string() + &"0".repeat(52);
+    let declared = fs::read_to_string(&manifest).unwrap().replacen(
+        "[images.proven-4]\n",
+        &format!("[images.proven-4]\nroot_sha256 = \"{root}\"\n"),
+        1,
+    );
+    fs::write(&manifest, declared).unwrap();
+    let kept = made.build("proven-4");
+    let line = made.line();
+    assert!(
+        line.starts_with(&format!("skip {CHECK}: no built image in"))
+            && line.ends_with("proven-4/root/0123456789ab"),
+        "{line}"
+    );
+    let pack = kept.join("root/0123456789ab");
+    put(&pack, "boot.img", "the boot image of proven-4");
+    let sums: String = [
+        "boot.img",
+        &format!("../../{KERNEL}"),
+        &format!("../../{DTB}"),
+    ]
+    .iter()
+    .map(|file| format!("{}  {file}\n", sha256(&pack.join(file))))
+    .collect();
+    put(&pack, "SHA256SUMS", &sums);
+    fs::remove_dir_all(kept.join("pack")).unwrap();
+    let line = made.line();
+    assert!(line.starts_with(&format!("ok   {CHECK}")), "{line}");
 }
 
 #[test]

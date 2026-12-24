@@ -12,6 +12,7 @@ check_as_packed = "research/walleye-bootimage/2026-12-03-proven-4/ufs-sustained-
 
 [proven-4-lease]
 topics = ["topic/ufs-match-android", "topic/walleye-ufs"]   # as proven-4: the same kernel
+pack_beside = true   # its pack is ~/Projects/walleye-build/proven-4-lease/pack, made before a pack's folder was named by its root's content; step 2's plan and the slot fall-back (device.toml) name it there
 steps_plan = "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml"   # UFS step 2 (item walleye-step-2-declared): the plan of research/walleye-bootimage/2026-12-13-step-2-plan, kept again with its schema's line beside the dry run the pinned image-install prints of it, which says the started image's slot is not asked (item walleye-proven-image-lease-dry-run-text; osfact's dry runs before it stay in 2026-12-20-step-2-on-the-pin and 2026-12-13-switch-root-foreground, run 38's own in the older folder); what osfact's pack wrote for this image into its built folder (~/Projects/walleye-build/proven-4-lease/pack) from device.toml's [[install.step]], [install.android], [install.partition_root] and [install.way_back.to_bootloader], with its dry run beside it (dry-run.txt). The tool passes it only as the reviewed plan, and the built pack's own plan - the one a run takes - only when it is this file
 # No plan and no check_as_packed since the repack: the root built for this image now is step 2's, which holds the lab's check of today and is not run from memory. The lease's keeper run (run 36) used the 2026-12-04 pack
 # (root 9693053f, plan research/walleye-bootimage/2026-12-04-proven-4-lease/install-lease.toml, the check as packed then), kept on the lab as pack-2026-12-04 beside the new one.
@@ -21,7 +22,7 @@ topics = ["topic/ufs-match-android", "topic/walleye-ufs"]   # as proven-4: the s
 keeps_kernel_of = "proven-4"   # proven-5 changes no kernel: its parts/kernel and dtb are proven-4's files (the image's /init and root differ), so it stands on tag /4 and its release is 7.3.0-proven-4
 plan = "research/walleye-bootimage/2026-12-24-proven-5/install.toml"   # one start from memory, nothing written; the hour's plan is beside it (install-hour.toml)
 # The pack also made the declared steps' plan, which writes the spare slot: it is read by the tool's check, is no part of this image's proof and is never run for it.
-steps_plan = "research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml"   # ~/Projects/walleye-build/proven-5/pack/install-steps.toml, kept with its schema's line; steps-plan.diff beside it is its difference from proven-4-lease's
+steps_plan = "research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml"   # ~/Projects/walleye-build/proven-5/root/46e7aabf061a/install-steps.toml (the pack's folder is named by its root's content), kept with its schema's line; steps-plan.diff beside it is its difference from proven-4-lease's
 steps_hard_limit = 4500   # the one value of the reviewed plan that differs for it, reviewed here: device.toml [install.lease.proven-5], the petter's limit of its /init
 steps_dry_run_of = "proven-4-lease"   # no dry run is kept for it: its plan differs from that image's only in the limit and the images, and the reviewed dry run takes both from the plan
 

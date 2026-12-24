@@ -14,14 +14,37 @@ proven-4-lease with two changes.
 
 Kernel (90c13323), dtb (1755e49b), kernel config and the static petter (6bd4cc9a) are proven-4-lease's files; nothing was compiled for the image.
 
-## What was built (SHA256SUMS; ~/Projects/walleye-build/proven-5 and images-proven-5)
+## What was built (SHA256SUMS; ~/Projects/walleye-build/proven-5/root/46e7aabf061a, proven-5/parts and images-proven-5)
 
 - ramdisk 25dbab3c (`ramdisk-steps.sh.txt`, `ramdisk.spec` = proven-4-lease's)
 - boot.img 761d428c, rootfs.img 46e7aabf, root.tar.gz 37a65864 (run 55's root fa0bd96f plus the key-only sshd drop-in: the section below), packages c8a7e38c (`pack.sh.txt`, `pack.log.txt`; osfact at the pin, lab-tools at the pin's tag)
-- install.toml 09e57890: one start from memory (boot, push, enter, the health report and its verdict, the way back). The proof runs it three times in a row.
-- install-hour.toml 5b8c35bf: the hour's start. `plans.sh.txt` makes both; `plan.diff` is their difference, two lines (the check and `check_wait = 4200`).
+- install.toml a1676dd1: one start from memory (boot, push, enter, the health report and its verdict, the way back). The proof runs it three times in a row.
+- install-hour.toml a203b522: the hour's start. `plans.sh.txt` makes both; `plan.diff` is their difference, two lines (the check and `check_wait = 4200`).
 
-The copies of the two plans kept here carry one line the built files lack, the plan's `#:schema`.
+The copies of the plans kept here carry one line the built files lack, the plan's `#:schema`.
+
+## The pack's folder is named by its content
+
+proven-5's pack is `~/Projects/walleye-build/proven-5/root/46e7aabf061a`: the first 12 hex of its rootfs.img's sha256, as surya's lab names its root folders. Run 56 is why: a pack
+rebuilt in place was booted under a go that named the one before.
+
+These two scripts and `image_pack` are a BRIDGE, kept small: lab-tools' item pack-folder-named-by-content (filed by orchestration) will have `osfact pack` name the folder itself
+for every lab, and they go when it does.
+
+- `pack.sh.txt` packs in a folder of its own run and only then moves the pack there. `procedures/steps/examples/image_pack.rs` never writes over what is there: it compares byte for
+  byte, changes nothing where equal and fails on other bytes under the same name.
+- `plans.sh.txt` makes the plans in that folder (image-install writes absolute paths into them) and writes its `SHA256SUMS` last; a folder that has one takes nothing more.
+- `walleye-proven-image` reads `root/<12 hex of root_sha256>` where device.toml declares a root, and refuses a folder whose rootfs.img is not that sum. An image without
+  `root_sha256` keeps `pack/`, as does one packed before this: proven-4-lease, whose row of tests/host/proven-images.toml says `pack_beside` (its `pack/rootfs.img` is held to
+  the declared root too).
+
+`proven-5/pack`, `pack2`, `SHA256SUMS` and `parts` are as they were: `pack` is the earlier pack, run 56 booted from it, and it is the folder go 2 (#2205) names for the four runs of the proof; `plans.sh.txt` refuses to write into it (found by the review: it could have). rootfs.img, root.tar.gz, boot.img, packages,
+image-set.json and distribution.toml of the two packs are byte-equal. The plans differ by the paths alone, two lines each: install.toml 09e57890 -> a1676dd1, install-hour.toml
+5b8c35bf -> a203b522, install-steps.toml likewise.
+
+What the name does not cover: it is the root's alone. A pack with the same root and another boot image (another ramdisk or kernel) or other plans cannot land beside this one: the
+move fails and says so, and such a step needs a word on its name. `ramdisk-steps.sh.txt` still writes `proven-5/parts/ramdisk` in place; the folder's `SHA256SUMS` lists the parts,
+so a changed one shows.
 
 ## The checks judge the verdict
 
@@ -59,7 +82,7 @@ The waits: connection 60 + push 60 + sshd 60 + check 4200 = 4380 s, within the l
 ## proven/5 as a base: everything that differs from proven-4's
 
 proven/5 stands as a base of its own, not as "proven-4 plus the charger". Each line below is a diff of the unpacked packs, run on the lab host. **From proven/6 on, each step is
-one change against proven/5, held by the package pins: the pins file is `~/Projects/walleye-build/proven-5/pack/packages` (c8a7e38c).**
+one change against proven/5, held by the package pins: the pins file is `~/Projects/walleye-build/proven-5/root/46e7aabf061a/packages` (c8a7e38c).**
 
 **The same** as in both older images: kernel (90c13323), dtb (1755e49b), kernel config, the boot image's header and command line, and the root's composition file byte for byte
 (the same parts with their runs, ufs the one unproven).

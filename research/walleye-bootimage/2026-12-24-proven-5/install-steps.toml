@@ -36,12 +36,12 @@ write_wait = 600
 
 [[install.image]]
 name = "rootfs"
-file = "/home/mll/Projects/walleye-build/proven-5/pack/rootfs.img"
+file = "/home/mll/Projects/walleye-build/proven-5/root/46e7aabf061a/rootfs.img"
 sha256 = "46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe"
 
 [[install.image]]
 name = "boot"
-file = "/home/mll/Projects/walleye-build/proven-5/pack/boot.img"
+file = "/home/mll/Projects/walleye-build/proven-5/root/46e7aabf061a/boot.img"
 sha256 = "761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b"
 
 [[install.slot_step]]

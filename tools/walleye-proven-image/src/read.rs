@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 use toml::{Table, Value};
 use walleye_proven_image::{
     apk_version, composition_is, image, part_topics_fit, proven_list, proven_parts, release_in,
-    steps, told_number, told_of, ufs, Entry, Image, Kept, TOLD,
+    steps, told_number, told_of, ufs, Entry, Image, Kept, Pack, TOLD,
 };
 
 /// What one check found.
@@ -111,14 +111,14 @@ fn sum_of(file: &Path) -> Result<String, String> {
         .ok_or(format!("sha256sum said nothing of {}", file.display()))
 }
 
-/// Whether an image's built folder is here.
-fn is_built(build: &Path) -> Result<(), Found> {
-    if build.join("pack/boot.img").is_file() {
+/// Whether an image's pack is in its built folder.
+fn is_built(build: &Path, pack: &Pack) -> Result<(), Found> {
+    if pack.dir_in(build).join("boot.img").is_file() {
         Ok(())
     } else {
         Err(Found::Skip(format!(
             "no built image in {}",
-            build.display()
+            pack.records_in(build).display()
         )))
     }
 }
@@ -192,15 +192,16 @@ impl Lab {
     /// The image and its built folder; a folder that is not here is not known yet.
     fn built(&self) -> Result<&Image, Found> {
         let image = self.image()?;
-        is_built(&self.build)?;
+        is_built(&self.build, &image.pack)?;
         Ok(image)
     }
 
-    /// Another image's built folder: the one of its name beside this image's; not here is not known yet.
-    fn built_beside(&self, name: &str) -> Result<PathBuf, Found> {
-        let other = self.build.with_file_name(name);
-        is_built(&other)?;
-        Ok(other)
+    /// Another image's built folder: the one of its name beside this image's; its pack not there is not known
+    /// yet.
+    fn built_beside(&self, other: &Kept) -> Result<PathBuf, Found> {
+        let build = self.build.with_file_name(&other.name);
+        is_built(&build, &other.pack)?;
+        Ok(build)
     }
 
     /// The UFS checks are owed when the image brings the UFS part up or the list names the driver topic:
@@ -221,7 +222,8 @@ impl Lab {
     fn root_file(&self, path: &str) -> Result<String, String> {
         let root = self.scratch.join("root");
         fs::create_dir_all(&root).map_err(|e| e.to_string())?;
-        let tar = self.build.join("pack/root.tar.gz");
+        let pack = &self.image.as_ref().map_err(String::clone)?.pack;
+        let tar = pack.dir_in(&self.build).join("root.tar.gz");
         said(
             "tar",
             &[
@@ -257,7 +259,7 @@ pub fn declared(lab: &Lab) -> Found {
     };
     // it stands on an earlier image's tag: only the built folders can show the kernel did not change
     need!(lab.built());
-    let kept_build = need!(lab.built_beside(&kept.name));
+    let kept_build = need!(lab.built_beside(kept));
     Found::of(
         kernel_is_kept(&lab.build, &kept_build, kept).map(|kernel| format!("{said}; {kernel}")),
     )
@@ -269,16 +271,17 @@ const KERNEL_PARTS: [&str; 2] = ["parts/kernel", DTB];
 /// The kept image's built folder is that of its declared boot image, its sums holding, and the image's
 /// kernel and dtb are its, byte for byte.
 fn kernel_is_kept(build: &Path, kept_build: &Path, kept: &Kept) -> Result<String, String> {
-    let boot = sum_of(&kept_build.join("pack/boot.img"))?;
-    if boot != kept.sha256 {
+    let boot_img = kept.pack.dir_in(kept_build).join("boot.img");
+    if sum_of(&boot_img)? != kept.sha256 {
         return Err(format!(
-            "{}/pack/boot.img is not the sha256 [images.{}] declares: what that image's kernel is, is not read here",
-            kept_build.display(),
+            "{} is not the sha256 [images.{}] declares: what that image's kernel is, is not read here",
+            boot_img.display(),
             kept.name
         ));
     }
-    said("sha256sum", &["--quiet", "-c", "SHA256SUMS"], kept_build)
-        .map_err(|_| format!("SHA256SUMS of {} does not hold", kept_build.display()))?;
+    let records = kept.pack.records_in(kept_build);
+    said("sha256sum", &["--quiet", "-c", "SHA256SUMS"], &records)
+        .map_err(|_| format!("SHA256SUMS of {} does not hold", records.display()))?;
     for part in KERNEL_PARTS {
         let (own, theirs) = (sum_of(&build.join(part))?, sum_of(&kept_build.join(part))?);
         if own != theirs {
@@ -452,7 +455,6 @@ pub fn release_is_exact(lab: &Lab) -> Found {
 
 pub fn image_holds_the_parts(lab: &Lab) -> Found {
     let image = need!(lab.built());
-    let build = lab.build.to_string_lossy().to_string();
     let unpacked = lab.scratch.join("unpacked");
     let same = |a: PathBuf, b: PathBuf, prefix: bool| -> Result<(), String> {
         let (a_bytes, b_bytes) = (
@@ -474,22 +476,29 @@ pub fn image_holds_the_parts(lab: &Lab) -> Found {
             ))
         }
     };
+    let (pack, folder) = (image.pack.dir_in(&lab.build), image.pack.folder());
+    let records = image.pack.records_in(&lab.build);
+    let boot_img = pack.join("boot.img");
     Found::of((|| {
-        let sum = text(
-            "sha256sum",
-            &[&format!("{build}/pack/boot.img")],
-            &lab.build,
-        )?;
-        if sum.split_whitespace().next() != Some(image.sha256.as_str()) {
+        // where the manifest declares the root, the pack's folder holds that root, or it is not its pack
+        if let Some(root_sha256) = &image.root_sha256 {
+            if sum_of(&pack.join("rootfs.img"))? != *root_sha256 {
+                return Err(format!(
+                    "{folder}/rootfs.img is not the sha256 [images.{}] declares as root_sha256",
+                    image.name
+                ));
+            }
+        }
+        if sum_of(&boot_img)? != image.sha256 {
             return Err(format!(
-                "pack/boot.img is not the sha256 [images.{}] declares",
+                "{folder}/boot.img is not the sha256 [images.{}] declares",
                 image.name
             ));
         }
-        said("sha256sum", &["--quiet", "-c", "SHA256SUMS"], &lab.build)
-            .map_err(|_| format!("SHA256SUMS of {build} does not hold"))?;
+        said("sha256sum", &["--quiet", "-c", "SHA256SUMS"], &records)
+            .map_err(|_| format!("SHA256SUMS of {} does not hold", records.display()))?;
         let log =
-            fs::read_to_string(lab.build.join("pack.log")).map_err(|e| format!("pack.log: {e}"))?;
+            fs::read_to_string(records.join("pack.log")).map_err(|e| format!("pack.log: {e}"))?;
         if !log.lines().any(|l| l == "built twice: equal") {
             return Err("pack.log does not say the root was built twice equal".to_string());
         }
@@ -499,7 +508,7 @@ pub fn image_holds_the_parts(lab: &Lab) -> Found {
             &[
                 "image",
                 "unpack",
-                &format!("{build}/pack/boot.img"),
+                &boot_img.to_string_lossy(),
                 "--device",
                 &device.to_string_lossy(),
                 "--out",
@@ -518,7 +527,11 @@ pub fn image_holds_the_parts(lab: &Lab) -> Found {
             lab.build.join("parts/kernel"),
             true,
         )?;
-        Ok(format!("boot.img {} holds parts/kernel, ramdisk and dtb; SHA256SUMS holds; the root was built twice equal", &image.sha256[..8]))
+        let where_read = match &image.root_sha256 {
+            None => String::new(),
+            Some(_) => format!("; in {folder}, whose rootfs.img is the declared root"),
+        };
+        Ok(format!("boot.img {} holds parts/kernel, ramdisk and dtb; SHA256SUMS holds; the root was built twice equal{where_read}", &image.sha256[..8]))
     })())
 }
 
@@ -594,7 +607,7 @@ pub fn root_reads_never_writes(lab: &Lab) -> Found {
 /// that plan, over the pack's own files. An image not built here is not known yet, never a pass.
 pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
     let image = need!(lab.image());
-    let packed = lab.build.join("pack/install-steps.toml");
+    let packed = image.pack.dir_in(&lab.build).join("install-steps.toml");
     let Some(plan) = told_of(&lab.told, &image.name, "steps_plan") else {
         // A pack that made a steps plan nobody named is a plan a run could take unread.
         return if packed.is_file() {
@@ -616,7 +629,7 @@ pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
     };
     need!(lab.built());
     Found::of(
-        built_pack_is_the_plan(lab, &plan, &packed)
+        built_pack_is_the_plan(lab, &image.pack, &plan, &packed)
             .map(|built| format!("{plan}: {reviewed}; {built}")),
     )
 }
@@ -688,7 +701,12 @@ fn named_plan_is_the_reviewed(lab: &Lab, image: &Image, plan: &str) -> Result<St
 /// The built pack's own plan is the named plan; the files it writes are the pack's own rootfs.img and
 /// boot.img, each of the sum the plan names, as is the way back's tool; and the pinned image-install, asked for
 /// its dry run of that plan (which runs and writes nothing), prints the reviewed one.
-fn built_pack_is_the_plan(lab: &Lab, plan: &str, packed: &Path) -> Result<String, String> {
+fn built_pack_is_the_plan(
+    lab: &Lab,
+    pack: &Pack,
+    plan: &str,
+    packed: &Path,
+) -> Result<String, String> {
     let t = table(&lab.dir.join(plan))?;
     if !packed.is_file() {
         return Err(format!(
@@ -705,8 +723,8 @@ fn built_pack_is_the_plan(lab: &Lab, plan: &str, packed: &Path) -> Result<String
     let build =
         fs::canonicalize(&lab.build).map_err(|e| format!("{}: {e}", lab.build.display()))?;
     let [rootfs, boot] = steps::images(&t)?;
-    for (image, name) in [(&rootfs, "pack/rootfs.img"), (&boot, "pack/boot.img")] {
-        let own = build.join(name);
+    for (image, name) in [(&rootfs, "rootfs.img"), (&boot, "boot.img")] {
+        let own = pack.dir_in(&build).join(name);
         if Path::new(&image.file) != own {
             return Err(format!(
                 "the plan writes {}, which is not the built pack's own {}",
@@ -766,12 +784,13 @@ pub fn plan_writes_nothing(lab: &Lab) -> Found {
                 image.name
             ));
         }
-        let root = lab.build.join("pack/root.tar.gz");
+        let root = image.pack.dir_in(&lab.build).join("root.tar.gz");
         let root_is = if root.is_file() {
             let sum = text("sha256sum", &[&root.to_string_lossy()], &lab.dir)?;
             if ufs::plan_image(&t, "root").as_deref() != sum.split_whitespace().next() {
                 return Err(format!(
-                    "{plan} pushes another root than the built pack/root.tar.gz"
+                    "{plan} pushes another root than the built {}/root.tar.gz",
+                    image.pack.folder()
                 ));
             }
             "and the built root"

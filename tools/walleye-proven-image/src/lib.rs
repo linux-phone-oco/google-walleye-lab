@@ -12,10 +12,14 @@
 //! `topics` in its row of tests/host/proven-images.toml: entries of the list, `trying` until a run proves the
 //! kernel half and known-good by that run after, while the root part stays unproven.
 //!
+//! An image's pack is found by its content ([`Pack`]): where its table declares the root's sum, in the folder of
+//! its built folder that sum names, so that a new pack never lands on one a run may be reading.
+//!
 //! The UFS part's own facts are the unit [`ufs`]: the purge guard (topic/ufs-match-android) and a root and a
 //! first-run plan that write nothing to the card (the author's stage go, item
 //! walleye-ufs-on-the-base-stage-go: step 1 reads, never writes).
 
+use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
 /// The tag stem of the list proven: `int/walleye/proven/v7.3/N` (kernel/topics.toml's tag template).
@@ -34,6 +38,8 @@ pub struct Image {
     pub tag_number: u32,
     /// The earlier image of this tag whose kernel this one keeps, when its row of [`TOLD`] names one.
     pub keeps_kernel_of: Option<Kept>,
+    /// Where its pack lies in its built folder.
+    pub pack: Pack,
     /// The root part this image brings up (`[images.NAME] unproven_part`), when it brings one.
     pub unproven_part: Option<String>,
     /// The kernel topics of that part, as its row of [`TOLD`] names them.
@@ -60,11 +66,82 @@ const MOVED_TO_THE_MANIFEST: [(&str, &str); 2] = [
     ("steps_rootfs_sha256", "root_sha256"),
 ];
 
-/// A declared image whose kernel another keeps: its name, and the boot image it declares.
+/// The key of a row of [`TOLD`] for an image packed before a pack's folder was named by its root's content:
+/// its pack lies in `pack/` though its root is declared.
+const PACKED_BESIDE: &str = "pack_beside";
+
+/// Where an image's pack lies in its built folder.
+#[derive(Debug, PartialEq)]
+pub enum Pack {
+    /// `pack/`, its sums (SHA256SUMS) and its pack's log beside it in the built folder: an image whose root the
+    /// manifest does not declare, or one its row says was packed so.
+    Beside,
+    /// `root/<first 12 hex>/`, named by the declared root's content, its sums and log inside it: a new pack
+    /// never lands on an old one, which a run may be reading.
+    ByContent { hex: String },
+}
+
+/// The sum of the root packed for a declared image (`[images.NAME] root_sha256`), where it declares one: 64
+/// lowercase hex digits.
+fn declared_root(row: &Table, name: &str) -> Result<Option<String>, String> {
+    let Some(root) = row.get("root_sha256") else {
+        return Ok(None);
+    };
+    let hex = |c: char| c.is_ascii_digit() || ('a'..='f').contains(&c);
+    root.as_str()
+        .filter(|r| r.len() == 64 && r.chars().all(hex))
+        .map(|r| Some(r.to_string()))
+        .ok_or(format!(
+            "[images.{name}] root_sha256 is not 64 lowercase hex digits"
+        ))
+}
+
+impl Pack {
+    /// The pack of the image `name` of the declared root `root`: named by that root's content, but for an
+    /// image with none and one whose row of [`TOLD`] says [`PACKED_BESIDE`].
+    fn of(root: Option<&str>, told: &Table, name: &str) -> Result<Pack, String> {
+        let beside = match told.get(name).and_then(|row| row.get(PACKED_BESIDE)) {
+            None => false,
+            Some(value) => value.as_bool().ok_or(format!(
+                "{name}'s row in {TOLD}: {PACKED_BESIDE} is not true or false"
+            ))?,
+        };
+        Ok(match root.and_then(|root| root.get(..12)) {
+            Some(hex) if !beside => Pack::ByContent {
+                hex: hex.to_string(),
+            },
+            _ => Pack::Beside,
+        })
+    }
+
+    /// The folder of the pack's files, as it is named below the built folder.
+    pub fn folder(&self) -> String {
+        match self {
+            Pack::Beside => "pack".to_string(),
+            Pack::ByContent { hex } => format!("root/{hex}"),
+        }
+    }
+
+    /// The folder of the pack's files in the built folder `build`.
+    pub fn dir_in(&self, build: &Path) -> PathBuf {
+        build.join(self.folder())
+    }
+
+    /// The folder that holds its SHA256SUMS and pack.log: the built folder for `pack/`, the pack's own else.
+    pub fn records_in(&self, build: &Path) -> PathBuf {
+        match self {
+            Pack::Beside => build.to_path_buf(),
+            Pack::ByContent { .. } => self.dir_in(build),
+        }
+    }
+}
+
+/// A declared image whose kernel another keeps: its name, the boot image it declares and where its pack lies.
 #[derive(Debug, PartialEq)]
 pub struct Kept {
     pub name: String,
     pub sha256: String,
+    pub pack: Pack,
 }
 
 /// The key of a row of [`TOLD`] that names the image whose kernel this one keeps.
@@ -99,6 +176,7 @@ fn declared_row<'a>(manifest: &'a Table, name: &str) -> Result<&'a Table, String
 /// kernels are the same is the reading of the built folders (read.rs).
 fn kept_kernel(
     manifest: &Table,
+    told: &Table,
     name: &str,
     (tag, of_the_tag): (&str, u32),
     kept: &str,
@@ -123,6 +201,7 @@ fn kept_kernel(
     Ok(Kept {
         name: kept.to_string(),
         sha256: sha256.to_string(),
+        pack: Pack::of(declared_root(row, kept)?.as_deref(), told, kept)?,
     })
 }
 
@@ -230,7 +309,13 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         ))?;
     let number = proven_number(name);
     let keeps_kernel_of = match told_of(told, name, KEEPS) {
-        Some(kept) => Some(kept_kernel(manifest, name, (kernel_tag, tag_number), &kept)?),
+        Some(kept) => Some(kept_kernel(
+            manifest,
+            told,
+            name,
+            (kernel_tag, tag_number),
+            &kept,
+        )?),
         // a kernel of its own, on the next tag after the earlier images' (a variant of the tag's image,
         // proven-4-lease, is the same kernel under another ramdisk)
         None if number.is_some_and(|n| on_its_tag(manifest, name, n, tag_number)) => None,
@@ -253,13 +338,16 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
             "[layer.kernel] tag is {layer}, the image's is {kernel_tag}: the root's composition would name another kernel"
         ));
     }
+    let root_sha256 = declared_root(row, name)?;
+    let pack = Pack::of(root_sha256.as_deref(), told, name)?;
     Ok(Image {
         name: name.to_string(),
         kernel_tag: kernel_tag.to_string(),
         sha256: sha256.to_string(),
-        root_sha256: text_of(row, "root_sha256").map(str::to_string),
+        root_sha256,
         tag_number,
         keeps_kernel_of,
+        pack,
         unproven_part: text_of(row, "unproven_part").map(str::to_string),
         part_topics: topics_of(told, name),
         later_topics: topics_after(told, number)
