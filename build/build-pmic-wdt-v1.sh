@@ -7,7 +7,7 @@
 # reach the banner). Header (offsets, os version, page size), size and AVB footer are z21's. Built only - no phone run; the keeper tries one image once (walleye-try-pmic-wdt-v1), UFS off by the gate first.
 #   build-pmic-wdt-v1.sh WORK_DIR Z21_BOOT_IMG KERNEL_A_OUT KERNEL_B_OUT OUT_DIR
 # KERNEL_x_OUT is build-kernel.sh's OUT_DIR, run with EXTRA_CONFIG=kernel/walleye-wdt.config. WORK_DIR holds busybox-arm64, busybox-x86_64 (+ busybox-arm64.src). GEN_INIT_CPIO (default
-# WORK_DIR/out-z20/b/usr/gen_init_cpio) is the kernel's own cpio packer. Environment DTBO as in ufs-gate.sh. Writes OUT_DIR/{boot-wdt1-a.img,boot-wdt1-b.img,SHA256SUMS-wdt1}; every check stops the build
+# WORK_DIR/out-z20/gen_init_cpio, kept from that tree's build) is the kernel's own cpio packer. Environment DTBO as in ufs-gate.sh. Writes OUT_DIR/{boot-wdt1-a.img,boot-wdt1-b.img,SHA256SUMS-wdt1}; every check stops the build
 # (ok/FAIL, exit 1, nothing written).
 set -eu
 W=${1:?usage: build-pmic-wdt-v1.sh WORK_DIR Z21_BOOT_IMG KERNEL_A_OUT KERNEL_B_OUT OUT_DIR}
@@ -17,7 +17,7 @@ KB=${4:?}
 OUT=${5:?}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 export DTBO=${DTBO:-$HOME/Projects/walleye-build/control/dtbo.img}
-GEN=${GEN_INIT_CPIO:-$W/out-z20/b/usr/gen_init_cpio}
+GEN=${GEN_INIT_CPIO:-$W/out-z20/gen_init_cpio}
 BB=$W/busybox-arm64
 I=$HERE/build/initramfs-mainline/init-wdt1
 OLDI=$HERE/build/initramfs-mainline/init-z14
