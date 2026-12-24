@@ -6988,3 +6988,34 @@ Research
 
 Tracked by
 : walleye-proven-5-charger
+
+
+<a id="2026-12-24-walleye-glass-health-is-a-rust-program"></a>
+### 2026-12-24-walleye-glass-health-is-a-rust-program
+
+Date
+: 2026-12-24
+
+Brief
+: The glass health check is walleye's Rust program (tools/walleye-glass-health); tests/health/base/glass-health.sh only mounts debugfs and pipes it the kernel log; in no image until a root can hold it
+
+Decision
+: The reading and judging of the lit glass is a Rust program in this lab, sharing the DRM state, encoder count and power-mode parsers with the attended glass read. Its shell file in tests/health/base mounts debugfs when it is away and runs klog | walleye-glass-health, and skips where the root has no such program. It judges four signs apart: the vsync rate within a tenth of the mode's refresh, the underrun count 0, no dsi_err_worker line, the power mode 0x9c; a number not read is skip. A dsi_err_worker line fails lit or not (a fault can leave the display dark); none counts only while lit and in a log that still starts at the boot. proven/7 decides how the program reaches the root.
+
+Why
+: A check that has to count or parse is Rust. Runs 52 and 53's kept readings are what a phone prints, so it is proven on the host. lpoco-health runs only shell files, so the shell file stays as its way in.
+
+Rejected
+: The counting and parsing in the shell file (the lab's earlier checks): a check with logic is Rust. A subcommand of lpoco-health now: lab-tools is its owner's, the item asks for walleye's own check and the power-mode line is walleye's driver; the three DPU signs are a candidate to move there, which also solves the root's delivery. A second copy of the parsers beside the attended read's.
+
+About
+: walleye-display-s6e3fa5
+
+Research
+: walleye-glass-health-check
+
+Scope
+: walleye lab: proven/7's builder; lab-tools: lpoco-health or osfact if the program is to reach the Alpine root
+
+Tracked by
+: walleye-proven-7-glass-health

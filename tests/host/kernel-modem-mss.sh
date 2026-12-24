@@ -1,14 +1,14 @@
 #!/bin/sh
-# walleye-kernel-modem-mss (items walleye-modem-mss-image, walleye-parts-into-topics), run on the lab host or in CI: does the modem image's config (arm64 defconfig + build/walleye.config, no part fragment:
+# walleye-kernel-modem-mss (items walleye-modem-mss-image, walleye-parts-into-topics), run on the lab host or in CI: does the modem image's config (arm64 defconfig + kernel/walleye.config, no part fragment:
 # build/walleye-modem.config retired 2026-12-03) leave the modem subsystem driver and the rmtfs memory driver as defconfig gives them, =m (the ramdisk loads them: tests/host/modem-ramdisk.sh, MODULES=1),
 # with the symbols they need =y in walleye.config (QRTR, QRTR_SMD, QCOM_PD_MAPPER, QCOM_SYSMON, RPMSG_QCOM_GLINK_SMEM), and does no fragment name the drivers or take a needed symbol back?
 # With a built .config (CONFIG): does it read both =m? With a kernel tree: does defconfig + walleye.config read back both =m and QRTR, QCOM_PD_MAPPER =y?
 # Source: tests/fixtures/kernel-text/modem-mss-Kconfig.txt (v7.3's Kconfig blocks; QCOM_Q6V5_MSS depends on `QCOM_SYSMON || =n` and `RPMSG_QCOM_GLINK_SMEM || =n`) and
 # tests/fixtures/kernel-text/modem-defconfig-kernel.config (the built config of the image run 22 booted: both drivers =m).
-# Usage: kernel-modem-mss.sh [KERNEL_TREE]   Environment: BUILD_DIR (default build), CONFIG (a built .config to read back too)
+# Usage: kernel-modem-mss.sh [KERNEL_TREE]   Environment: FRAGMENT_DIR (default kernel), CONFIG (a built .config to read back too)
 # Prints `pass|fail|skip walleye-kernel-modem-mss host DETAIL`; exit 0 only on pass.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-B=${BUILD_DIR:-$HERE/build}
+B=${FRAGMENT_DIR:-$HERE/kernel}
 K=${1:-}
 say() { echo "$1 walleye-kernel-modem-mss host $2"; [ "$1" = pass ]; exit $?; }
 base=$B/walleye.config

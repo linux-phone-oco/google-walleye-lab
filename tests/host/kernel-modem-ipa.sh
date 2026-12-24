@@ -1,12 +1,12 @@
 #!/bin/sh
-# walleye-kernel-modem-ipa (items walleye-modem-net-port-ipa-node, walleye-parts-into-topics), run on the lab host or in CI: does the modem image's config (arm64 defconfig + build/walleye.config, no part fragment:
+# walleye-kernel-modem-ipa (items walleye-modem-net-port-ipa-node, walleye-parts-into-topics), run on the lab host or in CI: does the modem image's config (arm64 defconfig + kernel/walleye.config, no part fragment:
 # build/walleye-modem.config retired 2026-12-03) leave CONFIG_QCOM_IPA as defconfig gives it, =m (the ramdisk loads ipa.ko: tests/host/modem-ramdisk.sh, MODULES=1), and does no fragment name it?
 # With a built .config (CONFIG): does it read QCOM_IPA=m? With a kernel tree: does defconfig + walleye.config read back QCOM_IPA=m and what it selects =y?
 # Source: tests/fixtures/kernel-text/ipa-Kconfig.txt (QCOM_IPA defaults =m in defconfig; depends on NET, QCOM_SMEM, INTERCONNECT, QCOM_RPROC_COMMON, QCOM_AOSS_QMP || =n; selects QCOM_MDT_LOADER, QCOM_PAS, QCOM_QMI_HELPERS)
 # and tests/fixtures/kernel-text/modem-defconfig-kernel.config (the built config of the image run 22 booted: QCOM_IPA=m, the three selected =y).
-# Usage: kernel-modem-ipa.sh [KERNEL_TREE]   Environment: BUILD_DIR (default build), CONFIG (a built .config to read back too). Prints `pass|fail|skip walleye-kernel-modem-ipa host DETAIL`; exit 0 only on pass.
+# Usage: kernel-modem-ipa.sh [KERNEL_TREE]   Environment: FRAGMENT_DIR (default kernel), CONFIG (a built .config to read back too). Prints `pass|fail|skip walleye-kernel-modem-ipa host DETAIL`; exit 0 only on pass.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-B=${BUILD_DIR:-$HERE/build}
+B=${FRAGMENT_DIR:-$HERE/kernel}
 K=${1:-}
 say() { echo "$1 walleye-kernel-modem-ipa host $2"; [ "$1" = pass ]; exit $?; }
 [ -r "$B/walleye.config" ] || say fail "no $B/walleye.config"

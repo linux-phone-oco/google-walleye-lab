@@ -6,6 +6,11 @@ assembled from (decision 2026-11-23-structure-kernel-topics-and-integration) - t
 Builds follow the branch: `build/build-kernel.sh` cherry-picks the fuel gauge topic into a tree that lacks it, `build/build-display*.sh`
 read the panel driver from its topic, and `tests/host/audio-adsp-q6-builds.sh` and `drv2624-builds.sh` check the topic out.
 
+The config fragments over arm64 defconfig are the `*.config` files here: `walleye.config`, the base every build merges first
+(`build/build-kernel.sh`; `parts/core.toml` and `[layer.kernel] config` name it), and `walleye-wdt.config`, the watchdog
+images' `CONFIG_DYNAMIC_DEBUG` (`EXTRA_CONFIG`). The config checks of `tests/host` (kernel-modem-ipa, -modem-mss, -pd-mapper,
+-slpi-pas, -touch-f12) read every `*.config` of this folder.
+
 ## The series, as branches (2026-11-23: each .patch file proved equal to its branch, then removed)
 
 Proof: `git patch-id --stable` of every commit of `v7.3..BRANCH` equals that of the file of the same number, in order; the panel driver is
@@ -53,12 +58,12 @@ Both images booted on the phone (research `walleye-upstream-tries-phone-run-both
 ## The display set in the defconfig (2026-11-30)
 
 `topic/walleye-panel-s6e3fa5` @ 635fe258b944 gains one commit, `arm64: defconfig: Enable the Samsung S6E3FA5 panel` (`CONFIG_DRM_PANEL_SAMSUNG_S6E3FA5=m`, the only display symbol arm64 defconfig lacked); list `ufs-off-panel-series` is tag `/4`.
-Image `display-panel-series-defconfig` builds its kernel from defconfig and `build/walleye.config` alone (no `walleye-display*.config`); research `walleye-display-defconfig-image-built`. The run passed display-boot-clean (research `walleye-display-defconfig-image-run-2-display-boot-clean`), so the display part retired in one change (2026-11-30): `build/walleye-display.config`, `build/walleye-display-late.config`, `build/build-display-late.sh`, `dt/msm8998-google-walleye-display.dts` and its splash variant, and the two scripts that only consumed its output (`build-osfact-display-nfc-ramdisk.sh`, `build-display-any-order-images.sh`) are in git history; the recorded images stay as device.toml rows. NFC, modem, touch and UFS follow (item `walleye-parts-into-topics`).
+Image `display-panel-series-defconfig` builds its kernel from defconfig and `kernel/walleye.config` alone (no `walleye-display*.config`); research `walleye-display-defconfig-image-built`. The run passed display-boot-clean (research `walleye-display-defconfig-image-run-2-display-boot-clean`), so the display part retired in one change (2026-11-30): `build/walleye-display.config`, `build/walleye-display-late.config`, `build/build-display-late.sh`, `dt/msm8998-google-walleye-display.dts` and its splash variant, and the two scripts that only consumed its output (`build-osfact-display-nfc-ramdisk.sh`, `build-display-any-order-images.sh`) are in git history; the recorded images stay as device.toml rows. NFC, modem, touch and UFS follow (item `walleye-parts-into-topics`).
 
 ## The NFC set in its topic (2026-12-01)
 
 `topic/walleye-nfc` @ 6a1c4ab66a4c is one commit on `topic/walleye-board`: the board's NFC node (the PN553 on `blsp2_i2c2`, its two pin states). arm64 defconfig already builds the NFC drivers as modules, so there is no defconfig commit; list `ufs-off-nfc` (the board, the watchdog, the NFC topic) is tag `int/walleye/ufs-off-nfc/v7.3/1`.
-Image `nfc-defconfig` builds its kernel from defconfig and `build/walleye.config` alone (no `walleye-nfc.config`) and loads rfkill, nfc, nci, nxp-nci and nxp-nci_i2c from `/modules.list`; research `walleye-nfc-defconfig-image-built`. `build/walleye-nfc.config` and `dt/msm8998-google-walleye-nfc.dtso` stay until that image passes nfc-present (item `walleye-nfc-defconfig-image-run`, after `walleye-nfc-procedure-takes-an-image-key`).
+Image `nfc-defconfig` builds its kernel from defconfig and `kernel/walleye.config` alone (no `walleye-nfc.config`) and loads rfkill, nfc, nci, nxp-nci and nxp-nci_i2c from `/modules.list`; research `walleye-nfc-defconfig-image-built`. `build/walleye-nfc.config` and `dt/msm8998-google-walleye-nfc.dtso` stay until that image passes nfc-present (item `walleye-nfc-defconfig-image-run`, after `walleye-nfc-procedure-takes-an-image-key`).
 
 ## The panel says whether it shows (2026-12-23)
 

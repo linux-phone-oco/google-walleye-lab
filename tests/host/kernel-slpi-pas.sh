@@ -1,12 +1,12 @@
 #!/bin/sh
 # walleye-kernel-slpi-pas (item walleye-slpi-image-kernel-pas), run on the lab host or in CI: does every kernel config fragment the walleye images are built from set the options remoteproc_slpi needs =y,
-# and, when a kernel tree is given, does the .config of defconfig + build/walleye.config (as build/build-kernel.sh merges them) read back =y for them and for what they pull in?
+# and, when a kernel tree is given, does the .config of defconfig + kernel/walleye.config (as build/build-kernel.sh merges them) read back =y for them and for what they pull in?
 # Source: tests/fixtures/kernel-text/slpi-pas-Kconfig.txt (Linux v7.3's Kconfig: QCOM_Q6V5_PAS depends on `QCOM_SYSMON || QCOM_SYSMON=n` and `RPMSG_QCOM_GLINK_SMEM || ...=n`, so each is capped at the PAS driver's own
 # value and must be =y with it; QCOM_MDT_LOADER has no prompt and is selected by the PAS driver). The initramfs carries no modules: research walleye-slpi-image-kernel-pas.
-# Usage: kernel-slpi-pas.sh [KERNEL_TREE]   Environment: BUILD_DIR (the folder of the fragments, default build), CONFIG (a built .config to read back too)
+# Usage: kernel-slpi-pas.sh [KERNEL_TREE]   Environment: FRAGMENT_DIR (the folder of the fragments, default kernel), CONFIG (a built .config to read back too)
 # Prints `pass|fail|skip walleye-kernel-slpi-pas host DETAIL`; exit 0 only on pass.
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-B=${BUILD_DIR:-$HERE/build}
+B=${FRAGMENT_DIR:-$HERE/kernel}
 K=${1:-}
 SET="QCOM_Q6V5_PAS QCOM_SYSMON RPMSG_QCOM_GLINK_SMEM"
 PULLED="QCOM_MDT_LOADER"  # QCOM_PDR_HELPERS is selected only by QCOM_PMIC_GLINK and QCOM_APR and used by nothing under drivers/remoteproc (git grep v7.3, 2026-11-25): the SLPI start does not need it, so it stays as defconfig has it

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Build the walleye kernel: kernel.org v7.3 plus linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend (e123d3bff; our dts needs its &pm8998_wdt), arm64 defconfig + build/walleye.config, and our
+# Build the walleye kernel: kernel.org v7.3 plus linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend (e123d3bff; our dts needs its &pm8998_wdt), arm64 defconfig + kernel/walleye.config, and our
 # own dt/msm8998-google-walleye.dts copied into the tree (the tree stays pristine but for one Makefile line and, when it lacks them, the commits of topic/walleye-fuel-gauge-rfc cherry-picked as commits).
 #
-#   [EXTRA_CONFIG="FRAGMENT ..."] build-kernel.sh KERNEL_TREE OUT_DIR   (EXTRA_CONFIG: config fragments, paths as given - relative to the current directory - merged after walleye.config, e.g. $PWD/build/walleye-wdt.config)
+#   [EXTRA_CONFIG="FRAGMENT ..."] build-kernel.sh KERNEL_TREE OUT_DIR   (EXTRA_CONFIG: config fragments, paths as given - relative to the current directory - merged after walleye.config, e.g. $PWD/kernel/walleye-wdt.config)
 #
 # Writes OUT_DIR/{Image.gz,msm8998-google-walleye.dtb (UFS off),msm8998-google-walleye-f.dtb,msm8998-google-walleye-ufs.dtb (the UFS-on variant of the z11-z13 experiments, not for any new image),.config}. Same ways as surya's kernel builds:
 # a git worktree of the shared kernel clone, out-of-tree O=, clang (LLVM=1). Needs no phone.
@@ -33,7 +33,7 @@ fi
 grep -q 'pmi8998_fg:' "$QCOM/pmi8998.dtsi" || { echo "build-kernel: the tree lacks the fuel gauge node (pmi8998_fg in pmi8998.dtsi)" >&2; exit 1; }
 M="make -C $K ARCH=arm64 LLVM=1 O=$OUT/b"
 $M defconfig >/dev/null
-"$K/scripts/kconfig/merge_config.sh" -m -O "$OUT/b" "$OUT/b/.config" "$HERE/build/walleye.config" ${EXTRA_CONFIG:-} >/dev/null
+"$K/scripts/kconfig/merge_config.sh" -m -O "$OUT/b" "$OUT/b/.config" "$HERE/kernel/walleye.config" ${EXTRA_CONFIG:-} >/dev/null
 $M olddefconfig >/dev/null
 # the initramfs carries no modules: what the gadget, the charger and the watchdog stand on must be built in
 for s in QCOM_WDT USB_CONFIGFS_MASS_STORAGE RD_XZ PHY_QCOM_QUSB2 USB_DWC3_QCOM USB_CONFIGFS USB_CONFIGFS_ACM USB_CONFIGFS_ECM USB_CONFIGFS_RNDIS PSTORE_RAM PINCTRL_MSM8998 MSM_GCC_8998 MSM_GPUCC_8998 SERIAL_MSM QCOM_SPMI_RRADC CHARGER_QCOM_SMB2 PM8916_WATCHDOG POWER_RESET_QCOM_PON SCSI_UFSHCD_PLATFORM SCSI_UFS_QCOM PHY_QCOM_QMP_UFS BLK_DEV_SD EFI_PARTITION; do

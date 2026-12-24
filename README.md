@@ -23,7 +23,7 @@ conveyor. Start with `AGENTS.md`; ask the base with `tad q phone-stands` and `ta
 | `procedures/` | one whole try per file, as one command a keeper runs under a go |
 | `tools/` | this lab's own programs (boot images, the tries' plumbing) |
 | `build/` | scripts that build the kernel, initramfs and boot images into `~/Projects/walleye-build/` |
-| `kernel/` | what the kernel is made of: `topics.toml`, the lists of topics the test kernels are assembled from, the series' records, config fragments |
+| `kernel/` | what the kernel is made of: `topics.toml`, the lists of topics the test kernels are assembled from, the series' records, the config fragments over arm64 defconfig (`walleye.config`, the base every build merges; `walleye-wdt.config`, the watchdog images' dynamic debug) |
 | `dt/` | device-tree sources; moving to kernel branches |
 | `rootfs/` | the version pins left of the older Alpine root (`tests/host/qrtr-lookup.sh` reads one); the test root of today is packed by osfact from `parts/` |
 | `parts/` | osfact parts of this phone (`core`, `modem`, `nfc`, `ufs`, `lab/usb-access`, `lab/health`; the console font is the commons part `console/readable`): what one piece of an image needs, named by path; device.toml's `[[composition]]` names the proven ones with their runs, `osfact pack now --with` any other |
