@@ -1,0 +1,89 @@
+== osfact verify
+pass root-os-release debian ID=debian in etc/os-release
+pass root-package systemd-sysv installed, by var/lib/dpkg/status
+pass root-package udev installed, by var/lib/dpkg/status
+pass root-package kmod installed, by var/lib/dpkg/status
+pass root-package openssh-server installed, by var/lib/dpkg/status
+pass root-package e2fsprogs installed, by var/lib/dpkg/status
+pass root-package kbd installed, by var/lib/dpkg/status
+pass root-package console-setup-linux installed, by var/lib/dpkg/status
+pass root-package libdrm-tests installed, by var/lib/dpkg/status
+pass root-package lpoco-console-scale installed, by var/lib/dpkg/status
+pass root-package linux-google-walleye installed, by var/lib/dpkg/status
+pass root-package neard installed, by var/lib/dpkg/status
+pass root-package libnl-3-200 installed, by var/lib/dpkg/status
+pass root-package libnl-genl-3-200 installed, by var/lib/dpkg/status
+pass root-package lpoco-health installed, by var/lib/dpkg/status
+pass root-package dnsmasq installed, by var/lib/dpkg/status
+pass root-package-file libnl-3-200 from the file, by usr/share/osfact/packages
+pass root-package-file libnl-genl-3-200 from the file, by usr/share/osfact/packages
+pass root-package-file linux-google-walleye from the file, by usr/share/osfact/packages
+pass root-package-file lpoco-console-scale from the file, by usr/share/osfact/packages
+pass root-package-file lpoco-health from the file, by usr/share/osfact/packages
+pass root-package-file neard from the file, by usr/share/osfact/packages
+pass root-service lpoco-console-scale 'enable lpoco-console-scale.service' in etc/systemd/system-preset/50-osfact.preset, unit usr/lib/systemd/system/lpoco-console-scale.service, systemctl says enabled
+pass root-service neard 'enable neard.service' in etc/systemd/system-preset/50-osfact.preset, unit usr/lib/systemd/system/neard.service, systemctl says enabled
+pass root-service lpoco-awake 'enable lpoco-awake.service' in etc/systemd/system-preset/50-osfact.preset, unit usr/lib/systemd/system/lpoco-awake.service, systemctl says enabled
+pass root-service lpoco-health.timer 'enable lpoco-health.timer' in etc/systemd/system-preset/50-osfact.preset, unit usr/lib/systemd/system/lpoco-health.timer, systemctl says enabled
+pass root-service dnsmasq 'enable dnsmasq.service' in etc/systemd/system-preset/50-osfact.preset, unit usr/lib/systemd/system/dnsmasq.service, systemctl says enabled
+pass root-service systemd-networkd 'enable systemd-networkd.service' in etc/systemd/system-preset/50-osfact.preset, unit usr/lib/systemd/system/systemd-networkd.service, systemctl says enabled
+pass root-service-off apt-daily-upgrade.timer unit usr/lib/systemd/system/apt-daily-upgrade.timer is masked by etc/systemd/system/apt-daily-upgrade.timer
+pass root-service-off apt-daily.timer unit usr/lib/systemd/system/apt-daily.timer is masked by etc/systemd/system/apt-daily.timer
+pass root-service-off dpkg-db-backup.timer unit usr/lib/systemd/system/dpkg-db-backup.timer is masked by etc/systemd/system/dpkg-db-backup.timer
+pass root-service-off e2scrub_all.timer unit usr/lib/systemd/system/e2scrub_all.timer is masked by etc/systemd/system/e2scrub_all.timer
+pass root-service-off fstrim.timer unit usr/lib/systemd/system/fstrim.timer is masked by etc/systemd/system/fstrim.timer
+pass root-service-off systemd-networkd-wait-online unit usr/lib/systemd/system/systemd-networkd-wait-online.service is masked by etc/systemd/system/systemd-networkd-wait-online.service
+pass root-file etc/lpoco-health/health.env in the root, its text the composition's
+pass root-file usr/lib/lpoco-health/device/base/kernel-from-proven-list.sh in the root, its text the composition's
+pass root-file usr/lib/lpoco-health/device/base/touch-axes.sh in the root, its text the composition's
+pass root-file usr/lib/lpoco-health/device/base/charger-online.sh in the root, its text the composition's
+pass root-file etc/dnsmasq.conf in the root, its text the composition's
+pass root-file root/.ssh/authorized_keys in the root, its text the composition's
+pass root-file etc/ssh/sshd_config.d/50-key-only.conf in the root, its text the composition's
+pass root-file usr/lib/lpoco-health/device/base/ufs-sustained-read.sh in the root, its text the composition's
+pass root-file etc/systemd/network/50-usb0.network in the root, its text the composition's
+pass root-file etc/systemd/system/sshd-keygen.service.d/50-osfact.conf in the root, its text the composition's
+pass root-file etc/systemd/system-preset/50-osfact.preset in the root, its text the composition's
+pass root-file usr/share/osfact/composition in the root, its text the composition's
+== install
+Selecting previously unselected package google-walleye-bootimg.
+(Reading database ... 8412 files and directories currently installed.)
+Preparing to unpack /tmp/second.deb ...
+Unpacking google-walleye-bootimg (7.3.0+proven4) ...
+Setting up google-walleye-bootimg (7.3.0+proven4) ...
+== audit
+== packages
+apt 3.0.4 installed
+dnsmasq 2.91-1+deb13u2 installed
+google-walleye-bootimg 7.3.0+proven4 installed
+libnl-3-200 3.12.0-2+b1 installed
+libnl-genl-3-200 3.12.0-2+b1 installed
+linux-google-walleye 7.3.0+proven4 installed
+lpoco-console-scale 0.65.6 installed
+lpoco-health 0.65.6 installed
+neard 0.20-3 installed
+openssh-server 1:10.0p1-7+deb13u4 installed
+systemd-sysv 257.13-1~deb13u1 installed
+udev 257.13-1~deb13u1 installed
+== host-keys
+moduli
+ssh_config
+ssh_config.d
+sshd_config
+sshd_config.d
+== keygen-unit
+sshd-keygen.service enabled enabled
+== sshd
+port 22
+permitrootlogin without-password
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication no
+== units
+masked
+masked
+masked
+masked
+masked
+masked
+== end

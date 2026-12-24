@@ -146,6 +146,7 @@ impl Root {
             ("/sbin/init", self.at("init")),
             ("/var/lib/lpoco-health", self.at("reports")),
             ("/var/log/lpoco-health-boot.log", self.at("boot.log")),
+            ("/run/lpoco-health-boot.log", self.at("journal.log")),
             ("/sbin:/usr/sbin:", String::new()),
             // the check's sleeps are cut short: what it waits for is judged, not the seconds (by path: busybox's
             // shell has a sleep of its own, so a stand-in program would not be asked)
@@ -225,6 +226,30 @@ fn the_packs_check_fails_on_run_54s_report_and_holds_on_run_55s() {
         assert!(t.ok, "{name}: {}", t.said);
         said_whole(&t, &log);
         said_whole(&t, &report);
+    }
+}
+
+/// Under systemd (walleye's Debian root, which has no rc-status) the same line reads the health service's journal,
+/// says the failed units and the boot time, and judges the verdict there. The programs are stand-ins: the root's own
+/// journal is not captured yet.
+#[test]
+fn under_systemd_the_packs_check_judges_the_verdict_of_the_journal() {
+    let manifest: toml::Table = repo("device.toml").parse().unwrap();
+    let check = manifest["install"]["root"]["check"].as_str().unwrap();
+    for (name, said, ok) in [
+        ("well", HEALTHY, true),
+        ("ill", "UNHEALTHY: 1 failing of 42", false),
+    ] {
+        let root = Root::new(&format!("systemd-{name}"), 170, "exit 0");
+        fs::remove_file(root.dir.join("bin/rc-status")).unwrap();
+        root.program("systemctl", "echo 'stand-in: the failed units'");
+        root.program("systemd-analyze", "echo 'stand-in: the boot time'");
+        root.program("journalctl", &format!("echo 'lpoco-health boot: {said}'"));
+        let t = root.try_boot(check);
+        assert_eq!(t.ok, ok, "{name}: {}", t.said);
+        for words in ["the failed units", "the boot time", said] {
+            assert!(t.said.contains(words), "not said: {words}\n{}", t.said);
+        }
     }
 }
 

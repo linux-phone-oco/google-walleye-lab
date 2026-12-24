@@ -1,0 +1,18 @@
+2c2
+< fastboot -s $WALLEYE_SERIAL boot /tmp/claude-1000/s/496479794235/scratchpad/out-osfact-switch-root-plan/pack/boot.img
+---
+> fastboot -s $WALLEYE_SERIAL boot /home/mll/.cache/agent-build/ee9ada/deb/srp/pack/boot.img
+5,6c5,6
+< push root.tar.gz to 172.16.43.1:9001 as /tmp/root.tar.gz, sha256 e9f28d333a35cae90327dcf5ab2d8cdece672de4dc9c592ca65349ae7d552269 checked on the device (receiver: nc -l -p 9001)
+< enter root: switch-root /mm /sbin/init (unpacked into a 400 MiB tmpfs)
+---
+> push root.tar.gz to 172.16.43.1:9001 as /tmp/root.tar.gz, sha256 b1471e647e9141a72105793b09aede5fbc55ddd65c35d8d2fc57af26fed8760a checked on the device (receiver: nc -l -p 9001)
+> enter root: switch-root /mm /sbin/init (unpacked into a 1024 MiB tmpfs)
+8c8
+< on the device: mount -t tmpfs -o size=400m tmpfs /mm
+---
+> on the device: mount -t tmpfs -o size=1024m tmpfs /mm
+13c13
+< over ssh to root@172.16.43.1:22: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep "''^lpoco-health [''^ ]*: " ${HEALTH_SAID:-/var/log/lpoco-health-boot.log} | tail -n 1 | grep -q "''^lpoco-health [''^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"'" (tried every second for 300 s)
+---
+> over ssh to root@172.16.43.1:22: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; if command -v rc-status >/dev/null; then L=/var/log/lpoco-health-boot.log; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; else L=/run/lpoco-health-boot.log; journalctl -b -o cat -u lpoco-health.service >$L; echo ---failed-units; systemctl --failed --no-legend --plain; echo ---boot-time; systemd-analyze time; echo ---boot-log; cat $L; fi; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep "''^lpoco-health [''^ ]*: " ${HEALTH_SAID:-$L} | tail -n 1 | grep -q "''^lpoco-health [''^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"'" (tried every second for 300 s)

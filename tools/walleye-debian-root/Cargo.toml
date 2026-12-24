@@ -1,0 +1,27 @@
+[package]
+name = "walleye-debian-root"
+version = "0.1.0"
+edition = "2021"
+description = "walleye's Debian root and its RAM-boot image, packed on the lab machine from device.toml, proven on the host, kept in a folder named by its content, its install planned"
+license = "0BSD"
+publish = false
+
+[lib]
+name = "walleye_debian_root"
+
+[[bin]]
+name = "walleye-debian-root"
+path = "src/main.rs"
+
+[dependencies]
+# the command line is declared once (argenv), not parsed by hand
+argenv-resolve = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+sha2 = "0.10"
+# the proven ramdisk is read for the files the new one takes from it: xz, then the newc archive
+xz2 = "0.1"
+cpio = "0.5"
+# what the init's petter line says is asked of the petter's own declaration, never read from the flags as text
+lpoco-lease-petter = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-lease-petter-v0.2.0" }

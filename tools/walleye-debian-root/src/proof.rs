@@ -1,0 +1,244 @@
+//! What the host can say of the packed root: it is its composition (`osfact verify`), and in an arm64 chroot of it
+//! the layer's other package installs, every declared package is installed, `sshd -T` offers no password and the
+//! timers osfact keeps off are masked. What it cannot say: that the root boots or a service starts (the phone's run).
+
+use crate::facts::Facts;
+use crate::inputs::Tools;
+use crate::layer::Debs;
+use crate::pack::Packed;
+use crate::run;
+use crate::work::Work;
+use serde::Deserialize;
+use std::process::Command;
+
+/// What `sshd -T` must say (walleye's Alpine root's 50-key-only.conf, parts/lab/usb-access.toml).
+const SSHD_SAYS: [&str; 2] = [
+    "passwordauthentication no",
+    "kbdinteractiveauthentication no",
+];
+
+/// The part of `osfact compose --format json` read here (schema/composition.schema.json).
+#[derive(Deserialize)]
+struct Composed {
+    #[serde(default)]
+    services_off: Vec<String>,
+    files: Vec<Placed>,
+}
+
+#[derive(Deserialize)]
+struct Placed {
+    path: String,
+}
+
+/// Folders only OpenRC reads: a part that writes one is not base-neutral (decision
+/// 2026-12-02-walleye-debian-beside-alpine-first-on-a-measure). osfact does not say yet which program reads each
+/// file (docs item osfact-check-sees-a-distribution-gap), so the two are named here.
+const OPENRC_ONLY: [&str; 2] = ["etc/conf.d/", "etc/runlevels/"];
+
+/// What was read, kept beside the images.
+pub struct Proof {
+    pub text: String,
+}
+
+pub fn of_the_root(
+    facts: &Facts,
+    packed: &Packed,
+    debs: &Debs,
+    tools: &Tools,
+    work: &Work,
+) -> Result<Proof, String> {
+    let root = packed.dir.join("root.tar.gz");
+    let verify_log = work.path("verify.log");
+    run::logged(
+        composition_command(facts, tools, "verify")
+            .arg("--root")
+            .arg(&root),
+        &verify_log,
+    )?;
+    let verified = std::fs::read_to_string(&verify_log).map_err(|e| e.to_string())?;
+    let composed =
+        run::answer(composition_command(facts, tools, "compose").args(["--format", "json"]))?;
+    let off: Composed =
+        serde_json::from_str(&composed).map_err(|e| format!("osfact compose: {e}"))?;
+    if off.services_off.is_empty() {
+        return Err("the composition keeps nothing off: the timers are not masked".into());
+    }
+    if let Some(file) = off
+        .files
+        .iter()
+        .find(|f| OPENRC_ONLY.iter().any(|d| f.path.starts_with(d)))
+    {
+        return Err(format!(
+            "a part writes {}, which only OpenRC reads",
+            file.path
+        ));
+    }
+    let script = work.dir("chroot-script")?;
+    for (name, text) in [
+        ("enter.sh", include_str!("enter.sh")),
+        ("in-root.sh", include_str!("in-root.sh")),
+    ] {
+        std::fs::write(script.join(name), text).map_err(|e| e.to_string())?;
+    }
+    let read = run::answer(
+        Command::new("unshare")
+            .args([
+                "--user",
+                "--map-auto",
+                "--map-root-user",
+                "--mount",
+                "--pid",
+                "--fork",
+                "sh",
+            ])
+            .arg(script.join("enter.sh"))
+            .arg(work.path("chroot"))
+            .arg(packed.dir.join("work/emulator/usr/bin/qemu-aarch64"))
+            .arg(&root)
+            .arg(&debs.bootimg)
+            .args(&off.services_off),
+    )?;
+    let names: Vec<&str> = facts.packages.iter().map(|p| p.name.as_str()).collect();
+    let bootimg = facts.bootimg_package();
+    let mut installed = names.clone();
+    installed.push(&bootimg);
+    judged(&read, &installed, &off.services_off)?;
+    println!(
+        "root: its composition by osfact verify; in an arm64 chroot the boot image package installs, {} files' packages installed, sshd -T offers no password, {} timers masked",
+        names.len(),
+        off.services_off.len()
+    );
+    Ok(Proof {
+        text: format!("== osfact verify\n{verified}{read}"),
+    })
+}
+
+/// `osfact VERB` on this device, distribution and commons.
+fn composition_command(facts: &Facts, tools: &Tools, verb: &str) -> Command {
+    let mut command = Command::new(&tools.osfact);
+    command
+        .arg(verb)
+        .arg("--device")
+        .arg(&facts.device)
+        .arg("--distro")
+        .arg(tools.distribution())
+        .arg("--commons")
+        .arg(&tools.lab_tools);
+    command
+}
+
+/// The lines under `== name` of what in-root.sh printed.
+fn section<'a>(read: &'a str, name: &str) -> Result<Vec<&'a str>, String> {
+    let head = format!("== {name}");
+    let mut lines = read.lines().skip_while(|l| *l != head);
+    lines
+        .next()
+        .ok_or_else(|| format!("the chroot said no `{head}`"))?;
+    Ok(lines.take_while(|l| !l.starts_with("== ")).collect())
+}
+
+/// Every package named is installed (the second package's included), dpkg has nothing to say, sshd offers no
+/// password, and each unit of `off` is masked.
+fn judged(read: &str, names: &[&str], off: &[String]) -> Result<(), String> {
+    section(read, "end")?;
+    let audit = section(read, "audit")?;
+    if !audit.is_empty() {
+        return Err(format!("dpkg --audit says: {}", audit.join(" / ")));
+    }
+    let packages = section(read, "packages")?;
+    let installed = |name: &str| {
+        packages.iter().any(|line| {
+            let mut words = line.split_whitespace();
+            words.next() == Some(name) && words.next_back() == Some("installed")
+        })
+    };
+    if let Some(name) = names.iter().find(|n| !installed(n)) {
+        return Err(format!("{name} is not installed in the chroot"));
+    }
+    // the packed root has no host keys (they are random per build) and the unit that makes them at the first start
+    let keys = section(read, "host-keys")?;
+    if let Some(key) = keys.iter().find(|k| k.starts_with("ssh_host_")) {
+        return Err(format!("the packed root has a host key: {key}"));
+    }
+    let keygen = section(read, "keygen-unit")?;
+    let enabled = |line: &&str| {
+        let mut words = line.split_whitespace();
+        words.next() == Some("sshd-keygen.service") && words.next() == Some("enabled")
+    };
+    if !keygen.iter().any(enabled) {
+        return Err(format!(
+            "sshd-keygen.service is not there and enabled: {keygen:?}"
+        ));
+    }
+    let sshd = section(read, "sshd")?;
+    if let Some(say) = SSHD_SAYS.iter().find(|say| !sshd.contains(say)) {
+        return Err(format!("sshd -T does not say {say}"));
+    }
+    let units = section(read, "units")?;
+    if units.len() != off.len() {
+        return Err(format!(
+            "systemctl answered {} states for {} units",
+            units.len(),
+            off.len()
+        ));
+    }
+    if let Some((unit, state)) = off.iter().zip(&units).find(|(_, s)| **s != "masked") {
+        return Err(format!("{unit} is {state}, not masked"));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What in-root.sh printed in an arm64 chroot of the packed root on the lab host, 2026-12-24 (the packages and
+    /// sshd's lines cut to the ones judged, nothing else changed).
+    const READ: &str = include_str!("../tests/fixtures/chroot-read.txt");
+
+    const NAMES: [&str; 3] = ["linux-google-walleye", "neard", "google-walleye-bootimg"];
+
+    fn off() -> Vec<String> {
+        [
+            "apt-daily.timer",
+            "apt-daily-upgrade.timer",
+            "fstrim.timer",
+            "e2scrub_all.timer",
+            "dpkg-db-backup.timer",
+            "systemd-networkd-wait-online.service",
+        ]
+        .map(String::from)
+        .into()
+    }
+
+    #[test]
+    fn the_captured_root_passes() {
+        judged(READ, &NAMES, &off()).unwrap();
+    }
+
+    #[test]
+    fn each_claim_fails_when_the_root_says_otherwise() {
+        let refused = |from: &str, to: &str| {
+            assert!(READ.contains(from), "{from:?} is not in the capture");
+            judged(&READ.replacen(from, to, 1), &NAMES, &off()).unwrap_err()
+        };
+        assert!(
+            refused("passwordauthentication no", "passwordauthentication yes")
+                .contains("passwordauthentication")
+        );
+        assert!(refused("masked\n", "enabled\n").contains("apt-daily.timer is enabled"));
+        assert!(
+            refused("neard 0.20-3 installed", "neard 0.20-3 half-configured").contains("neard")
+        );
+        assert!(refused("== audit\n", "== audit\nneard is broken\n").contains("audit"));
+        assert!(refused("moduli\n", "ssh_host_rsa_key\n").contains("host key"));
+        assert!(
+            refused("sshd-keygen.service enabled", "sshd-keygen.service masked")
+                .contains("sshd-keygen")
+        );
+        assert!(refused("== end", "").contains("end"));
+        assert!(judged(READ, &NAMES, &off()[..2])
+            .unwrap_err()
+            .contains("states"));
+    }
+}
