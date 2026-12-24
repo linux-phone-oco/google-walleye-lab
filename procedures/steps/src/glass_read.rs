@@ -60,98 +60,34 @@ pub fn still_screen() -> Screen {
     }
 }
 
-/// Where the DSI output's debugfs files are: the DRM device's folder, its CRTC's name and its encoders' indices.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Pipe {
-    /// `/sys/kernel/debug/dri/N`
-    pub dri: String,
-    /// `crtc-M`, the CRTC's name and its debugfs folder (drm_crtc.c:288, drm_debugfs.c:840)
-    pub crtc: String,
-    /// every K of `encoder-K` the CRTC's `encoder_mask` has set
-    pub encoders: Vec<u32>,
-}
+// the DRM state, the encoder's counts: read by the same code as the phone's own health check (tools/walleye-glass-health)
+pub use walleye_glass_health::counts::{read_counts, Counts};
+pub use walleye_glass_health::drm::{crtc_active, pipe_of, Pipe};
 
-/// The value of the first line `KEY=VALUE` of a state block (the lines up to the next unindented one).
-fn block_value<'a>(block: &[&'a str], key: &str) -> Option<&'a str> {
-    block
-        .iter()
-        .take_while(|l| l.starts_with([' ', '\t']))
-        .find_map(|l| l.trim_start().strip_prefix(key)?.strip_prefix('='))
-        .map(str::trim)
-}
-
-/// The lines after the first line that `heads` accepts.
-fn block_after<'a>(lines: &[&'a str], heads: impl Fn(&str) -> bool) -> Option<Vec<&'a str>> {
-    let at = lines.iter().position(|l| heads(l))?;
-    Some(lines[at + 1..].to_vec())
-}
-
-/// The CRTC block of `crtc` in one state text.
-fn crtc_block<'a>(lines: &[&'a str], crtc: &str) -> Option<Vec<&'a str>> {
-    block_after(lines, |l| {
-        l.starts_with("crtc[") && l.ends_with(&format!("]: {crtc}"))
-    })
-}
-
-/// The DSI output from what `STATE_COMMAND` printed: the first device whose `connector[N]: DSI-...` names a CRTC, and that CRTC's encoders.
-pub fn pipe_of(states: &str) -> Result<Pipe, String> {
-    for section in states.split("== ").filter(|s| !s.trim().is_empty()) {
-        let lines: Vec<&str> = section.lines().collect();
-        let Some(dri) = lines.first().and_then(|p| p.trim().strip_suffix("/state")) else {
-            continue;
-        };
-        let Some(connector) = block_after(&lines, |l| {
-            l.starts_with("connector[") && l.contains("]: DSI-")
-        }) else {
-            continue;
-        };
-        let Some(crtc) = block_value(&connector, "crtc").filter(|c| *c != "(null)") else {
-            continue;
-        };
-        let mask = crtc_block(&lines, crtc)
-            .and_then(|b| block_value(&b, "encoder_mask").map(str::to_string))
-            .ok_or_else(|| format!("{dri}/state: no encoder_mask in the block of {crtc}"))?;
-        let bits = u32::from_str_radix(&mask, 16)
-            .map_err(|_| format!("{dri}/state: encoder_mask={mask} is not hex"))?;
-        return Ok(Pipe {
-            dri: dri.into(),
-            crtc: crtc.into(),
-            encoders: (0..32).filter(|k| bits >> k & 1 == 1).collect(),
-        });
-    }
-    Err("no DRM state lists a DSI connector with a CRTC (debugfs dri/*/state)".into())
-}
-
-/// Whether the pipe's CRTC is active in what `STATE_COMMAND` printed now; `None` when the text does not say.
-pub fn crtc_active(states: &str, pipe: &Pipe) -> Option<bool> {
-    let section = states
-        .split("== ")
-        .find(|s| s.lines().next().map(str::trim) == Some(&format!("{}/state", pipe.dri)))?;
-    let lines: Vec<&str> = section.lines().collect();
-    match block_value(&crtc_block(&lines, &pipe.crtc)?, "active")? {
-        "1" => Some(true),
-        "0" => Some(false),
-        _ => None,
-    }
-}
-
-impl Pipe {
+/// The shell commands the attended read asks the phone about one pipe.
+pub trait PipeCommands {
     /// Sets the CRC source to the driver's default, `auto` (DPU: the layer mixer's MISR, dpu_crtc.c:71-73).
-    pub fn crc_source_command(&self) -> String {
+    fn crc_source_command(&self) -> String;
+    /// Reads the CRC lines for `seconds`, then ends the reader; the kernel ends each record with a NUL (drm_debugfs_crc.c:282), cut here.
+    /// It takes `seconds` whether the read is refused or not, so the counts around it are that long apart either way.
+    fn crc_capture_command(&self, seconds: u64) -> String;
+    /// Prints the phone's uptime, then the status line of each encoder.
+    fn counts_command(&self) -> String;
+}
+
+impl PipeCommands for Pipe {
+    fn crc_source_command(&self) -> String {
         format!("echo auto > {}/{}/crc/control", self.dri, self.crtc)
     }
 
-    /// Reads the CRC lines for `seconds`, then ends the reader; the kernel ends each record with a NUL (drm_debugfs_crc.c:282), cut here.
-    /// It takes `seconds` whether the read is refused or not, so the counts around it are that long apart either way.
-    pub fn crc_capture_command(&self, seconds: u64) -> String {
+    fn crc_capture_command(&self, seconds: u64) -> String {
         format!(
             "(cat {}/{}/crc/data 2>&1 & p=$!; sleep {seconds}; kill $p 2>/dev/null) | tr -d '\\000'",
             self.dri, self.crtc
         )
     }
 
-    /// Prints the phone's uptime, then the status line of each encoder.
-    pub fn counts_command(&self) -> String {
+    fn counts_command(&self) -> String {
         let encoders: Vec<String> = self.encoders.iter().map(u32::to_string).collect();
         format!(
             "cat /proc/uptime; for e in {}; do cat {}/encoder-$e/status 2>&1; done",
@@ -207,58 +143,6 @@ pub fn read_crc(printed: &str) -> Crc {
     crc
 }
 
-/// The whole number a text starts with (after spaces).
-fn whole(text: &str) -> Option<i64> {
-    let t = text.trim_start();
-    let end = t
-        .char_indices()
-        .find(|&(i, c)| !(c.is_ascii_digit() || (i == 0 && c == '-')))
-        .map_or(t.len(), |(i, _)| i);
-    t[..end].parse().ok()
-}
-
-fn after<'a>(line: &'a str, key: &str) -> Option<&'a str> {
-    line.split_once(key).map(|(_, rest)| rest)
-}
-
-/// The encoders' counts at one moment of the phone's uptime.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Counts {
-    /// seconds, the first number of /proc/uptime
-    pub uptime: f64,
-    /// the vsync count: in command mode it rises in the tearing-effect read-pointer interrupt (dpu_encoder_phys_cmd.c:114-122)
-    pub vsync: i64,
-    pub underrun: i64,
-    /// `frame_done_cnt` is the count of frame-done timeouts (dpu_encoder.c:2509)
-    pub frame_done_timeouts: i64,
-    pub mode: String,
-}
-
-/// The counts from what [`Pipe::counts_command`] printed: one status line per physical encoder, their vsync and underrun counts added
-/// (only the master counts vsync), the timeout count the largest (it is the encoder's own, printed on every line). `None` when no line is one.
-pub fn read_counts(printed: &str) -> Option<Counts> {
-    let mut lines = printed.lines();
-    let uptime: f64 = lines.next()?.split_whitespace().next()?.parse().ok()?;
-    let rows: Vec<(i64, i64, i64, &str)> = lines
-        .filter_map(|l| {
-            Some((
-                whole(after(l, "vsync:")?)?,
-                whole(after(l, "underrun:")?)?,
-                whole(after(l, "frame_done_cnt:")?)?,
-                after(l, "mode:")?.trim(),
-            ))
-        })
-        .collect();
-    let first = rows.first()?;
-    Some(Counts {
-        uptime,
-        vsync: rows.iter().map(|r| r.0).sum(),
-        underrun: rows.iter().map(|r| r.1).sum(),
-        frame_done_timeouts: rows.iter().map(|r| r.2).max()?,
-        mode: first.3.into(),
-    })
-}
-
 /// The kernel log's lines of the display's errors, counted by what each says.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct KernelLines {
@@ -276,7 +160,7 @@ pub struct KernelLines {
 pub fn read_kernel_lines(printed: &str) -> KernelLines {
     let count = |what: &str| printed.lines().filter(|l| l.contains(what)).count();
     KernelLines {
-        dsi_err_worker: count("dsi_err_worker: status="),
+        dsi_err_worker: count(walleye_glass_health::health::DSI_ERROR_LINE),
         frame_done_timeout: count("frame done timeout"),
         kickoff_timeout: count("kickoff timeout"),
         dpu_error: count("[dpu error]"),
@@ -724,6 +608,7 @@ mod tests {
             Pipe {
                 dri: "/sys/kernel/debug/dri/0".into(),
                 crtc: "crtc-0".into(),
+                connector: "DSI-1".into(),
                 encoders: vec![0],
             }
         );

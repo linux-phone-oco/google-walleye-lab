@@ -272,6 +272,12 @@ jobs:
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
+      - name: the glass check passes runs 52's and 53's kept readings, fails an underrun and half the rate, and skips a blanked display and a phone with no debugfs (item walleye-proven-7-glass-health)
+        run: |
+          cd tools/walleye-glass-health
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
   attended-tries:
     name: the attended tries prove themselves
     runs-on: ubuntu-latest
