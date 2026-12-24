@@ -401,8 +401,9 @@ period = 30
 hard_limit = 4500
 
 # The Debian image's lease (tools/walleye-debian-root): the released petter's line in [[boot.start]] reads this file, its hard limit is this one, and
-# it enters the pushed root at [install.root] path. 4500 s as proven-5's, for the flow's hour. Not run on the phone: NOT KNOWN YET.
-[install.lease.debian-1]
+# it enters the pushed root at [install.root] path. 4500 s as proven-5's, for the flow's hour (runs 59-61).
+[install.lease.proven-6]
+
 path = "/run/walleye/lease"
 reach = 90
 period = 30
@@ -647,17 +648,20 @@ unproven_part = "ufs"   # as proven-4: its root is the same composition; what th
 self_reboot_window = 180   # the petter line's --window, as proven-4-lease
 boot_wait = 10   # as proven-4
 
-# The Debian image (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports; research walleye-debian-root-built): proven-4's kernel
-# and dtb (as proven-5's; tag /4, UFS ON: started from RAM by an install plan under the go), the ramdisk of lpoco-bringup's generated hand-over init
-# with the released petter (not the hand-written init), and walleye's Debian trixie root. Made by tools/walleye-debian-root, which keeps the set in
-# ~/Projects/walleye-build/debian-root/root/SHA12 and names it; an edit of [device], [boot], [install] or the hour's own text or wait makes another folder, so
-# `path` moves with it. Its plans (one start, and the hour) and their dry runs lie beside it there. Booted from RAM once, run 59, as folder 8710176f88a5 (research
-# walleye-debian-1-run-59); f18e98949556 holds the same boot.img, rootfs.img and root.tar.gz bytes with the hour's plan, not yet run.
-[images.debian-1]
+# proven/6, the Debian base (item walleye-proven-6-debian-base; research walleye-debian-run-61): proven-4's kernel and dtb (as proven-5's; tag /4, UFS ON: started
+# from RAM by an install plan under the go), the ramdisk of lpoco-bringup's generated hand-over init with the released petter (not the hand-written init), and
+# walleye's Debian trixie root. A base change against proven-5 (the root and the init). It stands by the flow's rule: three starts from memory and an hour, runs 59,
+# 60 and 61, each healthy 23 pass, 9 known gaps, 0 fail. Made by tools/walleye-debian-root in ~/Projects/walleye-build/debian-root/root/f18e98949556 (boot.img,
+# rootfs.img 1118c6b9 = root_sha256, root.tar.gz dbf28289, which the runs pushed), its plans and dry runs beside it; its reviewed plans are in the research folders
+# tests/host/proven-images.toml names. unproven_part says what the packed root's own composition file says (`part debian unproven`, as proven-5 says ufs): the runs
+# above proved the part afterwards.
+[images.proven-6]
 path = "debian-root/root/f18e98949556/boot.img"
 sha256 = "4a7c17828057f049ef407bf1d2ba1719e961771a8de5cdc93998c46d27c0940f"
 root_sha256 = "1118c6b94c33f24ec1c011ec350a65688942aea4bba95974cae69c7dcb25ea7b"
 kernel_tag = "int/walleye/proven/v7.3/4"
+unproven_part = "debian"
+
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:
@@ -1006,7 +1010,7 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # here reaches the phone. The kernel, dtb and the display's part of the ramdisk are proven-5's (~/Projects/walleye-build/proven-5/parts).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-1"
+image = "proven-6"
 parts_dir = "~/Projects/walleye-build/proven-5/parts"
 kernel_sha256 = "90c133237813629498323743de487f1221c60e101908545ab238c76211d2f868"
 dtb_sha256 = "1755e49b413e4adc0a43dd2bce305e36c17c85edb45805ac6cfe4fe8a456bb0b"
@@ -1019,10 +1023,10 @@ petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpo
 petter_sha256 = "32e863e9abafb535d48037f9867eb3fbf31339a9386001c6d582b203b07fef64"
 # The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init
 # of this manifest, and no other ramdisk holds them: build/build-initramfs.sh). The released petter's line is made of these, the lease of
-# [install.lease.debian-1] and [install.root] path: it holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is
-# disabled there; NOT YET READ ON THE PHONE). display-load is proven-5's ramdisk's own and loads the display's modules 5 s in, as its init does.
+# [install.lease.proven-6] and [install.root] path: it holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is
+# disabled there; read GUARDED on the phone by it, runs 59-61). display-load is proven-5's ramdisk's own and loads the display's modules 5 s in, as its init does.
 # The hour's plan (install-hour.toml, made from install.toml): the health suite is run again at hour_uptime seconds and judged, and that plan's check is tried
-# for hour_wait seconds (image-install check holds the declared waits within [install.lease.debian-1]'s hard limit). The flow's hour, as proven-5's.
+# for hour_wait seconds (image-install check holds the declared waits within [install.lease.proven-6]'s hard limit). The flow's hour, as proven-5's.
 hour_uptime = 3600
 hour_wait = 4200
 petter_window = 180

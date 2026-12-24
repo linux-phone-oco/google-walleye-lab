@@ -50,6 +50,8 @@ pub struct Image {
     /// The part's check as this image's root was packed with it, a file of the lab its row of [`TOLD`]
     /// names (`check_as_packed`) once the lab's check has changed since; none while the root holds the lab's.
     pub check_as_packed: Option<String>,
+    /// A Debian image's composition file as its root was packed, a file of the lab its row names ([`AS_PACKED`]).
+    pub composition_as_packed: Option<String>,
 }
 
 fn text_of<'a>(t: &'a Table, key: &str) -> Option<&'a str> {
@@ -70,6 +72,29 @@ const MOVED_TO_THE_MANIFEST: [(&str, &str); 2] = [
 /// its pack lies in `pack/` though its root is declared.
 const PACKED_BESIDE: &str = "pack_beside";
 
+/// The key of a row of [`TOLD`] that makes its image a Debian one: the folder tools/walleye-debian-root kept it in, below the folder the
+/// built folders stand in (`debian-root/root/<12 hex>`). That pack holds its images, ramdisk and SHA256SUMS, no `parts/` and no
+/// pack.log: its kernel and dtb are those of the image it keeps ([`KEEPS`]), and its root composes the `debian` composition.
+const DEBIAN_PACK: &str = "debian_pack";
+
+/// The key of a row of [`TOLD`] that names a file of the lab holding the composition file of a Debian image's root: what that root is
+/// held to once the Debian tool packs another image.
+const AS_PACKED: &str = "composition_as_packed";
+
+/// The folder a row names with [`DEBIAN_PACK`]: a plain path below, no `..` and not absolute.
+fn debian_folder(value: &Value, name: &str) -> Result<String, String> {
+    value
+        .as_str()
+        .filter(|f| {
+            f.split('/')
+                .all(|part| !part.is_empty() && part != "." && part != "..")
+        })
+        .map(str::to_string)
+        .ok_or(format!(
+            "{name}'s row in {TOLD}: {DEBIAN_PACK} is not a plain folder below the built folders"
+        ))
+}
+
 /// Where an image's pack lies in its built folder.
 #[derive(Debug, PartialEq)]
 pub enum Pack {
@@ -79,6 +104,8 @@ pub enum Pack {
     /// `root/<first 12 hex>/`, named by the declared root's content, its sums and log inside it: a new pack
     /// never lands on an old one, which a run may be reading.
     ByContent { hex: String },
+    /// A Debian image's folder, as its row names it ([`DEBIAN_PACK`]), beside the built folders; its sums inside it.
+    Debian { folder: String },
 }
 
 /// The sum of the root packed for a declared image (`[images.NAME] root_sha256`), where it declares one: 64
@@ -100,6 +127,11 @@ impl Pack {
     /// The pack of the image `name` of the declared root `root`: named by that root's content, but for an
     /// image with none and one whose row of [`TOLD`] says [`PACKED_BESIDE`].
     fn of(root: Option<&str>, told: &Table, name: &str) -> Result<Pack, String> {
+        if let Some(value) = told.get(name).and_then(|row| row.get(DEBIAN_PACK)) {
+            return Ok(Pack::Debian {
+                folder: debian_folder(value, name)?,
+            });
+        }
         let beside = match told.get(name).and_then(|row| row.get(PACKED_BESIDE)) {
             None => false,
             Some(value) => value.as_bool().ok_or(format!(
@@ -114,25 +146,37 @@ impl Pack {
         })
     }
 
-    /// The folder of the pack's files, as it is named below the built folder.
+    /// The folder of the pack's files, as it is named: below the built folder, and a Debian image's below the
+    /// folder the built folders stand in.
     pub fn folder(&self) -> String {
         match self {
             Pack::Beside => "pack".to_string(),
             Pack::ByContent { hex } => format!("root/{hex}"),
+            Pack::Debian { folder } => folder.clone(),
         }
     }
 
-    /// The folder of the pack's files in the built folder `build`.
+    /// The folder of the pack's files for the image whose built folder is `build`.
     pub fn dir_in(&self, build: &Path) -> PathBuf {
-        build.join(self.folder())
+        match self {
+            Pack::Debian { folder } => build.parent().unwrap_or(build).join(folder),
+            _ => build.join(self.folder()),
+        }
     }
 
-    /// The folder that holds its SHA256SUMS and pack.log: the built folder for `pack/`, the pack's own else.
+    /// The folder that holds its SHA256SUMS (and, of an osfact pack, pack.log): the built folder for `pack/`, the pack's own else.
     pub fn records_in(&self, build: &Path) -> PathBuf {
         match self {
             Pack::Beside => build.to_path_buf(),
-            Pack::ByContent { .. } => self.dir_in(build),
+            Pack::ByContent { .. } | Pack::Debian { .. } => self.dir_in(build),
         }
+    }
+}
+
+impl Image {
+    /// Whether this is a Debian image ([`DEBIAN_PACK`]).
+    pub fn is_debian(&self) -> bool {
+        matches!(self.pack, Pack::Debian { .. })
     }
 }
 
@@ -340,6 +384,11 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
     }
     let root_sha256 = declared_root(row, name)?;
     let pack = Pack::of(root_sha256.as_deref(), told, name)?;
+    if matches!(pack, Pack::Debian { .. }) && keeps_kernel_of.is_none() {
+        return Err(format!(
+            "{name}'s row in {TOLD} says {DEBIAN_PACK} and no {KEEPS}: a Debian pack has no kernel parts of its own, its kernel is an earlier image's"
+        ));
+    }
     Ok(Image {
         name: name.to_string(),
         kernel_tag: kernel_tag.to_string(),
@@ -355,6 +404,7 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
             .filter(|t| !topics_of(told, name).contains(t))
             .collect(),
         check_as_packed: told_of(told, name, "check_as_packed"),
+        composition_as_packed: told_of(told, name, AS_PACKED),
     })
 }
 
@@ -378,17 +428,22 @@ pub fn told_number(told: &Table, name: &str, key: &str) -> Result<Option<i64>, S
         .transpose()
 }
 
-/// The proven parts of the Alpine composition, each with its run: `(name, run)`.
-pub fn proven_parts(manifest: &Table) -> Vec<(String, String)> {
+/// The parts of the composition of one distribution, as the manifest's [[composition]] has them.
+fn parts_of<'a>(manifest: &'a Table, distribution: &'a str) -> impl Iterator<Item = &'a Table> {
     let compositions = manifest.get("composition").and_then(Value::as_array);
     compositions
         .into_iter()
         .flatten()
         .filter_map(Value::as_table)
-        .filter(|c| text_of(c, "distribution") == Some("alpine"))
+        .filter(move |c| text_of(c, "distribution") == Some(distribution))
         .filter_map(|c| c.get("part").and_then(Value::as_array))
         .flatten()
         .filter_map(Value::as_table)
+}
+
+/// The parts of a distribution's composition that have their run: `(name, run)`.
+fn parts_with_runs(manifest: &Table, distribution: &str) -> Vec<(String, String)> {
+    parts_of(manifest, distribution)
         .filter_map(|p| {
             Some((
                 text_of(p, "name")?.to_string(),
@@ -396,6 +451,52 @@ pub fn proven_parts(manifest: &Table) -> Vec<(String, String)> {
             ))
         })
         .collect()
+}
+
+/// The proven parts of the Alpine composition, each with its run: `(name, run)`.
+pub fn proven_parts(manifest: &Table) -> Vec<(String, String)> {
+    parts_with_runs(manifest, "alpine")
+}
+
+/// Whether the image's packed root composes what it is to. An Alpine image: the Alpine composition's proven parts and its one unproven
+/// part ([`composition_is`]). A Debian image the Debian tool packs now (`[procedures.walleye-debian-root] image`): the `debian`
+/// composition's proven parts, its unproven part not among them though a run has proved it since. A Debian image built before the
+/// tool moved to the next one, when the manifest's composition is that next image's: `as_packed`, the composition file its row keeps
+/// ([`Image::composition_as_packed`]), byte for byte.
+pub fn composes(
+    manifest: &Table,
+    text: &str,
+    image: &Image,
+    as_packed: Option<&str>,
+) -> Result<String, String> {
+    if !image.is_debian() {
+        return composition_is(text, image, &proven_parts(manifest));
+    }
+    let packed_now = manifest
+        .get("procedures")
+        .and_then(|p| p.get("walleye-debian-root"))
+        .and_then(|t| t.get("image"))
+        .and_then(Value::as_str)
+        .ok_or("device.toml has no [procedures.walleye-debian-root] image")?;
+    if packed_now == image.name {
+        let mut proven = parts_with_runs(manifest, "debian");
+        proven.retain(|(name, _)| Some(name) != image.unproven_part.as_ref());
+        return composition_is(text, image, &proven);
+    }
+    let kept = as_packed.ok_or(format!(
+        "the tool packs {packed_now} now and {}'s row in {TOLD} names no {AS_PACKED}: nothing says what its root composed",
+        image.name
+    ))?;
+    if text == kept {
+        Ok(format!(
+            "kernel {}, the composition is its kept file's byte for byte: it stands as it was packed (the tool packs {packed_now} now)",
+            image.kernel_tag
+        ))
+    } else {
+        Err(format!(
+            "the root's composition is not its kept file's ({AS_PACKED})"
+        ))
+    }
 }
 
 /// One entry of `[lists.proven]`.
@@ -513,6 +614,12 @@ pub fn part_topics_fit(image: &Image, list: &[Entry]) -> Result<String, String> 
             Ok("no unproven part and no trying topic".to_string())
         };
     };
+    // a Debian image keeps an earlier image's kernel (image()), so a part it brings up with no topics has no kernel half
+    if image.part_topics.is_empty() && image.is_debian() && stray.is_empty() {
+        return Ok(format!(
+            "the unproven part {part} is the root's alone: no kernel topic"
+        ));
+    }
     if image.part_topics.is_empty() {
         return Err(format!(
             "{} brings up {part}, but its row in {TOLD} names no topics",

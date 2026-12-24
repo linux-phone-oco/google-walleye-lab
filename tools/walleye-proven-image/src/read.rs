@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use toml::{Table, Value};
 use walleye_proven_image::{
-    apk_version, composition_is, image, part_topics_fit, proven_list, proven_parts, release_in,
-    steps, told_number, told_of, ufs, Entry, Image, Kept, Pack, TOLD,
+    apk_version, composes, image, part_topics_fit, proven_list, release_in, steps, told_number,
+    told_of, ufs, Entry, Image, Kept, Pack, TOLD,
 };
 
 /// What one check found.
@@ -204,6 +204,24 @@ impl Lab {
         Ok(build)
     }
 
+    /// The folder whose `parts/` hold the image's kernel and dtb: its own built folder, and for a Debian image the built folder of
+    /// the image whose kernel it keeps (that its boot.img holds them is the check of the parts).
+    fn kernel_dir(&self, image: &Image) -> Result<PathBuf, Found> {
+        match &image.keeps_kernel_of {
+            Some(kept) if image.is_debian() => self.built_beside(kept),
+            _ => Ok(self.build.clone()),
+        }
+    }
+
+    /// The image's ramdisk as built: parts/ramdisk, and a Debian pack's own.
+    fn ramdisk(&self, image: &Image) -> PathBuf {
+        if image.is_debian() {
+            image.pack.dir_in(&self.build).join("ramdisk")
+        } else {
+            self.build.join("parts/ramdisk")
+        }
+    }
+
     /// The UFS checks are owed when the image brings the UFS part up or the list names the driver topic:
     /// either alone is enough, so renaming one does not quiet them.
     fn brings_ufs(&self) -> bool {
@@ -223,17 +241,17 @@ impl Lab {
         let root = self.scratch.join("root");
         fs::create_dir_all(&root).map_err(|e| e.to_string())?;
         let pack = &self.image.as_ref().map_err(String::clone)?.pack;
-        let tar = pack.dir_in(&self.build).join("root.tar.gz");
+        let folder = pack.dir_in(&self.build);
         said(
             "tar",
             &[
                 "-xzf",
-                &tar.to_string_lossy(),
+                "root.tar.gz",
                 "-C",
                 &root.to_string_lossy(),
                 &format!("./{path}"),
             ],
-            &self.build,
+            &folder,
         )
         .map_err(|_| format!("the root has no /{path}"))?;
         fs::read_to_string(root.join(path)).map_err(|e| format!("the root's /{path}: {e}"))
@@ -260,6 +278,15 @@ pub fn declared(lab: &Lab) -> Found {
     // it stands on an earlier image's tag: only the built folders can show the kernel did not change
     need!(lab.built());
     let kept_build = need!(lab.built_beside(kept));
+    if image.is_debian() {
+        // its kernel parts are the kept image's own, so what remains here is that they are that image's build
+        return Found::of(kept_is_built(&kept_build, kept).map(|()| {
+            format!(
+                "{said}; {}'s built folder holds its declared boot.img, and the check of the parts holds this boot.img to its kernel and dtb",
+                kept.name
+            )
+        }));
+    }
     Found::of(
         kernel_is_kept(&lab.build, &kept_build, kept).map(|kernel| format!("{said}; {kernel}")),
     )
@@ -268,9 +295,8 @@ pub fn declared(lab: &Lab) -> Found {
 /// The built parts a kernel is: the compressed kernel and the dtb appended to it.
 const KERNEL_PARTS: [&str; 2] = ["parts/kernel", DTB];
 
-/// The kept image's built folder is that of its declared boot image, its sums holding, and the image's
-/// kernel and dtb are its, byte for byte.
-fn kernel_is_kept(build: &Path, kept_build: &Path, kept: &Kept) -> Result<String, String> {
+/// The kept image's built folder is that of its declared boot image, its sums holding.
+fn kept_is_built(kept_build: &Path, kept: &Kept) -> Result<(), String> {
     let boot_img = kept.pack.dir_in(kept_build).join("boot.img");
     if sum_of(&boot_img)? != kept.sha256 {
         return Err(format!(
@@ -282,6 +308,12 @@ fn kernel_is_kept(build: &Path, kept_build: &Path, kept: &Kept) -> Result<String
     let records = kept.pack.records_in(kept_build);
     said("sha256sum", &["--quiet", "-c", "SHA256SUMS"], &records)
         .map_err(|_| format!("SHA256SUMS of {} does not hold", records.display()))?;
+    Ok(())
+}
+
+/// The kept image is built ([`kept_is_built`]), and the image's kernel and dtb are its, byte for byte.
+fn kernel_is_kept(build: &Path, kept_build: &Path, kept: &Kept) -> Result<String, String> {
+    kept_is_built(kept_build, kept)?;
     for part in KERNEL_PARTS {
         let (own, theirs) = (sum_of(&build.join(part))?, sum_of(&kept_build.join(part))?);
         if own != theirs {
@@ -359,13 +391,15 @@ pub fn guard_in_the_tags_source(lab: &Lab) -> Found {
 pub fn ufs_match_on_the_tags_tree(lab: &Lab) -> Found {
     let image = need!(lab.tagged());
     need!(lab.built());
+
     if !lab.brings_ufs() {
         return Found::Ok("neither the image nor the list names UFS: nothing to read".to_string());
     }
     let tree = lab.scratch.join("tree");
+    let dtb = need!(lab.kernel_dir(image)).join(DTB);
     Found::of(tree_of(&lab.repo, &image.kernel_tag, &tree).and_then(|()| {
         let tree = tree.to_string_lossy();
-        let dtb = lab.build.join(DTB);
+
         let checks = text("sh", &["tests/host/ufs-match-android.sh", &tree, &dtb.to_string_lossy()], &lab.dir)?;
         let last = checks.lines().last().unwrap_or("");
         if last != "ufs-match-android: all checks ok" {
@@ -407,14 +441,15 @@ fn tree_of(repo: &Path, tag: &str, tree: &Path) -> Result<(), String> {
 }
 
 pub fn guard_in_the_built_kernel(lab: &Lab) -> Found {
-    need!(lab.built());
+    let image = need!(lab.built());
     if !lab.brings_ufs() {
         return Found::Ok("neither the image nor the list names UFS: nothing to read".to_string());
     }
     // the helper's own words, in the bytes that boot: a helper that never refuses leaves the compiler nothing to keep
-    let kernel = lab.build.join("parts/kernel");
+    let parts = need!(lab.kernel_dir(image));
+    let kernel = parts.join("parts/kernel");
     Found::of(
-        said("gzip", &["-dc", &kernel.to_string_lossy()], &lab.build).and_then(|bytes| {
+        said("gzip", &["-dc", &kernel.to_string_lossy()], &parts).and_then(|bytes| {
             let words = ufs::REFUSAL.as_bytes();
             if bytes.windows(words.len()).any(|w| w == words) {
                 Ok(format!(
@@ -439,8 +474,10 @@ pub fn release_is_exact(lab: &Lab) -> Found {
         .and_then(|h| h.get("composed_kernel_mark"))
         .and_then(Value::as_str)
         .unwrap_or("");
-    let kernel = lab.build.join("parts/kernel");
-    Found::of(said("gzip", &["-dc", &kernel.to_string_lossy()], &lab.build).and_then(|bytes| {
+    let parts = need!(lab.kernel_dir(image));
+    let kernel = parts.join("parts/kernel");
+    Found::of(said("gzip", &["-dc", &kernel.to_string_lossy()], &parts).and_then(|bytes| {
+
         let release = release_in(&bytes).ok_or("parts/kernel says no `Linux version`")?;
         let want = format!("{mark}{}", image.tag_number);
         // the release is a version of digits and dots, the mark and the number: nothing between, nothing after
@@ -455,7 +492,9 @@ pub fn release_is_exact(lab: &Lab) -> Found {
 
 pub fn image_holds_the_parts(lab: &Lab) -> Found {
     let image = need!(lab.built());
+    let parts = need!(lab.kernel_dir(image));
     let unpacked = lab.scratch.join("unpacked");
+
     let same = |a: PathBuf, b: PathBuf, prefix: bool| -> Result<(), String> {
         let (a_bytes, b_bytes) = (
             fs::read(&a).map_err(|e| e.to_string())?,
@@ -497,11 +536,15 @@ pub fn image_holds_the_parts(lab: &Lab) -> Found {
         }
         said("sha256sum", &["--quiet", "-c", "SHA256SUMS"], &records)
             .map_err(|_| format!("SHA256SUMS of {} does not hold", records.display()))?;
-        let log =
-            fs::read_to_string(records.join("pack.log")).map_err(|e| format!("pack.log: {e}"))?;
-        if !log.lines().any(|l| l == "built twice: equal") {
-            return Err("pack.log does not say the root was built twice equal".to_string());
+        // an osfact pack says so in its log; the Debian tool keeps no log, it keeps a set only of a root osfact built twice equal
+        if !image.is_debian() {
+            let log = fs::read_to_string(records.join("pack.log"))
+                .map_err(|e| format!("pack.log: {e}"))?;
+            if !log.lines().any(|l| l == "built twice: equal") {
+                return Err("pack.log does not say the root was built twice equal".to_string());
+            }
         }
+
         let device = lab.dir.join("device.toml");
         said(
             "lpoco-bringup",
@@ -514,37 +557,44 @@ pub fn image_holds_the_parts(lab: &Lab) -> Found {
                 "--out",
                 &unpacked.to_string_lossy(),
             ],
-            &lab.build,
+            &pack,
         )?;
-        same(
-            unpacked.join("ramdisk"),
-            lab.build.join("parts/ramdisk"),
-            false,
-        )?;
-        same(unpacked.join("appended.dtb"), lab.build.join(DTB), false)?;
-        same(
-            unpacked.join("kernel"),
-            lab.build.join("parts/kernel"),
-            true,
-        )?;
+        same(unpacked.join("ramdisk"), lab.ramdisk(image), false)?;
+        same(unpacked.join("appended.dtb"), parts.join(DTB), false)?;
+        same(unpacked.join("kernel"), parts.join("parts/kernel"), true)?;
         let where_read = match &image.root_sha256 {
             None => String::new(),
             Some(_) => format!("; in {folder}, whose rootfs.img is the declared root"),
         };
-        Ok(format!("boot.img {} holds parts/kernel, ramdisk and dtb; SHA256SUMS holds; the root was built twice equal{where_read}", &image.sha256[..8]))
+        let holds = match &image.keeps_kernel_of {
+            Some(kept) if image.is_debian() => format!(
+                "{}'s parts/kernel and dtb and the pack's ramdisk; SHA256SUMS holds",
+                kept.name
+            ),
+            _ => "parts/kernel, ramdisk and dtb; SHA256SUMS holds; the root was built twice equal"
+                .to_string(),
+        };
+        Ok(format!(
+            "boot.img {} holds {holds}{where_read}",
+            &image.sha256[..8]
+        ))
     })())
 }
 
 pub fn dtb_keeps_the_proven_nodes(lab: &Lab) -> Found {
-    need!(lab.built());
-    let dtb = lab.build.join(DTB).to_string_lossy().to_string();
+    let image = need!(lab.built());
+    let dtb = need!(lab.kernel_dir(image))
+        .join(DTB)
+        .to_string_lossy()
+        .to_string();
+
     for (node, compatible) in PROVEN_NODES {
-        match text("fdtget", &[&dtb, node, "compatible"], &lab.build) {
+        match text("fdtget", &[&dtb, node, "compatible"], &lab.dir) {
             Ok(have) if have == compatible => {}
             Ok(have) => return Found::Fail(format!("{node} is `{have}`, want {compatible}")),
             Err(_) => return Found::Fail(format!("the dtb has no {node} ({compatible})")),
         }
-        if text("fdtget", &[&dtb, node, "status"], &lab.build).is_ok_and(|s| s == "disabled") {
+        if text("fdtget", &[&dtb, node, "status"], &lab.dir).is_ok_and(|s| s == "disabled") {
             return Found::Fail(format!("{node} is disabled"));
         }
     }
@@ -553,10 +603,16 @@ pub fn dtb_keeps_the_proven_nodes(lab: &Lab) -> Found {
 
 pub fn root_composition(lab: &Lab) -> Found {
     let image = need!(lab.built());
-    Found::of(
-        lab.root_file("usr/share/osfact/composition")
-            .and_then(|text| composition_is(&text, image, &proven_parts(&lab.manifest))),
-    )
+    Found::of((|| {
+        let as_packed = match &image.composition_as_packed {
+            None => None,
+            Some(file) => {
+                Some(fs::read_to_string(lab.dir.join(file)).map_err(|e| format!("{file}: {e}"))?)
+            }
+        };
+        let text = lab.root_file("usr/share/osfact/composition")?;
+        composes(&lab.manifest, &text, image, as_packed.as_deref())
+    })())
 }
 
 pub fn root_reads_never_writes(lab: &Lab) -> Found {
@@ -720,11 +776,11 @@ fn built_pack_is_the_plan(
             packed.display()
         ));
     }
-    let build =
-        fs::canonicalize(&lab.build).map_err(|e| format!("{}: {e}", lab.build.display()))?;
+    let folder = pack.dir_in(&lab.build);
+    let folder = fs::canonicalize(&folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     let [rootfs, boot] = steps::images(&t)?;
     for (image, name) in [(&rootfs, "rootfs.img"), (&boot, "boot.img")] {
-        let own = pack.dir_in(&build).join(name);
+        let own = folder.join(name);
         if Path::new(&image.file) != own {
             return Err(format!(
                 "the plan writes {}, which is not the built pack's own {}",

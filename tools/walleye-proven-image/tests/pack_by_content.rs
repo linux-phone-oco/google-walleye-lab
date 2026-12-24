@@ -177,6 +177,27 @@ fn a_folder_whose_rootfs_is_not_the_declared_root_is_refused_by_name() {
     );
 }
 
+/// proven-6 is a Debian image: its pack is walleye-debian-root's folder, named beside the built folders, and its root composes the `debian`
+/// composition (the captured file of that root).
+#[test]
+fn a_debian_images_pack_is_walleye_debian_roots_folder_and_its_root_the_debian_composition() {
+    let folder = "debian-root/root/f18e98949556";
+    let made = Made::new("debian");
+    // no built folder of proven-6's own: nothing of a Debian image lies in one
+    let line = made.line("proven-6", COMPOSES);
+    assert!(
+        line.starts_with(&format!("skip {COMPOSES}: no built image in")) && line.ends_with(folder),
+        "{line}"
+    );
+    // the composition file its row keeps
+    let kept = "research/walleye-bootimage/2026-12-24-proven-6-debian/composition.txt";
+    put(&made.dir.join("lab"), kept, &real(kept));
+    made.pack(made.dir.join(folder).to_str().unwrap(), &real(kept));
+
+    let line = made.line("proven-6", COMPOSES);
+    assert!(line.starts_with(&format!("ok   {COMPOSES}")), "{line}");
+}
+
 /// The declared steps' plan a run would take is that folder's, never `pack/`'s.
 #[test]
 fn the_steps_plan_is_read_from_the_folder_named_by_the_root() {
