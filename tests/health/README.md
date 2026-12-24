@@ -7,6 +7,9 @@ sound. Put here only what is this phone's own - its amplifier, its quirk - as sm
     base/NAME.sh    the hardware and the system, no graphical shell in the way
     shell/NAME.sh   what a graphical shell adds on top
 
+A check that has to count or parse is a Rust program in `tools/`, and its shell file only runs it
+(`base/glass-health.sh` and `tools/walleye-glass-health`).
+
 Each check sources the suite's words and prints a line per test, `pass|fail|skip TEST COMPONENT detail`
 (COMPONENT: a linux-phone-oco/docs component id). A skip says what could not be measured and why.
 
