@@ -1,0 +1,16 @@
+# The modem left with its radio off: it comes up in shutting-down, and here it is set low-power and no further, so it
+# registers on no network whatever the SIM slot holds. ModemManager enables no modem by itself, and nothing here gives
+# a PIN. Setting it online is a later step's (tools/walleye-modem-online online).
+[Unit]
+Description=walleye's modem in low-power
+Requires=rmtfs.service
+After=rmtfs.service ModemManager.service
+Before=lpoco-health.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/walleye-modem-online low-power
+
+[Install]
+WantedBy=multi-user.target

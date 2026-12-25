@@ -1,0 +1,14 @@
+# The modem's net port bound again, now that the firmware is there: the ramdisk loaded ipa before the root had it
+# (tools/walleye-modem-online bind-ipa).
+[Unit]
+Description=walleye's modem net port bound to its driver
+Requires=walleye-modem-firmware.service
+After=walleye-modem-firmware.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/walleye-modem-online bind-ipa
+
+[Install]
+WantedBy=multi-user.target

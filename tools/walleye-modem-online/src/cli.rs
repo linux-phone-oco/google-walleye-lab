@@ -1,5 +1,5 @@
 //! walleye-modem-online's invocation surface, declared once with argenv.
-//!   walleye-modem-online online|bind-ipa [--wait SECONDS] [--qmicli PROGRAM] [--device URI] [--ipa-driver DIR]
+//!   walleye-modem-online online|low-power|bind-ipa [--wait SECONDS] [--qmicli PROGRAM] [--device URI] [--ipa-driver DIR]
 
 use argenv_resolve::*;
 
@@ -11,7 +11,7 @@ contract! {
         key: "verb",
         ty: Type::String,
         arg: Some(Arg::positional(0)),
-        summary: "online (set the modem online) or bind-ipa (bind the modem's net port's driver).",
+        summary: "online (set the modem online), low-power (turn its radio off) or bind-ipa (bind its net port).",
         ..Input::EMPTY
     };
 
@@ -63,7 +63,7 @@ contract! {
 /// The usage `--help` prints, read from the declaration above.
 pub fn usage() -> String {
     let mut out = String::from(
-        "Usage: walleye-modem-online online|bind-ipa [--wait SECONDS] [--qmicli PROGRAM] [--device URI] [--ipa-driver DIR]\n\nThe Pixel 2's modem set up at boot. online: low-power, then online, once, each read back; where it already reads online, set nothing (ModemManager never enables a modem with no SIM, so nothing else does). bind-ipa: bind the modem's net port to its driver, once the phone's firmware is linked and before the modem starts.\nPrints one line; exit 0 when done, 1 with the reason when not (or on an unknown flag), 64 on a wrong verb or value.\n\nArguments:\n",
+        "Usage: walleye-modem-online online|low-power|bind-ipa [--wait SECONDS] [--qmicli PROGRAM] [--device URI] [--ipa-driver DIR]\n\nThe Pixel 2's modem set up at boot. online: low-power, then online, once, each read back; where it already reads online, set nothing (ModemManager never enables a modem with no SIM, so nothing else does). low-power: set low-power once and read it back, never online, so nothing registers on a network. bind-ipa: bind the modem's net port to its driver, once the phone's firmware is linked and before the modem starts.\nPrints one line; exit 0 when done, 1 with the reason when not (or on an unknown flag), 64 on a wrong verb or value.\n\nArguments:\n",
     );
     for r in &Contract::records() {
         let sig = r.usage();

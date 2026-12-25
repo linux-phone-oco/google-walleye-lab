@@ -9,6 +9,7 @@
 //!    2026-12-23-walleye-modem-mode-is-ours-to-set: low-power, then online, once). The kernel's modem comes up
 //!    in `shutting-down` (research modem-shutting-down-read) and ModemManager never enables a modem whose SIM
 //!    is missing, so nothing else sets it.
+//!  - [`low_power`]: the same first step alone, for a start on which nothing may register (the Debian root's unit).
 //!
 //! The judged words are libqmi's qmicli's (1.38.0, the image of run 46 and Alpine 3.24's qmi-utils):
 //!  - the mode: a line `Mode: 'WORD'` (captured, run 46: tests/fixtures/);
@@ -105,6 +106,19 @@ pub fn online(modem: &mut impl Modem, wait: Duration) -> Result<String, String> 
     }
     Ok(format!(
         "the modem read {before}; set low-power, then online, and it reads online"
+    ))
+}
+
+/// The modem with its radio off: low-power, once, read back; nothing is set where it already is. Never online,
+/// so the modem cannot register on a network, whatever is in its SIM slot. The answer is the line to log.
+pub fn low_power(modem: &mut impl Modem, wait: Duration) -> Result<String, String> {
+    let before = mode_once_answering(modem, wait)?;
+    if before == "low-power" {
+        return Ok("the modem already reads low-power: nothing set".to_string());
+    }
+    set_and_read(modem, "low-power")?;
+    Ok(format!(
+        "the modem read {before}; set low-power, and it reads low-power"
     ))
 }
 

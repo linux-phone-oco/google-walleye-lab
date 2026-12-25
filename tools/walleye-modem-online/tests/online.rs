@@ -8,7 +8,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::time::Duration;
-use walleye_modem_online::{bind_ipa, mode_in, online, set_accepted, Ipa, Modem};
+use walleye_modem_online::{bind_ipa, low_power, mode_in, online, set_accepted, Ipa, Modem};
 
 const REFUSED: &str =
     "error: couldn't set operating mode: QMI protocol error (52): 'DeviceNotReady'\n";
@@ -103,6 +103,31 @@ fn a_modem_already_online_is_left_as_it_is() {
     let mut modem = Fake::new(&[&captured("mode-online.txt")], "");
     assert!(online(&mut modem, WAIT).unwrap().contains("nothing set"));
     assert_eq!(modem.asked, ["read"]);
+}
+
+#[test]
+fn the_radio_off_step_sets_low_power_once_and_never_online() {
+    let (down, low, on) = (
+        captured("mode-shutting-down.txt"),
+        captured("mode-low-power.txt"),
+        captured("mode-online.txt"),
+    );
+    let ok = captured("set-low-power-accepted.txt");
+    for before in [&down, &on] {
+        let mut modem = Fake::new(&[before, &low], &ok);
+        low_power(&mut modem, WAIT).unwrap();
+        assert_eq!(modem.asked, ["read", "low-power", "read"]);
+    }
+    let mut already = Fake::new(&[&low], "");
+    assert!(low_power(&mut already, WAIT)
+        .unwrap()
+        .contains("nothing set"));
+    assert_eq!(already.asked, ["read"]);
+
+    let stand_in = StandIn::new("radio-off", "shutting-down");
+    assert!(stand_in.run(&["low-power", "--wait", "5"]).status.success());
+    assert!(stand_in.asked().iter().all(|a| !a.ends_with("=online")));
+    assert_eq!(stand_in.asked().len(), 3);
 }
 
 #[test]

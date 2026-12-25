@@ -1,5 +1,6 @@
-//! walleye-modem-online: the modem's net port bound, then the modem set online ([`walleye_modem_online`]); run
-//! by the two OpenRC services beside this crate (walleye-modem-ipa.initd, walleye-modem-online.initd).
+//! walleye-modem-online: the modem's net port bound, then the modem set online or left in low-power
+//! ([`walleye_modem_online`]); run by the two OpenRC services beside this crate (walleye-modem-ipa.initd,
+//! walleye-modem-online.initd) and by the Debian root's units (build/lab-debs/walleye-modem).
 
 mod cli;
 
@@ -11,7 +12,7 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
-use walleye_modem_online::{bind_ipa, online, Ipa, Modem};
+use walleye_modem_online::{bind_ipa, low_power, online, Ipa, Modem};
 
 /// How long one question to qmicli may take: its own wait for a set's answer is 10 s (libqmi qmicli-dms.c).
 const ASK: Duration = Duration::from_secs(15);
@@ -128,7 +129,7 @@ fn main() {
                 .unwrap_or_else(|| "/sys/bus/platform/drivers/ipa".into());
             bind_ipa(&mut Sysfs(driver.into()))
         }
-        Some("online") => {
+        Some(verb @ ("online" | "low-power")) => {
             let wait = match C::WAIT.get_from(&r).map(|w| w.parse::<u64>()) {
                 None => cli::WAIT_DEFAULT,
                 Some(Ok(seconds)) => seconds,
@@ -139,9 +140,13 @@ fn main() {
                 device: C::DEVICE.get_from(&r).unwrap_or_else(|| "qrtr://0".into()),
                 started: Instant::now(),
             };
-            online(&mut modem, Duration::from_secs(wait))
+            let wait = Duration::from_secs(wait);
+            match verb {
+                "online" => online(&mut modem, wait),
+                _ => low_power(&mut modem, wait),
+            }
         }
-        _ => wrong("a verb is wanted: online or bind-ipa"),
+        _ => wrong("a verb is wanted: online, low-power or bind-ipa"),
     };
     match done {
         Ok(said) => println!("walleye-modem-online: {said}"),
