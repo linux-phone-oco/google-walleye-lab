@@ -9,7 +9,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 6 | `walleye-procedures-on-step-groups` | in-progress | walleye-attend-program-display | The walleye procedures use lpoco-attended's step groups: phone_ready and leave_known_good in place of the repeated gate, boot, shell and way-back lines |
 | 7 | `walleye-adsp-q6-mi2s` | in-progress | walleye-audio-haptics | Take porthole's ADSP remoteproc, q6 and sound card patches (0084, 0085, 0159) onto our kernel |
 | 8 | `walleye-tas2557-driver` | in-progress | walleye-audio-haptics | Build the TAS2557 series on walleye from Boiano's v3: binding, driver, walleye dts |
-| 10 | `walleye-cable-lease-outlives-the-hour` | in-progress | walleye-bootimage | The cable's DHCP lease outlives any run: the ramdisk's udhcpd and the root's DHCP server give one lease length, and the root renews what the ramdisk gave |
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
 | 22 | `walleye-nfc-nxp-nci-node` | in-progress | nfc | NFC: nxp-nci node for the PN553 from the Android dtb |
 | - | `android-reference-walleye` | in-progress |  | Measure Android on the Pixel 2 before anything is flashed |
@@ -26,6 +25,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 9 | `walleye-composed-base-root-login` | open | walleye-bootimage | The osfact root is a named connection with a login (ssh, the test-image key), so lpoco lab suite, health and watch read the composed base |
 | 9 | `walleye-default-enters-system-a` | open | walleye-bootimage | Walleye's default image enters system_a by itself ([boot.root] partlabel system_a), with a promote plan of the two writes only |
 | 9 | `walleye-tables-toml-not-own` | open | walleye-bootimage | idealkb.toml no longer lists tables.toml under own, so ikb follow lays idealkb's part of it and ikb compose works in this base |
+| 10 | `walleye-cable-lease-outlives-the-hour` | open | walleye-bootimage | The cable's DHCP lease outlives any run: the ramdisk's udhcpd and the root's DHCP server give one lease length, and the root renews what the ramdisk gave |
 | 10 | `walleye-charger-fg-checks-on-the-base` | open | walleye-bootimage | On-phone checks for the charger and the fuel gauge (charger-online, battery-capacity in tests/health/base), and the fuel gauge's topic proposed onto [lists.proven] |
 | 10 | `walleye-composed-base-watch-run` | open | walleye-bootimage | One keeper run of the composed base under lpoco lab watch: every proven part's check and composed-base pass, the watch says nothing; the report gathered |
 | 10 | `walleye-host-tests-read-osfact-compose` | open | walleye-bootimage | walleye's host tests that grep parts' TOML read osfact compose's resolved composition instead |
