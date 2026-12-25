@@ -1,0 +1,195 @@
+# run 66, reading A (first read, uptime 123.79 to 143.46 s), counted and cut; raw on the lab disk
+## A2, lines after 80 s (whole dmesg read at about 143.5 s: 564 lines)
+[   84.117879] ipa 1e40000.ipa: IPA driver initialized
+[   84.222307] ipa 1e40000.ipa: IPA driver setup completed successfully
+[   86.383658] remoteproc remoteproc0: powering up 4080000.remoteproc
+[   86.406546] remoteproc remoteproc0: Booting fw image qcom/msm8998/google/walleye/mba.mbn, size 234152
+[   86.435604] ipa 1e40000.ipa: received modem starting event
+[   86.563210] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[   87.761799] ipa 1e40000.ipa: received modem running event
+[   87.780776] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  127.774936] qcom-q6v5-mss 4080000.remoteproc: fatal error without message
+[  127.775167] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  127.775364] remoteproc remoteproc0: handling crash #1 in 4080000.remoteproc
+[  127.775577] remoteproc remoteproc0: recovering 4080000.remoteproc
+[  127.775742] ipa 1e40000.ipa: received modem crashed event
+[  127.879153] qcom-q6v5-mss 4080000.remoteproc: port failed halt
+[  127.879427] ipa 1e40000.ipa: received modem offline event
+[  127.888221] remoteproc remoteproc0: stopped remote processor 4080000.remoteproc
+[  127.890859] ipa 1e40000.ipa: received modem starting event
+[  127.991167] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[  129.158538] ipa 1e40000.ipa: received modem running event
+[  129.158737] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+## A4 diag-router
+pid 642
+Thu Aug 27 23:12:07 1970      48
+stat-start-ticks 7500 uptime 123.91 857.47
+sh: 12: ss: not found
+fd entries: 30 (28 sockets); their times are the read's own second, not the sockets'
+## A5
+---A5-remoteproc
+/sys/class/remoteproc/remoteproc0 4080000.remoteproc running
+---A5-qrtr-lookup
+  Service Version Instance Node  Port
+       66       1      180    0     1 Service registry notification service
+       43       2       18    0     4 Subsystem control service
+       14       1        0    1    14 Remote file system service
+     4097 N/A        0    1 16385 DIAG service (MODEM:CNTL)
+     4097 N/A        2    1 16387 DIAG service (MODEM:DATA)
+     4097 N/A        4    1 16388 DIAG service (MODEM:DCI)
+     4097 N/A       64    1 16389 DIAG service (LPASS:CNTL)
+     4097 N/A       66    1 16391 DIAG service (LPASS:DATA)
+     4097 N/A       68    1 16392 DIAG service (LPASS:DCI)
+     4097 N/A      128    1 16393 DIAG service (WCNSS:CNTL)
+     4097 N/A      130    1 16395 DIAG service (WCNSS:DATA)
+     4097 N/A      132    1 16396 DIAG service (WCNSS:DCI)
+     4097 N/A      192    1 16397 DIAG service (SENSORS:CNTL)
+     4097 N/A      194    1 16399 DIAG service (SENSORS:DATA)
+     4097 N/A      196    1 16400 DIAG service (SENSORS:DCI)
+     4097 N/A      256    1 16401 DIAG service (CDSP:CNTL)
+     4097 N/A      258    1 16403 DIAG service (CDSP:DATA)
+     4097 N/A      260    1 16404 DIAG service (CDSP:DCI)
+     4097 N/A      320    1 16405 DIAG service (WDSP:CNTL)
+     4097 N/A      322    1 16407 DIAG service (WDSP:DATA)
+     4097 N/A      324    1 16408 DIAG service (WDSP:DCI)
+     4096       1        0    1 16409 TFTP
+       49       1        1    1 16410 IPA control service
+       64       1        1    1 16412 Service registry locator service
+---A5-mmcli
+error: couldn't find modem
+## A1
+[   75.011336] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   75.068547] localhost diag-router[642]: diag-router: cannot open device folder /dev/ffs-diag: No such file or directory
+[   75.462835] localhost systemd[1]: Started tqftpserv.service - QRTR TFTP service.
+[   83.659721] localhost systemd[1]: Starting walleye-modem-firmware.service - walleye's modem firmware, from the phone's partitions, read-only...
+[   83.691609] localhost systemd[1]: Starting walleye-modem-storage.service - walleye's modem storage, read-only copies in memory...
+[   84.037785] localhost systemd[1]: Finished walleye-modem-firmware.service - walleye's modem firmware, from the phone's partitions, read-only.
+[   84.077726] localhost systemd[1]: Starting walleye-modem-ipa.service - walleye's modem net port bound to its driver...
+[   84.122575] localhost systemd[1]: Finished walleye-modem-storage.service - walleye's modem storage, read-only copies in memory.
+[   84.237958] localhost walleye-modem-online[761]: walleye-modem-online: the ipa is bound
+[   84.241413] localhost systemd[1]: Finished walleye-modem-ipa.service - walleye's modem net port bound to its driver.
+[   84.268945] localhost systemd[1]: Starting rmtfs.service - Qualcomm remote file system for the modem, read-only...
+[   86.332792] localhost systemd[1]: Started rmtfs.service - Qualcomm remote file system for the modem, read-only.
+[   86.359079] localhost systemd[1]: Starting ModemManager.service - Modem Manager...
+[   86.548483] localhost ModemManager[769]: <msg> ModemManager (version 1.24.0) starting in system bus...
+[   86.651676] localhost systemd[1]: Started ModemManager.service - Modem Manager.
+[   86.661054] localhost systemd[1]: Starting walleye-modem-online.service - walleye's modem in low-power...
+[   90.972526] localhost ModemManager[769]: <msg> [base-manager] couldn't check support for device '/sys/devices/platform/soc@0/a8f8800.usb/a800000.usb': not supported by any plugin
+[   91.769266] localhost ModemManager[769]: <msg> [device qcom-soc] creating modem with plugin 'qcom-soc' and '1' ports
+[   91.769293] localhost ModemManager[769]: <wrn> [base-manager] couldn't create modem for device 'qcom-soc': Unsupported device: at least a QMI port is required
+## A3 first read (before the boot finished)
+---A3-time
+Bootup is not yet finished (org.freedesktop.systemd1.Manager.FinishTimestampMonotonic=0).
+Please try again later.
+Hint: Use 'systemctl list-jobs' to see active jobs
+---A3-blame
+17.047s sshd-keygen.service
+10.154s user@0.service
+ 4.480s systemd-udev-trigger.service
+ 2.063s rmtfs.service
+ 1.064s polkit.service
+  788ms e2scrub_reap.service
+  744ms dnsmasq.service
+  685ms lpoco-console-scale.service
+  646ms run-lock.mount
+  640ms sys-kernel-debug.mount
+  621ms dev-mqueue.mount
+  614ms tmp.mount
+  606ms dev-hugepages.mount
+  594ms modprobe@efi_pstore.service
+  589ms modprobe@drm.service
+  586ms kmod-static-nodes.service
+  586ms modprobe@configfs.service
+  583ms modprobe@fuse.service
+  567ms systemd-journald.service
+  528ms systemd-network-generator.service
+  512ms systemd-modules-load.service
+  508ms neard.service
+  494ms systemd-remount-fs.service
+  482ms dbus.service
+  457ms systemd-udevd.service
+---A3-critical-chain
+Bootup is not yet finished (org.freedesktop.systemd1.Manager.FinishTimestampMonotonic=0).
+Please try again later.
+Hint: Use 'systemctl list-jobs' to see active jobs
+---A3-list-jobs
+JOB UNIT                         TYPE  STATE
+2   multi-user.target            start waiting
+116 walleye-modem-online.service start running
+1   graphical.target             start waiting
+624 lpoco-health.service         start waiting
+
+4 jobs listed.
+## 7b
+---7b-dpkg
+131989	linux-google-walleye
+23836	libc6
+21046	coreutils
+13327	systemd
+10669	udev
+8028	libssl3t64
+8006	perl-base
+7402	util-linux
+7359	bash
+7283	console-setup-linux
+7047	modemmanager
+6946	libsystemd-shared
+6911	xkb-data
+6906	dpkg
+5323	openssh-client
+5306	passwd
+4987	libglib2.0-0t64
+4913	apt
+4823	libqmi-glib5
+3644	libapt-pkg7.0
+3488	openssh-server
+3105	tar
+3055	libpam-modules
+3022	libstdc++6
+3007	kbd
+---end uptime 143.46 993.38
+## A6: gaps over 2 s between kernel lines before switch_root, with the line after
+gap 2.9 s before: [    5.170834] walleye-display: delay 5 s reached at uptime 5 s
+gap 9.7 s before: [   15.839581] gcc-msm8998 100000.clock-controller: sync_state() pending due to soc@0:bt_wcn3990
+gap 6.3 s before: [   22.140096] lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while 
+gap 40.0 s before: [   62.147092] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+gap 3.0 s before: [   65.101093] walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are end
+[   65.101093] walleye-init: switch_root /mm /sbin/init: han
+# STEP B (whole)
+---B-begin 144.50
+is-active diag-router active
+is-active rmtfs active
+is-active tqftpserv active
+folder /sys/class/remoteproc/remoteproc0 state-before 144.69 running
+# A3 second read (after step B's session ended)
+---A3-late-begin uptime 259.51 1909.09
+---A3-time uptime 279.64 2059.23
+Startup finished in 1min 8.868s (kernel) + 3min 24.561s (userspace) = 4min 33.429s 
+graphical.target reached after 2min 24.421s in userspace.
+---A3-blame
+2min 6.617s walleye-modem-online.service
+ 1min 122ms lpoco-health.service
+    17.047s sshd-keygen.service
+    10.154s user@0.service
+     4.480s systemd-udev-trigger.service
+     2.063s rmtfs.service
+     1.064s polkit.service
+      788ms e2scrub_reap.service
+      744ms dnsmasq.service
+      685ms lpoco-console-scale.service
+      646ms run-lock.mount
+      640ms sys-kernel-debug.mount
+      621ms dev-mqueue.mount
+      614ms tmp.mount
+      606ms dev-hugepages.mount
+      594ms modprobe@efi_pstore.service
+      589ms modprobe@drm.service
+      586ms kmod-static-nodes.service
+      586ms modprobe@configfs.service
+      583ms modprobe@fuse.service
+      567ms systemd-journald.service
+      528ms systemd-network-generator.service
+      512ms systemd-modules-load.service
+      508ms neard.service
+      494ms systemd-remount-fs.service
+---A3-critical-chain
