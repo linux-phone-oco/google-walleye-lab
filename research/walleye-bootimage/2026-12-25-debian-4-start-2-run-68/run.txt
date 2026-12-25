@@ -1,0 +1,55 @@
+# run 68, counted lines of the phone's answers (raw: lab disk, debian-4-start-2-run-68-2026-12-25/install.log.this-run.txt)
+start 2026-12-25T16:43:11+01:00 end 2026-12-25T16:50:23+01:00 rc 2; after-readings ended 2026-12-25T16:51:31+01:00
+/home/mll/.local/share/walleye-lab/bin/image-install-0.1.0 run now --plan ... Cpus_allowed_list:	0-11
+the lease /run/walleye/lease was written 14 times; it is no longer renewed: the device falls back by itself within 90 s
+the way back was run; the way back was sent, and `adb -s {serial} get-state` answered: the device is back
+# the one reading ssh (GO 1's addendum): NOT MADE
+port 22 answered 2026-12-25T16:44:49+01:00
+reading ssh rc 255 2026-12-25T16:44:57+01:00
+reading.txt: 0 bytes; reading.err: 0 bytes; so no dmesg of this boot and no per-second reading
+# counted in the run's log
+     79 < ---boot-log
+     79 < ---boot-time
+     79 < ---failed-units
+     79 < ---latest
+     75 < lpoco-health 19700828-024044: UNHEALTHY: 5 failing of 46 - kernel/no-processor-crashes (2 4080000.remoteproc,); kernel/no-failed-units (failed: walleye-modem-online.service); modem-data/modem-seen (ModemManager: no modem after 30 s); modem-data/modem-remoteproc-running (4080000.remoteproc: crashed (listed: 4080000.remoteproc c
+      1 < ---no report yet, ending this try so that the lines are in the log
+     80 < ---petter
+     80 < reading login: sshd listener started at 83.80 s of kernel time, read at N s
+     75 < Startup finished in 1min 9.207s (kernel) + 3min 15.885s (userspace) = 4min 25.093s
+     79 < ---the verdict is not healthy with 0 fail
+     75 < ---waited 0 s
+      4 < ---waited 40 s
+# the check's tries in order (host seconds of the run): kernel time read, what it said
+[  109.7 s] < reading login: sshd listener started at 83.80 s of kernel time, read at 95.88 s
+[  109.7 s] < ---no report yet, ending this try so that the lines are in the log
+[  151.7 s] < reading login: sshd listener started at 83.80 s of kernel time, read at 97.49 s
+[  151.7 s] < ---waited 40 s
+[  151.7 s] < ---the verdict is not healthy with 0 fail
+[  193.6 s] < reading login: sshd listener started at 83.80 s of kernel time, read at 139.44 s
+[  193.6 s] < ---waited 40 s
+[  193.6 s] < ---the verdict is not healthy with 0 fail
+[  235.5 s] < reading login: sshd listener started at 83.80 s of kernel time, read at 181.34 s
+[  235.5 s] < ---waited 40 s
+[  235.5 s] < ---the verdict is not healthy with 0 fail
+[  277.4 s] < reading login: sshd listener started at 83.80 s of kernel time, read at 223.24 s
+[  277.4 s] < ---waited 40 s
+[  277.4 s] < ---the verdict is not healthy with 0 fail
+[  279.3 s] < reading login: sshd listener started at 83.80 s of kernel time, read at 265.32 s
+[  279.3 s] < ---waited 0 s
+[  279.3 s] < ---the verdict is not healthy with 0 fail
+# the suite's lines for the modem and the composition (test outcome detail), one each
+"test":"composed-base","outcome":"pass","detail":"kernel int/walleye/proven/v7.3/6; parts: console/readable core debian health/awake health/suite lab/health lab/usb-access qcom/modem-userland modem modem-debian ufs; brought up now: modem-debian (with qcom/modem-userland, modem)"
+"test":"kernel-from-proven-list","outcome":"pass","detail":"release 7.3.0-proven-6 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)"
+"test":"mobile-data","outcome":"skip","detail":"no modem seen by ModemManager"
+"test":"modem-operating-mode","outcome":"skip","detail":"no DMS operating mode answer: not read"
+"test":"modem-qrtr-services","outcome":"fail","detail":"11 services; required 2 and 21, missing: 2; NAS 3 absent, WDS 1 absent, voice 9 absent"
+"test":"modem-remoteproc-running","outcome":"fail","detail":"4080000.remoteproc: crashed (listed: 4080000.remoteproc crashed)"
+"test":"modem-seen","outcome":"fail","detail":"ModemManager: no modem after 30 s"
+"test":"no-failed-units","outcome":"fail","detail":"failed: walleye-modem-online.service"
+"test":"no-processor-crashes","outcome":"fail","detail":"2 4080000.remoteproc,"
+# outcomes of the suite's distinct tests:      13 "outcome":"fail"      21 "outcome":"pass"      11 "outcome":"skip" 
+# the failing tests outside the verdict's five (in its known gaps): bt-controller image-sensor motion-and-light nfc-device proximity-reads usb-role vibrator wifi-interface 
+# petter: 3 distinct GUARDED texts; kernel lines of the petter, distinct: 7; answered lines naming UNGUARDED outside a command's echo: 0
+# ssh status 255 in the log: 2
+# Startup finished lines, distinct: Startup finished in 1min 9.207s (kernel) + 3min 15.885s (userspace) = 4min 25.093s;
