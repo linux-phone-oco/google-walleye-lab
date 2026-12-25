@@ -1,0 +1,135 @@
+#!/bin/sh
+# run 74, GO 7 (as run 73's, plus the late cmp: printed for every start; a CONTROL start named dies or lives where it is not 4 same is a NOT): reads one start's files on the host and names it. $1 = the start's folder, $2 = the row's first start folder. Changes nothing but its own judge-* files in $1. Prints no sum.
+# Exit 0: LIVING. Exit 10: DYING, the second life dies. Exit 11: DYING, the second life lives. Exit 12: C4, the start decides nothing. Exit 13: the second life not known.
+# Exit 4: R4, "Suppressed" in the journal and a write the name needs is missing. Exit 1: a reading not made, the instrument or the phone not as it has to be, or another picture (NOT lines).
+M=$1; F=$2; f=0; r4=0
+bad() { echo "NOT: $*"; f=1; }
+r4() { echo "R4: $*"; r4=1; }
+ge() { [ -n "$1" ] && [ -n "$2" ] && awk -v a="$1" -v b="$2" -v d="$3" 'BEGIN{exit !(a-b>=d)}'; }   # a is d s or more after b
+lt() { [ -n "$1" ] && [ -n "$2" ] && awk -v a="$1" -v b="$2" 'BEGIN{exit !(a<b)}'; }
+since() { awk -v a="$1" -v b="$2" 'BEGIN{printf "%.3f", a-b}'; }
+stamp() { sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p'; }
+rc=$(cat "$M/rc.txt" 2>/dev/null); echo "the tool's rc: ${rc:-none} (it decides nothing)"
+: > "$M/judge-log.txt"; : > "$M/judge-ours.txt"
+# K1 with K3
+last=; for i in $(seq 0 90); do [ -s "$M/dmesg-$i.txt" ] && last=$i; done
+up=0; crash=0; up1=; up2=; cts=; ct=; k3t=; D=
+if [ -z "$last" ]; then bad "no whole dmesg (K1)"; else
+  D="$M/dmesg-$last.txt"
+  ups=$(grep '4080000\.remoteproc is now up' "$D" | stamp)
+  up=$(printf '%s\n' "$ups" | grep -c .); up1=$(printf '%s\n' "$ups" | sed -n 1p); up2=$(printf '%s\n' "$ups" | sed -n 2p)
+  crash=$(grep -c -E 'crash detected|fatal error|DOG_HB' "$D")
+  cts=$(grep -E 'crash detected|fatal error|DOG_HB' "$D" | stamp); ct=$(printf '%s\n' "$cts" | sed -n 1p)
+  echo "dmesg-$last: $(wc -c < "$D") bytes; 'is now up' $up, the first at ${up1:-none}, the second at ${up2:-none}; crash detected|fatal error|DOG_HB $crash, at $(printf '%s' "${cts:-none}" | tr '\n' ' '); 'failed to announce new service' $(grep -c 'failed to announce new service' "$D")"
+  [ "$up" -ge 1 ] || bad "'is now up' stands 0 times"
+fi
+k3l=; for i in $(seq 0 90); do [ -s "$M/k3-$i.txt" ] && grep -q '^---K3-end ' "$M/k3-$i.txt" && k3l=$i; done
+if [ -z "$k3l" ]; then bad "no complete K3"; else
+  k3t=$(sed -n '1s/^---K3 uptime \([0-9.]*\) .*/\1/p' "$M/k3-$k3l.txt"); echo "the last complete K3 (k3-$k3l) at uptime ${k3t:-none}"
+fi
+# K5: the last complete reading of rmtfs.service's journal; "Suppressed" in every K5 file
+k5=; supany=0
+for i in $(seq 0 90); do
+  [ -s "$M/k5-$i.txt" ] || continue
+  supany=$((supany + $(sed -n '/^---K5-rmtfs-end/,/^---K5-suppressed-end/p' "$M/k5-$i.txt" | grep -c 'Suppressed')))
+  grep -q '^---K5-rmtfs-end rc 0 ' "$M/k5-$i.txt" && grep -q '^---K5-suppressed-end grep rc ' "$M/k5-$i.txt" && grep -q '^---K5-end ' "$M/k5-$i.txt" && k5=$i
+done
+k5t=; wr=0
+if [ -z "$k5" ]; then bad "no complete reading of rmtfs's journal (K5)"; else
+  K="$M/k5-$k5.txt"
+  k5t=$(sed -n '1s/^---K5 uptime \([0-9.]*\) .*/\1/p' "$K")
+  wr=$(sed -n '/^---K5 uptime /,/^---K5-rmtfs-end/p' "$K" | grep -c -E '\[RMTFS\] +write ')
+  grep '\[RMTFS\] packet; from: 0:' "$K" | grep -v -E 'from: 0:(4294967294|-2)([^0-9]|$)' | stamp > "$M/judge-p0-times.txt"
+  echo "k5-$k5 at uptime ${k5t:-none}: rmtfs's journal: [RMTFS] lines $(grep -c '\[RMTFS\]' "$K"); from node 0 $(grep -c '\[RMTFS\] packet; from: 0:' "$K"), of them data $(wc -l < "$M/judge-p0-times.txt"), the first at $(sed -n 1p "$M/judge-p0-times.txt"), the last at $(sed -n '$p' "$M/judge-p0-times.txt"); open $(grep -c '\[RMTFS\] open' "$K"), alloc $(grep -c '\[RMTFS\] alloc' "$K"), iovec $(grep -c '\[RMTFS\] iovec' "$K"), write $wr; $(grep '^---K5-whole-journal' "$K"); Suppressed hits in all K5 files $supany"
+fi
+# K6: the last complete reading of ours's journal and the loop's log
+k6=; for i in $(seq 0 90); do
+  [ -s "$M/k6-$i.txt" ] && grep -q '^---K6-ours-end rc 0 ' "$M/k6-$i.txt" && grep -q '^---K6-log-end' "$M/k6-$i.txt" && grep -q '^---K6-end uptime ' "$M/k6-$i.txt" && k6=$i
+done
+if [ -z "$k6" ]; then bad "no complete reading of ours's journal and the loop's log (K6)"; else
+  sed -n '/^---K6 uptime /,/^---K6-ours-end /p' "$M/k6-$k6.txt" | grep -v '^---K6' > "$M/judge-ours.txt"
+  sed -n '/^---K6-ours-end /,/^---K6-log-end/p' "$M/k6-$k6.txt" | grep -v '^---K6' > "$M/judge-log.txt"
+fi
+kind=none
+grep -q '^[0-9.]* SWAP copied$' "$M/judge-log.txt" && kind=SWAP
+grep -q '^[0-9.]* CONTROL nothing copied$' "$M/judge-log.txt" && kind=CONTROL
+echo $kind > "$M/judge-kind.txt"
+begun=$(sed -n 's/^\([0-9.]*\) loop begun$/\1/p' "$M/judge-log.txt" | sed -n 1p)
+step=$(sed -n 's/^\([0-9.]*\) STEP done, ours [0-9]*$/\1/p' "$M/judge-log.txt" | sed -n 1p)
+c4line=$(grep '^[0-9.]* C4 ' "$M/judge-log.txt")
+a5=$(grep "^[0-9.]* AFTER-5 pidof rmtfs: " "$M/judge-log.txt" | sed -n 1p)
+a5l=$(printf '%s\n' "$a5" | sed -n "s/.*pidof rmtfs: '\([^']*\)' ours [0-9]*\$/\1/p"); a5o=$(printf '%s\n' "$a5" | sed -n "s/.*pidof rmtfs: '[^']*' ours \([0-9]*\)\$/\1/p")
+reg=$(grep 'registering services' "$M/judge-ours.txt" | stamp | sed -n 1p)
+wo=$(grep -c -E '\[RMTFS\] +write ' "$M/judge-ours.txt")
+echo "K6 (k6-${k6:-none}): the start's kind $kind; loop begun at ${begun:-none}; the step at ${step:-none}; AFTER-5 pidof '${a5l}' ours ${a5o:-none}; ours's first 'registering services' at ${reg:-none}; write in ours's journal $wo, in rmtfs's $wr"
+[ -z "$c4line" ] || printf '%s\n' "$c4line" | sed 's/^/the loop: /'
+# K4
+k4l=; c=0
+if ls "$M"/k4-[0-9]*.txt >/dev/null 2>&1; then
+  c=$(cat "$M"/k4-[0-9]*.txt | grep -c '^---K4-end rc 0 ')
+  k4l=$(awk '/^---K4 /{h=$2} /^---K4-end rc 0 /{l=h} END{print l}' "$M"/k4-[0-9]*.txt)
+  echo "K4: readings begun $(cat "$M"/k4-[0-9]*.txt | grep -c '^---K4 '), complete $c, first at $(awk '/^---K4 /{if(!n++) print $2}' "$M"/k4-[0-9]*.txt), last complete at ${k4l:-none}"
+  [ "$c" -gt 0 ] || bad "K4 has no complete reading"
+else bad "no K4 file"; fi
+grep -q 'K4 ended by the host' "$M/readings-times.txt" 2>/dev/null && echo "K4 ended by the host: yes" || echo "K4 ended by the host: no"
+echo "verdict lines: $(grep -o '< lpoco-health [^:]*: [a-zA-Z]*: [0-9]* pass[^;]* fail' "$M/install.log.this-run.txt" 2>/dev/null | sed 's/< lpoco-health [^:]*: //' | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
+# GO 6 steps 2 and 3: the partitions read-only, the copies good, the partitions what rmtfs was given
+[ ! -e "$M/getro.stop" ] || bad "getro.stop: a partition was not read-only, or not said to be"
+for n in modemst1 modemst2 fsg fsc; do grep -qx "getro $n 1" "$M/getro.txt" 2>/dev/null || bad "getro of $n is not 1, or was not read"; done
+for w in part-copy-check part-vs-run part-vs-run-late; do
+  same=0; off=0
+  for n in modemst1 modemst2 fsg fsc; do
+    if grep -qx "$n same" "$M/$w.txt" 2>/dev/null; then same=$((same+1)); else off=$((off+1)); fi
+  done
+  echo "$w: same $same, differs or missing $off"
+  # the late cmp weighs only on a control, which has its name further down
+  if [ $w = part-vs-run-late ]; then late=$off; else [ $off = 0 ] || bad "$w: $off of 4 differ or are missing"; fi
+done
+# the phone back as before
+[ -s "$M/after-fastboot.txt" ] && diff -q "$F/before-fastboot.txt" "$M/after-fastboot.txt" >/dev/null && diff -q "$M/before-fastboot.txt" "$M/after-fastboot.txt" >/dev/null || bad "the fastboot state after differs from before, or was not read"
+for a in after-android.txt after-android-1.txt; do grep -q '^f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d ' "$M/$a" 2>/dev/null && grep -qx '_b' "$M/$a" && grep -qx 1 "$M/$a" || bad "$a: surya's archive sum, slot _b or boot completed not as before"; done
+[ -s "$M/after-end.txt" ] || bad "the after-readings did not end"
+# the start's name
+name=none
+if [ -n "$D" ] && [ "$crash" = 0 ]; then
+  name=living
+  [ "$up" = 1 ] || bad "no crash line, but 'is now up' stands $up times"
+  rps=$(cat "$M"/k3-[0-9]*.txt "$M"/k4-[0-9]*.txt 2>/dev/null | grep '^rp 4080000.remoteproc ')
+  nr=$(printf '%s\n' "$rps" | grep . | grep -vc ' running$')
+  [ -n "$rps" ] && [ "$nr" = 0 ] || bad "no crash line, but the modem's remoteproc read not running $nr times (or never read)"
+  ge "$k3t" "$up1" 30 || bad "living by the dmesg, but no complete K3 30 s or more after the up"
+  ge "$k5t" "$up1" 30 || bad "living by the dmesg, but no complete K5 30 s or more after the up"
+  if [ "$wr" = 0 ]; then
+    if [ "$supany" -gt 0 ]; then r4 "no [RMTFS] write in rmtfs's journal and 'Suppressed' stands in the journal ($supany hits)"; else bad "living by the dmesg, but no [RMTFS] write in rmtfs's journal"; fi
+  fi
+elif [ -n "$D" ]; then
+  d2=; for t in $cts; do if lt "$up2" "$t"; then d2=$t; break; fi; done   # the first crash line after the second up
+  [ -z "$d2" ] || echo "the second life: up at $up2, its death $(since "$d2" "$up2") s after it"
+  c4=
+  [ -z "$c4line" ] || c4="the loop's log holds a C4 line"
+  lt "$begun" "$ct" || c4="${c4:+$c4; }the loop's log has no 'loop begun' before the first crash at $ct"
+  [ -n "$a5o" ] && [ "$a5l" = "$a5o" ] || c4="${c4:+$c4; }5 s after the step there is not exactly one rmtfs that is ours"
+  if [ -n "$c4" ]; then name=c4; echo "C4: $c4"
+  elif [ -z "$up2" ]; then bad "no second 'is now up' after the first death and the step"
+  elif ! lt "$reg" "$up2"; then name=c4; echo "C4: ours's journal has no 'registering services' stamped before the second up at $up2"
+  elif [ -n "$d2" ]; then name=dies
+  elif ! ge "$k4l" "$up2" 25; then name=unknown
+  else
+    nr=$(awk -v t="$up2" '/^---K4 /{h=$2; next} /^rp 4080000\.remoteproc /{if (h > t+2 && $3 != "running") n++} END{print n+0}' "$M"/k4-[0-9]*.txt)
+    if [ "$nr" != 0 ]; then bad "no crash line after the second up, but K4 read the remoteproc not running $nr times later than 2 s after it"
+    elif [ "$wo" != 0 ]; then name=lives
+    elif [ "$supany" -gt 0 ]; then r4 "the second life has no [RMTFS] write in ours's journal and 'Suppressed' stands in the journal ($supany hits)"
+    else bad "the second life lives, but no [RMTFS] write in ours's journal"; fi
+  fi
+fi
+case "$kind $name" in 'CONTROL dies'|'CONTROL lives') [ "$late" = 0 ] || bad "part-vs-run-late: $late of 4 differ or are missing (a control's late cmp)";; esac
+if [ $r4 = 1 ]; then echo "JUDGED: R4, the instrument fails ($kind start); the row stops here"; exit 4; fi
+if [ $f = 1 ]; then echo "JUDGED: not known ($kind start); the row stops here"; exit 1; fi
+case $name in
+  living) echo "JUDGED: LIVING"; exit 0;;
+  dies) echo "JUDGED: DYING, the second life DIES ($kind start)"; exit 10;;
+  lives) echo "JUDGED: DYING, the second life LIVES ($kind start)"; exit 11;;
+  c4) echo "JUDGED: C4, the start decides nothing ($kind start)"; exit 12;;
+  unknown) echo "JUDGED: the second life not known ($kind start): the last complete K4 less than 25 s after the second up"; exit 13;;
+esac
+echo "JUDGED: not known ($kind start); the row stops here"; exit 1

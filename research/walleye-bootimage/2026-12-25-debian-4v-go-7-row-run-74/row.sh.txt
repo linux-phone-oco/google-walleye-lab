@@ -1,0 +1,71 @@
+#!/bin/sh
+# run 74, GO 7: a row of up to 10 short starts of debian-4v (a test, never counted). The living set is FIXED, run 73's start-1 (SWAP below); living starts of this row give nothing.
+# Until a CONTROL is made (a start of kind CONTROL judged 10 or 11) every start is handed "none", so a death in it is the control; after it every start is handed SWAP.
+# A start judged 12 (D4) or 13 (the second life not known) is not counted, and the next start takes its role.
+# STOP RULE: D1, D2 or D3 ends the row; it stops at two starts IN A ROW judged 13 (the instrument is at fault), at any other answer (judge 1, 4, a kind that does not fit),
+# at a run.sh that fails, and before a start when the keeper has laid $SD/row.stop.
+# $1 = the lab worktree, $2 = this folder; $3 $4 $5 $6: starts already made, living, dying, the control (none or dies) (the row taken up again).
+WT=$1; SD=$2; n=${3:-0}; liv=${4:-0}; dy=${5:-0}; control=${6:-none}
+R73=/home/mll/lab-material/walleye/debian-4v-go-6-row-run-73-2026-12-25
+SWAP=$R73/private/start-1
+note() { echo "$*" >> "$SD/row.txt"; }
+tally() { echo "living $liv, dying $dy, control $control"; }
+ended() { note "row ended after $n starts: $1 ($(tally)) $(date -Is)"; exit 0; }
+stopped() { note "row stopped at start $n: $1 ($(tally)) $(date -Is)"; exit 0; }
+part_sum() { awk -v p="/dev/disk/by-partlabel/$2" '$2==p && length($1)==64{print $1}' "$1/part-sums-phone.txt" 2>/dev/null; }
+# This start's partitions against another's: says in row.txt only same, differs or unread; no sum. $1 = the other start's folder, $2 = what to call it.
+against() {
+  line=
+  for p in modemst1 modemst2 fsg fsc; do
+    a=$(part_sum "$M" $p); b=$(part_sum "$1" $p)
+    if [ -z "$a" ] || [ -z "$b" ]; then r=unread; elif [ "$a" = "$b" ]; then r=same; else r=differs; fi
+    line="${line:+$line, }$p $r"
+  done
+  note "start $n ($mine) against $2: $line"
+}
+# This start against every earlier start of the other kind; a dying one also against run 73's start 1, the living set's own start.
+compare() {
+  mine=$(cat "$M/kind.txt"); i=1
+  while [ $i -lt $n ]; do
+    other=$(cat "$SD/start-$i/kind.txt" 2>/dev/null)
+    case "$mine $other" in 'living dying'|'dying living') against "$SD/start-$i" "start $i ($other)";; esac
+    i=$((i+1))
+  done
+  [ "$mine" != dying ] || against "$R73/start-1" "run 73's start 1 (living)"
+}
+case $control in none|dies) ;; *) echo "row.sh: the control is none or dies, not '$control'" >&2; exit 3;; esac
+for f in modem_fs1 modem_fs2 modem_fsg modem_fsc; do [ -f "$SWAP/$f" ] || { echo "row.sh: the living set is not whole: no $f in $SWAP" >&2; exit 3; }; done
+note "row begun (after $n starts: $(tally)) $(date -Is)"
+while [ $n -lt 10 ]; do
+  if [ -e "$SD/row.stop" ]; then note "row stopped by the keeper's stop file after $n starts ($(tally)) $(date -Is)"; exit 0; fi
+  n=$((n+1)); M="$SD/start-$n"; mkdir "$M" || exit 3
+  ( cd "$WT" && lpoco lab keeper renew walleye-keeper ) > "$M/lease-renew.txt" 2>&1; echo "renew rc $?" >> "$M/lease-renew.txt"
+  if [ $control = dies ]; then L=$SWAP; else L=none; fi
+  sh "$SD/run.sh" "$WT" "$M" "$n" "$SD" "$L" > "$M/run.out" 2> "$M/run.err"; rc=$?
+  sh "$SD/judge.sh" "$M" "$SD/start-1" > "$M/judge.txt" 2>&1; j=$?
+  echo $j > "$M/judge-rc.txt"
+  note "start $n (living copies: $L): run.sh rc $rc, the tool's rc $(cat "$M/rc.txt" 2>/dev/null || echo none), judge $j ($(tail -n 1 "$M/judge.txt")), $(cat "$M/start.txt" 2>/dev/null) to $(cat "$M/after-end.txt" 2>/dev/null || date -Is)"
+  # every dying set is kept, and listed, whatever else the start says
+  case $j in 10|11|12|13) echo "$SD/private/start-$n" >> "$SD/dying.txt";; esac
+  [ $rc = 0 ] || stopped "run.sh rc $rc"
+  kind=$(cat "$M/judge-kind.txt" 2>/dev/null); kind=${kind:-none}
+  case $j in
+    0) liv=$((liv+1)); echo living > "$M/kind.txt";;
+    10|11) dy=$((dy+1)); echo dying > "$M/kind.txt";;
+    12) echo dying > "$M/kind.txt"; note "start $n: D4, the step could not be made: not counted";;
+    13) echo dying > "$M/kind.txt"; note "start $n: second life not known: not counted";;
+    *) stopped "judge $j, kind $kind";;
+  esac
+  compare
+  # read from the start before's own folder, so a row taken up again still sees it
+  if [ $j = 13 ] && [ "$(cat "$SD/start-$((n-1))/judge-rc.txt" 2>/dev/null)" = 13 ]; then stopped "two starts in a row judged 13, the instrument is at fault"; fi
+  case "$j $control $kind" in
+    0\ *|12\ *|13\ *) ;;
+    '10 none CONTROL') control=dies; note "start $n: the control is made, its second up dies";;
+    '11 none CONTROL') ended "D2, the control's second up lives";;
+    '11 dies SWAP') ended 'D1, the control died and a swapped second up lives';;
+    '10 dies SWAP') ended 'D3, the control died and the swap died';;
+    *) stopped "judge $j, kind $kind";;
+  esac
+done
+note "row ended: ten starts without D1, D2 or D3 ($(tally)) $(date -Is)"
