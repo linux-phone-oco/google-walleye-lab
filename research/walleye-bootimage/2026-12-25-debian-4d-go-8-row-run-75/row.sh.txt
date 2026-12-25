@@ -1,0 +1,26 @@
+#!/bin/sh
+# run 75, GO 8: a row of up to 10 short starts of debian-4d (an INSTRUMENT, never counted). STOP RULE: a living start (judge 0) goes on, ten of them are F1;
+# the first death with a name (judge 20 F2a, 22 F2) ends the row; it stops at any other judge, at a run.sh that fails, and before a start when the keeper has
+# laid $SD/row.stop. $1 = the lab worktree, $2 = this folder; $3 $4: starts already made, living (a stopped row taken up again).
+WT=$1; SD=$2; n=${3:-0}; liv=${4:-0}
+note() { echo "$*" >> "$SD/row.txt"; }
+ended() { note "row ended after $n starts: $1 (living $liv) $(date -Is)"; exit 0; }
+stopped() { note "row stopped at start $n: $1 (living $liv) $(date -Is)"; exit 0; }
+note "row begun (after $n starts: living $liv) $(date -Is)"
+while [ $n -lt 10 ]; do
+  if [ -e "$SD/row.stop" ]; then note "row stopped by the keeper's stop file after $n starts (living $liv) $(date -Is)"; exit 0; fi
+  n=$((n+1)); M="$SD/start-$n"; mkdir "$M" || exit 3
+  ( cd "$WT" && lpoco lab keeper renew walleye-keeper ) > "$M/lease-renew.txt" 2>&1; echo "renew rc $?" >> "$M/lease-renew.txt"
+  sh "$SD/run.sh" "$WT" "$M" "$n" "$SD" > "$M/run.out" 2> "$M/run.err"; rc=$?
+  sh "$SD/judge.sh" "$M" "$SD/start-1" > "$M/judge.txt" 2>&1; j=$?
+  said=$(tail -n 1 "$M/judge.txt")
+  note "start $n: run.sh rc $rc, the tool's rc $(cat "$M/rc.txt" 2>/dev/null || echo none), judge $j ($said), $(cat "$M/start.txt" 2>/dev/null) to $(cat "$M/after-end.txt" 2>/dev/null || date -Is)"
+  [ $rc = 0 ] || stopped "run.sh rc $rc"
+  case $j in
+    0) liv=$((liv+1));;
+    20|22) ended "the first death, judge $j ($said)";;
+    *) stopped "judge $j ($said)";;
+  esac
+  [ $liv -lt 10 ] || ended "F1, ten first ups alive"
+done
+note "row ended: $n starts made, fewer than ten living (living $liv) $(date -Is)"

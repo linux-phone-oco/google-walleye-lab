@@ -1,0 +1,109 @@
+#!/bin/sh
+# run 75, GO 8 (as run 72's, plus K7, rmtfs's writes and the router's start DS): reads one start's files on the host and names it by its FIRST up.
+# $1 = the start's folder, $2 = the first start's folder. Changes nothing but its own judge-* files in $1.
+# Exit 0: LIVING. Exit 20: F2a, dead with no write. Exit 22: F2, a write before the router's start and dead after it. Exit 5: tells nothing on the question.
+# Exit 6: a death before the router's start line. Exit 7: other. Exit 4: R4, the instrument fails. Exit 1: a reading not made, the phone not as before, or another picture (NOT lines).
+M=$1; F=$2; f=0; r4=0
+bad() { echo "NOT: $*"; f=1; }
+r4() { echo "R4: $*"; r4=1; }
+lt() { awk -v a="$1" -v b="$2" 'BEGIN{exit !(a != "" && b != "" && a+0 < b+0)}'; }
+within() { awk -v x="$1" -v a="$2" -v b="$3" 'BEGIN{exit !(x != "" && x+0 >= a+0 && x+0 <= b+0)}'; }   # a <= x <= b
+since() { if [ -n "$1" ] && [ -n "$upt" ]; then awk -v a="$1" -v b="$upt" 'BEGIN{printf "%.3f", a-b}'; else echo none; fi; }   # s after the first up
+before() { if [ -n "$1" ]; then printf '%s\n' "$wt" | awk -v x="$1" 'NF && $1+0 < x+0 {n++} END{print n+0}'; else echo none; fi; }   # writes stamped before $1
+rc=$(cat "$M/rc.txt" 2>/dev/null); echo "the tool's rc: ${rc:-none}"
+last=; for i in $(seq 0 90); do [ -s "$M/dmesg-$i.txt" ] && last=$i; done
+up=0; crash=0; upt=; k3t=; ct=
+if [ -z "$last" ]; then bad "no whole dmesg (K1)"; else
+  D="$M/dmesg-$last.txt"
+  up=$(grep -c 'is now up' "$D"); crash=$(grep -c -E 'crash detected|fatal error|DOG_HB' "$D")
+  ann=$(grep -c 'failed to announce new service' "$D")
+  upt=$(sed -n 's/^\[ *\([0-9.]*\)\].*is now up.*/\1/p' "$D" | head -n 1)
+  ct=$(grep -E 'crash detected|fatal error|DOG_HB' "$D" | sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p' | head -n 1)
+  k3l=; for i in $(seq 0 "$last"); do [ -s "$M/k3-$i.txt" ] && grep -q "^---K3-end " "$M/k3-$i.txt" && k3l=$i; done; k3t=; [ -z "$k3l" ] || k3t=$(sed -n "1s/^---K3 uptime \([0-9.]*\) .*/\1/p" "$M/k3-$k3l.txt")
+  echo "dmesg-$last: $(wc -c < "$D") bytes; 'is now up' $up, the first at ${upt:-none}; crash detected|fatal error|DOG_HB $crash, the first at ${ct:-none}; 'failed to announce new service' $ann; the last complete K3 (k3-${k3l:-none}) at uptime ${k3t:-none}"
+  [ "$up" -ge 1 ] || bad "'is now up' stands 0 times"
+  [ -n "$k3t" ] || bad "no complete K3"
+fi
+# K5: the last complete reading of rmtfs's whole journal
+k5=; for i in $(seq 0 90); do [ -s "$M/k5-$i.txt" ] && grep -q '^---K5-rmtfs-end rc 0 ' "$M/k5-$i.txt" && grep -q '^---K5-suppressed-end grep rc ' "$M/k5-$i.txt" && grep -q '^---K5-end ' "$M/k5-$i.txt" && k5=$i; done
+k5t=; nd=0; wt=
+if [ -z "$k5" ]; then bad "no complete reading of rmtfs's journal (K5)"; else
+  K="$M/k5-$k5.txt"
+  k5t=$(sed -n '1s/^---K5 uptime \([0-9.]*\) .*/\1/p' "$K")
+  # the stamps of rmtfs's write lines, from its own section of the file
+  wt=$(sed -n '1,/^---K5-rmtfs-end/p' "$K" | grep -E '\[RMTFS\] +write ' | sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p')
+  all=$(grep -c '\[RMTFS\]' "$K"); pk=$(grep -c '\[RMTFS\] packet; from: ' "$K"); p0=$(grep -c '\[RMTFS\] packet; from: 0:' "$K")
+  # a data packet from node 0: its port is not the control port (4294967294, or -2)
+  grep '\[RMTFS\] packet; from: 0:' "$K" | grep -v -E 'from: 0:(4294967294|-2)([^0-9]|$)' | sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p' > "$M/judge-p0-times.txt"
+  nd=$(wc -l < "$M/judge-p0-times.txt"); pf=$(head -n 1 "$M/judge-p0-times.txt"); pl=$(tail -n 1 "$M/judge-p0-times.txt")
+  sup=$(sed -n '/^---K5-rmtfs-end/,/^---K5-suppressed-end/p' "$K" | grep -c 'Suppressed')
+  supany=0; for i in $(seq 0 90); do [ -s "$M/k5-$i.txt" ] && supany=$((supany + $(sed -n '/^---K5-rmtfs-end/,/^---K5-suppressed-end/p' "$M/k5-$i.txt" | grep -c 'Suppressed'))); done
+  echo "k5-$k5 at uptime ${k5t:-none}: rmtfs's journal $(sed -n '2,/^---K5-rmtfs-end/p' "$K" | grep -vc '^---K5') lines; [RMTFS] lines $all; packet lines $pk; from node 0 $p0, of them data (not the control port) $nd, the first at ${pf:-none}, the last at ${pl:-none}; open $(grep -c '\[RMTFS\] open' "$K"), alloc $(grep -c '\[RMTFS\] alloc' "$K"), iovec $(grep -c '\[RMTFS\] iovec' "$K"); $(grep '^---K5-whole-journal' "$K"); Suppressed hits in it $sup, in all K5 files $supany; complete K5 files $(grep -l '^---K5-end ' "$M"/k5-[0-9]*.txt 2>/dev/null | wc -l)"
+  [ "$supany" = 0 ] || r4 "'Suppressed' stands in the journal ($supany hits over the K5 files)"
+  if [ "$nd" -gt 0 ] && [ -n "$upt" ]; then
+    echo "the first data packet from node 0 is $(awk -v a="$pf" -v b="$upt" 'BEGIN{printf "%.3f", a-b}') s after the first up"
+    # the journal's time against the dmesg: no data packet from node 0 before an up (0.5 s), none more than 2 s after a death and before the next up
+    D="$M/dmesg-$last.txt"
+    { sed -n 's/^\[ *\([0-9.]*\)\].*is now up.*/\1 U/p' "$D"; grep -E 'crash detected|fatal error|DOG_HB' "$D" | sed -n 's/^\[ *\([0-9.]*\)\].*/\1 C/p'; sed 's/$/ P/' "$M/judge-p0-times.txt"; } | sort -n -s -k1,1 |
+      awk '$2=="U"{st=1; next} $2=="C"{if(st==1){st=2; c=$1}; next} $2=="P"{ if(st==0){early++} else if(st==2 && $1-c>2.0){late++} } END{print early+0, late+0}' > "$M/judge-p0-clock.txt"
+    read early late < "$M/judge-p0-clock.txt"
+    echo "data packets from node 0 stamped before the first up: $early (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: $late"
+    e2=$(awk -v u="$upt" '$1 < u-0.5' "$M/judge-p0-times.txt" | wc -l)
+    [ "$e2" = 0 ] || r4 "$e2 data packets from node 0 are stamped more than 0.5 s before the first up: the journal's time does not fit the dmesg"
+    [ "$late" = 0 ] || r4 "$late data packets from node 0 are stamped more than 2.0 s after the modem's death: the lines are late"
+  fi
+fi
+# K7: the last complete reading of diag-router.service's journal; DS is the router's first real start
+k7=; for i in $(seq 0 90); do [ -s "$M/k7-$i.txt" ] && grep -q '^---K7-end rc 0 ' "$M/k7-$i.txt" && k7=$i; done
+rps=; rpu=; rpn=; ds=; aio=
+if [ -n "$k7" ]; then
+  Q="$M/k7-$k7.txt"
+  rpl=$(grep 'diag-late: remoteproc0 ' "$Q" | head -n 1)
+  rps=$(printf '%s\n' "$rpl" | sed -n 's/.*diag-late: remoteproc0 \([^ ]*\) at uptime .*/\1/p')
+  rpu=$(printf '%s\n' "$rpl" | sed -n 's/.* at uptime \([0-9.]*\) s after .*/\1/p')
+  rpn=$(printf '%s\n' "$rpl" | sed -n 's/.* after \([0-9]*\) polls.*/\1/p')
+  ds=$(sed -n 's/.*diag-late: diag-router starts at uptime \([0-9.]*\) s.*/\1/p' "$Q" | head -n 1)
+  aio=$(grep -c -E 'aio write on fd [0-9]+ failed' "$Q")
+fi
+echo "K7 (k7-${k7:-none}): remoteproc0 ${rps:-none} at uptime ${rpu:-none} s after ${rpn:-none} polls; diag-router starts at uptime ${ds:-none} (DS); the router's failed aio writes ${aio:-none}"
+# the writes against the router's start and the first death
+w1=$(printf '%s\n' "$wt" | head -n 1); wds=$(before "$ds"); wct=$(before "$ct")
+echo "rmtfs's writes: $(printf '%s\n' "$wt" | grep -c .), the first at ${w1:-none} (W1); stamped before DS $wds, before the first crash line $wct"
+nums="DS-upt $(since "$ds") s, W1-upt $(since "$w1") s, ct-upt $(since "$ct") s"
+# K4, as GO 3's
+if ls "$M"/k4-[0-9]*.txt >/dev/null 2>&1; then
+  c=$(cat "$M"/k4-[0-9]*.txt | grep -c '^---K4-end rc 0 '); b=$(cat "$M"/k4-[0-9]*.txt | grep -c '^---K4 ')
+  lt=$(cat "$M"/k4-[0-9]*.txt | grep '^---K4-end rc 0 ' | tail -n 1 | awk '{print $4}'); ft=$(cat "$M"/k4-[0-9]*.txt | grep '^---K4 ' | head -n 1 | awk '{print $2}')
+  echo "K4: readings begun $b, complete $c, first at ${ft:-none}, last complete at ${lt:-none}"
+  [ "$c" -gt 0 ] || bad "K4 has no complete reading"
+else bad "no K4 file"; fi
+grep -q 'K4 ended by the host' "$M/readings-times.txt" 2>/dev/null && echo "K4 ended by the host: yes" || echo "K4 ended by the host: no"
+echo "verdict lines: $(grep -o '< lpoco-health [^:]*: [a-zA-Z]*: [0-9]* pass[^;]* fail' "$M/install.log.this-run.txt" 2>/dev/null | sed 's/< lpoco-health [^:]*: //' | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
+# the phone back as before
+[ -s "$M/after-fastboot.txt" ] && diff -q "$F/before-fastboot.txt" "$M/after-fastboot.txt" >/dev/null && diff -q "$M/before-fastboot.txt" "$M/after-fastboot.txt" >/dev/null || bad "the fastboot state after differs from before, or was not read"
+for a in after-android.txt after-android-1.txt; do grep -q '^f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d ' "$M/$a" 2>/dev/null && grep -qx '_b' "$M/$a" && grep -qx 1 "$M/$a" || bad "$a: surya's archive sum, slot _b or boot completed not as before"; done
+[ -s "$M/after-end.txt" ] || bad "the after-readings did not end"
+# the start's name
+kind=other
+if [ "$crash" -gt 0 ]; then kind=dying
+  [ -n "$k5t" ] && [ -n "$ct" ] && awk -v a="$k5t" -v b="$ct" 'BEGIN{exit !(a-b>=5)}' || bad "dying, but rmtfs's journal was not read 5 s or more after the first death"
+elif [ "$up" = 1 ]; then kind=living
+  # ('Suppressed' has made such a start R4 above)
+  [ -n "$w1" ] || bad "living by the dmesg, but no [RMTFS] write in rmtfs's journal"
+  [ -n "$k3t" ] && [ -n "$upt" ] && awk -v a="$k3t" -v b="$upt" 'BEGIN{exit !(a-b>=30)}' || bad "living, but the last whole dmesg was not read 30 s or more after the up"
+  [ -n "$k5t" ] && [ -n "$upt" ] && awk -v a="$k5t" -v b="$upt" 'BEGIN{exit !(a-b>=30)}' || bad "living, but rmtfs's journal was not read 30 s or more after the up"
+  nr=$(cat "$M"/k4-[0-9]*.txt "$M"/k3-[0-9]*.txt 2>/dev/null | grep '^rp 4080000.remoteproc ' | grep -vc ' running$'); [ "$nr" = 0 ] || bad "living by the dmesg, but the modem's remoteproc read not running $nr times"
+  [ "$nd" -gt 0 ] || r4 "a living start with no data packet from node 0 in rmtfs's lines: the lines are lost, or rmtfs does not print"
+else bad "neither living (one up, no crash line) nor dying (a crash line): up $up, crash $crash, rc ${rc:-none}"; fi
+if [ $r4 = 1 ]; then echo "JUDGED: R4, the instrument fails ($kind start; $nums); the row stops here"; exit 4; fi
+if [ $f = 1 ]; then echo "JUDGED: not known ($kind start; $nums); the row stops here"; exit 1; fi
+# the question is only asked of a start whose router started 4.5 to 7.0 s after the first up (no complete K7 leaves all of these empty)
+if [ "$rps" != running ] || ! within "$(since "$ds")" 4.5 7.0; then echo "JUDGED: tells nothing on the question ($kind start; $nums); the row stops here"; exit 5; fi
+if [ $kind = living ]; then
+  if lt "$w1" "$ds"; then echo "JUDGED: LIVING, rmtfs's lines read ($nums)"; exit 0; fi
+  echo "JUDGED: other: no write when the router started, a write after it (living start; $nums); the row stops here"; exit 7
+fi
+if lt "$ct" "$ds"; then echo "JUDGED: a death before the router's start line: something else ($nums); the row stops here"; exit 6; fi
+if [ "$wct" = 0 ] && within "$(since "$ct")" 12 20; then echo "JUDGED: F2a, dead with no write ($nums); the row ends here"; exit 20; fi
+if [ "$wds" -gt 0 ]; then echo "JUDGED: F2, a write before the router's start and dead after it ($nums); the row ends here"; exit 22; fi
+echo "JUDGED: other (dying start; $nums); the row stops here"; exit 7

@@ -1,0 +1,187 @@
+# run 75, GO 8's row of short starts of debian-4d (an INSTRUMENT, never counted): counted lines of the phone's answers (raw: lab disk, ~/lab-material/walleye/debian-4d-go-8-row-run-75-2026-12-25/start-1 to start-10)
+# the row, as its unit walleye-run-75 wrote it (row.txt)
+row begun (after 0 starts: living 0) 2026-12-25T21:49:13+01:00
+start 1: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.006 s, W1-upt 0.512 s, ct-upt none s)), 2026-12-25T21:49:29+01:00 to 2026-12-25T21:53:30+01:00
+start 2: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.014 s, W1-upt 0.476 s, ct-upt none s)), 2026-12-25T21:53:44+01:00 to 2026-12-25T21:58:18+01:00
+start 3: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.019 s, W1-upt 0.522 s, ct-upt none s)), 2026-12-25T21:58:31+01:00 to 2026-12-25T22:02:56+01:00
+start 4: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.042 s, W1-upt 0.528 s, ct-upt none s)), 2026-12-25T22:03:11+01:00 to 2026-12-25T22:07:07+01:00
+start 5: run.sh rc 0, the tool's rc 2, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.031 s, W1-upt 0.461 s, ct-upt none s)), 2026-12-25T22:07:21+01:00 to 2026-12-25T22:15:56+01:00
+start 6: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.108 s, W1-upt 0.484 s, ct-upt none s)), 2026-12-25T22:16:10+01:00 to 2026-12-25T22:20:12+01:00
+start 7: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.047 s, W1-upt 0.504 s, ct-upt none s)), 2026-12-25T22:20:26+01:00 to 2026-12-25T22:24:26+01:00
+start 8: run.sh rc 0, the tool's rc 2, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.077 s, W1-upt 0.495 s, ct-upt none s)), 2026-12-25T22:24:40+01:00 to 2026-12-25T22:33:12+01:00
+start 9: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.076 s, W1-upt 0.472 s, ct-upt none s)), 2026-12-25T22:33:26+01:00 to 2026-12-25T22:37:25+01:00
+start 10: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, rmtfs's lines read (DS-upt 5.047 s, W1-upt 0.521 s, ct-upt none s)), 2026-12-25T22:37:39+01:00 to 2026-12-25T22:41:37+01:00
+row ended after 10 starts: F1, ten first ups alive (living 10) 2026-12-25T22:41:37+01:00
+lease taken 2026-12-25T21:49 (surya's read free before and after the take, and before and after each boot), held across the row, given back 22:42; before midnight, so no step-aside file
+# start 1
+start 2026-12-25T21:49:29+01:00 end 2026-12-25T21:52:19+01:00 rc 0; after-readings ended 2026-12-25T21:53:30+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42095 bytes; 'is now up' 1, the first at 87.853511; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last complete K3 (k3-2) at uptime 129.73
+k5-2 at uptime 130.31: rmtfs's journal 231 lines; [RMTFS] lines 228; packet lines 109; from node 0 17, of them data (not the control port) 17, the first at 87.854849, the last at 89.279363; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1190; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is 0.001 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): remoteproc0 running at uptime 87.85 s after 119 polls; diag-router starts at uptime 92.86 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 88.365184 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 45, complete 44, first at 109.39, last complete at 133.75
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.006 s, W1-upt 0.512 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-2.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 87.85 s after 119 polls
+diag-late: diag-router starts at uptime 92.86 s
+# start 2
+start 2026-12-25T21:53:44+01:00 end 2026-12-25T21:57:07+01:00 rc 0; after-readings ended 2026-12-25T21:58:18+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42435 bytes; 'is now up' 1, the first at 88.256112; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last complete K3 (k3-2) at uptime 131.44
+k5-1 at uptime 121.55: rmtfs's journal 243 lines; [RMTFS] lines 240; packet lines 115; from node 0 17, of them data (not the control port) 17, the first at 88.257653, the last at 89.757779; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1154; Suppressed hits in it 0, in all K5 files 0; complete K5 files 2
+the first data packet from node 0 is 0.002 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-1): remoteproc0 running at uptime 88.26 s after 118 polls; diag-router starts at uptime 93.27 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 88.732106 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 66, complete 66, first at 95.21, last complete at 131.74
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.014 s, W1-upt 0.476 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-1.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 88.26 s after 118 polls
+diag-late: diag-router starts at uptime 93.27 s
+# start 3
+start 2026-12-25T21:58:31+01:00 end 2026-12-25T22:01:48+01:00 rc 0; after-readings ended 2026-12-25T22:02:56+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42435 bytes; 'is now up' 1, the first at 88.360740; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last complete K3 (k3-2) at uptime 130.91
+k5-2 at uptime 131.60: rmtfs's journal 283 lines; [RMTFS] lines 280; packet lines 135; from node 0 17, of them data (not the control port) 17, the first at 88.361668, the last at 89.750929; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1265; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is 0.001 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-1): remoteproc0 running at uptime 88.37 s after 121 polls; diag-router starts at uptime 93.38 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 88.882416 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 65, complete 65, first at 96.13, last complete at 132.15
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.019 s, W1-upt 0.522 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-1.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 88.37 s after 121 polls
+diag-late: diag-router starts at uptime 93.38 s
+# start 4
+start 2026-12-25T22:03:11+01:00 end 2026-12-25T22:05:58+01:00 rc 0; after-readings ended 2026-12-25T22:07:07+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42435 bytes; 'is now up' 1, the first at 87.867834; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last complete K3 (k3-2) at uptime 129.55
+k5-2 at uptime 130.04: rmtfs's journal 279 lines; [RMTFS] lines 276; packet lines 133; from node 0 17, of them data (not the control port) 17, the first at 87.874105, the last at 89.384279; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1251; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is 0.006 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): remoteproc0 running at uptime 87.91 s after 115 polls; diag-router starts at uptime 92.91 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 88.395664 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 66, complete 66, first at 95.36, last complete at 131.77
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.042 s, W1-upt 0.528 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-2.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 87.91 s after 115 polls
+diag-late: diag-router starts at uptime 92.91 s
+# start 5
+start 2026-12-25T22:07:21+01:00 end 2026-12-25T22:14:46+01:00 rc 2; after-readings ended 2026-12-25T22:15:56+01:00
+# the judge (judge.txt)
+the tool's rc: 2
+dmesg-25: 73732 bytes; 'is now up' 1, the first at 88.348984; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-25) at uptime 392.14
+k5-25 at uptime 392.93: rmtfs's journal 1183 lines; [RMTFS] lines 1180; packet lines 585; from node 0 17, of them data (not the control port) 17, the first at 88.327967, the last at 89.807477; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 5735; Suppressed hits in it 0, in all K5 files 0; complete K5 files 26
+the first data packet from node 0 is -0.021 s after the first up
+data packets from node 0 stamped before the first up: 5 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-25): remoteproc0 running at uptime 88.37 s after 120 polls; diag-router starts at uptime 93.38 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 88.810411 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 531, complete 531, first at 101.41, last complete at 402.56
+K4 ended by the host: yes
+verdict lines: 
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.031 s, W1-upt 0.461 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-25.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 88.37 s after 120 polls
+diag-late: diag-router starts at uptime 93.38 s
+# the health report in the tool's log, counted: 298 UNHEALTHY: 1 failing of 47 - modem-data/modem-registered (modem state: failed)
+# start 6
+start 2026-12-25T22:16:10+01:00 end 2026-12-25T22:19:02+01:00 rc 0; after-readings ended 2026-12-25T22:20:12+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42095 bytes; 'is now up' 1, the first at 88.002129; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last complete K3 (k3-2) at uptime 131.60
+k5-2 at uptime 132.16: rmtfs's journal 237 lines; [RMTFS] lines 234; packet lines 112; from node 0 17, of them data (not the control port) 17, the first at 88.003275, the last at 89.387300; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1198; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is 0.001 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): remoteproc0 running at uptime 88.10 s after 117 polls; diag-router starts at uptime 93.11 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 88.486008 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 47, complete 47, first at 109.17, last complete at 135.05
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.108 s, W1-upt 0.484 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-2.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 88.10 s after 117 polls
+diag-late: diag-router starts at uptime 93.11 s
+# start 7
+start 2026-12-25T22:20:26+01:00 end 2026-12-25T22:23:15+01:00 rc 0; after-readings ended 2026-12-25T22:24:26+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42175 bytes; 'is now up' 1, the first at 87.773328; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-2) at uptime 129.87
+k5-2 at uptime 130.35: rmtfs's journal 263 lines; [RMTFS] lines 260; packet lines 125; from node 0 17, of them data (not the control port) 17, the first at 87.752305, the last at 89.374344; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1235; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is -0.021 s after the first up
+data packets from node 0 stamped before the first up: 5 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): remoteproc0 running at uptime 87.82 s after 114 polls; diag-router starts at uptime 92.82 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 88.277184 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 60, complete 59, first at 100.24, last complete at 132.73
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.047 s, W1-upt 0.504 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-2.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 87.82 s after 114 polls
+diag-late: diag-router starts at uptime 92.82 s
+# start 8
+start 2026-12-25T22:24:40+01:00 end 2026-12-25T22:32:02+01:00 rc 2; after-readings ended 2026-12-25T22:33:12+01:00
+# the judge (judge.txt)
+the tool's rc: 2
+dmesg-25: 73267 bytes; 'is now up' 1, the first at 87.822822; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-25) at uptime 389.58
+k5-25 at uptime 390.34: rmtfs's journal 1187 lines; [RMTFS] lines 1184; packet lines 587; from node 0 17, of them data (not the control port) 17, the first at 87.815215, the last at 89.339069; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 5787; Suppressed hits in it 0, in all K5 files 0; complete K5 files 26
+the first data packet from node 0 is -0.008 s after the first up
+data packets from node 0 stamped before the first up: 2 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-25): remoteproc0 running at uptime 87.89 s after 115 polls; diag-router starts at uptime 92.90 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 88.318251 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 533, complete 533, first at 98.27, last complete at 399.77
+K4 ended by the host: yes
+verdict lines: 
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.077 s, W1-upt 0.495 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-25.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 87.89 s after 115 polls
+diag-late: diag-router starts at uptime 92.90 s
+# the health report in the tool's log, counted: 304 UNHEALTHY: 1 failing of 47 - modem-data/modem-registered (modem state: failed)
+# start 9
+start 2026-12-25T22:33:26+01:00 end 2026-12-25T22:36:13+01:00 rc 0; after-readings ended 2026-12-25T22:37:25+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42435 bytes; 'is now up' 1, the first at 87.834209; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last complete K3 (k3-2) at uptime 129.49
+k5-2 at uptime 129.95: rmtfs's journal 279 lines; [RMTFS] lines 276; packet lines 133; from node 0 17, of them data (not the control port) 17, the first at 87.835756, the last at 89.407516; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1252; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is 0.002 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): remoteproc0 running at uptime 87.90 s after 118 polls; diag-router starts at uptime 92.91 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 88.306244 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 66, complete 66, first at 95.43, last complete at 131.93
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.076 s, W1-upt 0.472 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-2.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 87.90 s after 118 polls
+diag-late: diag-router starts at uptime 92.91 s
+# start 10
+start 2026-12-25T22:37:39+01:00 end 2026-12-25T22:40:27+01:00 rc 0; after-readings ended 2026-12-25T22:41:37+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42523 bytes; 'is now up' 1, the first at 87.402804; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last complete K3 (k3-2) at uptime 129.95
+k5-2 at uptime 130.51: rmtfs's journal 281 lines; [RMTFS] lines 278; packet lines 134; from node 0 17, of them data (not the control port) 17, the first at 87.403811, the last at 88.905447; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1254; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is 0.001 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): remoteproc0 running at uptime 87.45 s after 111 polls; diag-router starts at uptime 92.45 (DS); the router's failed aio writes 0
+rmtfs's writes: 4, the first at 87.923444 (W1); stamped before DS 4, before the first crash line none
+K4: readings begun 68, complete 68, first at 95.38, last complete at 132.91
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, rmtfs's lines read (DS-upt 5.047 s, W1-upt 0.521 s, ct-upt none s)
+# diag-router's journal, the last complete K7 (k7-2.txt): 8 lines; its diag-late lines:
+diag-late: remoteproc0 running at uptime 87.45 s after 111 polls
+diag-late: diag-router starts at uptime 92.45 s
