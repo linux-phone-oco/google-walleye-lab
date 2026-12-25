@@ -1,0 +1,63 @@
+#!/bin/sh
+# run 73, GO 6: the first-ssh steps of one start, called by host-readings.sh. $1 = the start's folder, $2 = the scripts' folder,
+# $3 = the living folder or "none", $4 = push (step 1: the living files and the loop, the loop started) or read (steps 2 and 3:
+# every partition read-only, then read). SSH, the ssh command, is host-readings.sh's own, exported by it.
+# The private copies and the partitions' sums are the phone's identity: they stay in the scripts' folder and are printed nowhere.
+umask 077
+M=$1; SD=$2; LIV=$3; WHAT=$4
+: "${SSH:?}"
+say() { echo "$* $(date -Is)" >> "$M/readings-times.txt"; }
+on() { _to=$1; shift; timeout "$_to" $SSH "$@"; }
+PARTS='modemst1 modemst2 fsg fsc'
+
+push() {
+  remote='umask 077
+if [ -e /run/walleye-go6-loop.pid ]; then echo "already laid, nothing done"; exit 0; fi
+echo "uptime before $(cat /proc/uptime)"
+mkdir /run/walleye-go6.tmp && tar --no-same-owner -xf - -C /run/walleye-go6.tmp && {
+  if [ -e /run/walleye-go6.tmp/modem_fs1 ]; then
+    mkdir /run/walleye-living.tmp && (cd /run/walleye-go6.tmp && mv modem_fs1 modem_fs2 modem_fsg modem_fsc /run/walleye-living.tmp/) &&
+    chmod 700 /run/walleye-living.tmp && chmod 600 /run/walleye-living.tmp/* && mv /run/walleye-living.tmp /run/walleye-living && echo "living laid"
+  fi
+} && mv /run/walleye-go6.tmp/loop.sh /run/walleye-go6-loop.sh && {
+  setsid nohup sh /run/walleye-go6-loop.sh > /run/walleye-go6-loop.out 2>&1 < /dev/null &
+  echo $! > /run/walleye-go6-loop.pid; echo "loop started, pid $!"
+}
+rc=$?
+echo "uptime after $(cat /proc/uptime)"; exit $rc'
+  if [ "$LIV" = none ]; then set -- loop.sh
+  else set -- loop.sh -C "$LIV" modem_fs1 modem_fs2 modem_fsg modem_fsc; fi
+  tar -C "$SD" --owner=0 --group=0 -cf - "$@" | on 40 "$remote" > "$M/first-1.txt" 2>&1
+  say "first step 1 (living $LIV) rc $?"
+}
+
+getro() {
+  on 30 'PATH=$PATH:/sbin:/usr/sbin; for n in modemst1 modemst2 fsg fsc; do echo "getro $n $(blockdev --getro /dev/disk/by-partlabel/$n)"; done' > "$M/getro.txt" 2> "$M/getro.err"
+  say "first step 2 (getro) rc $?"
+  for n in $PARTS; do
+    grep -qx "getro $n 1" "$M/getro.txt" || { : > "$M/getro.stop"; say "getro: $n is not 1: NO partition is read"; return 1; }
+  done
+}
+
+parts() {
+  on 40 'sha256sum /dev/disk/by-partlabel/modemst1 /dev/disk/by-partlabel/modemst2 /dev/disk/by-partlabel/fsg /dev/disk/by-partlabel/fsc' > "$M/part-sums-phone.txt" 2> "$M/first-3.err"
+  say "first step 3 (sums) rc $?"
+  priv="$SD/private/${M##*/}"; mkdir -p "$priv"
+  : > "$M/part-copy-check.txt"
+  for n in $PARTS; do
+    case $n in modemst1) f=modem_fs1;; modemst2) f=modem_fs2;; fsg) f=modem_fsg;; fsc) f=modem_fsc;; esac
+    on 40 "dd if=/dev/disk/by-partlabel/$n bs=1M status=none" > "$priv/$f" 2>> "$M/first-3.err"; rc=$?
+    phone=$(awk -v p="/dev/disk/by-partlabel/$n" '$2==p{print $1}' "$M/part-sums-phone.txt")
+    copy=$(sha256sum < "$priv/$f" | cut -d' ' -f1)
+    if [ $rc = 0 ] && [ ${#phone} = 64 ] && [ "$copy" = "$phone" ]; then echo "$n same"; else echo "$n DIFFERS"; fi >> "$M/part-copy-check.txt"
+    say "first step 3 (copy of $n) rc $rc"
+  done
+  on 40 'for p in modemst1:modem_fs1 modemst2:modem_fs2 fsg:modem_fsg fsc:modem_fsc; do if cmp -s /dev/disk/by-partlabel/${p%:*} /run/walleye-rmtfs/${p#*:}; then echo "${p%:*} same"; else echo "${p%:*} differs"; fi; done' > "$M/part-vs-run.txt" 2>> "$M/first-3.err"
+  say "first step 3 (partitions against /run) rc $?"
+}
+
+case $WHAT in
+  push) push;;
+  read) getro && parts;;
+  *) echo "first.sh: push or read, not '$WHAT'" >&2; exit 2;;
+esac

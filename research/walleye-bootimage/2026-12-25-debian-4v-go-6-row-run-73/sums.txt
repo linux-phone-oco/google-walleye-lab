@@ -1,0 +1,27 @@
+# start 1, before the boot
+root/985436d3cffc/boot.img: OK
+root/985436d3cffc/root.tar.gz: OK
+root/985436d3cffc/install.toml: OK
+root/985436d3cffc/dry-run.txt: OK
+dry run at the boot equal to the pack's and to research 2026-12-25-debian-4v/dry-run.txt: yes
+surya's lease at the boot: USB: google-walleye is kept by walleye-keeper (renewed 0 min ago): a boot or fastboot step here waits
+free; after: USB: google-walleye is kept by walleye-keeper (renewed 7 min ago): a boot or fastboot step here waits
+free
+# start 2, before the boot
+root/985436d3cffc/boot.img: OK
+root/985436d3cffc/root.tar.gz: OK
+root/985436d3cffc/install.toml: OK
+root/985436d3cffc/dry-run.txt: OK
+dry run at the boot equal to the pack's and to research 2026-12-25-debian-4v/dry-run.txt: yes
+surya's lease at the boot: USB: google-walleye is kept by walleye-keeper (renewed 0 min ago): a boot or fastboot step here waits
+free; after: USB: google-walleye is kept by walleye-keeper (renewed 3 min ago): a boot or fastboot step here waits
+free
+# start 3, before the boot
+root/985436d3cffc/boot.img: OK
+root/985436d3cffc/root.tar.gz: OK
+root/985436d3cffc/install.toml: OK
+root/985436d3cffc/dry-run.txt: OK
+dry run at the boot equal to the pack's and to research 2026-12-25-debian-4v/dry-run.txt: yes
+surya's lease at the boot: USB: google-walleye is kept by walleye-keeper (renewed 0 min ago): a boot or fastboot step here waits
+free; after: USB: google-walleye is kept by walleye-keeper (renewed 7 min ago): a boot or fastboot step here waits
+free
