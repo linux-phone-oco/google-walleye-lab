@@ -1,0 +1,25 @@
+# run 67: the host's kernel log beside the hour (grig, journalctl -k 15:00 to 16:12, lines naming usb, xhci, reset or disconnect: 86); serials and addresses cut
+# lines per minute:      20 15:01      17 15:04       9 15:09      16 16:07       6 16:08       8 16:09      10 16:10 
+# xhci reset, died or halt lines, and 'reset ...-speed' lines: 0
+# the connects and disconnects, port 3-1 walleye, 3-2 surya, 3-4 a headset
+2026-12-25T15:01:18 usb 3-2: USB disconnect, device number 73
+2026-12-25T15:01:30 usb 3-2: Product: Qualcomm SM7150 Device
+2026-12-25T15:01:41 usb 3-2: USB disconnect, device number 74
+2026-12-25T15:01:42 usb 3-2: Product: Qualcomm SM7150 Device
+2026-12-25T15:04:17 usb 3-1: USB disconnect, device number 49
+2026-12-25T15:04:24 usb 3-1: Product: Android
+2026-12-25T15:04:39 usb 3-1: USB disconnect, device number 76
+2026-12-25T15:04:41 usb 3-1: Product: Pixel 2 walleye (mainline banner shell)
+2026-12-25T15:09:31 usb 3-4: Product: EarPods
+2026-12-25T16:07:00 usb 3-1: USB disconnect, device number 77
+2026-12-25T16:07:20 usb 3-1: Product: Pixel 2
+2026-12-25T16:07:48 usb 3-1: USB disconnect, device number 79
+2026-12-25T16:07:54 usb 3-1: Product: Android
+2026-12-25T16:07:55 usb 3-1: USB disconnect, device number 80
+2026-12-25T16:08:15 usb 3-1: Product: Pixel 2
+2026-12-25T16:09:53 usb 3-2: USB disconnect, device number 75
+2026-12-25T16:09:56 usb 3-2: Product: Android
+2026-12-25T16:10:08 usb 3-2: USB disconnect, device number 82
+2026-12-25T16:10:14 usb 3-2: Product: POCO X3 NFC surya small image from memory
+# read: walleye (3-1) has only the run's own moments: to fastboot 15:04:17, the boot 15:04:39, the image's gadget 15:04:41 kept as one device (number 77) to the way back at 16:07:00. surya (3-2) has NO event between 15:01:42 and 16:09:53: by this log no surya boot fell inside walleye's hour (15:04:25 to 16:07:21), so the hour did not test two phones booting side by side. The one event inside the hour is a headset plugged into 3-4 at 15:09:30; nothing on 3-1 moved with it.
+# the run's own log: ssh status 255 twice (78.8 s, the hand-over; 3760.4 s, the way back), 1 'Connection refused' (78.8 s); the lease written 125 times; R1's 121 one-second ssh readings without a gap; NetworkManager: the cable's interface up 15:04:42, unmanaged 16:07:00, no carrier change between.
