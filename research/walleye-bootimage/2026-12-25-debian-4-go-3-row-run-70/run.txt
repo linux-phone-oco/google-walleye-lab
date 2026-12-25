@@ -1,0 +1,165 @@
+# run 70, GO 3's row of short starts of debian-4: counted lines of the phone's answers (raw: lab disk, debian-4-go-3-row-run-70-2026-12-25/start-1 and start-2)
+# the row, as its unit walleye-run-70 wrote it (row.txt)
+row begun 2026-12-25T17:44:53+01:00
+start 1: run.sh rc 0, the tool's rc 0, judge 0, 2026-12-25T17:45:08+01:00 to 2026-12-25T17:49:08+01:00
+start 2: run.sh rc 0, the tool's rc 2, judge 1, 2026-12-25T17:49:23+01:00 to 2026-12-25T17:57:51+01:00
+row stopped at start 2 2026-12-25T17:57:51+01:00
+lease taken 2026-12-25T17:44:53+01:00, given back 2026-12-25T17:58:07+01:00; surya's step-aside file laid 17:43:45, surya's lease read free 17:44:49, read free again after the take
+# OUTCOME: R1 - one healthy start before a death that is caught. Start 2 stopped the row by the stop rule (not healthy, the modem crashed).
+# start 1
+start 2026-12-25T17:45:08+01:00 end 2026-12-25T17:47:58+01:00 rc 0; after-readings ended 2026-12-25T17:49:08+01:00
+# the host's clock of the readings (readings-times.txt; K3 lines left out: each K1 that answered has its K3, rc 0 in 3 of 3)
+port 22 answered 2026-12-25T17:46:52+01:00
+K1 dmesg 0 try 1 rc 0 bytes 41955 2026-12-25T17:47:03+01:00
+wait-up rc 0 2026-12-25T17:47:22+01:00
+K1 dmesg 1 try 1 rc 0 bytes 41955 2026-12-25T17:47:22+01:00
+K1 dmesg 2 try 1 rc 0 bytes 42095 2026-12-25T17:47:32+01:00
+K4 ended by the host 2026-12-25T17:47:37+01:00
+K4 ssh 1 rc 255 2026-12-25T17:47:37+01:00
+K1 dmesg 3 try 1 rc 255 bytes 0 2026-12-25T17:47:48+01:00
+K1 loop ended at 3 2026-12-25T17:47:52+01:00
+# the judge's lines (judge.sh on the host, changes nothing)
+dmesg-2: 42095 bytes; 'is now up' 1 at 88.002011; crash detected|fatal error|DOG_HB 0; 'failed to announce new service' 1; 'failed while handling packet' 1; its K3 at uptime 129.67
+whole dmesgs 3; K3 files 3
+K4: readings begun 61, complete 61, first at 100.12, last complete at 133.99
+remoteproc 4080000 state lines: 34, not running 0
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: the row may go on
+# the suite's verdict lines in the start's log, counted
+      1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+      1 Startup finished in 1min 8.888s (kernel) + 20.742s (userspace) = 1min 29.631s
+# K4 (k4-count.awk): uptime, rows on node 0, rows on node 1, service 2 on node 0, service 21 on node 0, rows twice on node 0 by (service, instance), qrtr-lookup's rc: the first reading, each change, the last
+100.12 40 22 1 1 0 0
+last 133.93 40 22 1 1 0 0
+readings ended 61 ; rows twice on node 0, summed over all readings: 0
+our services on node 1, rows of service 14 (rmtfs) and 4096 (TFTP) per complete reading: 1 1 in 61 readings
+remoteproc 4080000 state lines in K4, by state:
+     31 rp 4080000.remoteproc running
+# start 2
+start 2026-12-25T17:49:23+01:00 end 2026-12-25T17:56:41+01:00 rc 2; after-readings ended 2026-12-25T17:57:51+01:00
+# the host's clock of the readings (readings-times.txt; K3 lines left out: each K1 that answered has its K3, rc 0 in 32 of 32)
+port 22 answered 2026-12-25T17:51:01+01:00
+K1 dmesg 0 try 1 rc 0 bytes 41751 2026-12-25T17:51:12+01:00
+wait-up rc 0 2026-12-25T17:51:35+01:00
+K1 dmesg 1 try 1 rc 0 bytes 42717 2026-12-25T17:51:36+01:00
+K1 dmesg 2 try 1 rc 0 bytes 43256 2026-12-25T17:51:45+01:00
+K1 dmesg 30 try 1 rc 0 bytes 45328 2026-12-25T17:56:00+01:00
+K4 ssh 1 rc 124 2026-12-25T17:56:01+01:00
+K1 dmesg 31 try 1 rc 0 bytes 45328 2026-12-25T17:56:10+01:00
+K1 dmesg 32 try 1 rc 255 bytes 0 2026-12-25T17:56:26+01:00
+K1 loop ended at 32 2026-12-25T17:56:30+01:00
+K4 ended by the host 2026-12-25T17:56:35+01:00
+K4 ssh 2 rc 255 2026-12-25T17:56:35+01:00
+(K1 dmesg 3 to 29: each try 1 rc 0, 27 lines, bytes 43256 rising to 45256, about every 9 s)
+# the judge's lines (judge.sh on the host, changes nothing)
+NOT: the tool's rc is '2', not 0 (not healthy)
+dmesg-31: 45328 bytes; 'is now up' 2 at 87.864865; crash detected|fatal error|DOG_HB 4; 'failed to announce new service' 0; 'failed while handling packet' 0; its K3 at uptime 393.39
+NOT: 'is now up' stands 2 times
+NOT: 4 crash lines
+whole dmesgs 32; K3 files 32
+K4: readings begun 84, complete 64, first at 95.31, last complete at 130.86
+remoteproc 4080000 state lines: 75, not running 50
+NOT: the modem's remoteproc read not running 50 times
+K4 ended by the host: yes
+verdict lines: 
+JUDGED: the row stops here
+# the suite's verdict lines in the start's log, counted
+     66 UNHEALTHY: 5 failing of 46 - kernel/no-processor-crashes (2 4080000.remoteproc,); kernel/no-failed-units (failed: walleye-modem-online.service); modem-data/modem-seen (ModemManager: no modem after 30 s); modem-data/modem-remoteproc-running (4080000.remoteproc: crashed (listed: 4080000.remoteproc crashed)); modem-data/modem-qrtr-services (11 services; required 2 and 21, missing: 2; NAS 3 absent, WDS 1 absent, voice 9 absent); evidence in /var/lib/lpoco-health/19700828-034701.evidence; a known gap now passes: usb-otg/usb-awake [conditions: no-modem, no-network]
+     66 Startup finished in 1min 8.776s (kernel) + 3min 31.262s (userspace) = 4min 40.039s
+# K4 (k4-count.awk): uptime, rows on node 0, rows on node 1, service 2 on node 0, service 21 on node 0, rows twice on node 0 by (service, instance), qrtr-lookup's rc: the first reading, each change, the last
+95.31 12 22 0 1 0 0
+104.33 0 22 0 0 0 0
+105.56 2 22 0 0 0 0
+106.15 12 22 0 1 0 0
+131.37 0 0 0 0 0 124
+last 372.45 0 0 0 0 0 124
+readings ended 82 ; rows twice on node 0, summed over all readings: 0
+our services on node 1, rows of service 14 (rmtfs) and 4096 (TFTP) per complete reading: 1 1 in 64 readings
+remoteproc 4080000 state lines in K4, by state:
+     19 rp 4080000.remoteproc crashed
+      1 rp 4080000.remoteproc offline
+     23 rp 4080000.remoteproc running
+# start 2, the kernel's lines from the modem's power-up to the last whole dmesg (dmesg-31, read at uptime 393.39), whole but for 23 of the 24 equal glink lines
+[   86.522706] remoteproc remoteproc0: powering up 4080000.remoteproc
+[   86.536690] remoteproc remoteproc0: Booting fw image qcom/msm8998/google/walleye/mba.mbn, size 234152
+[   86.545676] ipa 1e40000.ipa: received modem starting event
+[   86.647233] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[   87.844735] ipa 1e40000.ipa: received modem running event
+[   87.864865] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  103.883093] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x523bfa00, triage wit
+[  103.883541] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  103.883600] remoteproc remoteproc0: handling crash #1 in 4080000.remoteproc
+[  103.883922] remoteproc remoteproc0: recovering 4080000.remoteproc
+[  103.884118] ipa 1e40000.ipa: received modem crashed event
+[  104.013517] qcom-q6v5-mss 4080000.remoteproc: port failed halt
+[  104.014206] ipa 1e40000.ipa: received modem offline event
+[  104.043607] remoteproc remoteproc0: stopped remote processor 4080000.remoteproc
+[  104.046493] ipa 1e40000.ipa: received modem starting event
+[  104.131233] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[  105.537702] ipa 1e40000.ipa: received modem running event
+[  105.537931] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  121.576281] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0xc93b9cb0, triage wit
+[  121.576642] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  121.576766] remoteproc remoteproc0: handling crash #2 in 4080000.remoteproc
+[  121.580111] remoteproc remoteproc0: recovering 4080000.remoteproc
+[  121.586593] ipa 1e40000.ipa: received modem crashed event
+[  141.535916]  4080000.remoteproc:glink-edge: intent request timed out
+(... 22 more lines of that text, about every 10.2 to 10.8 s ...)
+[  382.687194]  4080000.remoteproc:glink-edge: intent request timed out
+lpoco-lease-petter lines after the power-up: 5, GUARDED in 5
+from the up to the fatal error: 103.883093 - 87.864865 = 16.018 s; second: 121.576281 - 105.537931 = 16.038 s
+# start 1 (lived), the same stretch, whole (dmesg-2, read at uptime 129.67)
+[   86.656485] remoteproc remoteproc0: powering up 4080000.remoteproc
+[   86.670498] remoteproc remoteproc0: Booting fw image qcom/msm8998/google/walleye/mba.mbn, size 234152
+[   86.679291] ipa 1e40000.ipa: received modem starting event
+[   86.779359] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[   87.983386] ipa 1e40000.ipa: received modem running event
+[   87.984021] failed to announce new service
+[   88.002011] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[   88.004682] failed while handling packet from 0:-2
+[  122.167322] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+# the two starts side by side: the kernel's lines from 2 s before the up to 16 s after it, timestamps off (diff start 1, start 2)
+6d5
+< failed to announce new service
+8d6
+< failed while handling packet from 0:-2
+# node 0's services in start 2, the first reading (uptime 95.31, 7.4 s after the up); the same 12 by (service/instance) at 103.21, the last reading before the death, and again from 106.15 after the second up
+66/180 port 1 Service registry notification service; 43/18 port 4 Subsystem control service; 15/0 port 23 Test service; 21/0 port 24 Modem embedded file system service; 24/0 port 25 Thermal mitigation device service; 23/0 port 26 Thermal sensors service; 22/0 port 27 Time service; 4097/1 port 31 DIAG service (MODEM:CMD); 4097/3 port 34 DIAG service (MODEM:DCI_CMD); 36/0 port 37 Persistent device configuration service; 49/2 port 38 IPA control service; 41/1 port 43 RF radiated performance enhancement service; 
+start 1's node-0 services (40) that start 2 never showed (28, service/instance): 1/0 10/0 11/0 12/0 16/0 17/0 2/0 229/0 230/0 26/0 29/0 3/0 34/0 4/0 4098/0 42/0 47/0 48/0 5/0 51/3 54/0 55/2 68/0 69/0 7/0 71/0 8/0 9/0 
+node 1's rows in the first reading, start 2 against start 1 (service, instance, port): diff 0 lines, 22 rows each
+# K3: tqftpserv's lines from the up to 16 s after it, as seconds after the up: start 1 | start 2's first up | start 2's second up
+lines: 18 | 18 | 16; texts in order, start 1 against start 2's first up: 0 differing lines; against the second up: 2 (the two mcfg.tmp lines are not there)
++0.36|+0.38|+0.32 +0.36|+0.38|+0.32 +0.56|+0.58|+0.52 +0.56|+0.58|+0.52 +0.76|+0.78|+0.72 +0.76|+0.78|+0.72 +0.96|+0.98|+0.92 +0.96|+0.98|+0.92 +1.19|+1.19|+1.15 +10.77|+10.26|+10.31 +10.77|+10.26|+10.31 +10.82|+10.32|+10.31 +10.82|+10.32|+10.34 +10.82|+10.32|+10.34 +10.84|+10.36|+10.36 +10.84|+10.36|+10.36 +10.85|+10.39| +10.85|+10.39| 
+start 1's tqftpserv lines by text:
+      2 Ignoring unknown option 'unlink' with value '0'
+      1 invalid path /readonly/mbn/mcfg/configs/mcfg_hw/mbn_hw.dig, rejecting
+      1 invalid path /readonly/mbn/mcfg/configs/mcfg_sw/mbn_sw.dig, rejecting
+      1 invalid path /readonly/mbn/mcfg/configs/mcfg_sw/mbn.ver, rejecting
+      4 requested data of 4 bytes but only read 0 bytes from file, rejecting
+      4 Sent block 1 failed: -22
+      1 tqftpserv: failed to open mcfg.tmp: No such file or directory
+      1 unable to open /readonly/mbn/mcfg/configs/mcfg_hw/mbn_hw.dig (2), reject
+      1 unable to open /readonly/mbn/mcfg/configs/mcfg_sw/mbn_sw.dig (2), reject
+      1 unable to open /readonly/mbn/mcfg/configs/mcfg_sw/mbn.ver (2), reject
+      1 unable to open /readwrite/mcfg.tmp (2), reject
+K3 lines by unit word, start 1 (k3-2) | start 2 (k3-31): rmtfs[ 0 | 0; tqftpserv[ 18 | 34; diag-router[ 5 | 17; ModemManager[ 14 | 8
+start 2's diag-router and ModemManager lines by text (digits written N), counted:
+      7 diag-router: aio write on fd N failed: -N (Connection reset by peer)
+      2 ModemManager: <wrn> [base-manager] couldn't create modem for device 'qcom-soc': Unsupported device: at least a QMI port is required
+      2 ModemManager: <msg> [device qcom-soc] creating modem with plugin 'qcom-soc' and 'N' ports
+      2 diag-router: [modem] mask: FEATURE_MASK_SUPPORT DIAG_MASTER_SETS_COMMON_MASK LOG_ON_DEMAND REQ_RSP APPS_HDLC_ENCODE STM PERIPHERAL-BUFFERING MASK-CENTERALIZATION SOCKETS (NxNefN)
+      2 diag-router: diag-router: [modem] unsupported control packet: N
+      2 diag-router: Connecting CMD socket to N:N
+      2 diag-router: CNTL N: Nc N N N N N N N N N N N N N N N ................
+      1 ModemManager: <msg> ModemManager (version N.N.N) starting in system bus...
+      1 ModemManager: <msg> [base-manager] port rpmsg_ctrlN released by device 'qcom-soc'
+      1 ModemManager: <msg> [base-manager] port rmnet_ipaN released by device 'qcom-soc'
+      1 ModemManager: <msg> [base-manager] couldn't check support for device '/sys/devices/platform/soc@N/aNfN.usb/aN.usb': not supported by any plugin
+      1 diag-router: diag-router: cannot open device folder /dev/ffs-diag: No such file or directory
+      1 diag-router: aio write on fd N failed: -N (Broken pipe)
+# what the instrument did and did not do
+K1's tries have a counter of their own now: every K1 answered at its first try but the last of each start, which met the way back (rc 255).
+K4 was ended by the host at the tool's line 'taking the device back' in both starts (17:47:37, 17:56:35); the after-readings were not held.
+K4 began 12.1 s after the up in start 1 and 7.4 s after it in start 2 (the first ssh comes with the port): nothing of qrtr is read before that, so which node-1 servers stood at the moment of the up is not read; K2 (the qrtr trace events) is not possible on this kernel.
+In start 2 qrtr-lookup ended rc 124 (its 3 s limit) in every reading from uptime 131.37 on, 9.8 s after the second fatal error: after the second crash the lookup no longer answers. K4's first ssh ran to its 300 s limit (rc 124 at 17:56:01), the second was ended by the host.
