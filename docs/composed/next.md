@@ -102,12 +102,14 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 30 | `walleye-busybox-part` | open | walleye-retire-build-scripts | The ramdisks' busybox from lab-tools [part_builds] (nixpkgs static aarch64 1.37.0, musl) in place of build-busybox.sh's 1.36.1 |
 | 30 | `walleye-gcc-sync-state-pending-consumers` | open | walleye-bootimage | gcc-msm8998's sync_state waits on four consumers that never probe in walleye's images (bt_wcn3990, c16f000.serial, mmc, c179000.i2c); find each and let gcc's sync_state run |
 | 30 | `walleye-get-uart-setup` | open | walleye-first-fastboot-boot | Get the UART debug setup for the Pixel 2 (breakout + 1.8 V adapter, or USB-Cereal) and confirm it |
+| 30 | `walleye-manifest-names-the-pack` | open | walleye-bootimage | A go's pack is named in the manifest, so the judge tells two packs of one root and boot apart |
 | 30 | `walleye-modem-by-root-services` | open | modem-calls | walleye's modem runs from the booted root's services (udev, udev-trigger, dbus, ModemManager, rmtfs, pd-mapper, tqftpserv) instead of mm-up's udevd and uevent replay in a chroot |
 | 30 | `walleye-msm8998-interconnect-provider` | open | modem-calls | An msm8998 interconnect provider for the ipa node's 'interconnects' (v7.3 has none) |
 | 30 | `walleye-osfact-image-witnessed` | open | walleye-bootimage | The author sees the osfact-built walleye image on the glass (the witnessed look) |
 | 30 | `walleye-proven-image-asks-osfact-library` | open | walleye-bootimage | tools/walleye-proven-image asks osfact's library for the packed plan's steps, instead of comparing declared steps with the plan as text |
 | 30 | `walleye-ramdisk-by-roof-writer` | open | walleye-retire-build-scripts | build-initramfs.sh packs with lpoco bringup initramfs build in place of gen_init_cpio, then the ramdisk is a recipe |
 | 30 | `walleye-wdt-bite-pon-reasons-read` | open | walleye-pmic-wdt-v1-image | Read the PON registers after a bite, cable in and cable out, with S2 type 0x07 then 0x01 |
+| 31 | `walleye-switch-root-plan-capture-stale` | open | walleye-bootimage | The host test switch-root-plan's capture is renewed after #2241's login() reading |
 | 31 | `walleye-wifi-wcn3990` | open | walleye-first-fastboot-boot | Wi-Fi and Bluetooth: WCN3990 through ath10k snoc, firmware read from the phone's own vendor partition |
 | 32 | `walleye-ipa-checks-selftest-runs` | open | modem-calls | dtb-modem-ipa-selftest.sh runs in the build, and kernel-modem-ipa.sh guards QCOM_IPA's dependencies |
 | 32 | `walleye-wcd934x-slimbus` | open | walleye-audio-haptics | WCD934x on SLIMbus: microphones (after the speaker is heard) |
