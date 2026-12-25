@@ -1,0 +1,44 @@
+#!/bin/sh
+# debian-4v's pack (2026-12-25, item walleye-proven-8-two-starts, GO 5): an INSTRUMENT, never a candidate and never counted.
+# It is debian-4 (pack 8c6a99858442) with ONE file added to its root, 20-verbose.conf beside this script, and its boot.img unchanged
+# (the ramdisk carries no unit of the root). The archive's members are appended to, never repacked: the diff below is of the two archives.
+# Control: debian-4's archive unpacked and compressed again is debian-4's root.tar.gz, byte for byte. The new archive is made twice.
+# Run as `AGENT_BUILD=DIR sh pack-steps.sh.txt`. The pack folder, named by the new root's sha256 (12 hex), is never written again.
+set -eu
+D=$(cd "$(dirname "$0")" && pwd)
+ROOTS=$HOME/Projects/walleye-build/debian-root/root
+P4=$ROOTS/8c6a99858442
+B=${AGENT_BUILD:?}/d4v/pack
+ADDED=./usr/lib/systemd/system/rmtfs.service.d/20-verbose.conf
+rm -rf "$B"; mkdir -p "$B/add" "$B/set"
+(cd "$P4" && grep -E '  (boot\.img|root\.tar\.gz)$' SHA256SUMS | sha256sum -c --quiet -)
+gzip -dc "$P4/root.tar.gz" > "$B/debian-4.tar"
+gzip -n -9 -c "$B/debian-4.tar" | cmp - "$P4/root.tar.gz"
+install -D -m 644 "$D/20-verbose.conf" "$B/add/$ADDED"
+# 1767225600 is 2026-01-01T00:00:00Z, the time of debian-4's members
+cp "$B/debian-4.tar" "$B/root.tar"
+tar --append -f "$B/root.tar" --format=gnu --owner=0 --group=0 --numeric-owner --mtime=@1767225600 -C "$B/add" "$ADDED"
+cp "$B/debian-4.tar" "$B/root.2.tar"
+tar --append -f "$B/root.2.tar" --format=gnu --owner=0 --group=0 --numeric-owner --mtime=@1767225600 -C "$B/add" "$ADDED"
+gzip -n -9 -c "$B/root.tar" > "$B/set/root.tar.gz"
+gzip -n -9 -c "$B/root.2.tar" | cmp - "$B/set/root.tar.gz"
+# the diff: every byte of debian-4's members is as it was (up to its end-of-archive mark), and the file lists differ by one line
+END=$(tar -tRf "$B/debian-4.tar" | sed -n 's/^block \([0-9]*\): \*\* Block of NULs \*\*$/\1/p')
+cmp -n "$((${END:?} * 512))" "$B/debian-4.tar" "$B/root.tar"
+tar --numeric-owner --full-time -tvf "$B/debian-4.tar" > "$B/files.debian-4"
+tar --numeric-owner --full-time -tvf "$B/root.tar" > "$B/files.debian-4v"
+diff "$B/files.debian-4" "$B/files.debian-4v" > "$D/files.diff" || [ "$?" = 1 ]
+[ "$(grep -c '^[<>]' "$D/files.diff")" = 1 ] && grep -q "^> .* $ADDED\$" "$D/files.diff"
+tar -xOzf "$B/set/root.tar.gz" "$ADDED" | cmp - "$D/20-verbose.conf"
+cp "$P4/boot.img" "$B/set/boot.img"
+(cd "$B/set" && sha256sum boot.img root.tar.gz > SHA256SUMS)
+SUM=$(sha256sum "$B/set/root.tar.gz" | cut -c1-64)
+NEW=$ROOTS/$(echo "$SUM" | cut -c1-12)
+[ ! -e "$NEW" ] || { echo "$NEW exists: a kept pack is never written again" >&2; exit 1; }
+# the plan: debian-4's recorded one, with this folder and this root's sum
+sed "s#$P4#$NEW#g; s#1f6c0ad5621fc0c0d46ed27be1de9e9b8239f6fcc205d827aa8e3fce6b9020d1#$SUM#" "$D/../2026-12-25-debian-4/install.toml" > "$B/set/install.toml"
+printf '%s\n' "walleye's debian-4v: debian-4 with rmtfs verbose (research/walleye-bootimage/2026-12-25-debian-4v). An INSTRUMENT, never a candidate and never counted. Started from RAM by image-install, by the lane coordinator's go only. It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on." > "$B/set/NOTE"
+mv "$B/set" "$NEW"
+(cd "$NEW" && sha256sum -c --quiet SHA256SUMS)
+rm -rf "$B"
+echo "PACKED $NEW"; cat "$NEW/SHA256SUMS"
