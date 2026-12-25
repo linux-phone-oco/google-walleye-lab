@@ -1,0 +1,76 @@
+# run 69, counted lines of the phone's answers (raw: lab disk, debian-4-go-2-run-69-2026-12-25/)
+start 2026-12-25T17:08:57+01:00 end 2026-12-25T17:17:43+01:00 rc 0; after-readings ended 2026-12-25T17:18:54+01:00
+/home/mll/.local/share/walleye-lab/bin/image-install-0.1.0 run now --p ... Cpus_allowed_list:	0-11
+the lease /run/walleye/lease was written 5 times; it is no longer renewed: the device falls back by itself within 90 s
+the run is done: taking the device back (after = "way-back")
+the way back was run; the way back was sent, and `adb -s {serial} get-state` answered: the device is back
+# the host's clock of the readings (readings-times.txt; 'try 20' is the script's fault, see below: each K1 was ONE try)
+port 22 answered 2026-12-25T17:10:37+01:00
+K1 dmesg 0 try 20 rc 0 bytes 41955 2026-12-25T17:10:48+01:00
+K3 0 rc 0 2026-12-25T17:10:48+01:00
+wait-up rc 0 2026-12-25T17:11:09+01:00
+K1 dmesg 1 try 20 rc 0 bytes 41955 2026-12-25T17:11:10+01:00
+K3 1 rc 0 2026-12-25T17:11:10+01:00
+K1 dmesg 2 try 20 rc 0 bytes 42095 2026-12-25T17:11:19+01:00
+K3 2 rc 0 2026-12-25T17:11:19+01:00
+K1 dmesg 3 try 20 rc 0 bytes 42095 2026-12-25T17:11:28+01:00
+K3 3 rc 0 2026-12-25T17:11:29+01:00
+K1 dmesg 4 try 20 rc 255 bytes 0 2026-12-25T17:11:45+01:00
+K1 loop ended at 4 2026-12-25T17:11:49+01:00
+K4 ssh 1 rc 124 2026-12-25T17:17:37+01:00
+# K1, the whole dmesg, four times: bytes, last line's time, counted lines
+dmesg-0: 41955 bytes, first [    0.000000], last [   87.573158]; 'failed to announce new service' 1; 'is now up' 1; crash detected|fatal error|DOG_HB 0; 'failed while handling packet' 0
+dmesg-1: 41955 bytes, first [    0.000000], last [   87.573158]; 'failed to announce new service' 1; 'is now up' 1; crash detected|fatal error|DOG_HB 0; 'failed while handling packet' 0
+dmesg-2: 42095 bytes, first [    0.000000], last [  122.192438]; 'failed to announce new service' 1; 'is now up' 1; crash detected|fatal error|DOG_HB 0; 'failed while handling packet' 1
+dmesg-3: 42095 bytes, first [    0.000000], last [  122.192438]; 'failed to announce new service' 1; 'is now up' 1; crash detected|fatal error|DOG_HB 0; 'failed while handling packet' 1
+# the kernel's lines from the modem's power-up to the last dmesg (dmesg-3), whole
+[   86.309406] remoteproc remoteproc0: powering up 4080000.remoteproc
+[   86.319435] remoteproc remoteproc0: Booting fw image qcom/msm8998/google/walleye/mba.mbn, size 234152
+[   86.329772] ipa 1e40000.ipa: received modem starting event
+[   86.435764] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[   87.553195] ipa 1e40000.ipa: received modem running event
+[   87.553675] failed to announce new service
+[   87.573158] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[   87.576165] failed while handling packet from 0:-2
+[  122.192438] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+# run 67's last whole dmesg for comparison (lab disk, debian-4-hour-run-67-2026-12-25/dmesg-whole-2.txt): 'failed to announce new service' 0, 'failed while handling packet' 0
+# K3, the journal of rmtfs, tqftpserv, diag-router, ModemManager, walleye-modem*, with each K1: lines, uptime, remoteproc state
+k3-0: 41 lines; ---K3 uptime 97.37 655.75; rp 4080000.remoteproc running
+k3-1: 55 lines; ---K3 uptime 119.33 826.78; rp 4080000.remoteproc running
+k3-2: 55 lines; ---K3 uptime 128.58 893.93; rp 4080000.remoteproc running
+k3-3: 55 lines; ---K3 uptime 137.81 958.52; rp 4080000.remoteproc running
+counted in k3-3 by unit word: rmtfs[ 0, tqftpserv[ 18, diag-router[ 5, ModemManager[ 13
+tqftpserv lines, counted by their text:
+      2 Ignoring unknown option 'unlink' with value '0'
+      1 invalid path /readonly/mbn/mcfg/configs/mcfg_hw/mbn_hw.dig, rejecting
+      1 invalid path /readonly/mbn/mcfg/configs/mcfg_sw/mbn_sw.dig, rejecting
+      1 invalid path /readonly/mbn/mcfg/configs/mcfg_sw/mbn.ver, rejecting
+      4 requested data of 4 bytes but only read 0 bytes from file, rejecting
+      4 Sent block 1 failed: -22
+      1 tqftpserv: failed to open mcfg.tmp: No such file or directory
+      1 unable to open /readonly/mbn/mcfg/configs/mcfg_hw/mbn_hw.dig (2), reject
+      1 unable to open /readonly/mbn/mcfg/configs/mcfg_sw/mbn_sw.dig (2), reject
+      1 unable to open /readonly/mbn/mcfg/configs/mcfg_sw/mbn.ver (2), reject
+      1 unable to open /readwrite/mcfg.tmp (2), reject
+tqftpserv lines' times: first [   87.948910], last [   98.128996]
+ModemManager's last three lines:
+[  106.019698] localhost ModemManager[778]: <msg> [modem0] state changed (locked -> failed)
+[  106.028878] localhost ModemManager[778]: <wrn> [modem0] couldn't build device ids: Unknown device subsystem
+[  106.029100] localhost ModemManager[778]: <wrn> [device qcom-soc] error initializing: Modem in failed state: sim-missing
+# K4, one ssh (k4-1.txt, 289550 bytes): /proc/uptime and qrtr-lookup each reading, the remoteproc state every second reading
+readings begun 74, complete 74; first at uptime 96.86, last complete at 137.90
+remoteproc state lines:
+     37 rp 4080000.remoteproc running
+per reading (uptime, services on node 0, on node 1, service 2 on node 0, service 21 on node 0): the first, each change, the last
+96.86 40 22 1 1
+last 137.85 40 22 1 1
+node-1 services in the first reading (service instance port name):
+14 0 14 Remote file system service; 49 1 16410 IPA control service; 64 1 16412 Service registry locator service; 4096 0 16409 TFTP; 4097 0 16385 DIAG service (MODEM:CNTL); 4097 128 16393 DIAG service (WCNSS:CNTL); 4097 130 16395 DIAG service (WCNSS:DATA); 4097 132 16396 DIAG service (WCNSS:DCI); 4097 192 16397 DIAG service (SENSORS:CNTL); 4097 194 16399 DIAG service (SENSORS:DATA); 4097 196 16400 DIAG service (SENSORS:DCI); 4097 2 16387 DIAG service (MODEM:DATA); 4097 256 16401 DIAG service (CDSP:CNTL); 4097 258 16403 DIAG service (CDSP:DATA); 4097 260 16404 DIAG service (CDSP:DCI); 4097 320 16405 DIAG service (WDSP:CNTL); 4097 322 16407 DIAG service (WDSP:DATA); 4097 324 16408 DIAG service (WDSP:DCI); 4097 4 16388 DIAG service (MODEM:DCI); 4097 64 16389 DIAG service (LPASS:CNTL); 4097 66 16391 DIAG service (LPASS:DATA); 4097 68 16392 DIAG service (LPASS:DCI); 
+# the suite's verdict lines in the run's log, counted
+      1 lpoco-health 19700828-030506: healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+      1 Startup finished in 1min 9.125s (kernel) + 27.693s (userspace) = 1min 36.819s
+# what the instrument did not do
+K1's five tries were not in force: on() overwrote the loop's counter t, so each K1 was one try (all four answered rc 0); the fifth K1 (17:11:45) met the way back, rc 255.
+K4 began at uptime 96.86, 9.287 s after 'is now up': the port answered 17:10:37 and the first reading came with the first ssh; nothing is read before it.
+K4's cadence was 74 readings in 40.99 s, not 0.5 s: qrtr-lookup's own time adds to the sleep.
+After the way back the K4 ssh did not end until its timeout (rc 124 at 17:17:37): the after-readings and the lease's return waited about 6 minutes on it.
