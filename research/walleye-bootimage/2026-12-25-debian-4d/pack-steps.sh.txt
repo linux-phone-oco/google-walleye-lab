@@ -1,0 +1,47 @@
+#!/bin/sh
+# debian-4d's pack (2026-12-25, item walleye-proven-8-two-starts, GO 8): an INSTRUMENT, never a candidate and never counted.
+# It is debian-4v (pack 985436d3cffc) with ONE change, when diag-router starts: 20-late.conf beside this script, in its root;
+# boot.img unchanged (the ramdisk carries no unit of the root). debian-4v's members are kept byte for byte and two follow them
+# (the drop-in's folder and the drop-in); the archive is streamed, so no unpacked copy is left behind.
+# Control: debian-4v's archive unpacked and compressed again is its root.tar.gz, byte for byte. The new archive is made twice.
+# Run as `AGENT_BUILD=DIR sh pack-steps.sh.txt`. The pack folder, named by the new root's sha256 (12 hex), is never written again.
+set -eu
+D=$(cd "$(dirname "$0")" && pwd)
+ROOTS=$HOME/Projects/walleye-build/debian-root/root
+P=$ROOTS/985436d3cffc
+B=$(mktemp -d "${AGENT_BUILD:?}/d4d.XXXXXX")
+DIR=./usr/lib/systemd/system/diag-router.service.d
+ADDED=$DIR/20-late.conf
+mkdir -p "$B/add/$DIR" "$B/set"
+chmod 755 "$B/add/$DIR"
+install -m 644 "$D/20-late.conf" "$B/add/$ADDED"
+(cd "$P" && grep -E '  (boot\.img|root\.tar\.gz)$' SHA256SUMS | sha256sum -c --quiet -)
+gzip -dc "$P/root.tar.gz" | gzip -n -9 | cmp - "$P/root.tar.gz"
+# debian-4v's members, up to its end-of-archive mark
+END=$(gzip -dc "$P/root.tar.gz" | tar -tRf - | sed -n 's/^block \([0-9]*\): \*\* Block of NULs \*\*$/\1/p')
+KEPT=$((${END:?} * 512))
+new() {
+    gzip -dc "$P/root.tar.gz" | head -c "$KEPT"
+    # 1767225600 is 2026-01-01T00:00:00Z, the time of debian-4v's members
+    tar -cf - --format=gnu --owner=0 --group=0 --numeric-owner --mtime=@1767225600 --no-recursion -C "$B/add" "$DIR" "$ADDED"
+}
+new | gzip -n -9 > "$B/set/root.tar.gz"
+new | gzip -n -9 | cmp - "$B/set/root.tar.gz"
+# the diff: debian-4v's bytes as they were, and the file lists differ by the two new lines only
+[ "$(gzip -dc "$P/root.tar.gz" | head -c "$KEPT" | sha256sum)" = "$(gzip -dc "$B/set/root.tar.gz" | head -c "$KEPT" | sha256sum)" ]
+gzip -dc "$P/root.tar.gz" | tar --numeric-owner --full-time -tvf - > "$B/files.debian-4v"
+gzip -dc "$B/set/root.tar.gz" | tar --numeric-owner --full-time -tvf - > "$B/files.debian-4d"
+diff "$B/files.debian-4v" "$B/files.debian-4d" > "$D/files.diff" || [ "$?" = 1 ]
+[ "$(grep -c '^[<>]' "$D/files.diff")" = 2 ] && [ "$(grep -c "^> .* $DIR" "$D/files.diff")" = 2 ]
+tar -xOzf "$B/set/root.tar.gz" "$ADDED" | cmp - "$D/20-late.conf"
+cp "$P/boot.img" "$B/set/boot.img"
+(cd "$B/set" && sha256sum boot.img root.tar.gz > SHA256SUMS)
+SUM=$(sha256sum "$B/set/root.tar.gz" | cut -c1-64)
+NEW=$ROOTS/$(echo "$SUM" | cut -c1-12)
+[ ! -e "$NEW" ] || { echo "$NEW exists: a kept pack is never written again" >&2; exit 1; }
+# the plan: debian-4v's recorded one, with this folder and this root's sum
+sed "s#$P#$NEW#g; s#985436d3cffc73a1721d5ae041a52958ff97732b43c6e3f1d2f0ce15f3d62296#$SUM#" "$D/../2026-12-25-debian-4v/install.toml" > "$B/set/install.toml"
+printf '%s\n' "walleye's debian-4d: debian-4v with diag-router started 5 s after the modem's remoteproc reads running (research/walleye-bootimage/2026-12-25-debian-4d). An INSTRUMENT, never a candidate and never counted. Started from RAM by image-install, by the lane coordinator's go only. It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on." > "$B/set/NOTE"
+mv "$B/set" "$NEW"
+(cd "$NEW" && sha256sum -c --quiet SHA256SUMS)
+echo "PACKED $NEW"; cat "$NEW/SHA256SUMS"
