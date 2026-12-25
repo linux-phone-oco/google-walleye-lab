@@ -1,0 +1,28 @@
+# run 63, counted lines of the phone's answers (raw: lab disk, debian-2-start-1-run-63-2026-12-25/install.log.this-run.txt)
+start 2026-12-25T07:46:57+01:00 end 2026-12-25T07:49:48+01:00 rc 0
+1376126 image-install-0.1.0 run now --plan ... Cpus_allowed_list:	0-11
+the lease /run/walleye/lease was written 4 times, 1 writes failed (the last one was written); it is no longer renewed: the device falls back by itself within 90 s
+the run is done: taking the device back (after = "way-back")
+the way back was run; the way back was sent, and `adb -s {serial} get-state` answered: the device is back
+# counted
+      1 < [1]+  Done                       (sh -c "if [ -x /bin/lpoco-lease-petter ]; then n=0; until dmesg | grep -q \"lpoco-lease-petter: GUARDED: \"; do n=\$((n+1)); if [ \$n -ge 30 ]; then nc -l -p 9001 >/dev/null; dmesg | grep -q \"lpoco-lease-petter: UNGUARDED: \" && exit 3; exit 4; fi; sleep 1; done; fi; exec nc -l -p 9001" 1>/tmp/root.tar.gz; echo ${?} 1>/tmp/root.tar.gz.status)
+      1 < 9001 >/dev/null; dmesg | grep -q "lpoco-lease-petter: UNGUARDED: " && exit 3; ex
+      1 < lpoco-health 20260413-193914: healthy: 23 pass, 9 in known gaps, 11 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-modem, no-network]
+      6 < lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+      1 < "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); if [ $n -ge 30 ]; then nc -l -p
+      1 < ---no report yet, ending this try so that the lines are in the log
+      1 < reading login: sshd listener started at 68.80 s of kernel time, read at 115.14 s
+      1 < reading login: sshd listener started at 68.80 s of kernel time, read at 71.71 s
+      1 < reading login: sshd listener started at 68.80 s of kernel time, read at 73.19 s
+      2 < Startup finished in 54.659s (kernel) + 14.328s (userspace) = 1min 8.988s
+      1 < ---the verdict is not healthy with 0 fail
+      1 < ---waited 20 s
+      1 < ---waited 40 s
+# answered lines naming UNGUARDED outside a command's echo: 0
+# push status: 0 ; the root's sum on the phone: 83242758
+# switch_root: [   64.8 s] 
+# failed units listed: 0
+# the lease writes that failed
+[   78.8 s] second: < (up to 10 s) ssh status 255
+[   78.8 s] second: < ssh: connect to host 172.16.43.1 port 22: Connection refused
+[   78.8 s] second: < (up to 10 s) shell failed: the shell closed the connection
