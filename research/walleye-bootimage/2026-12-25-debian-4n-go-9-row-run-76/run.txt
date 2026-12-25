@@ -1,0 +1,234 @@
+# run 76, GO 9's row of short starts of debian-4n (an INSTRUMENT, never counted): counted lines of the phone's answers (raw: lab disk, ~/lab-material/walleye/debian-4n-go-9-row-run-76-2026-12-25/start-1 to start-10)
+# the row, as its unit walleye-run-76b wrote it (row.txt)
+row begun (after 0 starts: living 0; starts with a held-back line 0 of 0, held-back lines in all 0) 2026-12-25T23:19:00+01:00
+start 1: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, early router (DS-upt -12.883 s, W1-upt 0.445 s, ct-upt none s, held back 2 (first 0.189 s, last 0.200 s after the up), sent 2, unsent 0, aio failed 0)), 2026-12-25T23:19:16+01:00 to 2026-12-25T23:23:14+01:00
+start 2: run.sh rc 0, the tool's rc 2, judge 0 (JUDGED: LIVING, early router (DS-upt -12.552 s, W1-upt 0.484 s, ct-upt none s, held back 2 (first 0.231 s, last 0.251 s after the up), sent 2, unsent 0, aio failed 0)), 2026-12-25T23:23:28+01:00 to 2026-12-25T23:31:58+01:00
+start 3: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, early router (DS-upt -12.626 s, W1-upt 0.493 s, ct-upt none s, held back 2 (first 0.244 s, last 0.265 s after the up), sent 2, unsent 0, aio failed 0)), 2026-12-25T23:32:14+01:00 to 2026-12-25T23:36:16+01:00
+start 4: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, early router (DS-upt -13.257 s, W1-upt 0.532 s, ct-upt none s, held back 0 (first none s, last none s after the up), sent 0, unsent 0, aio failed 0)), 2026-12-25T23:36:30+01:00 to 2026-12-25T23:40:30+01:00
+start 5: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, early router (DS-upt -13.307 s, W1-upt 0.496 s, ct-upt none s, held back 1 (first 0.250 s, last 0.250 s after the up), sent 1, unsent 0, aio failed 0)), 2026-12-25T23:40:45+01:00 to 2026-12-25T23:44:45+01:00
+start 6: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, early router (DS-upt -12.056 s, W1-upt 0.503 s, ct-upt none s, held back 2 (first 0.245 s, last 0.265 s after the up), sent 2, unsent 0, aio failed 0)), 2026-12-25T23:45:00+01:00 to 2026-12-25T23:49:00+01:00
+start 7: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, early router (DS-upt -12.463 s, W1-upt 0.489 s, ct-upt none s, held back 2 (first 0.233 s, last 0.244 s after the up), sent 2, unsent 0, aio failed 0)), 2026-12-25T23:49:14+01:00 to 2026-12-25T23:53:12+01:00
+start 8: run.sh rc 0, the tool's rc 2, judge 0 (JUDGED: LIVING, early router (DS-upt -13.122 s, W1-upt 0.499 s, ct-upt none s, held back 0 (first none s, last none s after the up), sent 0, unsent 0, aio failed 0)), 2026-12-25T23:53:27+01:00 to 2026-12-26T00:02:33+01:00
+start 9: run.sh rc 0, the tool's rc 2, judge 0 (JUDGED: LIVING, early router (DS-upt -12.769 s, W1-upt 0.444 s, ct-upt none s, held back 2 (first 0.190 s, last 0.210 s after the up), sent 2, unsent 0, aio failed 0)), 2026-12-26T00:02:46+01:00 to 2026-12-26T00:11:16+01:00
+start 10: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING, early router (DS-upt -12.679 s, W1-upt 0.507 s, ct-upt none s, held back 2 (first 0.250 s, last 0.270 s after the up), sent 2, unsent 0, aio failed 0)), 2026-12-26T00:11:30+01:00 to 2026-12-26T00:15:30+01:00
+row ended after 10 starts: N1, ten first ups alive (living 10; starts with a held-back line 8 of 10, held-back lines in all 15) 2026-12-26T00:15:30+01:00
+a first try (unit walleye-run-76) stopped itself at 23:16 before any boot: run.sh's cmp of the dry run - see sums.txt; kept on the lab disk as start-1-stopped, row-stopped-1.txt
+lease taken 2026-12-25T23:10 (surya's read free before and after the take, and before and after each boot), held across the row, given back 2026-12-26T00:15:44; the pause file for surya's night row laid 23:11, already gone at 00:15
+# start 1
+start 2026-12-25T23:19:16+01:00 end 2026-12-25T23:22:04+01:00 rc 0; after-readings ended 2026-12-25T23:23:14+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42335 bytes; 'is now up' 1, the first at 87.475927; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-2) at uptime 129.67
+k5-2 at uptime 130.14: rmtfs's journal 281 lines; [RMTFS] lines 278; packet lines 134; from node 0 17, of them data (not the control port) 17, the first at 87.454618, the last at 89.065169; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1252; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is -0.021 s after the first up
+data packets from node 0 stamped before the first up: 6 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): diag-router.service started at uptime 74.593066 (DS); held back 2 (first 0.189 s, last 0.200 s after the first up); sent after 2 (first 0.190 s, last 0.322 s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 87.921219 (W1); stamped before the first crash line none
+K4: readings begun 68, complete 68, first at 95.22, last complete at 132.76
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, early router (DS-upt -12.883 s, W1-upt 0.445 s, ct-upt none s, held back 2 (first 0.189 s, last 0.200 s after the up), sent 2, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-2.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   74.593066] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   87.665154] localhost diag-router[664]: write on fd 5 held back (Interrupted system call), sending again
+[   87.665743] localhost diag-router[664]: write on fd 5 sent after 2 tries
+[   87.676064] localhost diag-router[664]: write on fd 5 held back (Interrupted system call), sending again
+[   87.797643] localhost diag-router[664]: write on fd 5 sent after 14 tries
+# other lines of it, not shown: 5
+# start 2
+start 2026-12-25T23:23:28+01:00 end 2026-12-25T23:30:47+01:00 rc 2; after-readings ended 2026-12-25T23:31:58+01:00
+# the judge (judge.txt)
+the tool's rc: 2
+dmesg-25: 78365 bytes; 'is now up' 1, the first at 87.499106; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-25) at uptime 392.57
+k5-25 at uptime 393.42: rmtfs's journal 1211 lines; [RMTFS] lines 1208; packet lines 599; from node 0 17, of them data (not the control port) 17, the first at 87.477281, the last at 89.006188; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 5909; Suppressed hits in it 0, in all K5 files 0; complete K5 files 26
+the first data packet from node 0 is -0.022 s after the first up
+data packets from node 0 stamped before the first up: 5 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-25): diag-router.service started at uptime 74.946698 (DS); held back 2 (first 0.231 s, last 0.251 s after the first up); sent after 2 (first 0.240 s, last 0.362 s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 87.983132 (W1); stamped before the first crash line none
+grep: write error: Broken pipe
+K4: readings begun 534, complete 534, first at 94.39, last complete at 396.64
+K4 ended by the host: yes
+verdict lines: 
+JUDGED: LIVING, early router (DS-upt -12.552 s, W1-upt 0.484 s, ct-upt none s, held back 2 (first 0.231 s, last 0.251 s after the up), sent 2, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-25.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   74.946698] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   87.729668] localhost diag-router[640]: write on fd 5 held back (Interrupted system call), sending again
+[   87.739421] localhost diag-router[640]: write on fd 5 sent after 2 tries
+[   87.749706] localhost diag-router[640]: write on fd 5 held back (Interrupted system call), sending again
+[   87.861509] localhost diag-router[640]: write on fd 5 sent after 13 tries
+# other lines of it, not shown: 5
+# the health report in the tool's log, its first UNHEALTHY line, cut before '; evidence' (lines saying UNHEALTHY: 148):
+[  146.8 s] < lpoco-health 19700828-091934: UNHEALTHY: 1 failing of 47 - modem-data/modem-registered (modem state: failed)
+# ModemManager's lines in the K3 files (sort -u, the first of each):
+[  111.005832] localhost ModemManager[797]: <msg> [modem0] state changed (locked -> failed)
+[  121.003192] localhost ModemManager[797]: <wrn> [device qcom-soc] error initializing: Modem in failed state: sim-missing
+# start 3
+start 2026-12-25T23:32:14+01:00 end 2026-12-25T23:35:04+01:00 rc 0; after-readings ended 2026-12-25T23:36:16+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42335 bytes; 'is now up' 1, the first at 88.164681; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-2) at uptime 130.96
+k5-2 at uptime 131.41: rmtfs's journal 283 lines; [RMTFS] lines 280; packet lines 135; from node 0 17, of them data (not the control port) 17, the first at 88.143090, the last at 89.711357; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1257; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is -0.022 s after the first up
+data packets from node 0 stamped before the first up: 3 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): diag-router.service started at uptime 75.538591 (DS); held back 2 (first 0.244 s, last 0.265 s after the first up); sent after 2 (first 0.254 s, last 0.377 s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 88.657654 (W1); stamped before the first crash line none
+K4: readings begun 70, complete 70, first at 95.49, last complete at 134.27
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, early router (DS-upt -12.626 s, W1-upt 0.493 s, ct-upt none s, held back 2 (first 0.244 s, last 0.265 s after the up), sent 2, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-2.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.538591] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.409171] localhost diag-router[661]: write on fd 5 held back (Interrupted system call), sending again
+[   88.418977] localhost diag-router[661]: write on fd 5 sent after 2 tries
+[   88.429249] localhost diag-router[661]: write on fd 5 held back (Interrupted system call), sending again
+[   88.541294] localhost diag-router[661]: write on fd 5 sent after 13 tries
+# other lines of it, not shown: 5
+# start 4
+start 2026-12-25T23:36:30+01:00 end 2026-12-25T23:39:19+01:00 rc 0; after-readings ended 2026-12-25T23:40:30+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42435 bytes; 'is now up' 1, the first at 88.274010; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last complete K3 (k3-2) at uptime 131.47
+k5-2 at uptime 132.03: rmtfs's journal 279 lines; [RMTFS] lines 276; packet lines 133; from node 0 17, of them data (not the control port) 17, the first at 88.294835, the last at 89.696948; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1250; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is 0.021 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): diag-router.service started at uptime 75.016925 (DS); held back 0 (first none s, last none s after the first up); sent after 0 (first none s, last none s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 88.806004 (W1); stamped before the first crash line none
+K4: readings begun 65, complete 65, first at 97.55, last complete at 133.27
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, early router (DS-upt -13.257 s, W1-upt 0.532 s, ct-upt none s, held back 0 (first none s, last none s after the up), sent 0, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-2.txt): 6 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.016925] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+# other lines of it, not shown: 5
+# start 5
+start 2026-12-25T23:40:45+01:00 end 2026-12-25T23:43:34+01:00 rc 0; after-readings ended 2026-12-25T23:44:45+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42423 bytes; 'is now up' 1, the first at 88.103889; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-2) at uptime 131.71
+k5-2 at uptime 132.27: rmtfs's journal 287 lines; [RMTFS] lines 284; packet lines 137; from node 0 17, of them data (not the control port) 17, the first at 88.085681, the last at 89.575673; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1264; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is -0.018 s after the first up
+data packets from node 0 stamped before the first up: 2 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): diag-router.service started at uptime 74.796593 (DS); held back 1 (first 0.250 s, last 0.250 s after the first up); sent after 1 (first 0.360 s, last 0.360 s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 88.599425 (W1); stamped before the first crash line none
+K4: readings begun 68, complete 68, first at 95.49, last complete at 133.21
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, early router (DS-upt -13.307 s, W1-upt 0.496 s, ct-upt none s, held back 1 (first 0.250 s, last 0.250 s after the up), sent 1, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-2.txt): 8 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   74.796593] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.353443] localhost diag-router[657]: write on fd 5 held back (Interrupted system call), sending again
+[   88.463507] localhost diag-router[657]: write on fd 5 sent after 12 tries
+# other lines of it, not shown: 5
+# start 6
+start 2026-12-25T23:45:00+01:00 end 2026-12-25T23:47:49+01:00 rc 0; after-readings ended 2026-12-25T23:49:00+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 42335 bytes; 'is now up' 1, the first at 87.293654; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-2) at uptime 130.03
+k5-2 at uptime 130.67: rmtfs's journal 285 lines; [RMTFS] lines 282; packet lines 136; from node 0 17, of them data (not the control port) 17, the first at 87.272044, the last at 88.654112; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1255; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is -0.022 s after the first up
+data packets from node 0 stamped before the first up: 3 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): diag-router.service started at uptime 75.237329 (DS); held back 2 (first 0.245 s, last 0.265 s after the first up); sent after 2 (first 0.255 s, last 0.378 s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 87.796602 (W1); stamped before the first crash line none
+K4: readings begun 72, complete 72, first at 94.50, last complete at 134.59
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, early router (DS-upt -12.056 s, W1-upt 0.503 s, ct-upt none s, held back 2 (first 0.245 s, last 0.265 s after the up), sent 2, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-2.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.237329] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   87.538880] localhost diag-router[664]: write on fd 5 held back (Interrupted system call), sending again
+[   87.548699] localhost diag-router[664]: write on fd 5 sent after 2 tries
+[   87.558974] localhost diag-router[664]: write on fd 5 held back (Interrupted system call), sending again
+[   87.671502] localhost diag-router[664]: write on fd 5 sent after 13 tries
+# other lines of it, not shown: 5
+# start 7
+start 2026-12-25T23:49:14+01:00 end 2026-12-25T23:52:03+01:00 rc 0; after-readings ended 2026-12-25T23:53:12+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 41995 bytes; 'is now up' 1, the first at 87.478339; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-2) at uptime 130.07
+k5-2 at uptime 130.56: rmtfs's journal 277 lines; [RMTFS] lines 274; packet lines 132; from node 0 17, of them data (not the control port) 17, the first at 87.456405, the last at 89.049584; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1250; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is -0.022 s after the first up
+data packets from node 0 stamped before the first up: 6 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): diag-router.service started at uptime 75.015229 (DS); held back 2 (first 0.233 s, last 0.244 s after the first up); sent after 2 (first 0.234 s, last 0.355 s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 87.967220 (W1); stamped before the first crash line none
+K4: readings begun 65, complete 65, first at 96.46, last complete at 132.51
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, early router (DS-upt -12.463 s, W1-upt 0.489 s, ct-upt none s, held back 2 (first 0.233 s, last 0.244 s after the up), sent 2, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-2.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.015229] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   87.711581] localhost diag-router[665]: write on fd 5 held back (Interrupted system call), sending again
+[   87.712232] localhost diag-router[665]: write on fd 5 sent after 2 tries
+[   87.722541] localhost diag-router[665]: write on fd 5 held back (Interrupted system call), sending again
+[   87.832879] localhost diag-router[665]: write on fd 5 sent after 12 tries
+# other lines of it, not shown: 5
+# start 8
+start 2026-12-25T23:53:27+01:00 end 2026-12-26T00:01:23+01:00 rc 2; after-readings ended 2026-12-26T00:02:33+01:00
+# the judge (judge.txt)
+the tool's rc: 2
+dmesg-26: 79048 bytes; 'is now up' 1, the first at 88.102831; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-26) at uptime 404.01
+k5-25 at uptime 392.80: rmtfs's journal 1179 lines; [RMTFS] lines 1176; packet lines 583; from node 0 17, of them data (not the control port) 17, the first at 88.086391, the last at 89.555607; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 5847; Suppressed hits in it 0, in all K5 files 0; complete K5 files 26
+the first data packet from node 0 is -0.016 s after the first up
+data packets from node 0 stamped before the first up: 4 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-25): diag-router.service started at uptime 74.980840 (DS); held back 0 (first none s, last none s after the first up); sent after 0 (first none s, last none s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 88.601356 (W1); stamped before the first crash line none
+grep: write error: Broken pipe
+K4: readings begun 534, complete 533, first at 104.50, last complete at 405.76
+K4 ended by the host: yes
+verdict lines: 
+JUDGED: LIVING, early router (DS-upt -13.122 s, W1-upt 0.499 s, ct-upt none s, held back 0 (first none s, last none s after the up), sent 0, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-25.txt): 6 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   74.980840] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+# other lines of it, not shown: 5
+# the health report in the tool's log, its first UNHEALTHY line, cut before '; evidence' (lines saying UNHEALTHY: 155):
+[  145.7 s] < lpoco-health 19700828-094933: UNHEALTHY: 1 failing of 47 - modem-data/modem-registered (modem state: failed)
+# ModemManager's lines in the K3 files (sort -u, the first of each):
+[  111.006392] localhost ModemManager[758]: <msg> [modem0] state changed (locked -> failed)
+[  121.003627] localhost ModemManager[758]: <wrn> [device qcom-soc] error initializing: Modem in failed state: sim-missing
+# start 9
+start 2026-12-26T00:02:46+01:00 end 2026-12-26T00:10:04+01:00 rc 2; after-readings ended 2026-12-26T00:11:16+01:00
+# the judge (judge.txt)
+the tool's rc: 2
+dmesg-25: 78492 bytes; 'is now up' 1, the first at 87.831195; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-25) at uptime 392.82
+k5-25 at uptime 393.67: rmtfs's journal 1205 lines; [RMTFS] lines 1202; packet lines 596; from node 0 17, of them data (not the control port) 17, the first at 87.809242, the last at 89.322033; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 5922; Suppressed hits in it 0, in all K5 files 0; complete K5 files 26
+the first data packet from node 0 is -0.022 s after the first up
+data packets from node 0 stamped before the first up: 6 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-25): diag-router.service started at uptime 75.061763 (DS); held back 2 (first 0.190 s, last 0.210 s after the first up); sent after 2 (first 0.200 s, last 0.322 s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 88.275264 (W1); stamped before the first crash line none
+grep: write error: Broken pipe
+K4: readings begun 532, complete 532, first at 95.66, last complete at 397.17
+K4 ended by the host: yes
+verdict lines: 
+JUDGED: LIVING, early router (DS-upt -12.769 s, W1-upt 0.444 s, ct-upt none s, held back 2 (first 0.190 s, last 0.210 s after the up), sent 2, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-25.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.061763] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.021584] localhost diag-router[660]: write on fd 5 held back (Interrupted system call), sending again
+[   88.031396] localhost diag-router[660]: write on fd 5 sent after 2 tries
+[   88.041667] localhost diag-router[660]: write on fd 5 held back (Interrupted system call), sending again
+[   88.153057] localhost diag-router[660]: write on fd 5 sent after 13 tries
+# other lines of it, not shown: 5
+# the health report in the tool's log, its first UNHEALTHY line, cut before '; evidence' (lines saying UNHEALTHY: 149):
+[  148.1 s] < lpoco-health 19700828-095852: UNHEALTHY: 1 failing of 47 - modem-data/modem-registered (modem state: failed)
+# ModemManager's lines in the K3 files (sort -u, the first of each):
+[  111.003625] localhost ModemManager[787]: <msg> [modem0] state changed (locked -> failed)
+[  121.003338] localhost ModemManager[787]: <wrn> [device qcom-soc] error initializing: Modem in failed state: sim-missing
+# start 10
+start 2026-12-26T00:11:30+01:00 end 2026-12-26T00:14:19+01:00 rc 0; after-readings ended 2026-12-26T00:15:30+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+dmesg-2: 41995 bytes; 'is now up' 1, the first at 87.913206; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-2) at uptime 129.59
+k5-2 at uptime 130.05: rmtfs's journal 277 lines; [RMTFS] lines 274; packet lines 132; from node 0 17, of them data (not the control port) 17, the first at 87.900092, the last at 89.318027; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 1248; Suppressed hits in it 0, in all K5 files 0; complete K5 files 3
+the first data packet from node 0 is -0.013 s after the first up
+data packets from node 0 stamped before the first up: 2 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K7 (k7-2): diag-router.service started at uptime 75.234466 (DS); held back 2 (first 0.250 s, last 0.270 s after the first up); sent after 2 (first 0.260 s, last 0.382 s); UNSENT 0; failed aio writes 0
+rmtfs's writes: 4, the first at 88.420339 (W1); stamped before the first crash line none
+K4: readings begun 67, complete 67, first at 96.27, last complete at 133.20
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+JUDGED: LIVING, early router (DS-upt -12.679 s, W1-upt 0.507 s, ct-upt none s, held back 2 (first 0.250 s, last 0.270 s after the up), sent 2, unsent 0, aio failed 0)
+# diag-router's journal, the last complete K7 (k7-2.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.234466] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.162922] localhost diag-router[661]: write on fd 5 held back (Interrupted system call), sending again
+[   88.172740] localhost diag-router[661]: write on fd 5 sent after 2 tries
+[   88.183014] localhost diag-router[661]: write on fd 5 held back (Interrupted system call), sending again
+[   88.294737] localhost diag-router[661]: write on fd 5 sent after 13 tries
+# other lines of it, not shown: 5
