@@ -74,3 +74,6 @@ K1's five tries were not in force: on() overwrote the loop's counter t, so each 
 K4 began at uptime 96.86, 9.287 s after 'is now up': the port answered 17:10:37 and the first reading came with the first ssh; nothing is read before it.
 K4's cadence was 74 readings in 40.99 s, not 0.5 s: qrtr-lookup's own time adds to the sleep.
 After the way back the K4 ssh did not end until its timeout (rc 124 at 17:17:37): the after-readings and the lease's return waited about 6 minutes on it.
+# added after the coordinator's reading of 743b5c86276b (its message, be4ee651): counted from k4-1.txt
+our services on node 1, per reading: service 14 (Remote file system service, port 14) 1 row in 74 of 74 readings; service 4096 (TFTP, port 16409) 1 row in 74 of 74; neither twice, neither missing. K4 began 9.3 s after the up, so which stood at the moment of the up, and whether one came late, is not read.
+node 0's services, per reading: 40 rows, 40 distinct by (service, version, instance), 40 distinct by (service, instance), in 74 of 74 readings: none stands twice; the rows of the first and the last reading are equal (diff 0 lines by service, version, instance, port).
