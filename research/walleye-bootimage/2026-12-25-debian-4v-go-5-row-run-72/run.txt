@@ -1,0 +1,215 @@
+# run 72, GO 5's row of short starts of debian-4v (an INSTRUMENT, never counted): counted lines of the phone's answers (raw: lab disk, ~/lab-material/walleye/debian-4v-go-5-row-run-72-2026-12-25/start-1 to start-3)
+# the row, as its units walleye-run-72 and walleye-run-72b wrote it (row.txt)
+row begun 2026-12-25T19:02:17+01:00
+start 1: run.sh rc 0, the tool's rc 2, judge 1 (JUDGED: not known (dying start); the row stops here), 2026-12-25T19:02:33+01:00 to 2026-12-25T19:11:22+01:00
+row stopped at start 1 (judge 1) 2026-12-25T19:11:22+01:00
+start 1 judged again after the judge's K3 clause was read and repaired (the last dmesg's K3 ended by the way back, rc 124; the complete K3 before it is used): judge 10 (JUDGED: DYING, rmtfs's lines read) 2026-12-25T19:11:56+01:00
+row begun (after 1 starts: living 0, dying 1) 2026-12-25T19:12:02+01:00
+start 2: run.sh rc 0, the tool's rc 2, judge 10 (JUDGED: DYING, rmtfs's lines read), 2026-12-25T19:12:17+01:00 to 2026-12-25T19:20:43+01:00
+start 3: run.sh rc 0, the tool's rc 2, judge 1 (JUDGED: not known (other start); the row stops here), 2026-12-25T19:20:57+01:00 to 2026-12-25T19:29:27+01:00
+row stopped at start 3 (judge 1) 2026-12-25T19:29:27+01:00
+run ended by the keeper after 3 starts (the coordinator's line: go 6 follows on run 72's record) 2026-12-25T19:32:52+01:00
+lease taken 2026-12-25T18:59 (surya's read free before and after), held across the row, given back 19:33; surya's step-aside file laid 19:02, removed 19:33
+# the first judge of start 1 (judge-as-start-1-ran.sh) stopped the row on a clause of the keeper's own, not the go's: 'no K3 with the last dmesg'. Read before the repair: K3 28 ended rc 124 as the way back began (readings-times below); the judge now takes the last COMPLETE K3 (judge.sh.txt).
+# start 1
+start 2026-12-25T19:02:33+01:00 end 2026-12-25T19:10:12+01:00 rc 2; after-readings ended 2026-12-25T19:11:22+01:00
+# the judge's lines (judge.txt)
+the tool's rc: 2
+dmesg-28: 45926 bytes; 'is now up' 2, the first at 87.752250; crash detected|fatal error|DOG_HB 4, the first at 103.770296; 'failed to announce new service' 1; the last complete K3 (k3-27) at uptime 386.69
+k5-27 at uptime 387.35: rmtfs's journal 433 lines; [RMTFS] lines 430; packet lines 209; from node 0 26, of them data (not the control port) 26, the first at 87.753744, the last at 105.563029; open 12, alloc 2, iovec 12; ---K5-whole-journal lines 3230; Suppressed hits in it 0, in all K5 files 0; complete K5 files 28
+the first data packet from node 0 is 0.001 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K4: readings begun 88, complete 69, first at 96.21, last complete at 134.54
+K4 ended by the host: yes
+verdict lines: 
+JUDGED: DYING, rmtfs's lines read
+# the kernel's lines of the modem in the last whole dmesg (dmesg-28)
+[   87.735427] failed to announce new service
+[   87.752250] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  103.770296] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x789b9c40, triage wit
+[  103.770788] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  105.413914] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  125.453251] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x19db9a00, triage wit
+[  125.453844] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+'failed while handling packet' 1 times, 87.755141 failed while handling packet from 0:-2, 87.755141 failed while handling packet from 0:-2; 'failed to send del client cmd' 0 times
+# the tool's verdict lines in its log, counted
+     65 UNHEALTHY: 5 failing of 46 - kernel/no-processor-crashes (2 4080000.remoteproc,)
+# rmtfs's lines in the last complete K5 (k5-27): by kind
+      2 alloc
+      1 bye
+     48 del_client node 0
+    134 del_client node 1
+     12 iovec
+     12 open
+     26 packet from node 0 data
+    183 packet from node 1 control port
+     12 read
+# K4, node 0's rows per reading (k4-count.awk): count x readings
+12 x14; 0 x2; 2 x1; 12 x52; 
+# the host's clock of the readings, the last lines (readings-times.txt)
+K3 28 rc 124 2026-12-25T19:09:44+01:00
+K4 ended by the host 2026-12-25T19:09:46+01:00
+K4 ssh 2 rc 255 2026-12-25T19:09:46+01:00
+K5 28 rc 255 bytes 0 2026-12-25T19:09:52+01:00
+K1 dmesg 29 try 1 rc 255 bytes 0 2026-12-25T19:10:08+01:00
+K1 loop ended at 29 2026-12-25T19:10:12+01:00
+# start 2
+start 2026-12-25T19:12:17+01:00 end 2026-12-25T19:19:34+01:00 rc 2; after-readings ended 2026-12-25T19:20:43+01:00
+# the judge's lines (judge.txt)
+the tool's rc: 2
+dmesg-27: 46027 bytes; 'is now up' 2, the first at 87.154785; crash detected|fatal error|DOG_HB 4, the first at 103.173711; 'failed to announce new service' 2; the last complete K3 (k3-27) at uptime 388.16
+k5-27 at uptime 388.90: rmtfs's journal 425 lines; [RMTFS] lines 422; packet lines 205; from node 0 26, of them data (not the control port) 26, the first at 87.155986, the last at 105.008776; open 12, alloc 2, iovec 12; ---K5-whole-journal lines 3240; Suppressed hits in it 0, in all K5 files 0; complete K5 files 28
+the first data packet from node 0 is 0.001 s after the first up
+data packets from node 0 stamped before the first up: 0 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K4: readings begun 87, complete 67, first at 94.22, last complete at 131.41
+K4 ended by the host: yes
+verdict lines: 
+JUDGED: DYING, rmtfs's lines read
+# the kernel's lines of the modem in the last whole dmesg (dmesg-27)
+[   87.135509] failed to announce new service
+[   87.154785] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  103.173711] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x7b2b9ac0, triage wit
+[  103.174248] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  104.835163] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  104.835714] failed to announce new service
+[  120.866506] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x413b9d20, triage wit
+[  120.870020] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+'failed while handling packet' 2 times, 87.157593 failed while handling packet from 0:-2, 104.836164 failed while handling packet from 0:-2; 'failed to send del client cmd' 0 times
+# the tool's verdict lines in its log, counted
+     65 UNHEALTHY: 5 failing of 46 - kernel/no-processor-crashes (2 4080000.remoteproc,)
+# rmtfs's lines in the last complete K5 (k5-27): by kind
+      2 alloc
+      1 bye
+     48 del_client node 0
+    130 del_client node 1
+     12 iovec
+     12 open
+     26 packet from node 0 data
+    179 packet from node 1 control port
+     12 read
+# K4, node 0's rows per reading (k4-count.awk): count x readings
+12 x16; 0 x3; 2 x1; 12 x47; 
+# the host's clock of the readings, the last lines (readings-times.txt)
+K3 27 rc 0 2026-12-25T19:18:59+01:00
+K5 27 rc 0 bytes 27754 2026-12-25T19:19:01+01:00
+K1 dmesg 28 try 1 rc 255 bytes 0 2026-12-25T19:19:17+01:00
+K1 loop ended at 28 2026-12-25T19:19:21+01:00
+K4 ended by the host 2026-12-25T19:19:28+01:00
+K4 ssh 2 rc 255 2026-12-25T19:19:28+01:00
+# start 3
+start 2026-12-25T19:20:57+01:00 end 2026-12-25T19:28:16+01:00 rc 2; after-readings ended 2026-12-25T19:29:27+01:00
+# the judge's lines (judge.txt)
+the tool's rc: 2
+dmesg-26: 78029 bytes; 'is now up' 1, the first at 88.213296; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last complete K3 (k3-26) at uptime 389.30
+k5-26 at uptime 390.11: rmtfs's journal 1201 lines; [RMTFS] lines 1198; packet lines 594; from node 0 17, of them data (not the control port) 17, the first at 88.192449, the last at 89.754920; open 6, alloc 1, iovec 10; ---K5-whole-journal lines 5577; Suppressed hits in it 0, in all K5 files 0; complete K5 files 27
+the first data packet from node 0 is -0.021 s after the first up
+data packets from node 0 stamped before the first up: 6 (those within 0.5 s before it are counted too); more than 2.0 s after a death and before the next up: 0
+K4: readings begun 536, complete 535, first at 95.35, last complete at 397.58
+K4 ended by the host: yes
+verdict lines: 
+NOT: neither living (rc 0, one up, no crash line) nor dying (a crash line): up 1, crash 0, rc 2
+JUDGED: not known (other start); the row stops here
+# the kernel's lines of the modem in the last whole dmesg (dmesg-26)
+[   88.213296] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+'failed while handling packet' 351 times, 189.429995 failed while handling packet from 1:16423, 388.009606 failed while handling packet from 1:16423; 'failed to send del client cmd' 352 times
+# the tool's verdict lines in its log, counted
+    147 UNHEALTHY: 1 failing of 47 - modem-data/modem-registered (modem state: failed)
+# rmtfs's lines in the last complete K5 (k5-26): by kind
+      1 alloc
+     31 del_client node 0
+    546 del_client node 1
+     10 iovec
+      6 open
+     17 packet from node 0 data
+    577 packet from node 1 control port
+      6 read
+      4 write
+# K4, node 0's rows per reading (k4-count.awk): count x readings
+40 x535; 
+# the host's clock of the readings, the last lines (readings-times.txt)
+K3 26 rc 0 2026-12-25T19:27:41+01:00
+K5 26 rc 0 bytes 77340 2026-12-25T19:27:43+01:00
+K1 dmesg 27 try 1 rc 255 bytes 0 2026-12-25T19:27:59+01:00
+K1 loop ended at 27 2026-12-25T19:28:03+01:00
+K4 ended by the host 2026-12-25T19:28:10+01:00
+K4 ssh 2 rc 255 2026-12-25T19:28:10+01:00
+# THE COMPARISON, packet by packet: rmtfs's lines other than node 1's packets and del_client, time as seconds after the modem's up
+# start 1, first life (up 87.752250, death 103.770296): tq-1-life-1
++0.001    packet; from: 0:8
++0.011    open /boot/modem_fs1 => 0 (0:0)
++0.011    packet; from: 0:10
++0.021    open /boot/modem_fs2 => 1 (0:0)
++0.021    packet; from: 0:11
++0.029    open /boot/modem_fsg => 2 (0:0)
++0.029    packet; from: 0:12
++0.034    open /boot/modem_fsc => 3 (0:0)
++0.034    packet; from: 0:13
++0.040    open /boot/modem_fsg_oem_1 => 4 (0:0)
++0.041    packet; from: 0:14
++0.047    open /boot/modem_fsg_oem_2 => 5 (0:0)
++0.048    packet; from: 0:16
++0.048    alloc 0, 2097152 => 0x88f00000 (0:0)
++0.049    packet; from: 0:17
++0.049    iovec 0, not forced => (0:0)
++0.049    read 1:1 0x88f00200
++0.050    packet; from: 0:18
++0.050    iovec 1, not forced => (0:0)
++0.050    read 1:1 0x88f00200
++0.050    packet; from: 0:19
++0.083    iovec 0, not forced => (0:0)
++0.083    read 2:4094 0x88f00400
++0.186    packet; from: 0:20
++0.198    iovec 2, not forced => (0:0)
++0.198    read 0:1536 0x88f00000
++0.211    packet; from: 0:21
++0.212    iovec 2, not forced => (0:0)
++0.212    read 1536:128 0x88f00000
++0.214    packet; from: 0:22
++0.215    iovec 3, not forced => (0:0)
++0.215    read 0:128 0x88f00000
+# start 1, second life (up 105.413914): its lines without the times are equal to the first life's by cmp: yes
+# start 3 (up 88.213296, no death to 389 s; times from 88.19): tq-3; its first 32 lines without the times equal start 1's first life by diff, then 12 more:
++0.002    packet; from: 0:8
++0.007    open /boot/modem_fs1 => 0 (0:0)
++0.007    packet; from: 0:10
++0.012    open /boot/modem_fs2 => 1 (0:0)
++0.012    packet; from: 0:11
++0.015    open /boot/modem_fsg => 2 (0:0)
++0.015    packet; from: 0:12
++0.018    open /boot/modem_fsc => 3 (0:0)
++0.018    packet; from: 0:13
++0.021    open /boot/modem_fsg_oem_1 => 4 (0:0)
++0.021    packet; from: 0:14
++0.024    open /boot/modem_fsg_oem_2 => 5 (0:0)
++0.025    packet; from: 0:16
++0.025    alloc 0, 2097152 => 0x88f00000 (0:0)
++0.025    packet; from: 0:17
++0.025    iovec 0, not forced => (0:0)
++0.025    read 1:1 0x88f00200
++0.025    packet; from: 0:18
++0.025    iovec 1, not forced => (0:0)
++0.025    read 1:1 0x88f00200
++0.026    packet; from: 0:19
++0.036    iovec 0, not forced => (0:0)
++0.036    read 2:4094 0x88f00400
++0.139    packet; from: 0:20
++0.152    iovec 2, not forced => (0:0)
++0.152    read 0:1536 0x88f00000
++0.165    packet; from: 0:21
++0.165    iovec 2, not forced => (0:0)
++0.165    read 1536:128 0x88f00000
++0.166    packet; from: 0:22
++0.168    iovec 3, not forced => (0:0)
++0.168    read 0:128 0x88f00000
++0.456    packet; from: 0:48
++0.479    iovec 1, not forced => (0:0)
++0.479    write 0:4096 0x88f00000
++1.379    packet; from: 0:91
++1.403    iovec 0, not forced => (0:0)
++1.403    write 0:4096 0x88f00000
++1.488    packet; from: 0:92
++1.511    iovec 1, not forced => (0:0)
++1.511    write 0:4096 0x88f00000
++1.565    packet; from: 0:93
++1.565    iovec 3, not forced => (0:0)
++1.565    write 0:128 0x88f00000

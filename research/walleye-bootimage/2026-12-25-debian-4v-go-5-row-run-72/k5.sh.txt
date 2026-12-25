@@ -1,0 +1,7 @@
+# run 72, GO 5, K5: read-only, with each K1. rmtfs's WHOLE journal, then the whole journal's "Suppressed" lines and its line count. Nothing is written on the phone.
+PATH=/sbin:/usr/sbin:$PATH
+echo "---K5 uptime $(cat /proc/uptime)"
+journalctl -b --no-pager -o short-monotonic -u rmtfs.service; echo "---K5-rmtfs-end rc $? uptime $(cat /proc/uptime)"
+journalctl -b --no-pager -o short-monotonic | grep Suppressed; echo "---K5-suppressed-end grep rc $?"
+echo "---K5-whole-journal lines $(journalctl -b --no-pager -o short-monotonic | wc -l)"
+echo "---K5-end uptime $(cat /proc/uptime)"

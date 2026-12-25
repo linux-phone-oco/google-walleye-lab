@@ -1,0 +1,18 @@
+#!/bin/sh
+# run 72, GO 5 of walleye-proven-8-two-starts: a row of up to 10 short starts of debian-4v (an instrument). STOP RULE: the row ends when there is
+# ONE living AND ONE dying start, each with rmtfs's lines read; it stops at a start that is R4, whose reading cannot be made, or that leaves the phone
+# not as before; and before a start when the keeper has laid $SD/row.stop. $1 = the lab worktree, $2 = this folder.
+WT=$1; SD=$2; n=${3:-0}; liv=${4:-0}; dy=${5:-0}   # $3 $4 $5: starts already made, living, dying (the row taken up again)
+echo "row begun (after $n starts: living $liv, dying $dy) $(date -Is)" >> "$SD/row.txt"
+while [ $n -lt 10 ]; do
+  if [ -e "$SD/row.stop" ]; then echo "row stopped by the keeper's stop file after $n starts (living $liv, dying $dy) $(date -Is)" >> "$SD/row.txt"; exit 0; fi
+  n=$((n+1)); M="$SD/start-$n"; mkdir "$M" || exit 3
+  ( cd "$WT" && lpoco lab keeper renew walleye-keeper ) > "$M/lease-renew.txt" 2>&1; echo "renew rc $?" >> "$M/lease-renew.txt"
+  sh "$SD/run.sh" "$WT" "$M" "$n" "$SD" > "$M/run.out" 2> "$M/run.err"; rc=$?
+  sh "$SD/judge.sh" "$M" "$SD/start-1" > "$M/judge.txt" 2>&1; j=$?
+  echo "start $n: run.sh rc $rc, the tool's rc $(cat "$M/rc.txt" 2>/dev/null || echo none), judge $j ($(tail -n 1 "$M/judge.txt")), $(cat "$M/start.txt" 2>/dev/null) to $(cat "$M/after-end.txt" 2>/dev/null || date -Is)" >> "$SD/row.txt"
+  if [ $rc != 0 ]; then echo "row stopped at start $n: run.sh rc $rc $(date -Is)" >> "$SD/row.txt"; exit 0; fi
+  case $j in 0) liv=$((liv+1));; 10) dy=$((dy+1));; *) echo "row stopped at start $n (judge $j) $(date -Is)" >> "$SD/row.txt"; exit 0;; esac
+  if [ $liv -ge 1 ] && [ $dy -ge 1 ]; then echo "row ended by its stop rule after $n starts: living $liv, dying $dy $(date -Is)" >> "$SD/row.txt"; exit 0; fi
+done
+echo "row ended after $n starts without both kinds: living $liv, dying $dy $(date -Is)" >> "$SD/row.txt"
