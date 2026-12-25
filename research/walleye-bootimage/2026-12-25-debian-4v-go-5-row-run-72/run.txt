@@ -133,6 +133,8 @@ K1 dmesg 27 try 1 rc 255 bytes 0 2026-12-25T19:27:59+01:00
 K1 loop ended at 27 2026-12-25T19:28:03+01:00
 K4 ended by the host 2026-12-25T19:28:10+01:00
 K4 ssh 2 rc 255 2026-12-25T19:28:10+01:00
+# OUTCOME, called by the walleye coordinator after the row: R3 by the lines; start 3 stands as the living start. Not counted.
+# start 3, port 16423 on node 1: no row in any K4 reading; rmtfs's 'del_client 1:16423' 495 times, 112.309614 to 390.252885, mean gap 0.563 s; K4 readings from 112.3 s: 505, mean gap 0.565 s; the kernel's 'failed while handling packet from 1:16423' 351 times, mean gap 0.567 s: by the rhythm K4's own qrtr-lookup socket (told from the times)
 # THE COMPARISON, packet by packet: rmtfs's lines other than node 1's packets and del_client, time as seconds after the modem's up
 # start 1, first life (up 87.752250, death 103.770296): tq-1-life-1
 +0.001    packet; from: 0:8
