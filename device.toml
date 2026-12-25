@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.65.14/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.66.0/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema, CI reads the file with that release.
 # This phone's manifest - the only file a new phone's lab needs to say. Every tool reads it:
 # lpoco lab (linux-phone-oco/lab-tools) finds it like cargo finds Cargo.toml, or by --device.
@@ -153,6 +153,7 @@ run = "26"
 
 [[composition.part]]
 name = "lab/usb-access"
+run = "62"
 
 [[composition.part]]
 name = "health/suite"
@@ -178,23 +179,27 @@ run = "35"
 name = "debian"
 run = "59"
 
+# The modem, the one part with no run: modem-debian with what it needs (modem, qcom/modem-userland).
+[[composition.part]]
+name = "modem-debian"
+
 # The Debian root's packages that are files of the lab, held by sha256 (lab-tools osfact/README.md, "A package that is only a file of the lab").
 # tools/walleye-debian-root puts them under `dir` (a folder of this lab through its images link) from where [procedures.walleye-debian-root] says.
 [package_files]
 dir = "build/images/debian-root/packages"
 
 [package_files.debian.linux-google-walleye]
-file = "linux-google-walleye_7.3.0+proven4_arm64.deb"
-sha256 = "10e4d0c3173ab9a9e1ce3e479fd1ba56f618a418136d3de0f2958843d46ce70f"
+file = "linux-google-walleye_7.3.0+proven5_arm64.deb"
+sha256 = "0aa62287fbe3b2a141ddc10592ce47e20220005be9316bfe9e005b16810d17fa"
 
 [package_files.debian.lpoco-health]
-file = "lpoco-health_0.65.6_arm64.deb"
-sha256 = "7a6535e4864871974df3a2be62c054f1f5261db82963573164aef086ed7a8b20"
+file = "lpoco-health_0.66.0_arm64.deb"
+sha256 = "44ebdb3334338d101f68934f48de89a95a3bcfb072d800cd9b1de1223f0c2732"
 may_be_passed_on = true
 
 [package_files.debian.lpoco-console-scale]
-file = "lpoco-console-scale_0.65.6_arm64.deb"
-sha256 = "bbafb00d26a088c77fcff3b2299a2575d664e3d911f218acab35af44d021df67"
+file = "lpoco-console-scale_0.66.0_arm64.deb"
+sha256 = "081c4e199a4bd26dc3ab046a5f9403eca99656726807a0f29339bcf5352f0305"
 may_be_passed_on = true
 
 [package_files.debian.neard]
@@ -209,6 +214,23 @@ sha256 = "325179125aded39bed3732cfd02b6949db1058354ba8ab6762fdd320788f08eb"
 [package_files.debian.libnl-genl-3-200]
 file = "libnl-genl-3-200_3.12.0-2+b1_arm64.deb"
 sha256 = "c6cdfd92029b1964482adcb37f542f18d15a3bcc5072185a1ce5c28e46849749"
+
+# The modem's (research walleye-modem-debian-plan): three built from this repository (build/walleye-lab-debs.nix) and forky's tqftpserv 1.3, which trixie has not.
+[package_files.debian.rmtfs]
+file = "rmtfs_1.3-1+walleye1_arm64.deb"
+sha256 = "9f0f93c2fce67fc20b0e092ea1413e85c2ef0759f82ddaac5663092bb3afc3c6"
+
+[package_files.debian.diag-router]
+file = "diag-router_0+git20241125.29277ef-1_arm64.deb"
+sha256 = "3d3d0904ee6d59a80cdfae4233b76b6ab888d63a5fe44e2ffe189b0606f28c4a"
+
+[package_files.debian.walleye-modem]
+file = "walleye-modem_1_arm64.deb"
+sha256 = "7bb38e5e09d865b08b77380c8bd88eb2e3cda2f86d1f050a06d2d0dbb6beac12"
+
+[package_files.debian.tqftpserv]
+file = "tqftpserv_1.3-1_arm64.deb"
+sha256 = "bfadcc4656a986c53df4e8b8e7ef60566380453e7a5c3a500e257c55a21a7f70"
 
 [layer.boot]
 method = "android-bootimg"         # an Android boot.img rewritten per kernel, the addresses from [boot] below; AVB footer, algorithm NONE
@@ -405,6 +427,13 @@ hard_limit = 4500
 # The Debian image's lease (tools/walleye-debian-root): the released petter's line in [[boot.start]] reads this file, its hard limit is this one, and
 # it enters the pushed root at [install.root] path. 4500 s as proven-5's, for the flow's hour (runs 59-61).
 [install.lease.proven-6]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 4500
+
+# debian-3, proven-7 and the modem: the lease of proven-7, whose petter line it has.
+[install.lease.debian-3]
 path = "/run/walleye/lease"
 reach = 90
 period = 30
@@ -685,6 +714,15 @@ root_sha256 = "5fabf00ab523933d87cef7de212d9c6da597c1a82e1b63e89e7764ec7cd4753b"
 kernel_tag = "int/walleye/proven/v7.3/4"
 unproven_part = "lab/usb-access"
 
+
+# debian-3 (research walleye-modem-debian-plan): proven-7 and the modem on Debian, proven/8 once a run proves it. tools/walleye-debian-root packs it
+# (`nice -n 40 ionice -c3 cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml`, from the lab's folder).
+[images.debian-3]
+path = "debian-root/root/7ef6955abd72/boot.img"
+sha256 = "33088b03c2d80a81ea06f4c78e6021556c218eee911824fc29103128258839d6"
+root_sha256 = "1a04c549b106c327b6f52972f3829b988d6f7c00aa5b4bcebfef3b670c07ac5d"
+kernel_tag = "int/walleye/proven/v7.3/5"
+unproven_part = "modem-debian"
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:
@@ -1033,15 +1071,17 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # here reaches the phone. The kernel, dtb and the display's part of the ramdisk are proven-5's (~/Projects/walleye-build/proven-5/parts).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "proven-7"                  # proven-6 and the one change of [images.proven-7]; proven-6 itself was packed from the declaration of c574e100 and before
-parts_dir = "~/Projects/walleye-build/proven-5/parts"
-kernel_sha256 = "90c133237813629498323743de487f1221c60e101908545ab238c76211d2f868"
-dtb_sha256 = "1755e49b413e4adc0a43dd2bce305e36c17c85edb45805ac6cfe4fe8a456bb0b"
-kernel_release = "7.3.0-proven-4"
-proven_ramdisk_sha256 = "25dbab3c15441b58b5c47e121b01ab631a71f382c94f39a33999790320a46094"
+image = "debian-3"                  # proven-7 and the modem (research walleye-modem-debian-plan); kernel and dtb of int/walleye/proven/v7.3/5
+parts_dir = "~/Projects/walleye-build/proven-6/boot/97c936e795e8/parts"
+kernel_sha256 = "30048a784e7a4c65dfa85d05ffbff1e88c5e2cee5964aaac7e49f8b850da9bcf"
+dtb_sha256 = "2b6e1f31eff5cb2ede513f58251ff812a2ddc3a15e6b6c443d2d5ed57138a9d8"
+kernel_release = "7.3.0-proven-5"
+kernel_modules = "~/Projects/walleye-build/proven-6/kernel/30048a784e7a/modules"
+lab_debs = "build/walleye-lab-debs.nix"   # rmtfs, diag-router and walleye-modem: the package files with no url_
+proven_ramdisk_sha256 = "7aadbef7d1e07091dd2cbcbc44ed28921e661f1998fdac9cc2e743c69df1e4df"
 net = 43
 source_date_epoch = 1797552000   # 2026-12-18, the Debian snapshot's day: the layer's packages give the same bytes whenever they are packed
-package_version = "7.3.0+proven4"
+package_version = "7.3.0+proven5"
 petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.2.0/lpoco-lease-petter-aarch64-unknown-linux-gnu"
 petter_sha256 = "32e863e9abafb535d48037f9867eb3fbf31339a9386001c6d582b203b07fef64"
 # The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init
@@ -1061,11 +1101,12 @@ layer_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoc
 layer_sha256 = "910b0f9ffe6e14b704f54fb536f5a0f366c2e1c5c31dc960070aff6f95ecb9cf"
 
 # url_NAME: where the file of [package_files.debian.NAME] comes from, the kernel's aside (packed here); a procedure's values are flat
-url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.65.6/lpoco-health_0.65.6_arm64.deb"
-url_lpoco-console-scale = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.65.6/lpoco-console-scale_0.65.6_arm64.deb"
+url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.0/lpoco-health_0.66.0_arm64.deb"
+url_lpoco-console-scale = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.0/lpoco-console-scale_0.66.0_arm64.deb"
 url_neard = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/n/neard/neard_0.20-3_arm64.deb"
 url_libnl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-3-200_3.12.0-2+b1_arm64.deb"
 url_libnl-genl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-genl-3-200_3.12.0-2+b1_arm64.deb"
+url_tqftpserv = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/t/tqftpserv/tqftpserv_1.3-1_arm64.deb"
 
 # The transport run (procedures/transport-on-the-pixel-2.rs; item walleye-transport-procedure, for the run walleye-transport-real-phone-run; decision 2026-11-26-walleye-android-connection-user-root):
 # on Android, the library's read_slot (it runs adb root itself, lab-tools 0.53.5) over [connections.android], adb's own serial against [fastboot] serial, `adb reboot bootloader` honoured, fastboot's current-slot equal to adb's slot, `fastboot reboot` back to Android on that slot.

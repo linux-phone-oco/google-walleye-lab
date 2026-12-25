@@ -1,0 +1,12 @@
+kernel int/walleye/proven/v7.3/5
+part console/readable 29
+part core 26
+part debian 59
+part health/awake 29
+part health/suite 26
+part lab/health 26
+part lab/usb-access 62
+part qcom/modem-userland unproven
+part modem unproven
+part modem-debian unproven
+part ufs 35

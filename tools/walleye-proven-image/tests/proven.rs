@@ -171,7 +171,7 @@ fn a_part_without_topics_a_topic_off_the_list_and_topics_without_a_part_are_refu
         .contains("names topics but [images.proven-4] declares no unproven_part"));
     // an image with no row and no part brings nothing up: it fits a list with nothing trying but a later image's
     let mut only_later = told();
-    only_later.retain(|name, _| name == "proven-8");
+    only_later.retain(|name, _| name == "debian-3");
     let i = image(&no_part, &only_later, "proven-4").unwrap();
     assert!(part_topics_fit(&i, &list).is_ok());
     assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-ufs"))
@@ -273,7 +273,7 @@ fn the_packed_root_composes_the_proven_parts_and_ufs_alone_unproven() {
     let i = image(&manifest, &told(), "proven-4").unwrap();
     let parts = proven_parts(&manifest);
     assert_eq!(parts.len(), 6);
-    let said = composition_is(&lab(&format!("{P4}/composition.txt")), &i, &parts).unwrap();
+    let said = composition_is(&lab(&format!("{P4}/composition.txt")), "", &i, &parts).unwrap();
     assert!(said.contains("ufs the one unproven"), "{said}");
 }
 
@@ -283,6 +283,7 @@ fn proven_3s_root_is_refused_as_proven_4s_naming_what_differs() {
     let i = image(&manifest, &told(), "proven-4").unwrap();
     let e = composition_is(
         &lab("research/walleye-bootimage/2026-12-03-proven-3/composition.txt"),
+        "",
         &i,
         &proven_parts(&manifest),
     )
@@ -301,7 +302,7 @@ fn a_second_unproven_part_is_refused() {
         "{}part nfc unproven\n",
         lab(&format!("{P4}/composition.txt"))
     );
-    assert!(composition_is(&two, &i, &proven_parts(&manifest))
+    assert!(composition_is(&two, "", &i, &proven_parts(&manifest))
         .unwrap_err()
         .contains("part nfc unproven"));
 }
@@ -602,13 +603,22 @@ fn a_root_packed_before_the_check_changed_is_held_to_its_copy_and_the_part_carri
     );
 }
 
-/// proven-6's root is packed from parts/modem.toml: its check is walleye's own, byte for byte, and its rmtfs
-/// is told never to write the phone (the modem's storage partitions are Android's too).
+/// The modem part's check is walleye's own, byte for byte; on OpenRC rmtfs is told never to write the phone (the
+/// modem's storage partitions are Android's too), by a part of its own: a systemd root refuses such a file.
 #[test]
 fn the_modem_part_carries_the_labs_check_and_lets_rmtfs_write_nothing() {
     let part = table(&lab("parts/modem.toml"));
+    let openrc = table(&lab("parts/modem-openrc.toml"));
+    assert_eq!(
+        openrc["needs"].as_array().unwrap()[0].as_str(),
+        Some("modem")
+    );
     let file = |path: &str| {
-        let files = part["file"].as_array().unwrap();
+        let files = if path.starts_with("etc/conf.d/") {
+            openrc["file"].as_array().unwrap()
+        } else {
+            part["file"].as_array().unwrap()
+        };
         let found = files.iter().find(|f| f["path"].as_str() == Some(path));
         let content = found.unwrap_or_else(|| panic!("no {path}"))["content"]
             .as_str()
@@ -718,7 +728,7 @@ fn only_the_newest_image_is_held_to_the_layers_tag() {
     );
 }
 
-/// The modem topics stand in [lists.proven] as trying for proven-8, whose row names them: they are not strays of
+/// The modem topics stand in [lists.proven] as trying for debian-3, whose row names them: they are not strays of
 /// an earlier image, whose tag does not hold them.
 #[test]
 fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_own() {
@@ -733,14 +743,13 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
         );
         part_topics_fit(&i, &list).unwrap();
     }
-    let modem = image(&declaring("proven-8", 5, 5), &told(), "proven-8").unwrap();
-    assert_eq!(modem.unproven_part.as_deref(), Some("modem"));
+    let modem = image(&manifest, &told(), "debian-3").unwrap();
     assert!(modem.later_topics.is_empty());
     let said = part_topics_fit(&modem, &list).unwrap();
     assert!(said.contains("topic/htc-radio-smem (trying)"), "{said}");
     // with no later row that names them, the same two are strays
     let mut untold = told();
-    untold.remove("proven-8");
+    untold.remove("debian-3");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -825,9 +834,9 @@ fn a_debian_root_composes_the_debian_parts_while_the_tool_packs_it_and_its_kept_
     let now = while_packing_proven_6();
     let i = image(&now, &told(), "proven-6").unwrap();
     assert_eq!(i.composition_as_packed.as_deref(), Some(P6));
-    let said = composes(&now, &lab(P6), &i, None).unwrap();
+    let said = composes(&now, &lab(P6), "", &i, None).unwrap();
     assert!(said.contains("debian the one unproven"), "{said}");
-    let said = composes(&moved_on(), &lab(P6), &i, Some(&lab(P6))).unwrap();
+    let said = composes(&moved_on(), &lab(P6), "", &i, Some(&lab(P6))).unwrap();
     assert!(said.contains("as it was packed"), "{said}");
 }
 
@@ -857,9 +866,79 @@ fn a_debian_root_that_stands_built_is_refused_when_it_differs_from_its_kept_file
         ),
     ] {
         assert_ne!(root, real, "{case}");
-        assert!(composes(&then, &root, &i, Some(&real)).is_err(), "{case}");
+        assert!(
+            composes(&then, &root, "", &i, Some(&real)).is_err(),
+            "{case}"
+        );
     }
     // and with no kept file there is nothing to hold it to
-    let e = composes(&then, &real, &i, None).unwrap_err();
+    let e = composes(&then, &real, "", &i, None).unwrap_err();
     assert!(e.contains("composition_as_packed"), "{e}");
+}
+
+/// debian-3 (research walleye-modem-debian-plan): its root as packed, the modem with what only it needs.
+const D3: &str = "research/walleye-bootimage/2026-12-25-debian-3";
+
+/// A Debian image with a kernel of its own is read by the number it takes once proven, and by the built folder
+/// its row names for that kernel.
+#[test]
+fn debian_3_is_declared_with_a_kernel_of_its_own_and_counts_as_proven_8() {
+    let manifest = table(&lab("device.toml"));
+    let i = image(&manifest, &told(), "debian-3").unwrap();
+    assert_eq!((i.tag_number, i.keeps_kernel_of.as_ref()), (5, None));
+    assert_eq!(i.unproven_part.as_deref(), Some("modem-debian"));
+    let mut untold = told();
+    untold["debian-3"]
+        .as_table_mut()
+        .unwrap()
+        .remove("kernel_built");
+    let e = image(&manifest, &untold, "debian-3").unwrap_err();
+    assert!(e.contains("kernel_built"), "{e}");
+}
+
+/// The keys of a kernel of its own are a Debian image's alone, and never beside a kept kernel.
+#[test]
+fn a_kernel_of_its_own_is_refused_outside_a_debian_image_and_beside_a_kept_one() {
+    let manifest = table(&lab("device.toml"));
+    for (name, key, value) in [
+        ("proven-5", "kernel_built", Value::from("proven-4")),
+        ("proven-5", "counts_as", Value::from(5)),
+        ("proven-7", "kernel_built", Value::from("proven-4")),
+    ] {
+        let mut rows = told();
+        rows[name].as_table_mut().unwrap().insert(key.into(), value);
+        let e = image(&manifest, &rows, name).unwrap_err();
+        assert!(e.contains(key), "{name} {key}: {e}");
+    }
+}
+
+#[test]
+fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
+    let manifest = table(&lab("device.toml"));
+    let i = image(&manifest, &told(), "debian-3").unwrap();
+    let root = lab(&format!("{D3}/composition.txt"));
+    let needs = lab(&format!("{D3}/composition-needs.txt"));
+    let said = composes(&manifest, &root, &needs, &i, None).unwrap();
+    assert!(
+        said.contains("modem-debian (with qcom/modem-userland, modem) the one unproven"),
+        "{said}"
+    );
+    for (case, root, needs) in [
+        (
+            "a second change",
+            format!("{root}part nfc unproven\n"),
+            format!("{needs}nfc\n"),
+        ),
+        ("what each part needs not said", root.clone(), String::new()),
+        (
+            "a proven part without its run",
+            root.replace("part core 26", "part core unproven"),
+            needs.clone(),
+        ),
+    ] {
+        assert!(
+            composes(&manifest, &root, &needs, &i, None).is_err(),
+            "{case}"
+        );
+    }
 }

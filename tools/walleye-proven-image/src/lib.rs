@@ -19,6 +19,8 @@
 //! first-run plan that write nothing to the card (the author's stage go, item
 //! walleye-ufs-on-the-base-stage-go: step 1 reads, never writes).
 
+use osfact::brought_up;
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
@@ -54,6 +56,8 @@ pub struct Image {
     pub check_as_packed: Option<String>,
     /// A Debian image's composition file as its root was packed, a file of the lab its row names ([`AS_PACKED`]).
     pub composition_as_packed: Option<String>,
+    /// A Debian image's built folder for a kernel of its own, as its row names it ([`KERNEL_BUILT`]).
+    pub kernel_built: Option<String>,
 }
 
 fn text_of<'a>(t: &'a Table, key: &str) -> Option<&'a str> {
@@ -83,8 +87,24 @@ const DEBIAN_PACK: &str = "debian_pack";
 /// held to once the Debian tool packs another image.
 const AS_PACKED: &str = "composition_as_packed";
 
-/// The folder a row names with [`DEBIAN_PACK`]: a plain path below, no `..` and not absolute.
-fn debian_folder(value: &Value, name: &str) -> Result<String, String> {
+/// The key of a row of [`TOLD`] for an image whose name is not a proven one (a Debian image no run has proved): the
+/// proven number it takes once one does, by which its tag and its topics are read.
+const COUNTS_AS: &str = "counts_as";
+
+/// The key of a Debian image's row for a kernel of its own: the built folder, below the folder the built folders
+/// stand in, whose `parts/` hold its kernel and dtb.
+const KERNEL_BUILT: &str = "kernel_built";
+
+/// The number of an image: its proven name's, else its row's [`COUNTS_AS`].
+fn number_of(told: &Table, name: &str) -> Option<u32> {
+    proven_number(name).or_else(|| {
+        let said = told.get(name)?.get(COUNTS_AS)?.as_integer()?;
+        u32::try_from(said).ok()
+    })
+}
+
+/// The folder a row names with `key`: a plain path below, no `..` and not absolute.
+fn plain_folder(value: &Value, name: &str, key: &str) -> Result<String, String> {
     value
         .as_str()
         .filter(|f| {
@@ -93,7 +113,7 @@ fn debian_folder(value: &Value, name: &str) -> Result<String, String> {
         })
         .map(str::to_string)
         .ok_or(format!(
-            "{name}'s row in {TOLD}: {DEBIAN_PACK} is not a plain folder below the built folders"
+            "{name}'s row in {TOLD}: {key} is not a plain folder below the built folders"
         ))
 }
 
@@ -132,7 +152,7 @@ impl Pack {
     fn of(root: Option<&str>, boot: &str, told: &Table, name: &str) -> Result<Pack, String> {
         if let Some(value) = told.get(name).and_then(|row| row.get(DEBIAN_PACK)) {
             return Ok(Pack::Debian {
-                folder: debian_folder(value, name)?,
+                folder: plain_folder(value, name, DEBIAN_PACK)?,
             });
         }
         let beside = match told.get(name).and_then(|row| row.get(PACKED_BESIDE)) {
@@ -322,7 +342,7 @@ fn layer_fits(manifest: &Table, layer: &str, number: u32, tag: &str) -> bool {
 fn topics_after(told: &Table, number: u32) -> Vec<String> {
     let later = told
         .iter()
-        .filter(|(name, _)| proven_number(name).is_some_and(|n| n > number));
+        .filter(|(name, _)| number_of(told, name).is_some_and(|n| n > number));
     let mut topics: Vec<String> = Vec::new();
     for topic in later.flat_map(|(name, _)| topics_of(told, name)) {
         if !topics.contains(&topic) {
@@ -368,7 +388,12 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         .ok_or(format!(
             "[images.{name}] kernel_tag {kernel_tag} is not {TAG_STEM}N"
         ))?;
-    let number = proven_number(name);
+    let number = number_of(told, name);
+    let kernel_built = told
+        .get(name)
+        .and_then(|row| row.get(KERNEL_BUILT))
+        .map(|folder| plain_folder(folder, name, KERNEL_BUILT))
+        .transpose()?;
     let keeps_kernel_of = match told_of(told, name, KEEPS) {
         Some(kept) => Some(kept_kernel(
             manifest,
@@ -386,7 +411,7 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
             ))
         }
     };
-    // an accepted image's name is a proven name: each way above asked for its number
+    // an accepted image has a number: each way above asked for it
     let number = number.ok_or(format!("{name} is not a proven image's name"))?;
     let layer = manifest
         .get("layer")
@@ -394,19 +419,32 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         .and_then(|k| k.get("tag"))
         .and_then(Value::as_str)
         .unwrap_or("");
-    if !layer_fits(manifest, layer, number, kernel_tag) {
+    let root_sha256 = declared_root(row, name)?;
+    let pack = Pack::of(root_sha256.as_deref(), sha256, told, name)?;
+    if matches!(pack, Pack::Debian { .. }) && keeps_kernel_of.is_none() && kernel_built.is_none() {
+        return Err(format!(
+            "{name}'s row in {TOLD} says {DEBIAN_PACK} and neither {KEEPS} nor {KERNEL_BUILT}: a Debian pack has no kernel parts of its own"
+        ));
+    }
+    let says = |key| told.get(name).is_some_and(|row| row.get(key).is_some());
+    if !matches!(pack, Pack::Debian { .. }) && (says(COUNTS_AS) || says(KERNEL_BUILT)) {
+        return Err(format!(
+            "{name}'s row in {TOLD} says {COUNTS_AS} or {KERNEL_BUILT}: they are a Debian image's ({DEBIAN_PACK})"
+        ));
+    }
+    if says(KEEPS) && says(KERNEL_BUILT) {
+        return Err(format!(
+            "{name}'s row in {TOLD} says {KEEPS} and {KERNEL_BUILT}: an image has one kernel"
+        ));
+    }
+    // a root packed for a Debian image's own kernel names that image's tag, not the layer's (osfact pack --image)
+    if kernel_built.is_none() && !layer_fits(manifest, layer, number, kernel_tag) {
         return Err(format!(
             "[layer.kernel] tag is {layer}, the image's is {kernel_tag}: the root's composition would name another kernel"
         ));
     }
-    let root_sha256 = declared_root(row, name)?;
-    let pack = Pack::of(root_sha256.as_deref(), sha256, told, name)?;
-    if matches!(pack, Pack::Debian { .. }) && keeps_kernel_of.is_none() {
-        return Err(format!(
-            "{name}'s row in {TOLD} says {DEBIAN_PACK} and no {KEEPS}: a Debian pack has no kernel parts of its own, its kernel is an earlier image's"
-        ));
-    }
     Ok(Image {
+        kernel_built,
         name: name.to_string(),
         kernel_tag: kernel_tag.to_string(),
         sha256: sha256.to_string(),
@@ -483,11 +521,12 @@ pub fn proven_parts(manifest: &Table) -> Vec<(String, String)> {
 pub fn composes(
     manifest: &Table,
     text: &str,
+    needs: &str,
     image: &Image,
     as_packed: Option<&str>,
 ) -> Result<String, String> {
     if !image.is_debian() {
-        return composition_is(text, image, &proven_parts(manifest));
+        return composition_is(text, needs, image, &proven_parts(manifest));
     }
     let packed_now = manifest
         .get("procedures")
@@ -498,7 +537,7 @@ pub fn composes(
     if packed_now == image.name {
         let mut proven = parts_with_runs(manifest, "debian");
         proven.retain(|(name, _)| Some(name) != image.unproven_part.as_ref());
-        return composition_is(text, image, &proven);
+        return composition_is(text, needs, image, &proven);
     }
     let kept = as_packed.ok_or(format!(
         "the tool packs {packed_now} now and {}'s row in {TOLD} names no {AS_PACKED}: nothing says what its root composed",
@@ -674,10 +713,13 @@ pub fn part_topics_fit(image: &Image, list: &[Entry]) -> Result<String, String> 
     ))
 }
 
-/// The root's composition file says the image's tag, every proven part with its run, and the unproven part
-/// alone as `unproven` - no other line.
+/// The root's composition file says the image's tag, every proven part with its run, and the one change the image
+/// brings up, each part of it `unproven` - no other line. The change is the unproven part with the parts only it
+/// needs, as osfact reads it of the composition and of `needs`, the root's composition-needs file (empty for a root
+/// packed before it: the part alone then).
 pub fn composition_is(
     text: &str,
+    needs: &str,
     image: &Image,
     proven: &[(String, String)],
 ) -> Result<String, String> {
@@ -685,8 +727,26 @@ pub fn composition_is(
         .iter()
         .map(|(name, run)| format!("part {name} {run}"))
         .collect();
+    let mut brought = String::new();
     if let Some(part) = &image.unproven_part {
-        want.push(format!("part {part} unproven"));
+        let mut up = brought_up::read(text, needs);
+        let base: BTreeSet<&str> = proven.iter().map(|(name, _)| name.as_str()).collect();
+        up.held_to(needs, &base);
+        let with = up
+            .changes
+            .into_iter()
+            .find(|c| &c.part == part)
+            .map(|c| c.with)
+            .unwrap_or_default();
+        want.extend(
+            std::iter::once(part)
+                .chain(&with)
+                .map(|p| format!("part {p} unproven")),
+        );
+        brought = match with.as_slice() {
+            [] => format!(", {part} the one unproven"),
+            with => format!(", {part} (with {}) the one unproven", with.join(", ")),
+        };
     }
     want.push(format!("kernel {}", image.kernel_tag));
     want.sort();
@@ -694,14 +754,9 @@ pub fn composition_is(
     have.sort();
     if have == want {
         Ok(format!(
-            "kernel {}, {} proven parts with their runs{}",
+            "kernel {}, {} proven parts with their runs{brought}",
             image.kernel_tag,
-            proven.len(),
-            image
-                .unproven_part
-                .as_ref()
-                .map(|p| format!(", {p} the one unproven"))
-                .unwrap_or_default()
+            proven.len()
         ))
     } else {
         let lacking: Vec<&String> = want.iter().filter(|l| !have.contains(l)).collect();

@@ -26,9 +26,17 @@ steps_plan = "research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml"
 steps_hard_limit = 4500   # the one value of the reviewed plan that differs for it, reviewed here: device.toml [install.lease.proven-5], the petter's limit of its /init
 steps_dry_run_of = "proven-4-lease"   # no dry run is kept for it: its plan differs from that image's only in the limit and the images, and the reviewed dry run takes both from the plan
 
-[proven-8]
-# the part, modem (parts/modem.toml, named to the pack with --with), is said as [images.proven-8] unproven_part once that image is declared
-topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # the part's kernel topics, trying in [lists.proven]: proven-8's kernel is the next tag, /5 (item walleye-proven-6-modem). proven/6 is the Debian root and proven/7 the cable-lease cure on it, both standing (walleye coordinator and the Top, 2026-12-24), and the modem comes on those; no [images.proven-8] yet, so no plan is named either
+[debian-3]
+# The modem on Debian (research walleye-modem-debian-plan), proven/8 once a run proves it: proven/7 and one change, modem-debian with what it needs.
+counts_as = 8
+debian_pack = "debian-root/root/7ef6955abd72"
+kernel_built = "proven-6/boot/97c936e795e8"   # kernel and dtb of int/walleye/proven/v7.3/5, built as [procedures.walleye-debian-root] parts_dir
+topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # the modem's kernel topics, trying in [lists.proven] until a run proves them
+plan = "research/walleye-bootimage/2026-12-25-debian-3/install.toml"   # one start from memory, nothing written; the hour's plan is beside it
+# The declared steps' plan writes the spare slot: read by the check, no part of this image's proof.
+steps_plan = "research/walleye-bootimage/2026-12-25-debian-3-steps/install-steps.toml"
+steps_hard_limit = 4500   # as proven-7: device.toml [install.lease.debian-3]
+composition_as_packed = "research/walleye-bootimage/2026-12-25-debian-3/composition.txt"
 
 [proven-6]
 debian_pack = "debian-root/root/f18e98949556"   # the Debian root's pack, the folder tools/walleye-debian-root kept (below ~/Projects/walleye-build): its own shape, no parts/ and no pack.log

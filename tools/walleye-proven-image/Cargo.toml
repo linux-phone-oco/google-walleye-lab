@@ -19,3 +19,5 @@ argenv-resolve = "0.4"
 toml = "0.8"
 # a pack's image-set.json is read by the types osfact writes it with
 image-set = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "image-set-v0.1.0" }
+# what a root brings up is osfact's rule (osfact::brought_up), asked of it: at the release bin/install-osfact.sh pins, moved with it by hand
+osfact = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "osfact-v0.65.0" }

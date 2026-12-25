@@ -1,0 +1,16 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/main/osfact/schema/part.schema.json
+# The OpenRC half of the modem. No composition names it today: an OpenRC root with the modem names this part, not
+# parts/modem.toml alone. On Debian walleye-modem's rmtfs.service carries the flags instead (build/lab-debs/).
+#
+# rmtfs never writes the phone's storage: with this word Alpine's init script runs it with -r (its partitions by label,
+# -P, the writes kept in memory). It is the package's own default, pinned here so that no later package turns writing
+# on: the modem's storage partitions are Android's too.
+for = "the Pixel 2's modem on an OpenRC root: rmtfs writes nothing to the phone"
+needs = ["modem"]
+
+[[file]]
+path = "etc/conf.d/rmtfs"
+content = """
+# parts/modem-openrc.toml: rmtfs writes nothing to the phone
+rmtfs_avoid_writing="true"
+"""

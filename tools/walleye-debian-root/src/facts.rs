@@ -72,6 +72,10 @@ struct Table {
     hour_wait: u64,
     layer_url: String,
     layer_sha256: Sum,
+    /// the nix expression that builds the package files with no URL, under the lab's folder
+    lab_debs: Option<String>,
+    /// the kernel build's modules, the tree for `/usr/lib/modules/RELEASE`
+    kernel_modules: Option<String>,
     #[serde(flatten)]
     urls: BTreeMap<String, String>,
 }
@@ -94,8 +98,8 @@ pub struct Lease {
     pub reach: u64,
 }
 
-/// One package of the root that is a file of the lab, and where it comes from: fetched from a URL, or (the
-/// kernel's) packed here from the device layer.
+/// One package of the root that is a file of the lab, and where it comes from: fetched from a URL, packed here
+/// from the device layer (the kernel's), or built from the lab by `lab_debs`.
 #[derive(Debug, Clone)]
 pub struct Package {
     pub name: String,
@@ -150,6 +154,8 @@ pub struct Facts {
     pub petter: Petter,
     pub hour: Hour,
     pub layer_release: Released,
+    pub lab_debs: Option<PathBuf>,
+    pub kernel_modules: Option<PathBuf>,
     /// `[layer] name`
     pub layer: String,
     /// `[package_files] dir`, absolute
@@ -205,9 +211,9 @@ impl Facts {
         let mut packages = Vec::new();
         for (name, file) in said.package_files.debian {
             let url = urls.remove(&name);
-            if url.is_none() && name != kernel_package {
+            if url.is_none() && name != kernel_package && table.lab_debs.is_none() {
                 return Err(format!(
-                    "[package_files.debian.{name}] is not packed here and [procedures.walleye-debian-root] gives no url_{name}"
+                    "[package_files.debian.{name}] is not packed here and [procedures.walleye-debian-root] gives no url_{name} and no lab_debs"
                 ));
             }
             packages.push(Package { name, file, url });
@@ -263,6 +269,8 @@ impl Facts {
                 url: table.layer_url,
                 sha256: table.layer_sha256,
             },
+            lab_debs: table.lab_debs.map(|path| lab.join(path)),
+            kernel_modules: table.kernel_modules.as_deref().map(at_home).transpose()?,
             layer,
             packages_dir: lab.join(said.package_files.dir),
             packages,
@@ -310,5 +318,47 @@ impl Facts {
     /// The layer's boot image package, which the root does not take.
     pub fn bootimg_package(&self) -> String {
         format!("{}-bootimg", self.layer)
+    }
+
+    /// The package files with no URL, the kernel's aside: the ones `lab_debs` builds.
+    pub fn built_here(&self) -> Vec<&Package> {
+        let kernel = format!("linux-{}", self.layer);
+        self.packages
+            .iter()
+            .filter(|p| p.url.is_none() && p.name != kernel)
+            .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The lab's own declaration, the one the tool reads.
+    fn declared() -> (PathBuf, String) {
+        let at = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../device.toml");
+        let text = std::fs::read_to_string(&at).unwrap();
+        (at, text)
+    }
+
+    #[test]
+    fn a_package_without_a_url_is_one_the_lab_builds() {
+        let (at, text) = declared();
+        let facts = Facts::of(&at, &text).unwrap();
+        let mut here: Vec<&str> = facts.built_here().iter().map(|p| p.name.as_str()).collect();
+        here.sort_unstable();
+        assert_eq!(here, ["diag-router", "rmtfs", "walleye-modem"]);
+        assert!(facts
+            .lab_debs
+            .as_deref()
+            .is_some_and(|expression| expression.is_file()));
+
+        let without: String = text
+            .lines()
+            .filter(|l| !l.starts_with("lab_debs "))
+            .map(|l| format!("{l}\n"))
+            .collect();
+        let why = Facts::of(&at, &without).unwrap_err();
+        assert!(why.contains("no url_"), "{why}");
     }
 }

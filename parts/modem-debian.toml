@@ -1,0 +1,8 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/main/osfact/schema/part.schema.json
+# The Debian root's half of the modem (research walleye-modem-debian-plan): the lab's packages that start it, which
+# parts/modem.toml cannot name, since a root of another distribution has no such packages. walleye-modem's units mount
+# the firmware, copy the modem's storage, bring up the net port and set the modem low-power; diag-router is the server
+# rmtfs waits for. build/walleye-lab-debs.nix builds both and our rmtfs.
+for = "the Pixel 2's modem on the Debian root: the lab's packages that start it"
+needs = ["modem"]
+packages = ["walleye-modem", "diag-router"]
