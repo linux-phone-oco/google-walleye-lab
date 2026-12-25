@@ -189,8 +189,8 @@ name = "modem-debian"
 dir = "build/images/debian-root/packages"
 
 [package_files.debian.linux-google-walleye]
-file = "linux-google-walleye_7.3.0+proven5_arm64.deb"
-sha256 = "0aa62287fbe3b2a141ddc10592ce47e20220005be9316bfe9e005b16810d17fa"
+file = "linux-google-walleye_7.3.0+proven6_arm64.deb"
+sha256 = "bbe48d7802d31096f7a54c312590ab7efda201a56c9a1ed21accc3e2aaface59"
 
 [package_files.debian.lpoco-health]
 file = "lpoco-health_0.66.0_arm64.deb"
@@ -434,6 +434,13 @@ hard_limit = 4500
 
 # debian-3, proven-7 and the modem: the lease of proven-7, whose petter line it has.
 [install.lease.debian-3]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 4500
+
+# debian-4, debian-3 with the one upstream qrtr fix in its kernel (the tag /6): the same ramdisk and petter line, so the same lease.
+[install.lease.debian-4]
 path = "/run/walleye/lease"
 reach = 90
 period = 30
@@ -722,6 +729,15 @@ path = "debian-root/root/7ef6955abd72/boot.img"
 sha256 = "33088b03c2d80a81ea06f4c78e6021556c218eee911824fc29103128258839d6"
 root_sha256 = "1a04c549b106c327b6f52972f3829b988d6f7c00aa5b4bcebfef3b670c07ac5d"
 kernel_tag = "int/walleye/proven/v7.3/5"
+unproven_part = "modem-debian"
+
+# debian-4 (item walleye-proven-8-first-start; research walleye-debian-4-packed): debian-3 with ONE change, its kernel: the tag /6, which is /5 and mainline 743b5c86276b (the name service
+# announces again once our HELLO is sent). The second try of proven/8: debian-3 stays as it was packed.
+[images.debian-4]
+path = "debian-root/root/8c6a99858442/boot.img"
+sha256 = "2a9af4a1edd9c684280c4b8daec81f63bdab4b1acf718be1383d4ea1fadc1512"
+root_sha256 = "f57b145734064b3cf9c6b9707d22258f77623ba1c3eeeb6e75d0cd306d9220bf"
+kernel_tag = "int/walleye/proven/v7.3/6"
 unproven_part = "modem-debian"
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
@@ -1071,17 +1087,17 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # here reaches the phone. The kernel, dtb and the display's part of the ramdisk are proven-5's (~/Projects/walleye-build/proven-5/parts).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-3"                  # proven-7 and the modem (research walleye-modem-debian-plan); kernel and dtb of int/walleye/proven/v7.3/5
-parts_dir = "~/Projects/walleye-build/proven-6/boot/97c936e795e8/parts"
-kernel_sha256 = "30048a784e7a4c65dfa85d05ffbff1e88c5e2cee5964aaac7e49f8b850da9bcf"
+image = "debian-4"                  # debian-3 and one upstream qrtr fix in its kernel: kernel of int/walleye/proven/v7.3/6, the dtb of /5 (research walleye-debian-4-packed)
+parts_dir = "~/Projects/walleye-build/debian-4/boot/1d8fff1348b5/parts"
+kernel_sha256 = "026386a16a951031da64905151bd9302c8e0ba7432dc8fb37f2f521c5a01a4f4"
 dtb_sha256 = "2b6e1f31eff5cb2ede513f58251ff812a2ddc3a15e6b6c443d2d5ed57138a9d8"
-kernel_release = "7.3.0-proven-5"
-kernel_modules = "~/Projects/walleye-build/proven-6/kernel/30048a784e7a/modules"
+kernel_release = "7.3.0-proven-6"
+kernel_modules = "~/Projects/walleye-build/debian-4/kernel/026386a16a95/modules"
 lab_debs = "build/walleye-lab-debs.nix"   # rmtfs, diag-router and walleye-modem: the package files with no url_
-proven_ramdisk_sha256 = "7aadbef7d1e07091dd2cbcbc44ed28921e661f1998fdac9cc2e743c69df1e4df"
+proven_ramdisk_sha256 = "9dcc56da4a5567bb3a95cdfd86fa145fe566b9d91815295b85bf0b8645f84b3d"
 net = 43
 source_date_epoch = 1797552000   # 2026-12-18, the Debian snapshot's day: the layer's packages give the same bytes whenever they are packed
-package_version = "7.3.0+proven5"
+package_version = "7.3.0+proven6"
 petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.2.0/lpoco-lease-petter-aarch64-unknown-linux-gnu"
 petter_sha256 = "32e863e9abafb535d48037f9867eb3fbf31339a9386001c6d582b203b07fef64"
 # The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init

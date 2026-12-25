@@ -58,3 +58,16 @@ composition_as_packed = "research/walleye-bootimage/2026-12-25-proven-7-built/co
 # The pack also made the declared steps' plan, which writes the spare slot: it is read by the tool's check, is no part of this image's proof and was never run.
 steps_plan = "research/walleye-bootimage/2026-12-25-proven-7-debian/install-steps.toml"   # ~/Projects/walleye-build/debian-root/root/c54d60178ad8/install-steps.toml, kept with its schema's line and image-install's dry run of it beside it
 steps_hard_limit = 4500   # as proven-6: device.toml [install.lease.proven-7], the petter's line of its init
+
+[debian-4]
+# debian-3 and ONE change, its kernel: int/walleye/proven/v7.3/6 = /5 and mainline 743b5c86276b, the name service announcing again once our HELLO is sent (research walleye-debian-4-packed). The second try of proven/8.
+counts_as = 8
+unproven_with = ["qcom/modem-userland", "modem"]
+debian_pack = "debian-root/root/8c6a99858442"
+kernel_built = "debian-4/boot/1d8fff1348b5"   # kernel of int/walleye/proven/v7.3/6 and the dtb of /5 (/6 changes no device tree), as [procedures.walleye-debian-root] parts_dir
+topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # as debian-3; the fix in the tag is an upstream commit on top of /5, no topic of ours
+plan = "research/walleye-bootimage/2026-12-25-debian-4/install.toml"   # one start from memory, nothing written; the hour's plan is beside it
+steps_plan = "research/walleye-bootimage/2026-12-25-debian-4-steps/install-steps.toml"
+steps_hard_limit = 4500   # as debian-3: device.toml [install.lease.debian-4]
+steps_dry_run_of = "debian-3"   # its plan differs from that image's only in the images
+composition_as_packed = "research/walleye-bootimage/2026-12-25-debian-4/composition.txt"
