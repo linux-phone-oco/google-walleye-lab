@@ -1,0 +1,29 @@
+# the host's NetworkManager journal for the cable, boot to past the way back (host name and connection id taken out)
+2026-12-25T05:01:59+01:00 manager: (usb0): new Ethernet device (/org/freedesktop/NetworkManager/Devices/303)
+2026-12-25T05:01:59+01:00 device (usb0): interface index 303 renamed iface from 'usb0' to 'enp10s0f3u1i2'
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: unmanaged -> unavailable (reason 'managed', managed-type: 'external')
+2026-12-25T05:01:59+01:00 settings: (enp10s0f3u1i2): created default wired connection 'Wired connection 3'
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): carrier: link connected
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: unavailable -> disconnected (reason 'carrier-changed', managed-type: 'full')
+2026-12-25T05:01:59+01:00 policy: auto-activating connection 'Wired connection 3'
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: disconnected -> unavailable (reason 'carrier-changed', managed-type: 'full')
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): carrier: link connected
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: unavailable -> disconnected (reason 'carrier-changed', managed-type: 'full')
+2026-12-25T05:01:59+01:00 policy: auto-activating connection 'Wired connection 3'
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): Activation: starting connection 'Wired connection 3'
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: disconnected -> prepare (reason 'none', managed-type: 'full')
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: prepare -> config (reason 'none', managed-type: 'full')
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: config -> ip-config (reason 'none', managed-type: 'full')
+2026-12-25T05:01:59+01:00 dhcp4 (enp10s0f3u1i2): activation: beginning transaction (timeout in 45 seconds)
+2026-12-25T05:01:59+01:00 dhcp4 (enp10s0f3u1i2): state changed no lease
+2026-12-25T05:01:59+01:00 dhcp4 (enp10s0f3u1i2): state changed new lease, address=172.16.43.2, acd pending
+2026-12-25T05:01:59+01:00 dhcp4 (enp10s0f3u1i2): state changed new lease, address=172.16.43.2
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: ip-config -> ip-check (reason 'none', managed-type: 'full')
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: ip-check -> secondaries (reason 'none', managed-type: 'full')
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): state change: secondaries -> activated (reason 'none', managed-type: 'full')
+2026-12-25T05:01:59+01:00 device (enp10s0f3u1i2): Activation: successful, device activated.
+2026-12-25T05:31:59+01:00 dhcp4 (enp10s0f3u1i2): state changed new lease, address=172.16.43.2
+2026-12-25T06:04:19+01:00 device (enp10s0f3u1i2): state change: activated -> unmanaged (reason 'unmanaged-link-not-init', managed-type: 'removed')
+2026-12-25T06:04:19+01:00 dhcp4 (enp10s0f3u1i2): canceled DHCP transaction
+2026-12-25T06:04:19+01:00 dhcp4 (enp10s0f3u1i2): activation: beginning transaction (timeout in 45 seconds)
+2026-12-25T06:04:19+01:00 dhcp4 (enp10s0f3u1i2): state changed no lease
