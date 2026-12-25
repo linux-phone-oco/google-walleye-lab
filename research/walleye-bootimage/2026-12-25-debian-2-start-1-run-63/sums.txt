@@ -1,0 +1,5 @@
+af35f64febbb0c9dd40a9ff603bec50de69a9c352615aec49d01ded0fb2dd152  debian-root/root/c54d60178ad8/install.toml
+4a7c17828057f049ef407bf1d2ba1719e961771a8de5cdc93998c46d27c0940f  debian-root/root/c54d60178ad8/boot.img
+5fabf00ab523933d87cef7de212d9c6da597c1a82e1b63e89e7764ec7cd4753b  debian-root/root/c54d60178ad8/rootfs.img
+832427589b3dfebe7eb7f93cadcc3593bb0c4e765512f23c98621299c5c27111  debian-root/root/c54d60178ad8/root.tar.gz
+# sha256sum -c right before the boot: 4 of 4 OK; dry run at the boot equal to dry-run.txt (113f8877)
