@@ -1,0 +1,10 @@
+udhcpc: started, v1.36.1
+157295.19 udhcpc: deconfig
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 172.16.43.2, server 172.16.43.1
+udhcpc: lease of 172.16.43.2 obtained from 172.16.43.1, lease time 60
+157297.26 udhcpc: bound 172.16.43.2 lease 60 from 172.16.43.1
+udhcpc: sending renew to server 172.16.43.1
+udhcpc: lease of 172.16.43.2 obtained from 172.16.43.1, lease time 43200
+157327.32 udhcpc: renew 172.16.43.2 lease 43200 from 172.16.43.1
+udhcpc: received SIGTERM

@@ -1,0 +1,11 @@
+The renewal measured on the lab host, 2026-12-24, no phone. Server: the Debian root's own /usr/sbin/dnsmasq (2.91, arm64) and /etc/dnsmasq.conf from root/f18e98949556/root.tar.gz, under a static qemu-aarch64; once as packed, once with the one line dhcp-authoritative added.
+Each in its own user and network namespace, a veth pair usb0 <-> host0, the client busybox 1.36.1 udhcpc (not NetworkManager) in a third namespace. First the ramdisk's server: busybox udhcpd, one address, lease 60 (the ramdisk's udhcpd.conf says 3600); it is ended after 5 s and dnsmasq started with -k -C CONF; the client renews at half the lease.
+Lines: server.journal.txt (journalctl -t dnsmasq-dhcp -o short-monotonic; pid 790648 without the line, 790650 with it), client-*.txt. Host name and addresses of the veth ends are stand-ins.
+
+The ramdisk's udhcpd.conf, from debian-1's ramdisk:
+# one lease, for the lab machine on the other end of the cable
+start 172.16.43.2
+end 172.16.43.2
+interface usb0
+option subnet 255.255.255.0
+option lease 3600

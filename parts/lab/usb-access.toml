@@ -11,6 +11,12 @@ services = ["dnsmasq"]
 interface = "usb0"
 address = "172.16.43.1/24"
 
+# dhcp-authoritative (item walleye-cable-lease-outlives-the-hour; research lease-write-failures): the host's lease comes from the ramdisk's udhcpd (3600 s), which the
+# hand-over stops, so this server is asked to renew a lease it never gave. Without the line it refuses a renewal with a broadcast NAK and ignores a broadcast rebind, and the
+# host's NetworkManager apparently does not hear that NAK (inferred from runs 58 and 60, not measured), so it drops its cable address at 3600 s; with the line the server
+# answers with its own 12 h (research cable-lease-nak).
+
+# No Alpine root has run with the line: the Alpine composition still says run 26 of this part, which proved it without it; Debian's says the part unproven.
 [[file]]
 path = "etc/dnsmasq.conf"
 content = """
@@ -22,6 +28,7 @@ port=0
 dhcp-option=3
 dhcp-option=6
 dhcp-range=172.16.43.2,172.16.43.2,255.255.255.0,12h
+dhcp-authoritative
 """
 
 [[file]]

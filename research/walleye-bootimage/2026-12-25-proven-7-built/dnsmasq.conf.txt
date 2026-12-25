@@ -1,0 +1,9 @@
+# usb0 only, DHCP only: one lease for the lab host
+interface=usb0
+bind-dynamic
+port=0
+# no router and no DNS server offered: this cable is not the host's way out
+dhcp-option=3
+dhcp-option=6
+dhcp-range=172.16.43.2,172.16.43.2,255.255.255.0,12h
+dhcp-authoritative

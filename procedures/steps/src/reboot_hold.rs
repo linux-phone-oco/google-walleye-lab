@@ -496,30 +496,41 @@ mod tests {
         }
     }
 
-    /// The image tools/walleye-debian-root makes: its init is generated, no file of the lab, and that tool holds its
-    /// lease to the petter line it writes (the released petter's, asked of its own declaration).
-    fn the_generated_image() -> String {
+    /// The images tools/walleye-debian-root made or makes: their init is generated, no file of the lab, and that tool holds its
+    /// lease to the petter line it writes (the released petter's, asked of its own declaration). The one it packs now is
+    /// `[procedures.walleye-debian-root] image`; an earlier one keeps its lease for its kept plans, and lies in that tool's folder.
+    fn the_generated_images() -> std::collections::BTreeSet<String> {
         let t: toml::Table = repo("device.toml").parse().expect("device.toml parses");
-        t["procedures"]["walleye-debian-root"]["image"]
+        let now = t["procedures"]["walleye-debian-root"]["image"]
             .as_str()
             .expect("the image the tool makes")
-            .to_string()
+            .to_string();
+        let kept = t["images"]
+            .as_table()
+            .expect("[images] is a table")
+            .iter()
+            .filter(|(_, row)| {
+                let path = row.get("path").and_then(toml::Value::as_str);
+                path.is_some_and(|p| p.starts_with("debian-root/"))
+            })
+            .map(|(name, _)| name.clone());
+        kept.chain([now]).collect()
     }
 
     /// A lease is declared for exactly the images whose init has the petter line (INITS above, and the generated
-    /// one), and each agrees with its own init's line: an image whose init reads no lease has no table, so its plan
+    /// ones), and each agrees with its own init's line: an image whose init reads no lease has no table, so its plan
     /// carries none (decision 2026-12-04-a-boot-lease-is-one-image-s-install-lease-image, docs).
     #[test]
     fn a_lease_is_declared_for_each_image_whose_init_reads_one_and_no_other() {
         let install = install();
-        let generated = the_generated_image();
+        let generated = the_generated_images();
         let declared: std::collections::BTreeSet<&str> = install
             .get("lease")
             .and_then(|l| l.as_table())
             .expect("[install.lease] is a table of images")
             .keys()
             .map(String::as_str)
-            .filter(|image| *image != generated)
+            .filter(|image| !generated.contains(*image))
             .collect();
         let mut reading = std::collections::BTreeSet::new();
         for (image, init) in INITS {
