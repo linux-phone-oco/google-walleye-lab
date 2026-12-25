@@ -1,0 +1,95 @@
+# run 71, GO 4 with its addendum and the coordinator's clause (10 s after the up, the count equal in 3 readings): counted lines only; raw on the lab disk, debian-4-go-4-row-run-71-2026-12-25/
+# the row, as its unit walleye-run-71 wrote it (row.txt)
+row begun 2026-12-25T18:29:13+01:00, need 3
+start 1: run.sh rc 0, the tool's rc 2, judge 2, 2026-12-25T18:29:31+01:00 to 2026-12-25T18:38:01+01:00
+row stopped at start 1 (judge 2) 2026-12-25T18:38:01+01:00
+
+# the judge of start 1 (judge.txt)
+NOT: the tool's rc is '2', not 0 (not healthy)
+dmesg-29: 45737 bytes; 'is now up' 2 at 88.138323; crash detected|fatal error|DOG_HB 4; 'failed to announce new service' 0; 'failed while handling packet' 0; its K3 at uptime 389.21
+NOT: 'is now up' stands 2 times
+NOT: 4 crash lines
+whole dmesgs 30; K3 files 30
+K4: readings begun 73, complete 58, first at 95.59, last complete at 127.55
+NOT: K4's last complete reading is not more than 40.0 s after the up
+remoteproc 4080000 state lines: 67, not running 43
+NOT: the modem's remoteproc read not running 43 times
+K4 ended by the host: yes
+verdict lines: 
+JUDGED: the row stops here
+setup lines: 4; T5 lines in setup: 0
+test-log-29: 46 lines, readings 38, first reading at 105.95, last at 230.73; STEP 1, STEP-NOT-MADE 0
+117.32 STEP kill -9 792 rc 0 (n0 12, lastup 105.568328, port14 before 14,)
+122.60 AFTER-5 pidof rmtfs: '1726'; MainPID 1726; port14 14,; cmdline: /usr/bin/rmtfs -r -o /run/walleye-rmtfs | 
+before the step: readings 18; node-0 counts (count x readings): 11 x1; 12 x17; ; port14: 14, 
+after the step: readings 20; node-0 counts (count x readings): 12 x15; 0 x5; ; service 2 seen in 0 readings, first at ; port14 (uniq in order): 14, none ; rp (uniq in order): running crashed ; ups (uniq): 2 
+dmesg-29, modem lines:
+[   88.138323] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  104.172067] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x89abfa20, triage wit
+[  104.172498] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  104.172927] remoteproc remoteproc0: recovering 4080000.remoteproc
+[  105.568328] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  121.607453] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0xb59b97a0, triage wit
+[  121.617543] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  121.630248] remoteproc remoteproc0: recovering 4080000.remoteproc
+JUDGED GO 4: the step was taken at uptime 117.32: a test start, the row stops here
+
+# the setup at the first ssh (setup.txt, the lines cut at 260)
+95.71 setup: MainPID before 792; ExecStart before: { path=/usr/bin/rmtfs ; argv[]=/usr/bin/rmtfs -r -s -o /run/walleye-rmtfs ; ignore_errors=no ; start_time=[Fri 1970-08-2
+105.47 setup: daemon-reload rc 0
+105.56 setup: MainPID after 792; ExecStart now: { path=/usr/bin/rmtfs ; argv[]=/usr/bin/rmtfs -r -o /run/walleye-rmtfs ; ignore_errors=no ; start_time=[n/a] ; stop_time; ExecStartPre now: ''; RestartUSec 100ms; pidof rmtfs '792'
+105.94 loop begun, MainPID 792, need 3
+105.93 setup: loop started, pid 1100
+
+# the host's times (readings-times.txt, first 4 lines)
+port 22 answered 2026-12-25T18:31:10+01:00
+setup rc 0 2026-12-25T18:31:31+01:00
+K1 dmesg 0 try 1 rc 0 bytes 43054 2026-12-25T18:31:32+01:00
+K3 0 rc 0 2026-12-25T18:31:32+01:00
+
+# the loop's readings, one line per change: uptime, node-0 count, service 2, service 14's port on node 1, remoteproc, ups
+105.95 11 0 14, running 2
+106.57 12 0 14, running 2
+121.76 12 0 14, crashed 2
+127.78 0 0 none crashed 2
+readings in all 38, before the step 18, after it 20; last reading at 230.73
+
+# the step and the reading 5 s after it
+117.32 STEP kill -9 792 rc 0 (n0 12, lastup 105.568328, port14 before 14,)
+122.60 AFTER-5 pidof rmtfs: '1726'; MainPID 1726; port14 14,; cmdline: /usr/bin/rmtfs -r -o /run/walleye-rmtfs | 
+260.97 loop ended 90 s after the step
+
+# node 0's 12 services at the step (service/instance)
+66/180,43/18,15/0,21/0,24/0,23/0,22/0,4097/1,4097/3,36/0,49/2,41/1,
+
+# K4 from the host: service 14 on node 1 present (1) or absent (0) per complete reading, 116 to 119 s
+116.16 1 rc 0
+116.72 1 rc 0
+117.30 0 rc 0
+117.86 1 rc 0
+118.46 1 rc 0
+K4 in all: begun 73, complete rc 0 58, service 14 on node 1 absent in 1 complete readings before 121.6 s
+
+# the journal's rmtfs lines (K3 with the last dmesg)
+[   84.623604] localhost systemd[1]: Starting rmtfs.service - Qualcomm remote file system for the modem, read-only...
+[   86.714895] localhost systemd[1]: Started rmtfs.service - Qualcomm remote file system for the modem, read-only.
+[  117.346446] localhost systemd[1]: rmtfs.service: Main process exited, code=killed, status=9/KILL
+[  117.347713] localhost systemd[1]: rmtfs.service: Failed with result 'signal'.
+[  117.351930] localhost systemd[1]: rmtfs.service: Consumed 736ms CPU time, 65.5M memory peak.
+[  117.632594] localhost systemd[1]: rmtfs.service: Scheduled restart job, restart counter is at 1.
+[  117.659034] localhost systemd[1]: Started rmtfs.service - Qualcomm remote file system for the modem, read-only.
+
+# the modem's lines in the last whole dmesg (dmesg-29, read at uptime 389 s)
+[   88.138323] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  104.172067] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x89abfa20, t
+[  104.172498] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  104.172927] remoteproc remoteproc0: recovering 4080000.remoteproc
+[  105.568328] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  121.607453] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0xb59b97a0, t
+[  121.617543] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  121.630248] remoteproc remoteproc0: recovering 4080000.remoteproc
+'failed to announce new service' 0; 'failed while handling packet' 0; 'intent request timed out' 25; whole dmesgs 30, K3 files 30, test logs 30
+
+# the health verdicts of the tool (count, verdict)
+     46 UNHEALTHY: 5 failing of 46 - kernel/no-processor-crashes (2 4080000.remoteproc,)
+the tool's rc 2; start 2026-12-25T18:29:31+01:00, end 2026-12-25T18:36:51+01:00, after-readings ended 2026-12-25T18:38:01+01:00

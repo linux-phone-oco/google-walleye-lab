@@ -1,0 +1,7 @@
+# start 1, before the boot
+root/8c6a99858442/install.toml: OK
+root/8c6a99858442/dry-run.txt: OK
+root/8c6a99858442/boot.img: OK
+root/8c6a99858442/rootfs.img: OK
+root/8c6a99858442/root.tar.gz: OK
+dry run at the boot equal to the pack's and the lab's: yes

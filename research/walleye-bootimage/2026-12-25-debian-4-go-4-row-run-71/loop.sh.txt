@@ -1,0 +1,36 @@
+# run 71, GO 4 with its addendum: the test loop, on the phone, in /run (RAM only). $1 = rmtfs's MainPID as setup read it,
+# $2 = how many readings in a row must meet the condition with an equal node-0 count (1 = the go as written).
+# Reads qrtr-lookup every 0.5 s and logs one line per reading with /proc/uptime. ONCE, when node 0 shows 12 services or fewer and
+# no service 2, at least 10 s after the latest "is now up" (the coordinator's clause of 18:3x, with the count equal in $2 readings in a row), and the modem's remoteproc reads running: kill -9 MainPID. Nothing else:
+# systemd restarts rmtfs (without -s, by the drop-in setup laid). Never writes to /sys/class/remoteproc.
+PATH=/sbin:/usr/sbin:$PATH
+L=/run/walleye-test.log; MP=$1; NEED=${2:-1}
+taken=0; tstep=; streak=0; prev=; i=0; said5=0
+now() { cut -d' ' -f1 /proc/uptime; }
+echo "$(now) loop begun, MainPID $MP, need $NEED" >> $L
+while [ $i -lt 2400 ]; do i=$((i+1))
+  u=$(now); q=$(timeout 3 qrtr-lookup 2>&1); qrc=$?
+  set -- $(echo "$q" | awk 'NF>=5 && $4==0 {n++; if($1==2)s++; l=l $1"/"$3","} NF>=5 && $4==1 && $1==14 {p=p $5","} END{print n+0, s+0, (p==""?"none":p), (l==""?"none":l)}')
+  n0=$1; s2=$2; p14=$3; list=$4
+  rp=none; for d in /sys/class/remoteproc/*; do [ "$(cat $d/name)" = 4080000.remoteproc ] && rp=$(cat $d/state); done
+  ups=$(dmesg | sed -n 's/^\[ *\([0-9.]*\)\].*4080000.remoteproc is now up.*/\1/p'); nup=$(echo "$ups" | grep -c .); lastup=$(echo "$ups" | tail -n 1)
+  echo "$u r n0 $n0 s2 $s2 p14 $p14 rp $rp ups $nup lastup ${lastup:-none} qrc $qrc node0 $list" >> $L
+  if [ $taken = 0 ]; then
+    if [ $qrc = 0 ] && [ "$n0" -le 12 ] && [ "$s2" = 0 ] && [ "$rp" = running ] && [ -n "$lastup" ] && awk -v a="$u" -v b="$lastup" 'BEGIN{exit !(a-b>=10)}'; then
+      if [ "$n0" = "$prev" ]; then streak=$((streak+1)); else streak=1; fi; prev=$n0
+    else streak=0; prev=; fi
+    if [ $streak -ge "$NEED" ]; then
+      c=$(cat /proc/$MP/comm 2>/dev/null)
+      if [ "$c" = rmtfs ]; then kill -9 "$MP"; echo "$(now) STEP kill -9 $MP rc $? (n0 $n0, lastup $lastup, port14 before $p14)" >> $L
+      else echo "$(now) STEP-NOT-MADE pid $MP is '$c', not rmtfs" >> $L; fi
+      taken=1; tstep=$(now)
+    fi
+  else
+    if [ $said5 = 0 ] && awk -v a="$u" -v b="$tstep" 'BEGIN{exit !(a-b>=5)}'; then said5=1
+      echo "$(now) AFTER-5 pidof rmtfs: '$(pidof rmtfs)'; MainPID $(systemctl show -p MainPID --value rmtfs.service); port14 $p14; cmdline: $(for p in $(pidof rmtfs); do tr '\0' ' ' < /proc/$p/cmdline; echo -n '| '; done)" >> $L
+    fi
+    awk -v a="$u" -v b="$tstep" 'BEGIN{exit !(a-b>=90)}' && { echo "$(now) loop ended 90 s after the step" >> $L; exit 0; }
+  fi
+  sleep 0.5
+done
+[ $taken = 1 ] && echo "$(now) loop ended at its last reading, after the step" >> $L || echo "$(now) loop ended, the step never taken" >> $L
