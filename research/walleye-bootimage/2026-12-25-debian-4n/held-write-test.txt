@@ -1,0 +1,5 @@
+unpatched watch.c: killed by timeout after 60 s, nothing printed (status 124)
+patched: status 0
+write on fd 3 held back (Interrupted system call), sending again
+write on fd 3 sent after 421 tries
+passed: 600 packets each way, in order
