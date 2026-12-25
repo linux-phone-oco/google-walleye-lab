@@ -1,0 +1,50 @@
+# GO 1's addendum: the one read-only ssh reading (raw: lab disk, reading.txt), ssh rc 0
+# port 22 answered 2026-12-25T11:41:22+01:00
+# reading at 2026-12-25T11:41:47+01:00
+# ssh rc 0
+---5-rmtfs
+active
+---6-mmcli
+---7-getro
+modem_b 1
+vendor_b 1
+modemst1 1
+modemst2 1
+fsg 1
+fsc 1
+---R2-dmesg
+[    5.642804] walleye-display: insmod /lib/modules/7.3.0-proven-5/kernel/drivers/remoteproc/qcom_q6v5_mss.ko
+[    5.658810] remoteproc remoteproc0: 4080000.remoteproc is available
+[   86.502190] remoteproc remoteproc0: powering up 4080000.remoteproc
+[   86.518099] remoteproc remoteproc0: Booting fw image qcom/msm8998/google/walleye/mba.mbn, size 234152
+[   86.635425] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[   87.864624] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  103.883623] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0xADDR, triage wit
+[  103.884000] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  103.884116] remoteproc remoteproc0: handling crash #1 in 4080000.remoteproc
+[  103.884414] remoteproc remoteproc0: recovering 4080000.remoteproc
+[  104.009729] qcom-q6v5-mss 4080000.remoteproc: port failed halt
+[  104.040246] remoteproc remoteproc0: stopped remote processor 4080000.remoteproc
+[  104.151400] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[  105.548673] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  121.588275] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0xADDR, triage wit
+[  121.588637] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  121.588749] remoteproc remoteproc0: handling crash #2 in 4080000.remoteproc
+[  121.592112] remoteproc remoteproc0: recovering 4080000.remoteproc
+---R3-qrtr-lookup
+mmcli's own word on stderr: error: couldn't find modem
+# qrtr-lookup, node 0 (the modem's): service version instance port name
+       66       1      180    0     1 Service registry notification service
+       43       2       18    0     4 Subsystem control service
+       15       1        0    0    23 Test service
+       21       1        0    0    24 Modem embedded file system service
+       24       1        0    0    25 Thermal mitigation device service
+       23       1        0    0    26 Thermal sensors service
+       22       1        0    0    27 Time service
+     4097 N/A        1    0    31 DIAG service (MODEM:CMD)
+     4097 N/A        3    0    34 DIAG service (MODEM:DCI_CMD)
+       36       1        0    0    37 Persistent device configuration service
+       49       1        2    0    38 IPA control service
+       41       1        1    0    43 RF radiated performance enhancement service
+# ssh rc 0
+# qrtr-lookup lines on node 1 (the host's own): 22
