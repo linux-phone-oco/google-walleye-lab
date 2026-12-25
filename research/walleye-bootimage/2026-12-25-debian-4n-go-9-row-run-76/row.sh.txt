@@ -1,0 +1,29 @@
+#!/bin/sh
+# run 76, GO 9: a row of up to 10 short starts of debian-4n (an INSTRUMENT, never counted). STOP RULE: a living start (judge 0) goes on, ten of them are N1;
+# the first death with no write (judge 20, N2) ends the row; it stops at any other judge, at a run.sh that fails, and before a start when the keeper has
+# laid $SD/row.stop. $1 = the lab worktree, $2 = this folder; $3 $4: starts already made, living (a stopped row taken up again);
+# $5 $6: of those, starts with a held-back line, held-back lines in all.
+WT=$1; SD=$2; n=${3:-0}; liv=${4:-0}; hk=${5:-0}; hs=${6:-0}
+note() { echo "$*" >> "$SD/row.txt"; }
+held() { echo "starts with a held-back line $hk of $n, held-back lines in all $hs"; }
+ended() { note "row ended after $n starts: $1 (living $liv; $(held)) $(date -Is)"; exit 0; }
+stopped() { note "row stopped at start $n: $1 (living $liv; $(held)) $(date -Is)"; exit 0; }
+note "row begun (after $n starts: living $liv; $(held)) $(date -Is)"
+while [ $n -lt 10 ]; do
+  if [ -e "$SD/row.stop" ]; then note "row stopped by the keeper's stop file after $n starts (living $liv; $(held)) $(date -Is)"; exit 0; fi
+  n=$((n+1)); M="$SD/start-$n"; mkdir "$M" || exit 3
+  ( cd "$WT" && lpoco lab keeper renew walleye-keeper ) > "$M/lease-renew.txt" 2>&1; echo "renew rc $?" >> "$M/lease-renew.txt"
+  sh "$SD/run.sh" "$WT" "$M" "$n" "$SD" > "$M/run.out" 2> "$M/run.err"; rc=$?
+  sh "$SD/judge.sh" "$M" "$SD/start-1" > "$M/judge.txt" 2>&1; j=$?
+  said=$(tail -n 1 "$M/judge.txt")
+  h=$(cat "$M/judge-heldback.txt" 2>/dev/null); h=${h:-0}; hs=$((hs+h)); [ "$h" -eq 0 ] || hk=$((hk+1))
+  note "start $n: run.sh rc $rc, the tool's rc $(cat "$M/rc.txt" 2>/dev/null || echo none), judge $j ($said), $(cat "$M/start.txt" 2>/dev/null) to $(cat "$M/after-end.txt" 2>/dev/null || date -Is)"
+  [ $rc = 0 ] || stopped "run.sh rc $rc"
+  case $j in
+    0) liv=$((liv+1));;
+    20) ended "N2, the first death (judge $j, $said)";;
+    *) stopped "judge $j ($said)";;
+  esac
+  [ $liv -lt 10 ] || ended "N1, ten first ups alive"
+done
+note "row ended: $n starts made, fewer than ten living (living $liv; $(held)) $(date -Is)"

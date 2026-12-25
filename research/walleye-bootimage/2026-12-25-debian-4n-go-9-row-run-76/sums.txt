@@ -1,0 +1,60 @@
+# start 1, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
+# start 2, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
+# start 3, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
+# start 4, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
+# start 5, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
+# start 6, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
+# start 7, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
+# start 8, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
+# start 9, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
+# start 10, before the boot
+root/9bda59a8c805/boot.img: OK
+root/9bda59a8c805/root.tar.gz: OK
+root/9bda59a8c805/install.toml: OK
+root/9bda59a8c805/dry-run.txt: OK
+dry run at the boot (17 lines, the pinned image-install-0.1.0) equal to the pack's dry-run.txt less its one 'warning: ... it names no declaration' line: yes; the pack's dry-run.txt equal to research 2026-12-25-debian-4n/dry-run.txt: yes
