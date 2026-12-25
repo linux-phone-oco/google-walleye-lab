@@ -1,0 +1,73 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.1.0/image-install/schema/install.schema.json
+[install]
+device = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+after = "way-back"
+
+[install.connection]
+address = "172.16.43.1"
+shell_port = 23
+wait = 60
+
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+wait = 60
+
+[install.from_android]
+probe = ["adb", "-s", "{serial}", "get-state"]
+reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
+fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
+wait = 60
+
+[install.lease]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 4500
+
+[[install.image]]
+name = "boot"
+file = "/home/mll/Projects/walleye-build/debian-root/root/9bda59a8c805/boot.img"
+sha256 = "2a9af4a1edd9c684280c4b8daec81f63bdab4b1acf718be1383d4ea1fadc1512"
+
+[[install.image]]
+name = "root"
+file = "/home/mll/Projects/walleye-build/debian-root/root/9bda59a8c805/root.tar.gz"
+sha256 = "9bda59a8c805798af1f5b8d6544e03bd773495932a7dbed36675a046a55d37af"
+compression = "gzip"
+
+[[install.step]]
+do = "boot-from-ram"
+write = "boot"
+via = "fastboot"
+
+[[install.step]]
+do = "push"
+write = "root"
+via = "network"
+port = 9001
+receive = """sh -c 'if [ -x /bin/lpoco-lease-petter ]; then n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); if [ $n -ge 30 ]; then nc -l -p 9001 >/dev/null; dmesg | grep -q "lpoco-lease-petter: UNGUARDED: " && exit 3; exit 4; fi; sleep 1; done; fi; exec nc -l -p 9001'"""
+to = "/tmp/root.tar.gz"
+wait = 180
+
+[[install.step]]
+do = "enter"
+write = "root"
+via = "shell"
+how = "switch-root"
+root = "/mm"
+size_mib = 1024
+command = "/sbin/init"
+check = """sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; login() { p=$(cat /run/sshd.pid 2>/dev/null); t=$(sed "s/.*) //" /proc/${p:-0}/stat 2>/dev/null | cut -d" " -f20); read u rest </proc/uptime; if [ -n "$t" ]; then echo "reading login: sshd listener started at $((t/100)).$((t%100/10))$((t%10)) s of kernel time, read at $u s"; else echo reading login: not read: no sshd listener named by /run/sshd.pid; fi; }; echo ---petter; dmesg | grep lpoco-lease-petter; login; if [ ! -e /tmp/walleye-petter-said ] && ! test -s /var/lib/lpoco-health/latest.jsonl; then : >/tmp/walleye-petter-said; echo ---no report yet, ending this try so that the lines are in the log; exit 1; fi; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; if command -v rc-status >/dev/null; then L=/var/log/lpoco-health-boot.log; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; else L=/tmp/lpoco-health-boot.log; journalctl -b -o cat -u lpoco-health.service >/tmp/lpoco-health-boot.log; echo ---failed-units; systemctl --failed --no-legend --plain; echo ---boot-time; systemd-analyze time; echo ---boot-log; cat $L; fi; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep "^lpoco-health [^ ]*: " ${HEALTH_SAID:-$L} | tail -n 1 | grep -q "^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }'"""
+check_wait = 300
+
+[install.way_back]
+via = "shell"
+do = "reboot"
+wait = 240
+command = "sync; echo b > /proc/sysrq-trigger"
+root_command = "sync; echo b > /proc/sysrq-trigger"
+back_on = ["adb", "-s", "{serial}", "get-state"]

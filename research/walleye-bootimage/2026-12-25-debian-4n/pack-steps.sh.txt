@@ -1,0 +1,56 @@
+#!/bin/sh
+# debian-4n's pack (2026-12-25, item walleye-proven-8-two-starts, GO 9): an INSTRUMENT until its row says otherwise, never counted.
+# It is debian-4v (pack 985436d3cffc) with ONE change: usr/bin/diag-router, rebuilt with diag-router-held-write.patch beside this
+# script. It starts as early as in debian-4v (no late drop-in). boot.img unchanged.
+# The member is replaced where it stands: every byte before and after it is debian-4v's. (dpkg's recorded md5 of it is left as it was.)
+# The binary:
+#   nix build --impure --expr '(import WORKTREE/build/modem-tools.nix).diag-router.overrideAttrs (o: { patches = o.patches ++ [ HERE/diag-router-held-write.patch ]; })' -o DIR
+#   without the override it is 3b3c667e, debian-4v's and the one that ran on the phone; with it 858d941a, twice the same (--rebuild).
+# Run as `AGENT_BUILD=DIR sh pack-steps.sh.txt DIR/bin/diag-router`. The pack folder, named by the new root's sha256 (12 hex),
+# is never written again.
+set -eu
+D=$(cd "$(dirname "$0")" && pwd)
+BIN=${1:?the patched diag-router}
+ROOTS=$HOME/Projects/walleye-build/debian-root/root
+P=$ROOTS/985436d3cffc
+B=$(mktemp -d "${AGENT_BUILD:?}/d4n-pack.XXXXXX")
+NAME=./usr/bin/diag-router
+echo "858d941ac08a970eb8bb2a76c300048bc187b0257efd79f264e440a337c17860  $BIN" | sha256sum -c --quiet -
+(cd "$P" && grep -E '  (boot\.img|root\.tar\.gz)$' SHA256SUMS | sha256sum -c --quiet -)
+gzip -dc "$P/root.tar.gz" > "$B/debian-4v.tar"
+gzip -n -9 -c "$B/debian-4v.tar" | cmp - "$P/root.tar.gz" # control: the same tool makes debian-4v's bytes
+# where the member stands: its header's block, and the block of the member after it
+tar -tRf "$B/debian-4v.tar" > "$B/blocks"
+AT=$(sed -n "s|^block \([0-9]*\): $NAME\$|\1|p" "$B/blocks")
+NEXT=$(sed -n "\|: $NAME\$|{n;s/^block \([0-9]*\): .*/\1/p;}" "$B/blocks")
+mkdir -p "$B/add/usr/bin" "$B/set"
+install -m 755 "$BIN" "$B/add/$NAME"
+# 1767225600 is 2026-01-01T00:00:00Z, the time of debian-4v's members
+tar -cf "$B/one.tar" --format=gnu --owner=0 --group=0 --numeric-owner --mtime=@1767225600 -C "$B/add" "$NAME"
+SIZE=$(stat -c %s "$BIN")
+new() {
+    head -c "$((${AT:?} * 512))" "$B/debian-4v.tar"
+    head -c "$((512 + (SIZE + 511) / 512 * 512))" "$B/one.tar"
+    tail -c "+$((${NEXT:?} * 512 + 1))" "$B/debian-4v.tar"
+}
+new > "$B/root.tar"
+gzip -n -9 -c "$B/root.tar" > "$B/set/root.tar.gz"
+new | gzip -n -9 | cmp - "$B/set/root.tar.gz"
+# the diff: the two file lists differ in one line, the binary's, by its size
+tar --numeric-owner --full-time -tvf "$B/debian-4v.tar" > "$B/files.debian-4v"
+tar --numeric-owner --full-time -tvf "$B/root.tar" > "$B/files.debian-4n"
+diff "$B/files.debian-4v" "$B/files.debian-4n" > "$D/files.diff" || [ "$?" = 1 ]
+[ "$(grep -c '^[<>]' "$D/files.diff")" = 2 ] && [ "$(grep -c "^[<>] .* $NAME\$" "$D/files.diff")" = 2 ]
+tar -xOzf "$B/set/root.tar.gz" "$NAME" | cmp - "$BIN"
+cp "$P/boot.img" "$B/set/boot.img"
+(cd "$B/set" && sha256sum boot.img root.tar.gz > SHA256SUMS)
+SUM=$(sha256sum "$B/set/root.tar.gz" | cut -c1-64)
+NEW=$ROOTS/$(echo "$SUM" | cut -c1-12)
+[ ! -e "$NEW" ] || { echo "$NEW exists: a kept pack is never written again" >&2; exit 1; }
+# the plan: debian-4v's recorded one, with this folder and this root's sum
+sed "s#$P#$NEW#g; s#985436d3cffc73a1721d5ae041a52958ff97732b43c6e3f1d2f0ce15f3d62296#$SUM#" "$D/../2026-12-25-debian-4v/install.toml" > "$B/set/install.toml"
+printf '%s\n' "walleye's debian-4n: debian-4v with diag-router patched so that a qrtr write never holds its loop (research/walleye-bootimage/2026-12-25-debian-4n). An INSTRUMENT, never counted toward proven/8. Started from RAM by image-install, by the lane coordinator's go only. It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on." > "$B/set/NOTE"
+mv "$B/set" "$NEW"
+(cd "$NEW" && sha256sum -c --quiet SHA256SUMS)
+rm -rf "$B"
+echo "PACKED $NEW"; cat "$NEW/SHA256SUMS"

@@ -1,0 +1,160 @@
+Do not let a qrtr write stop the loop (item walleye-proven-8-two-starts, GO 9; research/walleye-bootimage/2026-12-25-debian-4n).
+af_qrtr holds a sender at 10 unanswered packets to one port (qrtr_tx_wait) and looks at no MSG_DONTWAIT, and poll() knows nothing of it:
+O_NONBLOCK and IOCB_FLAG_NOWAIT would not change it. The wait is interruptible and takes nothing with it, so a datagram write is cut
+short by SIGALRM after 10 ms, put back at the head of its queue and sent again, and the router reads in between.
+Applies after build/modem-tools-diag-router-failed-aio.patch.
+
+--- a/router/watch.c
++++ b/router/watch.c
+@@ -29,6 +29,7 @@
+  * POSSIBILITY OF SUCH DAMAGE.
+  */
+ #include <sys/eventfd.h>
++#include <sys/socket.h>
+ #include <sys/syscall.h>
+ #include <sys/time.h>
+ #include <sys/types.h>
+@@ -38,6 +39,7 @@
+ #include <assert.h>
+ #include <err.h>
+ #include <errno.h>
++#include <signal.h>
+ #include <stdbool.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -50,6 +52,8 @@
+ #include "watch.h"
+ 
+ #define FLOW_WATERMARK	10
++/* how long a datagram write waits for its receiver before it is sent again */
++#define WRITE_WAIT_US	10000
+ 
+ /**
+  * struct watch_flow - flow control context
+@@ -69,6 +73,9 @@
+ 	struct mbuf *pending_aio;
+ 
+ 	bool is_write;
++	/* a datagram write is all or nothing: safe to cut short and send again */
++	bool bounded;
++	unsigned int held;
+ 
+ 	struct watch_flow *flow;
+ 
+@@ -202,6 +209,14 @@
+ 	return 0;
+ }
+ 
++static bool watch_is_dgram(int fd)
++{
++	socklen_t len = sizeof(int);
++	int type;
++
++	return !getsockopt(fd, SOL_SOCKET, SO_TYPE, &type, &len) && type == SOCK_DGRAM;
++}
++
+ int watch_add_writeq(int fd, struct list_head *queue)
+ {
+ 	struct watch *w;
+@@ -217,6 +232,7 @@
+ 	w->aio_complete = watch_free_write_aio;
+ 
+ 	w->is_write = true;
++	w->bounded = watch_is_dgram(fd);
+ 
+ 	list_add(&aio_watches, &w->node);
+ 
+@@ -347,6 +363,24 @@
+ 	do_watch_quit = true;
+ }
+ 
++/*
++ * A receiver with flow control (AF_QIPCRTR) holds a sender until it has read
++ * what was sent before. That wait is inside io_submit(), O_NONBLOCK does not
++ * end it, and meanwhile the router reads nothing, so both sides can wait for
++ * each other. SIGALRM ends it: the write completes with -EINTR, nothing sent.
++ */
++static void watch_alarm(int sig)
++{
++}
++
++static void watch_set_alarm(unsigned int usec)
++{
++	/* repeating, in case it fires before the write starts to wait */
++	struct itimerval it = { { 0, usec }, { 0, usec } };
++
++	setitimer(ITIMER_REAL, &it, NULL);
++}
++
+ static void watch_submit_aio(aio_context_t ioctx, int evfd, struct watch *w)
+ {
+ 	struct iocb *iocb = &w->iocb;
+@@ -369,7 +403,11 @@
+ 	iocb->aio_flags = IOCB_FLAG_RESFD;
+ 	iocb->aio_resfd = evfd;
+ 
++	if (w->bounded)
++		watch_set_alarm(WRITE_WAIT_US);
+ 	ret = io_submit(ioctx, 1, &iocb);
++	if (w->bounded)
++		watch_set_alarm(0);
+ 	if (ret != 1)
+ 		fprintf(stderr, "io_submit failed: %d (%d)\n", ret, errno);
+ 
+@@ -379,6 +417,21 @@
+ 	}
+ }
+ 
++static void watch_write_again(struct watch *w, long res)
++{
++	if (!w->held++)
++		fprintf(stderr, "write on fd %d held back (%s), sending again\n",
++			w->fd, strerror(-res));
++
++	/* -EAGAIN comes at once: do not spin on it */
++	if (res == -EAGAIN)
++		usleep(WRITE_WAIT_US);
++
++	/* list_add() puts before the item given: at the head, to keep the order */
++	list_add(w->queue->next, &w->pending_aio->node);
++	w->pending_aio = NULL;
++}
++
+ static void watch_handle_eventfd(int evfd, aio_context_t ioctx)
+ {
+ 	struct io_event ev[32];
+@@ -403,6 +456,16 @@
+ 			if (iocb->aio_fildes == w->fd) {
+ 				assert(w->pending_aio);
+ 
++				if (w->bounded && (ev[i].res == -EINTR || ev[i].res == -EAGAIN)) {
++					watch_write_again(w, ev[i].res);
++					continue;
++				}
++
++				if (w->held && ev[i].res >= 0)
++					fprintf(stderr, "write on fd %d sent after %u tries\n",
++						w->fd, w->held + 1);
++				w->held = 0;
++
+ 				if (ev[i].res < 0)
+ 					fprintf(stderr, "aio %s on fd %d failed: %lld (%s)\n",
+ 						w->is_write ? "write" : "read", w->fd,
+@@ -429,6 +492,7 @@
+ 	struct timer *timer;
+ 	struct timeval now;
+ 	struct timeval tv;
++	struct sigaction sa = { .sa_handler = watch_alarm };
+ 	aio_context_t ioctx = 0;
+ 	struct watch *next;
+ 	struct watch *w;
+@@ -437,6 +501,9 @@
+ 	int nfds;
+ 	int ret;
+ 
++	if (sigaction(SIGALRM, &sa, NULL) < 0)
++		err(1, "failed to handle SIGALRM");
++
+ 	evfd = eventfd(0, 0);
+ 	if (evfd < 0)
+ 		err(1, "failed to create eventfd");
