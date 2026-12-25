@@ -1,0 +1,195 @@
+# run 74, GO 7's row of short starts of debian-4v (a TEST, never counted): counted lines of the phone's answers (raw: lab disk, ~/lab-material/walleye/debian-4v-go-7-row-run-74-2026-12-25/start-1 and start-2; its private/ folder, mode 700, holds the partition copies and never leaves the lab disk; no partition sum is in this file). loop.sh, first.sh, k3 to k6 and wait-up.sh are run 73's byte for byte (research/walleye-bootimage/2026-12-25-debian-4v-go-6-row-run-73/); the four changed scripts are beside this file.
+# the row, as its unit walleye-run-74 wrote it (row.txt)
+row begun (after 0 starts: living 0, dying 0, control none) 2026-12-25T21:04:03+01:00
+start 1 (living copies: none): run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: LIVING), 2026-12-25T21:04:19+01:00 to 2026-12-25T21:08:20+01:00
+start 2 (living copies: none): run.sh rc 0, the tool's rc 2, judge 11 (JUDGED: DYING, the second life LIVES (CONTROL start)), 2026-12-25T21:08:34+01:00 to 2026-12-25T21:17:03+01:00
+start 2 (dying) against start 1 (living): modemst1 differs, modemst2 differs, fsg same, fsc differs
+start 2 (dying) against run 73's start 1 (living): modemst1 differs, modemst2 differs, fsg same, fsc differs
+row ended after 2 starts: D2, the control's second up lives (living 1, dying 1, control none) 2026-12-25T21:17:04+01:00
+lease taken 2026-12-25T20:54 (surya's read free before and after), held across the row, given back 21:17; before midnight, so no step-aside file
+# the dying sets kept (dying.txt)
+~/lab-material/walleye/debian-4v-go-7-row-run-74-2026-12-25/private/start-2
+# start 1
+start 2026-12-25T21:04:19+01:00 end 2026-12-25T21:07:09+01:00 rc 0; after-readings ended 2026-12-25T21:08:20+01:00
+# the first ssh (first-1.txt, tar's time stamp lines left out; getro.txt; part-copy-check.txt; part-vs-run.txt; part-vs-run-late.txt)
+uptime before 95.28 646.22
+loop started, pid 857
+uptime after 95.32 646.36
+getro modemst1 1
+getro modemst2 1
+getro fsg 1
+getro fsc 1
+copy against the phone: modemst1 same
+copy against the phone: modemst2 same
+copy against the phone: fsg same
+copy against the phone: fsc same
+partition against its /run copy: modemst1 same
+partition against its /run copy: modemst2 same
+partition against its /run copy: fsg same
+partition against its /run copy: fsc same
+partition against its /run copy, late: modemst1 same
+partition against its /run copy, late: modemst2 same
+partition against its /run copy, late: fsg same
+partition against its /run copy, late: fsc same
+# the judge's lines (judge.txt)
+the tool's rc: 0 (it decides nothing)
+dmesg-2: 42174 bytes; 'is now up' 1, the first at 87.880660, the second at none; crash detected|fatal error|DOG_HB 0, at none; 'failed to announce new service' 0
+the last complete K3 (k3-2) at uptime 130.84
+k5-2 at uptime 131.26: rmtfs's journal: [RMTFS] lines 280; from node 0 17, of them data 17, the first at 87.873439, the last at 89.233466; open 6, alloc 1, iovec 10, write 4; ---K5-whole-journal lines 1358; Suppressed hits in all K5 files 0
+K6 (k6-2): the start's kind none; loop begun at 95.32; the step at none; AFTER-5 pidof '' ours none; ours's first 'registering services' at none; write in ours's journal 0, in rmtfs's 4
+K4: readings begun 70, complete 70, first at 95.79, last complete at 134.02
+K4 ended by the host: yes
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+part-copy-check: same 4, differs or missing 0
+part-vs-run: same 4, differs or missing 0
+part-vs-run-late: same 4, differs or missing 0
+JUDGED: LIVING
+# the kernel's lines of the modem in the last whole dmesg (dmesg-2.txt)
+[   86.550782] remoteproc remoteproc0: powering up 4080000.remoteproc
+[   87.880660] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+'failed while handling packet' 0 times; 'failed to send del client cmd' 0 times
+# the tool's verdict lines in its log, counted
+      1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+# the loop's log (the last complete K6)
+95.32 loop begun
+# ours's journal (the rmtfs the loop started), without packet and del_client lines, addresses left out; the first 40 of 1 such lines
+-- No entries --
+ours's journal by kind: 0 packet from node 0, 0 del_client, 0 write, 0 read, 0 open
+# ours's write lines, addresses left out
+# rmtfs's own journal (k5-2.txt): open 6, alloc 1, iovec 10, read 6, write 4
+# K4: the modem's remoteproc state, counted over all readings
+     35 rp 4080000.remoteproc running
+# the host's clock of the readings, the first 12 lines and the last 3 (readings-times.txt)
+port 22 answered 2026-12-25T21:05:58+01:00
+first step 1 (living none) rc 0 2026-12-25T21:06:09+01:00
+first step 2 (getro) rc 0 2026-12-25T21:06:09+01:00
+first step 3 (sums) rc 0 2026-12-25T21:06:10+01:00
+first step 3 (copy of modemst1) rc 0 2026-12-25T21:06:10+01:00
+first step 3 (copy of modemst2) rc 0 2026-12-25T21:06:11+01:00
+first step 3 (copy of fsg) rc 0 2026-12-25T21:06:12+01:00
+first step 3 (copy of fsc) rc 0 2026-12-25T21:06:12+01:00
+first step 3 (partitions against /run) rc 0 2026-12-25T21:06:13+01:00
+K1 dmesg 0 try 1 rc 0 bytes 42088 2026-12-25T21:06:13+01:00
+K3 0 rc 0 2026-12-25T21:06:14+01:00
+K5 0 rc 0 bytes 11289 2026-12-25T21:06:15+01:00
+K4 ssh 1 rc 255 2026-12-25T21:06:48+01:00
+K1 dmesg 3 try 1 rc 255 bytes 0 2026-12-25T21:07:01+01:00
+K1 loop ended at 3 2026-12-25T21:07:05+01:00
+# start 2
+start 2026-12-25T21:08:34+01:00 end 2026-12-25T21:15:53+01:00 rc 2; after-readings ended 2026-12-25T21:17:03+01:00
+# the first ssh (first-1.txt, tar's time stamp lines left out; getro.txt; part-copy-check.txt; part-vs-run.txt; part-vs-run-late.txt)
+uptime before 95.25 645.99
+loop started, pid 852
+uptime after 95.29 646.11
+getro modemst1 1
+getro modemst2 1
+getro fsg 1
+getro fsc 1
+copy against the phone: modemst1 same
+copy against the phone: modemst2 same
+copy against the phone: fsg same
+copy against the phone: fsc same
+partition against its /run copy: modemst1 same
+partition against its /run copy: modemst2 same
+partition against its /run copy: fsg same
+partition against its /run copy: fsc same
+partition against its /run copy, late: modemst1 same
+partition against its /run copy, late: modemst2 same
+partition against its /run copy, late: fsg same
+partition against its /run copy, late: fsc same
+# the judge's lines (judge.txt)
+the tool's rc: 2 (it decides nothing)
+dmesg-25: 84046 bytes; 'is now up' 2, the first at 87.920701, the second at 105.373179; crash detected|fatal error|DOG_HB 2, at 103.939391 103.939879; 'failed to announce new service' 1
+the last complete K3 (k3-25) at uptime 392.70
+k5-25 at uptime 393.33: rmtfs's journal: [RMTFS] lines 146; from node 0 13, of them data 13, the first at 87.944622, the last at 88.103899; open 6, alloc 1, iovec 6, write 0; ---K5-whole-journal lines 6144; Suppressed hits in all K5 files 0
+K6 (k6-25): the start's kind CONTROL; loop begun at 95.31; the step at 104.15; AFTER-5 pidof '1203' ours 1203; ours's first 'registering services' at 104.072701; write in ours's journal 4, in rmtfs's 0
+K4: readings begun 530, complete 530, first at 95.87, last complete at 395.15
+K4 ended by the host: yes
+verdict lines: 
+part-copy-check: same 4, differs or missing 0
+part-vs-run: same 4, differs or missing 0
+part-vs-run-late: same 4, differs or missing 0
+JUDGED: DYING, the second life LIVES (CONTROL start)
+# the kernel's lines of the modem in the last whole dmesg (dmesg-25.txt)
+[   86.540525] remoteproc remoteproc0: powering up 4080000.remoteproc
+[   87.901617] failed to announce new service
+[   87.920701] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  103.939391] qcom-q6v5-mss 4080000.remoteproc: fatal error received: dog_hb.c:266:[dog_hb]:DOG_HB detects starvation of task 0x339bf9e0, triage wit
+[  103.939879] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+[  103.939998] remoteproc remoteproc0: handling crash #1 in 4080000.remoteproc
+[  103.940260] remoteproc remoteproc0: recovering 4080000.remoteproc
+[  104.088227] remoteproc remoteproc0: stopped remote processor 4080000.remoteproc
+[  105.373179] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+'failed while handling packet' 399 times; 'failed to send del client cmd' 399 times
+# the tool's verdict lines in its log, counted
+    138 UNHEALTHY: 2 failing of 47 - kernel/no-processor-crashes (1 4080000.remoteproc,); modem-data/modem-registered (modem state: failed); evidence in /var/lib/lpoco-health/19700828-070440.evidence; a known gap now passes: usb-otg/usb-a
+# the loop's log (the last complete K6)
+95.31 loop begun
+103.94 seen: [  103.939879] remoteproc remoteproc0: crash detected in 4080000.remoteproc: type fatal error
+104.00 CONTROL nothing copied
+104.01 kill -9 778 rc 0
+104.01 start 1 pid 1203
+104.15 STEP done, ours 1203
+104.16 dmesg: [  103.939998] remoteproc remoteproc0: handling crash #1 in 4080000.remoteproc
+104.16 dmesg: [  103.940260] remoteproc remoteproc0: recovering 4080000.remoteproc
+104.18 dmesg: [  104.069062] qcom-q6v5-mss 4080000.remoteproc: port failed halt
+104.20 dmesg: [  104.088227] remoteproc remoteproc0: stopped remote processor 4080000.remoteproc
+104.21 dmesg: [  104.186935] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+105.37 dmesg: [  105.373179] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+109.19 AFTER-5 pidof rmtfs: '1203' ours 1203
+109.22 AFTER-5 cmdline 1203: /usr/bin/rmtfs -v -r -o /run/walleye-rmtfs 
+# ours's journal (the rmtfs the loop started), without packet and del_client lines, addresses left out; the first 40 of 28 such lines
+[  104.072701] localhost walleye-test-rmtfs[1203]: registering services
+[  105.381663] localhost walleye-test-rmtfs[1203]: [RMTFS] open /boot/modem_fs1 => 0 (0:0)
+[  105.387069] localhost walleye-test-rmtfs[1203]: [RMTFS] open /boot/modem_fs2 => 1 (0:0)
+[  105.391130] localhost walleye-test-rmtfs[1203]: [RMTFS] open /boot/modem_fsg => 2 (0:0)
+[  105.393769] localhost walleye-test-rmtfs[1203]: [RMTFS] open /boot/modem_fsc => 3 (0:0)
+[  105.398275] localhost walleye-test-rmtfs[1203]: [RMTFS] open /boot/modem_fsg_oem_1 => 4 (0:0)
+[  105.402170] localhost walleye-test-rmtfs[1203]: [RMTFS] open /boot/modem_fsg_oem_2 => 5 (0:0)
+[  105.404092] localhost walleye-test-rmtfs[1203]: [RMTFS] alloc 0, 2097152 => 0x# (0:0)
+[  105.404092] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 0, not forced => (0:0)
+[  105.404092] localhost walleye-test-rmtfs[1203]: [RMTFS]       read 1:1 0x#
+[  105.404092] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 1, not forced => (0:0)
+[  105.404092] localhost walleye-test-rmtfs[1203]: [RMTFS]       read 1:1 0x#
+[  105.415323] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 0, not forced => (0:0)
+[  105.415323] localhost walleye-test-rmtfs[1203]: [RMTFS]       read 2:4094 0x#
+[  105.522637] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 2, not forced => (0:0)
+[  105.522637] localhost walleye-test-rmtfs[1203]: [RMTFS]       read 0:1536 0x#
+[  105.537623] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 2, not forced => (0:0)
+[  105.537623] localhost walleye-test-rmtfs[1203]: [RMTFS]       read 1536:128 0x#
+[  105.540135] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 3, not forced => (0:0)
+[  105.540135] localhost walleye-test-rmtfs[1203]: [RMTFS]       read 0:128 0x#
+[  105.853035] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 1, not forced => (0:0)
+[  105.853035] localhost walleye-test-rmtfs[1203]: [RMTFS]       write 0:4096 0x#
+[  107.635099] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 0, not forced => (0:0)
+[  107.635099] localhost walleye-test-rmtfs[1203]: [RMTFS]       write 0:4096 0x#
+[  107.745706] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 1, not forced => (0:0)
+[  107.745706] localhost walleye-test-rmtfs[1203]: [RMTFS]       write 0:4096 0x#
+[  107.800204] localhost walleye-test-rmtfs[1203]: [RMTFS] iovec 3, not forced => (0:0)
+[  107.800204] localhost walleye-test-rmtfs[1203]: [RMTFS]       write 0:128 0x#
+ours's journal by kind: 17 packet from node 0, 568 del_client, 4 write, 6 read, 6 open
+# ours's write lines, addresses left out
+[  105.853035] localhost walleye-test-rmtfs[1203]: [RMTFS]       write 0:4096 0x#
+[  107.635099] localhost walleye-test-rmtfs[1203]: [RMTFS]       write 0:4096 0x#
+[  107.745706] localhost walleye-test-rmtfs[1203]: [RMTFS]       write 0:4096 0x#
+[  107.800204] localhost walleye-test-rmtfs[1203]: [RMTFS]       write 0:128 0x#
+# rmtfs's own journal (k5-25.txt): open 6, alloc 1, iovec 6, read 6, write 0
+# K4: the modem's remoteproc state, counted over all readings
+      1 rp 4080000.remoteproc offline
+    264 rp 4080000.remoteproc running
+# the host's clock of the readings, the first 12 lines and the last 3 (readings-times.txt)
+port 22 answered 2026-12-25T21:10:12+01:00
+first step 1 (living none) rc 0 2026-12-25T21:10:23+01:00
+first step 2 (getro) rc 0 2026-12-25T21:10:23+01:00
+first step 3 (sums) rc 0 2026-12-25T21:10:24+01:00
+first step 3 (copy of modemst1) rc 0 2026-12-25T21:10:25+01:00
+first step 3 (copy of modemst2) rc 0 2026-12-25T21:10:25+01:00
+first step 3 (copy of fsg) rc 0 2026-12-25T21:10:26+01:00
+first step 3 (copy of fsc) rc 0 2026-12-25T21:10:26+01:00
+first step 3 (partitions against /run) rc 0 2026-12-25T21:10:27+01:00
+K1 dmesg 0 try 1 rc 0 bytes 41955 2026-12-25T21:10:28+01:00
+K3 0 rc 0 2026-12-25T21:10:28+01:00
+K5 0 rc 0 bytes 8922 2026-12-25T21:10:29+01:00
+K1 loop ended at 26 2026-12-25T21:15:44+01:00
+K4 ended by the host 2026-12-25T21:15:47+01:00
+K4 ssh 2 rc 255 2026-12-25T21:15:47+01:00
