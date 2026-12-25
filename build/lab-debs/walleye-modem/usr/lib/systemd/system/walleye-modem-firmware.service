@@ -1,0 +1,17 @@
+# The modem's firmware is the phone's own: the two partitions of slot b are made read-only at the block device, then
+# mounted read-only (vendor is ext4: noload, so its journal is not replayed). /usr/lib/firmware/qcom/... links here.
+[Unit]
+Description=walleye's modem firmware, from the phone's partitions, read-only
+Requires=dev-disk-by\x2dpartlabel-modem_b.device dev-disk-by\x2dpartlabel-vendor_b.device
+After=dev-disk-by\x2dpartlabel-modem_b.device dev-disk-by\x2dpartlabel-vendor_b.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/blockdev --setro /dev/disk/by-partlabel/modem_b /dev/disk/by-partlabel/vendor_b
+ExecStart=/usr/bin/mkdir -p /run/walleye-firmware/modem_b /run/walleye-firmware/vendor_b
+ExecStart=/usr/bin/mount -o ro,nodev,nosuid,noexec /dev/disk/by-partlabel/modem_b /run/walleye-firmware/modem_b
+ExecStart=/usr/bin/mount -o ro,noload,nodev,nosuid,noexec /dev/disk/by-partlabel/vendor_b /run/walleye-firmware/vendor_b
+
+[Install]
+WantedBy=multi-user.target

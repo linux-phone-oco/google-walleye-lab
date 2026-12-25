@@ -1,0 +1,23 @@
+# The modem's four storage partitions copied into memory, on the phone, at boot: rmtfs reads the copies and no partition
+# is opened for writing (each is made read-only at the block device first). The copies are the phone's own identity:
+# they stay in /run (mode 700) and are in no image. The names rmtfs reads are its own table's (storage.c).
+[Unit]
+Description=walleye's modem storage, read-only copies in memory
+Requires=dev-disk-by\x2dpartlabel-modemst1.device dev-disk-by\x2dpartlabel-modemst2.device dev-disk-by\x2dpartlabel-fsg.device dev-disk-by\x2dpartlabel-fsc.device
+After=dev-disk-by\x2dpartlabel-modemst1.device dev-disk-by\x2dpartlabel-modemst2.device dev-disk-by\x2dpartlabel-fsg.device dev-disk-by\x2dpartlabel-fsc.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+RuntimeDirectory=walleye-rmtfs
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+UMask=0077
+ExecStart=/usr/sbin/blockdev --setro /dev/disk/by-partlabel/modemst1 /dev/disk/by-partlabel/modemst2 /dev/disk/by-partlabel/fsg /dev/disk/by-partlabel/fsc
+ExecStart=/usr/bin/dd if=/dev/disk/by-partlabel/modemst1 of=/run/walleye-rmtfs/modem_fs1 bs=1M status=none
+ExecStart=/usr/bin/dd if=/dev/disk/by-partlabel/modemst2 of=/run/walleye-rmtfs/modem_fs2 bs=1M status=none
+ExecStart=/usr/bin/dd if=/dev/disk/by-partlabel/fsg of=/run/walleye-rmtfs/modem_fsg bs=1M status=none
+ExecStart=/usr/bin/dd if=/dev/disk/by-partlabel/fsc of=/run/walleye-rmtfs/modem_fsc bs=1M status=none
+
+[Install]
+WantedBy=multi-user.target
