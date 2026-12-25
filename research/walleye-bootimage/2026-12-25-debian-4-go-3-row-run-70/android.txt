@@ -1,0 +1,52 @@
+# start 1, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4375 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 1, after the way back
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4382 mV from android (minimum 3700)
+# start 1, after the fastboot reading and its reboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 1, surya's lease: before the boot, at the boot, after
+USB: google-walleye is kept by walleye-keeper (renewed 0 min ago): a boot or fastboot step here waits
+free
+USB: google-walleye is kept by walleye-keeper (renewed 0 min ago): a boot or fastboot step here waits
+free
+USB: google-walleye is kept by walleye-keeper (renewed 3 min ago): a boot or fastboot step here waits
+free
+# start 1, walleye's lease renewed before it
+walleye-keeper keeps the phone (renewed)
+renew rc 0
+# start 2, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4384 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 2, after the way back
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4364 mV from android (minimum 3700)
+# start 2, after the fastboot reading and its reboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 2, surya's lease: before the boot, at the boot, after
+USB: google-walleye is kept by walleye-keeper (renewed 0 min ago): a boot or fastboot step here waits
+free
+USB: google-walleye is kept by walleye-keeper (renewed 0 min ago): a boot or fastboot step here waits
+free
+USB: google-walleye is kept by walleye-keeper (renewed 7 min ago): a boot or fastboot step here waits
+free
+# start 2, walleye's lease renewed before it
+walleye-keeper keeps the phone (renewed)
+renew rc 0

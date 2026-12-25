@@ -1,0 +1,61 @@
+# start 1, before the boot
+google-walleye: SERIAL is in fastboot
+  product: walleye
+  serialno: SERIAL
+  unlocked: yes
+  slot-count: 2
+  version-bootloader: mw8998-003.0085.00
+  version-baseband: g8998-00034-2006052136
+  current-slot: b
+  slot-unbootable:a: yes
+  slot-successful:a: no
+  slot-retry-count:a: 0
+  slot-unbootable:b: no
+  slot-successful:b: yes
+  slot-retry-count:b: 0
+# start 1, after the way back
+google-walleye: SERIAL is in fastboot
+  product: walleye
+  serialno: SERIAL
+  unlocked: yes
+  slot-count: 2
+  version-bootloader: mw8998-003.0085.00
+  version-baseband: g8998-00034-2006052136
+  current-slot: b
+  slot-unbootable:a: yes
+  slot-successful:a: no
+  slot-retry-count:a: 0
+  slot-unbootable:b: no
+  slot-successful:b: yes
+  slot-retry-count:b: 0
+# start 2, before the boot
+google-walleye: SERIAL is in fastboot
+  product: walleye
+  serialno: SERIAL
+  unlocked: yes
+  slot-count: 2
+  version-bootloader: mw8998-003.0085.00
+  version-baseband: g8998-00034-2006052136
+  current-slot: b
+  slot-unbootable:a: yes
+  slot-successful:a: no
+  slot-retry-count:a: 0
+  slot-unbootable:b: no
+  slot-successful:b: yes
+  slot-retry-count:b: 0
+# start 2, after the way back
+google-walleye: SERIAL is in fastboot
+  product: walleye
+  serialno: SERIAL
+  unlocked: yes
+  slot-count: 2
+  version-bootloader: mw8998-003.0085.00
+  version-baseband: g8998-00034-2006052136
+  current-slot: b
+  slot-unbootable:a: yes
+  slot-successful:a: no
+  slot-retry-count:a: 0
+  slot-unbootable:b: no
+  slot-successful:b: yes
+  slot-retry-count:b: 0
+# diff of start 1's before against each of the other three: 0, 0, 0 lines; against run 69's after-reading: 0 lines
