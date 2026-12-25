@@ -28,10 +28,11 @@ for n in 1 2; do
   "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --image "$IMAGE" --out "$OUT/pack$n" > "$OUT/pack$n.log" 2>&1 || say fail "pack $n stopped: see $OUT/pack$n.log"
   grep -q '^built twice: equal$' "$OUT/pack$n.log" || say fail "pack $n did not build its root twice equal"
 done
+P1=$(osfact_pack_folder "$OUT/pack1.log") && P2=$(osfact_pack_folder "$OUT/pack2.log") || say fail "a pack named no folder: see $OUT/pack1.log and $OUT/pack2.log"
 for f in rootfs.img boot.img root.tar.gz; do
-  [ "$(sha256sum < "$OUT/pack1/$f")" = "$(sha256sum < "$OUT/pack2/$f")" ] || say fail "$f differs between the two packs"
+  [ "$(sha256sum < "$P1/$f")" = "$(sha256sum < "$P2/$f")" ] || say fail "$f differs between the two packs"
 done
-mkdir "$OUT/x" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" || say fail "root.tar.gz not extractable"
+mkdir "$OUT/x" && tar -xzf "$P1/root.tar.gz" -C "$OUT/x" || say fail "root.tar.gz not extractable"
 for f in usr/bin/lpoco-health usr/lib/lpoco-health/lib.sh etc/init.d/lpoco-health usr/share/osfact/composition etc/lpoco-health/health.env; do
   [ -e "$OUT/x/$f" ] || say fail "the root has no /$f"
 done
@@ -55,4 +56,4 @@ mark=$(awk '/^\[/{h=($0=="[health]")} h&&$1=="composed_kernel_mark"{gsub(/"/,"",
 for want in "DEVICE='$codename'" "ABSENT='$absent'" "GAPS='$gaps'" "SOUND_CARDS='$cards'" "COMPOSED_KERNEL_MARK='$mark'"; do
   grep -qxF "$want" "$OUT/x/etc/lpoco-health/health.env" || say fail "health.env lacks the line $want (from device.toml)"
 done
-say pass "lpoco-health, its lib, the after-boot service in default, 3 device checks equal to tests/health/base, health.env (DEVICE $codename, ABSENT $absent), composition present; two packs equal (root.tar.gz $(sha256sum < "$OUT/pack1/root.tar.gz" | cut -c1-8))"
+say pass "lpoco-health, its lib, the after-boot service in default, 3 device checks equal to tests/health/base, health.env (DEVICE $codename, ABSENT $absent), composition present; two packs equal (root.tar.gz $(sha256sum < "$P1/root.tar.gz" | cut -c1-8))"

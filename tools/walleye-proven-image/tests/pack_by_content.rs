@@ -1,5 +1,5 @@
-//! Where an image's pack is found, run as the program. An image whose root device.toml declares (`root_sha256`) has its pack in a folder named by that
-//! content, `root/<first 12 hex>/` of its built folder - a new pack never lands on an old one; an image without one keeps `pack/`. The lab is this
+//! Where an image's pack is found, run as the program. An image whose root device.toml declares (`root_sha256`) has its pack in the folder of its built
+//! folder's `root/` whose image-set.json names that root - a folder osfact named by its content, so a new pack never lands on an old one; an image without one keeps `pack/`. The lab is this
 //! repository's device.toml, tests/host/proven-images.toml and kernel/topics.toml; the built folders are made up in a temporary folder and hold no
 //! real image, so only the lines of the checks named here are read.
 
@@ -19,11 +19,33 @@ fn real(path: &str) -> String {
     fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
-/// The folder of a pack of an image's declared root, from device.toml.
-fn by_content(image: &str) -> String {
+/// proven-5's image set as osfact wrote it (~/Projects/walleye-build/proven-5, research walleye-proven-5-charger), and the sums it names.
+const SET: &str =
+    include_str!("../../../research/walleye-bootimage/2026-12-24-proven-5/image-set.json");
+const SET_ROOTFS: &str = "46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe";
+const SET_BOOT: &str = "761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b";
+
+/// The folder a pack is made in here: a name as osfact gives it, which says nothing of the root.
+const PACK: &str = "root/bac04e287e7b";
+
+/// A key of an image's table in device.toml.
+fn declared(image: &str, key: &str) -> String {
     let manifest: toml::Table = real("device.toml").parse().unwrap();
-    let root = manifest["images"][image]["root_sha256"].as_str().unwrap();
-    format!("root/{}", &root[..12])
+    manifest["images"][image][key].as_str().unwrap().to_string()
+}
+
+/// The image set of a pack of the declared image: the captured set with that image's sums.
+fn set_of(image: &str) -> String {
+    SET.replace(SET_ROOTFS, &declared(image, "root_sha256"))
+        .replace(SET_BOOT, &declared(image, "sha256"))
+}
+
+/// What is said of the folder of an image's pack that is not there.
+fn not_there(image: &str) -> String {
+    format!(
+        "root/<pack of rootfs {}>",
+        &declared(image, "root_sha256")[..12]
+    )
 }
 
 fn put(folder: &Path, file: &str, holds: &str) {
@@ -54,6 +76,11 @@ impl Made {
 
     fn build(&self) -> PathBuf {
         self.dir.join("build")
+    }
+
+    /// The image set of the pack in `folder` of the built folder.
+    fn set(&self, folder: &str, holds: &str) {
+        put(&self.build().join(folder), "image-set.json", holds);
     }
 
     /// A pack in `folder` of the built folder whose root.tar.gz composes what `composition` says.
@@ -101,24 +128,52 @@ fn composition() -> String {
 }
 
 #[test]
-fn an_image_whose_root_is_declared_is_read_from_the_folder_named_by_it() {
-    let folder = by_content("proven-5");
+fn an_image_whose_root_is_declared_is_read_from_the_folder_whose_image_set_names_it() {
     let made = Made::new("declared");
     made.pack("pack", "part other unproven\n");
     let line = made.line("proven-5", COMPOSES);
     assert!(
-        line.starts_with(&format!("skip {COMPOSES}: no built image in")) && line.ends_with(&folder),
+        line.starts_with(&format!("skip {COMPOSES}: no built image in"))
+            && line.ends_with(&not_there("proven-5")),
         "{line}"
     );
-    made.pack(&folder, &composition());
+    // another image's pack and one still being built are not it
+    made.pack("root/0123456789ab", "part other unproven\n");
+    made.set("root/0123456789ab", &set_of("proven-4-lease"));
+    made.set("root/.packing-1", &set_of("proven-5"));
+    let line = made.line("proven-5", COMPOSES);
+    assert!(line.ends_with(&not_there("proven-5")), "{line}");
+    made.pack(PACK, &composition());
+    made.set(PACK, &set_of("proven-5"));
     let line = made.line("proven-5", COMPOSES);
     assert!(line.starts_with(&format!("ok   {COMPOSES}")), "{line}");
 }
 
 #[test]
+fn of_two_packs_of_one_root_the_one_of_the_declared_boot_image_is_read_and_two_alike_are_refused() {
+    let made = Made::new("two-packs");
+    made.pack(PACK, &composition());
+    made.set(PACK, &set_of("proven-5"));
+    made.pack("root/0123456789ab", "part other unproven\n");
+    let other_boot = set_of("proven-5").replace(&declared("proven-5", "sha256"), &"0".repeat(64));
+    made.set("root/0123456789ab", &other_boot);
+    let line = made.line("proven-5", COMPOSES);
+    assert!(line.starts_with(&format!("ok   {COMPOSES}")), "{line}");
+    made.set("root/0123456789ab", &set_of("proven-5"));
+    let line = made.line("proven-5", COMPOSES);
+    assert!(
+        line.starts_with(&format!("FAIL {COMPOSES}"))
+            && line.contains("0123456789ab")
+            && line.contains("bac04e287e7b"),
+        "{line}"
+    );
+}
+
+#[test]
 fn an_image_without_a_declared_root_keeps_pack() {
     let made = Made::new("undeclared");
-    made.pack(&by_content("proven-5"), &composition());
+    made.pack(PACK, &composition());
+    made.set(PACK, &set_of("proven-5"));
     let line = made.line("proven-4", COMPOSES);
     assert!(line.starts_with(&format!("skip {COMPOSES}")), "{line}");
     made.pack("pack", &composition());
@@ -130,7 +185,7 @@ fn an_image_without_a_declared_root_keeps_pack() {
 /// its row says its pack lies in `pack/` (`pack_beside`), and that folder is held to the declared root too.
 #[test]
 fn an_image_packed_before_folders_were_named_by_content_keeps_pack_and_its_root_is_held() {
-    let folder = by_content("proven-4-lease");
+    let folder = not_there("proven-4-lease");
     let made = Made::new("beside");
     made.pack("pack", &composition());
     let line = made.line("proven-4-lease", COMPOSES);
@@ -163,10 +218,11 @@ fn an_image_packed_before_folders_were_named_by_content_keeps_pack_and_its_root_
 
 #[test]
 fn a_folder_whose_rootfs_is_not_the_declared_root_is_refused_by_name() {
-    let folder = by_content("proven-5");
+    let folder = PACK;
     let made = Made::new("other-root");
-    made.pack(&folder, &composition());
-    put(&made.build().join(&folder), "rootfs.img", "another root");
+    made.pack(folder, &composition());
+    made.set(folder, &set_of("proven-5"));
+    put(&made.build().join(folder), "rootfs.img", "another root");
     let line = made.line("proven-5", HOLDS);
     assert!(line.starts_with(&format!("FAIL {HOLDS}")), "{line}");
     assert!(
@@ -201,7 +257,7 @@ fn a_debian_images_pack_is_walleye_debian_roots_folder_and_its_root_the_debian_c
 /// The declared steps' plan a run would take is that folder's, never `pack/`'s.
 #[test]
 fn the_steps_plan_is_read_from_the_folder_named_by_the_root() {
-    let folder = by_content("proven-5");
+    let folder = PACK;
     let made = Made::new("steps");
     made.pack("pack", &composition());
     put(&made.build(), "pack/install-steps.toml", "");
@@ -216,10 +272,12 @@ fn the_steps_plan_is_read_from_the_folder_named_by_the_root() {
     }
     let line = made.line("proven-5", STEPS);
     assert!(
-        line.starts_with(&format!("skip {STEPS}: no built image in")) && line.ends_with(&folder),
+        line.starts_with(&format!("skip {STEPS}: no built image in"))
+            && line.ends_with(&not_there("proven-5")),
         "{line}"
     );
-    put(&made.build().join(&folder), "boot.img", "a boot image");
+    made.set(folder, &set_of("proven-5"));
+    put(&made.build().join(folder), "boot.img", "a boot image");
     let line = made.line("proven-5", STEPS);
     assert!(line.starts_with(&format!("FAIL {STEPS}")), "{line}");
     assert!(

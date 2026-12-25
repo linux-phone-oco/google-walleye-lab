@@ -26,14 +26,23 @@ fn put(folder: &Path, file: &str, holds: &str) {
     fs::write(at, holds).unwrap();
 }
 
-/// The folder of proven-5's pack: device.toml declares its root, so it is named by that content.
-fn pack_of_proven_5() -> String {
+/// The folder proven-5's pack is made in here: a name as osfact gives it.
+const PACK: &str = "root/bac04e287e7b";
+
+/// The root proven-5 declares, by which its pack is found.
+fn root_of_proven_5() -> String {
     let real = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../device.toml");
     let manifest: toml::Table = fs::read_to_string(real).unwrap().parse().unwrap();
-    let root = manifest["images"]["proven-5"]["root_sha256"]
-        .as_str()
-        .unwrap();
-    format!("root/{}", &root[..12])
+    let root = &manifest["images"]["proven-5"]["root_sha256"];
+    root.as_str().unwrap().to_string()
+}
+
+/// The image set of a pack of the root `root`: the one osfact wrote for proven-5 (research walleye-proven-5-charger) with that root.
+fn set_of(root: &str) -> String {
+    include_str!("../../../research/walleye-bootimage/2026-12-24-proven-5/image-set.json").replace(
+        "46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe",
+        root,
+    )
 }
 
 /// A temporary folder with a lab (`lab/`) and the built folders of proven-4 and proven-5 (`build/NAME`),
@@ -52,7 +61,11 @@ impl Made {
             put(&build, KERNEL, "the kernel of tag 4");
             put(&build, DTB, "the dtb of tag 4");
             let boot = match image {
-                "proven-5" => format!("{}/boot.img", pack_of_proven_5()),
+                "proven-5" => {
+                    let set = format!("{PACK}/image-set.json");
+                    put(&build, &set, &set_of(&root_of_proven_5()));
+                    format!("{PACK}/boot.img")
+                }
                 _ => BOOT.to_string(),
             };
             put(&build, &boot, &format!("the boot image of {image}"));
@@ -133,7 +146,10 @@ fn a_step_that_changes_the_kernel_or_the_dtb_while_the_tag_does_not_move_is_refu
 
 #[test]
 fn a_kept_images_folder_that_is_not_here_is_not_known_yet_never_a_pass() {
-    let fives = format!("proven-5/{}", pack_of_proven_5());
+    let fives = format!(
+        "proven-5/root/<pack of rootfs {}>",
+        &root_of_proven_5()[..12]
+    );
     for (gone, name, says) in [
         ("proven-4", "no-kept", "proven-4"),
         ("proven-5", "unbuilt", fives.as_str()),
@@ -148,9 +164,9 @@ fn a_kept_images_folder_that_is_not_here_is_not_known_yet_never_a_pass() {
     }
 }
 
-/// Where the kept image's root is declared, its pack is in the folder named by that content, its sums in it: that is what is read, not `pack/`.
+/// Where the kept image's root is declared, its pack is in the folder of root/ whose image set names it, its sums in it: that is what is read, not `pack/`.
 #[test]
-fn a_kept_image_whose_root_is_declared_is_read_from_its_folder_named_by_it() {
+fn a_kept_image_whose_root_is_declared_is_read_from_the_folder_whose_image_set_names_it() {
     let made = Made::new("kept-by-content");
     let manifest = made.dir.join("lab/device.toml");
     let root = "0123456789ab".to_string() + &"0".repeat(52);
@@ -164,10 +180,11 @@ fn a_kept_image_whose_root_is_declared_is_read_from_its_folder_named_by_it() {
     let line = made.line();
     assert!(
         line.starts_with(&format!("skip {CHECK}: no built image in"))
-            && line.ends_with("proven-4/root/0123456789ab"),
+            && line.ends_with("proven-4/root/<pack of rootfs 0123456789ab>"),
         "{line}"
     );
-    let pack = kept.join("root/0123456789ab");
+    let pack = kept.join(PACK);
+    put(&pack, "image-set.json", &set_of(&root));
     put(&pack, "boot.img", "the boot image of proven-4");
     let sums: String = [
         "boot.img",

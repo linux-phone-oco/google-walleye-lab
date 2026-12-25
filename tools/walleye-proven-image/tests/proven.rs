@@ -749,7 +749,10 @@ const P6: &str = "research/walleye-bootimage/2026-12-24-proven-6-debian/composit
 fn proven_6_is_the_debian_image_that_keeps_proven_4s_kernel_and_brings_a_part_of_the_root_alone() {
     let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
     let i = image(&table(&lab("device.toml")), &told(), "proven-6").unwrap();
-    assert_eq!(i.pack.folder(), "debian-root/root/f18e98949556");
+    assert_eq!(
+        i.pack.folder_in(std::path::Path::new("")),
+        "debian-root/root/f18e98949556"
+    );
     assert_eq!(i.keeps_kernel_of.as_ref().unwrap().name, "proven-4");
     assert_eq!(i.unproven_part.as_deref(), Some("debian"));
     let said = part_topics_fit(&i, &list).unwrap();

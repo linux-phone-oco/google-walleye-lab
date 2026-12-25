@@ -113,6 +113,7 @@ fn sum_of(file: &Path) -> Result<String, String> {
 
 /// Whether an image's pack is in its built folder.
 fn is_built(build: &Path, pack: &Pack) -> Result<(), Found> {
+    pack.told_apart_in(build).map_err(Found::Fail)?;
     if pack.dir_in(build).join("boot.img").is_file() {
         Ok(())
     } else {
@@ -515,7 +516,10 @@ pub fn image_holds_the_parts(lab: &Lab) -> Found {
             ))
         }
     };
-    let (pack, folder) = (image.pack.dir_in(&lab.build), image.pack.folder());
+    let (pack, folder) = (
+        image.pack.dir_in(&lab.build),
+        image.pack.folder_in(&lab.build),
+    );
     let records = image.pack.records_in(&lab.build);
     let boot_img = pack.join("boot.img");
     Found::of((|| {
@@ -846,7 +850,7 @@ pub fn plan_writes_nothing(lab: &Lab) -> Found {
             if ufs::plan_image(&t, "root").as_deref() != sum.split_whitespace().next() {
                 return Err(format!(
                     "{plan} pushes another root than the built {}/root.tar.gz",
-                    image.pack.folder()
+                    image.pack.folder_in(&lab.build)
                 ));
             }
             "and the built root"

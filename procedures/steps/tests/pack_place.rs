@@ -1,6 +1,5 @@
-//! A fresh pack lands in a folder named by its root's content, and never over what is there (walleye_tries::pack_place). The packs are made-up files.
+//! A fresh pack lands under the name osfact gave its folder (its image set's content), and never over what is there (walleye_tries::pack_place). The packs are made-up files.
 
-use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -19,22 +18,17 @@ fn put(folder: &Path, file: &str, holds: &str) {
     fs::write(at, holds).unwrap();
 }
 
+/// The name of proven-5's pack as osfact gives it: the first 12 hex of its image set's sha256 (research walleye-proven-5, its SHA256SUMS).
+const NAME: &str = "bac04e287e7b";
+
 fn a_pack(dir: &Path, boot: &str) -> PathBuf {
-    let pack = dir.join("fresh");
+    let pack = dir.join("fresh").join(NAME);
+    put(&pack, "image-set.json", "a set");
     put(&pack, "rootfs.img", "a root");
     put(&pack, "boot.img", boot);
     put(&pack, "pack.log", &format!("built in {}", pack.display()));
     put(&pack, "work/tree-1.tar", "osfact's working file");
     pack
-}
-
-/// The first 12 hex of a rootfs's sha256.
-fn name_of(rootfs: &str) -> String {
-    Sha256::digest(rootfs.as_bytes())
-        .iter()
-        .take(6)
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
 }
 
 fn state(folder: &Path, file: &str) -> (String, SystemTime) {
@@ -44,10 +38,10 @@ fn state(folder: &Path, file: &str) -> (String, SystemTime) {
 }
 
 #[test]
-fn a_fresh_pack_is_moved_into_the_folder_named_by_its_roots_content() {
+fn a_fresh_pack_is_moved_into_a_folder_of_the_name_osfact_gave_it() {
     let dir = scratch("new");
     let fresh = a_pack(&dir, "a boot image");
-    let at = dir.join("root").join(name_of("a root"));
+    let at = dir.join("root").join(NAME);
     assert_eq!(
         pack_place::pack(&fresh, &dir.join("root")),
         Ok(Placed::New(at.clone()))
@@ -103,11 +97,11 @@ fn other_bytes_under_the_same_name_are_refused_and_nothing_is_written() {
 }
 
 #[test]
-fn a_pack_without_its_root_is_refused() {
+fn a_folder_osfact_did_not_name_is_refused() {
     let dir = scratch("no-root");
-    put(&dir.join("fresh"), "boot.img", "a boot image");
+    put(&dir.join("fresh"), "image-set.json", "a set");
     let why = pack_place::pack(&dir.join("fresh"), &dir.join("root")).unwrap_err();
-    assert!(why.contains("rootfs.img"), "{why}");
+    assert!(why.contains("not a folder osfact named"), "{why}");
     assert!(!dir.join("root").exists());
 }
 
