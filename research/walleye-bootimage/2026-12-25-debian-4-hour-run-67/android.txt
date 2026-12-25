@@ -1,0 +1,27 @@
+# before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4372 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# after the way back
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4368 mV from android (minimum 3700)
+# after fastboot's reading and reboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# leases: before the take, after it, at the boot, after the run (surya's), then ours given back
+free (surya, 15:02, before the take)
+free (surya, after the take)
+kept by walleye-keeper, renewed 1 min ago
+USB: google-walleye is kept by walleye-keeper (renewed 1 min ago): a boot or fastboot step here waits
+free
+USB: google-walleye is kept by walleye-keeper (renewed 2 min ago): a boot or fastboot step here waits
+free
+USB: google-walleye is kept by walleye-keeper (renewed 22 min ago): a boot or fastboot step here waits
+free
+walleye-keeper gave back the lease of google-walleye 2026-12-25T16:09:14+01:00
