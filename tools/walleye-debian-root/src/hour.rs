@@ -1,6 +1,6 @@
 //! The hour's own check of the Debian root's hour plan (item walleye-debian-root-boots-and-reports), proven-5's hour in shape: the first try says the
 //! petter's lines; past six minutes the units kept off are read once; at the hour the health suite is run again, what the root says of itself is read, one
-//! line each, and judged. What judges health is not here: the pack's own check (device.toml's [install.root] check) comes after this text
+//! line each (the DHCP server's answer to the host's renewal among them, read only then), and judged. What judges health is not here: the pack's own check (device.toml's [install.root] check) comes after this text
 //! (walleye_tries::hour_plan joins them), and reads HEALTH_SAID, which names this run's verdict - followed, where a reading is not as expected, by a
 //! line of the same shape that is not healthy. So the pack's check says the report and the login reading either way, and fails the hour.
 //! (Judging on the phone is shell here; its home is a check of the health suite, lpoco-health, which would be a new root.)
@@ -27,6 +27,10 @@ impl Unit {
 /// Past six minutes, where Debian's apt timers showed on surya (apt-daily-upgrade started at 361 s: the item's note).
 const PAST_SIX_MINUTES_S: u64 = 420;
 
+/// When the host renews the cable's lease, in seconds of the phone's uptime: the lease is the ramdisk's udhcpd's, 3600 s (its udhcpd.conf, `option lease
+/// 3600`), taken at the boot; a client renews at half of it (RFC 2131 4.4.5), 1800 s, and has lost it at 3600. 1500 leaves room for a client's jitter.
+const RENEWAL_DUE_S: (u64, u64) = (1500, 3600);
+
 /// The host keys `ssh-keygen -A` makes: rsa, ecdsa and ed25519 (ssh-keygen(1)), the three sshd-keygen's drop-in names.
 const HOST_KEYS: usize = 3;
 
@@ -44,6 +48,7 @@ pub fn check_line(hour_s: u64, off: &[Unit]) -> String {
     let script = [
         "up=$(cut -d. -f1 /proc/uptime); PATH=/sbin:/usr/sbin:$PATH; r=/var/lib/lpoco-health/latest.jsonl;".to_string(),
         readings(off),
+        renewal(),
         first_try(),
         waiting(hour_s),
         the_suite_again(),
@@ -81,6 +86,22 @@ fn readings(off: &[Unit]) -> String {
     )
 }
 
+/// The function `renewal`: what the root's DHCP server (dnsmasq, its lines in the journal as `dnsmasq-dhcp`) did this boot with the cable's one client (item
+/// walleye-cable-lease-outlives-the-hour). Answered is a first DHCPACK while the host's lease runs and is due for renewal ([`RENEWAL_DUE_S`]), with no DHCPNAK
+/// (refused) and no DHCPDISCOVER (the host started over). An earlier answer would be one at the hand-over, after which no renewal comes due in the hour.
+/// The client's address and name are not said.
+fn renewal() -> String {
+    let (from, to) = RENEWAL_DUE_S;
+    format!(
+        "renewal() {{ l=$(journalctl -b -q -o short-monotonic -t dnsmasq-dhcp | sed -n -E \"s/^\\[ *([0-9]+)\\.[0-9]+\\].*: (DHCP[A-Z]+)\\(usb0\\).*/at \\1 s: \\2/p\"); \
+         echo ---dhcp-server; echo \"$l\"; \
+         a=$(echo \"$l\" | grep -c DHCPACK); d=$(echo \"$l\" | grep -c DHCPDISCOVER); n=$(echo \"$l\" | grep -c DHCPNAK); \
+         f=$(echo \"$l\" | sed -n -E \"s/^at ([0-9]+) s: DHCPACK/\\1/p\" | head -n 1); \
+         echo \"reading renewal: $a DHCPACK (the first at ${{f:-none}} s), $d DHCPDISCOVER, $n DHCPNAK on usb0 this boot\"; \
+         [ $((f)) -ge {from} ] && [ $((f)) -lt {to} ] && [ $((d + n)) -eq 0 ] || bad=\"$bad renewal\"; }};"
+    )
+}
+
 /// A death in the hour leaves the petter's lines of the boot.
 fn first_try() -> String {
     "[ -e /tmp/hour.first ] || { : >/tmp/hour.first; echo ---uptime $up s: the first try; dmesg | grep lpoco-lease-petter; exit 1; };".to_string()
@@ -106,7 +127,7 @@ fn the_suite_again() -> String {
 fn what_the_run_left() -> String {
     "echo ---uptime $up s: the suite started at $(cat /tmp/hour.started) s ended with status $(cat /tmp/hour.rc); \
      echo ---lease; cat /run/walleye/lease; echo ---boot-report $(cat /tmp/hour.boot); echo ---hour-report $(readlink $r); \
-     echo ---dmesg-tail; dmesg | tail -n 40; echo ---readings; readings; echo ---verdict; cat /tmp/hour.out;"
+     echo ---dmesg-tail; dmesg | tail -n 40; echo ---readings; readings; renewal; echo ---verdict; cat /tmp/hour.out;"
         .to_string()
 }
 
@@ -129,6 +150,27 @@ mod tests {
     const HEALTHY: &str = "healthy: 23 pass, 9 in known gaps, 11 not measured, 0 fail";
     const BOOT_TIME: &str =
         "Startup finished in 54.589s (kernel) + 24.439s (userspace) = 1min 19.029s";
+    /// What `journalctl -t dnsmasq-dhcp -o short-monotonic` held after the root's own dnsmasq 2.91 was asked, in network
+    /// namespaces on the lab host, to renew a lease it never gave: with `dhcp-authoritative` and without it (research
+    /// cable-lease-nak; the host's name and the client's address are stand-ins).
+    const ANSWERED: &str = include_str!("../tests/fixtures/dnsmasq-renewal-answered.journal");
+    const REFUSED: &str = include_str!("../tests/fixtures/dnsmasq-renewal-refused.journal");
+    /// The second of the lab host's uptime the captured renewal was answered at.
+    const CAPTURED_AT: u64 = 157327;
+
+    /// The captured lines `keep` takes, their stamps moved so that the renewal stands at `at` seconds of the phone's uptime,
+    /// padded as journalctl pads them (systemd 257 src/shared/logs-show.c: `[%5llu.%06llu`, so `[ 1827.311823]`).
+    fn moved(captured: &str, at: u64, keep: impl Fn(&str) -> bool) -> String {
+        captured
+            .lines()
+            .filter(|line| keep(line))
+            .map(|line| {
+                let (stamp, rest) = line[1..].split_once('.').unwrap();
+                let second = stamp.parse::<u64>().unwrap() + at - CAPTURED_AT;
+                format!("[{second:>5}.{rest}\n")
+            })
+            .collect()
+    }
 
     /// The composition's `services_off`, as `osfact verify` named them on the packed root (proof.txt).
     fn off() -> Vec<Unit> {
@@ -165,6 +207,7 @@ mod tests {
     const JOURNALCTL: &str = r#"case "$*" in
   "-b -o cat -u lpoco-health.service") cat $D/boot.said ;;
   "-b -q -o cat _PID=1 UNIT="*MESSAGE_ID=7d4958e842da4a758f6c1cdc7b36dcc5*) [ ! -e $D/nojournal ] || exit 1; u=${6#UNIT=}; cat "$D/journal.$u" 2>/dev/null; : ;;
+  "-b -q -o short-monotonic -t dnsmasq-dhcp") [ ! -e $D/nojournal ] || exit 1; cat $D/dhcp.journal ;;
   *) echo "journalctl stand-in: $*" >&2; exit 9 ;;
 esac"#;
 
@@ -198,6 +241,8 @@ esac"#;
             }
             let root = Root { dir };
             root.write("lease", "3900\n");
+            // the renewal due at half the ramdisk's 3600 s lease
+            root.write("dhcp.journal", &moved(ANSWERED, 1827, |_| true));
             root.write("reports/boot.jsonl", "{\"run\":\"boot\"}\n");
             std::os::unix::fs::symlink("boot.jsonl", root.dir.join("reports/latest.jsonl"))
                 .unwrap();
@@ -364,6 +409,77 @@ esac"#;
             ],
         );
         assert_eq!(root.suite_starts(), 1);
+    }
+
+    #[test]
+    fn at_the_hour_the_dhcp_servers_answer_to_the_renewal_is_read_without_the_clients_address() {
+        let root = Root::new("renewed");
+        let t = root.at_the_hour();
+        assert!(t.ok, "{}", t.said);
+        says(
+            &t,
+            &[
+                "---dhcp-server\nat 1827 s: DHCPREQUEST\nat 1827 s: DHCPACK\n",
+                "reading renewal: 1 DHCPACK (the first at 1827 s), 0 DHCPDISCOVER, 0 DHCPNAK on usb0 this boot\n",
+            ],
+        );
+        assert!(!t.said.contains("00:00:5e"), "{}", t.said);
+    }
+
+    #[test]
+    fn a_renewal_refused_never_answered_or_not_when_it_is_due_fails_the_hour() {
+        let all = |_: &str| true;
+        let and = |line: &str| {
+            moved(ANSWERED, 1827, |_| true) + &moved(REFUSED, 1827, |l| l.contains(line))
+        };
+        for (name, journal, read) in [
+            // the server NAKed and the client started over
+            (
+                "refused",
+                moved(REFUSED, 1827, all),
+                "1 DHCPACK (the first at 1833 s), 1 DHCPDISCOVER, 1 DHCPNAK",
+            ),
+            (
+                "nak",
+                and("DHCPNAK"),
+                "1 DHCPACK (the first at 1827 s), 0 DHCPDISCOVER, 1 DHCPNAK",
+            ),
+            (
+                "discover",
+                and("DHCPDISCOVER"),
+                "1 DHCPACK (the first at 1827 s), 1 DHCPDISCOVER, 0 DHCPNAK",
+            ),
+            // the server said nothing of a renewal: only its own start
+            (
+                "silent",
+                moved(ANSWERED, 1827, |l| !l.contains("(usb0)")),
+                "0 DHCPACK (the first at none s), 0 DHCPDISCOVER, 0 DHCPNAK",
+            ),
+            // an answer at the hand-over is no renewal of the host's lease: the hour would then prove nothing
+            (
+                "early",
+                moved(ANSWERED, 80, all),
+                "1 DHCPACK (the first at 80 s), 0 DHCPDISCOVER, 0 DHCPNAK",
+            ),
+            // the lease had ended: the address was lost first
+            (
+                "late",
+                moved(ANSWERED, 3700, all),
+                "1 DHCPACK (the first at 3700 s), 0 DHCPDISCOVER, 0 DHCPNAK",
+            ),
+        ] {
+            let root = Root::new(name);
+            root.write("dhcp.journal", &journal);
+            let t = root.at_the_hour();
+            assert!(!t.ok, "{name}: {}", t.said);
+            says(
+                &t,
+                &[
+                    &format!("reading renewal: {read} on usb0 this boot\n"),
+                    "---a reading is not as expected: renewal\n",
+                ],
+            );
+        }
     }
 
     #[test]

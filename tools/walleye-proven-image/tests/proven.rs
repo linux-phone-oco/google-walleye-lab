@@ -10,7 +10,7 @@
 
 use std::fs;
 use std::path::PathBuf;
-use toml::Table;
+use toml::{Table, Value};
 use walleye_proven_image::{
     apk_version, composes, composition_is, image, part_topics_fit, proven_list, proven_parts,
     release_in, ufs, Entry, TAG_STEM,
@@ -767,23 +767,52 @@ fn a_debian_image_that_keeps_no_images_kernel_is_refused() {
     assert!(e.contains("keeps_kernel_of"), "{e}");
 }
 
+/// The lab's manifest as it was while the Debian tool packed proven-6: the tool's image, and the `debian` composition as proven-6's kept file
+/// says it (its unproven part with no run).
+fn while_packing_proven_6() -> Table {
+    let mut manifest = table(&lab("device.toml"));
+    manifest["procedures"]["walleye-debian-root"]["image"] = "proven-6".into();
+    let parts: Vec<Value> = lab(P6)
+        .lines()
+        .filter_map(|l| {
+            let mut words = l.strip_prefix("part ")?.split_whitespace();
+            let (name, run) = (words.next()?, words.next()?);
+            let mut part = Table::new();
+            part.insert("name".into(), name.into());
+            if run != "unproven" {
+                part.insert("run".into(), run.into());
+            }
+            Some(Value::Table(part))
+        })
+        .collect();
+    debian_composition(&mut manifest).clone_from(&parts);
+    manifest
+}
+
+fn debian_composition(manifest: &mut Table) -> &mut Vec<Value> {
+    manifest["composition"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|c| c["distribution"].as_str() == Some("debian"))
+        .unwrap()["part"]
+        .as_array_mut()
+        .unwrap()
+}
+
 /// What the lab's manifest says once the Debian tool packs the next image: the composition is that image's, not proven-6's.
 fn moved_on() -> Table {
-    let manifest = lab("device.toml");
-    let next = manifest
-        .replacen("image = \"proven-6\"", "image = \"debian-2\"", 1)
-        .replacen(
-            "distribution = \"debian\"\n",
-            "distribution = \"debian\"\n\n[[composition.part]]\nname = \"lab/next\"\n",
-            1,
-        );
-    assert_ne!(next, manifest);
-    table(&next)
+    let mut manifest = while_packing_proven_6();
+    manifest["procedures"]["walleye-debian-root"]["image"] = "debian-9".into();
+    let mut part = Table::new();
+    part.insert("name".into(), "lab/next".into());
+    debian_composition(&mut manifest).push(Value::Table(part));
+    manifest
 }
 
 #[test]
 fn a_debian_root_composes_the_debian_parts_while_the_tool_packs_it_and_its_kept_file_after() {
-    let now = table(&lab("device.toml"));
+    let now = while_packing_proven_6();
     let i = image(&now, &told(), "proven-6").unwrap();
     assert_eq!(i.composition_as_packed.as_deref(), Some(P6));
     let said = composes(&now, &lab(P6), &i, None).unwrap();

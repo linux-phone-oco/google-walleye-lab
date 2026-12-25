@@ -1,0 +1,8 @@
+[157300.286538] walleye dnsmasq-dhcp[790648]: DHCP, IP range 172.16.43.2 -- 172.16.43.2, lease time 12h
+[157300.286777] walleye dnsmasq-dhcp[790648]: DHCP, sockets bound exclusively to interface usb0
+[157327.311939] walleye dnsmasq-dhcp[790648]: DHCPREQUEST(usb0) 172.16.43.2 00:00:5e:00:53:02
+[157327.312048] walleye dnsmasq-dhcp[790648]: DHCPNAK(usb0) 172.16.43.2 00:00:5e:00:53:02 lease not found
+[157333.366200] walleye dnsmasq-dhcp[790648]: DHCPDISCOVER(usb0) 00:00:5e:00:53:02
+[157333.366615] walleye dnsmasq-dhcp[790648]: DHCPOFFER(usb0) 172.16.43.2 00:00:5e:00:53:02
+[157333.375458] walleye dnsmasq-dhcp[790648]: DHCPREQUEST(usb0) 172.16.43.2 00:00:5e:00:53:02
+[157333.376471] walleye dnsmasq-dhcp[790648]: DHCPACK(usb0) 172.16.43.2 00:00:5e:00:53:02

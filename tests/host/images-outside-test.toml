@@ -15,3 +15,6 @@ why = "UFS is ON in it: booted only as the stage's step 1 under the author's sta
 
 [outside.proven-5]
 why = "UFS is ON in it: booted only by an install plan under the stage go, as proven-4 is (research/walleye-bootimage/2026-12-24-proven-5), never by the named image boot; it joins [kernels] test when a run proves the UFS part (device.toml)"
+
+[outside.proven-6]
+why = "walleye's Debian base: started from RAM by an install plan under the go (research walleye-proven-6-declared), never by the named image boot; [procedures.walleye-debian-root] names debian-2, the next root, so no table names this one (device.toml)"

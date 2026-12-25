@@ -1,0 +1,4 @@
+[157300.291903] walleye dnsmasq-dhcp[790650]: DHCP, IP range 172.16.43.2 -- 172.16.43.2, lease time 12h
+[157300.292100] walleye dnsmasq-dhcp[790650]: DHCP, sockets bound exclusively to interface usb0
+[157327.311823] walleye dnsmasq-dhcp[790650]: DHCPREQUEST(usb0) 172.16.43.2 00:00:5e:00:53:01
+[157327.313502] walleye dnsmasq-dhcp[790650]: DHCPACK(usb0) 172.16.43.2 00:00:5e:00:53:01
