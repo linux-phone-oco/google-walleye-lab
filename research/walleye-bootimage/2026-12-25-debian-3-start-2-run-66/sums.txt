@@ -1,0 +1,4 @@
+root/7ef6955abd72/install.toml: OK
+root/7ef6955abd72/boot.img: OK
+root/7ef6955abd72/rootfs.img: OK
+root/7ef6955abd72/root.tar.gz: OK

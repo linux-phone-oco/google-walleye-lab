@@ -1,0 +1,29 @@
+# run 66, counted lines of the phone's answers (raw: lab disk, debian-3-start-2-run-66-2026-12-25/)
+start 2026-12-25T13:16:47+01:00 end 2026-12-25T13:24:10+01:00 rc 2
+/home/mll/.local/share/walleye-lab/bin/image-install-0.1.0 run now --plan ... Cpus_allowed_list:	0-11
+the lease /run/walleye/lease was written 13 times, 1 writes failed (the last one was written); the way back was run and adb get-state answered
+# the host's clock of the readings
+port 22 answered 2026-12-25T13:18:35+01:00
+reading A begins 2026-12-25T13:19:05+01:00
+reading A ssh rc 0 2026-12-25T13:19:25+01:00
+A6 dmesg ssh rc 0 2026-12-25T13:19:25+01:00
+step B begins 2026-12-25T13:19:25+01:00
+step B ssh rc 124 2026-12-25T13:21:20+01:00
+late A3 begins 2026-12-25T13:21:20+01:00, may wait 45 s
+late A3 ssh rc 124 2026-12-25T13:22:10+01:00
+# counted in the run's log
+     75 lpoco-health 19700827-231426: UNHEALTHY: 4 failing of 46 - kernel/no-processor-crashes (1 4080000.remoteproc,); kernel/no-failed-units (failed: walleye-modem-online.service); modem-data/modem-seen (ModemManager: no modem after 30 s); modem-data/modem-qrtr-services (11 services
+     75 Startup finished in 1min 8.868s (kernel) + 3min 24.561s (userspace) = 4min 33.429s
+     80 reading login: sshd listener started at 92.41 s
+474 lines GUARDED: /dev/watchdog0 qcom_wdt; UNGUARDED outside a command's echo: 0
+# the suite's lines for the modem and the composition, one each
+"test":"composed-base","outcome":"pass","detail":"kernel int/walleye/proven/v7.3/5; parts: console/readable core debian health/awake health/suite lab/health lab/usb-access qcom/modem-userland modem modem-debian ufs; brought up now: modem-debian (with qcom/modem-userland, modem)"
+"test":"kernel-from-proven-list","outcome":"pass","detail":"release 7.3.0-proven-5 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)"
+"test":"mobile-data","outcome":"skip","detail":"no modem seen by ModemManager"
+"test":"modem-operating-mode","outcome":"skip","detail":"no DMS operating mode answer: not read"
+"test":"modem-qrtr-services","outcome":"fail","detail":"11 services; required 2 and 21, missing: 2; NAS 3 absent, WDS 1 absent, voice 9 absent"
+"test":"modem-remoteproc-running","outcome":"pass","detail":"4080000.remoteproc: running (listed: 4080000.remoteproc running)"
+"test":"modem-seen","outcome":"fail","detail":"ModemManager: no modem after 30 s"
+"test":"no-failed-units","outcome":"fail","detail":"failed: walleye-modem-online.service"
+"test":"no-processor-crashes","outcome":"fail","detail":"1 4080000.remoteproc,"
+# outcomes of the suite's distinct tests:      12 fail      22 pass      11 skip 
