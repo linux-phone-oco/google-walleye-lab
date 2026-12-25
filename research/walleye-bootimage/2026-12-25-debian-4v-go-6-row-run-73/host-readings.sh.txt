@@ -1,0 +1,43 @@
+#!/bin/sh
+# run 73, GO 6: the host's side of one start. $1 = the start's folder, $2 = the scripts' folder, $3 = the install tool's pid, $4 = the living folder or "none".
+# As run 72's (K1, K3, K4, K5), with first.sh's steps as soon as port 22 answers (step 1 before K4, steps 2 and 3 after K4 is started) and K6 (k6.sh) after each K5.
+# As run 69's, with GO 3's two repairs: K1's tries have a counter of their own (on() no longer uses t), and the K4 ssh
+# is ended by the host when the plan's way back begins (or the tool has ended), and by its own timeout 300 s from its start.
+# Every ssh is made as run 67 made it (plain timeout, no ServerAlive options). Raw on the lab disk only. A failure here stops nothing of the start.
+M=$1; S=$2; R=$3; LIV=$4
+K="$HOME/lab-material/walleye/walleye-test-image-ed25519"
+H=${READINGS_HOST:-172.16.43.1}; P=${READINGS_PORT:-22}
+SSH="ssh -i $K -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR root@$H"
+export SSH
+on() { _to=$1; shift; timeout "$_to" $SSH "$@"; }
+port() { timeout 1 bash -c "</dev/tcp/$H/$P" 2>/dev/null; }
+say() { echo "$* $(date -Is)" >> "$M/readings-times.txt"; }
+n=0; until port; do n=$((n+1)); [ $n -lt 300 ] || { echo "port 22 never answered" > "$M/readings-times.txt"; exit 9; }; sleep 1; done
+echo "port 22 answered $(date -Is)" > "$M/readings-times.txt"
+# GO 6 step 1, before anything else: the first death comes about 8 s after the first ssh
+sh "$S/first.sh" "$M" "$S" "$LIV" push
+# K4: one long ssh (timeout 300 s), started again (a new file) while the port answers and no stop is laid, at most 8 times
+( k=0; while [ $k -lt 8 ] && [ ! -e "$M/k4.stop" ]; do k=$((k+1))
+    timeout 300 $SSH sh < "$S/k4.sh" > "$M/k4-$k.txt" 2> "$M/k4-$k.err" &
+    echo $! > "$M/k4.pid"; wait $!; say "K4 ssh $k rc $?"
+    sleep 1; port || { sleep 3; port || break; }; done ) &
+K4=$!
+# the host ends K4 when the way back begins: the tool's own line, or the tool gone
+( while kill -0 $K4 2>/dev/null; do
+    if grep -q 'taking the device back' "$M/install.out.txt" 2>/dev/null || ! kill -0 "$R" 2>/dev/null; then
+      : > "$M/k4.stop"; p=$(cat "$M/k4.pid" 2>/dev/null); [ -z "$p" ] || kill "$p" 2>/dev/null
+      say "K4 ended by the host"; break; fi
+    sleep 1; done ) &
+W=$!
+# GO 6 steps 2 and 3
+sh "$S/first.sh" "$M" "$S" "$LIV" read
+# K1 with K3, K5 and K6: the whole dmesg by a short call of its own, up to 5 tries; ends early when the port is gone twice
+k1() { i=$1; try=0; while [ $try -lt 5 ]; do try=$((try+1)); on 20 dmesg > "$M/dmesg-$i.try" 2> "$M/dmesg-$i.err"; rc=$?; say "K1 dmesg $i try $try rc $rc bytes $(wc -c < "$M/dmesg-$i.try")"
+    if [ $rc = 0 ] && [ -s "$M/dmesg-$i.try" ]; then mv "$M/dmesg-$i.try" "$M/dmesg-$i.txt"; on 20 sh < "$S/k3.sh" > "$M/k3-$i.txt" 2> "$M/k3-$i.err"; say "K3 $i rc $?"; on 30 sh < "$S/k5.sh" > "$M/k5-$i.txt" 2> "$M/k5-$i.err"; say "K5 $i rc $? bytes $(wc -c < "$M/k5-$i.txt")"; on 30 sh < "$S/k6.sh" > "$M/k6-$i.txt" 2> "$M/k6-$i.err"; say "K6 $i rc $? bytes $(wc -c < "$M/k6-$i.txt")"; return 0; fi
+    port || { sleep 2; port || return 1; }; done; return 1; }
+k1 0
+on 90 sh < "$S/wait-up.sh" > "$M/wait-up.txt" 2>&1; say "wait-up rc $?"
+k1 1
+i=2; while [ $i -lt 80 ]; do sleep 8; k1 $i || break; i=$((i+1)); done
+say "K1 loop ended at $i"
+wait $K4; wait $W

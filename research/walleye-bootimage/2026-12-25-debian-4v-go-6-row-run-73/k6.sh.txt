@@ -1,0 +1,7 @@
+# run 73, GO 6, K6: read-only, after each K5. The journal of the rmtfs the loop started (ours), the loop's log, and pidof rmtfs. Nothing is written on the phone.
+PATH=$PATH:/sbin:/usr/sbin
+echo "---K6 uptime $(cat /proc/uptime)"
+journalctl -b --no-pager -o short-monotonic -t walleye-test-rmtfs; echo "---K6-ours-end rc $? uptime $(cat /proc/uptime)"
+cat /run/walleye-test.log; echo "---K6-log-end"
+pidof rmtfs
+echo "---K6-end uptime $(cat /proc/uptime)"

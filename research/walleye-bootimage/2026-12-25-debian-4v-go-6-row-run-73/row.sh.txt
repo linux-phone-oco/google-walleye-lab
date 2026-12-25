@@ -1,0 +1,56 @@
+#!/bin/sh
+# run 73, GO 6: a row of up to 10 short starts of debian-4v (a test, never counted). The first start judged 0 (LIVING) gives the living copies (SD/private/start-N, kept in SD/living.txt);
+# every start after it is handed them. STOP RULE: C1, C2, C3 or C6 ends the row; it stops at a start judged 1 or 4 or whose run.sh fails, and before a start when the keeper has laid $SD/row.stop.
+# $1 = the lab worktree, $2 = this folder; $3 $4 $5: starts already made, living, dying (the row taken up again).
+WT=$1; SD=$2; n=${3:-0}; liv=${4:-0}; dy=${5:-0}
+[ -e "$SD/living.txt" ] || : > "$SD/living.txt"
+note() { echo "$*" >> "$SD/row.txt"; }
+part_sum() { awk -v p="/dev/disk/by-partlabel/$2" '$2==p && length($1)==64{print $1}' "$1/part-sums-phone.txt" 2>/dev/null; }
+# C3: this start's partitions against those of every earlier start of the other kind. Says in row.txt only same, differs or unread; no sum. Status 0 = all four the same in one pair.
+c3() {
+  found=1; mine=$(cat "$M/kind.txt"); i=1
+  while [ $i -lt $n ]; do
+    E="$SD/start-$i"; other=$(cat "$E/kind.txt" 2>/dev/null)
+    case "$mine $other" in
+      'living dying'|'dying living')
+        line=; same=0
+        for p in modemst1 modemst2 fsg fsc; do
+          a=$(part_sum "$M" $p); b=$(part_sum "$E" $p)
+          if [ -z "$a" ] || [ -z "$b" ]; then r=unread; elif [ "$a" = "$b" ]; then r=same; same=$((same+1)); else r=differs; fi
+          line="${line:+$line, }$p $r"
+        done
+        note "start $n ($mine) against start $i ($other): $line"
+        [ $same != 4 ] || found=0;;
+    esac
+    i=$((i+1))
+  done
+  return $found
+}
+note "row begun (after $n starts: living $liv, dying $dy) $(date -Is)"
+while [ $n -lt 10 ]; do
+  if [ -e "$SD/row.stop" ]; then note "row stopped by the keeper's stop file after $n starts (living $liv, dying $dy) $(date -Is)"; exit 0; fi
+  n=$((n+1)); M="$SD/start-$n"; mkdir "$M" || exit 3
+  ( cd "$WT" && lpoco lab keeper renew walleye-keeper ) > "$M/lease-renew.txt" 2>&1; echo "renew rc $?" >> "$M/lease-renew.txt"
+  L=$(cat "$SD/living.txt"); [ -n "$L" ] || L=none
+  sh "$SD/run.sh" "$WT" "$M" "$n" "$SD" "$L" > "$M/run.out" 2> "$M/run.err"; rc=$?
+  sh "$SD/judge.sh" "$M" "$SD/start-1" > "$M/judge.txt" 2>&1; j=$?
+  note "start $n (living copies: $L): run.sh rc $rc, the tool's rc $(cat "$M/rc.txt" 2>/dev/null || echo none), judge $j ($(tail -n 1 "$M/judge.txt")), $(cat "$M/start.txt" 2>/dev/null) to $(cat "$M/after-end.txt" 2>/dev/null || date -Is)"
+  if [ $rc != 0 ]; then note "row stopped at start $n: run.sh rc $rc $(date -Is)"; exit 0; fi
+  case $j in
+    0) liv=$((liv+1)); echo living > "$M/kind.txt"; [ -s "$SD/living.txt" ] || echo "$SD/private/start-$n" > "$SD/living.txt";;
+    10|11|12|13) dy=$((dy+1)); echo dying > "$M/kind.txt";;
+    *) note "row stopped at start $n (judge $j) $(date -Is)"; exit 0;;
+  esac
+  if c3; then note "row ended after $n starts: C3, the four partitions are the same in a living and a dying start $(date -Is)"; exit 0; fi
+  kind=$(cat "$M/judge-kind.txt" 2>/dev/null); end=
+  case "$j $kind" in
+    '11 SWAP') end='C1, a swapped second up lives';;
+    '11 CONTROL') end='C6, a control second up lives';;
+    '10 SWAP') end='C2, a swapped second up dies';;
+    '10 CONTROL'|0\ *|12\ *|13\ *) ;;
+    *) note "row stopped at start $n: judge $j without a kind of start ($kind) $(date -Is)"; exit 0;;
+  esac
+  if [ -n "$end" ]; then note "row ended after $n starts: $end (living $liv, dying $dy) $(date -Is)"; exit 0; fi
+done
+if [ $dy = 0 ]; then note "row ended after $n starts: C5, no start died (living $liv) $(date -Is)"
+else note "row ended: ten starts without C1, C2, C3 or C6 (living $liv, dying $dy) $(date -Is)"; fi

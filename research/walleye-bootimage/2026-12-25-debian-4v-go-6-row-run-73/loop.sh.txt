@@ -1,0 +1,65 @@
+# run 73, GO 6: the loop, on the phone, from /run (RAM only). Follows the kernel log and acts ONCE, at the first line holding
+# "crash detected in 4080000.remoteproc": with the living copies there (SWAP) they go over /run/walleye-rmtfs, else (CONTROL) nothing
+# is copied; then, in both, rmtfs is killed and started again by hand, without -s. Never writes to /sys/class/remoteproc, opens no
+# partition, runs no mmcli or qmicli, lays no drop-in. Every log line begins with /proc/uptime. Ends by itself 400 s after its begin.
+# For trying it off the phone only: LOOP_ROOT (before the /run paths), LOOP_RMTFS (the binary), LOOP_DMESG (the kernel log command).
+PATH=$PATH:/sbin:/usr/sbin
+R=${LOOP_ROOT:-}
+RMTFS=${LOOP_RMTFS:-/usr/bin/rmtfs}
+DMESG=${LOOP_DMESG:-dmesg}
+L=$R/run/walleye-test.log
+LIV=$R/run/walleye-living
+RUN=$R/run/walleye-rmtfs
+FILES='modem_fs1 modem_fs2 modem_fsg modem_fsc'
+now() { cut -d' ' -f1 /proc/uptime; }
+log() { echo "$(now) $*" >> "$L"; }
+
+step() {
+  ups=$($DMESG | grep -c '4080000\.remoteproc is now up')
+  if [ "$ups" -ge 2 ]; then log "C4 two ups already"; return; fi
+  pids=$(pidof rmtfs)
+  set -- $pids
+  if [ $# != 1 ]; then log "C4 pidof: '$pids'"; return; fi
+  old=$1
+  swap=0
+  if [ -e "$LIV" ]; then
+    for f in $FILES; do [ -f "$LIV/$f" ] || { log "C4 living incomplete"; return; }; done
+    for f in $FILES; do cp "$LIV/$f" "$RUN/$f" || { log "C4 cp $f failed"; return; }; done
+    swap=1; log "SWAP copied"
+  else
+    log "CONTROL nothing copied"
+  fi
+  kill -9 "$old"; log "kill -9 $old rc $?"
+  k=0; ours=
+  while [ $k -lt 10 ]; do k=$((k+1))
+    systemd-cat -t walleye-test-rmtfs "$RMTFS" -v -r -o "$RUN" &
+    p=$!; log "start $k pid $p"
+    sleep 0.1
+    # gone: no /proc entry, or a zombie (its cmdline is empty)
+    if [ -n "$(cat /proc/$p/cmdline 2>/dev/null | tr '\0' ' ')" ]; then ours=$p; break; fi
+  done
+  if [ -z "$ours" ]; then log "C4 ours gone after $k starts"; return; fi
+  log "STEP done, ours $ours"
+  if [ $swap = 1 ]; then
+    for f in $FILES; do
+      if cmp -s "$RUN/$f" "$LIV/$f"; then log "cmp $f same"; else log "cmp $f differs"; fi
+    done
+  fi
+  ( sleep 5
+    list=$(pidof rmtfs)
+    log "AFTER-5 pidof rmtfs: '$list' ours $ours"
+    for p in $list; do log "AFTER-5 cmdline $p: $(cat /proc/$p/cmdline 2>/dev/null | tr '\0' ' ')"; done ) &
+}
+
+log "loop begun"
+timeout 400 stdbuf -oL $DMESG -w | {
+  acted=0
+  while IFS= read -r line; do
+    if [ $acted = 0 ]; then
+      case $line in *'crash detected in 4080000.remoteproc'*) acted=1; log "seen: $line"; step;; esac
+    else
+      case $line in *4080000.remoteproc*) log "dmesg: $line";; esac
+    fi
+  done
+}
+log "loop ended"
