@@ -206,8 +206,16 @@ impl Lab {
     }
 
     /// The folder whose `parts/` hold the image's kernel and dtb: its own built folder, and for a Debian image the built folder of
-    /// the image whose kernel it keeps (that its boot.img holds them is the check of the parts).
+    /// the image whose kernel it keeps, or the one its row names for a kernel of its own (that its boot.img holds them is the
+    /// check of the parts).
     fn kernel_dir(&self, image: &Image) -> Result<PathBuf, Found> {
+        if let Some(folder) = &image.kernel_built {
+            let dir = self.build.parent().unwrap_or(&self.build).join(folder);
+            if !dir.join("parts/kernel").is_file() {
+                return Err(Found::Skip(format!("no built kernel in {}", dir.display())));
+            }
+            return Ok(dir);
+        }
         match &image.keeps_kernel_of {
             Some(kept) if image.is_debian() => self.built_beside(kept),
             _ => Ok(self.build.clone()),
@@ -570,11 +578,15 @@ pub fn image_holds_the_parts(lab: &Lab) -> Found {
             None => String::new(),
             Some(_) => format!("; in {folder}, whose rootfs.img is the declared root"),
         };
-        let holds = match &image.keeps_kernel_of {
-            Some(kept) if image.is_debian() => format!(
-                "{}'s parts/kernel and dtb and the pack's ramdisk; SHA256SUMS holds",
-                kept.name
-            ),
+        let kernel_of = match (&image.kernel_built, &image.keeps_kernel_of) {
+            (Some(folder), _) => Some(folder.clone()),
+            (None, Some(kept)) if image.is_debian() => Some(kept.name.clone()),
+            _ => None,
+        };
+        let holds = match kernel_of {
+            Some(of) => {
+                format!("{of}'s parts/kernel and dtb and the pack's ramdisk; SHA256SUMS holds")
+            }
             _ => "parts/kernel, ramdisk and dtb; SHA256SUMS holds; the root was built twice equal"
                 .to_string(),
         };

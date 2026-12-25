@@ -16,14 +16,8 @@ health = ["modem-seen", "modem-registered"]
 [firmware]
 from_partitions = ["modem", "vendor"]   # mba.mbn, modem.mdt and its segments on modem; ipa_fws.* and wlanmdsp.mbn on vendor (build/build-modem-ramdisk.sh)
 
-# rmtfs never writes the phone's storage: with this word Alpine's init script runs it with -r (its partitions by label, -P, the writes kept in memory). It is the package's own default, pinned here so
-# that no later package turns writing on: the modem's storage partitions are Android's too.
-[[file]]
-path = "etc/conf.d/rmtfs"
-content = """
-# parts/modem.toml: rmtfs writes nothing to the phone
-rmtfs_avoid_writing="true"
-"""
+# That rmtfs never writes the phone's storage is said per init: parts/modem-openrc.toml on OpenRC, the lab's
+# rmtfs.service on Debian.
 
 # walleye's own check, a copy of tests/health/base/modem-up.sh kept byte for byte by tools/walleye-proven-image/tests/proven.rs (as parts/ufs.toml's check is)
 [[file]]

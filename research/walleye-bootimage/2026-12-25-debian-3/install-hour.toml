@@ -1,0 +1,73 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.1.0/image-install/schema/install.schema.json
+[install]
+device = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+after = "way-back"
+
+[install.connection]
+address = "172.16.43.1"
+shell_port = 23
+wait = 60
+
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+wait = 60
+
+[install.from_android]
+probe = ["adb", "-s", "{serial}", "get-state"]
+reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
+fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
+wait = 60
+
+[install.lease]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 4500
+
+[[install.image]]
+name = "boot"
+file = "/home/mll/Projects/walleye-build/debian-root/root/7ef6955abd72/boot.img"
+sha256 = "33088b03c2d80a81ea06f4c78e6021556c218eee911824fc29103128258839d6"
+
+[[install.image]]
+name = "root"
+file = "/home/mll/Projects/walleye-build/debian-root/root/7ef6955abd72/root.tar.gz"
+sha256 = "6a9801e7dcc05eb436591d8c6757ed466240551d7fe6cc55db94441041c044cb"
+compression = "gzip"
+
+[[install.step]]
+do = "boot-from-ram"
+write = "boot"
+via = "fastboot"
+
+[[install.step]]
+do = "push"
+write = "root"
+via = "network"
+port = 9001
+receive = """sh -c 'if [ -x /bin/lpoco-lease-petter ]; then n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); if [ $n -ge 30 ]; then nc -l -p 9001 >/dev/null; dmesg | grep -q "lpoco-lease-petter: UNGUARDED: " && exit 3; exit 4; fi; sleep 1; done; fi; exec nc -l -p 9001'"""
+to = "/tmp/root.tar.gz"
+wait = 180
+
+[[install.step]]
+do = "enter"
+write = "root"
+via = "shell"
+how = "switch-root"
+root = "/mm"
+size_mib = 1024
+command = "/sbin/init"
+check = '''sh -c 'up=$(cut -d. -f1 /proc/uptime); PATH=/sbin:/usr/sbin:$PATH; r=/var/lib/lpoco-health/latest.jsonl; readings() { bad=; m="MESSAGE_ID=7d4958e842da4a758f6c1cdc7b36dcc5 MESSAGE_ID=39f53479d3a045ac8e11786248231fbf MESSAGE_ID=be02cf6855d2428ba40df7e9d022f03d"; s=$(systemctl is-active sshd-keygen.service); k=$(ls /etc/ssh/ssh_host_*_key 2>/dev/null | wc -l); echo "reading host-keys: sshd-keygen.service $s, $((k)) private keys in /etc/ssh"; [ "$s" = active ] && [ $((k)) -eq 3 ] || bad="$bad host-keys"; f=$(systemctl --failed --no-legend --plain | cut -d" " -f1 | tr "\n" " "); echo "reading failed-units: ${f:-none}"; [ -z "$f" ] || bad="$bad failed-units"; for u in apt-daily-upgrade.timer apt-daily.timer dpkg-db-backup.timer e2scrub_all.timer fstrim.timer systemd-networkd-wait-online.service; do j=$u; case $u in *.timer) j=${u%.timer}.service;; esac; a=$(systemctl is-active $u); e=$(systemctl is-enabled $u 2>/dev/null); n=$(journalctl -b -q -o cat _PID=1 UNIT=$j $m) || n=unread; echo "reading off $u: $e, $a; starts of $j this boot: "$(printf %s "${n:-none}" | tr "\n" ";"); [ "$e" = masked ] && [ "$a" = inactive ] && [ -z "$n" ] || bad="$bad $u"; done; echo "reading timers-active: $(systemctl list-units --type=timer --state=active --no-legend --plain | cut -d" " -f1 | tr "\n" " ")"; echo "reading boot-time: $(systemd-analyze time | head -n 1)"; }; renewal() { l=$(journalctl -b -q -o short-monotonic -t dnsmasq-dhcp | sed -n -E "s/^\[ *([0-9]+)\.[0-9]+\].*: (DHCP[A-Z]+)\(usb0\).*/at \1 s: \2/p"); echo ---dhcp-server; echo "$l"; a=$(echo "$l" | grep -c DHCPACK); d=$(echo "$l" | grep -c DHCPDISCOVER); n=$(echo "$l" | grep -c DHCPNAK); f=$(echo "$l" | sed -n -E "s/^at ([0-9]+) s: DHCPACK/\1/p" | head -n 1); echo "reading renewal: $a DHCPACK (the first at ${f:-none} s), $d DHCPDISCOVER, $n DHCPNAK on usb0 this boot"; [ $((f)) -ge 1500 ] && [ $((f)) -lt 3600 ] && [ $((d + n)) -eq 0 ] || bad="$bad renewal"; }; [ -e /tmp/hour.first ] || { : >/tmp/hour.first; echo ---uptime $up s: the first try; dmesg | grep lpoco-lease-petter; exit 1; }; [ $up -ge 3720 ] || { [ $up -lt 420 ] || [ -e /tmp/hour.six ] || { : >/tmp/hour.six; echo ---past six minutes, uptime $up s; readings; }; echo ---uptime $up s: waiting for 3720; sleep 30; exit 1; }; [ -e /tmp/hour.started ] || { echo $up > /tmp/hour.started; readlink $r > /tmp/hour.boot; (lpoco-health run > /tmp/hour.out 2>&1; echo $? > /tmp/hour.rc) < /dev/null > /dev/null 2>&1 & }; n=0; while [ $n -lt 40 ] && ! test -s /tmp/hour.rc; do sleep 1; n=$((n+1)); done; test -s /tmp/hour.rc || { echo ---uptime $up s: the suite started at $(cat /tmp/hour.started) s still runs; exit 1; }; echo ---uptime $up s: the suite started at $(cat /tmp/hour.started) s ended with status $(cat /tmp/hour.rc); echo ---lease; cat /run/walleye/lease; echo ---boot-report $(cat /tmp/hour.boot); echo ---hour-report $(readlink $r); echo ---dmesg-tail; dmesg | tail -n 40; echo ---readings; readings; renewal; echo ---verdict; cat /tmp/hour.out; cp /tmp/hour.out /tmp/hour.said; [ -z "$bad" ] || { echo ---a reading is not as expected:$bad; { echo; echo "lpoco-health readings: not as expected:$bad"; } >> /tmp/hour.said; }' && export HEALTH_SAID=/tmp/hour.said && sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; login() { p=$(cat /run/sshd.pid 2>/dev/null); t=$(sed "s/.*) //" /proc/${p:-0}/stat 2>/dev/null | cut -d" " -f20); read u rest </proc/uptime; if [ -n "$t" ]; then echo "reading login: sshd listener started at $((t/100)).$((t%100/10))$((t%10)) s of kernel time, read at $u s"; else echo reading login: not read: no sshd listener named by /run/sshd.pid; fi; }; echo ---petter; dmesg | grep lpoco-lease-petter; login; if [ ! -e /tmp/walleye-petter-said ] && ! test -s /var/lib/lpoco-health/latest.jsonl; then : >/tmp/walleye-petter-said; echo ---no report yet, ending this try so that the lines are in the log; exit 1; fi; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; if command -v rc-status >/dev/null; then L=/var/log/lpoco-health-boot.log; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; else L=/tmp/lpoco-health-boot.log; journalctl -b -o cat -u lpoco-health.service >/tmp/lpoco-health-boot.log; echo ---failed-units; systemctl --failed --no-legend --plain; echo ---boot-time; systemd-analyze time; echo ---boot-log; cat $L; fi; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; grep "^lpoco-health [^ ]*: " ${HEALTH_SAID:-$L} | tail -n 1 | grep -q "^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail" || { echo ---the verdict is not healthy with 0 fail; exit 1; }; test -s /var/lib/lpoco-health/latest.jsonl; }''''
+check_wait = 4200
+
+[install.way_back]
+via = "shell"
+do = "reboot"
+wait = 240
+command = "sync; echo b > /proc/sysrq-trigger"
+root_command = "sync; echo b > /proc/sysrq-trigger"
+back_on = ["adb", "-s", "{serial}", "get-state"]

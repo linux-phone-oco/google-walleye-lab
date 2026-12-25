@@ -132,7 +132,8 @@ fn composition_command(facts: &Facts, tools: &Tools, verb: &str) -> Command {
         .arg("--distro")
         .arg(tools.distribution())
         .arg("--commons")
-        .arg(&tools.lab_tools);
+        .arg(&tools.lab_tools)
+        .args(["--image", &facts.image]);
     command
 }
 

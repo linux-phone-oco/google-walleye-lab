@@ -43,6 +43,7 @@ pub fn fetched_and_checked(facts: &Facts, work: &Work) -> Result<Tools, String> 
             fetched(url, &file, &package.file.sha256)?;
         }
     }
+    built_here(facts, work)?;
     let petter = released(facts, "lpoco-lease-petter", &facts.petter_release)?;
     let layer = released(facts, "lpoco-layer", &facts.layer_release)?;
     // the distribution file and the shared parts come from the pinned osfact's own tag
@@ -72,6 +73,40 @@ pub fn fetched_and_checked(facts: &Facts, work: &Work) -> Result<Tools, String> 
 
 pub fn dtb(facts: &Facts) -> PathBuf {
     facts.parts_dir.join(&facts.dtb)
+}
+
+/// The package files with no URL, built by the lab's `lab_debs` and put where the fetched ones are, each held to
+/// its declared sum.
+fn built_here(facts: &Facts, work: &Work) -> Result<(), String> {
+    let packages = facts.built_here();
+    let Some(expression) = facts.lab_debs.as_ref().filter(|_| !packages.is_empty()) else {
+        return Ok(());
+    };
+    let out = work.path("lab-debs");
+    run::logged(
+        Command::new("nix")
+            .args([
+                "--extra-experimental-features",
+                "nix-command",
+                "build",
+                "-f",
+            ])
+            .arg(expression)
+            .arg("-o")
+            .arg(&out),
+        &work.path("lab-debs.log"),
+    )?;
+    for package in packages {
+        let built = out.join(&package.file.file);
+        let at = facts.packages_dir.join(&package.file.file);
+        if at.exists() {
+            package.file.sha256.holds(&at)?;
+        } else {
+            package.file.sha256.holds(&built)?;
+            std::fs::copy(&built, &at).map_err(|e| format!("{}: {e}", at.display()))?;
+        }
+    }
+    Ok(())
 }
 
 /// `[package_files] dir` (through the images link) is the out folder's `packages/`: without the link, a fetch would

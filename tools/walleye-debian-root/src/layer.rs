@@ -1,6 +1,7 @@
-//! The device layer's packages by `lpoco layer pack`: the kernel (`linux-NAME`, no modules: proven-4's build kept
-//! none, item walleye-proven-kernel-keeps-modules) and its boot image (`NAME-bootimg`, with the new ramdisk). Packed
-//! twice, the same bytes; the kernel's package is the one `[package_files.debian]` names, and goes where it is read.
+//! The device layer's packages by `lpoco layer pack`: the kernel (`linux-NAME`, with the modules of
+//! `kernel_modules` where the declaration names them) and its boot image (`NAME-bootimg`, with the new ramdisk).
+//! Packed twice, the same bytes; the kernel's package is the one `[package_files.debian]` names, and goes where it
+//! is read.
 
 use crate::facts::Facts;
 use crate::inputs::{self, Tools};
@@ -82,7 +83,7 @@ pub fn packed_twice(
     })
 }
 
-/// A kernel build folder as `lpoco layer pack` reads one, from proven-5's parts.
+/// A kernel build folder as `lpoco layer pack` reads one, from the declared parts.
 fn kernel_build(facts: &Facts, work: &Work) -> Result<PathBuf, String> {
     let build = work.dir("kernel-build")?;
     let image = build.join("Image");
@@ -107,6 +108,14 @@ fn kernel_build(facts: &Facts, work: &Work) -> Result<PathBuf, String> {
         format!("{}\n", facts.kernel_release),
     )
     .map_err(|e| e.to_string())?;
+    if let Some(modules) = &facts.kernel_modules {
+        run::ran(
+            Command::new("cp")
+                .arg("-a")
+                .arg(modules)
+                .arg(build.join("modules")),
+        )?;
+    }
     Ok(build)
 }
 
