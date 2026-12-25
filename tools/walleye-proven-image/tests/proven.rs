@@ -686,6 +686,8 @@ fn an_image_ahead_of_a_new_tag_stands_on_the_next_one_after_the_earlier_images()
 fn a_tag_that_is_not_the_next_one_is_refused_for_an_image_ahead_of_it() {
     // an earlier image's own tag with no keeps_kernel_of (a kernel change would be hidden), an older tag, a tag
     // that skips one - its own number's too - and a variant of proven-5, which keeps /4, on another kernel
+    let mut untried = told_without_6();
+    untried.remove("debian-3");
     for (name, tag) in [
         ("proven-6", 4),
         ("proven-6", 3),
@@ -693,7 +695,7 @@ fn a_tag_that_is_not_the_next_one_is_refused_for_an_image_ahead_of_it() {
         ("proven-8", 6),
         ("proven-5-x", 5),
     ] {
-        let e = image(&declaring(name, tag, tag), &told_without_6(), name).unwrap_err();
+        let e = image(&declaring(name, tag, tag), &untried, name).unwrap_err();
 
         assert!(e.contains("the next tag"), "{name} on /{tag}: {e}");
     }
@@ -749,6 +751,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     // with no later row that names them, the same two are strays
     let mut untold = told();
     untold.remove("debian-3");
+    untold.remove("debian-4");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -872,9 +875,6 @@ fn a_debian_root_that_stands_built_is_refused_when_it_differs_from_its_kept_file
     assert!(e.contains("composition_as_packed"), "{e}");
 }
 
-/// debian-3 (research walleye-modem-debian-plan): its root as packed, the modem with what only it needs.
-const D3: &str = "research/walleye-bootimage/2026-12-25-debian-3";
-
 /// A Debian image with a kernel of its own is read by the number it takes once proven, and by the built folder
 /// its row names for that kernel.
 #[test]
@@ -890,6 +890,69 @@ fn debian_3_is_declared_with_a_kernel_of_its_own_and_counts_as_proven_8() {
         .remove("kernel_built");
     let e = image(&manifest, &untold, "debian-3").unwrap_err();
     assert!(e.contains("kernel_built"), "{e}");
+}
+
+/// The lab's manifest and words with a second try of proven/8 declared beside debian-3, on `tag`, and no
+/// later one (the lab's own debian-4 has no row of the words).
+fn a_second_try(tag: u32) -> (Table, Table) {
+    let mut manifest = table(&lab("device.toml"));
+    let images = manifest["images"].as_table_mut().unwrap();
+    let mut row = images["debian-3"].clone();
+    row.as_table_mut()
+        .unwrap()
+        .insert("kernel_tag".into(), format!("{TAG_STEM}{tag}").into());
+    images.insert("second-try".into(), row);
+    let mut told = told();
+    let row = told["debian-3"].clone();
+    told.insert("second-try".into(), row);
+    told.remove("debian-4");
+    (manifest, told)
+}
+
+/// A try that was not proven holds its tag: another try of the same number with another kernel stands on the
+/// next tag after it, and the earlier try stays where it was.
+#[test]
+fn a_tag_used_by_a_declared_try_is_not_reused_and_the_next_one_is_after_it() {
+    let (manifest, told) = a_second_try(6);
+    for (name, tag) in [("second-try", 6), ("debian-3", 5)] {
+        let i = image(&manifest, &told, name).unwrap();
+        assert_eq!(i.tag_number, tag, "{name}");
+    }
+    let (manifest, told) = a_second_try(7);
+    let e = image(&manifest, &told, "second-try").unwrap_err();
+    assert!(e.contains("the next tag"), "no try stands on /6: {e}");
+    // a try that skipped a tag holds none: with the first one on /6, no kernel stands on /5, and /7 is no next one
+    let (mut manifest, told) = a_second_try(7);
+    let first = &mut manifest["images"].as_table_mut().unwrap()["debian-3"];
+    first["kernel_tag"] = format!("{TAG_STEM}6").into();
+    for name in ["debian-3", "second-try"] {
+        let e = image(&manifest, &told, name).unwrap_err();
+        assert!(e.contains("the next tag"), "{name}: {e}");
+    }
+}
+
+/// Once proven/8 is declared on a later try's tag, the earlier try stays read on its own tag below it; a try
+/// above its proven image's tag stands on no kernel of that number and is refused.
+#[test]
+fn an_earlier_try_stays_read_once_its_proven_image_is_declared_above_it() {
+    let (mut manifest, mut told) = a_second_try(6);
+    let images = manifest["images"].as_table_mut().unwrap();
+    let mut proven = images["second-try"].clone();
+    images.insert("proven-8".into(), proven.clone());
+    let mut row = told["debian-3"].clone();
+    row.as_table_mut().unwrap().remove("counts_as");
+    told.insert("proven-8".into(), row);
+    for (name, tag) in [("proven-8", 6), ("second-try", 6), ("debian-3", 5)] {
+        let i = image(&manifest, &told, name).unwrap();
+        assert_eq!(i.tag_number, tag, "{name}");
+    }
+    proven["kernel_tag"] = format!("{TAG_STEM}5").into();
+    manifest["images"]
+        .as_table_mut()
+        .unwrap()
+        .insert("proven-8".into(), proven);
+    let e = image(&manifest, &told, "second-try").unwrap_err();
+    assert!(e.contains("the next tag"), "{e}");
 }
 
 /// The keys of a kernel of its own are a Debian image's alone, and never beside a kept kernel.
@@ -910,9 +973,10 @@ fn a_kernel_of_its_own_is_refused_outside_a_debian_image_and_beside_a_kept_one()
 
 #[test]
 fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
+    // debian-4, the image the Debian tool packs now: its root is held to the lab's parts of today
     let manifest = table(&lab("device.toml"));
-    let i = image(&manifest, &told(), "debian-3").unwrap();
-    let root = lab(&format!("{D3}/composition.txt"));
+    let i = image(&manifest, &told(), "debian-4").unwrap();
+    let root = lab("research/walleye-bootimage/2026-12-25-debian-4/composition.txt");
     let said = composes(&manifest, &root, &i, None).unwrap();
     assert!(
         said.contains("modem-debian (with qcom/modem-userland, modem) the one unproven"),
@@ -933,11 +997,11 @@ fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
     }
     // a row that does not say what the part brings holds the root to the part alone
     let mut untold = told();
-    untold["debian-3"]
+    untold["debian-4"]
         .as_table_mut()
         .unwrap()
         .remove("unproven_with");
-    let i = image(&manifest, &untold, "debian-3").unwrap();
+    let i = image(&manifest, &untold, "debian-4").unwrap();
     let e = composes(&manifest, &root, &i, None).unwrap_err();
     assert!(e.contains("part modem unproven"), "{e}");
 }

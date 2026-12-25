@@ -26,6 +26,8 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 8 | `walleye-wdt-pon-control-read` | open | walleye-pmic-wdt-v1-image | A no-bite control read of the PON block after a known power-off |
 | 9 | `walleye-composed-base-root-login` | open | walleye-bootimage | The osfact root is a named connection with a login (ssh, the test-image key), so lpoco lab suite, health and watch read the composed base |
 | 9 | `walleye-default-enters-system-a` | open | walleye-bootimage | Walleye's default image enters system_a by itself ([boot.root] partlabel system_a), with a promote plan of the two writes only |
+| 9 | `walleye-modem-online-holds-boot` | open | walleye-bootimage | walleye-modem-online.service holds the boot about two minutes |
+| 9 | `walleye-remoteproc-stop-hangs` | open | walleye-bootimage | Writing stop to the running modem's remoteproc state hangs (113-115 s in run 66) |
 | 9 | `walleye-tables-toml-not-own` | open | walleye-bootimage | idealkb.toml no longer lists tables.toml under own, so ikb follow lays idealkb's part of it and ikb compose works in this base |
 | 10 | `walleye-charger-fg-checks-on-the-base` | open | walleye-bootimage | On-phone checks for the charger and the fuel gauge (charger-online, battery-capacity in tests/health/base), and the fuel gauge's topic proposed onto [lists.proven] |
 | 10 | `walleye-composed-base-watch-run` | open | walleye-bootimage | One keeper run of the composed base under lpoco lab watch: every proven part's check and composed-base pass, the watch says nothing; the report gathered |

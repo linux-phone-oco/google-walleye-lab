@@ -300,37 +300,69 @@ fn declared_proven(manifest: &Table) -> Vec<(u32, u32)> {
         .flatten()
         .filter_map(|(name, row)| {
             let tag = row.as_table().and_then(|row| text_of(row, "kernel_tag"))?;
-            Some((
-                proven_number(name)?,
-                tag.strip_prefix(TAG_STEM)?.parse().ok()?,
-            ))
+            Some((proven_number(name)?, tag_number(tag)?))
         })
         .collect()
 }
 
-/// The next tag after the images of an earlier number than `number`: their highest tag's number and one;
+/// The number N of a tag of the list proven ([`TAG_STEM`] and N).
+fn tag_number(tag: &str) -> Option<u32> {
+    tag.strip_prefix(TAG_STEM)?.parse().ok()
+}
+
+/// The declared tries: the images whose row of [`TOLD`] says which number they count as ([`COUNTS_AS`]), with
+/// that N and their tag's number: `(N, tag number)`.
+fn declared_tries(manifest: &Table, told: &Table) -> Vec<(u32, u32)> {
+    told.keys()
+        .filter(|name| proven_number(name).is_none())
+        .filter_map(|name| {
+            let tag = text_of(declared_row(manifest, name).ok()?, "kernel_tag")?;
+            Some((number_of(told, name)?, tag_number(tag)?))
+        })
+        .collect()
+}
+
+/// The next tag for an image of the number `number` declared on `tag`: after the highest tag of the images of an
+/// earlier number, and after the declared tries of this number that follow it one by one below `tag` (a try that
+/// was not proven holds its tag: it is not used again for another kernel; a try that skipped a tag holds none);
 /// none when no earlier proven image is declared.
-fn next_tag(manifest: &Table, number: u32) -> Option<u32> {
+fn next_tag(manifest: &Table, told: &Table, number: u32, tag: u32) -> Option<u32> {
     let earlier = declared_proven(manifest).into_iter();
-    let highest = earlier
+    let proven = earlier
         .filter(|(n, _)| *n < number)
         .map(|(_, tag)| tag)
         .max()?;
-    highest.checked_add(1)
+    let mut tries: Vec<u32> = declared_tries(manifest, told)
+        .into_iter()
+        .filter(|(n, tried)| *n == number && *tried < tag)
+        .map(|(_, tried)| tried)
+        .collect();
+    tries.sort_unstable();
+    let held = tries.into_iter().fold(proven, |held, tried| {
+        if held.checked_add(1) == Some(tried) {
+            tried
+        } else {
+            held
+        }
+    });
+    held.checked_add(1)
 }
 
 /// The image `name`, of the number `number`, stands on the tag `tag` with a kernel of its own: the next tag
 /// after the earlier images' (with no earlier one declared, the tag of its number), never past its number; a
-/// variant stands on its proven-N's tag where that image is declared.
-fn on_its_tag(manifest: &Table, name: &str, number: u32, tag: u32) -> bool {
+/// variant stands on its proven-N's tag where that image is declared, and a try of that number on that tag or
+/// one below it (it was made before).
+fn on_its_tag(manifest: &Table, told: &Table, name: &str, number: u32, tag: u32) -> bool {
     let base = format!("proven-{number}");
     let base_tag = declared_row(manifest, &base)
         .ok()
         .and_then(|row| text_of(row, "kernel_tag"));
-    if name != base && base_tag.is_some_and(|t| t != format!("{TAG_STEM}{tag}")) {
+    let tried_before = proven_number(name).is_none()
+        && base_tag.and_then(tag_number).is_some_and(|base| tag < base);
+    if name != base && !tried_before && base_tag.is_some_and(|t| t != format!("{TAG_STEM}{tag}")) {
         return false;
     }
-    tag <= number && next_tag(manifest, number).map_or(tag == number, |next| tag == next)
+    tag <= number && next_tag(manifest, told, number, tag).map_or(tag == number, |next| tag == next)
 }
 
 /// The layer's tag (what osfact writes into the root it packs) fits the image of `number` on `tag`: it is that
@@ -414,7 +446,7 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         )?),
         // a kernel of its own, on the next tag after the earlier images' (a variant of the tag's image,
         // proven-4-lease, is the same kernel under another ramdisk)
-        None if number.is_some_and(|n| on_its_tag(manifest, name, n, tag_number)) => None,
+        None if number.is_some_and(|n| on_its_tag(manifest, told, name, n, tag_number)) => None,
         None => {
             return Err(format!(
                 "[images.{name}] names the tag {kernel_tag}: the image of that tag is proven-{tag_number}, or a variant proven-{tag_number}-WORD; a later image stands on it only by keeping an earlier image's kernel ({KEEPS}), or, with a kernel of its own, on the next tag after the earlier images'"
