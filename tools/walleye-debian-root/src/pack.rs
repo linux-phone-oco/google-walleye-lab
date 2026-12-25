@@ -18,6 +18,15 @@ pub struct Packed {
     pub dir: PathBuf,
 }
 
+/// The folder a pack ended in, by osfact's own line: it names each pack's folder by its content, below `--out`.
+fn folder_said(log: &str) -> Option<PathBuf> {
+    log.lines()
+        .find_map(|line| line.strip_prefix("pack folder: "))
+        .map(PathBuf::from)
+        // a dry run's line says where packs would go, in words
+        .filter(|folder| folder.is_absolute())
+}
+
 pub fn packed_twice(
     facts: &Facts,
     ramdisk: &Ramdisk,
@@ -36,7 +45,7 @@ pub fn packed_twice(
     ] {
         std::fs::copy(&from, &to).map_err(|e| format!("{}: {e}", from.display()))?;
     }
-    let pack = work.path("pack");
+    let packs = work.path("pack");
     let log = work.path("pack.log");
     run::logged(
         Command::new(&tools.osfact)
@@ -50,7 +59,7 @@ pub fn packed_twice(
             .arg(&built)
             .args(["--image", &facts.image])
             .arg("--out")
-            .arg(&pack),
+            .arg(&packs),
         &log,
     )?;
     let said = std::fs::read_to_string(&log).map_err(|e| format!("{}: {e}", log.display()))?;
@@ -60,6 +69,8 @@ pub fn packed_twice(
             log.display()
         ));
     }
+    let pack = folder_said(&said)
+        .ok_or_else(|| format!("osfact named no pack folder: see {}", log.display()))?;
     let again = work.path("boot.2");
     run::logged(
         Command::new(&tools.osfact)
@@ -84,4 +95,25 @@ pub fn packed_twice(
         );
     }
     Ok(Packed { dir: pack })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The last lines of a pack as osfact said them (the proof of root 8b06d486, research osfact-0-63-on-walleye).
+    const SAID: &str = "built twice: equal\nroot.tar.gz sha256 6d8bec421deb5af0fd3ea2102588ceca0ae5723cf2c5527f255c1b6cc71c9577\npack folder: /home/mll/.cache/agent-build/ee9ada/osfact063-proof/out/6e1618a38cbf\n";
+
+    #[test]
+    fn a_packs_folder_is_the_one_osfact_names() {
+        assert_eq!(
+            folder_said(SAID),
+            Some(PathBuf::from(
+                "/home/mll/.cache/agent-build/ee9ada/osfact063-proof/out/6e1618a38cbf"
+            ))
+        );
+        // a dry run says where it would go, which is no folder
+        let dry = "pack folder: in /tmp/out, named by the first 12 hex digits of its image-set.json's sha256\n";
+        assert_eq!(folder_said(dry), None);
+    }
 }

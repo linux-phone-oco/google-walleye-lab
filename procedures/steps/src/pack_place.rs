@@ -1,8 +1,7 @@
-//! Where a fresh pack of an image lands: a folder named by its content, so that a new pack never lands on an old one - a keeper's go names a pack and the
-//! run reads it after the go (research walleye-proven-5-run-56: a pack rebuilt in place was booted for the one its go named). Nothing here writes over, moves
+//! Where a fresh pack of an image lands: the folder osfact named by its content, so that a new pack never lands on an old one - a keeper's go names a pack and
+//! the run reads it after the go (research walleye-proven-5-run-56: a pack rebuilt in place was booted for the one its go named). Nothing here writes over, moves
 //! or removes what is already there.
 
-use sha2::{Digest, Sha256};
 use std::fs::{self, File, OpenOptions};
 use std::io::{BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -38,22 +37,6 @@ fn fill(from: &mut impl Read, into: &mut [u8], path: &Path) -> Result<usize, Str
     Ok(have)
 }
 
-fn sha256(path: &Path) -> Result<String, String> {
-    let (mut from, mut hasher) = (open(path)?, Sha256::new());
-    let mut block = vec![0; 1 << 20];
-    loop {
-        match fill(&mut from, &mut block, path)? {
-            0 => break,
-            n => hasher.update(&block[..n]),
-        }
-    }
-    Ok(hasher
-        .finalize()
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect())
-}
-
 /// `there` holds the bytes of `new`, or why it is not so.
 fn same_bytes(new: &Path, there: &Path) -> Result<(), String> {
     let other = || {
@@ -79,11 +62,24 @@ fn same_bytes(new: &Path, there: &Path) -> Result<(), String> {
     }
 }
 
-/// Moves the fresh pack `new` to `into/<first 12 hex of its rootfs.img's sha256>`. Where that folder is there already, every file of the new pack is
+/// The name osfact gave the folder of the pack `new`: the first 12 hex digits of its image set's sha256.
+fn osfact_name(new: &Path) -> Result<&str, String> {
+    new.file_name()
+        .and_then(|name| name.to_str())
+        .filter(|name| {
+            name.len() == 12 && name.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        })
+        .filter(|_| new.join("image-set.json").is_file())
+        .ok_or(format!(
+            "{} is not a folder osfact named (the `pack folder:` line of `osfact pack now`): nothing is moved",
+            new.display()
+        ))
+}
+
+/// Moves the fresh pack `new` to the folder of its own name in `into`. Where that folder is there already, every file of the new pack is
 /// compared with it byte for byte (pack.log apart, and osfact's working folders): equal, nothing changes; other bytes under the same name are refused.
 pub fn pack(new: &Path, into: &Path) -> Result<Placed, String> {
-    let root = sha256(&new.join("rootfs.img"))?;
-    let at = into.join(&root[..12]);
+    let at = into.join(osfact_name(new)?);
     if at.symlink_metadata().is_err() {
         fs::create_dir_all(into).map_err(|e| format!("{}: {e}", into.display()))?;
         // one rename: the folder is there whole or not at all

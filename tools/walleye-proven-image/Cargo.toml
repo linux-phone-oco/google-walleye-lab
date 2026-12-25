@@ -17,3 +17,5 @@ path = "src/main.rs"
 # the command line is declared once (argenv), not parsed by hand
 argenv-resolve = "0.4"
 toml = "0.8"
+# a pack's image-set.json is read by the types osfact writes it with
+image-set = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "image-set-v0.1.0" }

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.1/osfact/schema/image-set.schema.json",
+  "version": 2,
+  "compatible": "google-walleye",
+  "arch": "aarch64",
+  "image": "proven-5",
+  "made_by": "osfact 0.61.1",
+  "may_not_be_passed_on": [],
+  "files": [
+    {
+      "name": "rootfs",
+      "filename": "rootfs.img",
+      "format": "ext4",
+      "size": 536870912,
+      "sha256": "46e7aabf061a5aa7566cf42c2eb3aec6228778c8a84e1a716ca7413aedc8adbe"
+    },
+    {
+      "name": "boot",
+      "filename": "boot.img",
+      "format": "android-bootimg",
+      "size": 33554432,
+      "sha256": "761d428c868510ef4cad3dcfd3cc68133def73a621edf862175a332a7ecb739b"
+    },
+    {
+      "name": "root",
+      "filename": "root.tar.gz",
+      "format": "tar+gzip",
+      "size": 14163680,
+      "sha256": "37a658640e135c38b30757fc76bfed4a193320b74492c04b93f8395e2b7581c4"
+    }
+  ]
+}

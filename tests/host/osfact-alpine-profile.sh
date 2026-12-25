@@ -23,14 +23,15 @@ for n in 1 2; do
   "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --image "$IMAGE" --out "$OUT/pack$n" > "$OUT/pack$n.log" 2>&1 || say fail "pack $n stopped: see $OUT/pack$n.log"
   grep -q '^built twice: equal$' "$OUT/pack$n.log" || say fail "pack $n did not build its root twice equal"
 done
+P1=$(osfact_pack_folder "$OUT/pack1.log") && P2=$(osfact_pack_folder "$OUT/pack2.log") || say fail "a pack named no folder: see $OUT/pack1.log and $OUT/pack2.log"
 for f in rootfs.img boot.img root.tar.gz; do
-  [ "$(sha256sum < "$OUT/pack1/$f")" = "$(sha256sum < "$OUT/pack2/$f")" ] || say fail "$f differs between the two packs"
+  [ "$(sha256sum < "$P1/$f")" = "$(sha256sum < "$P2/$f")" ] || say fail "$f differs between the two packs"
 done
-tar -tvzf "$OUT/pack1/root.tar.gz" | sed 's/^[^ ]* [^ ]* *[0-9]* [0-9-]* [0-9:]* //' > "$OUT/root.list"
+tar -tvzf "$P1/root.tar.gz" | sed 's/^[^ ]* [^ ]* *[0-9]* [0-9-]* [0-9:]* //' > "$OUT/root.list"
 grep -qxF "./sbin/init -> /bin/busybox" "$OUT/root.list" || grep -qxF "./sbin/init" "$OUT/root.list" || say fail "the root has no /sbin/init"
-mkdir "$OUT/x" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" ./etc/passwd || say fail "etc/passwd not extractable"
+mkdir "$OUT/x" && tar -xzf "$P1/root.tar.gz" -C "$OUT/x" ./etc/passwd || say fail "etc/passwd not extractable"
 grep -q '^messagebus:' "$OUT/x/etc/passwd" || say fail "the root has no messagebus user (dbus's install script did not run)"
-mkdir "$OUT/g" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/g" ./etc/group || say fail "etc/group not extractable"
+mkdir "$OUT/g" && tar -xzf "$P1/root.tar.gz" -C "$OUT/g" ./etc/group || say fail "etc/group not extractable"
 grep -q "^messagebus:" "$OUT/g/etc/group" || say fail "the root has no messagebus group"
 # dnsmasq runs as the user its own package script made (item walleye-usb-access-drops-dnsmasq-user-root): no part types root over it. Sources: Alpine's dnsmasq
 # is built with the default user "dnsmasq" (strings of usr/sbin/dnsmasq in proven/2's root a5b24525: "dnsmasq", no "nobody") and its /etc/init.d/dnsmasq gives the
@@ -38,9 +39,9 @@ grep -q "^messagebus:" "$OUT/g/etc/group" || say fail "the root has no messagebu
 # The [[link_list]] the header names: osfact's part schema has none (schema --kind part), so osfact refuses one itself; nothing is checked for it here.
 grep -q '^dnsmasq:' "$OUT/x/etc/passwd" || say fail "the root has no dnsmasq user (dnsmasq's install script did not run)"
 grep -q '^dnsmasq:' "$OUT/g/etc/group" || say fail "the root has no dnsmasq group"
-tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" ./etc/dnsmasq.conf || say fail "etc/dnsmasq.conf not extractable"
+tar -xzf "$P1/root.tar.gz" -C "$OUT/x" ./etc/dnsmasq.conf || say fail "etc/dnsmasq.conf not extractable"
 grep -qxF 'dhcp-range=172.16.43.2,172.16.43.2,255.255.255.0,12h' "$OUT/x/etc/dnsmasq.conf" || say fail "the packed etc/dnsmasq.conf is not the lab/usb-access part's (no usb0 lease range)"
-mkdir -p "$OUT/x/etc/dnsmasq.d" "$OUT/x/etc/conf.d" && tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" --wildcards './etc/dnsmasq.d/*' './etc/conf.d/dnsmasq' 2>/dev/null
+mkdir -p "$OUT/x/etc/dnsmasq.d" "$OUT/x/etc/conf.d" && tar -xzf "$P1/root.tar.gz" -C "$OUT/x" --wildcards './etc/dnsmasq.d/*' './etc/conf.d/dnsmasq' 2>/dev/null
 TYPED=$(grep -rHE '^[[:space:]]*(user|group)=' "$OUT/x/etc/dnsmasq.conf" "$OUT/x/etc/dnsmasq.d" "$OUT/x/etc/conf.d" | tr '\n' ' ')
 [ -z "$TYPED" ] || say fail "the packed root names a user or group for dnsmasq: $TYPED"
 ! grep -qxF "./etc/machine-id" "$OUT/root.list" || say fail "the root has /etc/machine-id: osfact leaves it absent for OpenRC (lab-tools #617)"
@@ -63,6 +64,6 @@ for b in ./usr/sbin/setfont ./usr/share/consolefonts/ter-v32n.psf.gz; do grep -q
 while read -r path; do
   grep -qxF "./$path" "$OUT/root.list" || say fail "file $path is not in root.tar.gz"
 done < "$OUT/files"
-tar -xzf "$OUT/pack1/root.tar.gz" -C "$OUT/x" ./etc/network || say fail "etc/network not extractable"
+tar -xzf "$P1/root.tar.gz" -C "$OUT/x" ./etc/network || say fail "etc/network not extractable"
 NET=$(osfact_network_files_in_root "$OUT/x" "$DISTRO" "$COMMONS" "$WITH" "$OUT") || say fail "the root does not hold, byte for byte, the file osfact composes for the part's [[network]] (usb0): see $OUT/composition.json"
-say pass "$(wc -l < "$OUT/services") services linked with their init scripts, messagebus user and /sbin/init present, $(wc -l < "$OUT/files") part files, usb0's address in $NET as osfact composes it, two packs equal (root.tar.gz $(sha256sum < "$OUT/pack1/root.tar.gz" | cut -c1-8))"
+say pass "$(wc -l < "$OUT/services") services linked with their init scripts, messagebus user and /sbin/init present, $(wc -l < "$OUT/files") part files, usb0's address in $NET as osfact composes it, two packs equal (root.tar.gz $(sha256sum < "$P1/root.tar.gz" | cut -c1-8))"

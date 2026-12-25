@@ -1,5 +1,5 @@
 //! Places a fresh pack, or a file that goes with it, never over what is there (walleye_tries::pack_place): `image_pack --pack DIR --into DIR` moves a pack to
-//! the folder of `--into` named by its root's content, `image_pack --file FILE --at FILE` puts a file where none is. Either compares what is there already
+//! the folder of its own name in `--into` (the name osfact gave it), `image_pack --file FILE --at FILE` puts a file where none is. Either compares what is there already
 //! and fails on other bytes. The path of what is there now is the one line on standard output.
 
 use argenv_resolve::*;
@@ -11,7 +11,7 @@ contract! {
         key: "pack",
         ty: Type::String,
         arg: Some(Arg { value_name: "DIR", ..Arg::long("pack") }),
-        summary: "A pack just built, to be moved: it holds rootfs.img.",
+        summary: "A pack just built, to be moved: the folder `osfact pack now` named.",
         ..Input::EMPTY
     };
 

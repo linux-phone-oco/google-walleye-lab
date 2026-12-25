@@ -9,7 +9,7 @@
 
 use crate::display::{module_file, module_lines};
 use cpio::newc::{Builder, Reader};
-use osfact::android_bootimg;
+use lpoco_attended::osfact::{android_bootimg, boot::Boot};
 use std::collections::BTreeSet;
 use std::io::{Read, Write};
 use std::path::Path;
@@ -193,7 +193,7 @@ fn held(archive: &[u8]) -> Result<(BTreeSet<String>, Option<String>), String> {
 /// A boot image of this phone's header (`device_toml`'s `[boot]`) whose ramdisk holds `list` and an empty file for every module it names but those in `absent`: what the host's tests and CI's
 /// dry run stand in for a built image. It boots nothing.
 pub fn stand_in_image(device_toml: &str, list: &str, absent: &[&str]) -> Result<Vec<u8>, String> {
-    let boot = osfact::boot::Boot::from_declaration(device_toml)?;
+    let boot = Boot::from_declaration(device_toml)?;
     let mut entries: Vec<(String, u32, &[u8])> = vec![(LIST.into(), FILE | 0o644, list.as_bytes())];
     let mut made = BTreeSet::new();
     for line in module_lines(list) {

@@ -11,9 +11,9 @@ LAB=$(cd "$(dirname "$0")/../../.." && pwd)            # the lab's worktree
 D=$LAB/research/walleye-bootimage/2026-12-24-proven-5
 P=${1:?usage: sh plans.sh.txt PACK, the folder pack.sh.txt named}
 P=$(cd "$P" && pwd)                                    # absolute: the folder is named below, whatever folder this runs from
-# only a folder named by its content takes plans: an older pack (proven-5/pack, which go 2 names, has no sums file inside it) is refused, not written into
-WANT=$HOME/Projects/walleye-build/proven-5/root/$(sha256sum "$P/rootfs.img" | cut -c1-12)
-[ "$P" = "$WANT" ] || { echo "plans.sh: $P is not the folder its root names ($WANT): nothing is written into it" >&2; exit 1; }
+# only a folder osfact named by its content (its image set's sha256) takes plans: an older pack (proven-5/pack, which go 2 names, has no sums file inside it) is refused, not written into
+WANT=$HOME/Projects/walleye-build/proven-5/root/$(sha256sum "$P/image-set.json" | cut -c1-12)
+[ "$P" = "$WANT" ] || { echo "plans.sh: $P is not the folder its image set names ($WANT): nothing is written into it" >&2; exit 1; }
 [ ! -e "$P/SHA256SUMS" ] || { echo "plans.sh: $P has its sums: a go may name it, nothing is written into it" >&2; exit 1; }
 II=$(sh "$LAB/bin/install-image-install.sh")
 cd "$LAB"

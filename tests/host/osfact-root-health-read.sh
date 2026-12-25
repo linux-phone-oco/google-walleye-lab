@@ -19,8 +19,9 @@ say() { echo "$1 walleye-root-health-suite-reports-on-the-phone plan $2"; [ "$1"
 mkdir -p "$OUT" && [ -z "$(ls -A "$OUT")" ] || say fail "OUT must be empty or new"
 . "$HERE/tests/host/osfact-pack-env.sh"; osfact_pack_env "$OUT" || say fail "LAB_TOOLS has no osfact/distributions/alpine/distribution.toml and parts/"
 "$OSFACT" pack now --device "$HERE/device.toml" --distro "$DISTRO" --commons "$COMMONS" --with "$WITH" --built "$BUILT" --image "$IMAGE" --out "$OUT/pack" > "$OUT/pack.log" 2>&1 || say fail "pack stopped: see $OUT/pack.log"
-"$IMAGE_INSTALL" plan now --device "$HERE/device.toml" --set "$OUT/pack/image-set.json" > "$OUT/plan.log" 2>&1 || say fail "no plan was made: see $OUT/plan.log"
-"$IMAGE_INSTALL" run now --plan "$OUT/pack/install.toml" --dry-run > "$OUT/dry-run.txt" 2>&1 || say fail "the dry run stopped: see $OUT/dry-run.txt"
+P=$(osfact_pack_folder "$OUT/pack.log") || say fail "the pack named no folder: see $OUT/pack.log"
+"$IMAGE_INSTALL" plan now --device "$HERE/device.toml" --set "$P/image-set.json" > "$OUT/plan.log" 2>&1 || say fail "no plan was made: see $OUT/plan.log"
+"$IMAGE_INSTALL" run now --plan "$P/install.toml" --dry-run > "$OUT/dry-run.txt" 2>&1 || say fail "the dry run stopped: see $OUT/dry-run.txt"
 grep -E -q '^over ssh to root@172\.16\.43\.1:22: sh -c .*test -e /sbin/init' "$OUT/dry-run.txt" || say fail "the dry run's ssh check does not start with sh -c 'test -e /sbin/init"
 CHECK=$(grep -E '^over ssh to root@172\.16\.43\.1:22: ' "$OUT/dry-run.txt" | head -1 | tr -d "'\"" | sed 's/ (tried every second for [0-9]* s)$//')   # the dry run quotes each word for display; ssh gets them joined by spaces
 case "$CHECK" in *"PATH=/sbin:/usr/sbin"*) ;; *) say fail "the ssh check does not put /sbin and /usr/sbin on PATH" ;; esac

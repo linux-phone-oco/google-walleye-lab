@@ -28,3 +28,8 @@ osfact_network_files_in_root() {
 	done < "$5/network-files"
 	cat "$5/network-files"
 }
+
+# The folder a pack ended in, by the last line of its log LOG (`pack folder: DIR`: osfact names each pack's folder by its content, below --out); fails where the log says none.
+osfact_pack_folder() {
+	sed -n 's/^pack folder: \(\/.*\)$/\1/p' "$1" | grep .
+}

@@ -22,6 +22,8 @@
 use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
+mod packs;
+
 /// The tag stem of the list proven: `int/walleye/proven/v7.3/N` (kernel/topics.toml's tag template).
 pub const TAG_STEM: &str = "int/walleye/proven/v7.3/";
 
@@ -101,9 +103,10 @@ pub enum Pack {
     /// `pack/`, its sums (SHA256SUMS) and its pack's log beside it in the built folder: an image whose root the
     /// manifest does not declare, or one its row says was packed so.
     Beside,
-    /// `root/<first 12 hex>/`, named by the declared root's content, its sums and log inside it: a new pack
-    /// never lands on an old one, which a run may be reading.
-    ByContent { hex: String },
+    /// `root/<12 hex>/`, the folder osfact named by its image set's content whose set names the declared root
+    /// ([`packs::named`]), its sums and log inside it: a new pack never lands on an old one, which a run may be
+    /// reading.
+    ByContent { root: String, boot: String },
     /// A Debian image's folder, as its row names it ([`DEBIAN_PACK`]), beside the built folders; its sums inside it.
     Debian { folder: String },
 }
@@ -124,9 +127,9 @@ fn declared_root(row: &Table, name: &str) -> Result<Option<String>, String> {
 }
 
 impl Pack {
-    /// The pack of the image `name` of the declared root `root`: named by that root's content, but for an
-    /// image with none and one whose row of [`TOLD`] says [`PACKED_BESIDE`].
-    fn of(root: Option<&str>, told: &Table, name: &str) -> Result<Pack, String> {
+    /// The pack of the image `name` of the declared root `root` and boot image `boot`: found by what its set
+    /// names, but for an image with no declared root and one whose row of [`TOLD`] says [`PACKED_BESIDE`].
+    fn of(root: Option<&str>, boot: &str, told: &Table, name: &str) -> Result<Pack, String> {
         if let Some(value) = told.get(name).and_then(|row| row.get(DEBIAN_PACK)) {
             return Ok(Pack::Debian {
                 folder: debian_folder(value, name)?,
@@ -138,21 +141,35 @@ impl Pack {
                 "{name}'s row in {TOLD}: {PACKED_BESIDE} is not true or false"
             ))?,
         };
-        Ok(match root.and_then(|root| root.get(..12)) {
-            Some(hex) if !beside => Pack::ByContent {
-                hex: hex.to_string(),
+        Ok(match root {
+            Some(root) if !beside => Pack::ByContent {
+                root: root.to_string(),
+                boot: boot.to_string(),
             },
             _ => Pack::Beside,
         })
     }
 
-    /// The folder of the pack's files, as it is named: below the built folder, and a Debian image's below the
-    /// folder the built folders stand in.
-    pub fn folder(&self) -> String {
+    /// The folder of the pack's files, as it is named: below the built folder `build`, and a Debian image's below
+    /// the folder the built folders stand in. A pack found by its content and not there is said by its root.
+    pub fn folder_in(&self, build: &Path) -> String {
         match self {
             Pack::Beside => "pack".to_string(),
-            Pack::ByContent { hex } => format!("root/{hex}"),
+            Pack::ByContent { root, boot } => match packs::named(&build.join("root"), root, boot) {
+                Ok(Some(name)) => format!("root/{name}"),
+                _ => format!("root/<pack of rootfs {}>", root.get(..12).unwrap_or(root)),
+            },
             Pack::Debian { folder } => folder.clone(),
+        }
+    }
+
+    /// Why which folder is the pack of the built folder `build` cannot be told, where it cannot.
+    pub fn told_apart_in(&self, build: &Path) -> Result<(), String> {
+        match self {
+            Pack::ByContent { root, boot } => {
+                packs::named(&build.join("root"), root, boot).map(|_| ())
+            }
+            _ => Ok(()),
         }
     }
 
@@ -160,7 +177,7 @@ impl Pack {
     pub fn dir_in(&self, build: &Path) -> PathBuf {
         match self {
             Pack::Debian { folder } => build.parent().unwrap_or(build).join(folder),
-            _ => build.join(self.folder()),
+            _ => build.join(self.folder_in(build)),
         }
     }
 
@@ -245,7 +262,7 @@ fn kept_kernel(
     Ok(Kept {
         name: kept.to_string(),
         sha256: sha256.to_string(),
-        pack: Pack::of(declared_root(row, kept)?.as_deref(), told, kept)?,
+        pack: Pack::of(declared_root(row, kept)?.as_deref(), sha256, told, kept)?,
     })
 }
 
@@ -383,7 +400,7 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         ));
     }
     let root_sha256 = declared_root(row, name)?;
-    let pack = Pack::of(root_sha256.as_deref(), told, name)?;
+    let pack = Pack::of(root_sha256.as_deref(), sha256, told, name)?;
     if matches!(pack, Pack::Debian { .. }) && keeps_kernel_of.is_none() {
         return Err(format!(
             "{name}'s row in {TOLD} says {DEBIAN_PACK} and no {KEEPS}: a Debian pack has no kernel parts of its own, its kernel is an earlier image's"
