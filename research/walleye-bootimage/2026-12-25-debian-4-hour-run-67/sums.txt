@@ -1,0 +1,5 @@
+root/8c6a99858442/install-hour.toml: OK
+root/8c6a99858442/boot.img: OK
+root/8c6a99858442/rootfs.img: OK
+root/8c6a99858442/root.tar.gz: OK
+dry-run-at-boot.txt equals research/walleye-bootimage/2026-12-25-debian-4/dry-run-hour.txt by cmp; its sum 3dcc4383a95338018181d96d74481865ba47e19523c9325448e8c45ce257f61a: OK

@@ -1,0 +1,53 @@
+# run 67, counted lines of the phone's answers (raw: lab disk, debian-4-hour-run-67-2026-12-25/)
+start 2026-12-25T15:04:25+01:00 end 2026-12-25T16:07:21+01:00 rc 0; after-readings ended 2026-12-25T16:08:30+01:00
+/home/mll/.local/share/walleye-lab/bin/image-install-0.1.0 run now --plan ...  Cpus_allowed_list:	0-11
+the lease /run/walleye/lease was written 125 times; it is no longer renewed: the device falls back by itself within 90 s
+the run is done: taking the device back (after = "way-back")
+the way back was run; the way back was sent, and `adb -s {serial} get-state` answered: the device is back
+# the host's clock of the readings
+port 22 answered 2026-12-25T15:06:04+01:00
+first R2-R7 begins 2026-12-25T15:06:34+01:00
+first dmesg ssh rc 0 2026-12-25T15:06:35+01:00
+first R2-R7 ssh rc 0 2026-12-25T15:06:55+01:00
+second R2-R7 waits for uptime 220 2026-12-25T15:06:55+01:00
+R1 ssh rc 0 2026-12-25T15:08:20+01:00
+second R2-R7 ssh rc 0 2026-12-25T15:08:38+01:00
+second dmesg ssh rc 0 2026-12-25T15:08:39+01:00
+uptime read after the second reading: 240.15 1742.22
+# counted in the run's log
+      1 lpoco-health 19700828-010030: healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+      1 lpoco-health 19700828-020036: healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+      1 ---boot-report 19700828-010030.jsonl
+      1 ---hour-report 19700828-020036.jsonl
+      1 ---past six minutes, uptime 444 s
+      2 reading boot-time: Startup finished in 1min 9.007s (kernel) + 27.092s (userspace) = 1min 36.099s
+      2 reading failed-units: none
+      2 reading host-keys: sshd-keygen.service active, 3 private keys in /etc/ssh
+      1 reading login: sshd listener started at 84.37 s of kernel time, read at 3740.59 s
+      2 reading off apt-daily.timer: masked, inactive; starts of apt-daily.service this boot: none
+      2 reading off apt-daily-upgrade.timer: masked, inactive; starts of apt-daily-upgrade.service this boot: none
+      2 reading off dpkg-db-backup.timer: masked, inactive; starts of dpkg-db-backup.service this boot: none
+      2 reading off e2scrub_all.timer: masked, inactive; starts of e2scrub_all.service this boot: none
+      2 reading off fstrim.timer: masked, inactive; starts of fstrim.service this boot: none
+      2 reading off systemd-networkd-wait-online.service: masked, inactive; starts of systemd-networkd-wait-online.service this boot: none
+      1 reading renewal: 1 DHCPACK (the first at 1802 s), 0 DHCPDISCOVER, 0 DHCPNAK on usb0 this boot
+      2 reading timers-active: lpoco-health.timer systemd-tmpfiles-clean.timer
+      1 ---uptime 3725 s: the suite started at 3725 s ended with status 0
+# waiting tries: 232
+# petter: 63 distinct GUARDED lines on /dev/watchdog0 qcom_wdt; UNGUARDED outside a command's echo: 0
+# the kernel's last 40 lines at the hour (---dmesg-tail, read at 3754.7 s of the run): 40 of 40 are the petter's GUARDED lines, so no other kernel line in about the last 39 minutes
+# ssh status 255 in the log: 2 (78.8 s: the lease write at the hand-over, expected; 3760.4 s: the way back's own sysrq b)
+# lease on the phone at the hour: 3815
+# the suite's lines for the modem and the composition, one each (the hour's report)
+"test":"composed-base","outcome":"pass","detail":"kernel int/walleye/proven/v7.3/6; parts: console/readable core debian health/awake health/suite lab/health lab/usb-access qcom/modem-userland modem modem-debian ufs; brought up now: modem-debian (with qcom/modem-userland, modem)"
+"test":"kernel-from-proven-list","outcome":"pass","detail":"release 7.3.0-proven-6 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)"
+"test":"mobile-data","outcome":"skip","detail":"no SIM card"
+"test":"modem-operating-mode","outcome":"pass","detail":"DMS operating mode: low-power (qmicli's answer)"
+"test":"modem-qrtr-services","outcome":"pass","detail":"39 services; required 2 and 21; NAS 3 present, WDS 1 present, voice 9 present"
+"test":"modem-registered","outcome":"skip","detail":"no SIM card (modem state: failed, sim-missing)"
+"test":"modem-remoteproc-running","outcome":"pass","detail":"4080000.remoteproc: running (listed: 4080000.remoteproc running)"
+"test":"modem-seen","outcome":"pass","detail":"ModemManager: /Modem/0"
+"test":"no-failed-units","outcome":"pass","detail":"no unit failed but the known: none"
+"test":"no-processor-crashes","outcome":"pass","detail":"no signal processor crashed this boot"
+# outcomes of the suite's 44 test lines:       9 "outcome":"fail"      24 "outcome":"pass"      11 "outcome":"skip" 
+# the failing lines, all in the verdict's known gaps (9):       1 "test":"bt-controller"       2 "test":"image-sensor"       1 "test":"motion-and-light"       1 "test":"nfc-device"       1 "test":"proximity-reads"       1 "test":"usb-role"       1 "test":"vibrator"       1 "test":"wifi-interface" 

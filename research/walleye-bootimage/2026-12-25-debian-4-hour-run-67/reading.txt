@@ -1,0 +1,208 @@
+# run 67, go 3, readings R1..R7, counted and cut; raw on the lab disk
+## R1: every second, uptime 96.16 to 220.87 s: 121 readings
+per reading: services on node 0, service 2 there (1/0), service 21 there (1/0); only the readings where that changes:
+uptime 96.16 s: 40 on node 0, 2: 1, 21: 1
+the last reading: uptime 220.87 s: 40 on node 0, 2: 1, 21: 1
+## R2: the whole dmesg, twice (first 549 lines at about 116 s, second 551 lines at about 240 s)
+'failed to announce new service': 0 and 0; 'failed while handling packet': 0; 'crash detected': 0; 'fatal error': 0; DOG_HB: 0; 'is now up': 1; lines naming qrtr: 0
+the second dmesg's lines after 80 s:
+[   84.903137] ipa 1e40000.ipa: IPA driver initialized
+[   85.006767] ipa 1e40000.ipa: IPA driver setup completed successfully
+[   87.178398] remoteproc remoteproc0: powering up 4080000.remoteproc
+[   87.192065] remoteproc remoteproc0: Booting fw image qcom/msm8998/google/walleye/mba.mbn, size 234152
+[   87.201747] ipa 1e40000.ipa: received modem starting event
+[   87.299667] qcom-q6v5-mss 4080000.remoteproc: MBA booted without debug policy, loading mpss
+[   88.509841] ipa 1e40000.ipa: received modem running event
+[   88.529755] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[  122.170741] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  182.181343] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+## R2..R7, the first reading
+---begin uptime 116.30 805.54
+---R2-remoteproc
+/sys/class/remoteproc/remoteproc0 4080000.remoteproc running
+---R3-rmtfs-journal
+[   85.057891] systemd[1]: Starting rmtfs.service - Qualcomm remote file system for the modem, read-only...
+[   87.124283] systemd[1]: Started rmtfs.service - Qualcomm remote file system for the modem, read-only.
+---R3-rmtfs-io
+pid 787 rchar: 72597230
+---R4-journal
+[   75.289803] systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   75.359038] diag-router[665]: diag-router: cannot open device folder /dev/ffs-diag: No such file or directory
+[   75.809688] systemd[1]: Started tqftpserv.service - QRTR TFTP service.
+[   88.758538] diag-router[665]: Connecting CMD socket to 0:31
+[   88.759365] diag-router[665]: [modem] mask: FEATURE_MASK_SUPPORT DIAG_MASTER_SETS_COMMON_MASK LOG_ON_DEMAND REQ_RSP APPS_HDLC_ENCODE STM PERIPHERAL-BUFFERING MASK-CENTERALIZATION SOCKETS (0x6ef7)
+[   88.759365] diag-router[665]: diag-router: [modem] unsupported control packet: 28
+[   88.759365] diag-router[665]: CNTL 0000: 1c 00 00 00 08 00 00 00 01 00 00 00 00 80 00 00 ................
+[   88.896449] tqftpserv[702]: requested data of 4 bytes but only read 0 bytes from file, rejecting
+[   88.896449] tqftpserv[702]: Sent block 1 failed: -22
+[   89.096549] tqftpserv[702]: requested data of 4 bytes but only read 0 bytes from file, rejecting
+[   89.096549] tqftpserv[702]: Sent block 1 failed: -22
+[   89.296583] tqftpserv[702]: requested data of 4 bytes but only read 0 bytes from file, rejecting
+[   89.296583] tqftpserv[702]: Sent block 1 failed: -22
+[   89.498920] tqftpserv[702]: requested data of 4 bytes but only read 0 bytes from file, rejecting
+[   89.498920] tqftpserv[702]: Sent block 1 failed: -22
+[   89.716357] tqftpserv[702]: Ignoring unknown option 'unlink' with value '0'
+[   99.003212] tqftpserv[702]: tqftpserv: failed to open mcfg.tmp: No such file or directory
+[   99.003212] tqftpserv[702]: unable to open /readwrite/mcfg.tmp (2), reject
+[   99.040772] tqftpserv[702]: Ignoring unknown option 'unlink' with value '0'
+[   99.041307] tqftpserv[702]: invalid path /readonly/mbn/mcfg/configs/mcfg_hw/mbn_hw.dig, rejecting
+[   99.041307] tqftpserv[702]: unable to open /readonly/mbn/mcfg/configs/mcfg_hw/mbn_hw.dig (2), reject
+[   99.056706] tqftpserv[702]: invalid path /readonly/mbn/mcfg/configs/mcfg_sw/mbn_sw.dig, rejecting
+[   99.056706] tqftpserv[702]: unable to open /readonly/mbn/mcfg/configs/mcfg_sw/mbn_sw.dig (2), reject
+[   99.064759] tqftpserv[702]: invalid path /readonly/mbn/mcfg/configs/mcfg_sw/mbn.ver, rejecting
+[   99.064759] tqftpserv[702]: unable to open /readonly/mbn/mcfg/configs/mcfg_sw/mbn.ver (2), reject
+---R4-tqftpserv-io
+pid 702
+rchar: 3748048
+wchar: 1097
+---R5-show
+ExecMainStartTimestampMonotonic=87145806
+Id=ModemManager.service
+
+ExecMainStartTimestampMonotonic=87120986
+Id=rmtfs.service
+
+ExecMainStartTimestampMonotonic=75807311
+Id=tqftpserv.service
+
+ExecMainStartTimestampMonotonic=75282650
+Id=diag-router.service
+---R5-journal
+[   90.517842] ModemManager[788]: <msg> [qrtr0/probe] probe step: start
+[   90.517911] ModemManager[788]: <msg> [qrtr0/probe] probe step: QMI
+[   90.634319] ModemManager[788]: <msg> [qrtr0/probe] probe step: done
+[  107.018722] ModemManager[788]: <wrn> [modem0] modem couldn't be initialized: Couldn't check unlock status: QMI operation failed: GW primary session index unknown
+---R5-blame
+10.342s user@0.service
+ 8.234s sshd-keygen.service
+ 4.438s systemd-udev-trigger.service
+ 2.555s walleye-modem-online.service
+ 2.066s rmtfs.service
+ 1.462s neard.service
+  772ms dnsmasq.service
+  705ms run-lock.mount
+  696ms sys-kernel-debug.mount
+  682ms dev-mqueue.mount
+  671ms dev-hugepages.mount
+  665ms tmp.mount
+  639ms kmod-static-nodes.service
+  632ms modprobe@drm.service
+  624ms modprobe@configfs.service
+blame ended uptime 136.36 936.76
+---R5-list-jobs
+No jobs running.
+---R6-ps
+      8 kworker/R-netns [kworker/R-netns]
+    711 dnsmasq         /usr/sbin/dnsmasq -x /run/dnsmasq/dnsmasq.pid -u dnsmasq -7 /etc/dnsmasq.d,.dpkg-dist,.dpkg-old,.dpkg-new --local-service
+   1578 sh              sh -c sh -c 'up=$(cut -d. -f1 /proc/uptime); PATH=/sbin:/usr/sbin:$PATH; r=/var/lib/lpoco-health/latest.jsonl; readings() { bad=; m="MESSAGE_ID=7d4958e842da4a758f6c1cdc7b36dcc5
+   1579 sh              sh -c up=$(cut -d. -f1 /proc/uptime); PATH=/sbin:/usr/sbin:$PATH; r=/var/lib/lpoco-health/latest.jsonl; readings() { bad=; m="MESSAGE_ID=7d4958e842da4a758f6c1cdc7b36dcc5 MESSAG
+   1646 grep            grep -iE qrtr|ns
+---R7-D-state
+pid 33 kworker/3:0-events I
+[<0>] worker_thread+0xbc/0x3dc
+[<0>] kthread+0x10c/0x12c
+[<0>] ret_from_fork+0x10/0x20
+---R7-end
+---end uptime 136.57 938.15
+## R2..R7, the second reading
+---begin uptime 220.98 1608.02
+---R2-remoteproc
+/sys/class/remoteproc/remoteproc0 4080000.remoteproc running
+---R3-rmtfs-journal
+[   85.057891] systemd[1]: Starting rmtfs.service - Qualcomm remote file system for the modem, read-only...
+[   87.124283] systemd[1]: Started rmtfs.service - Qualcomm remote file system for the modem, read-only.
+---R3-rmtfs-io
+pid 787 rchar: 72597230
+---R4-journal
+[   75.289803] systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   75.359038] diag-router[665]: diag-router: cannot open device folder /dev/ffs-diag: No such file or directory
+[   75.809688] systemd[1]: Started tqftpserv.service - QRTR TFTP service.
+[   88.758538] diag-router[665]: Connecting CMD socket to 0:31
+[   88.759365] diag-router[665]: [modem] mask: FEATURE_MASK_SUPPORT DIAG_MASTER_SETS_COMMON_MASK LOG_ON_DEMAND REQ_RSP APPS_HDLC_ENCODE STM PERIPHERAL-BUFFERING MASK-CENTERALIZATION SOCKETS (0x6ef7)
+[   88.759365] diag-router[665]: diag-router: [modem] unsupported control packet: 28
+[   88.759365] diag-router[665]: CNTL 0000: 1c 00 00 00 08 00 00 00 01 00 00 00 00 80 00 00 ................
+[   88.896449] tqftpserv[702]: requested data of 4 bytes but only read 0 bytes from file, rejecting
+[   88.896449] tqftpserv[702]: Sent block 1 failed: -22
+[   89.096549] tqftpserv[702]: requested data of 4 bytes but only read 0 bytes from file, rejecting
+[   89.096549] tqftpserv[702]: Sent block 1 failed: -22
+[   89.296583] tqftpserv[702]: requested data of 4 bytes but only read 0 bytes from file, rejecting
+[   89.296583] tqftpserv[702]: Sent block 1 failed: -22
+[   89.498920] tqftpserv[702]: requested data of 4 bytes but only read 0 bytes from file, rejecting
+[   89.498920] tqftpserv[702]: Sent block 1 failed: -22
+[   89.716357] tqftpserv[702]: Ignoring unknown option 'unlink' with value '0'
+[   99.003212] tqftpserv[702]: tqftpserv: failed to open mcfg.tmp: No such file or directory
+[   99.003212] tqftpserv[702]: unable to open /readwrite/mcfg.tmp (2), reject
+[   99.040772] tqftpserv[702]: Ignoring unknown option 'unlink' with value '0'
+[   99.041307] tqftpserv[702]: invalid path /readonly/mbn/mcfg/configs/mcfg_hw/mbn_hw.dig, rejecting
+[   99.041307] tqftpserv[702]: unable to open /readonly/mbn/mcfg/configs/mcfg_hw/mbn_hw.dig (2), reject
+[   99.056706] tqftpserv[702]: invalid path /readonly/mbn/mcfg/configs/mcfg_sw/mbn_sw.dig, rejecting
+[   99.056706] tqftpserv[702]: unable to open /readonly/mbn/mcfg/configs/mcfg_sw/mbn_sw.dig (2), reject
+[   99.064759] tqftpserv[702]: invalid path /readonly/mbn/mcfg/configs/mcfg_sw/mbn.ver, rejecting
+[   99.064759] tqftpserv[702]: unable to open /readonly/mbn/mcfg/configs/mcfg_sw/mbn.ver (2), reject
+---R4-tqftpserv-io
+pid 702
+rchar: 3748048
+wchar: 1097
+---R5-show
+ExecMainStartTimestampMonotonic=87145806
+Id=ModemManager.service
+
+ExecMainStartTimestampMonotonic=87120986
+Id=rmtfs.service
+
+ExecMainStartTimestampMonotonic=75807311
+Id=tqftpserv.service
+
+ExecMainStartTimestampMonotonic=75282650
+Id=diag-router.service
+---R5-journal
+[   90.517842] ModemManager[788]: <msg> [qrtr0/probe] probe step: start
+[   90.517911] ModemManager[788]: <msg> [qrtr0/probe] probe step: QMI
+[   90.634319] ModemManager[788]: <msg> [qrtr0/probe] probe step: done
+[  107.018722] ModemManager[788]: <wrn> [modem0] modem couldn't be initialized: Couldn't check unlock status: QMI operation failed: GW primary session index unknown
+---R5-blame
+11.226s lpoco-health.service
+10.342s user@0.service
+ 8.234s sshd-keygen.service
+ 4.438s systemd-udev-trigger.service
+ 2.555s walleye-modem-online.service
+ 2.066s rmtfs.service
+ 1.462s neard.service
+  772ms dnsmasq.service
+  705ms run-lock.mount
+  696ms sys-kernel-debug.mount
+  682ms dev-mqueue.mount
+  671ms dev-hugepages.mount
+  665ms tmp.mount
+  639ms kmod-static-nodes.service
+  632ms modprobe@drm.service
+blame ended uptime 238.82 1733.14
+---R5-list-jobs
+No jobs running.
+---R6-ps
+      8 kworker/R-netns [kworker/R-netns]
+    711 dnsmasq         /usr/sbin/dnsmasq -x /run/dnsmasq/dnsmasq.pid -u dnsmasq -7 /etc/dnsmasq.d,.dpkg-dist,.dpkg-old,.dpkg-new --local-service
+   2164 sh              sh -c sh -c 'up=$(cut -d. -f1 /proc/uptime); PATH=/sbin:/usr/sbin:$PATH; r=/var/lib/lpoco-health/latest.jsonl; readings() { bad=; m="MESSAGE_ID=7d4958e842da4a758f6c1cdc7b36dcc5
+   2165 sh              sh -c up=$(cut -d. -f1 /proc/uptime); PATH=/sbin:/usr/sbin:$PATH; r=/var/lib/lpoco-health/latest.jsonl; readings() { bad=; m="MESSAGE_ID=7d4958e842da4a758f6c1cdc7b36dcc5 MESSAG
+   2171 grep            grep -iE qrtr|ns
+---R7-D-state
+---R7-end
+---check-5
+active
+---check-6
+modem.generic.state                             : failed
+modem.generic.power-state                       : low
+---check-7
+modem_b 1
+vendor_b 1
+modemst1 1
+modemst2 1
+fsg 1
+fsc 1
+---end uptime 239.20 1735.76
+## notes
+R3: rmtfs logged no open that failed, no unknown partition, no QMI error; rchar 72597230 at both readings: it served the modem's opens (megabytes), and read nothing more between 116 s and 221 s.
+R4: tqftpserv's lines are in the journal (25 with diag-router's); rchar 3748048, wchar 1097 at both readings.
+R6: no second name service: no process named qrtr-ns; the lines are the kernel's netns worker, dnsmasq and the check step's own shell.
+R7: first reading: one kworker read in D by ps, state I (idle) by the time its stack was read; second reading: no task in D.
+R5: systemd-analyze blame answered in about 20 s each time; no job running at either reading.
