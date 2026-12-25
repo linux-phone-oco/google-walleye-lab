@@ -1,0 +1,32 @@
+# run 65, counted lines of the phone's answers (raw: lab disk, debian-3-start-1-run-65-2026-12-25/install.log.this-run.txt)
+start 2026-12-25T11:39:26+01:00 end 2026-12-25T11:46:55+01:00 rc 2
+3782050 image-install-0.1.0 run now --plan ... Cpus_allowed_list:	0-11
+the lease /run/walleye/lease was written 13 times, 1 writes failed (the last one was written); it is no longer renewed: the device falls back by itself within 90 s
+the way back was run; the way back was sent, and `adb -s {serial} get-state` answered: the device is back
+# counted
+     83 < ---boot-log
+     83 < ---boot-time
+     83 < ---failed-units
+     83 < ---latest
+     80 < lpoco-health 19700827-213706: UNHEALTHY: 5 failing of 46 - kernel/no-processor-crashes (2 4080000.remoteproc,); kernel/no-failed-units (failed: walleye-modem-online.service); modem-data/modem-seen (ModemManager: no modem after 30 s); modem-data/modem-remoteproc-running (4080000.remoteproc: crashed (listed: 4080000.remoteproc crashed)); modem-data/modem-qrtr-services (11 services; required 2 and 21, missing: 2; NAS 3 absent, WDS 1 absent, voice 9 absent); evidence in /var/lib/lpoco-health/19700827-213706.evidence; a known gap now passes: usb-otg/usb-awake [conditions: no-modem, no-network]
+      1 < ---no report yet, ending this try so that the lines are in the log
+     84 < ---petter
+     84 < reading login: sshd listener started at 101.03 s of kernel time, read at N s
+     80 < Startup finished in 1min 8.974s (kernel) + 3min 24.347s (userspace) = 4min 33.322s
+     83 < ---the verdict is not healthy with 0 fail
+     79 < ---waited 0 s
+      1 < ---waited 32 s
+      3 < ---waited 40 s
+# the suite's lines for the modem and the composition (test outcome detail), one each
+"test":"composed-base","outcome":"pass","detail":"kernel int/walleye/proven/v7.3/5; parts: console/readable core debian health/awake health/suite lab/health lab/usb-access qcom/modem-userland modem modem-debian ufs; brought up now: modem-debian (with qcom/modem-userland, modem)"
+"test":"kernel-from-proven-list","outcome":"pass","detail":"release 7.3.0-proven-5 (wanted: ...-proven-N, from int/walleye/proven/v7.3/N)"
+"test":"mobile-data","outcome":"skip","detail":"no modem seen by ModemManager"
+"test":"modem-operating-mode","outcome":"skip","detail":"no DMS operating mode answer: not read"
+"test":"modem-qrtr-services","outcome":"fail","detail":"11 services; required 2 and 21, missing: 2; NAS 3 absent, WDS 1 absent, voice 9 absent"
+"test":"modem-remoteproc-running","outcome":"fail","detail":"4080000.remoteproc: crashed (listed: 4080000.remoteproc crashed)"
+"test":"modem-seen","outcome":"fail","detail":"ModemManager: no modem after 30 s"
+"test":"no-failed-units","outcome":"fail","detail":"failed: walleye-modem-online.service"
+"test":"no-processor-crashes","outcome":"fail","detail":"2 4080000.remoteproc,"
+# outcomes of the suite's distinct tests:      13 fail      21 pass      11 skip 
+# answered lines naming UNGUARDED outside a command's echo: 0
+# switch_root: [   78.1 s] 
