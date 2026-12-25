@@ -185,3 +185,20 @@ JUDGED: LIVING, rmtfs's lines read (DS-upt 5.047 s, W1-upt 0.521 s, ct-upt none 
 # diag-router's journal, the last complete K7 (k7-2.txt): 8 lines; its diag-late lines:
 diag-late: remoteproc0 running at uptime 87.45 s after 111 polls
 diag-late: diag-router starts at uptime 92.45 s
+# starts 5 and 8 (the tool's rc 2 beside LIVING): the one failing check and its cause, read from the raw files after the row
+# in both: UNHEALTHY 1 failing of 47, modem-data/modem-registered, detail "modem state: failed", conditions no-modem, no-network; mobile-data skip "modem state failed: no registration to carry data"; the other modem checks pass (modem-remoteproc-running, modem-qrtr-services 39 services, modem-operating-mode low-power, modem-seen)
+# in the 8 healthy starts the same check reads: skip "no SIM card (modem state: failed, sim-missing)", conditions no-sim, no-network
+# ModemManager's own lines are the same in all 10: "state changed (unknown -> locked)", "modem couldn't be initialized: Couldn't check unlock status: QMI operation failed: GW primary session index unknown", "state changed (locked -> failed)", and then "error initializing: Modem in failed state: sim-missing"
+# the health run's start (its id, the phone's clock in whole seconds, laid on the uptime by dmesg's rtc line) against ModemManager's two lines (K3):
+start 1 rc 0: health at uptime 120.2 s; locked->failed 111.01; 'failed state: sim-missing' 111.02 (0.01 s later)
+start 2 rc 0: health at uptime 119.9 s; locked->failed 107.02; 'failed state: sim-missing' 117.01 (9.99 s later)
+start 3 rc 0: health at uptime 120.3 s; locked->failed 107.02; 'failed state: sim-missing' 107.03 (0.01 s later)
+start 4 rc 0: health at uptime 120.5 s; locked->failed 111.01; 'failed state: sim-missing' 111.03 (0.02 s later)
+start 5 rc 2: health at uptime 120.4 s; locked->failed 112.01; 'failed state: sim-missing' 122.02 (10.01 s later)
+start 6 rc 0: health at uptime 120.6 s; locked->failed 106.02; 'failed state: sim-missing' 116.01 (9.99 s later)
+start 7 rc 0: health at uptime 120.6 s; locked->failed 106.02; 'failed state: sim-missing' 116.01 (9.99 s later)
+start 8 rc 2: health at uptime 119.8 s; locked->failed 111.01; 'failed state: sim-missing' 121.00 (10.00 s later)
+start 9 rc 0: health at uptime 120.4 s; locked->failed 106.02; 'failed state: sim-missing' 116.01 (9.99 s later)
+start 10 rc 0: health at uptime 120.5 s; locked->failed 106.02; 'failed state: sim-missing' 116.01 (9.99 s later)
+# the health run began BEFORE the sim-missing line in starts 5 and 8 only (2 of 2 unhealthy), after it in the other 8 (8 of 8 healthy)
+# the same in debian-4v's living starts, diag-router started EARLY: run 74 start 1 rc 0 (failed 106.02, sim-missing 116.01); run 73 start 1 rc 2 (111.01, 121.00); run 72 start 3 rc 2 (112.00, 122.00)
