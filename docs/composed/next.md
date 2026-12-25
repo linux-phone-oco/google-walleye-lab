@@ -18,6 +18,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 6 | `walleye-checks-name-their-sources` | open | walleye-bootimage | Every check in procedures/*.rs and every expectation in tests/host/*.sh names its source, host selftest fixtures are text a phone printed kept as files, and a CI gate refuses the rest |
 | 8 | `walleye-modem-first-card-run` | open | modem-calls | First modem run with a SIM in the Pixel 2: is the card seen, does it ask for a PIN, then online - does it register, on what network and band, how strong |
 | 8 | `walleye-open-items-name-what-exists-check` | open | walleye-bootimage | A CI check refuses a landing that leaves an open item naming a device.toml table or a file the landing removes |
+| 8 | `walleye-proven-8-first-start` | open | walleye-bootimage | debian-3's first start from RAM: the modem on Debian, radio off, storage read-only (proven/8) |
 | 8 | `walleye-retire-build-scripts` | open | walleye-kernel-dts | Each build-*.sh is retired once its image rebuilds from an int/ tag, byte for byte, and the [images.*] row says so |
 | 8 | `walleye-tas2557-try-image` | open | walleye-audio-haptics | A test image with the TAS2557 pair: topic/walleye-tas2557-v3 and the overlay, the phone's own firmware in the ramdisk |
 | 8 | `walleye-touch-text-capture` | open | walleye-bootimage | Capture the touch text the remaining checks type: /proc/bus/input/devices read-only from Android, and a touch event stream (a finger on the glass: witnessed) |
