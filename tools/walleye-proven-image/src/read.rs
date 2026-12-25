@@ -627,11 +627,7 @@ pub fn root_composition(lab: &Lab) -> Found {
             }
         };
         let text = lab.root_file("usr/share/osfact/composition")?;
-        // a root packed before osfact wrote what each part needs has no such file
-        let needs = lab
-            .root_file("usr/share/osfact/composition-needs")
-            .unwrap_or_default();
-        composes(&lab.manifest, &text, &needs, image, as_packed.as_deref())
+        composes(&lab.manifest, &text, image, as_packed.as_deref())
     })())
 }
 

@@ -19,8 +19,6 @@
 //! first-run plan that write nothing to the card (the author's stage go, item
 //! walleye-ufs-on-the-base-stage-go: step 1 reads, never writes).
 
-use osfact::brought_up;
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
@@ -46,6 +44,8 @@ pub struct Image {
     pub pack: Pack,
     /// The root part this image brings up (`[images.NAME] unproven_part`), when it brings one.
     pub unproven_part: Option<String>,
+    /// The parts it brings with it, as its row of [`TOLD`] names them ([`UNPROVEN_WITH`]).
+    pub unproven_with: Vec<String>,
     /// The kernel topics of that part, as its row of [`TOLD`] names them.
     pub part_topics: Vec<String>,
     /// The topics the rows of later images name and this one's does not: they stand in the list for those
@@ -94,6 +94,11 @@ const COUNTS_AS: &str = "counts_as";
 /// The key of a Debian image's row for a kernel of its own: the built folder, below the folder the built folders
 /// stand in, whose `parts/` hold its kernel and dtb.
 const KERNEL_BUILT: &str = "kernel_built";
+
+/// The key of a row of [`TOLD`] for the parts the unproven part brings with it, each `unproven` in the root beside
+/// it: those `osfact pack` names in its `brought up:` line. osfact's rule, held when it packs, is that they are one
+/// change; here they are only the lines the root is to have.
+const UNPROVEN_WITH: &str = "unproven_with";
 
 /// The number of an image: its proven name's, else its row's [`COUNTS_AS`].
 fn number_of(told: &Table, name: &str) -> Option<u32> {
@@ -354,8 +359,13 @@ fn topics_after(told: &Table, number: u32) -> Vec<String> {
 
 /// The topics an image's row of [`TOLD`] names.
 fn topics_of(told: &Table, name: &str) -> Vec<String> {
+    names_of(told, name, "topics")
+}
+
+/// The names a row of [`TOLD`] lists under `key`; none where it has no such key.
+fn names_of(told: &Table, name: &str, key: &str) -> Vec<String> {
     told.get(name)
-        .and_then(|row| row.get("topics"))
+        .and_then(|row| row.get(key))
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
@@ -453,6 +463,7 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         keeps_kernel_of,
         pack,
         unproven_part: text_of(row, "unproven_part").map(str::to_string),
+        unproven_with: names_of(told, name, UNPROVEN_WITH),
         part_topics: topics_of(told, name),
         later_topics: topics_after(told, number)
             .into_iter()
@@ -521,12 +532,11 @@ pub fn proven_parts(manifest: &Table) -> Vec<(String, String)> {
 pub fn composes(
     manifest: &Table,
     text: &str,
-    needs: &str,
     image: &Image,
     as_packed: Option<&str>,
 ) -> Result<String, String> {
     if !image.is_debian() {
-        return composition_is(text, needs, image, &proven_parts(manifest));
+        return composition_is(text, image, &proven_parts(manifest));
     }
     let packed_now = manifest
         .get("procedures")
@@ -537,7 +547,7 @@ pub fn composes(
     if packed_now == image.name {
         let mut proven = parts_with_runs(manifest, "debian");
         proven.retain(|(name, _)| Some(name) != image.unproven_part.as_ref());
-        return composition_is(text, needs, image, &proven);
+        return composition_is(text, image, &proven);
     }
     let kept = as_packed.ok_or(format!(
         "the tool packs {packed_now} now and {}'s row in {TOLD} names no {AS_PACKED}: nothing says what its root composed",
@@ -713,13 +723,10 @@ pub fn part_topics_fit(image: &Image, list: &[Entry]) -> Result<String, String> 
     ))
 }
 
-/// The root's composition file says the image's tag, every proven part with its run, and the one change the image
-/// brings up, each part of it `unproven` - no other line. The change is the unproven part with the parts only it
-/// needs, as osfact reads it of the composition and of `needs`, the root's composition-needs file (empty for a root
-/// packed before it: the part alone then).
+/// The root's composition file says the image's tag, every proven part with its run, the unproven part and each part
+/// its row says it brings ([`Image::unproven_with`]) `unproven` - no other line.
 pub fn composition_is(
     text: &str,
-    needs: &str,
     image: &Image,
     proven: &[(String, String)],
 ) -> Result<String, String> {
@@ -729,18 +736,10 @@ pub fn composition_is(
         .collect();
     let mut brought = String::new();
     if let Some(part) = &image.unproven_part {
-        let mut up = brought_up::read(text, needs);
-        let base: BTreeSet<&str> = proven.iter().map(|(name, _)| name.as_str()).collect();
-        up.held_to(needs, &base);
-        let with = up
-            .changes
-            .into_iter()
-            .find(|c| &c.part == part)
-            .map(|c| c.with)
-            .unwrap_or_default();
+        let with = &image.unproven_with;
         want.extend(
             std::iter::once(part)
-                .chain(&with)
+                .chain(with)
                 .map(|p| format!("part {p} unproven")),
         );
         brought = match with.as_slice() {

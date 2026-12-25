@@ -29,6 +29,9 @@ steps_dry_run_of = "proven-4-lease"   # no dry run is kept for it: its plan diff
 [debian-3]
 # The modem on Debian (research walleye-modem-debian-plan), proven/8 once a run proves it: proven/7 and one change, modem-debian with what it needs.
 counts_as = 8
+# the parts modem-debian brings with it, as osfact pack prints `brought up: modem-debian (with qcom/modem-userland, modem)` (each part's needs:
+# research/walleye-bootimage/2026-12-25-debian-3/composition-needs.txt)
+unproven_with = ["qcom/modem-userland", "modem"]
 debian_pack = "debian-root/root/7ef6955abd72"
 kernel_built = "proven-6/boot/97c936e795e8"   # kernel and dtb of int/walleye/proven/v7.3/5, built as [procedures.walleye-debian-root] parts_dir
 topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # the modem's kernel topics, trying in [lists.proven] until a run proves them

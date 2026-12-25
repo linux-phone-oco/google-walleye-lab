@@ -273,7 +273,7 @@ fn the_packed_root_composes_the_proven_parts_and_ufs_alone_unproven() {
     let i = image(&manifest, &told(), "proven-4").unwrap();
     let parts = proven_parts(&manifest);
     assert_eq!(parts.len(), 6);
-    let said = composition_is(&lab(&format!("{P4}/composition.txt")), "", &i, &parts).unwrap();
+    let said = composition_is(&lab(&format!("{P4}/composition.txt")), &i, &parts).unwrap();
     assert!(said.contains("ufs the one unproven"), "{said}");
 }
 
@@ -283,7 +283,6 @@ fn proven_3s_root_is_refused_as_proven_4s_naming_what_differs() {
     let i = image(&manifest, &told(), "proven-4").unwrap();
     let e = composition_is(
         &lab("research/walleye-bootimage/2026-12-03-proven-3/composition.txt"),
-        "",
         &i,
         &proven_parts(&manifest),
     )
@@ -302,7 +301,7 @@ fn a_second_unproven_part_is_refused() {
         "{}part nfc unproven\n",
         lab(&format!("{P4}/composition.txt"))
     );
-    assert!(composition_is(&two, "", &i, &proven_parts(&manifest))
+    assert!(composition_is(&two, &i, &proven_parts(&manifest))
         .unwrap_err()
         .contains("part nfc unproven"));
 }
@@ -834,9 +833,9 @@ fn a_debian_root_composes_the_debian_parts_while_the_tool_packs_it_and_its_kept_
     let now = while_packing_proven_6();
     let i = image(&now, &told(), "proven-6").unwrap();
     assert_eq!(i.composition_as_packed.as_deref(), Some(P6));
-    let said = composes(&now, &lab(P6), "", &i, None).unwrap();
+    let said = composes(&now, &lab(P6), &i, None).unwrap();
     assert!(said.contains("debian the one unproven"), "{said}");
-    let said = composes(&moved_on(), &lab(P6), "", &i, Some(&lab(P6))).unwrap();
+    let said = composes(&moved_on(), &lab(P6), &i, Some(&lab(P6))).unwrap();
     assert!(said.contains("as it was packed"), "{said}");
 }
 
@@ -866,13 +865,10 @@ fn a_debian_root_that_stands_built_is_refused_when_it_differs_from_its_kept_file
         ),
     ] {
         assert_ne!(root, real, "{case}");
-        assert!(
-            composes(&then, &root, "", &i, Some(&real)).is_err(),
-            "{case}"
-        );
+        assert!(composes(&then, &root, &i, Some(&real)).is_err(), "{case}");
     }
     // and with no kept file there is nothing to hold it to
-    let e = composes(&then, &real, "", &i, None).unwrap_err();
+    let e = composes(&then, &real, &i, None).unwrap_err();
     assert!(e.contains("composition_as_packed"), "{e}");
 }
 
@@ -917,28 +913,31 @@ fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
     let manifest = table(&lab("device.toml"));
     let i = image(&manifest, &told(), "debian-3").unwrap();
     let root = lab(&format!("{D3}/composition.txt"));
-    let needs = lab(&format!("{D3}/composition-needs.txt"));
-    let said = composes(&manifest, &root, &needs, &i, None).unwrap();
+    let said = composes(&manifest, &root, &i, None).unwrap();
     assert!(
         said.contains("modem-debian (with qcom/modem-userland, modem) the one unproven"),
         "{said}"
     );
-    for (case, root, needs) in [
+    for (case, root) in [
+        ("a second change", format!("{root}part nfc unproven\n")),
         (
-            "a second change",
-            format!("{root}part nfc unproven\n"),
-            format!("{needs}nfc\n"),
+            "a part it brings gone",
+            root.replace("part modem unproven\n", ""),
         ),
-        ("what each part needs not said", root.clone(), String::new()),
         (
             "a proven part without its run",
             root.replace("part core 26", "part core unproven"),
-            needs.clone(),
         ),
     ] {
-        assert!(
-            composes(&manifest, &root, &needs, &i, None).is_err(),
-            "{case}"
-        );
+        assert!(composes(&manifest, &root, &i, None).is_err(), "{case}");
     }
+    // a row that does not say what the part brings holds the root to the part alone
+    let mut untold = told();
+    untold["debian-3"]
+        .as_table_mut()
+        .unwrap()
+        .remove("unproven_with");
+    let i = image(&manifest, &untold, "debian-3").unwrap();
+    let e = composes(&manifest, &root, &i, None).unwrap_err();
+    assert!(e.contains("part modem unproven"), "{e}");
 }
