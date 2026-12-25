@@ -136,6 +136,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `kernel-gate-in-walleye-land-check` | open |  | The walleye lane's land-check runs the kernel gate (lab-tools' kernel check verb, which runs the pack's rust-ide-check) for each topic with an upstream item and refuses on a finding; trailers: upstream-bound commits carry Assisted-by naming the tools the run record shows, no agent Signed-off-by, no Co-Authored-By (the author: 'yes, obviously') |
 | - | `walleye-host-packs-name-a-declared-root` | open | walleye-bootimage | walleye's unpinned host packs can name an image with a lease whose root sum is not declared |
 | - | `walleye-readings-in-suite` | open | walleye-bootimage | The readings an hour plan judges on the Debian root are checks of the health suite, not shell in the plan |
+| - | `walleye-rmtfs-stale-state-after-crash` | open | modem-calls | rmtfs keeps a crashed modem's state: a second up is served by the old handles and buffers |
 | - | `walleye-scripts-call-bringup` | open |  | walleye's build and check scripts become calls to bringup |
 | - | `walleye-ufs-pin-capture-fixture` | open | walleye-bootimage | Save the first run's pin capture (pin-before/-after-*.txt, scaling log) as a fixture and test the step against it |
 | - | `walleye-usb-uart-cable` | open |  | USB-C debug UART cable for walleye (no display): decide on 'fastboot oem uart enable' first |
