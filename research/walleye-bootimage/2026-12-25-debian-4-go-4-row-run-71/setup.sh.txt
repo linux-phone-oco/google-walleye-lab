@@ -1,0 +1,21 @@
+# run 71, GO 4 addendum step 1: at the first ssh. Reads rmtfs's MainPID, lays the RAM-only drop-in, daemon-reload, reads MainPID again
+# (it must be the same, else T5 and no loop), then starts the loop with nohup. NEED is set by the host's first line.
+PATH=/sbin:/usr/sbin:$PATH
+L=/run/walleye-test.log
+now() { cut -d' ' -f1 /proc/uptime; }
+[ -e /run/walleye-go4-loop.pid ] && { echo "$(now) setup: already laid, nothing done" >> $L; cat $L; exit 0; }
+k=0; p1=0; while [ $k -lt 20 ]; do p1=$(systemctl show -p MainPID --value rmtfs.service); [ "${p1:-0}" != 0 ] && break; k=$((k+1)); sleep 0.5; done
+echo "$(now) setup: MainPID before $p1; ExecStart before: $(systemctl show -p ExecStart --value rmtfs.service | cut -c1-120)" >> $L
+[ "${p1:-0}" != 0 ] || { echo "$(now) T5: rmtfs has no MainPID after 10 s" >> $L; cat $L; exit 5; }
+mkdir -p /run/systemd/system/rmtfs.service.d
+printf '[Service]\nExecStartPre=\nExecStart=\nExecStart=/usr/bin/rmtfs -r -o /run/walleye-rmtfs\nRestartSec=100ms\n' > /run/systemd/system/rmtfs.service.d/90-go4.conf
+systemctl daemon-reload; echo "$(now) setup: daemon-reload rc $?" >> $L
+p2=$(systemctl show -p MainPID --value rmtfs.service)
+echo "$(now) setup: MainPID after $p2; ExecStart now: $(systemctl show -p ExecStart --value rmtfs.service | cut -c1-120); ExecStartPre now: '$(systemctl show -p ExecStartPre --value rmtfs.service | cut -c1-80)'; RestartUSec $(systemctl show -p RestartUSec --value rmtfs.service); pidof rmtfs '$(pidof rmtfs)'" >> $L
+[ "$p1" = "$p2" ] || { echo "$(now) T5: MainPID differs ($p1, $p2)" >> $L; cat $L; exit 5; }
+cat > /run/walleye-go4-loop.sh <<'LOOP_EOF'
+LOOP_EOF
+nohup sh /run/walleye-go4-loop.sh "$p2" "$NEED" > /run/walleye-go4-loop.out 2>&1 < /dev/null &
+echo $! > /run/walleye-go4-loop.pid
+echo "$(now) setup: loop started, pid $(cat /run/walleye-go4-loop.pid)" >> $L
+cat $L
