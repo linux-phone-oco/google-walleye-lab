@@ -1,0 +1,5 @@
+# run 75, GO 8, K7: read-only, with each K1. diag-router.service's whole journal (the diag-late lines and the router's own). Nothing is written on the phone.
+PATH=/sbin:/usr/sbin:$PATH
+echo "---K7 uptime $(cat /proc/uptime)"
+journalctl -b --no-pager -o short-monotonic -u diag-router.service
+echo "---K7-end rc $? uptime $(cat /proc/uptime)"
