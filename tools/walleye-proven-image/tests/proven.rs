@@ -627,10 +627,15 @@ fn the_modem_part_carries_the_labs_check_and_lets_rmtfs_write_nothing() {
     assert_eq!(conf, ["rmtfs_avoid_writing=\"true\""]);
 }
 
-/// The lab's words about images without proven-6's row: below, proven-6 is a made-up next image of another kernel.
+/// The declared images after proven-5: below, a made-up next image of another kernel stands in their place.
+const AFTER_5: [&str; 2] = ["proven-6", "proven-7"];
+
+/// The lab's words about images without the rows of [`AFTER_5`].
 fn told_without_6() -> Table {
     let mut told = told();
-    told.remove("proven-6");
+    for name in AFTER_5 {
+        told.remove(name);
+    }
     told
 }
 
@@ -639,7 +644,9 @@ fn told_without_6() -> Table {
 fn declaring(name: &str, tag: u32, layer: u32) -> Table {
     let mut manifest = table(&lab("device.toml"));
     let images = manifest["images"].as_table_mut().unwrap();
-    images.remove("proven-6"); // below it is a made-up next image
+    for later in AFTER_5 {
+        images.remove(later);
+    }
     let mut row = images["proven-5"].clone();
     let keys = row.as_table_mut().unwrap();
     keys.insert("kernel_tag".into(), format!("{TAG_STEM}{tag}").into());

@@ -142,8 +142,8 @@ run = "29"
 # The Debian root (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports): the parts above, the UFS read check proven-5's root also
 # carries (run 35: it passed on the composed base), and parts/debian.toml, first proven by run 59 (healthy, 0 fail; held an hour in run 60, proven/6 by run 61).
 # A `run` is the run that proved the part on this phone, on the Alpine root where the number is below 59. The one part with no run is the one the image brings up
-# (lpoco-health's composed-base check takes one): for debian-2, lab/usb-access, which differs by one line (dhcp-authoritative) from what runs 59-61 ran on Debian
-# (item walleye-cable-lease-outlives-the-hour; the part file says why).
+# (lpoco-health's composed-base check takes one): for proven-7, lab/usb-access, which differs by one line (dhcp-authoritative) from what runs 59-61 ran on Debian
+# (item walleye-cable-lease-outlives-the-hour; the part file says why). Runs 62-64 proved it; it takes its `run` when the next image is packed, as debian took 59.
 [[composition]]
 distribution = "debian"
 
@@ -410,9 +410,9 @@ reach = 90
 period = 30
 hard_limit = 4500
 
-# The image the Debian tool packs now (item walleye-cable-lease-outlives-the-hour): proven-6's ramdisk and petter line, so its lease again; its hour is held past
+# proven/7's lease (item walleye-cable-lease-outlives-the-hour): proven-6's ramdisk and petter line, so its lease again; its hour was held past
 # 3700 s ([procedures.walleye-debian-root] hour_uptime).
-[install.lease.debian-2]
+[install.lease.proven-7]
 path = "/run/walleye/lease"
 reach = 90
 period = 30
@@ -671,11 +671,14 @@ root_sha256 = "1118c6b94c33f24ec1c011ec350a65688942aea4bba95974cae69c7dcb25ea7b"
 kernel_tag = "int/walleye/proven/v7.3/4"
 unproven_part = "debian"
 
-# The next step after proven/6, named proven/7 once it is proven (item walleye-cable-lease-outlives-the-hour): proven-6 with ONE change, the root's DHCP server renews
+# proven/7 (item walleye-proven-7-two-starts; research walleye-debian-2-run-62 and debian-2-runs-63-64): proven-6 with ONE change, the root's DHCP server renews
 # the cable's lease it never gave (dhcp-authoritative in parts/lab/usb-access.toml, so the root's etc/dnsmasq.conf and its composition file differ; boot.img is
-# proven-6's). The ramdisk's udhcpd still gives 3600 s: a longer lease (lab-tools' [boot.gadget] dhcp_lease) would change the ramdisk, a second change. Its hour is
-# held past 3700 s. NOT BOOTED: not known yet.
-[images.debian-2]
+# proven-6's). It stands by the flow's rule: three starts from memory, one of them an hour, each healthy 23 pass, 9 known gaps, 0 fail: run 62 the hour (held past 3700 s,
+# the lease renewed at 1802 s), runs 63 and 64 the short starts. Made by tools/walleye-debian-root in ~/Projects/walleye-build/debian-root/root/c54d60178ad8
+# (rootfs.img 5fabf00a = root_sha256, root.tar.gz 83242758, which the runs pushed). The ramdisk's udhcpd still gives 3600 s and the root 12 h: a longer ramdisk
+# lease (lab-tools' [boot.gadget] dhcp_lease) changes the ramdisk, a later step of its own (item walleye-cable-lease-outlives-the-hour). unproven_part says what
+# the packed root's own composition file says (`part lab/usb-access unproven`): the runs above proved the part afterwards.
+[images.proven-7]
 path = "debian-root/root/c54d60178ad8/boot.img"
 sha256 = "4a7c17828057f049ef407bf1d2ba1719e961771a8de5cdc93998c46d27c0940f"
 root_sha256 = "5fabf00ab523933d87cef7de212d9c6da597c1a82e1b63e89e7764ec7cd4753b"
@@ -1030,7 +1033,7 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # here reaches the phone. The kernel, dtb and the display's part of the ramdisk are proven-5's (~/Projects/walleye-build/proven-5/parts).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-2"                  # proven-6 and the one change of [images.debian-2]; proven-6 itself was packed from the declaration of c574e100 and before
+image = "proven-7"                  # proven-6 and the one change of [images.proven-7]; proven-6 itself was packed from the declaration of c574e100 and before
 parts_dir = "~/Projects/walleye-build/proven-5/parts"
 kernel_sha256 = "90c133237813629498323743de487f1221c60e101908545ab238c76211d2f868"
 dtb_sha256 = "1755e49b413e4adc0a43dd2bce305e36c17c85edb45805ac6cfe4fe8a456bb0b"
@@ -1043,10 +1046,10 @@ petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpo
 petter_sha256 = "32e863e9abafb535d48037f9867eb3fbf31339a9386001c6d582b203b07fef64"
 # The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init
 # of this manifest, and no other ramdisk holds them: build/build-initramfs.sh). The released petter's line is made of these, the lease of
-# [install.lease.debian-2] and [install.root] path: it holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is
+# [install.lease.proven-7] and [install.root] path: it holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is
 # disabled there; read GUARDED on the phone by it, runs 59-61). display-load is proven-5's ramdisk's own and loads the display's modules 5 s in, as its init does.
 # The hour's plan (install-hour.toml, made from install.toml): the health suite is run again at hour_uptime seconds and judged, and that plan's check is tried
-# for hour_wait seconds (image-install check holds the declared waits within [install.lease.debian-2]'s hard limit). The flow's hour, as proven-5's.
+# for hour_wait seconds (image-install check holds the declared waits within [install.lease.proven-7]'s hard limit). The flow's hour, as proven-5's.
 hour_uptime = 3720                # past 3700 s: the cable lost its address at 3600 s (item walleye-cable-lease-outlives-the-hour); the suite is judged then
 hour_wait = 4200
 petter_window = 180
