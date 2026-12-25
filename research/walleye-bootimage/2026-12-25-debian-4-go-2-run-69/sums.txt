@@ -1,0 +1,6 @@
+root/8c6a99858442/install.toml: OK
+root/8c6a99858442/dry-run.txt: OK
+root/8c6a99858442/boot.img: OK
+root/8c6a99858442/rootfs.img: OK
+root/8c6a99858442/root.tar.gz: OK
+dry-run-at-boot.txt equals root/8c6a99858442/dry-run.txt and research/walleye-bootimage/2026-12-25-debian-4/dry-run.txt by cmp (777025a70bd0cca34189e6b2a10cc92c5af10f17d087afaafbc596efc890dd38)
