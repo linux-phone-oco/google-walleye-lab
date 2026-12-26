@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use toml::{Table, Value};
 use walleye_proven_image::{
-    apk_version, composes, image, part_topics_fit, proven_list, release_in, steps, told_number,
-    told_of, ufs, Entry, Image, Kept, Pack, TOLD,
+    apk_version, backport_base, composes, image, part_topics_fit, proven_list, release_in, steps,
+    told_number, told_of, ufs, Entry, Image, Kept, Pack, TOLD,
 };
 
 /// What one check found.
@@ -349,24 +349,26 @@ pub fn tag_holds_every_topic(lab: &Lab) -> Found {
         .iter()
         .filter(|e| !image.later_topics.iter().any(|t| t == e.branch()))
         .collect();
+    let mut merge_clean: Vec<&str> = Vec::new();
     for entry in &held {
         let (branch, commit) = match entry {
             Entry::Proven { branch, commit, .. } => (branch, commit),
             Entry::Trying { branch } => (branch, branch),
         };
-        if said(
-            "git",
-            &["merge-base", "--is-ancestor", commit, &image.kernel_tag],
-            &lab.repo,
-        )
-        .is_err()
-        {
-            return Found::Fail(format!(
-                "{branch} ({commit}) is not in the history of {}",
-                image.kernel_tag
-            ));
+        match held_how(&lab.repo, &image.kernel_tag, branch, commit) {
+            Ok(Held::Ancestor) => {}
+            Ok(Held::MergeClean) => merge_clean.push(branch),
+            Err(why) => return Found::Fail(why),
         }
     }
+    let how = match merge_clean.as_slice() {
+        [] => "all as ancestors".to_string(),
+        clean => format!(
+            "as ancestors: {}, merge-clean: {}",
+            held.len() - clean.len(),
+            clean.join(", ")
+        ),
+    };
     let proven = held
         .iter()
         .filter(|e| matches!(e, Entry::Proven { .. }))
@@ -381,11 +383,68 @@ pub fn tag_holds_every_topic(lab: &Lab) -> Found {
         topics => format!("; not asked of it, a later image's: {}", topics.join(", ")),
     };
     Found::Ok(format!(
-        "{} entries: {proven} proven commits and {} trying topics' tips, each in {}{later}",
+        "{} entries: {proven} proven commits and {} trying topics' tips, each held by {} ({how}){later}",
         held.len(),
         held.len() - proven,
         image.kernel_tag
     ))
+}
+
+/// How a tag holds a commit of the list.
+enum Held {
+    /// The commit is in the tag's history.
+    Ancestor,
+    /// A backport's: merging it into the tag is clean and gives the tag's own tree.
+    MergeClean,
+}
+
+/// How `tag` holds `commit` of `branch`, or why it does not. A backport/ branch's change may be in the tag as
+/// a commit of its own, so it is also read by content: what the tag holds now, never a patch that once went by
+/// (a revert after it would pass that). Every other branch is held by history alone.
+fn held_how(repo: &Path, tag: &str, branch: &str, commit: &str) -> Result<Held, String> {
+    let in_history = || said("git", &["merge-base", "--is-ancestor", commit, tag], repo).is_ok();
+    let absent = || format!("{branch} ({commit}) is not in the history of {tag}");
+    let Some(base) = backport_base(branch) else {
+        return in_history().then_some(Held::Ancestor).ok_or_else(absent);
+    };
+    // what the branch adds to its base: with nothing there, any tag would hold it
+    let range = format!("{base}...{commit}");
+    let added = text("git", &["diff", "--name-only", &range], repo).map_err(|_| {
+        format!(
+            "{branch} ({commit}): what it adds to its base {base} cannot be read in {}",
+            repo.display()
+        )
+    })?;
+    if added.is_empty() {
+        return Err(format!(
+            "{branch} ({commit}) has nothing over its base {base}: it names no change"
+        ));
+    }
+    if in_history() {
+        return Ok(Held::Ancestor);
+    }
+    // a merge reads a branch from the last commit the tag's history already has: a part merged and then
+    // reverted would go unread, so the content is read only where the tag's history has none of the branch
+    let count = |but: &[&str]| {
+        let mut args = vec!["rev-list", "--count", commit, "--not", base];
+        args.extend(but);
+        text("git", &args, repo)
+    };
+    if count(&[])? != count(&[tag])? {
+        return Err(format!(
+            "{}, and part of it is in the tag's history and part is not: a merge would not read all of it",
+            absent()
+        ));
+    }
+    let merged = text("git", &["merge-tree", "--write-tree", tag, commit], repo)
+        .map_err(|_| format!("{}, and merging it into the tag is not clean", absent()))?;
+    if merged != text("git", &["rev-parse", &format!("{tag}^{{tree}}")], repo)? {
+        return Err(format!(
+            "{}, and the tag does not hold its change: merging it into the tag changes the tag's tree",
+            absent()
+        ));
+    }
+    Ok(Held::MergeClean)
 }
 
 pub fn guard_in_the_tags_source(lab: &Lab) -> Found {
