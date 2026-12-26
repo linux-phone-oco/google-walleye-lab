@@ -1,0 +1,58 @@
+# root.tar.gz of debian-4 (root/8c6a99858442) against debian-5 (root/482274459041): every regular file's sha256, and every entry's type, mode, owner and name; all that differs
+## content (< debian-4, > debian-5)
+247c247
+< 3b3c667e5a1035d6e1607bbd60bd9ab830aa768b4f427c88bbd768fc158941b8 ./usr/bin/diag-router
+---
+> 858d941ac08a970eb8bb2a76c300048bc187b0257efd79f264e440a337c17860 ./usr/bin/diag-router
+329c329
+< 17cf2f39ab080f988326299254c209bbd5bbd3a82596b553924dc4807cc7ce95 ./usr/bin/lpoco-health
+---
+> 8fb5b011da4923dccb2e14403c6c0c56d30db977b3430335ef3b053918cc1926 ./usr/bin/lpoco-health
+1721c1721
+< 7cffe0c5a7e8342c530a0b043c408260be23ad93da63f104d92e59be0830616d ./usr/lib/lpoco-health/checks/base/60-modem.sh
+---
+> 3ce5b15060329983abbe713998ec71e6e561cf40062bf600653a875f26c8e369 ./usr/lib/lpoco-health/checks/base/60-modem.sh
+1736c1736
+< d26a9a0e4b7b96663f146a70332f69da4623605c74e3e8a62cd63037fd7ea34f ./usr/lib/lpoco-health/conditions/10-modem.sh
+---
+> 507ce52476df602d0973d6bafe40e8926434e41e489154b317e169c7381dd1be ./usr/lib/lpoco-health/conditions/10-modem.sh
+1743c1743
+< cf8fdbb70975e333e0792ef950f75beef6335b1753237843f107be3372c8b588 ./usr/lib/lpoco-health/lib.sh
+---
+> 014fe487cd27a150e29e70ba72588d2bc9e06fa230216aba320f2830cf54a334 ./usr/lib/lpoco-health/lib.sh
+7979c7979
+< 5e9efe5c7621ae129f5c74d4b58e65dbc5c389e0096bd543e59ac97064bb8b52 ./usr/share/osfact/packages
+---
+> aafd3ff8bbff9bd8388b74dc704ebbff59faf0373e99b08d5d124dffc29a9612 ./usr/share/osfact/packages
+9043c9043
+< f14e30861886924721f7689c91b2188140878d5fb2a6328a6e24b67188e37bd0 ./var/lib/dpkg/info/diag-router.md5sums
+---
+> 5765f086be245db4b31276caf63a119d54184482ca48964b84d3c0355ba74bdf ./var/lib/dpkg/info/diag-router.md5sums
+9611c9611
+< 57d6bc8e10e12aa259ac710f493ec644a2d270bd4d9bfe149bf64ad5731a472f ./var/lib/dpkg/info/lpoco-health.md5sums
+---
+> bdd1bf7119653e3914b348b687b908846b78b2393670a400aec760eb233174f7 ./var/lib/dpkg/info/lpoco-health.md5sums
+9773,9774c9773,9774
+< 2405f15bdc7524c7c6982bb207d88acddebdec374dc4eb12c21f308fc421e214 ./var/lib/dpkg/status
+< 1f0e14b67401b10c91e7c93e7346409e2c0ce973ee2095b5770a5edeb9087402 ./var/lib/dpkg/status-old
+---
+> ef7381a0b732c780a04523b7a0def5cf828a6b1ecac99f09f650d042423a9fe2 ./var/lib/dpkg/status
+> 94fe9600abe466f93d76a7f667c88db357bd30527fbfa12eab5d5816c3451d5d ./var/lib/dpkg/status-old
+## type, mode, owner, name: the difference (nothing below means none)
+## usr/share/osfact/packages
+2c2
+< file diag-router 3d3d0904ee6d59a80cdfae4233b76b6ab888d63a5fe44e2ffe189b0606f28c4a may-not-be-passed-on
+---
+> file diag-router 3b48eef0b0b2db78c67005b3b602d176dd257abf0cb5d267ede36bb0480cc5ae may-not-be-passed-on
+7c7
+< file lpoco-health 44ebdb3334338d101f68934f48de89a95a3bcfb072d800cd9b1de1223f0c2732 may-be-passed-on
+---
+> file lpoco-health 31a3751c8c47831792b8f4c4ab83d2c087862d31a47a9cb21fe7c866208324c5 may-be-passed-on
+29c29
+< package diag-router 0+git20241125.29277ef-1
+---
+> package diag-router 0+git20241125.29277ef-1+walleye1
+149c149
+< package lpoco-health 0.66.0
+---
+> package lpoco-health 0.66.1

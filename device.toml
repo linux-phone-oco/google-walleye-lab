@@ -193,8 +193,8 @@ file = "linux-google-walleye_7.3.0+proven6_arm64.deb"
 sha256 = "bbe48d7802d31096f7a54c312590ab7efda201a56c9a1ed21accc3e2aaface59"
 
 [package_files.debian.lpoco-health]
-file = "lpoco-health_0.66.0_arm64.deb"
-sha256 = "44ebdb3334338d101f68934f48de89a95a3bcfb072d800cd9b1de1223f0c2732"
+file = "lpoco-health_0.66.1_arm64.deb"
+sha256 = "31a3751c8c47831792b8f4c4ab83d2c087862d31a47a9cb21fe7c866208324c5"
 may_be_passed_on = true
 
 [package_files.debian.lpoco-console-scale]
@@ -221,8 +221,8 @@ file = "rmtfs_1.3-1+walleye1_arm64.deb"
 sha256 = "9f0f93c2fce67fc20b0e092ea1413e85c2ef0759f82ddaac5663092bb3afc3c6"
 
 [package_files.debian.diag-router]
-file = "diag-router_0+git20241125.29277ef-1_arm64.deb"
-sha256 = "3d3d0904ee6d59a80cdfae4233b76b6ab888d63a5fe44e2ffe189b0606f28c4a"
+file = "diag-router_0+git20241125.29277ef-1+walleye1_arm64.deb"
+sha256 = "3b48eef0b0b2db78c67005b3b602d176dd257abf0cb5d267ede36bb0480cc5ae"
 
 [package_files.debian.walleye-modem]
 file = "walleye-modem_1_arm64.deb"
@@ -441,6 +441,13 @@ hard_limit = 4500
 
 # debian-4, debian-3 with the one upstream qrtr fix in its kernel (the tag /6): the same ramdisk and petter line, so the same lease.
 [install.lease.debian-4]
+path = "/run/walleye/lease"
+reach = 90
+period = 30
+hard_limit = 4500
+
+# debian-5, debian-4 with two changes in its root (diag-router's held write, lpoco-health 0.66.1): the same kernel, ramdisk and petter line, so the same lease.
+[install.lease.debian-5]
 path = "/run/walleye/lease"
 reach = 90
 period = 30
@@ -737,6 +744,15 @@ unproven_part = "modem-debian"
 path = "debian-root/root/8c6a99858442/boot.img"
 sha256 = "2a9af4a1edd9c684280c4b8daec81f63bdab4b1acf718be1383d4ea1fadc1512"
 root_sha256 = "f57b145734064b3cf9c6b9707d22258f77623ba1c3eeeb6e75d0cd306d9220bf"
+kernel_tag = "int/walleye/proven/v7.3/6"
+unproven_part = "modem-debian"
+
+# debian-5 (item walleye-proven-8-two-starts, GO 10; research walleye-debian-5-packed): debian-4 with two changes of its root and none of its kernel: diag-router's held qrtr write cut and sent again
+# (build/walleye-lab-debs.nix), and lpoco-health 0.66.1, whose modem check waits for ModemManager to list the modem. The candidate of proven/8.
+[images.debian-5]
+path = "debian-root/root/482274459041/boot.img"
+sha256 = "2a9af4a1edd9c684280c4b8daec81f63bdab4b1acf718be1383d4ea1fadc1512"
+root_sha256 = "76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1"
 kernel_tag = "int/walleye/proven/v7.3/6"
 unproven_part = "modem-debian"
 
@@ -1087,7 +1103,7 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # here reaches the phone. The kernel, dtb and the display's part of the ramdisk are proven-5's (~/Projects/walleye-build/proven-5/parts).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-4"                  # debian-3 and one upstream qrtr fix in its kernel: kernel of int/walleye/proven/v7.3/6, the dtb of /5 (research walleye-debian-4-packed)
+image = "debian-5"                  # debian-4, diag-router's held qrtr write cut and sent again, and lpoco-health 0.66.1 (research walleye-debian-5-packed)
 parts_dir = "~/Projects/walleye-build/debian-4/boot/1d8fff1348b5/parts"
 kernel_sha256 = "026386a16a951031da64905151bd9302c8e0ba7432dc8fb37f2f521c5a01a4f4"
 dtb_sha256 = "2b6e1f31eff5cb2ede513f58251ff812a2ddc3a15e6b6c443d2d5ed57138a9d8"
@@ -1117,7 +1133,7 @@ layer_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoc
 layer_sha256 = "910b0f9ffe6e14b704f54fb536f5a0f366c2e1c5c31dc960070aff6f95ecb9cf"
 
 # url_NAME: where the file of [package_files.debian.NAME] comes from, the kernel's aside (packed here); a procedure's values are flat
-url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.0/lpoco-health_0.66.0_arm64.deb"
+url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.1/lpoco-health_0.66.1_arm64.deb"
 url_lpoco-console-scale = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.0/lpoco-console-scale_0.66.0_arm64.deb"
 url_neard = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/n/neard/neard_0.20-3_arm64.deb"
 url_libnl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-3-200_3.12.0-2+b1_arm64.deb"

@@ -24,3 +24,6 @@ why = "walleye's Debian base with the cable lease renewed: started from RAM by a
 
 [outside.debian-3]
 why = "walleye's Debian base with the modem: started from RAM by an install plan under the go (runs 65 and 66), never by the named image boot; [procedures.walleye-debian-root] names a later image, so no table names this one (device.toml)"
+
+[outside.debian-4]
+why = "walleye's Debian base with the qrtr fix: started from RAM by an install plan under the go (runs 67-71), never by the named image boot; [procedures.walleye-debian-root] names a later image, so no table names this one (device.toml)"

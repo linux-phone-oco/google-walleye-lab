@@ -8,7 +8,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 |---|---|---|---|---|
 | 6 | `walleye-procedures-on-step-groups` | in-progress | walleye-attend-program-display | The walleye procedures use lpoco-attended's step groups: phone_ready and leave_known_good in place of the repeated gate, boot, shell and way-back lines |
 | 7 | `walleye-adsp-q6-mi2s` | in-progress | walleye-audio-haptics | Take porthole's ADSP remoteproc, q6 and sound card patches (0084, 0085, 0159) onto our kernel |
-| 8 | `walleye-proven-8-two-starts` | in-progress | walleye-bootimage | proven/8's two short starts of debian-4, the modem on Debian with the qrtr fix |
+| 8 | `walleye-proven-8-two-starts` | in-progress | walleye-bootimage | proven/8 by GO 10's declared row: ten short starts and one hour of debian-5, the modem on Debian |
 | 8 | `walleye-tas2557-driver` | in-progress | walleye-audio-haptics | Build the TAS2557 series on walleye from Boiano's v3: binding, driver, walleye dts |
 | 10 | `walleye-cable-lease-outlives-the-hour` | in-progress | walleye-bootimage | The cable's DHCP lease outlives any run: the ramdisk's udhcpd and the root's DHCP server give one lease length, and the root renews what the ramdisk gave |
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
