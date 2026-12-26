@@ -202,3 +202,4 @@ start 9 rc 0: health at uptime 120.4 s; locked->failed 106.02; 'failed state: si
 start 10 rc 0: health at uptime 120.5 s; locked->failed 106.02; 'failed state: sim-missing' 116.01 (9.99 s later)
 # the health run began BEFORE the sim-missing line in starts 5 and 8 only (2 of 2 unhealthy), after it in the other 8 (8 of 8 healthy)
 # the same in debian-4v's living starts, diag-router started EARLY: run 74 start 1 rc 0 (failed 106.02, sim-missing 116.01); run 73 start 1 rc 2 (111.01, 121.00); run 72 start 3 rc 2 (112.00, 122.00)
+# CORRECTED 2026-12-26 (lpoco-health 0.66.1): the failures of starts 5 and 8 were a modem ModemManager had not yet LISTED when the suite's condition asked (no-modem), which the check then saw; see research debian-4d-run-75

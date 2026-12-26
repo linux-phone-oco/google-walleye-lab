@@ -4,7 +4,10 @@
 #   nix build -f build/walleye-lab-debs.nix --rebuild       builds them again and fails on any byte's difference
 #   nix build -f build/walleye-lab-debs.nix online --rebuild   the same for walleye-modem-online's binary
 # rmtfs and diag-router are build/modem-tools.nix's, and the build stops unless each is, byte for byte, the file that ran
-# on the phone (build/initramfs-modem/tools.sha256, keeper runs 42-46). The firmware links are device.toml's
+# on the phone (build/initramfs-modem/tools.sha256, keeper runs 42-46). This root's diag-router is that one and
+# build/modem-tools-diag-router-held-write.patch, which the modem ramdisk does not take: its recorded line is
+# diag-router-held-write (it ran as debian-4n, keeper run 76). The patch cuts a qrtr write the modem holds and sends it
+# again; that this ends the first-up death is EXPECTED, not seen. The firmware links are device.toml's
 # [[layer.firmware.source]]; the units are the files under build/lab-debs/.
 let
   pkgs = import ./nixpkgs-pin.nix { };
@@ -16,9 +19,9 @@ let
     builtins.substring 0 64 (builtins.head (builtins.filter
       (l: builtins.isString l && builtins.match "[0-9a-f]{64}  ${name}" l != null)
       (builtins.split "\n" (builtins.readFile ./initramfs-modem/tools.sha256))));
-  ranOnThePhone = drv: name:
+  ranOnThePhone = drv: name: line:
     let file = "${drv}/bin/${name}"; in
-    assert builtins.hashFile "sha256" file == recorded name; file;
+    assert builtins.hashFile "sha256" file == recorded line; file;
 
   online = pkgs.pkgsCross.aarch64-multiplatform-musl.rustPlatform.buildRustPackage {
     pname = "walleye-modem-online";
@@ -31,6 +34,8 @@ let
     env.RUSTFLAGS = "-C target-feature=+crt-static";   # no library of the root's and none of the store's
     doCheck = false;                                   # the crate's tests run in CI (.github/workflows/check.yml)
   };
+
+  diagRouter = modem.diag-router.overrideAttrs (o: { patches = o.patches ++ [ ./modem-tools-diag-router-held-write.patch ]; });
 
   sources = device.layer.firmware.source;
   # the partitions walleye-modem-firmware.service mounts: a source on another stops the build
@@ -50,16 +55,16 @@ let
       depends = "";
       description = "Qualcomm remote file system, patched for the Pixel 2's fsg_oem names";
       tree = ./lab-debs/rmtfs;
-      files = [ (program "rmtfs" (ranOnThePhone modem.rmtfs "rmtfs")) ];
+      files = [ (program "rmtfs" (ranOnThePhone modem.rmtfs "rmtfs" "rmtfs")) ];
       links = [ (wanted "rmtfs") ];
     }
     {
       name = "diag-router";
-      version = "0+git20241125.29277ef-1";
+      version = "0+git20241125.29277ef-1+walleye1";   # the held write patch
       depends = "";
-      description = "Qualcomm DIAG router (linux-msm/diag)";
+      description = "Qualcomm DIAG router (linux-msm/diag), a held qrtr write cut and sent again";
       tree = ./lab-debs/diag-router;
-      files = [ (program "diag-router" (ranOnThePhone modem.diag-router "diag-router")) ];
+      files = [ (program "diag-router" (ranOnThePhone diagRouter "diag-router" "diag-router-held-write")) ];
       links = [ (wanted "diag-router") ];
     }
     {

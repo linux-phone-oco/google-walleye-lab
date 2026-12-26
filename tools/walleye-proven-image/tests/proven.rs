@@ -752,6 +752,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     let mut untold = told();
     untold.remove("debian-3");
     untold.remove("debian-4");
+    untold.remove("debian-5");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -893,7 +894,7 @@ fn debian_3_is_declared_with_a_kernel_of_its_own_and_counts_as_proven_8() {
 }
 
 /// The lab's manifest and words with a second try of proven/8 declared beside debian-3, on `tag`, and no
-/// later one (the lab's own debian-4 has no row of the words).
+/// later one (the lab's own debian-4 and debian-5 have no row of the words).
 fn a_second_try(tag: u32) -> (Table, Table) {
     let mut manifest = table(&lab("device.toml"));
     let images = manifest["images"].as_table_mut().unwrap();
@@ -906,6 +907,7 @@ fn a_second_try(tag: u32) -> (Table, Table) {
     let row = told["debian-3"].clone();
     told.insert("second-try".into(), row);
     told.remove("debian-4");
+    told.remove("debian-5");
     (manifest, told)
 }
 
@@ -973,10 +975,10 @@ fn a_kernel_of_its_own_is_refused_outside_a_debian_image_and_beside_a_kept_one()
 
 #[test]
 fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
-    // debian-4, the image the Debian tool packs now: its root is held to the lab's parts of today
+    // debian-5, the image the Debian tool packs now: its root is held to the lab's parts of today
     let manifest = table(&lab("device.toml"));
-    let i = image(&manifest, &told(), "debian-4").unwrap();
-    let root = lab("research/walleye-bootimage/2026-12-25-debian-4/composition.txt");
+    let i = image(&manifest, &told(), "debian-5").unwrap();
+    let root = lab("research/walleye-bootimage/2026-12-26-debian-5/composition.txt");
     let said = composes(&manifest, &root, &i, None).unwrap();
     assert!(
         said.contains("modem-debian (with qcom/modem-userland, modem) the one unproven"),
@@ -997,11 +999,11 @@ fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
     }
     // a row that does not say what the part brings holds the root to the part alone
     let mut untold = told();
-    untold["debian-4"]
+    untold["debian-5"]
         .as_table_mut()
         .unwrap()
         .remove("unproven_with");
-    let i = image(&manifest, &untold, "debian-4").unwrap();
+    let i = image(&manifest, &untold, "debian-5").unwrap();
     let e = composes(&manifest, &root, &i, None).unwrap_err();
     assert!(e.contains("part modem unproven"), "{e}");
 }
