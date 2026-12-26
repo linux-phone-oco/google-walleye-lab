@@ -1,0 +1,26 @@
+# start 1, before the boot
+google-walleye: SERIAL is in fastboot
+  product: walleye
+  serialno: SERIAL
+  unlocked: yes
+  slot-count: 2
+  version-bootloader: mw8998-003.0085.00
+  version-baseband: g8998-00034-2006052136
+  current-slot: b
+  slot-unbootable:a: yes
+  slot-successful:a: no
+  slot-retry-count:a: 0
+  slot-unbootable:b: no
+  slot-successful:b: yes
+  slot-retry-count:b: 0
+start 1: before equal to start 1's before: yes; after the way back equal to its before: yes
+start 2: before equal to start 1's before: yes; after the way back equal to its before: yes
+start 3: before equal to start 1's before: yes; after the way back equal to its before: yes
+start 4: before equal to start 1's before: yes; after the way back equal to its before: yes
+start 5: before equal to start 1's before: yes; after the way back equal to its before: yes
+start 6: before equal to start 1's before: yes; after the way back equal to its before: yes
+start 7: before equal to start 1's before: yes; after the way back equal to its before: yes
+start 8: before equal to start 1's before: yes; after the way back equal to its before: yes
+start 9: before equal to start 1's before: yes; after the way back equal to its before: yes
+start 10: before equal to start 1's before: yes; after the way back equal to its before: yes
+start hour: before equal to start 1's before: yes; after the way back equal to its before: yes

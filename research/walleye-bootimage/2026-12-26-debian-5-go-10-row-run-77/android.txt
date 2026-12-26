@@ -1,0 +1,165 @@
+# start 1, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4375 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 1, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4382 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 2, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4329 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 2, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4375 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 3, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4356 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 3, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4373 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 4, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4384 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 4, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4370 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 5, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4375 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 5, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4370 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 6, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4384 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 6, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4370 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 7, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4384 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 7, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4374 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 8, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4383 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 8, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4367 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 9, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4384 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 9, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4358 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start 10, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4384 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start 10, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4343 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+# start hour, before
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4383 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.0
+# start hour, after the way back, and after the reading in fastboot
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
+pass walleye-battery-ok host 4354 mV from android (minimum 3700)
+f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d  /data/local/tmp/surya-way-back/surya-way-back.tar.zst
+_b
+1
