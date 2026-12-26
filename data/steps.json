@@ -39,9 +39,7 @@
 {"step":"fastrpc-helpers-stable","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"buttons-report","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"ucm-hifi-profile","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
-{"step":"modem-file-services","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"nfc-reads-tag","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
-{"step":"usb-host-works","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"s2idle-cycle-returns","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"charger-mode-entered","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"rtc-alarm-powers-on","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
@@ -58,7 +56,6 @@
 {"step":"linux-runs","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"off-mode-charging","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"mic-hears-speaker","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
-{"step":"sim-ready","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"emergency-numbers-known","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"sensors-exposed","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
 {"step":"gnss-fix","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":null,"updated":"2026-11-18"}
@@ -114,4 +111,7 @@
 {"step":"rootfs-boots","status":"partial","proof":"ufs-sustained-read","run":"research step-2-run-38-root-boots","topic":null,"proven_on":"proven-4-lease boot.img 9cc8c10a, rootfs.img 8b06d486","notes":"Run 38: on the composed base (int/walleye/proven/v7.3/4) the root on system_a, read-only under a tmpfs overlay, reached OpenRC, sshd and the suite's report from the phone's own UFS. Partial: the step's own procedure (procedures/rootfs-boots-on-the-pixel-2.rs) was not run, and the root is entered from the lab's ramdisk by osfact, not by the image itself.","updated":"2026-12-13"}
 {"step":"modem-registered","status":"partial","proof":"modem-operating-mode","run":"modem-run-46-set-mode","topic":null,"proven_on":"modem image af5cbe0d (kernel int/walleye/ufs-off-modem-radio/v7.3/1)","notes":"run modem-boot-20261223-085326: set to low-power, then online, the modem accepts both and reads online at 120 s (outcome a), stays up; not registered - no SIM in slot 1, so registration is not measured yet; RAM-booted test image","updated":"2026-12-23"}
 {"step":"charger-online","status":"partial","proof":"tests/health/base/charger-online.sh","run":"research charger-root-run-47","topic":null,"proven_on":"proven-4-lease boot.img 9cc8c10a, root 50fa1f0a","notes":"On the proven kernel (7.3.0-proven-4) the root's own check passes: pmi8998-charger type USB, online 1 (run 47). Partial: only the cable-in state seen (the cable is the link); voltage and current not read.","updated":"2026-12-23"}
-{"step":"modem-seen","status":"done","proof":"modem-mm-starts","run":"modem-run-42-stays-up","topic":null,"proven_on":"modem image f59a6fbf (kernel int/walleye/ufs-off-modem-part/v7.3/1)","notes":"run modem-boot-20261223-005640: ModemManager lists 1 modem (qcom-soc, qrtr0 qmi, rmnet_ipa0 net) from about 82 s of uptime; no DOG_HB to the 121 s read; state failed, sim-missing; RAM-booted test image, not an installed system","updated":"2026-12-23"}
+{"step":"modem-seen","status":"done","proof":"modem-seen","run":"research debian-5-run-77","topic":null,"proven_on":"proven/8","notes":"run 77 (proven/8, debian-5): ModemManager lists /Modem/0 in all 11 health reports; state failed, sim-missing; RAM-booted, not installed","updated":"2026-12-26"}
+{"step":"modem-file-services","status":"partial","proof":"modem-operating-mode","run":"research debian-5-run-77","topic":null,"proven_on":"proven/8","notes":"the services serve, but the modem is in low-power mode, and the step asks for online (run 77, proven/8)","updated":"2026-12-26"}
+{"step":"sim-ready","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":"no SIM: not shown","updated":"2026-12-26"}
+{"step":"usb-host-works","status":"open","proof":null,"run":null,"topic":null,"proven_on":null,"notes":"not shown: no USB role switch yet (usb-role fails in run 77, proven/8; item walleye-usb-role-switch); no device tried","updated":"2026-12-26"}
