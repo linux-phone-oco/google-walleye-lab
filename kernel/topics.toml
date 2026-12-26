@@ -420,15 +420,29 @@ state = "known-good"
 test_run = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base"
 tested_commit = "f8202bcac426"
 
-# proven/8, the modem (item walleye-proven-6-modem, written as proven/6 until 2026-12-24, when the Debian root took that number and the cable-lease cure proven/7; docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default, design piece 3): the proven/4 kernel (proven/5 changed none) and the modem, both halves trying until a keeper run proves them
-# on the composed base: topic/walleye-modem (on topic/walleye-board) and topic/htc-radio-smem, proven only on the UFS-off modem lists (runs 42-46) and assembled here with display, touch and UFS for the first time. A tag's number counts kernels
-# (decision 2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s), so this image proven-8's kernel tag is int/walleye/proven/v7.3/5.
+# proven/8, the modem (item walleye-proven-6-modem, written as proven/6 until 2026-12-24, when the Debian root took that number and the cable-lease cure proven/7; docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default, design piece 3): the proven/4 kernel (proven/5 changed none) and the modem
+# on the composed base: topic/walleye-modem (on topic/walleye-board) and topic/htc-radio-smem, proven before only on the UFS-off modem lists (runs 42-46), assembled with display, touch and UFS first in int/walleye/proven/v7.3/5, and the qrtr fix below, which /6 adds to it. A tag's number counts kernels
+# (decision 2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s), so the image proven-8's kernel tag is int/walleye/proven/v7.3/6.
+# Known-good since 2026-12-26 by GO 10's declared row on that tag (research debian-5-run-77, item walleye-proven-8-two-starts: ten short starts and one hour, the modem running in every reading; no SIM, so a modem that runs and answers, not one that registers).
 [[lists.proven.entries]]
 branch = "topic/walleye-modem"
 for = "the modem: remoteproc_mss with the phone's firmware names, and the IPA node with its smp2p entries (the modem's net port)"
-state = "trying"
+state = "known-good"
+test_run = "debian-5-run-77"
+tested_commit = "c272ef99a4ff"
 
 [[lists.proven.entries]]
 branch = "topic/htc-radio-smem"
 for = "the HTC radio shared memory item: what the modem reads its radio description from (without it: factory-test, no bands)"
-state = "trying"
+state = "known-good"
+test_run = "debian-5-run-77"
+tested_commit = "20ac475908fb"
+
+# The one upstream fix /6 adds to /5 (mainline 743b5c86276b, in v7.4; upstream item qrtr-announce-again): without it the name service's server list can fail once and is never sent again, and the modem dies some 40 s later. In /6 it is the hand-made cherry-pick
+# be4ee651; this branch is the same patch on v7.3, so the check holds it by content (tools/walleye-proven-image: merge-clean), and the next tag assembled from this list has it as an ancestor. It leaves the list at the first base that has it.
+[[lists.proven.entries]]
+branch = "backport/qrtr-announce-again/v7.3"
+for = "the name service announces its services again once our HELLO is sent: the modem learns of rmtfs and lives"
+state = "known-good"
+test_run = "debian-5-run-77"
+tested_commit = "1b4ffcf3bc92"
