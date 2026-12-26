@@ -1,0 +1,222 @@
+# run 77, GO 10's row of debian-5 for proven/8, ten short starts from RAM then one hour: counted lines of the phone's answers (raw: lab disk, ~/lab-material/walleye/debian-5-go-10-row-run-77-2026-12-26/)
+# the row, as its unit wrote it (row.txt)
+row begun (after 0 short starts, 0 pass, 0 not measured) 2026-12-26T01:24:43+01:00
+start 1: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.106912, 0 crash lines, running at the last complete reading 135.18, 47.073 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 0)), 2026-12-26T01:25:00+01:00 to 2026-12-26T01:29:02+01:00
+start 2: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 87.440508, 0 crash lines, running at the last complete reading 136.69, 49.249 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 0)), 2026-12-26T01:29:16+01:00 to 2026-12-26T01:33:24+01:00
+start 3: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 87.782359, 0 crash lines, running at the last complete reading 134.30, 46.518 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 1)), 2026-12-26T01:33:38+01:00 to 2026-12-26T01:37:42+01:00
+start 4: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.066485, 0 crash lines, running at the last complete reading 132.45, 44.384 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 1)), 2026-12-26T01:37:57+01:00 to 2026-12-26T01:41:59+01:00
+start 5: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.033655, 0 crash lines, running at the last complete reading 138.03, 49.996 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 0)), 2026-12-26T01:42:14+01:00 to 2026-12-26T01:46:21+01:00
+start 6: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.229437, 0 crash lines, running at the last complete reading 138.19, 49.961 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 0)), 2026-12-26T01:46:35+01:00 to 2026-12-26T01:50:42+01:00
+start 7: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.132879, 0 crash lines, running at the last complete reading 134.49, 46.357 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 0)), 2026-12-26T01:50:56+01:00 to 2026-12-26T01:55:01+01:00
+start 8: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.006023, 0 crash lines, running at the last complete reading 136.02, 48.014 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 1)), 2026-12-26T01:55:16+01:00 to 2026-12-26T01:59:22+01:00
+start 9: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 87.731208, 0 crash lines, running at the last complete reading 140.12, 52.389 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 1)), 2026-12-26T01:59:37+01:00 to 2026-12-26T02:03:46+01:00
+start 10: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 87.865303, 0 crash lines, running at the last complete reading 136.80, 48.935 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 0)), 2026-12-26T02:04:00+01:00 to 2026-12-26T02:08:07+01:00
+ten of ten pass 2026-12-26T02:08:07+01:00
+start hour: run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.125705, 0 crash lines, running at the last complete reading 3734.67, 3646.544 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 0)), 2026-12-26T02:08:22+01:00 to 2026-12-26T03:12:35+01:00
+row ended: P, ten of ten pass and the hour passes (10 short starts, 10 pass, 0 not measured) 2026-12-26T03:12:35+01:00
+# the keeper's notes
+# the pause file for surya's night row (count.out.pause) was laid at 01:15, was gone at 01:24 (surya's row had written 'paused for walleye before start 43, 01:17'), laid again at 01:25 and removed at 03:12 with the lease given back.
+# the lease: taken 01:18 with surya's reading free before and after; renewed before each start and once by the keeper at 02:51; given back 03:12:44.
+# dmesg -w into a pipe was untried on this image: start 1's file ended on a whole line at a size that is no multiple of 4096, so it is written line by line.
+# the pack's usr/bin/diag-router read from root.tar.gz on the host: sha256 858d941ac08a970e..., the go's.
+# start 1
+start 2026-12-26T01:25:00+01:00 end 2026-12-26T01:27:53+01:00 rc 0; after-readings ended 2026-12-26T01:29:02+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 88.106912; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last stamp 122.172036
+readings complete 38, the last at uptime 135.18 (47.073 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 75.002473; held back 0 (first none s, last none s after the up); sent after 0 (first none s, last none s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.106912, 0 crash lines, running at the last complete reading 135.18, 47.073 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 0)
+# diag-router's journal (router-follow.txt): 6 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.002473] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+# other lines of it, not shown: 5
+# start 2
+start 2026-12-26T01:29:16+01:00 end 2026-12-26T01:32:13+01:00 rc 0; after-readings ended 2026-12-26T01:33:24+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 87.440508; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last stamp 122.171486
+readings complete 40, the last at uptime 136.69 (49.249 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 75.166092; held back 0 (first none s, last none s after the up); sent after 0 (first none s, last none s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 87.440508, 0 crash lines, running at the last complete reading 136.69, 49.249 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 0)
+# diag-router's journal (router-follow.txt): 6 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.166092] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+# other lines of it, not shown: 5
+# start 3
+start 2026-12-26T01:33:38+01:00 end 2026-12-26T01:36:32+01:00 rc 0; after-readings ended 2026-12-26T01:37:42+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 87.782359; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last stamp 122.180670
+readings complete 35, the last at uptime 134.30 (46.518 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 75.119912; held back 0 (first none s, last none s after the up); sent after 0 (first none s, last none s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 87.782359, 0 crash lines, running at the last complete reading 134.30, 46.518 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 1)
+# diag-router's journal (router-follow.txt): 6 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.119912] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+# other lines of it, not shown: 5
+# start 4
+start 2026-12-26T01:37:57+01:00 end 2026-12-26T01:40:48+01:00 rc 0; after-readings ended 2026-12-26T01:41:59+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 88.066485; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last stamp 122.177749
+readings complete 36, the last at uptime 132.45 (44.384 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 75.048573; held back 2 (first 0.258 s, last 0.278 s after the up); sent after 2 (first 0.268 s, last 0.389 s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.066485, 0 crash lines, running at the last complete reading 132.45, 44.384 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 1)
+# diag-router's journal (router-follow.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.048573] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.324729] localhost diag-router[663]: write on fd 5 held back (Interrupted system call), sending again
+[   88.334493] localhost diag-router[663]: write on fd 5 sent after 2 tries
+[   88.344765] localhost diag-router[663]: write on fd 5 held back (Interrupted system call), sending again
+[   88.455979] localhost diag-router[663]: write on fd 5 sent after 13 tries
+# other lines of it, not shown: 5
+# start 5
+start 2026-12-26T01:42:14+01:00 end 2026-12-26T01:45:10+01:00 rc 0; after-readings ended 2026-12-26T01:46:21+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 88.033655; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last stamp 122.151367
+readings complete 41, the last at uptime 138.03 (49.996 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 75.375313; held back 2 (first 0.224 s, last 0.244 s after the up); sent after 2 (first 0.233 s, last 0.355 s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.033655, 0 crash lines, running at the last complete reading 138.03, 49.996 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 0)
+# diag-router's journal (router-follow.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.375313] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.257315] localhost diag-router[645]: write on fd 5 held back (Interrupted system call), sending again
+[   88.267122] localhost diag-router[645]: write on fd 5 sent after 2 tries
+[   88.277392] localhost diag-router[645]: write on fd 5 held back (Interrupted system call), sending again
+[   88.388271] localhost diag-router[645]: write on fd 5 sent after 13 tries
+# other lines of it, not shown: 5
+# start 6
+start 2026-12-26T01:46:35+01:00 end 2026-12-26T01:49:33+01:00 rc 0; after-readings ended 2026-12-26T01:50:42+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 88.229437; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last stamp 122.176229
+readings complete 41, the last at uptime 138.19 (49.961 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 75.086377; held back 2 (first 0.216 s, last 0.237 s after the up); sent after 2 (first 0.226 s, last 0.349 s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.229437, 0 crash lines, running at the last complete reading 138.19, 49.961 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 0)
+# diag-router's journal (router-follow.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.086377] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.445890] localhost diag-router[635]: write on fd 5 held back (Interrupted system call), sending again
+[   88.455701] localhost diag-router[635]: write on fd 5 sent after 2 tries
+[   88.465975] localhost diag-router[635]: write on fd 5 held back (Interrupted system call), sending again
+[   88.578461] localhost diag-router[635]: write on fd 5 sent after 13 tries
+# other lines of it, not shown: 5
+# start 7
+start 2026-12-26T01:50:56+01:00 end 2026-12-26T01:53:50+01:00 rc 0; after-readings ended 2026-12-26T01:55:01+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 88.132879; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last stamp 122.184460
+readings complete 37, the last at uptime 134.49 (46.357 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 75.007031; held back 2 (first 0.220 s, last 0.241 s after the up); sent after 2 (first 0.230 s, last 0.352 s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.132879, 0 crash lines, running at the last complete reading 134.49, 46.357 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 0)
+# diag-router's journal (router-follow.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.007031] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.353309] localhost diag-router[638]: write on fd 5 held back (Interrupted system call), sending again
+[   88.363108] localhost diag-router[638]: write on fd 5 sent after 2 tries
+[   88.373383] localhost diag-router[638]: write on fd 5 held back (Interrupted system call), sending again
+[   88.484767] localhost diag-router[638]: write on fd 5 sent after 13 tries
+# other lines of it, not shown: 5
+# start 8
+start 2026-12-26T01:55:16+01:00 end 2026-12-26T01:58:11+01:00 rc 0; after-readings ended 2026-12-26T01:59:22+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 88.006023; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last stamp 122.170942
+readings complete 36, the last at uptime 136.02 (48.014 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 75.040309; held back 2 (first 0.257 s, last 0.277 s after the up); sent after 2 (first 0.266 s, last 0.386 s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.006023, 0 crash lines, running at the last complete reading 136.02, 48.014 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 1)
+# diag-router's journal (router-follow.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.040309] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.262580] localhost diag-router[636]: write on fd 5 held back (Interrupted system call), sending again
+[   88.272444] localhost diag-router[636]: write on fd 5 sent after 2 tries
+[   88.282734] localhost diag-router[636]: write on fd 5 held back (Interrupted system call), sending again
+[   88.392408] localhost diag-router[636]: write on fd 5 sent after 12 tries
+# other lines of it, not shown: 5
+# start 9
+start 2026-12-26T01:59:37+01:00 end 2026-12-26T02:02:35+01:00 rc 0; after-readings ended 2026-12-26T02:03:46+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 87.731208; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last stamp 122.174700
+readings complete 43, the last at uptime 140.12 (52.389 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 74.891196; held back 0 (first none s, last none s after the up); sent after 0 (first none s, last none s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 87.731208, 0 crash lines, running at the last complete reading 140.12, 52.389 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 1)
+# diag-router's journal (router-follow.txt): 6 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   74.891196] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+# other lines of it, not shown: 5
+# start 10
+start 2026-12-26T02:04:00+01:00 end 2026-12-26T02:06:57+01:00 rc 0; after-readings ended 2026-12-26T02:08:07+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  1 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 87.865303; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last stamp 122.172338
+readings complete 37, the last at uptime 136.80 (48.935 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 74.933006; held back 2 (first 0.267 s, last 0.278 s after the up); sent after 2 (first 0.268 s, last 0.378 s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 87.865303, 0 crash lines, running at the last complete reading 136.80, 48.935 s after the up; held back 2, sent 2, unsent 0, aio failed 0, announce-failed 0)
+# diag-router's journal (router-follow.txt): 10 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   74.933006] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+[   88.132620] localhost diag-router[643]: write on fd 5 held back (Interrupted system call), sending again
+[   88.132960] localhost diag-router[643]: write on fd 5 sent after 2 tries
+[   88.143071] localhost diag-router[643]: write on fd 5 held back (Interrupted system call), sending again
+[   88.243592] localhost diag-router[643]: write on fd 5 sent after 12 tries
+# other lines of it, not shown: 5
+# start hour
+start 2026-12-26T02:08:22+01:00 end 2026-12-26T03:11:23+01:00 rc 0; after-readings ended 2026-12-26T03:12:35+01:00
+# the judge (judge.txt)
+the tool's rc: 0
+verdict lines:  2 healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+distinct verdict lines with their report ids: 2: 19700828-120432: healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;19700828-130437: healthy: 27 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+dmesg-follow files with content 1: 'is now up' 1, the first at 88.125705; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last stamp 3734.721452
+readings complete 446, the last at uptime 3734.67 (3646.544 s after the up), the modem then running; modem readings after the up not running 0
+router (router-follow.txt): diag-router.service started at uptime 75.209104; held back 0 (first none s, last none s after the up); sent after 0 (first none s, last none s); UNSENT 0; failed aio writes 0
+'taking the device back' in the tool's output: yes
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, one up at 88.125705, 0 crash lines, running at the last complete reading 3734.67, 3646.544 s after the up; held back 0, sent 0, unsent 0, aio failed 0, announce-failed 0)
+# diag-router's journal (router-follow.txt): 6 lines; systemd's Started line, its 'held back' and 'sent after' lines:
+[   75.209104] localhost systemd[1]: Started diag-router.service - Qualcomm DIAG router.
+# other lines of it, not shown: 5

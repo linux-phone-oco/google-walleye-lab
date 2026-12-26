@@ -1,0 +1,12 @@
+# run 77, GO 10: read-only, on the phone, until the link drops: the uptime, the remoteproc states and qrtr-lookup. Nothing is written on the phone.
+# Every second; with $1 = hour every second up to 200 s of uptime, then every 10 s.
+PATH=/sbin:/usr/sbin:$PATH
+while :; do
+  echo "---R $(cat /proc/uptime)"
+  for d in /sys/class/remoteproc/*; do echo "rp $(cat "$d/name") $(cat "$d/state")"; done
+  timeout 3 qrtr-lookup; rc=$?
+  echo "---R-end rc $rc $(cat /proc/uptime)"
+  wait_s=1
+  if [ "${1:-}" = hour ]; then read -r up _ < /proc/uptime; [ "${up%%.*}" -lt 200 ] || wait_s=10; fi
+  sleep $wait_s
+done

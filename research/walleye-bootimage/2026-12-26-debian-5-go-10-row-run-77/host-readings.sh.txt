@@ -1,0 +1,58 @@
+#!/bin/sh
+# run 77, GO 10: the host's side of one start's readings. $1 = the start's folder, $2 = the scripts' folder, $3 = the install tool's pid, $4 = "hour" or "short".
+# Three followed, read-only ssh, all begun when port 22 answers: the kernel log (dmesg -w), diag-router's journal and reading.sh. The host ends them
+# when the tool is gone; one that ends by itself while port 22 answers and the tool lives is begun again in the next numbered file, 5 times at most.
+# Every ssh is made as run 67 made it (plain timeout, no ServerAlive options). Raw on the lab disk only. A failure here stops nothing of the start.
+M=$1; S=$2; R=$3
+K="$HOME/lab-material/walleye/walleye-test-image-ed25519"
+H=${READINGS_HOST:-172.16.43.1}; P=${READINGS_PORT:-22}
+SSH="ssh -i $K -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR root@$H"
+if [ "${4:-short}" = hour ]; then T=4600; SHELL_ON_PHONE='sh -s -- hour'; else T=600; SHELL_ON_PHONE='sh'; fi
+port() { timeout 1 bash -c "</dev/tcp/$H/$P" 2>/dev/null; }
+say() { echo "$* $(date -Is)" >> "$M/readings-times.txt"; }
+# begin follower $1, its try $2, in this shell, so that $! is its timeout's own pid and a kill of it reaches its ssh
+begin() {
+  out=$M/$1; [ "$2" = 1 ] || out=$M/$1-$2
+  case $1 in
+    dmesg-follow)  timeout $T $SSH 'dmesg -w' > "$out.txt" 2> "$out.err" & ;;
+    router-follow) timeout $T $SSH 'journalctl -b -n all -f -o short-monotonic -u diag-router.service' > "$out.txt" 2> "$out.err" & ;;
+    reading)       timeout $T $SSH "$SHELL_ON_PHONE" < "$S/reading.sh" > "$out.txt" 2> "$out.err" & ;;
+  esac
+}
+# follower $1 with pid $2 ("-": ended and noted) on its try $3: sets pid and try
+tend() {
+  pid=$2; try=$3
+  if [ "$pid" != - ]; then
+    kill -0 "$pid" 2>/dev/null && return 0
+    wait "$pid"; say "$1 ssh $try ended by itself, rc $?"; pid=-
+  fi
+  if [ "$try" -le 5 ] && kill -0 "$R" 2>/dev/null && port; then try=$((try+1)); begin "$1" "$try"; pid=$!; fi
+}
+# end follower $1 with pid $2 on its try $3, by its own pid, and note its rc
+finish() {
+  [ "$2" != - ] || return 0
+  kill "$2" 2>/dev/null; wait "$2"; say "$1 ssh $3 rc $?"
+}
+# the tool's line of the way back, noted once
+wayback=
+note_way_back() {
+  if [ -z "$wayback" ] && grep -q 'taking the device back' "$M/install.out.txt" 2>/dev/null; then wayback=1; say "way back begun"; fi
+}
+n=0; until port; do n=$((n+1)); [ $n -lt 300 ] || { echo "port 22 never answered" > "$M/readings-times.txt"; exit 9; }; sleep 1; done
+echo "port 22 answered $(date -Is)" > "$M/readings-times.txt"
+begin dmesg-follow 1; dp=$!; dt=1
+begin router-follow 1; rp=$!; rt=1
+begin reading 1; qp=$!; qt=1
+while kill -0 "$R" 2>/dev/null; do
+  note_way_back
+  tend dmesg-follow "$dp" $dt; dp=$pid; dt=$try
+  tend router-follow "$rp" $rt; rp=$pid; rt=$try
+  tend reading "$qp" $qt; qp=$pid; qt=$try
+  sleep 1
+done
+note_way_back
+sleep 3
+finish dmesg-follow "$dp" $dt
+finish router-follow "$rp" $rt
+finish reading "$qp" $qt
+say "followers ended by the host"

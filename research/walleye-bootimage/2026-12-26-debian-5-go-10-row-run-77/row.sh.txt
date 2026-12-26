@@ -1,0 +1,48 @@
+#!/bin/sh
+# run 77, GO 10: the declared row for debian-5 "proven/8": ten short starts from RAM that PASS, then one hour start. STOP RULE: a FAIL (judge 10) ends the row,
+# NOT PROVEN; a start not measured (judge 30) does not count, the second ends the row; it stops at any other judge, at a run.sh that fails, and before a
+# start when the keeper has laid $SD/row.stop. At most 12 short starts. $1 = the lab worktree, $2 = this folder; a stopped row taken up again:
+# $3 = short starts already made, $4 = of those passed, $5 = of those not measured.
+WT=$1; SD=$2; n=${3:-0}; pass=${4:-0}; nm=${5:-0}
+note() { echo "$*" >> "$SD/row.txt"; }
+counts() { echo "$n short starts, $pass pass, $nm not measured"; }
+ended() { note "row ended: $1 ($(counts)) $(date -Is)"; exit 0; }
+stopped() { note "row stopped at start $1: $2 ($(counts)) $(date -Is)"; exit 0; }
+keeper_stop() {
+  [ ! -e "$SD/row.stop" ] || { note "row stopped by the keeper's stop file after $(counts) $(date -Is)"; exit 0; }
+}
+# one start: $1 = its name (a number, or "hour"), $2 = its number for run.sh, $3 = short or hour. Sets rc, j and said.
+one_start() {
+  M="$SD/start-$1"; mkdir "$M" || exit 3
+  ( cd "$WT" && lpoco lab keeper renew walleye-keeper ) > "$M/lease-renew.txt" 2>&1; echo "renew rc $?" >> "$M/lease-renew.txt"
+  sh "$SD/run.sh" "$WT" "$M" "$2" "$SD" "$3" > "$M/run.out" 2> "$M/run.err"; rc=$?
+  sh "$SD/judge.sh" "$M" "$SD/start-1" "$3" > "$M/judge.txt" 2>&1; j=$?
+  said=$(tail -n 1 "$M/judge.txt")
+  note "start $1: run.sh rc $rc, the tool's rc $(cat "$M/rc.txt" 2>/dev/null || echo none), judge $j ($said), $(cat "$M/start.txt" 2>/dev/null) to $(cat "$M/after-end.txt" 2>/dev/null || date -Is)"
+}
+note "row begun (after $(counts)) $(date -Is)"
+while [ $pass -lt 10 ]; do
+  keeper_stop
+  [ $n -lt 12 ] || ended "twelve short starts made, fewer than ten passed"
+  n=$((n+1)); one_start $n $n short
+  # a FAIL counts even when run.sh failed
+  [ $j != 10 ] || ended "NOT PROVEN at start $n ($said)"
+  [ $rc = 0 ] || stopped $n "run.sh rc $rc"
+  case $j in
+    0) pass=$((pass+1));;
+    30) nm=$((nm+1))
+        case $said in *"phone not as before"*) stopped $n "judge $j ($said)";; esac
+        [ $nm -lt 2 ] || ended "two starts not measured";;
+    *) stopped $n "judge $j ($said)";;
+  esac
+done
+note "ten of ten pass $(date -Is)"
+keeper_stop
+one_start hour 11 hour
+[ $j != 10 ] || ended "NOT PROVEN at the hour ($said)"
+[ $rc = 0 ] || stopped hour "run.sh rc $rc"
+case $j in
+  0) ended "P, ten of ten pass and the hour passes";;
+  30) stopped hour "not measured ($said)";;
+  *) stopped hour "judge $j ($said)";;
+esac

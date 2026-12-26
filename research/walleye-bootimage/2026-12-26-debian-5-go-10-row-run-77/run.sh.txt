@@ -1,0 +1,66 @@
+#!/bin/sh
+# run 77, GO 10: debian-5 for "proven/8", ONE start of the row. As run 76's run.sh with the pack, the plan of $5, the research folder and the unit's name changed.
+# $1 = the lab worktree, $2 = the start's folder, $3 = the start's number, $4 = the scripts' folder, $5 = "hour" for the hour start.
+# Every step stops the run when it fails. The after-readings are part of the unit, so a keeper that stands still loses nothing.
+set -eu
+WT=$1; M=$2; N=$3; SD=$4; P=$HOME/Projects/walleye-build/debian-root/root/482274459041
+PLAN=install.toml; DRY=dry-run.txt
+if [ "${5:-}" = hour ]; then PLAN=install-hour.toml; DRY=dry-run-hour.txt; fi
+SURYA=$HOME/Projects/linux-phone-oco/surya-lab/device.toml
+cd "$WT"
+II=$(sh bin/install-image-install.sh)
+S=$(awk '/^\[fastboot\]/{f=1;next} /^\[/{f=0} f&&/^serial *=/{gsub(/[" ]/,"",$0); sub(/^serial=/,""); sub(/#.*/,""); print}' device.toml)
+[ -n "$S" ]
+# Android before
+adb -s "$S" shell 'sha256sum /data/local/tmp/surya-way-back/surya-way-back.tar.zst; getprop ro.boot.slot_suffix; getprop sys.boot_completed' > "$M/before-android.txt"
+grep -q '^f1a46ab7' "$M/before-android.txt"; grep -qx '_b' "$M/before-android.txt"
+sh tests/host/battery-ok.sh > "$M/battery-before.txt"
+# go 1's two further conditions: the host's tools, and no SIM in the phone
+lpoco --version > "$M/lpoco-version.txt"; grep -qx "lpoco 0.66.0" "$M/lpoco-version.txt"
+adb -s "$S" shell getprop gsm.sim.state | tr -d "\r" > "$M/sim-state.txt"; grep -qx ABSENT "$M/sim-state.txt"
+# leases: ours kept; surya's read (the keeper read it free before and after the take)
+lpoco lab keeper status --device "$SURYA" > "$M/surya-lease.txt"; grep -qx free "$M/surya-lease.txt"
+lpoco lab keeper status > "$M/walleye-lease.txt"; grep -q '^kept by walleye-keeper' "$M/walleye-lease.txt"
+# to fastboot, the slots' flags
+adb -s "$S" reboot bootloader
+n=0; until fastboot -s "$S" getvar product >/dev/null 2>&1; do n=$((n+1)); [ $n -lt 60 ]; sleep 1; done
+lpoco lab fastboot state > "$M/before-fastboot.txt" 2>&1
+grep -q 'current-slot: b' "$M/before-fastboot.txt"; grep -q 'slot-successful:b: yes' "$M/before-fastboot.txt"; grep -q 'slot-unbootable:b: no' "$M/before-fastboot.txt"
+# every sum, right before the boot; the dry run equal to the pack's, and the pack's to the research folder's
+sha256sum -c "$SD/go.sha256" > "$M/sums.txt"
+WALLEYE_SERIAL=x "$II" run now --dry-run --plan "$P/$PLAN" > "$M/dry-run-at-boot.txt"
+cmp "$M/dry-run-at-boot.txt" "$P/$DRY"
+cmp "$P/$DRY" "$WT/research/walleye-bootimage/2026-12-26-debian-5/$DRY"
+lpoco lab keeper status --device "$SURYA" > "$M/surya-lease-at-boot.txt"; grep -qx free "$M/surya-lease-at-boot.txt"
+( [ -e "$P/install.log" ] && wc -c < "$P/install.log" || echo 0 ) > "$M/log-size-before.txt"
+date -Is > "$M/start.txt"; START=$(date '+%Y-%m-%d %H:%M:%S')
+set +e
+WALLEYE_SERIAL=$S systemd-run --user --scope --slice=app.slice --quiet --unit walleye-proven-8-go-10-start-$N -- taskset -c 0-11 "$II" run now --plan "$P/$PLAN" > "$M/install.out.txt" 2> "$M/install.err.txt" &
+R=$!
+sleep 5
+for p in $(cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice/walleye-proven-8-go-10-start-$N.scope/cgroup.procs 2>/dev/null); do echo "$p $(tr '\0' ' ' < /proc/$p/cmdline | cut -c1-80) $(grep Cpus_allowed_list /proc/$p/status)"; done > "$M/cpus.txt"
+# the three followed readings (host-readings.sh). Its failure stops nothing of the run.
+sh "$SD/host-readings.sh" "$M" "$SD" "$R" "${5:-short}" > "$M/host-readings.out" 2>&1 &
+RD=$!
+wait $R; rc=$?; wait $RD
+echo $rc > "$M/rc.txt"; date -Is > "$M/end.txt"
+echo "run ended rc $rc"
+sleep 20
+# the host's NetworkManager journal for the cable, from the boot to past the way back
+journalctl -u NetworkManager --since "$START" --no-pager -o short-iso > "$M/nm-journal.txt" 2>&1
+if [ -e "$P/install.log" ]; then tail -c +$(( $(cat "$M/log-size-before.txt") + 1 )) "$P/install.log" > "$M/install.log.this-run.txt"; fi
+# after: only when Android answers; a phone that does not is left for the keeper to read
+set -e
+n=0; until [ "$(adb -s "$S" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do n=$((n+1)); [ $n -lt 120 ]; sleep 2; done
+adb -s "$S" shell 'sha256sum /data/local/tmp/surya-way-back/surya-way-back.tar.zst; getprop ro.boot.slot_suffix; getprop sys.boot_completed' > "$M/after-android.txt"
+sh tests/host/battery-ok.sh > "$M/battery-after.txt" || true
+lpoco lab keeper status --device "$SURYA" > "$M/surya-lease-after.txt"
+grep -qx free "$M/surya-lease-after.txt"
+adb -s "$S" reboot bootloader
+n=0; until fastboot -s "$S" getvar product >/dev/null 2>&1; do n=$((n+1)); [ $n -lt 60 ]; sleep 1; done
+lpoco lab fastboot state > "$M/after-fastboot.txt" 2>&1
+lpoco lab fastboot reboot now > "$M/after-reboot.txt" 2>&1
+n=0; until [ "$(adb -s "$S" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do n=$((n+1)); [ $n -lt 120 ]; sleep 2; done
+adb -s "$S" shell 'sha256sum /data/local/tmp/surya-way-back/surya-way-back.tar.zst; getprop ro.boot.slot_suffix; getprop sys.boot_completed' > "$M/after-android-1.txt"
+date -Is > "$M/after-end.txt"
+echo "after-readings ended"
