@@ -618,6 +618,15 @@ impl Entry {
     }
 }
 
+/// The base a `backport/ITEM/BASE` branch's name gives. A topic/ or archive/ branch has none: a tag holds it
+/// by its history alone.
+pub fn backport_base(branch: &str) -> Option<&str> {
+    branch
+        .strip_prefix("backport/")?
+        .rsplit_once('/')
+        .map(|(_, base)| base)
+}
+
 /// The entries of `[lists.proven]` in kernel/topics.toml; a known-good entry without its commit or without
 /// the run that proved it is refused.
 pub fn proven_list(lists: &Table) -> Result<Vec<Entry>, String> {
