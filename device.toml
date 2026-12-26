@@ -72,7 +72,7 @@ absent = ["jack"]                 # the Pixel 2 has no headphone jack; the rest 
 #   haptics                    walleye-haptics-on-the-base
 #   nfc                        walleye-nfc-part-in-composition: proven on the base elsewhere (image nfc-defconfig), a gap only until its part is in the composition
 #   sensors                    walleye-sensors-on-the-base (two checks: motion-and-light, proximity-reads)
-#   usb-otg                    walleye-usb-role-switch
+#   usb-otg                    walleye-usb-role-switch (its usb-awake check passes on proven/8, run 77; usb-role still fails "no USB role switch", and a gap names a whole component)
 # On one line, in this order: parts/lab/health.toml's GAPS line is these words joined by a space, and tests/host/osfact-health-in-root.sh holds the root to it.
 gaps = ["wifi", "bluetooth", "camera-rear", "camera-front", "haptics", "nfc", "sensors", "usb-otg"]
 known_failed_units = []            # units known to fail here, each with its reason beside it
@@ -106,7 +106,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/walleye/proven/v7.3/4"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
+tag = "int/walleye/proven/v7.3/6"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "kernel/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it (build/walleye.config until 2026-12-24: older comments below name it so)
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
@@ -142,8 +142,7 @@ run = "29"
 # The Debian root (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports): the parts above, the UFS read check proven-5's root also
 # carries (run 35: it passed on the composed base), and parts/debian.toml, first proven by run 59 (healthy, 0 fail; held an hour in run 60, proven/6 by run 61).
 # A `run` is the run that proved the part on this phone, on the Alpine root where the number is below 59. The one part with no run is the one the image brings up
-# (lpoco-health's composed-base check takes one): for proven-7, lab/usb-access, which differs by one line (dhcp-authoritative) from what runs 59-61 ran on Debian
-# (item walleye-cable-lease-outlives-the-hour; the part file says why). Runs 62-64 proved it; it takes its `run` when the next image is packed, as debian took 59.
+# (lpoco-health's composed-base check takes one): for proven-8, modem-debian with what it needs. Run 77 proved it; it takes its `run` when the next image is packed, as debian took 59 and lab/usb-access 62.
 [[composition]]
 distribution = "debian"
 
@@ -446,8 +445,8 @@ reach = 90
 period = 30
 hard_limit = 4500
 
-# debian-5, debian-4 with two changes in its root (diag-router's held write, lpoco-health 0.66.1): the same kernel, ramdisk and petter line, so the same lease.
-[install.lease.debian-5]
+# proven/8's lease (it was debian-5: debian-4 with two changes in its root): the same kernel, ramdisk and petter line, so the same lease.
+[install.lease.proven-8]
 path = "/run/walleye/lease"
 reach = 90
 period = 30
@@ -729,7 +728,7 @@ kernel_tag = "int/walleye/proven/v7.3/4"
 unproven_part = "lab/usb-access"
 
 
-# debian-3 (research walleye-modem-debian-plan): proven-7 and the modem on Debian, proven/8 once a run proves it. tools/walleye-debian-root packs it
+# debian-3 (research walleye-modem-debian-plan): proven-7 and the modem on Debian, the first try of proven/8. tools/walleye-debian-root packs it
 # (`nice -n 40 ionice -c3 cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml`, from the lab's folder).
 [images.debian-3]
 path = "debian-root/root/7ef6955abd72/boot.img"
@@ -747,9 +746,15 @@ root_sha256 = "f57b145734064b3cf9c6b9707d22258f77623ba1c3eeeb6e75d0cd306d9220bf"
 kernel_tag = "int/walleye/proven/v7.3/6"
 unproven_part = "modem-debian"
 
-# debian-5 (item walleye-proven-8-two-starts, GO 10; research walleye-debian-5-packed): debian-4 with two changes of its root and none of its kernel: diag-router's held qrtr write cut and sent again
-# (build/walleye-lab-debs.nix), and lpoco-health 0.66.1, whose modem check waits for ModemManager to list the modem. The candidate of proven/8.
-[images.debian-5]
+# proven/8 (item walleye-proven-8-two-starts, GO 10; research walleye-debian-5-packed and debian-5-run-77): proven-7 and the modem, on Debian. It stands by GO 10's declared row, run 77: ten short starts from memory of ten healthy
+# at 0 fail, each with one up, 0 crash lines and the modem running more than 40 s after it, then one hour healthy 27 pass, 0 fail, the modem running in 446 of 446 readings. Made by tools/walleye-debian-root in
+# ~/Projects/walleye-build/debian-root/root/482274459041 (rootfs.img 76795754 = root_sha256, root.tar.gz 685a3d2e, which the runs pushed). It was debian-5: debian-4 with two changes of its root and none of its kernel or
+# boot.img, diag-router's held qrtr write cut and sent again (build/walleye-lab-debs.nix) and lpoco-health 0.66.1. Its kernel is the tag int/walleye/proven/v7.3/6: /5 and one upstream fix, mainline 743b5c86276b, the
+# commit be4ee651 in the tag and the same patch on v7.3 as backport/qrtr-announce-again/v7.3 ([lists.proven]).
+# PROVEN: a modem that runs and answers, NOT one that registers: no SIM, so the modem checks skip "no SIM card"; registering comes with a SIM at the author's visit.
+# EXPECTED AND UNSEEN: the held-write patch after a modem crash. No modem crashed with it, and rmtfs's stale state after a crash (item walleye-rmtfs-stale-state-after-crash) would still be there.
+# NOT MEASURED: the modem's writes to its storage. unproven_part says what the packed root's own composition file says (`part modem-debian unproven`): run 77 proved the part afterwards.
+[images.proven-8]
 path = "debian-root/root/482274459041/boot.img"
 sha256 = "2a9af4a1edd9c684280c4b8daec81f63bdab4b1acf718be1383d4ea1fadc1512"
 root_sha256 = "76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1"
@@ -1100,10 +1105,10 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
-# here reaches the phone. The kernel, dtb and the display's part of the ramdisk are proven-5's (~/Projects/walleye-build/proven-5/parts).
+# here reaches the phone. The kernel and dtb are debian-4's (int/walleye/proven/v7.3/6, parts_dir below), the display's part of the ramdisk proven-5's.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-5"                  # debian-4, diag-router's held qrtr write cut and sent again, and lpoco-health 0.66.1 (research walleye-debian-5-packed)
+image = "proven-8"                  # proven-7 and the modem (research walleye-debian-5-packed, debian-5-run-77)
 parts_dir = "~/Projects/walleye-build/debian-4/boot/1d8fff1348b5/parts"
 kernel_sha256 = "026386a16a951031da64905151bd9302c8e0ba7432dc8fb37f2f521c5a01a4f4"
 dtb_sha256 = "2b6e1f31eff5cb2ede513f58251ff812a2ddc3a15e6b6c443d2d5ed57138a9d8"
@@ -1118,10 +1123,10 @@ petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpo
 petter_sha256 = "32e863e9abafb535d48037f9867eb3fbf31339a9386001c6d582b203b07fef64"
 # The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init
 # of this manifest, and no other ramdisk holds them: build/build-initramfs.sh). The released petter's line is made of these, the lease of
-# [install.lease.proven-7] and [install.root] path: it holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is
+# [install.lease.proven-8] and [install.root] path: it holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is
 # disabled there; read GUARDED on the phone by it, runs 59-61). display-load is proven-5's ramdisk's own and loads the display's modules 5 s in, as its init does.
 # The hour's plan (install-hour.toml, made from install.toml): the health suite is run again at hour_uptime seconds and judged, and that plan's check is tried
-# for hour_wait seconds (image-install check holds the declared waits within [install.lease.proven-7]'s hard limit). The flow's hour, as proven-5's.
+# for hour_wait seconds (image-install check holds the declared waits within [install.lease.proven-8]'s hard limit). The flow's hour, as proven-5's.
 hour_uptime = 3720                # past 3700 s: the cable lost its address at 3600 s (item walleye-cable-lease-outlives-the-hour); the suite is judged then
 hour_wait = 4200
 petter_window = 180

@@ -8,7 +8,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 |---|---|---|---|---|
 | 6 | `walleye-procedures-on-step-groups` | in-progress | walleye-attend-program-display | The walleye procedures use lpoco-attended's step groups: phone_ready and leave_known_good in place of the repeated gate, boot, shell and way-back lines |
 | 7 | `walleye-adsp-q6-mi2s` | in-progress | walleye-audio-haptics | Take porthole's ADSP remoteproc, q6 and sound card patches (0084, 0085, 0159) onto our kernel |
-| 8 | `walleye-proven-8-two-starts` | in-progress | walleye-bootimage | proven/8 by GO 10's declared row: ten short starts and one hour of debian-5, the modem on Debian |
 | 8 | `walleye-tas2557-driver` | in-progress | walleye-audio-haptics | Build the TAS2557 series on walleye from Boiano's v3: binding, driver, walleye dts |
 | 10 | `walleye-cable-lease-outlives-the-hour` | in-progress | walleye-bootimage | The cable's DHCP lease outlives any run: the ramdisk's udhcpd and the root's DHCP server give one lease length, and the root renews what the ramdisk gave |
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
@@ -135,6 +134,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `kernel-cocci-library-in-lane` | open |  | A home for our own semantic patches (patch mode, pure SmPL, no script:python) in the lane's repository, each with the fixture it was written against |
 | - | `kernel-gate-in-walleye-land-check` | open |  | The walleye lane's land-check runs the kernel gate (lab-tools' kernel check verb, which runs the pack's rust-ide-check) for each topic with an upstream item and refuses on a finding; trailers: upstream-bound commits carry Assisted-by naming the tools the run record shows, no agent Signed-off-by, no Co-Authored-By (the author: 'yes, obviously') |
 | - | `walleye-host-packs-name-a-declared-root` | open | walleye-bootimage | walleye's unpinned host packs can name an image with a lease whose root sum is not declared |
+| - | `walleye-qrtr-failed-to-announce` | open | walleye-bootimage | 'failed to announce new service' once in 4 of 10 short starts of proven/8: which send fails, and does anything go unannounced? |
 | - | `walleye-readings-in-suite` | open | walleye-bootimage | The readings an hour plan judges on the Debian root are checks of the health suite, not shell in the plan |
 | - | `walleye-rmtfs-stale-state-after-crash` | open | modem-calls | rmtfs keeps a crashed modem's state: a second up is served by the old handles and buffers |
 | - | `walleye-scripts-call-bringup` | open |  | walleye's build and check scripts become calls to bringup |

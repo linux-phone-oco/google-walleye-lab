@@ -72,15 +72,14 @@ steps_hard_limit = 4500   # as debian-3: device.toml [install.lease.debian-4]
 steps_dry_run_of = "debian-3"   # its plan differs from that image's only in the images
 composition_as_packed = "research/walleye-bootimage/2026-12-25-debian-4/composition.txt"
 
-[debian-5]
-# debian-4 with TWO changes of its root and none of its kernel: diag-router's held qrtr write cut and sent again (build/walleye-lab-debs.nix, as debian-4n ran it), and lpoco-health 0.66.1 (research walleye-debian-5-packed). The candidate of proven/8, declared by GO 10's row (item walleye-proven-8-two-starts).
-counts_as = 8
+[proven-8]
+# Was debian-5: debian-4 with TWO changes of its root and none of its kernel: diag-router's held qrtr write cut and sent again (build/walleye-lab-debs.nix, as debian-4n ran it), and lpoco-health 0.66.1 (research walleye-debian-5-packed). Declared by GO 10's row, run 77 (item walleye-proven-8-two-starts).
 unproven_with = ["qcom/modem-userland", "modem"]
 debian_pack = "debian-root/root/482274459041"
 kernel_built = "debian-4/boot/1d8fff1348b5"   # as debian-4: the kernel, the dtb and the boot.img are its
-topics = ["topic/walleye-modem", "topic/htc-radio-smem"]   # as debian-4
+topics = ["topic/walleye-modem", "topic/htc-radio-smem", "backport/qrtr-announce-again/v7.3"]   # the two modem topics, and the fix /6 adds to /5: an image before proven/8 is not asked to hold them
 plan = "research/walleye-bootimage/2026-12-26-debian-5/install.toml"   # one start from memory, nothing written; the hour's plan is beside it
 steps_plan = "research/walleye-bootimage/2026-12-26-debian-5-steps/install-steps.toml"
-steps_hard_limit = 4500   # as debian-4: device.toml [install.lease.debian-5]
+steps_hard_limit = 4500   # as debian-4: device.toml [install.lease.proven-8]
 steps_dry_run_of = "debian-3"   # as debian-4's
 composition_as_packed = "research/walleye-bootimage/2026-12-26-debian-5/composition.txt"

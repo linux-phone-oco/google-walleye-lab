@@ -48,7 +48,7 @@ fn proven_4_is_declared_on_its_tag_and_brings_ufs_up() {
 #[test]
 fn an_image_whose_layer_tag_is_another_is_refused() {
     let moved = lab("device.toml").replacen(
-        "tag = \"int/walleye/proven/v7.3/4\"",
+        "tag = \"int/walleye/proven/v7.3/6\"",
         "tag = \"int/walleye/proven/v7.3/3\"",
         1,
     );
@@ -71,21 +71,25 @@ const RUN_35: &str = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base";
 /// the tag's two last merges, `git log --first-parent --format='%p | %s' v7.3..int/walleye/proven/v7.3/4`
 /// in the kernel clone (95c321bd73df: a0fa20ce4b45 d0b0b5fe91ac, merge topic/ufs-match-android;
 /// 1beffe6e1dd8: 95c321bd73df f8202bcac426, merge topic/walleye-ufs), read 2026-12-12.
+/// proven/8's three are known-good by run 77: the modem topics at the second parents of /5's two merges of
+/// them (1c820ffc5b69, d571cffa1373), and the backport at its one commit on v7.3, read 2026-12-26.
 #[test]
-fn the_list_has_ten_proven_topics_and_the_ufs_topics_known_good_by_run_35() {
+fn the_list_is_all_known_good_the_ufs_topics_by_run_35_and_proven_8s_by_run_77() {
     let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
-    // the ten proven, and after them proven-6's two modem topics, trying until a run proves them
-    assert_eq!(list.len(), 12);
-    assert!(list[..10].iter().all(|e| matches!(e, Entry::Proven { .. })));
+    // the ten proven before the modem, then the two modem topics and the qrtr fix
+    assert_eq!(list.len(), 13);
+    assert!(list.iter().all(|e| matches!(e, Entry::Proven { .. })));
+    let by_77 = |branch: &str, commit: &str| Entry::Proven {
+        branch: branch.into(),
+        commit: commit.into(),
+        run: "debian-5-run-77".into(),
+    };
     assert_eq!(
         list[10..],
         [
-            Entry::Trying {
-                branch: "topic/walleye-modem".into()
-            },
-            Entry::Trying {
-                branch: "topic/htc-radio-smem".into()
-            }
+            by_77("topic/walleye-modem", "c272ef99a4ff"),
+            by_77("topic/htc-radio-smem", "20ac475908fb"),
+            by_77("backport/qrtr-announce-again/v7.3", "1b4ffcf3bc92"),
         ]
     );
     assert_eq!(
@@ -637,7 +641,7 @@ fn the_modem_part_carries_the_labs_check_and_lets_rmtfs_write_nothing() {
 }
 
 /// The declared images after proven-5: below, a made-up next image of another kernel stands in their place.
-const AFTER_5: [&str; 2] = ["proven-6", "proven-7"];
+const AFTER_5: [&str; 3] = ["proven-6", "proven-7", "proven-8"];
 
 /// The lab's words about images without the rows of [`AFTER_5`].
 fn told_without_6() -> Table {
@@ -729,17 +733,30 @@ fn only_the_newest_image_is_held_to_the_layers_tag() {
     );
 }
 
-/// The modem topics stand in [lists.proven] as trying for debian-3, whose row names them: they are not strays of
-/// an earlier image, whose tag does not hold them.
+/// A later image's topics, while they are still being tried, are not strays of an earlier image, whose tag does
+/// not hold them: the two modem topics as [lists.proven] had them until run 77.
 #[test]
 fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_own() {
-    let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
+    let list: Vec<Entry> = proven_list(&table(&lab("kernel/topics.toml")))
+        .unwrap()
+        .into_iter()
+        .map(|e| match e.branch() {
+            branch @ ("topic/walleye-modem" | "topic/htc-radio-smem") => Entry::Trying {
+                branch: branch.to_string(),
+            },
+            _ => e,
+        })
+        .collect();
     let manifest = table(&lab("device.toml"));
     for name in ["proven-4", "proven-5"] {
         let i = image(&manifest, &told(), name).unwrap();
         assert_eq!(
             i.later_topics,
-            ["topic/walleye-modem", "topic/htc-radio-smem"],
+            [
+                "topic/walleye-modem",
+                "topic/htc-radio-smem",
+                "backport/qrtr-announce-again/v7.3"
+            ],
             "{name}"
         );
         part_topics_fit(&i, &list).unwrap();
@@ -752,7 +769,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     let mut untold = told();
     untold.remove("debian-3");
     untold.remove("debian-4");
-    untold.remove("debian-5");
+    untold.remove("proven-8");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -894,10 +911,11 @@ fn debian_3_is_declared_with_a_kernel_of_its_own_and_counts_as_proven_8() {
 }
 
 /// The lab's manifest and words with a second try of proven/8 declared beside debian-3, on `tag`, and no
-/// later one (the lab's own debian-4 and debian-5 have no row of the words).
+/// later one (debian-4 has no row of the words here, proven-8 is not there yet).
 fn a_second_try(tag: u32) -> (Table, Table) {
     let mut manifest = table(&lab("device.toml"));
     let images = manifest["images"].as_table_mut().unwrap();
+    images.remove("proven-8");
     let mut row = images["debian-3"].clone();
     row.as_table_mut()
         .unwrap()
@@ -907,7 +925,7 @@ fn a_second_try(tag: u32) -> (Table, Table) {
     let row = told["debian-3"].clone();
     told.insert("second-try".into(), row);
     told.remove("debian-4");
-    told.remove("debian-5");
+    told.remove("proven-8");
     (manifest, told)
 }
 
@@ -975,9 +993,9 @@ fn a_kernel_of_its_own_is_refused_outside_a_debian_image_and_beside_a_kept_one()
 
 #[test]
 fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
-    // debian-5, the image the Debian tool packs now: its root is held to the lab's parts of today
+    // proven-8, the image the Debian tool packs now: its root is held to the lab's parts of today
     let manifest = table(&lab("device.toml"));
-    let i = image(&manifest, &told(), "debian-5").unwrap();
+    let i = image(&manifest, &told(), "proven-8").unwrap();
     let root = lab("research/walleye-bootimage/2026-12-26-debian-5/composition.txt");
     let said = composes(&manifest, &root, &i, None).unwrap();
     assert!(
@@ -999,11 +1017,11 @@ fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
     }
     // a row that does not say what the part brings holds the root to the part alone
     let mut untold = told();
-    untold["debian-5"]
+    untold["proven-8"]
         .as_table_mut()
         .unwrap()
         .remove("unproven_with");
-    let i = image(&manifest, &untold, "debian-5").unwrap();
+    let i = image(&manifest, &untold, "proven-8").unwrap();
     let e = composes(&manifest, &root, &i, None).unwrap_err();
     assert!(e.contains("part modem unproven"), "{e}");
 }
