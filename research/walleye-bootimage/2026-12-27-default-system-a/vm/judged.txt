@@ -1,0 +1,51 @@
+case as-written:
+  ok the root is entered: walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+  ok the root's systemd runs: [!p]104[?7h[  115.056938] systemd[1]: systemd 257.13-1~deb13u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+  ok the petter's window ended it: [  301.695773] lpoco-lease-petter: falling back at 301 s: the window ended with no watchdog held: the lease is not read
+  ok the machine restarts into the bootloader: [  302.727244] reboot: Restarting system with command 'bootloader'
+  ok the machine ended by itself: after 305 s
+  ok the partition is not written: system_a's sha256 is 76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1
+case init-crashes:
+  ok the root is entered: walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+  ok the root's init ending is a panic: [  114.356833] Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000100
+  ok the machine restarts, with no word: the console never says `reboot: Restarting system with command 'bootloader'`
+  ok the machine ended by itself: after 126 s
+  ok the partition is not written: system_a's sha256 is b858e5dac8cc4ed05108741b429ca47eb2b380872989f28e05d5bedf7a1e3ebc
+case init-hangs:
+  ok the root is entered: walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+  ok no panic: the console never says `Kernel panic - not syncing: Attempted to kill init!`
+  ok the hanging init is what ran: the console never says `running in system mode`
+  ok the petter's window ended it: [  301.611182] lpoco-lease-petter: falling back at 301 s: the window ended with no watchdog held: the lease is not read
+  ok the machine restarts into the bootloader: [  302.651080] reboot: Restarting system with command 'bootloader'
+  ok the machine ended by itself: after 305 s
+  ok the partition is not written: system_a's sha256 is 567ced22b558e234e4fc4d2eddc893fa1cf5325c08bd98b469a3255b1240037a
+case other-label:
+  ok the root is not entered: the console never says `handing over`
+  ok the finder refuses the root: walleye-init: no root entered: the finder ended 1: to the bootloader
+  ok the machine restarts into the bootloader: [  108.938431] reboot: Restarting system with command 'bootloader'
+  ok the machine ended by itself: after 111 s
+  ok the partition is not written: system_a's sha256 is 32bb5494b6bb14a0679c34647acefae0ec4e4fb6968572cd3e0e494a30eefe40
+ok the root is entered: walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+ok the root's systemd runs: [!p]104[?7h[  115.056938] systemd[1]: systemd 257.13-1~deb13u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+ok the petter's window ended it: [  301.695773] lpoco-lease-petter: falling back at 301 s: the window ended with no watchdog held: the lease is not read
+ok the machine restarts into the bootloader: [  302.727244] reboot: Restarting system with command 'bootloader'
+ok the machine ended by itself: after 305 s
+ok the partition is not written: system_a's sha256 is 76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1
+ok the root is entered: walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+ok the root's init ending is a panic: [  114.356833] Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000100
+ok the machine restarts, with no word: the console never says `reboot: Restarting system with command 'bootloader'`
+ok the machine ended by itself: after 126 s
+ok the partition is not written: system_a's sha256 is b858e5dac8cc4ed05108741b429ca47eb2b380872989f28e05d5bedf7a1e3ebc
+ok the root is entered: walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+ok no panic: the console never says `Kernel panic - not syncing: Attempted to kill init!`
+ok the hanging init is what ran: the console never says `running in system mode`
+ok the petter's window ended it: [  301.611182] lpoco-lease-petter: falling back at 301 s: the window ended with no watchdog held: the lease is not read
+ok the machine restarts into the bootloader: [  302.651080] reboot: Restarting system with command 'bootloader'
+ok the machine ended by itself: after 305 s
+ok the partition is not written: system_a's sha256 is 567ced22b558e234e4fc4d2eddc893fa1cf5325c08bd98b469a3255b1240037a
+ok the root is not entered: the console never says `handing over`
+ok the finder refuses the root: walleye-init: no root entered: the finder ended 1: to the bootloader
+ok the machine restarts into the bootloader: [  108.938431] reboot: Restarting system with command 'bootloader'
+ok the machine ended by itself: after 111 s
+ok the partition is not written: system_a's sha256 is 32bb5494b6bb14a0679c34647acefae0ec4e4fb6968572cd3e0e494a30eefe40
+pass walleye-enter-qemu host /home/mll/Projects/walleye-build/debian-root/self-start/f6860ef2c2fa/install-steps.toml: the image starts from storage as each case says, 23 checks pass

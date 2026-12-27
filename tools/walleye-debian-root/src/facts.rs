@@ -76,6 +76,19 @@ struct Table {
     lab_debs: Option<String>,
     /// the kernel build's modules, the tree for `/usr/lib/modules/RELEASE`
     kernel_modules: Option<String>,
+    self_start_partition: String,
+    self_start_label: String,
+    self_start_listen_wait: u64,
+    self_start_port: u64,
+    self_start_window: u64,
+    self_start_lease_ahead: u64,
+    self_start_petter_url: String,
+    self_start_petter_sha256: Sum,
+    self_start_finder_url: String,
+    self_start_finder_sha256: Sum,
+    self_start_restart2_url: String,
+    self_start_restart2_sha256: Sum,
+    self_start_up: String,
     #[serde(flatten)]
     urls: BTreeMap<String, String>,
 }
@@ -89,6 +102,30 @@ struct Install {
 #[derive(Deserialize)]
 struct Root {
     path: String,
+    command: String,
+}
+
+/// `[images] dir` and the entry of the image the root is taken from; the other entries have other shapes and are not
+/// read.
+fn proven_image(whole: &toml::Table, image: &str) -> Result<(PathBuf, Sum), String> {
+    let images = whole.get("images").and_then(|i| i.as_table());
+    let said = |table: Option<&toml::Table>, key: &str| {
+        table
+            .and_then(|t| t.get(key))
+            .and_then(toml::Value::as_str)
+            .map(str::to_string)
+    };
+    let entry = images.and_then(|i| i.get(image)).and_then(|e| e.as_table());
+    let (Some(dir), Some(path), Some(sum)) = (
+        said(images, "dir"),
+        said(entry, "path"),
+        said(entry, "root_sha256"),
+    ) else {
+        return Err(format!(
+            "[images] dir and [images.{image}] path and root_sha256: the root to start from is not known"
+        ));
+    };
+    Ok((Path::new(&dir).join(path), Sum::try_from(sum)?))
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -166,6 +203,30 @@ pub struct Facts {
     pub root_path: String,
     /// the tables image-install makes a plan from, as text: a change of them is another kept folder
     pub install_tables: String,
+    /// what the image that enters the root on a partition by itself is made of
+    pub itself: Itself,
+}
+
+/// What the image that starts by itself (`[boot.root]`) is made of, beside the proven parts.
+#[derive(Debug, Clone)]
+pub struct Itself {
+    /// the GPT name of the partition its root is on
+    pub partition: String,
+    /// the root's ext4 label, which the finder asks
+    pub label: String,
+    /// seconds the finder waits for the lab's word before it enters the root
+    pub listen_wait: u64,
+    /// the finder's port
+    pub port: u64,
+    pub petter_release: Released,
+    pub petter: Petter,
+    pub finder_release: Released,
+    pub restart2_release: Released,
+    /// `[install.root] command`: what PID 1 becomes
+    pub command: String,
+    /// the image the root is taken from: `[images.IMAGE]`'s boot file, its root.img beside it, and the root's sum
+    pub proven_boot: PathBuf,
+    pub proven_root_sha256: Sum,
 }
 
 /// `~/x` under the user's home, else as written.
@@ -239,6 +300,44 @@ impl Facts {
             .map(|key| whole.get(*key).map(ToString::to_string).unwrap_or_default())
             .collect::<Vec<_>>()
             .join("\n");
+        let (proven_boot, proven_root_sha256) = proven_image(&whole, &table.image)?;
+        let proven_boot = lab.join(proven_boot);
+        let watchdog = |window, lease_ahead| Petter {
+            window,
+            lease_ahead,
+            watchdog: table.watchdog.clone(),
+            watchdog_driver: table.watchdog_driver.clone(),
+        };
+        // the place of the root's lease renewer (health/up, lab-tools' release): no root holding it is packed yet
+        if !table.self_start_up.is_empty() {
+            return Err(
+                "[procedures.walleye-debian-root] self_start_up is declared, but no root that holds it is packed yet: leave it empty"
+                    .into(),
+            );
+        }
+        let itself = Itself {
+            partition: table.self_start_partition,
+            label: table.self_start_label,
+            listen_wait: table.self_start_listen_wait,
+            port: table.self_start_port,
+            petter_release: Released {
+                url: table.self_start_petter_url,
+                sha256: table.self_start_petter_sha256,
+            },
+            petter: watchdog(table.self_start_window, table.self_start_lease_ahead),
+            finder_release: Released {
+                url: table.self_start_finder_url,
+                sha256: table.self_start_finder_sha256,
+            },
+            restart2_release: Released {
+                url: table.self_start_restart2_url,
+                sha256: table.self_start_restart2_sha256,
+            },
+            command: said.install.root.command,
+            proven_boot,
+            proven_root_sha256,
+        };
+        let petter = watchdog(table.petter_window, table.petter_lease_ahead);
         Ok(Facts {
             out: at_home(&table.out)?,
             image: table.image,
@@ -255,12 +354,7 @@ impl Facts {
                 url: table.petter_url,
                 sha256: table.petter_sha256,
             },
-            petter: Petter {
-                window: table.petter_window,
-                lease_ahead: table.petter_lease_ahead,
-                watchdog: table.watchdog,
-                watchdog_driver: table.watchdog_driver,
-            },
+            petter,
             hour: Hour {
                 uptime_s: table.hour_uptime,
                 wait_s: table.hour_wait,
@@ -277,6 +371,7 @@ impl Facts {
             lease,
             root_path: said.install.root.path,
             install_tables,
+            itself,
             device: device.to_path_buf(),
             lab,
         })
@@ -285,21 +380,31 @@ impl Facts {
     /// The words of the petter's line the init runs: the lease's file and hard limit, the root's path, and the rest
     /// of the procedure's values.
     pub fn petter_line(&self) -> Vec<String> {
+        self.line_of(&self.petter, &self.lease.hard_limit.to_string())
+    }
+
+    /// The petter's line of the image that starts by itself: no hard limit, since the root stays up as long as it
+    /// renews its lease.
+    pub fn petter_line_of_itself(&self) -> Vec<String> {
+        self.line_of(&self.itself.petter, "none")
+    }
+
+    fn line_of(&self, petter: &Petter, hard_limit: &str) -> Vec<String> {
         let number = |n: u64| n.to_string();
         [
             PETTER.to_string(),
             "--window".into(),
-            number(self.petter.window),
+            number(petter.window),
             "--hard-limit".into(),
-            number(self.lease.hard_limit),
+            hard_limit.to_string(),
             "--lease-ahead".into(),
-            number(self.petter.lease_ahead),
+            number(petter.lease_ahead),
             "--lease".into(),
             self.lease.path.clone(),
             "--watchdog".into(),
-            self.petter.watchdog.clone(),
+            petter.watchdog.clone(),
             "--watchdog-driver".into(),
-            self.petter.watchdog_driver.clone(),
+            petter.watchdog_driver.clone(),
             "--root".into(),
             self.root_path.clone(),
         ]

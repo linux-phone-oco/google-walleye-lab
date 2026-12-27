@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use walleye_enter_qemu::cli::{self, Contract as C};
 use walleye_enter_qemu::machine::{self, Parts};
-use walleye_enter_qemu::{judge, Check, Declared, Enter, Seen};
+use walleye_enter_qemu::start::{self, Case, ItsPlan, CASES};
+use walleye_enter_qemu::{judge, Check, Declared, Enter, Image, Seen};
 
 /// Why a run gives no verdict: what it needs is not on this machine, or what it read is wrong.
 enum Stop {
@@ -14,6 +15,7 @@ enum Stop {
     Wrong(String),
 }
 
+#[derive(Clone)]
 struct Call {
     plan: PathBuf,
     lab: PathBuf,
@@ -50,7 +52,20 @@ fn main() {
         root_init_removed: C::ROOT_INIT_REMOVED.get_from(&r).unwrap_or(false),
     };
     let plan = call.plan.display();
-    match run(&call) {
+    let from_storage = C::FROM_STORAGE.get_from(&r).unwrap_or(false);
+    let (made, shown) = if from_storage {
+        let call = Call {
+            slot: C::SLOT.get_from(&r).unwrap_or_else(|| "a".into()),
+            ..call.clone()
+        };
+        (
+            started_from_storage(&call, C::CASE.get_from(&r).as_deref()),
+            "the image starts from storage as each case says",
+        )
+    } else {
+        (run(&call), "the image's ramdisk takes the enter in QEMU")
+    };
+    match made {
         Err(Stop::NotKnownYet(why)) => {
             println!("skip walleye-enter-qemu host {why}: not known yet");
             std::process::exit(2);
@@ -75,7 +90,7 @@ fn main() {
                 std::process::exit(1);
             }
             println!(
-                "pass walleye-enter-qemu host {plan}: the image's ramdisk takes the enter in QEMU, {} checks pass",
+                "pass walleye-enter-qemu host {plan}: {shown}, {} checks pass",
                 checks.len()
             );
         }
@@ -84,7 +99,7 @@ fn main() {
 
 fn run(call: &Call) -> Result<Vec<Check>, Stop> {
     let declared = declared_by_the_plan(call)?;
-    let parts = parts_on_this_machine(call, &declared)?;
+    let parts = parts_on_this_machine(call, &[&declared.boot, &declared.rootfs])?;
     let enter = enter_image_install_sends(call)?;
     let seen = machine::seen(&parts, &declared, &enter).map_err(Stop::Wrong);
     if call.work.is_none() {
@@ -97,23 +112,72 @@ fn run(call: &Call) -> Result<Vec<Check>, Stop> {
     Ok(judge(&enter, &declared, &seen))
 }
 
-fn declared_by_the_plan(call: &Call) -> Result<Declared, Stop> {
+/// The image that starts by itself, started once per case side by side and judged by what each start left.
+fn started_from_storage(call: &Call, case: Option<&str>) -> Result<Vec<Check>, Stop> {
+    let plan = plan_of(call)?;
+    let declared = ItsPlan::of(&plan, &call.slot).map_err(|why| wrong_plan(call, why))?;
+    let parts = parts_on_this_machine(call, &[&declared.boot, &declared.rootfs])?;
+    let cases = match case {
+        Some(name) => vec![Case::named(name).map_err(Stop::Wrong)?],
+        None => CASES.to_vec(),
+    };
+    let seen: Vec<_> = std::thread::scope(|s| {
+        let running: Vec<_> = cases
+            .iter()
+            .map(|&case| {
+                let (declared, qemu) = (&declared, &parts.qemu);
+                let work = parts.work.join(case.name());
+                s.spawn(move || (case, start::seen(case, declared, qemu, &work)))
+            })
+            .collect();
+        running
+            .into_iter()
+            .map(|run| run.join().expect("a start does not panic"))
+            .collect()
+    });
+    if call.work.is_none() {
+        let _ = std::fs::remove_dir_all(&parts.work);
+    }
+    let mut checks = Vec::new();
+    for (case, seen) in seen {
+        let seen = seen.map_err(Stop::Wrong)?;
+        if let Some(folder) = &call.capture {
+            captured_start(&folder.join(case.name()), &seen).map_err(Stop::Wrong)?;
+        }
+        println!("case {}:", case.name());
+        for (name, found) in start::judge(case, &declared, &seen) {
+            match &found {
+                Ok(read) => println!("  ok {name}: {read}"),
+                Err(why) => println!("  FAIL {name}: {why}"),
+            }
+            checks.push((name, found));
+        }
+    }
+    Ok(checks)
+}
+
+fn wrong_plan(call: &Call, why: String) -> Stop {
+    Stop::Wrong(format!("{}: {why}", call.plan.display()))
+}
+
+fn plan_of(call: &Call) -> Result<toml::Table, Stop> {
     if !call.plan.is_file() {
         return Err(Stop::NotKnownYet(format!(
             "no built plan {}",
             call.plan.display()
         )));
     }
-    let wrong = |why: String| Stop::Wrong(format!("{}: {why}", call.plan.display()));
-    let text = std::fs::read_to_string(&call.plan).map_err(|e| wrong(e.to_string()))?;
-    let plan: toml::Table = text
-        .parse()
-        .map_err(|e: toml::de::Error| wrong(e.to_string()))?;
-    Declared::of(&plan, &call.slot).map_err(wrong)
+    let text = std::fs::read_to_string(&call.plan).map_err(|e| wrong_plan(call, e.to_string()))?;
+    text.parse()
+        .map_err(|e: toml::de::Error| wrong_plan(call, e.to_string()))
 }
 
-fn parts_on_this_machine(call: &Call, declared: &Declared) -> Result<Parts, Stop> {
-    for image in [&declared.boot, &declared.rootfs] {
+fn declared_by_the_plan(call: &Call) -> Result<Declared, Stop> {
+    Declared::of(&plan_of(call)?, &call.slot).map_err(|why| wrong_plan(call, why))
+}
+
+fn parts_on_this_machine(call: &Call, images: &[&Image]) -> Result<Parts, Stop> {
+    for image in images {
         if !Path::new(&image.file).is_file() {
             return Err(Stop::NotKnownYet(format!("no {}", image.file)));
         }
@@ -176,6 +240,24 @@ fn enter_image_install_sends(call: &Call) -> Result<Enter, Stop> {
         enter = enter.without_the_roots_init().map_err(Stop::Wrong)?;
     }
     Ok(enter)
+}
+
+fn captured_start(folder: &Path, seen: &start::Seen) -> Result<(), String> {
+    let write = |name: &str, text: String| {
+        std::fs::write(folder.join(name), text).map_err(|e| format!("{}: {e}", folder.display()))
+    };
+    std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
+    write("console.txt", seen.console.clone())?;
+    write(
+        "partition.txt",
+        format!("before {}\nafter {}\n", seen.sum_before, seen.sum_after),
+    )?;
+    let end = if seen.restarted {
+        "restarted"
+    } else {
+        "still running"
+    };
+    write("end.txt", format!("{end} after {} s\n", seen.seconds))
 }
 
 fn captured(folder: &Path, sent: &[String], seen: &Seen) -> Result<(), String> {

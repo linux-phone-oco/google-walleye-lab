@@ -7,7 +7,7 @@ use argenv_resolve::InputResolveExt;
 use cli::Contract as C;
 use walleye_debian_root::facts::Facts;
 use walleye_debian_root::work::Work;
-use walleye_debian_root::{inputs, keep, layer, lease, pack, plan, proof, ramdisk};
+use walleye_debian_root::{inputs, itself, keep, layer, lease, pack, plan, proof, ramdisk};
 
 fn main() {
     let r = C::parse_and_lint(argenv_resolve::OnProblems::FailOnError);
@@ -18,10 +18,50 @@ fn main() {
     let device = C::DEVICE
         .get_from(&r)
         .unwrap_or_else(|| "device.toml".into());
-    if let Err(why) = pack_the_debian_root(&device) {
+    let made = if C::SELF_START.get_from(&r).unwrap_or(false) {
+        make_the_image_that_starts_by_itself(&device)
+    } else {
+        pack_the_debian_root(&device)
+    };
+    if let Err(why) = made {
         eprintln!("walleye-debian-root: {why}");
         std::process::exit(1);
     }
+}
+
+fn make_the_image_that_starts_by_itself(device: &str) -> Result<(), String> {
+    let facts = Facts::read(device.as_ref())?;
+    let work = Work::fresh(&facts)?;
+    made_in(&facts, &work).map_err(|why| {
+        format!(
+            "{why}\nthe work folder is left for its logs: {}",
+            work.folder().display()
+        )
+    })
+}
+
+fn made_in(facts: &Facts, work: &Work) -> Result<(), String> {
+    let tools = inputs::fetched_for_itself(facts)?;
+    let proven = itself::proven_root(facts)?;
+    let init = itself::init(facts, &tools)?;
+    let ramdisk = ramdisk::built_twice(facts, &tools.bringup, &init, work)?;
+    let boot = pack::boot_twice(facts, &tools.osfact, &init.declaration, &ramdisk, work)?;
+    let manifest = std::fs::read_to_string(&facts.device)
+        .map_err(|e| format!("{}: {e}", facts.device.display()))?;
+    let plan_declaration = itself::plan_declaration(&manifest)?;
+    let kept = keep::the_image_that_starts_by_itself(
+        facts,
+        &proven,
+        &ramdisk,
+        &boot,
+        &init.declaration,
+        &plan_declaration,
+        work,
+    )?;
+    plan::writes_only(&kept, &tools.image_install)?;
+    work.remove()?;
+    println!("kept: {}", kept.folder.display());
+    Ok(())
 }
 
 fn pack_the_debian_root(device: &str) -> Result<(), String> {
@@ -38,7 +78,8 @@ fn pack_the_debian_root(device: &str) -> Result<(), String> {
 
 fn packed_in(facts: &Facts, work: &Work) -> Result<(), String> {
     let tools = inputs::fetched_and_checked(facts, work)?;
-    let ramdisk = ramdisk::built_twice(facts, &tools, work)?;
+    let init = ramdisk::Init::handing_over(facts, &tools.petter)?;
+    let ramdisk = ramdisk::built_twice(facts, &tools.bringup, &init, work)?;
     let debs = layer::packed_twice(facts, &ramdisk, &tools, work)?;
     let packed = pack::packed_twice(facts, &ramdisk, &tools, work)?;
     let proof = proof::of_the_root(facts, &packed, &debs, &tools, work)?;

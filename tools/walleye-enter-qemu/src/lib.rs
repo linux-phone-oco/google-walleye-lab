@@ -12,6 +12,7 @@
 
 pub mod cli;
 pub mod machine;
+pub mod start;
 
 use sha2::{Digest, Sha256};
 use std::io::Read;
@@ -64,6 +65,20 @@ pub fn boot_parts(image: &[u8]) -> Result<(&[u8], &[u8]), String> {
         cut(page, kernel, "kernel")?,
         cut(ramdisk_at, ramdisk, "ramdisk")?,
     ))
+}
+
+/// The command line an Android boot image, header version 0, hands its kernel: `cmdline` at 64 (512 bytes) and
+/// `extra_cmdline` at 608 (1024 bytes), each ended by a NUL (mkbootimg's bootimg.h).
+pub fn cmdline(image: &[u8]) -> Result<String, String> {
+    let field = |at: usize, length: usize| {
+        image
+            .get(at..at + length)
+            .map(|b| b.split(|byte| *byte == 0).next().unwrap_or_default())
+            .ok_or("the boot image ends inside its header".to_string())
+    };
+    let mut line = field(64, 512)?.to_vec();
+    line.extend_from_slice(field(608, 1024)?);
+    String::from_utf8(line).map_err(|e| format!("the boot image's command line: {e}"))
 }
 
 /// The kernel QEMU loads: the first gzip member of the image's kernel (the dtb appended after it is the
@@ -156,25 +171,6 @@ impl Declared {
             .get("install")
             .and_then(|i| i.as_table())
             .ok_or("the plan has no [install]")?;
-        let image = |name: &str| -> Result<Image, String> {
-            let row = install
-                .get("image")
-                .and_then(|rows| rows.as_array())
-                .into_iter()
-                .flatten()
-                .find(|row| row.get("name").and_then(|n| n.as_str()) == Some(name))
-                .ok_or(format!("the plan has no [[install.image]] named {name}"))?;
-            let said = |key: &str| {
-                row.get(key)
-                    .and_then(|v| v.as_str())
-                    .map(str::to_string)
-                    .ok_or(format!("the plan's image {name} has no {key}"))
-            };
-            Ok(Image {
-                file: said("file")?,
-                sha256: said("sha256")?,
-            })
-        };
         let root = install
             .get("partition_root")
             .and_then(|r| r.as_table())
@@ -185,8 +181,8 @@ impl Declared {
                 .ok_or(format!("[install.partition_root] has no {key}"))
         };
         Ok(Declared {
-            boot: image("boot")?,
-            rootfs: image("rootfs")?,
+            boot: plan_image(install, "boot")?,
+            rootfs: plan_image(install, "rootfs")?,
             partition: said("partition")?.replace("{other}", slot),
             path: said("path")?.to_string(),
             overlay_mib: root
@@ -196,6 +192,27 @@ impl Declared {
                 .ok_or("[install.partition_root] has no overlay_size_mib")?,
         })
     }
+}
+
+/// The plan's `[[install.image]]` of that name.
+pub(crate) fn plan_image(install: &Table, name: &str) -> Result<Image, String> {
+    let row = install
+        .get("image")
+        .and_then(|rows| rows.as_array())
+        .into_iter()
+        .flatten()
+        .find(|row| row.get("name").and_then(|n| n.as_str()) == Some(name))
+        .ok_or(format!("the plan has no [[install.image]] named {name}"))?;
+    let said = |key: &str| {
+        row.get(key)
+            .and_then(|v| v.as_str())
+            .map(str::to_string)
+            .ok_or(format!("the plan's image {name} has no {key}"))
+    };
+    Ok(Image {
+        file: said("file")?,
+        sha256: said("sha256")?,
+    })
 }
 
 /// What image-install sends over the image's telnet for the enter, read from its dry run.
