@@ -1,13 +1,13 @@
 //! The declared steps' plan against captured text, never typed stand-ins:
-//!  - research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml and
-//!    dry-run.txt: the plan osfact's pack wrote for proven-4-lease into its built folder (the plan of
-//!    2026-12-13-step-2-plan, kept again with its schema's line; pack.sh.txt there says how), and what the
-//!    pinned image-install's `run now --dry-run` printed of it;
-//!  - research/walleye-bootimage/2026-12-20-step-2-on-the-pin/dry-run.txt and
-//!    2026-12-13-switch-root-foreground/dry-run.txt: the same plan's dry run by osfact, before the line that
-//!    says the started image's slot is not asked, and before the tries line too: each refused;
-//!  - research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml: proven-5's plan, which differs from
-//!    that one in its lease's hard limit and its images; its dry run is derived here, not kept;
+//!  - research/walleye-bootimage/2026-12-28-slot-rules-dry-run/install-steps.toml and dry-run.txt: what the pinned
+//!    image-install 0.4.0's `plan now` wrote of this lab's device.toml for proven-4-lease, from the files of its
+//!    built pack, and what its `run now --dry-run` printed of it (the folder's README says how);
+//!  - the same folder's proven-5-install-steps.toml and debian-6-install-steps.toml with debian-6-dry-run.txt: the
+//!    same of those images' packs; proven-5's dry run is derived here, not kept;
+//!  - research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml and dry-run.txt:
+//!    proven-4-lease's plan made before the slot rules, which its row names, and image-install 0.1.0's dry run of
+//!    it; 2026-12-20-step-2-on-the-pin/dry-run.txt and 2026-12-13-switch-root-foreground/dry-run.txt: osfact's of
+//!    the same plan: each refused;
 //!  - this lab's own device.toml and tests/host/proven-images.toml; a case is one of those texts with one
 //!    line changed here.
 
@@ -16,12 +16,13 @@ use std::path::PathBuf;
 use toml::Table;
 use walleye_proven_image::{steps, told_of, TOLD};
 
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install";
-const PROVEN_5_PLAN: &str = "research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml";
-const BEFORE_THE_SLOT_LINE: &str =
-    "research/walleye-bootimage/2026-12-20-step-2-on-the-pin/dry-run.txt";
-const BEFORE_THE_TRIES_LINE: &str =
-    "research/walleye-bootimage/2026-12-13-switch-root-foreground/dry-run.txt";
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run";
+const BEFORE_THE_SLOT_RULES: &str =
+    "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install";
+const EARLIER_DRY_RUNS: [&str; 2] = [
+    "research/walleye-bootimage/2026-12-20-step-2-on-the-pin/dry-run.txt",
+    "research/walleye-bootimage/2026-12-13-switch-root-foreground/dry-run.txt",
+];
 const IMAGE: &str = "proven-4-lease";
 
 fn lab(path: &str) -> String {
@@ -66,25 +67,26 @@ fn declaration_refused(from: &str, to: &str) -> String {
     steps::plan_is_the_declarations(&table(&plan()), &table(&manifest), IMAGE).unwrap_err()
 }
 
+/// The captured plan is the one the image's row names made again from the same files by a release with the slot
+/// rules: what it says more is the target slot, the kept slot and the declaration, and nothing else differs.
 #[test]
-fn the_images_row_names_the_captured_plan_and_its_root() {
+fn the_captured_plan_is_the_rows_made_again_with_the_slot_rules() {
     let told = table(&lab(TOLD));
     let named = told_of(&told, IMAGE, "steps_plan").unwrap();
-    assert_eq!(named, format!("{CAPTURE}/install-steps.toml"));
-    let [rootfs, boot] = steps::images(&table(&plan())).unwrap();
+    assert_eq!(named, format!("{BEFORE_THE_SLOT_RULES}/install-steps.toml"));
+    let mut again = table(&plan());
+    let install = again["install"].as_table_mut().unwrap();
+    for added in ["target_slot", "kept_slot", "declaration"] {
+        assert!(install.remove(added).is_some(), "{added}");
+    }
+    assert_eq!(again, table(&lab(&named)));
+    let [rootfs, boot] = steps::images(&again).unwrap();
     assert_eq!(
         table(&lab("device.toml"))["images"][IMAGE]["root_sha256"].as_str(),
         Some(rootfs.sha256.as_str())
     );
-    // the pack's own record (its sums, how it was packed) stays where the pack was recorded, and the plan
-    // kept beside the new dry run is that folder's plan
+    // the pack's own record (its sums, how it was packed) stays where the pack was recorded
     let sums = lab("research/walleye-bootimage/2026-12-13-step-2-plan/SHA256SUMS");
-    assert_eq!(
-        table(&plan()),
-        table(&lab(
-            "research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml"
-        ))
-    );
     assert!(sums.contains(&format!("{}  pack/rootfs.img", rootfs.sha256)));
     assert!(sums.contains(&format!("{}  pack/boot.img", boot.sha256)));
     let manifest = table(&lab("device.toml"));
@@ -151,6 +153,76 @@ fn a_declaration_that_differs_from_the_plan_is_refused_naming_the_table() {
         "command = \"/tmp/walleye-reboot --command edl\""
     )
     .contains("[install.way_back.to_bootloader]"));
+    // the slot written and the slot kept are device.toml's too: each changed or taken out is refused
+    for (from, to, rule) in [
+        ("target_slot = \"a\"", "target_slot = \"b\"", "target_slot"),
+        ("target_slot = \"a\"", "", "target_slot"),
+        ("kept_slot = \"b\"", "kept_slot = \"a\"", "kept_slot"),
+        ("kept_slot = \"b\"", "", "kept_slot"),
+    ] {
+        let refused = declaration_refused(from, to);
+        assert!(
+            refused.contains(&format!("`{rule}` is not device.toml's")),
+            "{from} -> {to}: {refused}"
+        );
+    }
+}
+
+/// The plan of a release before the slot rules, which a row may still name: the pinned release runs it not.
+#[test]
+fn a_plan_made_before_the_slot_rules_is_refused_saying_so() {
+    let before = table(&lab(&format!("{BEFORE_THE_SLOT_RULES}/install-steps.toml")));
+    let refused = steps::plan_is_the_reviewed_one(&before, None).unwrap_err();
+    assert!(
+        refused.contains("names no `kept_slot`") && refused.contains("make it anew"),
+        "{refused}"
+    );
+    for rule in ["target_slot = \"a\"\n", "kept_slot = \"b\"\n"] {
+        let one = table(&with(&plan(), rule, ""));
+        let refused = steps::plan_is_the_reviewed_one(&one, None).unwrap_err();
+        let key = rule.split(' ').next().unwrap();
+        assert!(refused.contains(&format!("names no `{key}`")), "{refused}");
+    }
+}
+
+#[test]
+fn a_plan_that_keeps_no_slot_or_targets_the_kept_one_is_refused() {
+    plan_refused("target_slot = \"a\"", "target_slot = \"b\"", "target_slot");
+    plan_refused("kept_slot = \"b\"", "kept_slot = \"a\"", "kept_slot");
+}
+
+#[test]
+fn a_plan_held_to_no_device_toml_is_refused() {
+    let real = plan();
+    let refused = |text: &str| steps::plan_is_the_reviewed_one(&table(text), None).unwrap_err();
+    let path = "path = \"/home/mll/Projects/linux-phone-oco/google-walleye-lab/device.toml\"";
+    assert!(
+        refused(&with(&real, "[install.declaration]", "[install.other]"))
+            .contains("`other` is not the reviewed plan's")
+    );
+    let none = {
+        let mut plan = table(&real);
+        plan["install"]
+            .as_table_mut()
+            .unwrap()
+            .remove("declaration");
+        steps::plan_is_the_reviewed_one(&plan, None).unwrap_err()
+    };
+    assert!(none.contains("no [install.declaration]"), "{none}");
+    for to in [
+        "path = \"device.toml\"",
+        "path = \"/x/plan-device.toml\"",
+        "path = \"/x/../device.toml\"",
+        "path = \"/x/<<boot.file>>/device.toml\"",
+        "path = \"/x/device.toml reads as when the plan was made\"",
+    ] {
+        let said = refused(&with(&real, path, to));
+        assert!(said.contains("is not a device.toml's"), "{to}: {said}");
+    }
+    assert!(
+        refused(&with(&real, "values_sha256 = \"", "values_sha256 = \"0 "))
+            .contains("is not a device.toml's")
+    );
 }
 
 #[test]
@@ -325,24 +397,47 @@ fn a_plan_with_a_third_image_a_second_boot_or_a_broken_sum_or_file_is_refused() 
 #[test]
 fn the_captured_dry_run_is_the_reviewed_one_with_the_plans_images() {
     let said = steps::dry_run_is_the_plans(&table(&plan()), &dry_run()).unwrap();
-    assert!(said.contains("27 lines"), "{said}");
+    assert!(said.contains("29 lines"), "{said}");
 }
 
-/// The pinned image-install says after the lease that the started image's slot is not asked (line 13 of the
-/// capture: device.toml declares no `[install.connection] started_slot`); osfact's dry run of the same plan,
-/// without that line, is refused there.
+/// The dry run of a release before the slot rules names no target slot: image-install 0.1.0's and osfact's of the
+/// same plan are refused at line 2, the line that now says which slot is written and which is kept.
 #[test]
-fn the_dry_run_says_the_started_slot_is_not_asked_and_one_without_that_line_is_refused() {
+fn the_dry_runs_of_releases_before_the_slot_rules_are_refused_at_the_slot_line() {
+    let earlier = [format!("{BEFORE_THE_SLOT_RULES}/dry-run.txt")];
+    for path in earlier.iter().map(String::as_str).chain(EARLIER_DRY_RUNS) {
+        let refused = steps::dry_run_is_the_plans(&table(&plan()), &lab(path)).unwrap_err();
+        assert!(
+            refused.contains("line 2 is not the reviewed dry run's: `read the slot"),
+            "{path}: {refused}"
+        );
+    }
+}
+
+/// The pinned image-install says after the lease that the started image's slot is not asked (line 14 of the
+/// capture: device.toml declares no `[install.connection] started_slot`), and after the activation's read back asks
+/// the activated slot's three flags (line 10): a dry run without either line is refused there.
+#[test]
+fn a_dry_run_without_the_line_of_the_started_slot_or_of_the_tries_is_refused() {
     let text = dry_run();
-    let line = text.lines().nth(12).unwrap();
-    assert!(line.starts_with("the slot the started image started from is not asked (not known):"));
-    let before = lab(BEFORE_THE_SLOT_LINE);
-    assert_eq!(with(&text, &format!("{line}\n"), ""), before);
-    let refused = steps::dry_run_is_the_plans(&table(&plan()), &before).unwrap_err();
-    assert!(
-        refused.contains("line 13 is not the reviewed dry run's: `enter the root on"),
-        "{refused}"
-    );
+    for (at, start, next) in [
+        (
+            13,
+            "the slot the started image started from is not asked (not known):",
+            "line 14 is not the reviewed dry run's: `enter the root on",
+        ),
+        (
+            9,
+            "the tries the bootloader gives {other}, said and never judged:",
+            "line 10 is not the reviewed dry run's: `start from {other} (fastboot)",
+        ),
+    ] {
+        let line = text.lines().nth(at).unwrap();
+        assert!(line.starts_with(start), "{line}");
+        let without = with(&text, &format!("{line}\n"), "");
+        let refused = steps::dry_run_is_the_plans(&table(&plan()), &without).unwrap_err();
+        assert!(refused.contains(next), "{refused}");
+    }
 }
 
 /// proven-5's plan is proven-4-lease's but for its lease's hard limit and its images, so its dry run is
@@ -350,7 +445,10 @@ fn the_dry_run_says_the_started_slot_is_not_asked_and_one_without_that_line_is_r
 /// exactly this of the built plan is the tool's own reading of the built pack.
 #[test]
 fn proven_5s_plan_and_dry_run_are_proven_4_leases_where_the_plans_differ() {
-    let (lease, five) = (table(&plan()), table(&lab(PROVEN_5_PLAN)));
+    let (lease, five) = (
+        table(&plan()),
+        table(&lab(&format!("{CAPTURE}/proven-5-install-steps.toml"))),
+    );
     let mut same = five.clone();
     for key in ["lease", "image"] {
         same["install"].as_table_mut().unwrap()[key] = lease["install"][key].clone();
@@ -363,35 +461,17 @@ fn proven_5s_plan_and_dry_run_are_proven_4_leases_where_the_plans_differ() {
     let mut text = dry_run();
     let [own, fives] = [&lease, &five].map(|p| steps::images(p).unwrap());
     let refused = |text: &str| steps::dry_run_is_the_plans(&five, text).unwrap_err();
-    assert!(refused(&text).contains("line 3 is not"));
+    assert!(refused(&text).contains("line 4 is not"));
     for (from, to) in own.iter().zip(&fives) {
         text = text
             .replace(&from.file, &to.file)
             .replace(&from.sha256, &to.sha256);
     }
     // the images alone are not enough: the lease line still says the other plan's limit
-    assert!(refused(&text).contains("line 12 is not"));
+    assert!(refused(&text).contains("line 13 is not"));
     let text = with(&text, "never held past 900 s", "never held past 4500 s");
     steps::dry_run_is_the_plans(&five, &text).unwrap();
     assert!(steps::dry_run_is_the_plans(&lease, &text).is_err());
-}
-
-/// After the activation's read back the bootloader is asked the activated slot's three flags, and they are
-/// said (line 9 of the capture); the same plan's dry run without that line is refused there.
-#[test]
-fn the_dry_run_asks_the_tries_after_the_activation_and_one_without_that_line_is_refused() {
-    let text = dry_run();
-    let line = text.lines().nth(8).unwrap();
-    assert!(line.starts_with("the tries the bootloader gives {other}, said and never judged:"));
-    let before = lab(BEFORE_THE_TRIES_LINE);
-    let slot_line = text.lines().nth(12).unwrap();
-    let without = with(&text, &format!("{line}\n"), "");
-    assert_eq!(with(&without, &format!("{slot_line}\n"), ""), before);
-    let refused = steps::dry_run_is_the_plans(&table(&plan()), &before).unwrap_err();
-    assert!(
-        refused.contains("line 9 is not the reviewed dry run's: `start from {other} (fastboot)"),
-        "{refused}"
-    );
 }
 
 /// Each line of the proof the item asks of the dry run is in the captured text, in this order.
@@ -401,6 +481,8 @@ fn the_dry_run_lists_the_writes_the_start_the_read_only_root_and_the_way_back_th
     let text = dry_run();
     let mut lines = text.lines();
     for start in [
+        "read the slot the device runs from:",
+        "before the first write every image is held to its partition's size",
         "write rootfs to system_{other} (android-dd):",
         "write boot to boot_{other} (fastboot):",
         "activate {other} (fastboot):",
@@ -413,6 +495,7 @@ fn the_dry_run_lists_the_writes_the_start_the_read_only_root_and_the_way_back_th
         "way back once the device was started from {other}: over ssh to root@172.16.43.1:22, /home/mll/Projects/walleye-build/walleye-reboot/walleye-reboot sent to /tmp/walleye-reboot and its sha256 fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba checked there, `/tmp/walleye-reboot --command bootloader` run;",
         "way back once an activation was sent: in the bootloader, `fastboot -s $WALLEYE_SERIAL set_active THE-SLOT-IT-RAN-FROM`",
         "way back: fastboot -s $WALLEYE_SERIAL reboot",
+        "declaration: /home/mll/Projects/linux-phone-oco/google-walleye-lab/device.toml reads as when the plan was made",
     ] {
         assert!(lines.any(|l| l.starts_with(start)), "no line `{start}` at its place");
     }
@@ -457,22 +540,34 @@ fn a_dry_run_with_carriage_returns_or_without_its_last_newline_is_refused() {
     let cut = real.trim_end_matches('\n');
     assert!(steps::dry_run_is_the_plans(&plan, cut)
         .unwrap_err()
-        .contains("line 28 is not"));
+        .contains("line 30 is not"));
 }
 
 #[test]
 fn a_dry_run_changed_in_any_line_is_refused_naming_the_line() {
     let real = dry_run();
     for (from, to, line) in [
-        ("flash boot_{other}", "flash xbl_{other}", 5),
-        ("flash boot_{other}", "flash boot_a", 5),
-        ("flash boot_{other}", "erase boot_{other}", 5),
+        ("flash boot_{other}", "flash xbl_{other}", 6),
+        ("flash boot_{other}", "flash boot_a", 6),
+        ("flash boot_{other}", "erase boot_{other}", 6),
+        ("getvar partition-size:boot_{other}", "getvar product", 6),
+        (
+            "the plan's target is slot a",
+            "the plan's target is slot b",
+            2,
+        ),
+        ("slot b is kept", "slot a is kept", 2),
+        (
+            "held to its partition's size",
+            "written whatever its size",
+            3,
+        ),
         (
             "set_active {other}`",
             "set_active {other} --set-slot-successful`",
-            7,
+            8,
         ),
-        ("set_active {other}`", "set_active a`", 7),
+        ("set_active {other}`", "set_active a`", 8),
         (
             "getprop ro.boot.slot_suffix`",
             "getprop ro.boot.slot_suffix && dd if=x of=/dev/block/by-name/xbl_a`",
@@ -481,48 +576,59 @@ fn a_dry_run_changed_in_any_line_is_refused_naming_the_line() {
         (
             "/data/local/tmp/rootfs.img`",
             "/dev/block/by-name/xbl_a`",
-            3,
+            4,
         ),
         (
             "to /dev/block/by-name/system_{other}",
             "to /dev/block/by-name/xbl_a",
-            3,
+            4,
+        ),
+        (
+            "blockdev --getsize64 /dev/block/by-name/system_{other}",
+            "true",
+            4,
         ),
         (
             "reads /dev/block/by-name/system_{other}",
             "reads nothing",
-            4,
+            5,
         ),
+        ("blockdev --setro \"$node\"", "true", 17),
+        ("-o ro,noload", "-o rw", 17),
+        ("PARTNAME=system_{other}", "PARTNAME=userdata", 17),
         (
-            "mount -o ro \"$node\" /mm.lower",
-            "mount -o rw \"$node\" /mm.lower",
-            16,
+            "getvar slot-retry-count:{other}`",
+            "set_active:{other}`",
+            10,
         ),
-        ("PARTNAME=system_{other}", "PARTNAME=userdata", 16),
-        ("getvar slot-retry-count:{other}`", "set_active:{other}`", 9),
-        ("never held past 900 s", "never held past 9000 s", 12),
-        ("is not asked (not known)", "is asked", 13),
+        ("never held past 900 s", "never held past 9000 s", 13),
+        ("is not asked (not known)", "is asked", 14),
         (
             "lowerdir=/mm.lower,upperdir=/mm.overlay/upper",
             "lowerdir=/mm.overlay/upper,upperdir=/mm.lower",
-            19,
+            20,
         ),
         (
             "`/tmp/walleye-reboot --command bootloader` run",
             "`/tmp/walleye-reboot --command edl` run",
-            23,
+            24,
         ),
-        ("set_active THE-SLOT-IT-RAN-FROM", "set_active {other}", 24),
+        ("set_active THE-SLOT-IT-RAN-FROM", "set_active {other}", 25),
         (
             "way back: fastboot -s $WALLEYE_SERIAL reboot",
             "way back: fastboot -s $WALLEYE_SERIAL oem off-mode-charge 0",
-            26,
+            27,
+        ),
+        (
+            "reads as when the plan was made",
+            "has changed since the plan was made",
+            29,
         ),
         ("bring the phone", "` bring the phone", 1),
         (
             "activate {other} (fastboot):",
             "then `sgdisk --zap-all /dev/block/sda`; activate {other} (fastboot):",
-            7,
+            8,
         ),
     ] {
         let refused =
@@ -540,7 +646,8 @@ fn a_dry_run_with_a_line_more_a_line_less_or_another_plans_images_is_refused() {
     let more = format!("{real}then: `fastboot -s $WALLEYE_SERIAL erase userdata`\n");
     assert!(steps::dry_run_is_the_plans(&plan, &more)
         .unwrap_err()
-        .contains("line 28"));
+        .contains("line 30"));
+
     let less = with(
         &real,
         "way back once an activation was sent:",
@@ -548,29 +655,28 @@ fn a_dry_run_with_a_line_more_a_line_less_or_another_plans_images_is_refused() {
     );
     assert!(steps::dry_run_is_the_plans(&plan, &less)
         .unwrap_err()
-        .contains("line 24"));
+        .contains("line 25"));
     let swapped = with(&real, "8b06d4865d02", "000000000000");
     assert!(steps::dry_run_is_the_plans(&plan, &swapped)
         .unwrap_err()
-        .contains("line 4"));
+        .contains("line 5"));
 }
 
-/// proven-9's root writes its own lease, so its plan carries no lease of the host's: it is the reviewed plan but
-/// for that, its dry run (the pinned image-install's, kept beside it) is the reviewed one without the lease's line,
-/// and it is not the plan of an image whose host writes the lease.
+/// A root that writes its own lease (debian-6's) has a plan with no lease of the host's: it is the reviewed plan but
+/// for that, its dry run (the pinned image-install's, captured) is the reviewed one without the lease's line, and it
+/// is not the plan of an image whose host writes the lease.
 #[test]
 fn a_plan_of_a_root_that_writes_its_lease_is_the_reviewed_one_without_the_hosts() {
-    const PLAN: &str = "research/walleye-bootimage/2026-12-27-debian-6-steps";
     let (plan, dry_run) = (
-        table(&lab(&format!("{PLAN}/install-steps.toml"))),
-        lab(&format!("{PLAN}/dry-run.txt")),
+        table(&lab(&format!("{CAPTURE}/debian-6-install-steps.toml"))),
+        lab(&format!("{CAPTURE}/debian-6-dry-run.txt")),
     );
     steps::plan_without_a_lease_is_the_reviewed_one(&plan).unwrap();
     assert!(steps::plan_is_the_reviewed_one(&plan, None)
         .unwrap_err()
         .contains("`lease`"));
     let said = steps::dry_run_is_the_plans(&plan, &dry_run).unwrap();
-    assert!(said.contains("26 lines"), "{said}");
+    assert!(said.contains("28 lines"), "{said}");
     let leased = table(&self::plan());
     assert!(steps::plan_without_a_lease_is_the_reviewed_one(&leased)
         .unwrap_err()
@@ -587,15 +693,13 @@ fn a_plan_of_a_root_that_writes_its_lease_is_the_reviewed_one_without_the_hosts(
     );
     assert!(steps::dry_run_is_the_plans(&plan, &with_one)
         .unwrap_err()
-        .contains("line 12"));
+        .contains("line 13"));
 }
 
 /// `steps_lease = "root"` is the one word, stands with no hard limit, and only for a root that holds health/up.
 #[test]
 fn a_plan_without_a_lease_is_read_only_for_a_root_that_writes_it() {
-    let plan = table(&lab(
-        "research/walleye-bootimage/2026-12-27-debian-6-steps/install-steps.toml",
-    ));
+    let plan = table(&lab(&format!("{CAPTURE}/debian-6-install-steps.toml")));
     let packed = lab("research/walleye-bootimage/2026-12-27-debian-6/composition.txt");
     let read = |word, limit, composition| {
         steps::plan_is_the_reviewed_one_for(&plan, word, limit, composition)

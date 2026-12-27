@@ -62,7 +62,8 @@ pub fn declaration(manifest: &str, facts: &Facts) -> Result<String, String> {
 }
 
 /// The declaration image-install plans the write from: the manifest's write steps alone - no activation, no
-/// start - with the way Android is reached and the fastboot reboot that ends a run that failed.
+/// start - with the slot they mean to write and the one never written, the way Android is reached and the fastboot
+/// reboot that ends a run that failed.
 pub fn plan_declaration(manifest: &str) -> Result<String, String> {
     let whole: toml::Table = manifest.parse().map_err(|e| format!("device.toml: {e}"))?;
     let part = |path: &[&str]| -> Result<toml::Value, String> {
@@ -82,6 +83,7 @@ pub fn plan_declaration(manifest: &str) -> Result<String, String> {
         .collect();
     let mut install = toml::Table::new();
     install.insert("after".into(), "stay".into());
+    install.insert("target_slot".into(), part(&["install", "target_slot"])?);
     install.insert("step".into(), writes.into());
     install.insert("android".into(), part(&["install", "android"])?);
     install.insert("from_android".into(), part(&["install", "from_android"])?);
@@ -94,6 +96,9 @@ pub fn plan_declaration(manifest: &str) -> Result<String, String> {
     plan.insert("device".into(), part(&["device"])?);
     plan.insert("boot".into(), boot.into());
     plan.insert("install".into(), install.into());
+    let one = |key: &str, value| toml::Value::from(toml::Table::from_iter([(key.into(), value)]));
+    let kept = part(&["procedures", "promote", "kept_slot"])?;
+    plan.insert("procedures".into(), one("promote", one("kept_slot", kept)));
     toml::to_string(&plan).map_err(|e| format!("the plan's declaration: {e}"))
 }
 
@@ -191,6 +196,28 @@ mod tests {
             .iter()
             .all(|s| s.get("activate").is_none() && s.get("start").is_none()));
         assert_eq!(plan["install"]["after"].as_str(), Some("stay"));
+    }
+
+    /// image-install holds the slot rules where the plan names them, and `only_the_two_writes` takes no plan without
+    /// both: the plan's declaration says them.
+    #[test]
+    fn the_plan_is_told_the_slot_it_means_to_write_and_the_one_never_written() {
+        let (text, facts) = declared();
+        let plan: toml::Table = plan_declaration(&text).unwrap().parse().unwrap();
+        let target = plan["install"]["target_slot"].as_str().unwrap();
+        let kept = plan["procedures"]["promote"]["kept_slot"].as_str().unwrap();
+        assert_eq!((target, kept), ("a", "b"));
+        // the slot written is the one the image enters by itself
+        assert!(facts.itself.partition.ends_with(&format!("_{target}")));
+        for key in ["target_slot", "kept_slot"] {
+            let without: String = text
+                .lines()
+                .filter(|l| !l.starts_with(&format!("{key} = ")))
+                .map(|l| format!("{l}\n"))
+                .collect();
+            let why = plan_declaration(&without).unwrap_err();
+            assert!(why.contains(key), "{why}");
+        }
     }
 
     #[test]

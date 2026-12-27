@@ -84,16 +84,18 @@ fn said(program: &str, args: &[&str], dir: &Path) -> Result<Vec<u8>, String> {
     let out = Command::new(program)
         .args(args)
         .current_dir(dir)
-        .stderr(Stdio::null())
         .output()
         .map_err(|e| format!("{program} cannot be run: {e}"))?;
     if out.status.success() {
         Ok(out.stdout)
     } else {
+        // the program's own last word is why: image-install names a refusal there
+        let why = String::from_utf8_lossy(&out.stderr);
         Err(format!(
-            "`{program} {}` ended {}",
+            "`{program} {}` ended {}: {}",
             args.join(" "),
-            out.status
+            out.status,
+            why.lines().rfind(|l| !l.trim().is_empty()).unwrap_or("")
         ))
     }
 }

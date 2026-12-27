@@ -1,8 +1,10 @@
 //! The tool's own check of the declared steps' plan, run as the program: what it says where the image is
 //! not built, where it is built without its plan, and where the plan's files are not the pack's own.
-//! The lab is this repository (its device.toml, tests/host/proven-images.toml and the captured plan of
-//! research/walleye-bootimage/2026-12-20-step-2-on-the-pin); the built folder is made up in a temporary folder
-//! and holds no real image, so only this one check's line is read - the others skip or fail as they must.
+//! The lab is this repository (its device.toml and tests/host/proven-images.toml). The plans its rows name were
+//! made before the slot rules; a case that reads past them holds, at the rows' own paths, the plans made again by
+//! the pinned image-install (research/walleye-bootimage/2026-12-28-slot-rules-dry-run). The built folder is made up
+//! in a temporary folder and holds no real image, so only this one check's line is read - the others skip or fail
+//! as they must.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -10,7 +12,11 @@ use std::process::Command;
 
 const CHECK: &str =
     "the plan of the declared steps writes the spare slot's system and boot and nothing else";
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install";
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run";
+const LEASE_PLAN: &str =
+    "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml";
+const LEASE_DRY_RUN: &str =
+    "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/dry-run.txt";
 const PROVEN_5_PLAN: &str = "research/walleye-bootimage/2026-12-24-proven-5/install-steps.toml";
 const BUILT: &str = "/home/mll/Projects/walleye-build/proven-4-lease";
 
@@ -23,6 +29,37 @@ fn scratch(name: &str) -> PathBuf {
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(dir.join("pack")).unwrap();
     dir
+}
+
+fn put(lab: &Path, file: &str, text: &str) {
+    let file = lab.join(file);
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(file, text).unwrap();
+}
+
+fn read(lab: &Path, file: &str) -> String {
+    let file = lab.join(file);
+    fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()))
+}
+
+/// A lab like this one whose plans of proven-4-lease and proven-5 are the ones made again with the slot rules.
+fn captured_lab(name: &str) -> PathBuf {
+    let made = scratch(name);
+    for file in [
+        "device.toml",
+        "kernel/topics.toml",
+        "tests/host/proven-images.toml",
+    ] {
+        put(&made, file, &read(&lab(), file));
+    }
+    for (capture, at) in [
+        ("install-steps.toml", LEASE_PLAN),
+        ("dry-run.txt", LEASE_DRY_RUN),
+        ("proven-5-install-steps.toml", PROVEN_5_PLAN),
+    ] {
+        put(&made, at, &read(&lab(), &format!("{CAPTURE}/{capture}")));
+    }
+    made
 }
 
 /// The line the program prints for the steps check of proven-4-lease, read in `lab` with `build`.
@@ -47,13 +84,31 @@ fn steps_line_of(image: &str, lab: &Path, build: &Path) -> String {
 
 #[test]
 fn an_image_not_built_here_is_not_known_yet_never_a_pass() {
-    let build = scratch("unbuilt");
-    let line = steps_line(&lab(), &build);
+    let (made, build) = (captured_lab("unbuilt-lab"), scratch("unbuilt"));
+    let line = steps_line(&made, &build);
     assert!(
         line.starts_with(&format!("skip {CHECK}: no built image in")),
         "{line}"
     );
+    fs::remove_dir_all(made).unwrap();
     fs::remove_dir_all(build).unwrap();
+}
+
+#[test]
+fn a_row_whose_plan_was_made_before_the_slot_rules_fails_saying_so() {
+    for image in ["proven-4-lease", "proven-5"] {
+        let build = scratch(&format!("before-{image}"));
+        let line = steps_line_of(image, &lab(), &build);
+        assert!(
+            line.starts_with(&format!("FAIL {CHECK}")),
+            "{image}: {line}"
+        );
+        assert!(
+            line.contains("made before image-install's slot rules"),
+            "{image}: {line}"
+        );
+        fs::remove_dir_all(build).unwrap();
+    }
 }
 
 /// The root the plan writes is the one `[images.NAME] root_sha256` declares: another sum, or none, fails.
@@ -72,23 +127,12 @@ fn a_root_the_manifest_does_not_declare_for_the_image_fails() {
             "no-root",
         ),
     ] {
-        let (made, build) = (scratch(&format!("{name}-lab")), scratch(name));
-        for file in [
-            "device.toml",
-            "tests/host/proven-images.toml",
-            "kernel/topics.toml",
-            &format!("{CAPTURE}/install-steps.toml"),
-            &format!("{CAPTURE}/dry-run.txt"),
-        ] {
-            fs::create_dir_all(made.join(file).parent().unwrap()).unwrap();
-            let mut text = fs::read_to_string(lab().join(file)).unwrap();
-            if file == "device.toml" {
-                let line = format!("root_sha256 = \"{ROOT}\"");
-                assert!(text.contains(&line), "device.toml declares no {line}");
-                text = text.replace(&line, &to);
-            }
-            fs::write(made.join(file), text).unwrap();
-        }
+        let (made, build) = (captured_lab(&format!("{name}-lab")), scratch(name));
+        let manifest = read(&made, "device.toml");
+        let line = format!("root_sha256 = \"{ROOT}\"");
+        assert!(manifest.contains(&line), "device.toml declares no {line}");
+        put(&made, "device.toml", &manifest.replace(&line, &to));
+
         let line = steps_line(&made, &build);
         assert!(line.starts_with(&format!("FAIL {CHECK}")), "{name}: {line}");
         assert!(line.contains(says), "{name}: {line}");
@@ -99,56 +143,45 @@ fn a_root_the_manifest_does_not_declare_for_the_image_fails() {
 
 #[test]
 fn an_image_built_without_its_steps_plan_fails() {
-    let build = scratch("no-plan");
+    let (made, build) = (captured_lab("no-plan-lab"), scratch("no-plan"));
     fs::write(build.join("pack/boot.img"), b"").unwrap();
-    let line = steps_line(&lab(), &build);
+    let line = steps_line(&made, &build);
     assert!(line.starts_with(&format!("FAIL {CHECK}")), "{line}");
     assert!(
         line.contains("a run has no plan of this pack to take"),
         "{line}"
     );
+    fs::remove_dir_all(made).unwrap();
     fs::remove_dir_all(build).unwrap();
 }
 
-/// A lab like this one whose named plan, and its kept dry run, write files that are not the built pack's
+/// A captured lab whose proven-4-lease plan, and its kept dry run, write files that are not the built pack's
 /// own: `from` (a path under the real built folder) becomes `to` in both. The built folder holds that plan.
 fn lab_whose_plan_writes(from: &str, to: &str, name: &str) -> (PathBuf, PathBuf) {
-    let (real, made, build) = (lab(), scratch(&format!("{name}-lab")), scratch(name));
-    for file in [
-        "device.toml",
-        "tests/host/proven-images.toml",
-        "kernel/topics.toml",
-    ] {
-        fs::create_dir_all(made.join(file).parent().unwrap()).unwrap();
-        fs::copy(real.join(file), made.join(file)).unwrap();
-    }
-    fs::create_dir_all(made.join(CAPTURE)).unwrap();
-    for file in ["install-steps.toml", "dry-run.txt"] {
-        let text = fs::read_to_string(real.join(CAPTURE).join(file)).unwrap();
+    let (made, build) = (captured_lab(&format!("{name}-lab")), scratch(name));
+    for file in [LEASE_PLAN, LEASE_DRY_RUN] {
+        let text = read(&made, file);
         let changed = text.replace(from, to);
         assert_ne!(changed, text, "`{from}` is not in {file}");
-        fs::write(made.join(CAPTURE).join(file), changed).unwrap();
+        put(&made, file, &changed);
     }
-    fs::copy(
-        made.join(CAPTURE).join("install-steps.toml"),
-        build.join("pack/install-steps.toml"),
-    )
-    .unwrap();
+    fs::copy(made.join(LEASE_PLAN), build.join("pack/install-steps.toml")).unwrap();
     fs::write(build.join("pack/boot.img"), b"").unwrap();
     (made, build)
 }
 
-/// proven-5's named plan is the reviewed one with its row's hard limit (`steps_hard_limit`), and the kept
-/// dry run that stands for it is proven-4-lease's (`steps_dry_run_of`): read whole, only the built pack is
-/// left to read.
+/// proven-5's plan, made again with the slot rules, is the reviewed one with its row's hard limit
+/// (`steps_hard_limit`), and the kept dry run that stands for it is proven-4-lease's (`steps_dry_run_of`): read
+/// whole, only the built pack is left to read.
 #[test]
 fn proven_5s_named_plan_is_read_and_its_pack_not_built_here_is_not_known_yet() {
-    let build = scratch("unbuilt-5");
-    let line = steps_line_of("proven-5", &lab(), &build);
+    let (made, build) = (captured_lab("unbuilt-5-lab"), scratch("unbuilt-5"));
+    let line = steps_line_of("proven-5", &made, &build);
     assert!(
         line.starts_with(&format!("skip {CHECK}: no built image in")),
         "{line}"
     );
+    fs::remove_dir_all(made).unwrap();
     fs::remove_dir_all(build).unwrap();
 }
 
@@ -178,28 +211,16 @@ fn proven_5s_row_that_does_not_say_what_its_plan_differs_in_fails() {
             "dry-run-of-none",
         ),
     ] {
-        let (made, build) = (scratch(&format!("{name}-lab")), scratch(name));
-        for file in [
-            "device.toml",
+        let (made, build) = (captured_lab(&format!("{name}-lab")), scratch(name));
+        // the key stands at a line's start, and only proven-5's row has it
+        let rows = read(&made, "tests/host/proven-images.toml");
+        let line = rows.lines().find(|l| l.starts_with(from)).unwrap();
+        put(
+            &made,
             "tests/host/proven-images.toml",
-            "kernel/topics.toml",
-            PROVEN_5_PLAN,
-            &format!("{CAPTURE}/install-steps.toml"),
-            &format!("{CAPTURE}/dry-run.txt"),
-        ] {
-            fs::create_dir_all(made.join(file).parent().unwrap()).unwrap();
-            let mut text = fs::read_to_string(lab().join(file)).unwrap();
-            if file == "tests/host/proven-images.toml" {
-                // the key stands at a line's start, and only proven-5's row has it
-                let line = text
-                    .lines()
-                    .find(|l| l.starts_with(from))
-                    .unwrap()
-                    .to_string();
-                text = text.replace(&line, to);
-            }
-            fs::write(made.join(file), text).unwrap();
-        }
+            &rows.replace(line, to),
+        );
+
         let line = steps_line_of("proven-5", &made, &build);
         assert!(line.starts_with(&format!("FAIL {CHECK}")), "{name}: {line}");
         assert!(line.contains(says), "{name}: {line}");

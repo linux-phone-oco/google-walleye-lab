@@ -327,6 +327,8 @@ rndis = false
 # (the release before it refused `after` here: "unknown field `after`", read 2026-11-30). Whether the phone is back on Android is the keeper run's read (back_on): NOT KNOWN YET.
 [install]
 after = "way-back"
+# The slot the declared steps mean to write: image-install refuses a run from a device that runs from it. The slot never written is [procedures.promote] kept_slot.
+target_slot = "a"
 
 [[install.step]]
 write = "rootfs"
@@ -1198,7 +1200,7 @@ url_tqftpserv = "https://snapshot.debian.org/archive/debian/20261218T000000Z/poo
 # is still proven/8's (candidate and plan move together when it is built from proven/9), there is no mark (lab-tools' boot/mark-and-restart), no guard on a plain restart (item walleye-shutdown-guard-before-first-write), no records of the runs, and no
 # procedures/promote.rs; mark and mark_kept stand empty for them, and lpoco-promote would refuse the table as it is.
 # The plan is the write alone, made by `tools/walleye-debian-root --self-start` (its folder is named by its content: a rebuild moves this line): boot_{other} and system_{other}, no activate, no start; it is run while
-# Android is on b, so {other} is a - never bare: with slot a current it overwrites b, which image-install cannot refuse (only lpoco-promote's kept_slot holds it). NEVER slot b, the boot chain, the table's layout, calibration, radio or modemst1/modemst2/fsg/fsc. set_active a clears b's ACTIVE flag only: b's contents and marks stay.
+# Android is on b, so {other} is a - never bare. The plan at `plan` below was made by image-install 0.1.0 and names no target slot, so the pinned release runs it not (research walleye-slot-rules-dry-run). Made again from the same files, it names a as its target ([install] target_slot) and b as kept (kept_slot below) and is refused from slot a; it moves with the pack, when candidate does. NEVER slot b, the boot chain, the table's layout, calibration, radio or modemst1/modemst2/fsg/fsc. set_active a clears b's ACTIVE flag only: b's contents and marks stay.
 [procedures.promote]
 lane = "walleye"
 candidate = "proven-8"             # the accepted composition is [images.proven-8]; the written boot image is it with system_a entered by itself (no `word` judged yet)
@@ -1236,6 +1238,7 @@ dry_run_image = "board"             # the image a dry run walks when WALLEYE_BOO
 # The slot fall-back as ONE command (procedures/slot-fallback-on-the-pixel-2.rs; item walleye-step-2-fallback-by-retry-count; the stage go walleye-ufs-on-the-base-stage-go, bound (e)): UFS step 2's steps with the start
 # left to itself, as osfact packs them (no lease, no root entered, no host way back; after = "stay"), carried out by the pinned osfact - the same two writes, the activation, the start - and then NOTHING is sent: the image ends its boot at
 # its self_reboot_window, the bootloader finds the slot's tries spent and starts Android's slot. The host only looks (tests/host/phone-state.sh) until Android answers, then reads the slots' flags. A keeper runs it under the stage go.
+# The plan at `plan` below was made before image-install's slot rules and names no target slot, so the pinned release runs it not (research walleye-slot-rules-dry-run): a run takes a pack made anew, in a new folder.
 [procedures.slot-fallback-on-the-pixel-2]
 image = "proven-4-lease"            # the image step 2's plan puts on boot_{other}: named for its [images.NAME] self_reboot_window (with no lease its boot ends there) and for tools/walleye-proven-image --image
 plan = "~/Projects/walleye-build/proven-4-lease/pack/install-steps-left-to-itself.toml"   # the plan osfact pack wrote beside step 2's for the start left to itself (the start step's also_left_to_itself = true above; sha256 84f60a07, research slot-fallback-left-to-itself); the run takes it as packed and keeps a copy in its folder
