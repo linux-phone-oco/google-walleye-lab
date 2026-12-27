@@ -30,12 +30,41 @@ impl Tools {
     }
 }
 
-pub fn fetched_and_checked(facts: &Facts, work: &Work) -> Result<Tools, String> {
+/// The programs the image that starts by itself is made with and of.
+pub struct ItsTools {
+    pub bringup: PathBuf,
+    pub osfact: PathBuf,
+    pub image_install: PathBuf,
+    pub petter: PathBuf,
+    pub finder: PathBuf,
+    pub restart2: PathBuf,
+}
+
+/// The proven parts are what the declaration says, and the released programs of the image that starts by itself and
+/// the pinned tools are there.
+pub fn fetched_for_itself(facts: &Facts) -> Result<ItsTools, String> {
+    the_proven_parts_hold(facts)?;
+    let itself = &facts.itself;
+    Ok(ItsTools {
+        bringup: installed(&facts.lab, "bin/install-bringup.sh")?,
+        osfact: installed(&facts.lab, "bin/install-osfact.sh")?,
+        image_install: installed(&facts.lab, "bin/install-image-install.sh")?,
+        petter: released(facts, "lpoco-lease-petter", &itself.petter_release)?,
+        finder: released(facts, "lpoco-root-finder", &itself.finder_release)?,
+        restart2: released(facts, "restart2", &itself.restart2_release)?,
+    })
+}
+
+fn the_proven_parts_hold(facts: &Facts) -> Result<(), String> {
     facts.kernel_sha256.holds(&facts.parts_dir.join("kernel"))?;
     facts.dtb_sha256.holds(&dtb(facts))?;
     facts
         .proven_ramdisk_sha256
-        .holds(&facts.parts_dir.join("ramdisk"))?;
+        .holds(&facts.parts_dir.join("ramdisk"))
+}
+
+pub fn fetched_and_checked(facts: &Facts, work: &Work) -> Result<Tools, String> {
+    the_proven_parts_hold(facts)?;
     the_packages_folder_is_the_out_folders(facts)?;
     for package in &facts.packages {
         if let Some(url) = &package.url {

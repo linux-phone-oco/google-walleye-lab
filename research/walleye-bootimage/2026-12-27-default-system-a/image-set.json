@@ -1,0 +1,41 @@
+{
+  "$schema": "https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/image-set.schema.json",
+  "arch": "aarch64",
+  "compatible": "google-walleye",
+  "files": [
+    {
+      "filename": "rootfs.img",
+      "format": "ext4",
+      "name": "rootfs",
+      "sha256": "76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1",
+      "size": 536870912
+    },
+    {
+      "filename": "boot.img",
+      "format": "android-bootimg",
+      "name": "boot",
+      "sha256": "e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2",
+      "size": 33554432
+    },
+    {
+      "filename": "root.tar.gz",
+      "format": "tar+gzip",
+      "name": "root",
+      "sha256": "685a3d2e38fd3950c1d5c356095b08405c231d33e305dc8e3c75735a77757128",
+      "size": 127900305
+    }
+  ],
+  "image": "proven-8-self-start",
+  "made_by": "osfact 0.65.0",
+  "may_not_be_passed_on": [
+    "diag-router",
+    "libnl-3-200",
+    "libnl-genl-3-200",
+    "linux-google-walleye",
+    "neard",
+    "rmtfs",
+    "tqftpserv",
+    "walleye-modem"
+  ],
+  "version": 2
+}

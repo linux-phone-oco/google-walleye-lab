@@ -1,0 +1,13 @@
+#!/bin/busybox sh
+# Two things QEMU's machine lacks for the init that enters its root by itself (lpoco-bringup [boot.root]): the USB
+# cable, as in qemu-init, and a USB device controller. That init enters no root until the gadget's UDC reads as
+# bound, and this kernel has no dummy controller: once the init has made the gadget, a file holding a name is laid
+# over its UDC (surya-lab tests/write-on-virtual-disks does the same). What is not shown here: the gadget itself.
+(
+    u=/sys/kernel/config/usb_gadget/g1/UDC
+    while [ ! -e $u ]; do /bin/busybox sleep 1; done
+    echo stand-in >/tmp/udc && /bin/busybox mount --bind /tmp/udc $u &&
+        echo 'VM: the gadget reads as bound, a stand-in' >/dev/kmsg
+) &
+/bin/busybox ip link set eth0 name usb0
+exec /init

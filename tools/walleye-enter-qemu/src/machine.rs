@@ -3,7 +3,7 @@
 //! where it is made: the cable (qemu-init), the disk (a virtio disk, not UFS), the board (no SoC watchdog).
 
 use crate::{
-    archive_of, boot_parts, inflated, sha256_hex, telnet_text, Declared, Enter, Seen, END,
+    archive_of, boot_parts, inflated, sha256_hex, telnet_text, Declared, Enter, Image, Seen, END,
     HAND_OVER_STAYED, ROOT_INIT_SAYS,
 };
 use std::fs::{self, File};
@@ -32,11 +32,18 @@ pub struct Parts {
 /// Run the enter once and return what it left.
 pub fn seen(parts: &Parts, declared: &Declared, enter: &Enter) -> Result<Seen, String> {
     fs::create_dir_all(&parts.work).map_err(|e| format!("{}: {e}", parts.work.display()))?;
-    let (kernel, ramdisk) = kernel_and_ramdisk(parts, declared)?;
-    let disk = Disk::with_the_root(parts, declared)?;
+    let (kernel, ramdisk) = kernel_and_ramdisk(&parts.work, &declared.boot, CABLE)?;
+    let disk = Disk::with_the_root(&parts.work, &declared.rootfs.file, &declared.partition)?;
     let sum_before = disk.partition_sum()?;
     let port = free_port()?;
-    let mut machine = Machine::started(parts, &kernel, &ramdisk, &disk.file, port)?;
+    let mut machine = Machine::started(
+        parts,
+        &kernel,
+        &ramdisk,
+        &disk.file,
+        "console=ttyAMA0 rdinit=/qemu-init panic=-1",
+        Some(port),
+    )?;
     let (telnet, hand_over_taken) = asked_over_telnet(&enter.asked(declared), port, &mut machine);
     if hand_over_taken {
         machine.waits_for_the_root_init();
@@ -50,44 +57,49 @@ pub fn seen(parts: &Parts, declared: &Declared, enter: &Enter) -> Result<Seen, S
     })
 }
 
-fn kernel_and_ramdisk(parts: &Parts, declared: &Declared) -> Result<(PathBuf, PathBuf), String> {
-    let image =
-        fs::read(&declared.boot.file).map_err(|e| format!("{}: {e}", declared.boot.file))?;
-    if sha256_hex(&image[..]).unwrap_or_default() != declared.boot.sha256 {
-        return Err(format!(
-            "{} is not the sha256 the plan names",
-            declared.boot.file
-        ));
+/// What stands for the USB cable, run as PID 1 before the image's own /init.
+const CABLE: &[u8] = include_bytes!("qemu-init");
+
+/// The plan's boot image's kernel and its ramdisk with `init` added as `/qemu-init`, written into `work`.
+pub(crate) fn kernel_and_ramdisk(
+    work: &Path,
+    boot: &Image,
+    init: &[u8],
+) -> Result<(PathBuf, PathBuf), String> {
+    let image = fs::read(&boot.file).map_err(|e| format!("{}: {e}", boot.file))?;
+    if sha256_hex(&image[..]).unwrap_or_default() != boot.sha256 {
+        return Err(format!("{} is not the sha256 the plan names", boot.file));
     }
     let (kernel, ramdisk) = boot_parts(&image)?;
     let write = |name: &str, data: &[u8]| {
-        let file = parts.work.join(name);
+        let file = work.join(name);
         fs::write(&file, data)
             .map(|()| file.clone())
             .map_err(|e| format!("{}: {e}", file.display()))
     };
     let mut with_the_cable = ramdisk.to_vec();
-    with_the_cable.extend(archive_of(
-        "qemu-init",
-        0o100755,
-        include_bytes!("qemu-init"),
-    ));
+    // an uncompressed archive after a compressed one starts on four bytes (the kernel's init/initramfs.c)
+    with_the_cable.resize(with_the_cable.len().next_multiple_of(4), 0);
+    with_the_cable.extend(archive_of("qemu-init", 0o100755, init));
     Ok((
         write("Image", &inflated(kernel)?)?,
         write("ramdisk", &with_the_cable)?,
     ))
 }
 
-/// The disk: GPT, a decoy first, then the plan's rootfs as the partition the plan names.
-struct Disk {
-    file: PathBuf,
+/// The disk: GPT, a decoy first, then a root image as the partition of that name.
+pub(crate) struct Disk {
+    pub(crate) file: PathBuf,
     start: u64,
     length: u64,
 }
 
 impl Disk {
-    fn with_the_root(parts: &Parts, declared: &Declared) -> Result<Disk, String> {
-        let rootfs = &declared.rootfs.file;
+    pub(crate) fn with_the_root(
+        work: &Path,
+        rootfs: &str,
+        partition: &str,
+    ) -> Result<Disk, String> {
         let mut from = File::open(rootfs).map_err(|e| format!("{rootfs}: {e}"))?;
         let length = from.metadata().map_err(|e| format!("{rootfs}: {e}"))?.len();
         if length == 0 || length % SECTOR != 0 {
@@ -96,7 +108,7 @@ impl Disk {
         let start = DECOY.1 + 1;
         let end = start + length / SECTOR - 1;
         let disk = Disk {
-            file: parts.work.join("disk.img"),
+            file: work.join("disk.img"),
             start: start * SECTOR,
             length,
         };
@@ -112,7 +124,7 @@ impl Disk {
                 "1:userdata",
             ])
             .args(["-n", &format!("2:{start}:{end}")])
-            .args(["-c", &format!("2:{}", declared.partition)])
+            .args(["-c", &format!("2:{partition}")])
             .arg(&disk.file)
             .output()
             .map_err(|e| format!("sgdisk: {e}"))?;
@@ -128,7 +140,7 @@ impl Disk {
         Ok(disk)
     }
 
-    fn partition_sum(&self) -> Result<String, String> {
+    pub(crate) fn partition_sum(&self) -> Result<String, String> {
         let failed = |e: std::io::Error| format!("{}: {e}", self.file.display());
         let mut disk = File::open(&self.file).map_err(failed)?;
         disk.seek(SeekFrom::Start(self.start)).map_err(failed)?;
@@ -143,7 +155,7 @@ fn free_port() -> Result<u16, String> {
         .map_err(|e| format!("no free port on this machine: {e}"))
 }
 
-struct Machine {
+pub(crate) struct Machine {
     qemu: Child,
     console: PathBuf,
 }
@@ -154,32 +166,49 @@ impl Machine {
     /// lease, by its hard limit of 900 s at the latest, by sysrq where the board has no watchdog (seen at
     /// 181 s in the first hand try, research step-2-enter-in-qemu) - so a QEMU whose tool was killed is not
     /// left running.
-    fn started(
+    /// `append` is the kernel's command line; with `port`, this machine's port reaches the image's telnet.
+    pub(crate) fn started(
         parts: &Parts,
         kernel: &Path,
         ramdisk: &Path,
         disk: &Path,
-        port: u16,
+        append: &str,
+        port: Option<u16>,
     ) -> Result<Machine, String> {
         let console = parts.work.join("console.txt");
         let _ = fs::remove_file(&console);
+        let cable = "user,id=cable,net=172.16.43.0/24,host=172.16.43.2,dhcpstart=172.16.43.9";
+        let cable = port.map_or_else(
+            || cable.to_string(),
+            |port| format!("{cable},hostfwd=tcp:127.0.0.1:{port}-{TELNET}"),
+        );
         let qemu = Command::new(&parts.qemu)
-            .args(["-M", "virt", "-cpu", "cortex-a72", "-smp", "2", "-m", "2048"])
+            .args([
+                "-M",
+                "virt",
+                "-cpu",
+                "cortex-a72",
+                "-smp",
+                "2",
+                "-m",
+                "2048",
+            ])
             .args(["-display", "none", "-no-reboot"])
             .arg("-kernel")
             .arg(kernel)
             .arg("-initrd")
             .arg(ramdisk)
-            .args(["-append", "console=ttyAMA0 rdinit=/qemu-init panic=-1"])
+            .args(["-append", append])
             .arg("-serial")
             .arg(format!("file:{}", console.display()))
             .arg("-drive")
-            .arg(format!("file={},format=raw,if=none,id=root", disk.display()))
+            .arg(format!(
+                "file={},format=raw,if=none,id=root",
+                disk.display()
+            ))
             .args(["-device", "virtio-blk-pci,drive=root"])
             .arg("-netdev")
-            .arg(format!(
-                "user,id=cable,net=172.16.43.0/24,host=172.16.43.2,dhcpstart=172.16.43.9,hostfwd=tcp:127.0.0.1:{port}-{TELNET}"
-            ))
+            .arg(cable)
             .args(["-device", "virtio-net-pci,netdev=cable"])
             .stdin(Stdio::null())
             .spawn()
@@ -187,7 +216,7 @@ impl Machine {
         Ok(Machine { qemu, console })
     }
 
-    fn runs(&mut self) -> bool {
+    pub(crate) fn runs(&mut self) -> bool {
         matches!(self.qemu.try_wait(), Ok(None))
     }
 
@@ -207,7 +236,7 @@ impl Machine {
         }
     }
 
-    fn ended(mut self) -> String {
+    pub(crate) fn ended(mut self) -> String {
         let _ = self.qemu.kill();
         let _ = self.qemu.wait();
         self.console()

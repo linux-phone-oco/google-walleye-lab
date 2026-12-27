@@ -2,6 +2,7 @@
 //! again, so a plan that names it keeps meaning the same files.
 
 use crate::facts::Facts;
+use crate::itself::{self, ProvenRoot};
 use crate::layer::Debs;
 use crate::pack::{Packed, IMAGES};
 use crate::plan;
@@ -64,10 +65,82 @@ pub fn in_a_folder_named_by_content(
         &facts.install_tables,
         &plan::hour_declared(facts, &proof.off),
     ));
+    settled(&set, folder, &sums)
+}
+
+/// The set of the image that starts by itself: its boot and ramdisk, the proven root and image set beside them and
+/// the declarations it was made from, in `OUT/self-start/SHA12`.
+pub fn the_image_that_starts_by_itself(
+    facts: &Facts,
+    proven: &ProvenRoot,
+    ramdisk: &Ramdisk,
+    boot: &(PathBuf, Sum),
+    declaration: &str,
+    plan_declaration: &str,
+    work: &Work,
+) -> Result<Kept, String> {
+    let set = work.dir("set")?;
+    let mut sums = String::new();
+    let (image, sum) = boot;
+    copy(image, &set.join("boot.img"))?;
+    copy(&ramdisk.path, &set.join("ramdisk"))?;
+    // the root is the proven one's bytes; a copy that shares them, so that nothing can write the proven file
+    for name in ["rootfs.img", "root.tar.gz"] {
+        run::ran(
+            Command::new("cp")
+                .arg("--reflink=auto")
+                .arg(proven.folder.join(name))
+                .arg(set.join(name)),
+        )?;
+    }
+    let proven_set = std::fs::read_to_string(proven.folder.join("image-set.json"))
+        .map_err(|e| format!("{}: {e}", proven.folder.display()))?;
+    write(
+        &set.join("image-set.json"),
+        &itself::image_set(&proven_set, &facts.image, image, sum)?,
+    )?;
+    write(&set.join("device.toml"), declaration)?;
+    write(&set.join("plan-device.toml"), plan_declaration)?;
+    // the note is among the sums: a changed word to the keeper is a new folder
+    write(
+        &set.join("NOTE"),
+        &note_of_the_image_that_starts_by_itself(facts),
+    )?;
+    for name in [
+        "boot.img",
+        "ramdisk",
+        "rootfs.img",
+        "root.tar.gz",
+        "image-set.json",
+        "device.toml",
+        "plan-device.toml",
+        "NOTE",
+    ] {
+        sums.push_str(&format!("{}  {name}\n", Sum::of_file(&set.join(name))?));
+    }
+    write(&set.join("SHA256SUMS"), &sums)?;
+    let folder = facts
+        .out
+        .join("self-start")
+        .join(Sum::of(sums.as_bytes()).short());
+    settled(&set, folder, &sums)
+}
+
+/// What the keeper of the first write has to know, beside the plan.
+fn note_of_the_image_that_starts_by_itself(facts: &Facts) -> String {
+    format!(
+        "walleye's image that starts from {partition} by itself, and its write (tools/walleye-debian-root --self-start). It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n\nThe plan (install-steps.toml) writes system_{{other}} and boot_{{other}} and nothing else. NEVER run it bare: {{other}} is the slot the phone is not on, so with slot a current it overwrites Android on slot b, and image-install cannot refuse that. Run it only through the promote procedure, which holds the kept slot b, or on a go that names as its condition that the current slot reads b (`adb shell getprop ro.boot.slot_suffix` says _b). It activates and starts nothing. The procedure then sends `fastboot set_active a`, which clears slot b's ACTIVE flag and leaves b's contents and marks as they are.\n\nA first start that enters no root waits in the bootloader; one restart from there should land on b (inferred from run 39's spent try, not seen).\n\nThe root is proven/8's bytes and renews no lease of its own (up is not released): a start from this image ends at its petter's window in the bootloader, however good the root is. Once a root holds up, a keeper plan that leaves it running must stop up's unit or restart the phone, or the root stays up.\n",
+        partition = facts.itself.partition,
+    )
+}
+
+/// `set` moved to `folder`, or, where that folder is there, its files read and held to the same sums: a folder is
+/// never written over.
+fn settled(set: &Path, folder: PathBuf, sums: &str) -> Result<Kept, String> {
     if !folder.exists() {
         let parent = folder.parent().ok_or("no parent")?;
         std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
-        std::fs::rename(&set, &folder).map_err(|e| format!("{}: {e}", folder.display()))?;
+        std::fs::rename(set, &folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     } else {
         // the files there are read, not the list's words alone
         let there =

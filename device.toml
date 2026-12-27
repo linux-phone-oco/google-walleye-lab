@@ -502,7 +502,7 @@ fastboot = "fastboot"
 # The kernel this lab builds from an int/ tag (lab-tools README "lpoco bringup image ensure"; item walleye-declares-its-kernel-build): the
 # ufs-off list as the shipped images carry it, built in Nix's sandbox with the user lpoco, the host lab, the counter 1 and the clock of the
 # tag, so two builds give the same bytes. The board dts files are not inputs of this kernel (Image.gz holds no dtb): an image takes its dtb
-# as a recipe part, by sha256. NOT the shipped kernels: those say "-dirty (mll@grig) ... Thu Nov 19" in their version line (research
+# as a recipe part, by sha256. NOT the shipped kernels: those say "-dirty (mll@labhost) ... Thu Nov 19" in their version line (research
 # walleye-kernel-build-declared-reproduces-itself), so no declared hash of a shipped image can be met by a rebuild.
 [kernel_builds.walleye-ufs-off]
 tag = "int/walleye/ufs-off-e123d3bff/v7.3/1"
@@ -1136,6 +1136,22 @@ watchdog_driver = "qcom_wdt"
 # the release of lpoco layer that packs the device layer's .debs, fetched and checked as the petter is
 layer_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-layer-v0.65.6/lpoco-layer-x86_64-unknown-linux-gnu"
 layer_sha256 = "910b0f9ffe6e14b704f54fb536f5a0f366c2e1c5c31dc960070aff6f95ecb9cf"
+# The default in slot a (`walleye-debian-root --self-start`, item walleye-default-enters-system-a): the same kernel, dtb and root as proven/8 (`[images.proven-8]`), an init that enters system_a by itself
+# (lpoco-bringup [boot.root], written only into that init's declaration) and the plan that writes boot_{other} and system_{other} alone. No host pushes it a root, so where none is entered
+# the word bootloader is given ([boot] fall_back, the one value [boot.root] takes): a failing first start waits in fastboot, and one restart from there should land on b (inferred from run 39, not seen).
+self_start_partition = "system_a"   # the slot Android is not on: slot b keeps Android
+self_start_label = "debian"         # rootfs.img's ext4 label, checked against the file
+self_start_listen_wait = 45         # seconds the finder takes the lab's word before it enters the root (surya's value, [procedures.surya-default-boot])
+self_start_port = 9003              # the finder's port; not the receiver's 9001
+self_start_window = 300             # s: past listen_wait and the init's own waits; a root that renews no lease by then ends at the bootloader
+self_start_lease_ahead = 660        # s: more than the 600 s ahead the root's renewer writes (health/up), else the petter refuses its lease
+self_start_petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.4.1/lpoco-lease-petter-aarch64-unknown-linux-gnu"
+self_start_petter_sha256 = "53957274c4cfbe8af468a0c8e33afb1199338beb5b5b0546f4af22345407927b"
+self_start_finder_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-root-finder-v0.1.1/lpoco-root-finder-aarch64-unknown-linux-gnu"
+self_start_finder_sha256 = "34ec1ef5f3bd009706276e198850ccb8b63b13d84ea2b00c75d21f2b93ec2da3"
+self_start_restart2_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-ffs-acm-v0.66.2/restart2-aarch64-unknown-linux-gnu"   # the same program lab-tools' slot-mark packages put in the root
+self_start_restart2_sha256 = "754a131bdb4c25c85c78f9e784b7a6f847e76a3d7bc3017c3a3bac575eedd643"
+self_start_up = ""                  # health/up, the root writing the lease while it is well: lab-tools releases it; empty until then
 
 # url_NAME: where the file of [package_files.debian.NAME] comes from, the kernel's aside (packed here); a procedure's values are flat
 url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.1/lpoco-health_0.66.1_arm64.deb"
@@ -1144,6 +1160,26 @@ url_neard = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/ma
 url_libnl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-3-200_3.12.0-2+b1_arm64.deb"
 url_libnl-genl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-genl-3-200_3.12.0-2+b1_arm64.deb"
 url_tqftpserv = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/t/tqftpserv/tqftpserv_1.3-1_arm64.deb"
+
+# The one write of walleye's default into slot a (item walleye-default-enters-system-a; lpoco-promote's keys, its README). NOT RUNNABLE YET: the start from storage has no root that renews its lease (up, lab-tools'
+# health/up) and no mark (lab-tools' slot-mark packages), no records of the runs, and no procedures/promote.rs; mark and mark_kept stand empty for them, and lpoco-promote would refuse the table as it is.
+# The plan is the write alone, made by `tools/walleye-debian-root --self-start` (its folder is named by its content: a rebuild moves this line): boot_{other} and system_{other}, no activate, no start; it is run while
+# Android is on b, so {other} is a - never bare: with slot a current it overwrites b, which image-install cannot refuse (only lpoco-promote's kept_slot holds it). NEVER slot b, the boot chain, the table's layout, calibration, radio or modemst1/modemst2/fsg/fsc. set_active a clears b's ACTIVE flag only: b's contents and marks stay.
+[procedures.promote]
+lane = "walleye"
+candidate = "proven-8"             # the accepted composition is [images.proven-8]; the written boot image is it with system_a entered by itself (no `word` judged yet)
+plan = "~/Projects/walleye-build/debian-root/self-start/f6860ef2c2fa/install-steps.toml"
+writes = "boot_{other} system_{other}"
+product = "walleye"                # `fastboot getvar product` on this phone (research/walleye-bootimage/2026-12-24-debian-hour-run-60/slots.txt)
+kept_slot = "b"                    # Android's, the slot never written
+root = "root"                      # [connections.root]
+to_bootloader = "systemctl reboot --reboot-argument=bootloader"   # PROPOSED: proven/8's root holds systemctl; not seen to reach this bootloader (kernel has POWER_RESET_QCOM_PON=y)
+mark = ""                          # NOT KNOWN YET: the written root's line that marks its slot (lab-tools' slot-mark packages)
+mark_kept = ""                     # NOT KNOWN YET: the host's command that marks b from Android
+root_wait = 240                    # s, [boot] back_wait
+verdict_wait = 300                 # s, [install.root] check_wait
+fastboot_wait = 60                 # s, [install.from_android] wait
+hands = "Hold volume down and power together until the phone lists in fastboot."
 
 # The transport run (procedures/transport-on-the-pixel-2.rs; item walleye-transport-procedure, for the run walleye-transport-real-phone-run; decision 2026-11-26-walleye-android-connection-user-root):
 # on Android, the library's read_slot (it runs adb root itself, lab-tools 0.53.5) over [connections.android], adb's own serial against [fastboot] serial, `adb reboot bootloader` honoured, fastboot's current-slot equal to adb's slot, `fastboot reboot` back to Android on that slot.

@@ -7,7 +7,7 @@ use crate::ramdisk::Ramdisk;
 use crate::run;
 use crate::sum::Sum;
 use crate::work::Work;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// The files of a pack that are kept.
@@ -27,12 +27,8 @@ fn folder_said(log: &str) -> Option<PathBuf> {
         .filter(|folder| folder.is_absolute())
 }
 
-pub fn packed_twice(
-    facts: &Facts,
-    ramdisk: &Ramdisk,
-    tools: &Tools,
-    work: &Work,
-) -> Result<Packed, String> {
+/// The folder osfact builds a boot image from: the kernel, the ramdisk and the dtb.
+fn built_of(facts: &Facts, ramdisk: &Ramdisk, work: &Work) -> Result<PathBuf, String> {
     let built = work.dir("built")?;
     let dtb = built.join(&facts.dtb);
     if let Some(folder) = dtb.parent() {
@@ -45,6 +41,53 @@ pub fn packed_twice(
     ] {
         std::fs::copy(&from, &to).map_err(|e| format!("{}: {e}", from.display()))?;
     }
+    Ok(built)
+}
+
+/// The boot image of `declaration`, made twice equal by `osfact boot now`.
+pub fn boot_twice(
+    facts: &Facts,
+    osfact: &Path,
+    declaration: &str,
+    ramdisk: &Ramdisk,
+    work: &Work,
+) -> Result<(PathBuf, Sum), String> {
+    let built = built_of(facts, ramdisk, work)?;
+    let device = work.path("boot-device.toml");
+    std::fs::write(&device, declaration).map_err(|e| format!("{}: {e}", device.display()))?;
+    let mut made = Vec::new();
+    for name in ["boot", "boot.2"] {
+        let out = work.path(name);
+        run::logged(
+            Command::new(osfact)
+                .args(["boot", "now", "--device"])
+                .arg(&device)
+                .arg("--built")
+                .arg(&built)
+                .args(["--image", &facts.image])
+                .arg("--out")
+                .arg(&out),
+            &work.path(&format!("{name}.log")),
+        )?;
+        let image = out.join("boot.img");
+        made.push((image.clone(), Sum::of_file(&image)?));
+    }
+    match &made[..] {
+        [(first, sum), (_, again)] if sum == again => {
+            println!("boot.img: {sum}, made twice equal");
+            Ok((first.clone(), sum.clone()))
+        }
+        _ => Err("boot.img differs between two boots".into()),
+    }
+}
+
+pub fn packed_twice(
+    facts: &Facts,
+    ramdisk: &Ramdisk,
+    tools: &Tools,
+    work: &Work,
+) -> Result<Packed, String> {
+    let built = built_of(facts, ramdisk, work)?;
     let packs = work.path("pack");
     let log = work.path("pack.log");
     run::logged(

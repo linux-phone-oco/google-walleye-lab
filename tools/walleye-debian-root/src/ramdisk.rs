@@ -2,8 +2,7 @@
 //! `[[boot.start]]` programs, the released petter, and what the display needs from proven-5's ramdisk (busybox,
 //! display-load, its list, its delay and the modules of the same kernel). Built twice, the same bytes.
 
-use crate::facts::{Facts, DISPLAY_LOAD};
-use crate::inputs::Tools;
+use crate::facts::{Facts, DISPLAY_LOAD, PETTER};
 use crate::run;
 use crate::sum::Sum;
 use crate::work::Work;
@@ -26,19 +25,38 @@ const TAKEN: [&str; 4] = [
 ];
 const MODULES: &str = "lib/modules/";
 
-pub fn built_twice(facts: &Facts, tools: &Tools, work: &Work) -> Result<Ramdisk, String> {
+/// What the init of one image is made from: the declaration it is generated of and the released programs it starts
+/// or calls, each by its path in the ramdisk.
+pub struct Init {
+    pub declaration: String,
+    pub programs: Vec<(PathBuf, &'static str)>,
+}
+
+impl Init {
+    /// The init that hands over to the root the host pushes (the proven image's).
+    pub fn handing_over(facts: &Facts, petter: &Path) -> Result<Init, String> {
+        let text = std::fs::read_to_string(&facts.device)
+            .map_err(|e| format!("{}: {e}", facts.device.display()))?;
+        Ok(Init {
+            declaration: init_declaration(&text, &facts.petter_line())?,
+            programs: vec![(petter.to_path_buf(), "bin/lpoco-lease-petter")],
+        })
+    }
+}
+
+pub fn built_twice(
+    facts: &Facts,
+    bringup: &Path,
+    init: &Init,
+    work: &Work,
+) -> Result<Ramdisk, String> {
     let root = work.dir("ramdisk-files")?;
     let mut files = taken_from(&facts.parts_dir.join("ramdisk"), &root)?;
 
-    let declaration = work.path("handover-device.toml");
-    let text = std::fs::read_to_string(&facts.device)
-        .map_err(|e| format!("{}: {e}", facts.device.display()))?;
-    write(
-        &declaration,
-        &init_declaration(&text, &facts.petter_line())?,
-    )?;
+    let declaration = work.path("init-device.toml");
+    write(&declaration, &init.declaration)?;
     run::ran(
-        Command::new(&tools.bringup)
+        Command::new(bringup)
             .args(["initramfs", "init", "--device"])
             .arg(&declaration)
             .args(["--net", &facts.net.to_string(), "--out"])
@@ -46,19 +64,20 @@ pub fn built_twice(facts: &Facts, tools: &Tools, work: &Work) -> Result<Ramdisk,
     )?;
     let generated = work.dir("generated")?;
     run::ran(
-        Command::new(&tools.bringup)
+        Command::new(bringup)
             .args(["initramfs", "files", "--out"])
             .arg(&generated),
     )?;
-    let petter = "bin/lpoco-lease-petter";
     copy(
         &generated.join("udhcpd.conf"),
         &root.join("etc/udhcpd.conf"),
     )?;
-    copy(&tools.petter, &root.join(petter))?;
     files.insert("init".into(), 0o755);
     files.insert("etc/udhcpd.conf".into(), 0o644);
-    files.insert(petter.into(), 0o755);
+    for (program, at) in &init.programs {
+        copy(program, &root.join(at))?;
+        files.insert((*at).into(), 0o755);
+    }
 
     let spec = work.path("ramdisk.spec");
     write(&spec, &spec_of(&files))?;
@@ -66,7 +85,7 @@ pub fn built_twice(facts: &Facts, tools: &Tools, work: &Work) -> Result<Ramdisk,
     for name in ["ramdisk", "ramdisk.2"] {
         let out = work.path(name);
         run::ran(
-            Command::new(&tools.bringup)
+            Command::new(bringup)
                 .args(["initramfs", "build", "--spec"])
                 .arg(&spec)
                 .arg("--root")
@@ -98,8 +117,28 @@ pub fn init_declaration(manifest: &str, petter: &[String]) -> Result<String, Str
         .get_mut("boot")
         .and_then(toml::Value::as_table_mut)
         .ok_or("device.toml has no [boot]")?;
+    boot.insert("hand_over".into(), true.into());
+    with_programs(&mut table, petter, DISPLAY_LOAD, PETTER)?;
+    toml::to_string(&table).map_err(|e| format!("device.toml: {e}"))
+}
+
+/// The `[[boot.start]]` programs of an init of ours: the petter first (it guards the boot before the display's
+/// modules load), then the display's load. `petter_path` is where `petter`'s line must start.
+pub fn with_programs(
+    table: &mut toml::Table,
+    petter: &[String],
+    display_load: &str,
+    petter_path: &str,
+) -> Result<(), String> {
+    let boot = table
+        .get_mut("boot")
+        .and_then(toml::Value::as_table_mut)
+        .ok_or("device.toml has no [boot]")?;
     if boot.contains_key("start") {
         return Err("device.toml has a [[boot.start]] of its own: this tool writes them".into());
+    }
+    if petter.first().is_none_or(|first| first != petter_path) {
+        return Err(format!("the petter's line starts with {petter_path}"));
     }
     let start = |run: &[String], on_exit: &str| {
         let mut entry = toml::Table::new();
@@ -109,11 +148,10 @@ pub fn init_declaration(manifest: &str, petter: &[String]) -> Result<String, Str
     };
     let programs = vec![
         start(petter, "restart"),
-        start(&[DISPLAY_LOAD.to_string()], "nothing"),
+        start(&[display_load.to_string()], "nothing"),
     ];
-    boot.insert("hand_over".into(), true.into());
     boot.insert("start".into(), programs.into());
-    toml::to_string(&table).map_err(|e| format!("device.toml: {e}"))
+    Ok(())
 }
 
 /// The gen_init_cpio spec of `files` (path in the archive and in the folder, mode): each folder before what is in it
