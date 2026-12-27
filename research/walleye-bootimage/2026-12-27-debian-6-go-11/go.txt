@@ -1,0 +1,87 @@
+GO 11, given by lc-w-o--lane-coordinator--walleye--owner on 2026-12-27, from b-w-up's draft read whole; is debian-6 proven/9?
+Added by lc-w-o: the dead-link case (NEEDS HANDS below) is accepted for this run; if the phone stays up unreachable, the keeper stops, records it, and tells lc-w-o, who asks the Top for hands. Never a second start while it is unreachable.
+
+
+IMAGE (debian-6 = proven/8 and ONE change, up: parts/up.toml with health/up, lpoco-health 0.66.4; the same kernel,
+and a RAM init whose petter line takes the root's lease)
+PACK: /home/mll/Projects/walleye-build/debian-root/root/11679622fff7
+  boot.img 38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6
+  rootfs.img 2d067f2fbce0d03fec48e4971912c5c6616289be8136d6d01e23178ba0fb0b6a
+  root.tar.gz 3d3d7a8bac2393f6265b1646ed56232829c9f872ee26bc7c5c7053545036a390
+  install.toml f7d8219eaa91a80e1fa64b1a73f04beb0e2db20ee09abb91076d6d0c9db713c0
+  install-hour.toml c3eae604ae657db0fbaadf2faea6a5b9622e3baefc0f0313b4de93c82ea2007b
+  install-left-up.toml 870f7ee2143e12e317952eb0cfe23ca208938649ee0d899529d15479660578f1
+  SHA256SUMS in the folder holds the files of the pack, not the plans: check both before the first start.
+qbootctl for start 2: trixie qbootctl_0.2.2-1_arm64.deb, sha256
+  76b9be97107f14a79641bc274a00010aade3362b5099df5ae8b85603cbb6eb22, from
+  https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/q/qbootctl/ (the image's own snapshot);
+  its usr/bin/qbootctl sha256 dcb00e4c4f038071a5d9979263128325e16b848903371f6c00d49cf3e25c34d9. Needs libc.so.6
+  (>= 2.34) and ld-linux-aarch64 only (readelf); the root has glibc 2.41. NOT part of the image.
+
+WHAT IS DONE: three starts from RAM, each a cold restart; no phone partition written; each ends in Android on the
+slot the phone had. Plan files are the pack's own, run by `image-install run now --plan FILE` with the pinned
+image-install.
+
+CONDITIONS, each measured before start 1: battery above [health] battery_floor_mv; Android reports no SIM; the
+walleye lease held by the keeper; fastboot getvar current-slot, slot-successful:a, slot-successful:b,
+slot-unbootable:a, slot-unbootable:b, slot-retry-count:a, slot-retry-count:b read in the bootloader and kept
+literally (read only). While Android is up with adb, keep the literal answer of
+`blockdev --getsize64 /dev/block/by-name/boot_a` and `.../system_a` (read only, owed to lab-tools).
+
+NEVER in this go: qbootctl with -m, -s, -u or any argument at all (bare `qbootctl` only: -m would mark Android's
+slot, likely b, as successful); no fastboot set_active, flash, erase; no mmcli --enable, no SIM, no radio.
+
+START 1: install.toml (a start and the way back).
+  PASS: rc 0, `healthy` with 0 fail; the suite has root-says-up passing (new: the root's own up); one up, 0 crash
+  lines; modem running more than 40 s after its up (proven/8's bar).
+  Proves: the root with up boots and its suite is no worse on its own.
+
+START 2: install-left-up.toml (the start left running: after = "stay"). The host writes no lease in any plan now.
+  a) HELD: at uptime 900 s or more (read /proc/uptime) ssh still answers. Keep: `cat /run/walleye/lease` (a number
+     above the uptime), `journalctl -b -u lpoco-up.service | tail`, `dmesg | grep lpoco-lease-petter` (its GUARDED
+     line and no hard limit).
+     Proves: the root holds itself past the petter's 300 s window; the old image ended there.
+  b) QBOOTCTL, READ ONLY: push usr/bin/qbootctl to /run/qbootctl (check its sha256 there), chmod 700, run
+     `/run/qbootctl` with NO argument once; keep stdout, stderr and exit status, and
+     `grep -o 'androidboot.slot_suffix=[^ ]*' /proc/cmdline`.
+     Outcome, one of:
+       WON'T START: the shell or loader cannot execute it (keep the message). Proves trixie's binary is not usable
+                    as it is on this root.
+       DIFFERS:     it runs, and `Current slot` differs from the cmdline's slot_suffix, or a slot's Active differs
+                    from getvar current-slot, or Successful from slot-successful, or Bootable is not the inverse of
+                    slot-unbootable; or it prints a read error. Keep both sides.
+       EQUAL:       all of those agree for both slots. Proves qbootctl READS this phone's slots right; says nothing
+                    of its writes.
+     Retry count: qbootctl 0.2.2 prints none, so slot-retry-count is kept from getvar and compared with nothing.
+  c) FALLS BACK: `systemctl stop ssh.service` (the keeper's open session stays; new connections are refused: do
+     not restart it). Note the time. PASS: the phone is in fastboot within 660 s (the lease's last write is at most
+     600 s ahead). Proves: a root that is not well loses its lease and ends in the bootloader.
+     FAIL: still up after 700 s (then: `systemctl reboot` or the way back below).
+     Then in the bootloader read the same getvar lines again: they must equal those before start 1 (the read and
+     the fall back marked nothing), then `fastboot reboot` to Android.
+  The way out, if the run breaks off while up runs: `systemctl stop lpoco-up.timer` over ssh (the lease lapses
+  within 600 s and the petter takes the phone to the bootloader), or restart the phone.
+  NEEDS HANDS: up asks only whether sshd is active, not whether the lab can reach it. If the cable or the phone's
+  gadget network dies while sshd runs, the lease keeps being written and no hard limit ends it: the phone stays up
+  until it is restarted by hand (power and volume down). proven/8 fell back by itself there, its lease being the
+  host's. This holds for every start below, and for the default once written.
+
+START 3: install-hour.toml (the hour; up alone holds it).
+  PASS: rc 0, healthy 0 fail at boot and at uptime 3720 s or more, one up, 0 crash lines, the modem running to its
+  end.
+  Proves: up holds an hour with no host lease (proven/8's hour was held by the host's lease).
+
+AGAINST proven/8 (the flow's rule): no check worse. Report lines of each start against proven/8's (run 77):
+  sed -n 's/^\[[^]]*\] < \({"run".*\)$/\1/p' install.log > after.jsonl   (the same from run 77's start-1 and
+  start-hour: /home/mll/lab-material/walleye/debian-5-go-10-row-run-77-2026-12-26/*/install.log.this-run.txt)
+  lpoco-lab judge compare before.jsonl after.jsonl
+  Every check it names is read: expected are only root-says-up (new) and the composed-base line, which now says
+  `up (with health/up)` unproven where proven/8's said modem-debian with what it needs. A new kernel
+  warning in dmesg counts as worse.
+
+DECLARED before the run: all three starts pass, start 2's a) and c) pass, and compare names nothing else: debian-6
+is proven/9. Any fail or death in a start: NOT PROVEN, nothing explained away. b) does not decide it (qbootctl is
+not in the image); it is kept for the next image.
+
+NOT SHOWN by this run: the start by itself from system_a (the self-start image is not rebuilt here, and nothing is
+written); the mark (boot/mark-and-restart is the next image); registering (no SIM).
