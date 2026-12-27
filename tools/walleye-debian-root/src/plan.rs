@@ -64,7 +64,30 @@ pub fn planned_and_dry_run(
         &tools.image_install,
         &hour_plan,
         "dry-run-hour.txt",
+    )?;
+    // the root writes its own lease: it can be left running, to see it stay up and then fall back
+    let left_up = kept.folder.join("install-left-up.toml");
+    written_whole(&left_up, |to| {
+        let start =
+            std::fs::read_to_string(&plan).map_err(|e| format!("{}: {e}", plan.display()))?;
+        write(to, &left_running(&start)?)
+    })?;
+    checked_and_dry_run(
+        &facts.device,
+        kept,
+        &tools.image_install,
+        &left_up,
+        "dry-run-left-up.txt",
     )
+}
+
+/// The start's plan with the phone left where the checks end, instead of restarted: the root holds itself up.
+fn left_running(start: &str) -> Result<String, String> {
+    const BACK: &str = "after = \"way-back\"";
+    match start.lines().filter(|line| *line == BACK).count() {
+        1 => Ok(start.replacen(BACK, "after = \"stay\"", 1)),
+        n => Err(format!("the plan has {n} lines `{BACK}`, not one")),
+    }
 }
 
 /// The write plan of the image that starts by itself, by the pinned image-install from the set's own declaration and
@@ -241,6 +264,22 @@ mod tests {
                 "{to}"
             );
         }
+    }
+
+    /// image-install 0.1.0's own plan of a start from memory (the kept set of debian-5, research 2026-12-26-debian-5).
+    const START: &str =
+        include_str!("../../../research/walleye-bootimage/2026-12-26-debian-5/install.toml");
+
+    #[test]
+    fn the_start_left_running_differs_from_the_start_in_its_end_alone() {
+        let left = left_running(START).unwrap();
+        assert_eq!(
+            left.replace("after = \"stay\"", "after = \"way-back\""),
+            START
+        );
+        let table: toml::Table = left.parse().unwrap();
+        assert_eq!(table["install"]["after"].as_str(), Some("stay"));
+        assert!(left_running(&left).unwrap_err().contains("0 lines"));
     }
 
     #[test]

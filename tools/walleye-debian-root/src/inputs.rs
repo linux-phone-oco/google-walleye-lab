@@ -13,6 +13,8 @@ use std::process::Command;
 /// The programs and trees the other steps run.
 pub struct Tools {
     pub petter: PathBuf,
+    /// the word's program: the petter falls back by it
+    pub restart2: PathBuf,
     /// the released `lpoco layer`
     pub layer: PathBuf,
     pub bringup: PathBuf,
@@ -49,9 +51,9 @@ pub fn fetched_for_itself(facts: &Facts) -> Result<ItsTools, String> {
         bringup: installed(&facts.lab, "bin/install-bringup.sh")?,
         osfact: installed(&facts.lab, "bin/install-osfact.sh")?,
         image_install: installed(&facts.lab, "bin/install-image-install.sh")?,
-        petter: released(facts, "lpoco-lease-petter", &itself.petter_release)?,
+        petter: released(facts, "lpoco-lease-petter", &facts.petter_release)?,
         finder: released(facts, "lpoco-root-finder", &itself.finder_release)?,
-        restart2: released(facts, "restart2", &itself.restart2_release)?,
+        restart2: released(facts, "restart2", &facts.restart2_release)?,
     })
 }
 
@@ -74,6 +76,7 @@ pub fn fetched_and_checked(facts: &Facts, work: &Work) -> Result<Tools, String> 
     }
     built_here(facts, work)?;
     let petter = released(facts, "lpoco-lease-petter", &facts.petter_release)?;
+    let restart2 = released(facts, "restart2", &facts.restart2_release)?;
     let layer = released(facts, "lpoco-layer", &facts.layer_release)?;
     // the distribution file and the shared parts come from the pinned osfact's own tag
     let pin = run::answer(
@@ -92,6 +95,7 @@ pub fn fetched_and_checked(facts: &Facts, work: &Work) -> Result<Tools, String> 
     )?;
     Ok(Tools {
         petter,
+        restart2,
         layer,
         bringup: installed(&facts.lab, "bin/install-bringup.sh")?,
         osfact: installed(&facts.lab, "bin/install-osfact.sh")?,

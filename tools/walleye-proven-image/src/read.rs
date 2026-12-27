@@ -206,20 +206,29 @@ impl Lab {
     }
 
     /// The folder whose `parts/` hold the image's kernel and dtb: its own built folder, and for a Debian image the built folder of
-    /// the image whose kernel it keeps, or the one its row names for a kernel of its own (that its boot.img holds them is the
-    /// check of the parts).
+    /// the image whose kernel it keeps (or the one that image's row names for its kernel), or the one its own row names for a
+    /// kernel of its own (that its boot.img holds them is the check of the parts).
     fn kernel_dir(&self, image: &Image) -> Result<PathBuf, Found> {
         if let Some(folder) = &image.kernel_built {
-            let dir = self.build.parent().unwrap_or(&self.build).join(folder);
-            if !dir.join("parts/kernel").is_file() {
-                return Err(Found::Skip(format!("no built kernel in {}", dir.display())));
-            }
-            return Ok(dir);
+            return self.kernel_folder(folder);
         }
         match &image.keeps_kernel_of {
-            Some(kept) if image.is_debian() => self.built_beside(kept),
+            Some(kept) if image.is_debian() => match &kept.kernel_built {
+                Some(folder) => self.kernel_folder(folder),
+                None => self.built_beside(kept),
+            },
             _ => Ok(self.build.clone()),
         }
+    }
+
+    /// A folder a row names for a kernel, below the folder the built folders stand in; its `parts/kernel` not
+    /// there is not known yet.
+    fn kernel_folder(&self, folder: &str) -> Result<PathBuf, Found> {
+        let dir = self.build.parent().unwrap_or(&self.build).join(folder);
+        if !dir.join("parts/kernel").is_file() {
+            return Err(Found::Skip(format!("no built kernel in {}", dir.display())));
+        }
+        Ok(dir)
     }
 
     /// The image's ramdisk as built: parts/ramdisk, and a Debian pack's own.
@@ -639,7 +648,9 @@ pub fn image_holds_the_parts(lab: &Lab) -> Found {
         };
         let kernel_of = match (&image.kernel_built, &image.keeps_kernel_of) {
             (Some(folder), _) => Some(folder.clone()),
-            (None, Some(kept)) if image.is_debian() => Some(kept.name.clone()),
+            (None, Some(kept)) if image.is_debian() => {
+                Some(kept.kernel_built.clone().unwrap_or(kept.name.clone()))
+            }
             _ => None,
         };
         let holds = match kernel_of {
@@ -765,11 +776,23 @@ pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
     )
 }
 
-/// A named plan read and held to the reviewed one, with the hard limit its image's row says.
+/// A named plan read and held to the reviewed one, with the hard limit its image's row says, or, where the row says
+/// the root writes its own lease (`steps_lease = "root"`), without the host's lease.
 fn reviewed_plan(lab: &Lab, image: &str, plan: &Path) -> Result<(Table, String), String> {
     let t = table(plan)?;
-    let hard_limit = told_number(&lab.told, image, "steps_hard_limit")?;
-    let reviewed = steps::plan_is_the_reviewed_one(&t, hard_limit)?;
+    let composition = told_of(&lab.told, image, "composition_as_packed")
+        .map(|file| {
+            let file = lab.dir.join(file);
+            fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))
+        })
+        .transpose()?;
+    let reviewed = steps::plan_is_the_reviewed_one_for(
+        &t,
+        told_of(&lab.told, image, "steps_lease").as_deref(),
+        told_number(&lab.told, image, "steps_hard_limit")?,
+        composition.as_deref(),
+    )
+    .map_err(|why| format!("{TOLD} [{image}]: {why}"))?;
     Ok((t, reviewed))
 }
 
@@ -781,6 +804,11 @@ fn kept_dry_run(lab: &Lab, image: &str, named: &Path, plan: &Table) -> Result<St
     let (named, plan) = match &of {
         None => (named.to_path_buf(), plan.clone()),
         Some(of) => {
+            if told_of(&lab.told, of, "steps_lease") != told_of(&lab.told, image, "steps_lease") {
+                return Err(format!(
+                    "{TOLD} [{image}] steps_dry_run_of = \"{of}\": the two keep their lease differently (steps_lease), so one dry run does not stand for the other"
+                ));
+            }
             let others = told_of(&lab.told, of, "steps_plan").ok_or(format!(
                 "{TOLD} names no steps_plan for {of}, whose dry run is to stand for {image}'s"
             ))?;

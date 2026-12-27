@@ -55,10 +55,7 @@ pub fn in_a_folder_named_by_content(
     )?;
     write(&set.join("SHA256SUMS"), &sums)?;
     write(&set.join("proof.txt"), &proof.text)?;
-    write(
-        &set.join("NOTE"),
-        "walleye's Debian root and its RAM-boot image (tools/walleye-debian-root). For the phone by the lane coordinator's go only, started from RAM by image-install; never booted unless a record says so. It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n",
-    )?;
+    write(&set.join("NOTE"), &note_of_the_root(facts))?;
 
     let folder = facts.out.join("root").join(name_of(
         &sums,
@@ -126,10 +123,18 @@ pub fn the_image_that_starts_by_itself(
     settled(&set, folder, &sums)
 }
 
+/// What the keeper of a start from memory has to know, beside the plans.
+fn note_of_the_root(facts: &Facts) -> String {
+    format!(
+        "walleye's Debian root and its RAM-boot image (tools/walleye-debian-root). For the phone by the lane coordinator's go only, started from RAM by image-install; never booted unless a record says so. It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n\nThe root writes its own lease, {reach} s ahead, while ssh.service is active (parts/up.toml); the host writes none. A start that is not ended stays up: end it by restarting the phone, or by `systemctl stop lpoco-up.timer` in the root, after which it falls back to the bootloader within {reach} s. install.toml and install-hour.toml restart the phone at their end; install-left-up.toml leaves it up.\n",
+        reach = facts.lease_reach,
+    )
+}
+
 /// What the keeper of the first write has to know, beside the plan.
 fn note_of_the_image_that_starts_by_itself(facts: &Facts) -> String {
     format!(
-        "walleye's image that starts from {partition} by itself, and its write (tools/walleye-debian-root --self-start). It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n\nThe plan (install-steps.toml) writes system_{{other}} and boot_{{other}} and nothing else. NEVER run it bare: {{other}} is the slot the phone is not on, so with slot a current it overwrites Android on slot b, and image-install cannot refuse that. Run it only through the promote procedure, which holds the kept slot b, or on a go that names as its condition that the current slot reads b (`adb shell getprop ro.boot.slot_suffix` says _b). It activates and starts nothing. The procedure then sends `fastboot set_active a`, which clears slot b's ACTIVE flag and leaves b's contents and marks as they are.\n\nA first start that enters no root waits in the bootloader; one restart from there should land on b (inferred from run 39's spent try, not seen).\n\nThe root is proven/8's bytes and renews no lease of its own (up is not released): a start from this image ends at its petter's window in the bootloader, however good the root is. Once a root holds up, a keeper plan that leaves it running must stop up's unit or restart the phone, or the root stays up.\n",
+        "walleye's image that starts from {partition} by itself, and its write (tools/walleye-debian-root --self-start). It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n\nThe plan (install-steps.toml) writes system_{{other}} and boot_{{other}} and nothing else. NEVER run it bare: {{other}} is the slot the phone is not on, so with slot a current it overwrites Android on slot b, and image-install cannot refuse that. Run it only through the promote procedure, which holds the kept slot b, or on a go that names as its condition that the current slot reads b (`adb shell getprop ro.boot.slot_suffix` says _b). It activates and starts nothing. The procedure then sends `fastboot set_active a`, which clears slot b's ACTIVE flag and leaves b's contents and marks as they are.\n\nA first start that enters no root waits in the bootloader; one restart from there should land on b (inferred from run 39's spent try, not seen).\n\nThe root writes its own lease while ssh.service is active (parts/up.toml), so a start from this image stays up while it is well. A keeper plan that leaves it running must stop lpoco-up.timer or restart the phone, or the root stays up.\n",
         partition = facts.itself.partition,
     )
 }

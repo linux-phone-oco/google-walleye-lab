@@ -5,7 +5,7 @@
 
 use crate::facts::{Facts, DISPLAY_LOAD, PETTER};
 use crate::inputs::ItsTools;
-use crate::ramdisk::{with_programs, Init};
+use crate::ramdisk::{falls_back_to_the_bootloader, with_programs, Init};
 use crate::sum::Sum;
 use serde_json::{json, Value};
 use std::io::{Read, Seek, SeekFrom};
@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 
 /// The finder and the word's program, where `lpoco-bringup`'s init calls them (bringup root.rs, start.rs).
 const FINDER: &str = "bin/lpoco-root-finder";
-const RESTART2: &str = "bin/restart2";
+pub const RESTART2: &str = "bin/restart2";
 
 /// The declaration and the programs the init that starts by itself is made of.
 pub fn init(facts: &Facts, tools: &ItsTools) -> Result<Init, String> {
@@ -34,11 +34,11 @@ pub fn init(facts: &Facts, tools: &ItsTools) -> Result<Init, String> {
 pub fn declaration(manifest: &str, facts: &Facts) -> Result<String, String> {
     let itself = &facts.itself;
     let mut table: toml::Table = manifest.parse().map_err(|e| format!("device.toml: {e}"))?;
+    falls_back_to_the_bootloader(&mut table)?;
     let boot = table
         .get_mut("boot")
         .and_then(toml::Value::as_table_mut)
         .ok_or("device.toml has no [boot]")?;
-    boot.insert("fall_back".into(), "bootloader".into());
     let mut root = toml::Table::new();
     for (key, value) in [
         ("partlabel", &itself.partition),
@@ -57,12 +57,7 @@ pub fn declaration(manifest: &str, facts: &Facts) -> Result<String, String> {
         .and_then(toml::Value::as_table_mut)
         .ok_or("device.toml has no [boot.gadget]")?
         .insert("shell".into(), false.into());
-    with_programs(
-        &mut table,
-        &facts.petter_line_of_itself(),
-        DISPLAY_LOAD,
-        PETTER,
-    )?;
+    with_programs(&mut table, &facts.petter_line(), DISPLAY_LOAD, PETTER)?;
     toml::to_string(&table).map_err(|e| format!("device.toml: {e}"))
 }
 
@@ -109,13 +104,12 @@ pub struct ProvenRoot {
 
 /// The root beside `[images.IMAGE]`'s boot file, held to its declared sum and to the label the finder asks.
 pub fn proven_root(facts: &Facts) -> Result<ProvenRoot, String> {
-    let folder = facts
-        .itself
-        .proven_boot
+    let (boot, sum) = facts.itself.proven.as_ref().map_err(Clone::clone)?;
+    let folder = boot
         .parent()
-        .ok_or_else(|| format!("{} has no folder", facts.itself.proven_boot.display()))?;
+        .ok_or_else(|| format!("{} has no folder", boot.display()))?;
     let rootfs = folder.join("rootfs.img");
-    facts.itself.proven_root_sha256.holds(&rootfs)?;
+    sum.holds(&rootfs)?;
     let label = ext4_label(&rootfs)?;
     if label != facts.itself.label {
         return Err(format!(

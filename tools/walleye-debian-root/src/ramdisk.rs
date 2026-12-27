@@ -3,6 +3,7 @@
 //! display-load, its list, its delay and the modules of the same kernel). Built twice, the same bytes.
 
 use crate::facts::{Facts, DISPLAY_LOAD, PETTER};
+use crate::itself;
 use crate::run;
 use crate::sum::Sum;
 use crate::work::Work;
@@ -33,13 +34,17 @@ pub struct Init {
 }
 
 impl Init {
-    /// The init that hands over to the root the host pushes (the proven image's).
-    pub fn handing_over(facts: &Facts, petter: &Path) -> Result<Init, String> {
+    /// The init that hands over to the root the host pushes (`image`'s). The root writes its own lease, and
+    /// the petter falls back by the word `bootloader`, as in the image that starts by itself.
+    pub fn handing_over(facts: &Facts, petter: &Path, restart2: &Path) -> Result<Init, String> {
         let text = std::fs::read_to_string(&facts.device)
             .map_err(|e| format!("{}: {e}", facts.device.display()))?;
         Ok(Init {
             declaration: init_declaration(&text, &facts.petter_line())?,
-            programs: vec![(petter.to_path_buf(), "bin/lpoco-lease-petter")],
+            programs: vec![
+                (petter.to_path_buf(), "bin/lpoco-lease-petter"),
+                (restart2.to_path_buf(), itself::RESTART2),
+            ],
         })
     }
 }
@@ -118,8 +123,20 @@ pub fn init_declaration(manifest: &str, petter: &[String]) -> Result<String, Str
         .and_then(toml::Value::as_table_mut)
         .ok_or("device.toml has no [boot]")?;
     boot.insert("hand_over".into(), true.into());
+    falls_back_to_the_bootloader(&mut table)?;
     with_programs(&mut table, petter, DISPLAY_LOAD, PETTER)?;
     toml::to_string(&table).map_err(|e| format!("device.toml: {e}"))
+}
+
+/// `[boot] fall_back = "bootloader"`: every end of the petter's goes to the bootloader by restart2's word, which
+/// lpoco-bringup's init gives it (`--fall-back`, bringup/src/petter.rs).
+pub fn falls_back_to_the_bootloader(table: &mut toml::Table) -> Result<(), String> {
+    table
+        .get_mut("boot")
+        .and_then(toml::Value::as_table_mut)
+        .ok_or("device.toml has no [boot]")?
+        .insert("fall_back".into(), "bootloader".into());
+    Ok(())
 }
 
 /// The `[[boot.start]]` programs of an init of ours: the petter first (it guards the boot before the display's
@@ -261,6 +278,7 @@ mod tests {
             .unwrap()
             .parse()
             .unwrap();
+        assert_eq!(out["boot"]["fall_back"].as_str(), Some("bootloader"));
         assert_eq!(out["boot"]["hand_over"].as_bool(), Some(true));
         assert_eq!(out["boot"]["cmdline"].as_str(), Some("a"));
         assert_eq!(out["install"]["after"].as_str(), Some("stay"));

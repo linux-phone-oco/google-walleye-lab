@@ -641,7 +641,7 @@ fn the_modem_part_carries_the_labs_check_and_lets_rmtfs_write_nothing() {
 }
 
 /// The declared images after proven-5: below, a made-up next image of another kernel stands in their place.
-const AFTER_5: [&str; 3] = ["proven-6", "proven-7", "proven-8"];
+const AFTER_5: [&str; 4] = ["proven-6", "proven-7", "proven-8", "debian-6"];
 
 /// The lab's words about images without the rows of [`AFTER_5`].
 fn told_without_6() -> Table {
@@ -762,7 +762,8 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
         part_topics_fit(&i, &list).unwrap();
     }
     let modem = image(&manifest, &told(), "debian-3").unwrap();
-    assert!(modem.later_topics.is_empty());
+    // debian-6 (proven/9's candidate, number 9) names the qrtr fix too, which debian-3's tag does not hold
+    assert_eq!(modem.later_topics, ["backport/qrtr-announce-again/v7.3"]);
     let said = part_topics_fit(&modem, &list).unwrap();
     assert!(said.contains("topic/htc-radio-smem (trying)"), "{said}");
     // with no later row that names them, the same two are strays
@@ -770,6 +771,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     untold.remove("debian-3");
     untold.remove("debian-4");
     untold.remove("proven-8");
+    untold.remove("debian-6");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -793,6 +795,20 @@ fn proven_6_is_the_debian_image_that_keeps_proven_4s_kernel_and_brings_a_part_of
     assert_eq!(i.unproven_part.as_deref(), Some("debian"));
     let said = part_topics_fit(&i, &list).unwrap();
     assert!(said.contains("the root's alone"), "{said}");
+}
+
+/// debian-6 is number 9 by `counts_as` on proven-8's tag, so it keeps proven-8's kernel, which proven-8's own row
+/// names the built folder of.
+#[test]
+fn a_debian_try_keeps_the_kernel_folder_the_kept_images_row_names() {
+    let i = image(&table(&lab("device.toml")), &told(), "debian-6").unwrap();
+    let kept = i.keeps_kernel_of.unwrap();
+    assert_eq!(kept.name, "proven-8");
+    assert_eq!(
+        kept.kernel_built.as_deref(),
+        told()["proven-8"]["kernel_built"].as_str()
+    );
+    assert!(kept.kernel_built.is_some());
 }
 
 #[test]
@@ -993,20 +1009,20 @@ fn a_kernel_of_its_own_is_refused_outside_a_debian_image_and_beside_a_kept_one()
 
 #[test]
 fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
-    // proven-8, the image the Debian tool packs now: its root is held to the lab's parts of today
+    // debian-6, the image the Debian tool packs now: its root is held to the lab's parts of today
     let manifest = table(&lab("device.toml"));
-    let i = image(&manifest, &told(), "proven-8").unwrap();
-    let root = lab("research/walleye-bootimage/2026-12-26-debian-5/composition.txt");
+    let i = image(&manifest, &told(), "debian-6").unwrap();
+    let root = lab("research/walleye-bootimage/2026-12-27-debian-6/composition.txt");
     let said = composes(&manifest, &root, &i, None).unwrap();
     assert!(
-        said.contains("modem-debian (with qcom/modem-userland, modem) the one unproven"),
+        said.contains("up (with health/up) the one unproven"),
         "{said}"
     );
     for (case, root) in [
         ("a second change", format!("{root}part nfc unproven\n")),
         (
             "a part it brings gone",
-            root.replace("part modem unproven\n", ""),
+            root.replace("part health/up unproven\n", ""),
         ),
         (
             "a proven part without its run",
@@ -1017,11 +1033,11 @@ fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
     }
     // a row that does not say what the part brings holds the root to the part alone
     let mut untold = told();
-    untold["proven-8"]
+    untold["debian-6"]
         .as_table_mut()
         .unwrap()
         .remove("unproven_with");
-    let i = image(&manifest, &untold, "proven-8").unwrap();
+    let i = image(&manifest, &untold, "debian-6").unwrap();
     let e = composes(&manifest, &root, &i, None).unwrap_err();
-    assert!(e.contains("part modem unproven"), "{e}");
+    assert!(e.contains("part health/up unproven"), "{e}");
 }

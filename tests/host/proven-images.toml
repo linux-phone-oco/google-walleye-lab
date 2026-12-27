@@ -83,3 +83,16 @@ steps_plan = "research/walleye-bootimage/2026-12-26-debian-5-steps/install-steps
 steps_hard_limit = 4500   # as debian-4: device.toml [install.lease.proven-8]
 steps_dry_run_of = "debian-3"   # as debian-4's
 composition_as_packed = "research/walleye-bootimage/2026-12-26-debian-5/composition.txt"
+
+[debian-6]
+# proven/8 and ONE change, up (parts/up.toml): the root writes its own lease while sshd is active, and the RAM init's petter line takes it (research walleye-debian-6-packed). The candidate of proven/9; no run yet.
+counts_as = 9
+unproven_with = ["health/up"]   # the pack brings up `up (with health/up)` (research/walleye-bootimage/2026-12-27-debian-6/composition-needs.txt)
+debian_pack = "debian-root/root/11679622fff7"
+keeps_kernel_of = "proven-8"   # one change, up: the kernel, the dtb and the appended dtb are proven-8's
+topics = ["topic/walleye-modem", "topic/htc-radio-smem", "backport/qrtr-announce-again/v7.3"]   # as proven-8
+plan = "research/walleye-bootimage/2026-12-27-debian-6/install.toml"   # one start from memory, nothing written; the hour's plan and the one left running are beside it
+# The declared steps' plan writes the spare slot: read by the check, no part of this image's proof. It has no lease of the host's: the root writes it.
+steps_plan = "research/walleye-bootimage/2026-12-27-debian-6-steps/install-steps.toml"
+steps_lease = "root"
+composition_as_packed = "research/walleye-bootimage/2026-12-27-debian-6/composition.txt"

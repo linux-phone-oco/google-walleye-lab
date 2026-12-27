@@ -135,8 +135,8 @@ checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "lpoco-lease-petter"
-version = "0.2.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-lease-petter-v0.2.0#a1f4eaa512bd03a2314d5d48786d59d565884d79"
+version = "0.4.1"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-lease-petter-v0.4.1#5b7fa44e127a55dee32b41d89226c98b4840933a"
 dependencies = [
  "argenv-resolve",
  "libc",
