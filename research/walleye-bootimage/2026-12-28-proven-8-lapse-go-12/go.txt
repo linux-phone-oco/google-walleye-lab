@@ -1,0 +1,19 @@
+GO 12, given by lc-w-o--lane-coordinator--walleye--owner on 2026-12-28, the Top's order (right after run 78's hour, once lc-s-o agrees). A CONTROL, not a proving row: do proven/8's own bytes show run 78's new kernel lines when they leave the root through the petter's restart?
+
+WHY: run 78's start 2 (debian-6) showed 44 kinds of kernel lines not seen in run 77, all between 1520.8 and 1525.7 s, inside the petter's restart to the bootloader: ipa "GSI command N for channel N timed out" (22), "channel N global error" (17), 2 WARNINGs at net/core/dev.c:7794 __netif_napi_del_locked <- gsi_channel_teardown_one <- ipa_remove <- platform_shutdown <- device_shutdown <- kernel_restart. Run 77 (proven/8) never took that path; its way back is sysrq b. Nothing on the lab disk answers it.
+
+IMAGE: proven/8 = debian-5, pack /home/mll/Projects/walleye-build/debian-root/root/482274459041 (boot.img 2a9af4a1edd9c684280c4b8daec81f63bdab4b1acf718be1383d4ea1fadc1512, root.tar.gz 685a3d2e38fd3950c1d5c356095b08405c231d33e305dc8e3c75735a77757128). The pack is unchanged.
+PLAN: /home/mll/Projects/walleye-build/debian-root/controls/go-12-proven-8-lapse/install-lapse.toml, sha256 00cb6a2413ab4743c6f44db75cf3c8496ba18fcc0ab3970ddadec4f395847785: the pack's install.toml with one line changed, after = "way-back" -> after = "stay" (the pinned image-install 0.1.0's dry run, kept beside this go, says: "the device stays in the root until its lease lapses, then falls back by itself"). Check its sum and its diff against the pack's install.toml (that line only) before the start.
+
+CONDITIONS: as GO 11's (battery, no SIM, walleye's lease held, the seven getvar lines with -s before and after, Android _b). lc-s-o agreed in words before the start. Every fastboot call has -s with walleye's serial (surya on the same USB).
+
+THE START: one start from RAM by that plan. Follow dmesg (dmesg -w over ssh, as in run 78, with levels kept too) from ssh's first answer until the phone is in fastboot.
+  THE STRETCH: the tool writes the lease until its last step, then stops. So that the modem runs as long before the end as in run 78 (about 1430 s from its up), the keeper writes the same lease line the tool writes (`mkdir -p /run/walleye && echo $(( $(cut -d. -f1 /proc/uptime) + 90 )) > /run/walleye/lease`, over ssh, every 30 s) from the tool's end until uptime 1450 s, then stops writing. Record the uptime of its last write. The petter then falls back within 90 s by its own restart. The keeper's way-out timer of GO 11 (systemd-run, /run, 2400 s) is set when ssh answers.
+  Read every 60 s, read only: remoteproc states and the modem's up time, as run 78 did.
+OUTCOMES:
+  SAME: lines of the kinds of run 78's 1520.8-1525.7 s window (ipa GSI timeouts or channel errors, and/or the __netif_napi_del_locked WARNING from ipa_remove on the restart path) appear in this restart. Proves: they are the kernel's own on a restart through the petter, not up's. Then debian-6's proven/9 is declared by lc-w-o, and an item goes to the kernel: ipa's remove on a restart while a channel still runs.
+  NONE: none of those kinds appear, with the modem running up to the stop for a comparable stretch (its up time at the restart is stated). Proves: proven/8 on this path does not show them; debian-6 is worse there until shown otherwise. Look first at how long the modem had run before blaming up.
+  NOT COMPARABLE: the modem was not running at the restart, or the restart was not the petter's (a sysrq, the timer, a crash). Proves nothing; the record says why.
+  The kernel lines of this restart are counted by the same rule as run 78's (stamps, numbers, addresses made equal) and read one by one; kept raw on the lab disk, counted in git.
+NEVER: no partition written; no qbootctl at all; no set_active, flash, erase; no radio, SIM or mmcli --enable; nothing to /sys/class/remoteproc.
+NOT SHOWN: anything of up; the hour; whether systemctl reboot (as opposed to the petter's) takes the same path.

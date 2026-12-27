@@ -13,6 +13,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 10 | `walleye-cable-lease-outlives-the-hour` | in-progress | walleye-bootimage | The cable's DHCP lease outlives any run: the ramdisk's udhcpd and the root's DHCP server give one lease length, and the root renews what the ramdisk gave |
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
 | 22 | `walleye-nfc-nxp-nci-node` | in-progress | nfc | NFC: nxp-nci node for the PN553 from the Android dtb |
+| 1 | `walleye-proven-8-lapse-control` | open | walleye-bootimage | GO 12: do proven/8's bytes show run 78's new kernel lines in the petter's restart (a control for proven/9) |
 | 1 | `walleye-proven-9-up` | open | walleye-bootimage | GO 11: is debian-6 (proven/8 and up) proven/9 - three starts from RAM, up held and falling back, the hour |
 | 2 | `walleye-ram-boot-slot-rules` | open | walleye-bootimage | The flow holds the two slot rules of a RAM boot: none while the current slot is unmarked, and a current slot found unbootable after one is a named outcome with its way back |
 | 5 | `walleye-display-backlight-sysfs-write` | open | walleye-display-at-boot | B1: write the backlight through sysfs after boot and read the dsi errors |
