@@ -142,7 +142,7 @@ run = "29"
 # The Debian root (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports): the parts above, the UFS read check proven-5's root also
 # carries (run 35: it passed on the composed base), and parts/debian.toml, first proven by run 59 (healthy, 0 fail; held an hour in run 60, proven/6 by run 61).
 # A `run` is the run that proved the part on this phone, on the Alpine root where the number is below 59. The one part with no run is the one the image brings up
-# (lpoco-health's composed-base check takes one): for proven-8, modem-debian with what it needs. Run 77 proved it; it takes its `run` when the next image is packed, as debian took 59 and lab/usb-access 62.
+# (lpoco-health's composed-base check takes one): for debian-6, up with health/up. A proven image's own part takes its `run` when the next image is packed, as debian took 59, lab/usb-access 62 and the modem 77.
 [[composition]]
 distribution = "debian"
 
@@ -178,9 +178,26 @@ run = "35"
 name = "debian"
 run = "59"
 
-# The modem, the one part with no run: modem-debian with what it needs (modem, qcom/modem-userland).
+# The modem: modem-debian with what it needs (modem, qcom/modem-userland), proven as one change by run 77 (proven/8).
+[[composition.part]]
+name = "modem"
+run = "77"
+
+[[composition.part]]
+name = "qcom/modem-userland"
+run = "77"
+
 [[composition.part]]
 name = "modem-debian"
+run = "77"
+
+# The candidate, one change over proven/8: up (parts/up.toml) with what it needs, the lease the root writes itself (health/up). No run on either until
+# this root is proven.
+[[composition.part]]
+name = "health/up"
+
+[[composition.part]]
+name = "up"
 
 # The Debian root's packages that are files of the lab, held by sha256 (lab-tools osfact/README.md, "A package that is only a file of the lab").
 # tools/walleye-debian-root puts them under `dir` (a folder of this lab through its images link) from where [procedures.walleye-debian-root] says.
@@ -192,8 +209,8 @@ file = "linux-google-walleye_7.3.0+proven6_arm64.deb"
 sha256 = "bbe48d7802d31096f7a54c312590ab7efda201a56c9a1ed21accc3e2aaface59"
 
 [package_files.debian.lpoco-health]
-file = "lpoco-health_0.66.1_arm64.deb"
-sha256 = "31a3751c8c47831792b8f4c4ab83d2c087862d31a47a9cb21fe7c866208324c5"
+file = "lpoco-health_0.66.4_arm64.deb"
+sha256 = "c83bc03ad5040bc9ddaa07095954317e4e57eb3bedbbff12042c01ec83f8bdd9"
 may_be_passed_on = true
 
 [package_files.debian.lpoco-console-scale]
@@ -423,7 +440,7 @@ reach = 90
 period = 30
 hard_limit = 4500
 
-# The Debian image's lease (tools/walleye-debian-root): the released petter's line in [[boot.start]] reads this file, its hard limit is this one, and
+# proven-6's lease, written by the host, as every Debian image's up to proven/8 (debian-6's root writes its own, parts/up.toml): the petter's line reads this file, its hard limit is this one, and
 # it enters the pushed root at [install.root] path. 4500 s as proven-5's, for the flow's hour (runs 59-61).
 [install.lease.proven-6]
 path = "/run/walleye/lease"
@@ -760,6 +777,15 @@ sha256 = "2a9af4a1edd9c684280c4b8daec81f63bdab4b1acf718be1383d4ea1fadc1512"
 root_sha256 = "76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1"
 kernel_tag = "int/walleye/proven/v7.3/6"
 unproven_part = "modem-debian"
+
+# debian-6: proven/8 and ONE change, up (parts/up.toml): the root writes its own lease while sshd is active; the same kernel, and an init
+# whose petter line takes that lease. The candidate of proven/9.
+[images.debian-6]
+path = "debian-root/root/11679622fff7/boot.img"
+sha256 = "38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6"
+root_sha256 = "2d067f2fbce0d03fec48e4971912c5c6616289be8136d6d01e23178ba0fb0b6a"
+kernel_tag = "int/walleye/proven/v7.3/6"
+unproven_part = "up"
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:
@@ -1108,7 +1134,7 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # here reaches the phone. The kernel and dtb are debian-4's (int/walleye/proven/v7.3/6, parts_dir below), the display's part of the ramdisk proven-5's.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "proven-8"                  # proven-7 and the modem (research walleye-debian-5-packed, debian-5-run-77)
+image = "debian-6"                  # proven/8 and up: the root that writes its own lease (parts/up.toml)
 parts_dir = "~/Projects/walleye-build/debian-4/boot/1d8fff1348b5/parts"
 kernel_sha256 = "026386a16a951031da64905151bd9302c8e0ba7432dc8fb37f2f521c5a01a4f4"
 dtb_sha256 = "2b6e1f31eff5cb2ede513f58251ff812a2ddc3a15e6b6c443d2d5ed57138a9d8"
@@ -1119,50 +1145,49 @@ proven_ramdisk_sha256 = "9dcc56da4a5567bb3a95cdfd86fa145fe566b9d91815295b85bf0b8
 net = 43
 source_date_epoch = 1797552000   # 2026-12-18, the Debian snapshot's day: the layer's packages give the same bytes whenever they are packed
 package_version = "7.3.0+proven6"
-petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.2.0/lpoco-lease-petter-aarch64-unknown-linux-gnu"
-petter_sha256 = "32e863e9abafb535d48037f9867eb3fbf31339a9386001c6d582b203b07fef64"
+petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.4.1/lpoco-lease-petter-aarch64-unknown-linux-gnu"
+petter_sha256 = "53957274c4cfbe8af468a0c8e33afb1199338beb5b5b0546f4af22345407927b"
 # The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init
-# of this manifest, and no other ramdisk holds them: build/build-initramfs.sh). The released petter's line is made of these, the lease of
-# [install.lease.proven-8] and [install.root] path: it holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is
-# disabled there; read GUARDED on the phone by it, runs 59-61). display-load is proven-5's ramdisk's own and loads the display's modules 5 s in, as its init does.
+# of this manifest, and no other ramdisk holds them: build/build-initramfs.sh). The released petter's line is made of these, `lease` and [install.root]
+# path, and it has no hard limit: the root writes `lease` itself, `lease_reach` seconds ahead of its uptime, while ssh is active (parts/up.toml, health/up),
+# and the host writes none. It holds the SoC watchdog (qcom_wdt, the only watchdog the proven dtb enables, the PMIC's is disabled there; read GUARDED on
+# the phone by it, runs 59-61). It falls back by restart2's word bootloader. display-load is proven-5's ramdisk's own and loads the display's modules 5 s
+# in, as its init does. The image that enters system_a by itself runs the same line, so what is shown from memory is what is written.
 # The hour's plan (install-hour.toml, made from install.toml): the health suite is run again at hour_uptime seconds and judged, and that plan's check is tried
-# for hour_wait seconds (image-install check holds the declared waits within [install.lease.proven-8]'s hard limit). The flow's hour, as proven-5's.
+# for hour_wait seconds. The flow's hour, as proven-5's.
 hour_uptime = 3720                # past 3700 s: the cable lost its address at 3600 s (item walleye-cable-lease-outlives-the-hour); the suite is judged then
 hour_wait = 4200
-petter_window = 180
-petter_lease_ahead = 120
+petter_window = 300               # s: past listen_wait and the init's own waits; a root that writes no lease by then ends at the bootloader
+petter_lease_ahead = 660          # s: more than lease_reach, else the petter refuses the root's lease
+lease = "/run/walleye/lease"      # parts/up.toml's LEASE, checked against the packed root
+lease_reach = 600                 # s: lpoco-health's `up` writes this far ahead (lab-tools health/src/up.rs REACH_S, of the release url_lpoco-health pins: moves with it)
+restart2_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-ffs-acm-v0.66.2/restart2-aarch64-unknown-linux-gnu"   # the same program lab-tools' slot-mark packages put in the root
+restart2_sha256 = "754a131bdb4c25c85c78f9e784b7a6f847e76a3d7bc3017c3a3bac575eedd643"
 watchdog = "/dev/watchdog0"
 watchdog_driver = "qcom_wdt"
 # the release of lpoco layer that packs the device layer's .debs, fetched and checked as the petter is
 layer_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-layer-v0.65.6/lpoco-layer-x86_64-unknown-linux-gnu"
 layer_sha256 = "910b0f9ffe6e14b704f54fb536f5a0f366c2e1c5c31dc960070aff6f95ecb9cf"
-# The default in slot a (`walleye-debian-root --self-start`, item walleye-default-enters-system-a): the same kernel, dtb and root as proven/8 (`[images.proven-8]`), an init that enters system_a by itself
+# The default in slot a (`walleye-debian-root --self-start`, item walleye-default-enters-system-a): the same kernel, dtb and root as `image` names, an init that enters system_a by itself
 # (lpoco-bringup [boot.root], written only into that init's declaration) and the plan that writes boot_{other} and system_{other} alone. No host pushes it a root, so where none is entered
 # the word bootloader is given ([boot] fall_back, the one value [boot.root] takes): a failing first start waits in fastboot, and one restart from there should land on b (inferred from run 39, not seen).
 self_start_partition = "system_a"   # the slot Android is not on: slot b keeps Android
 self_start_label = "debian"         # rootfs.img's ext4 label, checked against the file
 self_start_listen_wait = 45         # seconds the finder takes the lab's word before it enters the root (surya's value, [procedures.surya-default-boot])
 self_start_port = 9003              # the finder's port; not the receiver's 9001
-self_start_window = 300             # s: past listen_wait and the init's own waits; a root that renews no lease by then ends at the bootloader
-self_start_lease_ahead = 660        # s: more than the 600 s ahead the root's renewer writes (health/up), else the petter refuses its lease
-self_start_petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.4.1/lpoco-lease-petter-aarch64-unknown-linux-gnu"
-self_start_petter_sha256 = "53957274c4cfbe8af468a0c8e33afb1199338beb5b5b0546f4af22345407927b"
 self_start_finder_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-root-finder-v0.1.1/lpoco-root-finder-aarch64-unknown-linux-gnu"
 self_start_finder_sha256 = "34ec1ef5f3bd009706276e198850ccb8b63b13d84ea2b00c75d21f2b93ec2da3"
-self_start_restart2_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-ffs-acm-v0.66.2/restart2-aarch64-unknown-linux-gnu"   # the same program lab-tools' slot-mark packages put in the root
-self_start_restart2_sha256 = "754a131bdb4c25c85c78f9e784b7a6f847e76a3d7bc3017c3a3bac575eedd643"
-self_start_up = ""                  # health/up, the root writing the lease while it is well: lab-tools releases it; empty until then
 
 # url_NAME: where the file of [package_files.debian.NAME] comes from, the kernel's aside (packed here); a procedure's values are flat
-url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.1/lpoco-health_0.66.1_arm64.deb"
+url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.4/lpoco-health_0.66.4_arm64.deb"
 url_lpoco-console-scale = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.0/lpoco-console-scale_0.66.0_arm64.deb"
 url_neard = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/n/neard/neard_0.20-3_arm64.deb"
 url_libnl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-3-200_3.12.0-2+b1_arm64.deb"
 url_libnl-genl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-genl-3-200_3.12.0-2+b1_arm64.deb"
 url_tqftpserv = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/t/tqftpserv/tqftpserv_1.3-1_arm64.deb"
 
-# The one write of walleye's default into slot a (item walleye-default-enters-system-a; lpoco-promote's keys, its README). NOT RUNNABLE YET: the start from storage has no root that renews its lease (up, lab-tools'
-# health/up) and no mark (lab-tools' slot-mark packages), no records of the runs, and no procedures/promote.rs; mark and mark_kept stand empty for them, and lpoco-promote would refuse the table as it is.
+# The one write of walleye's default into slot a (item walleye-default-enters-system-a; lpoco-promote's keys, its README). NOT RUNNABLE YET: the root that renews its lease (debian-6, up) is
+# not proven, there is no mark (lab-tools' boot/mark-and-restart), no records of the runs, and no procedures/promote.rs; mark and mark_kept stand empty for them, and lpoco-promote would refuse the table as it is.
 # The plan is the write alone, made by `tools/walleye-debian-root --self-start` (its folder is named by its content: a rebuild moves this line): boot_{other} and system_{other}, no activate, no start; it is run while
 # Android is on b, so {other} is a - never bare: with slot a current it overwrites b, which image-install cannot refuse (only lpoco-promote's kept_slot holds it). NEVER slot b, the boot chain, the table's layout, calibration, radio or modemst1/modemst2/fsg/fsc. set_active a clears b's ACTIVE flag only: b's contents and marks stay.
 [procedures.promote]

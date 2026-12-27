@@ -1,0 +1,5 @@
+== own-lease
+LEASE=/run/walleye/lease
+WELL=/usr/bin/systemctl is-active --quiet ssh.service
+enabled
+== end

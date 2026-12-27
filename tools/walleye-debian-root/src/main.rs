@@ -41,6 +41,7 @@ fn make_the_image_that_starts_by_itself(device: &str) -> Result<(), String> {
 }
 
 fn made_in(facts: &Facts, work: &Work) -> Result<(), String> {
+    lease::agrees(facts)?;
     let tools = inputs::fetched_for_itself(facts)?;
     let proven = itself::proven_root(facts)?;
     let init = itself::init(facts, &tools)?;
@@ -78,7 +79,7 @@ fn pack_the_debian_root(device: &str) -> Result<(), String> {
 
 fn packed_in(facts: &Facts, work: &Work) -> Result<(), String> {
     let tools = inputs::fetched_and_checked(facts, work)?;
-    let init = ramdisk::Init::handing_over(facts, &tools.petter)?;
+    let init = ramdisk::Init::handing_over(facts, &tools.petter, &tools.restart2)?;
     let ramdisk = ramdisk::built_twice(facts, &tools.bringup, &init, work)?;
     let debs = layer::packed_twice(facts, &ramdisk, &tools, work)?;
     let packed = pack::packed_twice(facts, &ramdisk, &tools, work)?;

@@ -30,7 +30,7 @@ const SYSTEMD_RUNS: &str = "running in system mode";
 const WINDOW_ENDED: &str = "the window ended with no watchdog held";
 
 /// The longest a machine is watched: the petter's window is 300 s of the guest's clock
-/// ([procedures.walleye-debian-root] self_start_window), after a boot and the finder's 45 s.
+/// ([procedures.walleye-debian-root] petter_window), after a boot and the finder's 45 s.
 const WATCHED: Duration = Duration::from_secs(600);
 
 /// One start: what is changed of the root.

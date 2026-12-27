@@ -111,6 +111,7 @@ pub fn of_the_root(
     let mut installed = names.clone();
     installed.push(&bootimg);
     judged(&read, &installed, &off.services_off)?;
+    renews_its_own_lease(&read, &facts.lease)?;
     println!(
         "root: its composition by osfact verify; in an arm64 chroot the boot image package installs, {} files' packages installed, sshd -T offers no password, {} timers masked",
         names.len(),
@@ -198,6 +199,25 @@ fn judged(read: &str, names: &[&str], off: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// A root that writes its own lease names the file the petter's line reads, and the writer's timer is on.
+fn renews_its_own_lease(read: &str, lease: &str) -> Result<(), String> {
+    let said = section(read, "own-lease")?;
+    let line = format!("LEASE={lease}");
+    if !said.contains(&line.as_str()) {
+        return Err(format!(
+            "the root's up.env does not say {line}, the file the petter's line reads: {said:?}"
+        ));
+    }
+    // up.env without a WELL= line writes no lease (lab-tools health/src/up.rs)
+    if !said.iter().any(|l| l.starts_with("WELL=")) {
+        return Err(format!("the root's up.env names no WELL=: {said:?}"));
+    }
+    match said.last() {
+        Some(&"enabled") => Ok(()),
+        other => Err(format!("lpoco-up.timer is not enabled: {other:?}")),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -250,5 +270,28 @@ mod tests {
         assert!(judged(READ, &NAMES, &off()[..2])
             .unwrap_err()
             .contains("states"));
+    }
+
+    /// The `own-lease` part of what in-root.sh printed of debian-6's root (tests/fixtures/SOURCES.md).
+    const OWN_LEASE: &str = include_str!("../tests/fixtures/own-lease-read.txt");
+
+    #[test]
+    fn the_captured_root_writes_the_petters_lease() {
+        renews_its_own_lease(OWN_LEASE, "/run/walleye/lease").unwrap();
+    }
+
+    #[test]
+    fn a_root_writing_another_file_or_with_its_timer_off_is_refused() {
+        assert!(renews_its_own_lease(OWN_LEASE, "/run/lpoco/lease")
+            .unwrap_err()
+            .contains("up.env"));
+        let unsaid = OWN_LEASE.replacen("\nWELL=", "\n# WELL=", 1);
+        assert!(renews_its_own_lease(&unsaid, "/run/walleye/lease")
+            .unwrap_err()
+            .contains("WELL="));
+        let off = OWN_LEASE.replacen("\nenabled\n", "\ndisabled\n", 1);
+        assert!(renews_its_own_lease(&off, "/run/walleye/lease")
+            .unwrap_err()
+            .contains("not enabled"));
     }
 }

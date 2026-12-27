@@ -24,4 +24,4 @@ sha2 = "0.10"
 xz2 = "0.1"
 cpio = "0.5"
 # what the init's petter line says is asked of the petter's own declaration, never read from the flags as text
-lpoco-lease-petter = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-lease-petter-v0.2.0" }
+lpoco-lease-petter = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-lease-petter-v0.4.1" }

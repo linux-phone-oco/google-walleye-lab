@@ -35,6 +35,9 @@ const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 /// the background.
 const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
 
+/// How the reviewed dry run's line of the host's lease begins: a plan with no lease has no such line.
+const THE_LEASE_LINE: &str = "the lease ";
+
 /// The images a steps plan carries, in the order the reviewed plan has them.
 const IMAGES: [&str; 2] = ["rootfs", "boot"];
 
@@ -108,15 +111,63 @@ pub fn images(plan: &Table) -> Result<[Image; 2], String> {
 /// An image whose lease lasts longer than the reviewed plan's says its `hard_limit` (its row's
 /// `steps_hard_limit`): that one value is then the reviewed one for it.
 pub fn plan_is_the_reviewed_one(plan: &Table, hard_limit: Option<i64>) -> Result<String, String> {
+    let mut reviewed = reviewed_plan();
+    if let Some(hard_limit) = hard_limit {
+        reviewed["install"]["lease"]["hard_limit"] = Value::Integer(hard_limit);
+    }
+    differs_only_in_images(plan, &reviewed)
+}
+
+/// The same for an image whose root writes its own lease (its row's `steps_lease = "root"`): the reviewed plan
+/// without the lease the host keeps, which is then the one thing the plan may not carry.
+pub fn plan_without_a_lease_is_the_reviewed_one(plan: &Table) -> Result<String, String> {
+    let mut reviewed = reviewed_plan();
+    if let Some(Value::Table(install)) = reviewed.get_mut("install") {
+        install.remove("lease");
+    }
+    differs_only_in_images(plan, &reviewed)
+}
+
+/// The reading of an image's plan by what its row says of the lease: the host's (nothing said, with `hard_limit`
+/// where the row says one) or the root's own (`steps_lease = "root"`, with no hard limit, and only for a root
+/// whose composition, as packed, holds the part that writes it, health/up).
+pub fn plan_is_the_reviewed_one_for(
+    plan: &Table,
+    steps_lease: Option<&str>,
+    hard_limit: Option<i64>,
+    composition: Option<&str>,
+) -> Result<String, String> {
+    match (steps_lease, hard_limit) {
+        (None, hard_limit) => plan_is_the_reviewed_one(plan, hard_limit),
+        (Some("root"), None) => {
+            let written = composition.is_some_and(|c| {
+                c.lines()
+                    .any(|l| l.split_whitespace().take(2).eq(["part", "health/up"]))
+            });
+            if !written {
+                return Err(
+                    "steps_lease = \"root\", but the root's composition_as_packed holds no part health/up, which writes it"
+                        .into(),
+                );
+            }
+            plan_without_a_lease_is_the_reviewed_one(plan)
+        }
+        (Some(word), _) => Err(format!(
+            "steps_lease = \"{word}\": the one word is \"root\", and it stands with no steps_hard_limit"
+        )),
+    }
+}
+
+fn reviewed_plan() -> Table {
+    REVIEWED_PLAN.parse().expect("the reviewed plan is TOML")
+}
+
+fn differs_only_in_images(plan: &Table, reviewed: &Table) -> Result<String, String> {
     if let Some(other) = plan.keys().find(|k| k.as_str() != "install") {
         return Err(format!("the plan has `{other}` beside [install]"));
     }
     images(plan)?;
-    let mut reviewed: Table = REVIEWED_PLAN.parse().expect("the reviewed plan is TOML");
-    if let Some(hard_limit) = hard_limit {
-        reviewed["install"]["lease"]["hard_limit"] = Value::Integer(hard_limit);
-    }
-    let reviewed = install(&reviewed, "the reviewed plan")?;
+    let reviewed = install(reviewed, "the reviewed plan")?;
     let mut rest = install(plan, "the plan")?.clone();
     rest.remove("image");
     let differs = |key: &&String| rest.get(*key) != reviewed.get(*key);
@@ -240,15 +291,24 @@ pub fn way_back_tool(plan: &Table) -> Option<Image> {
     })
 }
 
-/// The dry run is, line for line, the reviewed one with this plan's images and its lease's hard limit in it.
+/// The dry run is, line for line, the reviewed one with this plan's images and its lease's hard limit in it; a
+/// plan with no lease is the reviewed one without the lease's line.
 pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, String> {
     let images = images(plan)?;
-    let hard_limit = install(plan, "the plan")?
-        .get("lease")
-        .and_then(|l| l.get("hard_limit"))
-        .and_then(Value::as_integer)
-        .ok_or("the plan's [install.lease] has no hard_limit")?;
-    let mut want = REVIEWED_DRY_RUN.replace("<<lease.hard_limit>>", &hard_limit.to_string());
+    let mut want = match install(plan, "the plan")?.get("lease") {
+        Some(lease) => {
+            let hard_limit = lease
+                .get("hard_limit")
+                .and_then(Value::as_integer)
+                .ok_or("the plan's [install.lease] has no hard_limit")?;
+            REVIEWED_DRY_RUN.replace("<<lease.hard_limit>>", &hard_limit.to_string())
+        }
+        None => REVIEWED_DRY_RUN
+            .split_inclusive('\n')
+            .filter(|line| !line.starts_with(THE_LEASE_LINE))
+            .collect(),
+    };
+    let lines = want.lines().count();
     for (name, image) in IMAGES.iter().zip(&images) {
         want = want
             .replace(&format!("<<{name}.file>>"), &image.file)
@@ -270,7 +330,6 @@ pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, Strin
         ));
     }
     Ok(format!(
-        "the dry run is the reviewed one's {} lines with the plan's images: the slot read two ways before a write, each write read back, the slot set back before the restart",
-        REVIEWED_DRY_RUN.lines().count()
+        "the dry run is the reviewed one's {lines} lines with the plan's images: the slot read two ways before a write, each write read back, the slot set back before the restart"
     ))
 }

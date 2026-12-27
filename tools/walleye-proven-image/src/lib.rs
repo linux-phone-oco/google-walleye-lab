@@ -222,12 +222,14 @@ impl Image {
     }
 }
 
-/// A declared image whose kernel another keeps: its name, the boot image it declares and where its pack lies.
+/// A declared image whose kernel another keeps: its name, the boot image it declares, where its pack lies and,
+/// for a Debian image of a kernel of its own, the built folder its row names for that kernel.
 #[derive(Debug, PartialEq)]
 pub struct Kept {
     pub name: String,
     pub sha256: String,
     pub pack: Pack,
+    pub kernel_built: Option<String>,
 }
 
 /// The key of a row of [`TOLD`] that names the image whose kernel this one keeps.
@@ -258,7 +260,8 @@ fn declared_row<'a>(manifest: &'a Table, name: &str) -> Result<&'a Table, String
 }
 
 /// The image `name`, on `tag` of the number `of_the_tag`, keeps the kernel of `kept`: an image past its tag's
-/// number, and a declared proven image of that same tag and of an earlier number than its own. That the built
+/// number (a proven-N name's, or a try's `counts_as`), and a declared proven image of that same tag and of an
+/// earlier number than its own. That the built
 /// kernels are the same is the reading of the built folders (read.rs).
 fn kept_kernel(
     manifest: &Table,
@@ -268,7 +271,7 @@ fn kept_kernel(
     kept: &str,
 ) -> Result<Kept, String> {
     let said = format!("[images.{name}]'s row in {TOLD} says {KEEPS} = \"{kept}\"");
-    let number = proven_number(name).filter(|n| *n > of_the_tag).ok_or(format!(
+    let number = number_of(told, name).filter(|n| *n > of_the_tag).ok_or(format!(
         "{said}: the key is for an image whose number is past its tag's, and {name} on {tag} is not one"
     ))?;
     let row = declared_row(manifest, kept).map_err(|why| format!("{said}: {why}"))?;
@@ -284,10 +287,16 @@ fn kept_kernel(
         ));
     }
     let sha256 = text_of(row, "sha256").ok_or(format!("[images.{kept}] has no sha256"))?;
+    let kernel_built = told
+        .get(kept)
+        .and_then(|row| row.get(KERNEL_BUILT))
+        .map(|folder| plain_folder(folder, kept, KERNEL_BUILT))
+        .transpose()?;
     Ok(Kept {
         name: kept.to_string(),
         sha256: sha256.to_string(),
         pack: Pack::of(declared_root(row, kept)?.as_deref(), sha256, told, kept)?,
+        kernel_built,
     })
 }
 

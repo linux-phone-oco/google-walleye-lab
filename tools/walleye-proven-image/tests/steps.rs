@@ -554,3 +554,66 @@ fn a_dry_run_with_a_line_more_a_line_less_or_another_plans_images_is_refused() {
         .unwrap_err()
         .contains("line 4"));
 }
+
+/// debian-6's root writes its own lease, so its plan carries no lease of the host's: it is the reviewed plan but
+/// for that, its dry run (the pinned image-install's, kept beside it) is the reviewed one without the lease's line,
+/// and it is not the plan of an image whose host writes the lease.
+#[test]
+fn a_plan_of_a_root_that_writes_its_lease_is_the_reviewed_one_without_the_hosts() {
+    const PLAN: &str = "research/walleye-bootimage/2026-12-27-debian-6-steps";
+    let (plan, dry_run) = (
+        table(&lab(&format!("{PLAN}/install-steps.toml"))),
+        lab(&format!("{PLAN}/dry-run.txt")),
+    );
+    steps::plan_without_a_lease_is_the_reviewed_one(&plan).unwrap();
+    assert!(steps::plan_is_the_reviewed_one(&plan, None)
+        .unwrap_err()
+        .contains("`lease`"));
+    let said = steps::dry_run_is_the_plans(&plan, &dry_run).unwrap();
+    assert!(said.contains("26 lines"), "{said}");
+    let leased = table(&self::plan());
+    assert!(steps::plan_without_a_lease_is_the_reviewed_one(&leased)
+        .unwrap_err()
+        .contains("`lease`"));
+    let lease = self::dry_run()
+        .lines()
+        .find(|l| l.starts_with("the lease "))
+        .unwrap()
+        .to_string();
+    let with_one = with(
+        &dry_run,
+        "\nthe slot the",
+        &format!("\n{lease}\nthe slot the"),
+    );
+    assert!(steps::dry_run_is_the_plans(&plan, &with_one)
+        .unwrap_err()
+        .contains("line 12"));
+}
+
+/// `steps_lease = "root"` is the one word, stands with no hard limit, and only for a root that holds health/up.
+#[test]
+fn a_plan_without_a_lease_is_read_only_for_a_root_that_writes_it() {
+    let plan = table(&lab(
+        "research/walleye-bootimage/2026-12-27-debian-6-steps/install-steps.toml",
+    ));
+    let packed = lab("research/walleye-bootimage/2026-12-27-debian-6/composition.txt");
+    let read = |word, limit, composition| {
+        steps::plan_is_the_reviewed_one_for(&plan, word, limit, composition)
+    };
+    read(Some("root"), None, Some(packed.as_str())).unwrap();
+    // proven/8's composition, as packed: no health/up
+    let before = lab("research/walleye-bootimage/2026-12-26-debian-5/composition.txt");
+    for composition in [None, Some(before.as_str())] {
+        assert!(read(Some("root"), None, composition)
+            .unwrap_err()
+            .contains("health/up"));
+    }
+    for (word, limit) in [(Some("host"), None), (Some("root"), Some(4500))] {
+        assert!(read(word, limit, Some(packed.as_str()))
+            .unwrap_err()
+            .contains("the one word"));
+    }
+    assert!(read(None, None, Some(packed.as_str()))
+        .unwrap_err()
+        .contains("`lease`"));
+}

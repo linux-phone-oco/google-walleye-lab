@@ -21,4 +21,7 @@ echo '== sshd'
 sshd -T
 echo '== units'
 systemctl --root=/ is-enabled "$@" || true
+echo '== own-lease'
+cat /etc/lpoco-health/up.env 2>/dev/null || true
+systemctl --root=/ is-enabled lpoco-up.timer 2>/dev/null || true
 echo '== end'
