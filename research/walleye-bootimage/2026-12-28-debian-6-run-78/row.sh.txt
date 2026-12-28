@@ -1,0 +1,33 @@
+#!/bin/sh
+# run 78, GO 11: the declared row for debian-6 "proven/9": three starts, in order: start-1 short, start-2 left-up, start-3 the hour. STOP RULE:
+# the row ends at the first start whose run.sh or judge is not 0, and makes no further start; it stops before a start when the keeper has laid
+# $SD/row.stop. $1 = the lab worktree, $2 = this folder (both absolute), $3 = the start to begin with (1, 2 or 3; default 1), to take a stopped
+# row up again. A start's folder is never used twice.
+WT=$1; SD=$2; from=${3:-1}
+case $from in 1|2|3) ;; *) echo "row.sh: the start to begin with is 1, 2 or 3, not '$from'" >&2; exit 2;; esac
+note() { echo "$*" >> "$SD/row.txt"; }
+keeper_stop() {
+  [ ! -e "$SD/row.stop" ] || { note "row stopped by the keeper's stop file before start $1 $(date -Is)"; exit 0; }
+}
+# one start: $1 = its number, $2 = short | left-up | hour. Ends the row unless run.sh and the judge both end 0.
+one_start() {
+  keeper_stop "$1"
+  M="$SD/start-$1"; mkdir "$M" || { note "row stopped at start $1: $M is there already, a start's folder is never used twice $(date -Is)"; exit 3; }
+  ( cd "$WT" && lpoco lab keeper renew walleye-keeper ) > "$M/lease-renew.txt" 2>&1; echo "renew rc $?" >> "$M/lease-renew.txt"
+  sh "$SD/run.sh" "$WT" "$M" "$1" "$SD" "$2" > "$M/run.out" 2> "$M/run.err"; rc=$?
+  sh "$SD/judge.sh" "$M" "$SD/start-1" "$2" > "$M/judge.txt" 2>&1; j=$?
+  said=$(tail -n 1 "$M/judge.txt")
+  note "start $1 ($2): run.sh rc $rc, the tool's rc $(cat "$M/rc.txt" 2>/dev/null || echo none), judge $j ($said), $(cat "$M/start.txt" 2>/dev/null) to $(cat "$M/after-end.txt" 2>/dev/null || date -Is)"
+  [ $rc != 0 ] || [ $j != 0 ] || return 0
+  proven=
+  [ $j != 10 ] || proven="NOT PROVEN, "
+  note "row ended at start $1 ($2): ${proven}run.sh rc $rc, judge $j: $said $(date -Is)"
+  exit 0
+}
+note "row begun at start $from $(date -Is)"
+[ "$from" -gt 1 ] || one_start 1 short
+[ "$from" -gt 2 ] || one_start 2 left-up
+one_start 3 hour
+if [ "$from" -eq 1 ]; then note "row ended: all three starts PASS (compare and the new kernel lines are read by the keeper) $(date -Is)"
+else note "row ended: starts $from to 3 PASS, taken up again (compare and the new kernel lines are read by the keeper) $(date -Is)"
+fi

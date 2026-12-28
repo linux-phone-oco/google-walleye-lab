@@ -1,0 +1,15 @@
+# b) bare qbootctl: rc, stdout, stderr, the cmdline's slot
+0
+Current slot: _b
+SLOT _a:
+	Active      : 0
+	Successful  : 0
+	Bootable    : 0
+SLOT _b:
+	Active      : 1
+	Successful  : 1
+	Bootable    : 1
+# stderr (0 bytes)
+androidboot.slot_suffix=_b
+# the push: sha256 on the phone
+dcb00e4c4f038071a5d9979263128325e16b848903371f6c00d49cf3e25c34d9

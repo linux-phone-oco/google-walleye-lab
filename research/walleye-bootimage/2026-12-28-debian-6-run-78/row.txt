@@ -1,0 +1,5 @@
+row begun at start 1 2026-12-28T00:04:30+01:00
+start 1 (short): run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, one up at 88.349324, 0 crash lines, running at the last complete reading 148.49, 60.141 s after the up; announce-failed 0)), 2026-12-28T00:04:46+01:00 to 2026-12-28T00:08:58+01:00
+start 2 (left-up): run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, one up at 88.679487, 0 crash lines, running at the last complete reading 925.52, 836.841 s after the up; announce-failed 0; a) (uptime 914, lease 1490, GUARDED lines 16, lines naming a hard limit 0); c) (in fastboot 596 s after the stop))), 2026-12-28T00:09:12+01:00 to 2026-12-28T00:35:30+01:00
+start 3 (hour): run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, one up at 87.984301, 0 crash lines, running at the last complete reading 3737.67, 3649.686 s after the up; announce-failed 1)), 2026-12-28T00:35:43+01:00 to 2026-12-28T01:39:48+01:00
+row ended: all three starts PASS (compare and the new kernel lines are read by the keeper) 2026-12-28T01:39:49+01:00

@@ -1,0 +1,198 @@
+#!/bin/sh
+# run 78, GO 11: the host's side of start 2 after the tool ended rc 0 with the phone left up. $1 = the start's folder, $2 = the scripts' folder,
+# $3 = walleye's serial. Writes counted lines to $1/left-up.txt; every step's raw answer in its own file. Every ssh and fastboot call is under
+# timeout. It restarts nothing on the phone (c-on-phone.sh does, after 720 s). Exit 0 always: run.sh's after-readings and judge.sh read the files.
+# Order: a) held, the GPT read, the boot partitions and the whole disks set read-only, b) qbootctl, c) falls back, where the phone is.
+M=$1; SD=$2; S=$3
+KEY="$HOME/lab-material/walleye/walleye-test-image-ed25519"
+H=${READINGS_HOST:-172.16.43.1}; P=${READINGS_PORT:-22}
+SSH=${SSH_CMD:-"ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR root@$H"}
+FASTBOOT=${FASTBOOT:-fastboot}; ADB=${ADB:-adb}
+NEED=${LEFT_UP_UPTIME_NEED:-900}; POLL_UPTIME=${POLL_UPTIME:-20}; POLL_FASTBOOT=${POLL_FASTBOOT:-2}
+FB_PASS=${FB_PASS:-660}; FB_MAX=${FB_MAX:-760}; STOPPED_WAIT=${STOPPED_WAIT:-60}
+QB_SUM=dcb00e4c4f038071a5d9979263128325e16b848903371f6c00d49cf3e25c34d9
+L=$M/left-up.txt
+: > "$L"
+line() { echo "$*" >> "$L"; }
+port() { if [ -n "${PORT_CMD:-}" ]; then $PORT_CMD; else timeout 1 bash -c "</dev/tcp/$H/$P" 2>/dev/null; fi; }
+# one plain ssh: $1 = its limit in s, $2 = what the phone runs
+phone() { timeout "$1" $SSH "$2" < /dev/null; }
+number() { case $1 in ''|*[!0-9]*) return 1;; esac; }
+now() { date +%s; }
+
+# step 7, always the last: where the phone is
+where() {
+  if timeout 5 "$FASTBOOT" -s "$S" getvar product >/dev/null 2>&1; then at=fastboot
+  elif timeout 5 "$ADB" -s "$S" get-state >/dev/null 2>&1; then at=android
+  elif port; then at='ssh answers'
+  else at=unreachable
+  fi
+  line "the phone at the end of left-up: $at"
+}
+# a) cannot be read at all: nothing is pushed, stopped or set
+gone() {
+  line "a) HELD: FAIL ($1)"
+  line "c) FALLS BACK: NOT MEASURED (ssh stopped answering before it, nothing was stopped)"
+  where
+  exit 0
+}
+
+# step 1: up to uptime NEED
+wait_uptime() {
+  misses=0; last=none; end=$(( $(now) + NEED + 300 ))
+  : > "$M/a-uptime-poll.txt"
+  while :; do
+    said=$(phone 15 'cat /proc/uptime' 2>> "$M/a-uptime-poll.err")
+    u=${said%% *}; u=${u%%.*}
+    if number "$u"; then
+      echo "$said" >> "$M/a-uptime-poll.txt"; misses=0; last=$u
+      [ "$u" -lt "$NEED" ] || return 0
+    else
+      misses=$((misses+1)); echo "no answer" >> "$M/a-uptime-poll.txt"
+      [ $misses -lt 6 ] || gone "ssh stopped answering at about uptime $last"
+    fi
+    [ "$(now)" -lt "$end" ] || gone "uptime $NEED not reached, the last read $last"
+    sleep "$POLL_UPTIME"
+  done
+}
+
+# step 2: a) held
+held() {
+  phone 60 'cat /proc/uptime; echo ---lease; cat /run/walleye/lease; echo ---up; journalctl -b -u lpoco-up.service | tail; echo ---petter; dmesg | grep lpoco-lease-petter; echo ---way-out; systemctl list-timers walleye-keeper-way-out.timer --no-pager' > "$M/a-held.txt" 2> "$M/a-held.err"
+  u=$(sed -n '1s/^\([0-9][0-9]*\)\..*/\1/p' "$M/a-held.txt")
+  number "$u" || gone "ssh gave no uptime to the reading of a)"
+  lease=$(sed -n '/^---lease$/,/^---up$/p' "$M/a-held.txt" | sed '1d;$d')
+  petter=$(sed -n '/^---petter$/,/^---way-out$/p' "$M/a-held.txt" | sed '1d;$d')
+  n=$(printf '%s\n' "$petter" | grep -c 'lpoco-lease-petter: GUARDED: ')
+  m=$(printf '%s\n' "$petter" | grep -c -i 'hard limit')
+  why=
+  [ "$u" -ge "$NEED" ] || why="$why uptime under $NEED;"
+  if ! number "$lease"; then why="$why the lease is not one number;"
+  elif [ "$lease" -le "$u" ]; then why="$why the lease is not above the uptime;"
+  fi
+  [ "$n" -ge 1 ] || why="$why no GUARDED line;"
+  [ "$m" -eq 0 ] || why="$why a line names a hard limit;"
+  seen="uptime $u, lease $(printf '%s' "$lease" | tr '\n' ' '), GUARDED lines $n, lines naming a hard limit $m"
+  if [ -z "$why" ]; then line "a) HELD: PASS ($seen)"; else line "a) HELD: FAIL (${why# } $seen)"; fi
+  phone 30 'dmesg -l warn,err,crit,alert,emerg' > "$M/dmesg-levels.txt" 2> "$M/dmesg-levels.err"
+}
+
+# step 3: the GPT read, read only. The bytes carry the phone's own ids: in private/ (mode 700, files 600), never printed
+gpt_read() {
+  mkdir -m 700 "$M/private" || { line "GPT READ: collected for 0 of 6 disks (the private folder could not be made)"; return; }
+  : > "$M/gpt-read.txt"
+  whole_disks=0
+  for d in sda sdb sdc sdd sde sdf; do
+    size=no; first=0; last=0
+    ( umask 077; phone 30 "PATH=/sbin:/usr/sbin:\$PATH blockdev --getsz /dev/$d" > "$M/private/$d.getsz" 2>> "$M/private/ssh.err" )
+    sz=$(tr -d '\r\n' < "$M/private/$d.getsz")
+    if number "$sz" && [ "$sz" -ge 64 ] && [ $((sz % 8)) -eq 0 ]; then
+      size=yes
+      ( umask 077
+        phone 60 "dd if=/dev/$d bs=4096 count=8 2>/dev/null" > "$M/private/$d.first" 2>> "$M/private/ssh.err"
+        phone 60 "dd if=/dev/$d bs=4096 skip=$((sz/8-8)) count=8 2>/dev/null" > "$M/private/$d.last" 2>> "$M/private/ssh.err" )
+      first=$(wc -c < "$M/private/$d.first"); last=$(wc -c < "$M/private/$d.last")
+    fi
+    echo "$d: getsz read $size, first bytes $first, last bytes $last" >> "$M/gpt-read.txt"
+    if [ "$first" -eq 32768 ] && [ "$last" -eq 32768 ]; then whole_disks=$((whole_disks+1)); fi
+  done
+  ( umask 077; cd "$M/private" && sha256sum sd* > SHA256SUMS )
+  line "GPT READ: collected for $whole_disks of 6 disks (both parts 32768 bytes)"
+}
+
+# step 3b (i): b) runs only where both boot partitions are on sda
+boot_parts() {
+  phone 30 'readlink -f /dev/disk/by-partlabel/boot_a; readlink -f /dev/disk/by-partlabel/boot_b' > "$M/bootparts.txt" 2> "$M/bootparts.err"
+  on_sda=no
+  if [ "$(wc -l < "$M/bootparts.txt")" -eq 2 ] && [ "$(grep -c -E '^/dev/sda[0-9]+$' "$M/bootparts.txt")" -eq 2 ]; then on_sda=yes; fi
+  line "BOOT PARTS: both on sda $on_sda"
+}
+
+# step 3b (ii): the running kernel's read-only flag on the whole-disk nodes, never undone here. Nothing is set on a disk with a partition
+# mounted rw, nor on any disk when the mounts could not be read
+set_read_only() {
+  phone 30 "grep -E '^/dev/sd[a-f]' /proc/mounts" > "$M/setro-mounts.txt" 2> "$M/setro-mounts.err"
+  mounts_rc=$?
+  : > "$M/setro.txt"; : > "$M/setro.err"
+  read_back=0
+  for d in sda sdb sdc sdd sde sdf; do
+    if [ $mounts_rc -gt 1 ]; then echo "$d left writable: the mounts were not read (rc $mounts_rc)" >> "$M/setro.txt"; continue; fi
+    if awk -v d="^/dev/${d}[0-9]*\$" '$1 ~ d && $4 ~ /^rw(,|$)/ { found = 1 } END { exit !found }' "$M/setro-mounts.txt"; then
+      echo "$d left writable: mounted rw" >> "$M/setro.txt"; continue
+    fi
+    said=$(phone 30 "PATH=/sbin:/usr/sbin:\$PATH; blockdev --setro /dev/$d; echo \$?; blockdev --getro /dev/$d" 2>> "$M/setro.err")
+    ssh_rc=$?
+    set_rc=$(printf '%s\n' "$said" | sed -n 1p); ro=$(printf '%s\n' "$said" | sed -n 2p)
+    echo "$d setro rc ${set_rc:-none (ssh rc $ssh_rc)} getro ${ro:-none}" >> "$M/setro.txt"
+    [ "$ro" != 1 ] || read_back=$((read_back+1))
+  done
+  line "SETRO: $read_back of 6 disks read back 1"
+}
+
+# step 4: b) qbootctl, read only: run bare, once, never again, and only after its sum is right on the phone
+qbootctl_read() {
+  [ "$on_sda" = yes ] || { line "b) QBOOTCTL: not run (boot_a/boot_b not both on /dev/sda)"; return; }
+  timeout 60 $SSH 'cat > /run/qbootctl && sha256sum /run/qbootctl && chmod 700 /run/qbootctl' < "$SD/qbootctl" > "$M/b-push.txt" 2>&1
+  push_rc=$?
+  if [ $push_rc != 0 ] || ! grep -q "^$QB_SUM " "$M/b-push.txt"; then line "b) QBOOTCTL: not run (the push ended rc $push_rc or its sum is not the go's)"; return; fi
+  phone 60 '/run/qbootctl >/run/qb.out 2>/run/qb.err; echo $? >/run/qb.rc' > "$M/b-run.txt" 2>&1
+  run_rc=$?
+  phone 30 'cat /run/qb.out' > "$M/b-stdout.txt" 2> "$M/b-fetch.err"
+  phone 30 'cat /run/qb.err' > "$M/b-stderr.txt" 2>> "$M/b-fetch.err"
+  phone 30 'cat /run/qb.rc' > "$M/b-rc.txt" 2>> "$M/b-fetch.err"
+  phone 30 "grep -o 'androidboot.slot_suffix=[^ ]*' /proc/cmdline" > "$M/b-cmdline.txt" 2>> "$M/b-fetch.err"
+  qb_rc=$(tr -d '\r\n' < "$M/b-rc.txt")
+  if number "$qb_rc"; then line "b) QBOOTCTL: ran, rc $qb_rc"; else line "b) QBOOTCTL: not known whether it ran (its rc was not read, ssh rc $run_rc)"; fi
+}
+
+# step 5: c) stop sshd from an open session that stays (c-on-phone.sh), and note when
+cpid=
+trap '[ -z "$cpid" ] || kill "$cpid" 2>/dev/null' EXIT
+trap 'exit 0' HUP INT TERM
+stop_sshd() {
+  : > "$M/c-session.txt"
+  timeout 1000 $SSH sh < "$SD/c-on-phone.sh" > "$M/c-session.txt" 2> "$M/c-session.err" &
+  cpid=$!
+  end=$(( $(now) + STOPPED_WAIT )); stopped=
+  while :; do
+    stopped=$(grep -m1 '^---C stopped rc [0-9][0-9]* [0-9]' "$M/c-session.txt")
+    [ -z "$stopped" ] || break
+    [ "$(now)" -lt "$end" ] || break
+    sleep 1
+  done
+  T0=$(now)
+  echo "T0 $(date -Is): ${stopped:-no stopped line within $STOPPED_WAIT s}" > "$M/c-times.txt"
+  if port; then echo answers; else echo refused; fi > "$M/c-port-after-stop.txt"
+}
+
+# step 6: c) is the phone in fastboot by itself, within FB_PASS s of the stop
+falls_back() {
+  inside=
+  while :; do
+    if timeout 5 "$FASTBOOT" -s "$S" getvar product > "$M/c-getvar-product.txt" 2>&1; then inside=$(( $(now) - T0 )); break; fi
+    [ $(( $(now) - T0 )) -lt "$FB_MAX" ] || break
+    sleep "$POLL_FASTBOOT"
+  done
+  kill "$cpid" 2>/dev/null; wait "$cpid"; echo "c session rc $? $(date -Is)" >> "$M/c-times.txt"
+  cpid=
+  case $stopped in
+    "") line "c) FALLS BACK: NOT MEASURED (no stopped line)";;
+    "---C stopped rc 0 "*)
+      if [ -z "$inside" ]; then line "c) FALLS BACK: FAIL (not in fastboot $FB_MAX s after the stop)"
+      elif [ "$inside" -le "$FB_PASS" ]; then line "c) FALLS BACK: PASS (in fastboot $inside s after the stop)"
+      else line "c) FALLS BACK: FAIL (in fastboot only $inside s after the stop)"
+      fi;;
+    *) line "c) FALLS BACK: NOT MEASURED (ssh.service was not stopped: $stopped)";;
+  esac
+}
+
+wait_uptime
+held
+gpt_read
+boot_parts
+set_read_only
+qbootctl_read
+stop_sshd
+falls_back
+where
+exit 0

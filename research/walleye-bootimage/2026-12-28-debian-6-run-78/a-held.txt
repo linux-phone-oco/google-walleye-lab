@@ -1,0 +1,33 @@
+914.65 7139.40
+---lease
+1490
+---up
+-- No entries --
+---petter
+[    2.232888] walleye-init: starting /bin/lpoco-lease-petter
+[    2.238912] lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device 17817000.watchdog, identity not known - opening it
+[    2.239019] lpoco-lease-petter: holding the watchdog /dev/watchdog0
+[    2.239050] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[   24.242336] lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while it is there
+[   62.248181] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  116.262445] lpoco-lease-petter: lease taken at 116 s: held until 715 s
+[  122.263536] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  182.274125] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  242.283609] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  302.291791] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  362.301324] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  422.310068] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  482.318863] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  542.326792] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  602.335255] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  662.343956] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  722.352606] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  782.362417] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  842.370750] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+[  902.379100] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+---way-out
+NEXT                         LEFT LAST PASSED UNIT                         ACTIVATES
+Sun 1970-08-30 10:45:07 UTC 26min -         - walleye-keeper-way-out.timer walleye-keeper-way-out.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.

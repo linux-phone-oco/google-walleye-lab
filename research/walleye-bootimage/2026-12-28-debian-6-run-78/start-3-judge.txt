@@ -1,0 +1,12 @@
+the tool's rc: 0
+verdict lines:  2 healthy: 28 pass, 9 in known gaps, 11 not measured, 0 fail;
+distinct verdict lines with their report ids: 2: 19700830-103153: healthy: 28 pass, 9 in known gaps, 11 not measured, 0 fail;19700830-113156: healthy: 28 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+root-says-up in the last report (run id 19700830-113156): pass: lpoco-up.timer active; the last beat: wrote; the lease says 4303, the uptime is 3730 s
+dmesg-follow files with content 1: 'is now up' 1, the first at 87.984301; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 1; the last stamp 3737.717011
+readings complete 449, the last at uptime 3737.67 (3649.686 s after the up), the modem then running; modem readings after the up not running 0
+'taking the device back' in the tool's output: yes
+the keeper's way-out timer, the set's last line: rc 0
+followers ended by the host: yes
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, one up at 87.984301, 0 crash lines, running at the last complete reading 3737.67, 3649.686 s after the up; announce-failed 1)

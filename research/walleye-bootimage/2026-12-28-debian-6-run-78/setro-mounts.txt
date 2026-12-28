@@ -1,0 +1,2 @@
+/dev/sda28 /run/walleye-firmware/modem_b vfat ro,nosuid,nodev,noexec,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro 0 0
+/dev/sda41 /run/walleye-firmware/vendor_b ext4 ro,nosuid,nodev,noexec,relatime,norecovery 0 0

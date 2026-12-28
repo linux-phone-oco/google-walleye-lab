@@ -1,0 +1,5 @@
+---C before 932.36 lease 1520
+---C stopped rc 0 932.48
+---C ssh.service inactive
+# ... 115 lines every 5 s, the last:
+---C 1521.99 lease 1520 up-timer active way-out active

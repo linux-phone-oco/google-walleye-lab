@@ -1,0 +1,6 @@
+sda setro rc 0 getro 1
+sdb setro rc 0 getro 1
+sdc setro rc 0 getro 1
+sdd setro rc 0 getro 1
+sde setro rc 0 getro 1
+sdf setro rc 0 getro 1

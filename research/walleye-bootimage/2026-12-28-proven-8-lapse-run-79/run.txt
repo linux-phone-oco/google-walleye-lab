@@ -1,0 +1,46 @@
+2026-12-28T01:40:12+01:00
+2026-12-28T01:42:46+01:00
+rc 0
+_b
+1
+pass walleye-battery-ok host 4332 mV from android (minimum 3700)
+ABSENT
+Running timer as unit: walleye-keeper-way-out.timer
+Will run service as unit: walleye-keeper-way-out.service
+rc 0
+port 22 answered 2026-12-28T01:41:51+01:00
+way-out timer 2400 s: rc 0 after 1 tries 2026-12-28T01:42:02+01:00
+dmesg-follow ssh 1 rc 255 2026-12-28T02:09:50+01:00
+up-follow ssh 1 rc 255 2026-12-28T02:09:50+01:00
+reading ssh 1 rc 255 2026-12-28T02:09:50+01:00
+followers ended by the host 2026-12-28T02:09:50+01:00
+# after
+_b
+1
+_b
+1
+2026-12-28T02:11:05+01:00
+# the petter's and init's lines in the followed dmesg, GUARDED lines counted: 26
+[    2.116288] walleye-init: up, kernel 7.3.0-proven-6
+[    2.142432] walleye-init: starting /bin/lpoco-lease-petter
+[    2.144518] walleye-init: starting /bin/display-load
+[    2.147620] lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device 17817000.watchdog, identity not known - opening it
+[    2.147722] lpoco-lease-petter: holding the watchdog /dev/watchdog0
+[    2.188709] walleye-init: gadget bound to a800000.usb
+[    2.202688] walleye-init: usb0 is 172.16.43.1
+[    2.211068] walleye-init: telnetd on 172.16.43.1:23
+[    2.214579] walleye-init: ready
+[    6.148478] lpoco-lease-petter: lease taken at 6 s: held until 94 s
+[   22.151015] lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while it is there
+[   65.250945] walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+[   87.860027] remoteproc remoteproc0: remote processor 4080000.remoteproc is now up
+[ 1520.472670] lpoco-lease-petter: falling back at 1520 s: the lease lapsed at 1519 s with no renewal
+# the last 3 lines of the followed dmesg
+[ 1520.472670] lpoco-lease-petter: falling back at 1520 s: the lease lapsed at 1519 s with no renewal
+[ 1520.486555] sysrq: Emergency Sync
+[ 1520.490765] Emergency Sync complete
+# modem readings
+    229 rp 4080000.remoteproc running
+# the host's cable
+2026-12-28T02:05:48+01:00 grig NetworkManager[880]: <info>  [1798419948.5825] device (enp10s0f3u1i2): state change: activated -> unmanaged (
+2026-12-28T02:05:48+01:00 grig NetworkManager[880]: <info>  [1798419948.5826] dhcp4 (enp10s0f3u1i2): canceled DHCP transaction
