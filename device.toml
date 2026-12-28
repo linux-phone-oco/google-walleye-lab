@@ -1165,6 +1165,12 @@ sha256 = "fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba"
 path = "images-nfc/walleye-nfc-up"
 sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 
+# The program that marks slot a successful after the first write (tools/walleye-slot-mark), built static for aarch64 by build/build-slot-mark-bin.sh (two builds, the same bytes; its self-test passed against the file under qemu-aarch64).
+# A keeper pushes it to the phone's /run, checks this sha256 and runs it as its own unit (research walleye-bootimage/2026-12-28-first-write-plan, S8 and S9). It is in NO image and in no rootfs. Never run on the phone yet: NOT KNOWN YET.
+[images.walleye-slot-mark]
+path = "walleye-slot-mark/walleye-slot-mark"
+sha256 = "c453d05b81ee2407a3a6b2a951bd9ab1334fa95038657f44b99faf1781bb2fb8"
+
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
 # here reaches the phone. The kernel and dtb are debian-4's (int/walleye/proven/v7.3/6, parts_dir below), the display's part of the ramdisk proven-5's.

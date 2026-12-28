@@ -1,0 +1,10 @@
+[package]
+name = "walleye-gpt"
+version = "0.1.0"
+edition = "2021"
+description = "The Pixel 2's GPTs as dumps: each disk's first six and last five blocks, checked for signature, CRCs and place; read by the attended procedures and by walleye-slot-mark"
+license = "0BSD"
+publish = false
+
+[lib]
+name = "walleye_gpt"
