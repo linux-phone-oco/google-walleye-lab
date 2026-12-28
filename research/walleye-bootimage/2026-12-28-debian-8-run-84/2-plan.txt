@@ -1,0 +1,23 @@
+bring the phone to fastboot: if `adb -s {serial} get-state` ends with status 0 (in Android) run `adb -s {serial} reboot bootloader`, then wait for `fastboot -s {serial} getvar product` (until status 0, 60 s); a phone already in fastboot is left
+fastboot -s $WALLEYE_SERIAL boot /home/mll/Projects/walleye-build/debian-root/root/a3f72804d260/boot.img
+wait for the connection 172.16.43.1:23 (60 s)
+push root.tar.gz to 172.16.43.1:9001 as /tmp/root.tar.gz, sha256 615c642c6cfea9ad4d83b87b7196f25380f182812f597a61d8b3bb48f213a022 checked on the device (receiver: sh -c 'if [ -x /bin/lpoco-lease-petter ]; then n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); if [ $n -ge 30 ]; then nc -l -p 9001 >/dev/null; dmesg | grep -q "lpoco-lease-petter: UNGUARDED: " && exit 3; exit 
+enter root: switch-root /mm /sbin/init (unpacked into a 1024 MiB tmpfs)
+on the device: mkdir -p /mm
+on the device: mount -t tmpfs -o size=1024m tmpfs /mm
+on the device: gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+on the device: rm -f /tmp/root.tar.gz
+on the device: switch_root /mm /sbin/init
+wait for the root's sshd at root@172.16.43.1:22 (60 s)
+over ssh to root@172.16.43.1:22: sh -c "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:"'$PATH; login() { p=$(cat /run/sshd.pid 2>/dev/null); t=$(sed "s/.*) //" /proc/${p:-0}/stat 2>/dev/null | cut -d" " -f20); read u rest </proc/uptime; if [ -n "$t" ]; then echo "reading login: sshd listener started at $((t/100)).$((t%100/10))$((t%10)) s of kernel time, read at $u s"; else echo reading login
+after the last step: the device stays in the root (after = "stay")
+way back: in the shell `sync; echo b > /proc/sysrq-trigger` (wait 240 s for google-walleye)
+way back once the root has taken over: over ssh to root@172.16.43.1:22 `sync; echo b > /proc/sysrq-trigger`
+way back confirmed by: adb -s {serial} get-state (until it ends with status 0, 240 s)
+declaration: /home/mll/Projects/linux-phone-oco/google-walleye-lab/device.toml reads as when the plan was made
+the run's log: /home/mll/Projects/walleye-build/debian-root/root/a3f72804d260/install.log
+bring the phone to fastboot
+step 1 (boot boot)
+step 2 (push root)
+step 3 (enter root)
+the run is done: the device stays in the root it entered (after = "stay"); the way back is not run
