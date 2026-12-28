@@ -1,0 +1,10 @@
+== date 1970-08-31T07:35:35+00:00
+== uptime 148.83 1091.38
+== boot_id e9b7c888-d445-4206-966c-9f965e7575f6
+== slot androidboot.slot_suffix=_a
+== uname 7.3.0-proven-6
+== composition c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb  /usr/share/osfact/composition
+kernel int/walleye/proven/v7.3/6
+== supplies pmi8998-charger
+== health
+lpoco-health 19700831-073506: healthy: 29 pass, 9 in known gaps, 14 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]

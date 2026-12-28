@@ -1,0 +1,2 @@
+# $1 = a reports.jsonl, prints layer component test outcome, sorted
+jq -r '[.layer,.component,.test,.outcome] | @tsv' "$1" | sort

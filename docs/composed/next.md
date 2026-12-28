@@ -6,15 +6,13 @@ The open work in order: what is in progress first, then what is open by rank, th
 
 | rank | item | status | about | what |
 |---|---|---|---|---|
-| 2 | `walleye-fuel-gauge-false-discharging` | in-progress | walleye-fuel-gauge-board-enable | walleye's fuel gauge says Discharging with the cable in: the RFC driver only learns the charger's status from a later notice, and its guess from the current has the sign backwards |
+| 2 | `walleye-door-answer-time` | in-progress | walleye-bootimage | Time the devlab door's answer from proven/10 on slot a, against the from-root plans' 4 s probe |
 | 6 | `walleye-procedures-on-step-groups` | in-progress | walleye-attend-program-display | The walleye procedures use lpoco-attended's step groups: phone_ready and leave_known_good in place of the repeated gate, boot, shell and way-back lines |
 | 7 | `walleye-adsp-q6-mi2s` | in-progress | walleye-audio-haptics | Take porthole's ADSP remoteproc, q6 and sound card patches (0084, 0085, 0159) onto our kernel |
 | 8 | `walleye-tas2557-driver` | in-progress | walleye-audio-haptics | Build the TAS2557 series on walleye from Boiano's v3: binding, driver, walleye dts |
 | 10 | `walleye-cable-lease-outlives-the-hour` | in-progress | walleye-bootimage | The cable's DHCP lease outlives any run: the ramdisk's udhcpd and the root's DHCP server give one lease length, and the root renews what the ramdisk gave |
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
 | 22 | `walleye-nfc-nxp-nci-node` | in-progress | nfc | NFC: nxp-nci node for the PN553 from the Android dtb |
-| 1 | `walleye-debian-9-gate-from-ram` | open | walleye-fuel-gauge-board-enable | debian-9 (proven/10, the fuel gauge and its honest status, kernel /8) through the RAM gate: three starts from memory, the hour held, health at its end, the battery's status read |
-| 2 | `walleye-door-answer-time` | open | walleye-bootimage | Time the devlab door's answer from proven/10 on slot a, against the from-root plans' 4 s probe |
 | 2 | `walleye-ram-boot-slot-rules` | open | walleye-bootimage | The flow holds the two slot rules of a RAM boot: none while the current slot is unmarked, and a current slot found unbootable after one is a named outcome with its way back |
 | 5 | `walleye-display-backlight-sysfs-write` | open | walleye-display-at-boot | B1: write the backlight through sysfs after boot and read the dsi errors |
 | 6 | `walleye-checks-name-their-sources` | open | walleye-bootimage | Every check in procedures/*.rs and every expectation in tests/host/*.sh names its source, host selftest fixtures are text a phone printed kept as files, and a CI gate refuses the rest |

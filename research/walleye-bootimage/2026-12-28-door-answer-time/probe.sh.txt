@@ -1,0 +1,11 @@
+#!/bin/sh
+# GO 19: timed read-only door probes. $1 = lab worktree, $2 = out folder, $3 = label, $4 = how many answered ticks, $5 = seconds between ticks, $6 = give up after s.
+# One tick: the go's command with --within 4, then with --within 30; wall time by date +%s.%N around each, status, last stderr line.
+cd "$1" || exit 1; G=$2; L=$3; want=$4; gap=$5; end=$(( $(date +%s) + $6 )); got=0; n=0
+one() { a=$(date +%s.%N); printf 'true\n' | lpoco lab phone --connection root --device device.toml --within "$1" root >/dev/null 2>"$G/err.tmp"; rc=$?; b=$(date +%s.%N)
+  echo "$L tick $n within $1: at $(date -Is) wall $(echo "$b - $a" | bc) s status $rc stderr-last: $(tail -n 1 "$G/err.tmp")" >> "$G/probes.txt"; return $rc; }
+while [ $got -lt "$want" ] && [ "$(date +%s)" -lt "$end" ]; do
+  n=$((n+1)); one 4; if one 30; then got=$((got+1)); fi
+  [ $got -lt "$want" ] && sleep "$gap"
+done
+echo "$L: $got answered ticks of $n" >> "$G/probes.txt"

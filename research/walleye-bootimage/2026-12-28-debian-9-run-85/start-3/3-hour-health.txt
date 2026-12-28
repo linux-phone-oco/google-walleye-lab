@@ -1,0 +1,12 @@
+== date 1970-08-31T08:36:41+00:00
+== uptime 3613.68 28728.11
+== boot_id 9c0c3db4-dd14-4fca-8e7d-92439ff60810
+== before 19700831-073833.jsonl latest.jsonl 
+== start-rc 0
+== uptime-after 3626.12 28816.72
+== after 19700831-073833.jsonl 19700831-083641.jsonl latest.jsonl 
+== failed-units 
+== petter [ 3602.955954] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog
+== health-lines
+lpoco-health 19700831-073833: healthy: 30 pass, 9 in known gaps, 14 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+lpoco-health 19700831-083641: healthy: 30 pass, 9 in known gaps, 14 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]

@@ -1,0 +1,4 @@
+777.36 6080.10
+c603106e-da62-429c-8b63-1b951c785b21
+androidboot.slot_suffix=_a
+7.3.0-proven-6
