@@ -1,0 +1,3 @@
+#!/bin/sh
+# The restart the tests see sent: one line kept in the phone's folder ($HOME).
+echo "systemctl $*" >>"$HOME/sent"

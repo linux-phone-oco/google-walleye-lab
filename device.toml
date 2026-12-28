@@ -1257,13 +1257,14 @@ url_tqftpserv = "https://snapshot.debian.org/archive/debian/20261218T000000Z/poo
 # Android is on b, so {other} is a - never bare. It names a as its target ([install] target_slot) and b as kept (kept_slot below), so image-install refuses it from slot a; before a go it is read with `walleye-proven-image --write-pack PACK --lab LAB --strict`. NEVER slot b, the boot chain, the table's layout, calibration, radio or modemst1/modemst2/fsg/fsc. set_active a clears b's ACTIVE flag only: b's contents and marks stay.
 [procedures.promote]
 lane = "walleye"
+default = "proven-10"              # on the phone since run 83: written to slot a and marked (research first-write-run-83)
 candidate = "proven-10"            # the accepted composition is [images.proven-10]; the written boot image is it with system_a entered by itself (no `word` judged yet)
 plan = "~/Projects/walleye-build/debian-root/self-start/436425bde934/install-steps.toml"
 writes = "boot_{other} system_{other}"
 product = "walleye"                # `fastboot getvar product` on this phone (research/walleye-bootimage/2026-12-24-debian-hour-run-60/slots.txt)
 kept_slot = "b"                    # Android's, the slot never written
 root = "root"                      # [connections.root]
-to_bootloader = "systemctl reboot --reboot-argument=bootloader"   # PROPOSED: proven/8's root holds systemctl; not seen to reach this bootloader (kernel has POWER_RESET_QCOM_PON=y)
+to_bootloader = "systemctl --no-block reboot --reboot-argument=bootloader"   # seen through the door on proven/10 and debian-8 (2026-12-28, run 84 and the battery look before it): fastboot in 8 to 10 s
 mark = ""                          # NOT KNOWN YET: the written root's line that marks its slot (lab-tools' slot-mark packages)
 mark_kept = ""                     # NOT KNOWN YET: the host's command that marks b from Android
 root_wait = 240                    # s, [boot] back_wait

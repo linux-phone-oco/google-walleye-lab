@@ -6,6 +6,7 @@ use crate::facts::Facts;
 use crate::hour::{self, Unit};
 use crate::inputs::Tools;
 use crate::keep::Kept;
+use crate::own_root::OwnRoot;
 use crate::run;
 use std::path::Path;
 use std::process::Command;
@@ -74,7 +75,60 @@ pub fn planned_and_dry_run(
         &tools.image_install,
         &left_up,
         "dry-run-left-up.txt",
-    )
+    )?;
+    match &facts.own_root {
+        Some(root) => from_our_root(root, held_to, kept, &tools.image_install),
+        None => Ok(()),
+    }
+}
+
+/// Each plan of a start from memory made again for a phone that runs our own root, under its own name: the ones for a
+/// phone in Android stay as they are.
+const FROM_OUR_ROOT: [(&str, &str, &str); 3] = [
+    (
+        "install.toml",
+        "install-from-root.toml",
+        "dry-run-from-root.txt",
+    ),
+    (
+        "install-hour.toml",
+        "install-hour-from-root.toml",
+        "dry-run-hour-from-root.txt",
+    ),
+    (
+        "install-left-up.toml",
+        "install-left-up-from-root.toml",
+        "dry-run-left-up-from-root.txt",
+    ),
+];
+
+fn from_our_root(
+    root: &OwnRoot,
+    held_to: &Path,
+    kept: &Kept,
+    image_install: &Path,
+) -> Result<(), String> {
+    for (of, name, dry_run) in FROM_OUR_ROOT {
+        let of = kept.folder.join(of);
+        let plan = kept.folder.join(name);
+        let made = std::fs::read_to_string(&of).map_err(|e| format!("{}: {e}", of.display()))?;
+        written_once(&plan, &root.planned(&made, held_to)?)?;
+        checked_and_dry_run(held_to, kept, image_install, &plan, dry_run)?;
+    }
+    Ok(())
+}
+
+/// `file` holds `text`: written where it is missing. A file that says something else was made of a declaration or a
+/// generator that says otherwise now; it is not rewritten in place, and not one to run.
+fn written_once(file: &Path, text: &str) -> Result<(), String> {
+    written_whole(file, |to| write(to, text))?;
+    match std::fs::read_to_string(file).map_err(|e| format!("{}: {e}", file.display()))? {
+        there if there == text => Ok(()),
+        _ => Err(format!(
+            "{}: what is there is not what is made now, and is not rewritten",
+            file.display()
+        )),
+    }
 }
 
 /// The start's plan with the phone left where the checks end, instead of restarted: the root holds itself up.
@@ -348,6 +402,17 @@ mod tests {
         let table: toml::Table = left.parse().unwrap();
         assert_eq!(table["install"]["after"].as_str(), Some("stay"));
         assert!(left_running(&left).unwrap_err().contains("0 lines"));
+    }
+
+    #[test]
+    fn a_plan_made_otherwise_is_neither_taken_nor_rewritten() {
+        let file = std::env::temp_dir().join(format!("written-once-{}", std::process::id()));
+        written_once(&file, "one").unwrap();
+        written_once(&file, "one").unwrap();
+        let why = written_once(&file, "two").unwrap_err();
+        assert!(why.contains("is not rewritten"), "{why}");
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "one");
+        std::fs::remove_file(&file).unwrap();
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! What device.toml says of walleye's Debian root, parsed once. Every value is in the manifest
 //! (`[procedures.walleye-debian-root]` and the tables that own the rest); nothing here names the phone.
 
+use crate::own_root::OwnRoot;
 use crate::sum::Sum;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -242,6 +243,8 @@ pub struct Facts {
     pub root_path: String,
     /// the tables image-install makes a plan from, as text: a change of them is another kept folder
     pub install_tables: String,
+    /// our own root where `[procedures.promote] default` says the phone runs it
+    pub own_root: Option<OwnRoot>,
     /// what the image that enters the root on a partition by itself is made of
     pub itself: Itself,
 }
@@ -370,7 +373,9 @@ impl Facts {
             watchdog: table.watchdog,
             watchdog_driver: table.watchdog_driver,
         };
+        let own_root = OwnRoot::declared(&whole, &itself.partition)?;
         Ok(Facts {
+            own_root,
             out: at_home(&table.out)?,
             image: table.image,
             parts_dir: at_home(&table.parts_dir)?,

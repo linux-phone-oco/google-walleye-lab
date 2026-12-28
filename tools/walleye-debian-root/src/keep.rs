@@ -127,7 +127,7 @@ pub fn the_image_that_starts_by_itself(
 /// What the keeper of a start from memory has to know, beside the plans.
 fn note_of_the_root(facts: &Facts) -> String {
     format!(
-        "walleye's Debian root and its RAM-boot image (tools/walleye-debian-root). For the phone by the lane coordinator's go only, started from RAM by image-install; never booted unless a record says so. It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n\nThe root writes its own lease, {reach} s ahead, while ssh.service is active (parts/up.toml); the host writes none. A start that is not ended stays up: end it by restarting the phone, or by `systemctl stop lpoco-up.timer` in the root, after which it falls back to the bootloader within {reach} s. install.toml and install-hour.toml restart the phone at their end; install-left-up.toml leaves it up.\n",
+        "walleye's Debian root and its RAM-boot image (tools/walleye-debian-root). For the phone by the lane coordinator's go only, started from RAM by image-install; never booted unless a record says so. It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n\nThe root writes its own lease, {reach} s ahead, while ssh.service is active (parts/up.toml); the host writes none. A start that is not ended stays up: end it by restarting the phone, or by `systemctl stop lpoco-up.timer` in the root, after which it falls back to the bootloader within {reach} s. install.toml and install-hour.toml restart the phone at their end; install-left-up.toml leaves it up. These start from Android by adb and end by it. Where the phone runs our own root ([procedures.promote] default), take the plan of the same name ending in -from-root.toml.\n",
         reach = facts.lease_reach,
     )
 }

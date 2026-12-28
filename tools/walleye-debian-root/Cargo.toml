@@ -19,6 +19,8 @@ argenv-resolve = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.8"
+# a plan is changed in the values it says, the rest of its text kept
+toml_edit = "0.22"
 sha2 = "0.10"
 # the proven ramdisk is read for the files the new one takes from it: xz, then the newc archive
 xz2 = "0.1"
