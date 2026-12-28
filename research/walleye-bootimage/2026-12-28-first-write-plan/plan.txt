@@ -199,12 +199,12 @@ S8 THE MARK, late in this same start, by hand, only if S7 is UP with 0 fail, on 
    No restart between S7 and here.
    a) /run/qbootctl (sum as A, mode 700); bare `qbootctl` read: a Active, not Successful, Bootable.
       `blockdev --getro /dev/sda` = 0 (read-only, -m cannot write; no step of this start sets it).
-      THE TIMER: c) begins only with 10 minutes or more left on walleye-keeper-way-out.timer; else stop it and set it
-      anew first. A restart in the middle of the mark is what this forbids.
-   b-d) the mark's program (B7), one run:
+   b-d) the mark's program (B7), one run. THE TIMER is its to hold: right before c) it stops
+   walleye-keeper-way-out.timer itself (no restart in the middle of the mark or after PARTLY, and no session needed
+   for that); after MARKED or NOT WRITTEN it sets it anew (E); REFUSED never touched it.
    b) before-dumps of sda..sdf, private; REFUSES unless: both sda GPTs valid; backup header at the last block;
       primary and backup equal in name, type GUID, unique GUID, first and last LBA; boot_a NOT unbootable (with it
-      set, -m would flip bit 63 on 16 entries); all 16 labels on sda: abl apdp cmnlib cmnlib64 devcfg dtbo hyp
+      set, -m would flip that bit, 55, on 16 entries); all 16 labels on sda: abl apdp cmnlib cmnlib64 devcfg dtbo hyp
       keymaster msadp storsec tz vbmeta boot system vendor modem, each _a.
    c) `/run/qbootctl -m a` once.
    d) `sync`, then `blockdev --flushbufs` on each of sda..sdf (a plain dd would read the kernel's cache), then the
@@ -214,18 +214,24 @@ S8 THE MARK, late in this same start, by hand, only if S7 is UP with 0 fail, on 
       header.
    OUTCOMES: MARKED (rc 0, judge passes, bare qbootctl says a Successful) / REFUSED (b failed: nothing run) / NOT
      WRITTEN (rc not 0, dumps equal) / PARTLY (one copy written) / OTHER BYTES CHANGED.
-     On PARTLY or OTHER BYTES CHANGED, and if the program dies or the session drops inside c) or d): FIRST
-     `systemctl stop walleye-keeper-way-out.timer`; keep the dumps; do NOT run again, do not restart, leave
-     ssh.service running (the lease stays written); lc-w-o and the Top.
+     On PARTLY or OTHER BYTES CHANGED, or the program dead inside c) or d): the timer stays stopped
+     (`systemctl is-active walleye-keeper-way-out.timer` = inactive); keep the dumps; do NOT run again, do not
+     restart, leave ssh.service running (the lease stays written); lc-w-o and the Top. A link dead then needs hands.
    WAY BACK: not marked: `systemctl reboot` -> Android b. No dump is ever written back.
 
 S9 it comes up by itself: `systemctl stop walleye-keeper-way-out.timer`, then `systemctl reboot`. Nothing else sent.
    OUTCOMES: ssh answers, the three of E, system_a mounted ro, cmdline cut: PURPOSE MET. Android instead: the mark
      did not hold. Fastboot: as S7. Proof of a restart is the new boot id, not an answer.
    Then, from the root itself: sectors written 0 (E), and the six tables dumped once more and judged by the mark's
-   judge - the proof on the flash, no bootloader visit needed: bit 54 still set on the 16 in both copies, and against
-   S8's after-dumps equal, or different only in attribute byte 6 of A/B entries and the headers' CRCs (what a
-   bootloader counts at a start). Any other byte: keep the dumps, lc-w-o and the Top.
+   judge against S8's after-dumps - the proof on the flash, no bootloader visit needed. Attribute byte 6 (entry byte
+   54): priority 0x03, active 0x04, tries 0x38, successful 0x40, unbootable 0x80 (qbootctl 0.2.2 gpt-utils.h:65-69;
+   the published CAF bootloader, PartitionTableUpdate.h:91-101).
+   MAY DIFFER: the tries (0x38) of A/B entries, and the two CRCs of each header. Nothing else: by that bootloader's
+   source a start of a successful slot changes neither tries nor priority, sets active on the current slot's entries
+   (done at S7) and writes both copies from the primary (walleye's own bootloader build not read).
+   ASKED OUTRIGHT, both copies: boot_a active, successful, not unbootable; the other 15 _a of S8 successful; boot_b
+   successful, not unbootable, as before.
+   Anything else: keep the dumps, lc-w-o and the Top.
 
 S10 IT COMES HOME WHEN IT ISN'T WELL, from slot a, marked (section I rests on this path and nothing shows it yet;
    about 15 minutes, no hand): `systemctl stop ssh.service` once, over an open session.
