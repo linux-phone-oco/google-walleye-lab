@@ -459,3 +459,10 @@ state = "trying"
 branch = "topic/walleye-fuel-gauge-board"
 for = "the board's half of the fuel gauge: &pmi8998_fg on with the battery node and the charger as its supplier, and defconfig's BATTERY_PMI8998_FG=y"
 state = "trying"
+
+# The gauge's status (item walleye-fuel-gauge-false-discharging; research walleye-fg-discharging): run 84 read "Discharging" with the cable in. The rule is in the RFC's driver, not in the board's node, so the cure is a change to that
+# driver in a topic of our own, stacked on the RFC's.
+[[lists.proven.entries]]
+branch = "topic/walleye-fuel-gauge-status"
+for = "the fuel gauge says its status is unknown until the charger has reported, in place of a guess from the current whose sign is the wrong way round"
+state = "trying"

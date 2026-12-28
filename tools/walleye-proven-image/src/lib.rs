@@ -324,11 +324,13 @@ fn tag_number(tag: &str) -> Option<u32> {
 fn declared_tries(manifest: &Table, told: &Table) -> Vec<(u32, u32)> {
     told.keys()
         .filter(|name| proven_number(name).is_none())
-        .filter_map(|name| {
-            let tag = text_of(declared_row(manifest, name).ok()?, "kernel_tag")?;
-            Some((number_of(told, name)?, tag_number(tag)?))
-        })
+        .filter_map(|name| Some((number_of(told, name)?, declared_tag(manifest, name)?)))
         .collect()
+}
+
+/// The number of the tag a declared image is on; none for an image device.toml does not declare.
+fn declared_tag(manifest: &Table, name: &str) -> Option<u32> {
+    tag_number(text_of(declared_row(manifest, name).ok()?, "kernel_tag")?)
 }
 
 /// The next tag for an image of the number `number` declared on `tag`: after the highest tag of the images of an
@@ -384,11 +386,14 @@ fn layer_fits(manifest: &Table, layer: &str, number: u32, tag: &str) -> bool {
             .any(|(n, t)| n > number && layer == format!("{TAG_STEM}{t}"))
 }
 
-/// The topics the rows of [`TOLD`] name for images of a later number than `number`.
-fn topics_after(told: &Table, number: u32) -> Vec<String> {
-    let later = told
-        .iter()
-        .filter(|(name, _)| number_of(told, name).is_some_and(|n| n > number));
+/// The topics the rows of [`TOLD`] name for later images: those of a later number than `number`, and the later
+/// tries of this number, on a tag above `tag`.
+fn topics_after(manifest: &Table, told: &Table, number: u32, tag: u32) -> Vec<String> {
+    // the pair orders them: a later number whatever its tag (declared or not), this number only on a higher tag
+    let later = told.iter().filter(|(name, _)| {
+        number_of(told, name)
+            .is_some_and(|n| (n, declared_tag(manifest, name)) > (number, Some(tag)))
+    });
     let mut topics: Vec<String> = Vec::new();
     for topic in later.flat_map(|(name, _)| topics_of(told, name)) {
         if !topics.contains(&topic) {
@@ -506,7 +511,7 @@ pub fn image(manifest: &Table, told: &Table, name: &str) -> Result<Image, String
         unproven_part: text_of(row, "unproven_part").map(str::to_string),
         unproven_with: names_of(told, name, UNPROVEN_WITH),
         part_topics: topics_of(told, name),
-        later_topics: topics_after(told, number)
+        later_topics: topics_after(manifest, told, number, tag_number)
             .into_iter()
             .filter(|t| !topics_of(told, name).contains(t))
             .collect(),

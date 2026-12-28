@@ -120,3 +120,15 @@ plan = "research/walleye-bootimage/2026-12-28-debian-8/install.toml"   # one sta
 steps_plan = "research/walleye-bootimage/2026-12-28-debian-8-steps/install-steps.toml"
 steps_lease = "root"
 composition_as_packed = "research/walleye-bootimage/2026-12-28-debian-8/composition.txt"
+
+[debian-9]
+# debian-8 with the fuel gauge's status said as unknown until the charger reports (research walleye-debian-9-packed): a candidate, not yet through the gate. It is the second try of the number 11, on the tag after debian-8's.
+counts_as = 11
+debian_pack = "debian-root/root/873ff7b3df32"
+kernel_built = "debian-9/boot/d6e6f360d01a"   # kernel of int/walleye/proven/v7.3/8, built as [procedures.walleye-debian-root] parts_dir
+topics = ["topic/walleye-fuel-gauge-rfc", "topic/walleye-fuel-gauge-board", "topic/walleye-fuel-gauge-status"]   # the gauge's kernel topics, trying in [lists.proven] until a run proves them
+plan = "research/walleye-bootimage/2026-12-28-debian-9/install.toml"   # one start from memory, nothing written; the hour's plan and the one left running are beside it
+# The declared steps' plan writes the spare slot: read by the check, no part of this image's proof. It has no lease of the host's: the root writes it.
+steps_plan = "research/walleye-bootimage/2026-12-28-debian-9-steps/install-steps.toml"
+steps_lease = "root"
+composition_as_packed = "research/walleye-bootimage/2026-12-28-debian-9/composition.txt"

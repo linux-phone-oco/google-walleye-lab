@@ -218,8 +218,8 @@ name = "lab/fuel-gauge"
 dir = "build/images/debian-root/packages"
 
 [package_files.debian.linux-google-walleye]
-file = "linux-google-walleye_7.3.0+proven7_arm64.deb"
-sha256 = "c944017fbf92f276f9045a89ef015809f042f5e2c0bc02527b321654779f4ebc"
+file = "linux-google-walleye_7.3.0+proven8_arm64.deb"
+sha256 = "499910716c60ef119311bb6f1412026cb633ab28947c0a49d451e089e5a5b00f"
 
 [package_files.debian.lpoco-health]
 file = "lpoco-health_0.66.10_arm64.deb"
@@ -828,12 +828,21 @@ kernel_tag = "int/walleye/proven/v7.3/6"
 unproven_part = "shutdown-ends/sysrq"
 
 # debian-8: proven/10 and ONE change, walleye's fuel gauge: kernel int/walleye/proven/v7.3/7 (topic/walleye-fuel-gauge-rfc, the gauge's binding, driver and pmi8998 node as posted, and topic/walleye-fuel-gauge-board, the board's node and CONFIG_BATTERY_PMI8998_FG=y) and
-# the part lab/fuel-gauge (its health check). Nothing else of the root or the kernel differs (research walleye-debian-8-packed). The candidate of proven/11, started on no phone.
+# the part lab/fuel-gauge (its health check). Nothing else of the root or the kernel differs (research walleye-debian-8-packed). Started from memory once (run 84, research walleye-debian-8-run-84) and not declared proven: the gauge said Discharging with the cable in (item walleye-fuel-gauge-false-discharging).
 [images.debian-8]
 path = "debian-root/root/a3f72804d260/boot.img"
 sha256 = "f9b0381549ac400d91c98a9b10da8fb9504e3f39a2da62d9364cde655afd2d9e"
 root_sha256 = "cdb62519d08b7ebdf424d57fa3014400db895fe1814c5477b65bab05b840e379"
 kernel_tag = "int/walleye/proven/v7.3/7"
+unproven_part = "lab/fuel-gauge"
+
+# debian-9: debian-8 with ONE change, what the fuel gauge says its status is: kernel int/walleye/proven/v7.3/8 is /7 and topic/walleye-fuel-gauge-status (run 84 read "Discharging" with the cable in: the RFC driver's own rule; research
+# walleye-fg-discharging). The root's parts are debian-8's. A candidate, not yet through the gate, started on no phone (research walleye-debian-9-packed). debian-8 keeps its table: a try holds its tag.
+[images.debian-9]
+path = "debian-root/root/873ff7b3df32/boot.img"
+sha256 = "ecd45acc9dfb79f8434feee64b2109e65fc59175dd5a3e76c8f616c2318a096e"
+root_sha256 = "eb5d2f2e20c254522046442d2b6805b4928716244da11216a67599803c2dcdfb"
+kernel_tag = "int/walleye/proven/v7.3/8"
 unproven_part = "lab/fuel-gauge"
 
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
@@ -1186,21 +1195,21 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
-# here reaches the phone. The kernel and dtb are debian-8's (int/walleye/proven/v7.3/7, parts_dir below), the display's part of the ramdisk proven-5's.
+# here reaches the phone. The kernel is debian-9's (int/walleye/proven/v7.3/8) and the dtb debian-8's (/7..8 touches no device tree), both in parts_dir below, the display's part of the ramdisk proven-5's.
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-8"                  # proven/10 and the fuel gauge (lab/fuel-gauge), on int/walleye/proven/v7.3/7
-parts_dir = "~/Projects/walleye-build/debian-8/boot/0a786e920195/parts"
-kernel_sha256 = "910e5ea7cc9c56e13eeee7191d5be818d0cb7b2e9a1efa90c8776d4bfe6770b0"
+image = "debian-9"                  # debian-8 with the fuel gauge's status said as unknown until the charger reports, on int/walleye/proven/v7.3/8
+parts_dir = "~/Projects/walleye-build/debian-9/boot/d6e6f360d01a/parts"
+kernel_sha256 = "fd409c80ddfe0ba29c24863d8478d11e6c6894cbdf45bee6c47e419d89ac677c"
 dtb_sha256 = "fe1e5346f54a99a91803787a263a0ac2853e24ad7b021dc4151585ce886f301a"
-kernel_release = "7.3.0-proven-7"
-kernel_modules = "~/Projects/walleye-build/debian-8/kernel/910e5ea7cc9c/modules"
+kernel_release = "7.3.0-proven-8"
+kernel_modules = "~/Projects/walleye-build/debian-9/kernel/fd409c80ddfe/modules"
 lab_debs = "build/walleye-lab-debs.nix"   # rmtfs, diag-router and walleye-modem: the package files with no url_
-proven_ramdisk_sha256 = "62fbe72b3252c45c38f465646c305ccbd87dc02f596f53634c67c1654d428d2e"
+proven_ramdisk_sha256 = "2afa9b46274c6b1e6ca4ebb3bde84b7f0db4c702c2f2ffaed49996d461756909"
 net = 43
 source_date_epoch = 1797552000   # 2026-12-18, the Debian snapshot's day: the layer's packages give the same bytes whenever they are packed
-package_version = "7.3.0+proven7"
+package_version = "7.3.0+proven8"
 petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.4.1/lpoco-lease-petter-aarch64-unknown-linux-gnu"
 petter_sha256 = "53957274c4cfbe8af468a0c8e33afb1199338beb5b5b0546f4af22345407927b"
 # The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init

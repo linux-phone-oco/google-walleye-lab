@@ -1,0 +1,142 @@
+make: Entering directory 'SRC'
+make[1]: Entering directory 'B/obj'
+  CC      scripts/mod/empty.o
+  MKELF   scripts/mod/elfconfig.h
+  HOSTCC  scripts/mod/modpost.o
+  CC      scripts/mod/devicetable-offsets.s
+  HOSTCC  scripts/mod/file2alias.o
+  HOSTCC  scripts/mod/sumversion.o
+  HOSTCC  scripts/mod/symsearch.o
+  HOSTLD  scripts/mod/modpost
+  CC      kernel/bounds.s
+  CC      arch/arm64/kernel/asm-offsets.s
+  CC      kernel/sched/rq-offsets.s
+  CALL    scripts/checksyscalls.sh 
+  LDS     arch/arm64/kernel/vdso/vdso.lds
+  CC      arch/arm64/kernel/vdso/vgettimeofday.o
+  AS      arch/arm64/kernel/vdso/note.o
+  AS      arch/arm64/kernel/vdso/sigreturn.o
+  CC      arch/arm64/kernel/vdso/vgetrandom.o
+  AS      arch/arm64/kernel/vdso/vgetrandom-chacha.o
+  LD      arch/arm64/kernel/vdso/vdso.so.dbg
+  VDSOSYM include/generated/vdso-offsets.h
+  OBJCOPY arch/arm64/kernel/vdso/vdso.so
+  LDS     arch/arm64/kernel/vdso32/vdso.lds
+  LD32    arch/arm64/kernel/vdso32/vdso.so.raw
+  MUNGE   arch/arm64/kernel/vdso32/vdso32.so.dbg
+  OBJCOPY arch/arm64/kernel/vdso32/vdso.so
+  CC      drivers/power/supply/pmi8998_fg.o
+Warning: drivers/power/supply/pmi8998_fg.c:60 Cannot find identifier on line:
+ * @brief pmi8998_fg_read() - Read multiple registers with regmap_bulk_read
+Warning: drivers/power/supply/pmi8998_fg.c:61 Cannot find identifier on line:
+ *
+Warning: drivers/power/supply/pmi8998_fg.c:62 Cannot find identifier on line:
+ * @param chip Pointer to chip
+Warning: drivers/power/supply/pmi8998_fg.c:63 Cannot find identifier on line:
+ * @param val Pointer to read values into
+Warning: drivers/power/supply/pmi8998_fg.c:64 Cannot find identifier on line:
+ * @param addr Address to read from
+Warning: drivers/power/supply/pmi8998_fg.c:65 Cannot find identifier on line:
+ * @param len Number of registers (bytes) to read
+Warning: drivers/power/supply/pmi8998_fg.c:66 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:67 Cannot find identifier on line:
+ */
+Warning: drivers/power/supply/pmi8998_fg.c:68 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+static int pmi8998_fg_read(struct pmi8998_fg_chip *chip, u8 *val, u16 addr, int len)
+Warning: drivers/power/supply/pmi8998_fg.c:79 Cannot find identifier on line:
+ * @brief pmi8998_fg_write() - Write multiple registers with regmap_bulk_write
+Warning: drivers/power/supply/pmi8998_fg.c:80 Cannot find identifier on line:
+ *
+Warning: drivers/power/supply/pmi8998_fg.c:81 Cannot find identifier on line:
+ * @param chip Pointer to chip
+Warning: drivers/power/supply/pmi8998_fg.c:82 Cannot find identifier on line:
+ * @param val Pointer to write values from
+Warning: drivers/power/supply/pmi8998_fg.c:83 Cannot find identifier on line:
+ * @param addr Address to write to
+Warning: drivers/power/supply/pmi8998_fg.c:84 Cannot find identifier on line:
+ * @param len Number of registers (bytes) to write
+Warning: drivers/power/supply/pmi8998_fg.c:85 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:86 Cannot find identifier on line:
+ */
+Warning: drivers/power/supply/pmi8998_fg.c:87 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+static int pmi8998_fg_write(struct pmi8998_fg_chip *chip, u8 *val, u16 addr, int len)
+Warning: drivers/power/supply/pmi8998_fg.c:110 Cannot find identifier on line:
+ * @brief pmi8998_fg_masked_write() - like pmi8998_fg_write but applies
+Warning: drivers/power/supply/pmi8998_fg.c:111 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+ * a mask first.
+Warning: drivers/power/supply/pmi8998_fg.c:139 Cannot find identifier on line:
+ * @brief pmi8998_fg_get_capacity() - Get remaining capacity of battery
+Warning: drivers/power/supply/pmi8998_fg.c:140 Cannot find identifier on line:
+ *
+Warning: drivers/power/supply/pmi8998_fg.c:141 Cannot find identifier on line:
+ * @param chip Pointer to chip
+Warning: drivers/power/supply/pmi8998_fg.c:142 Cannot find identifier on line:
+ * @param val Pointer to store value at
+Warning: drivers/power/supply/pmi8998_fg.c:143 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:144 Cannot find identifier on line:
+ */
+Warning: drivers/power/supply/pmi8998_fg.c:145 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+static int pmi8998_fg_get_capacity(struct pmi8998_fg_chip *chip, int *val)
+Warning: drivers/power/supply/pmi8998_fg.c:165 Cannot find identifier on line:
+ * @brief pmi8998_fg_get_temperature() - Get temperature of battery
+Warning: drivers/power/supply/pmi8998_fg.c:166 Cannot find identifier on line:
+ *
+Warning: drivers/power/supply/pmi8998_fg.c:167 Cannot find identifier on line:
+ * @param chip Pointer to chip
+Warning: drivers/power/supply/pmi8998_fg.c:168 Cannot find identifier on line:
+ * @param val Pointer to store value at
+Warning: drivers/power/supply/pmi8998_fg.c:169 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:170 Cannot find identifier on line:
+ */
+Warning: drivers/power/supply/pmi8998_fg.c:171 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+static int pmi8998_fg_get_temperature(struct pmi8998_fg_chip *chip, int *val)
+Warning: drivers/power/supply/pmi8998_fg.c:192 Cannot find identifier on line:
+ * @brief pmi8998_fg_get_current() - Get current being drawn from battery
+Warning: drivers/power/supply/pmi8998_fg.c:193 Cannot find identifier on line:
+ *
+Warning: drivers/power/supply/pmi8998_fg.c:194 Cannot find identifier on line:
+ * @param chip Pointer to chip
+Warning: drivers/power/supply/pmi8998_fg.c:195 Cannot find identifier on line:
+ * @param val Pointer to store value at
+Warning: drivers/power/supply/pmi8998_fg.c:196 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:197 Cannot find identifier on line:
+ */
+Warning: drivers/power/supply/pmi8998_fg.c:198 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+static int pmi8998_fg_get_current(struct pmi8998_fg_chip *chip, int *val)
+Warning: drivers/power/supply/pmi8998_fg.c:224 Cannot find identifier on line:
+ * @brief pmi8998_fg_get_voltage() - Get voltage of battery
+Warning: drivers/power/supply/pmi8998_fg.c:225 Cannot find identifier on line:
+ *
+Warning: drivers/power/supply/pmi8998_fg.c:226 Cannot find identifier on line:
+ * @param chip Pointer to chip
+Warning: drivers/power/supply/pmi8998_fg.c:227 Cannot find identifier on line:
+ * @param val Pointer to store value at
+Warning: drivers/power/supply/pmi8998_fg.c:228 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:229 Cannot find identifier on line:
+ */
+Warning: drivers/power/supply/pmi8998_fg.c:230 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+static int pmi8998_fg_get_voltage(struct pmi8998_fg_chip *chip, int *val)
+Warning: drivers/power/supply/pmi8998_fg.c:250 Cannot find identifier on line:
+ * @brief pmi8998_fg_get_temp_threshold() - Get configured temperature thresholds
+Warning: drivers/power/supply/pmi8998_fg.c:251 Cannot find identifier on line:
+ *
+Warning: drivers/power/supply/pmi8998_fg.c:252 Cannot find identifier on line:
+ * @param chip Pointer to chip
+Warning: drivers/power/supply/pmi8998_fg.c:253 Cannot find identifier on line:
+ * @param psp Power supply property of temperature limit
+Warning: drivers/power/supply/pmi8998_fg.c:254 Cannot find identifier on line:
+ * @param val Pointer to store value at
+Warning: drivers/power/supply/pmi8998_fg.c:255 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:256 Cannot find identifier on line:
+ */
+Warning: drivers/power/supply/pmi8998_fg.c:257 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+static int pmi8998_fg_get_temp_threshold(struct pmi8998_fg_chip *chip,
+make[1]: Leaving directory 'B/obj'
+make: Leaving directory 'SRC'
