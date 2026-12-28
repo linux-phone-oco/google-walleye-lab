@@ -23,12 +23,14 @@ Source: porthole-dev/pmaports, `device/testing/linux-postmarketos-qcom-msm8998-7
 | Driver stands | mainline: none (drv260x, drv2665, drv2667 only). porthole: patch 0018. ours: this series, binding included |
 | Firmware | none. The part has a waveform ROM; this driver plays real-time (RTP) amplitudes only, nothing is loaded |
 | Quirks | reset the part, wait for its boot (2 ms) before the first read; the id register 0x00 reads 0x0? in the high nibble (the driver checks the high nibble is 0); one amplitude only, so the two rumble magnitudes collapse; the sequencer, waveform RAM, diagnostics and auto-calibration are absent |
-| Supply | not read for walleye yet (neither node nor driver holds a regulator); if the rail is a PMIC regulator that nothing else enables, the part stays off |
+| Supply | the phone's own dtbo and the wahoo GPL tree name no regulator and no interrupt for the part; with none, it answered on our kernel (drv1, 2026-11-19). Which rail feeds it: not known |
 | Needs from the board | the bus and address, the reset gpio (active low), and the motor's numbers as raw register values: actuator (0 ERM, 1 LRA), loop (0 closed), rated voltage, overdrive clamp, LRA frequency, wave shape |
 | Walleye's values | i2c `blsp1_i2c6` (QUP6, 0xc17a000, gpio43/44), 0x5a, reset gpio95; LRA, closed loop, rated 77, clamp 165, 155 Hz, square. The stock overlay's own, same as porthole's taimen node |
 | Proof test | build: `tests/host/drv2624-builds.sh` (host). Bus: 0x5a answers and register 0 reads a high nibble of 0 (item walleye-haptics-i2c-answers, read-only from Android). Felt: force-feedback rumble from a shell moves the motor (item walleye-haptics-felt, a person) |
-| Bring-up steps it covers | the bus is up, the part answers, the driver binds (`dmesg`, `/sys/bus/i2c/devices/6-005a`, an input device named `drv2624:haptics`), a rumble effect is played |
+| Bring-up steps it covers | the bus is up, the part answers, the driver binds (`dmesg`, `/sys/bus/i2c/devices/0-005a` on our kernel: the dts label `blsp1_i2c6` is Linux bus `i2c-0` there, an input device named `drv2624:haptics`), a rumble effect is played |
 
 The overlay collision: the stock overlay's fragment for this part targets the label `i2c_6`, which in our dtb is a stub node (`msm8998-google-walleye-overlay-stubs.dtsi`), so its `drv2624@5a` lands in the stub and never on our `vibrator@5a`.
 
-Not done here: the walleye values are not yet keys of `device.toml` for a library proof step (docs #638); the series is not in a boot image; no phone was touched.
+The board's half is `topic/walleye-drv2624-board` (the node and `CONFIG_INPUT_DRV2624_HAPTICS=y`, two commits on `topic/walleye-board`); the root's check of the bound driver is `parts/lab/haptics.toml` (`tests/health/base/haptics-bound.sh`, which names the first cause it finds).
+
+Not done here: the walleye values are not yet keys of `device.toml` for a library proof step (docs #638); no image with this series has been booted, and nobody has felt the motor.

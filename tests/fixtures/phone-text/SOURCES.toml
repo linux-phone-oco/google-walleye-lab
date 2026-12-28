@@ -112,3 +112,6 @@ source = "research:modem-run-42-stays-up"   # lines 2468-2513 of read.txt of run
 
 [scripts."modem-band-preference-20261223-005640.cap"]
 source = "research:modem-iccid-arrays-read"   # lines 1941-1945 of read.txt of run modem-boot-20261223-005640 as kept (~/lab-material/walleye/modem-boot-20261223-005640, never git): the Extended LTE Band Preference TLV, a 19-digit band mask
+
+[scripts."haptics-facts-drv1-2026-11-19.cap"]
+source = "file:research/walleye-bootimage/2026-12-29-haptics-ground/drv1-haptics.txt"

@@ -70,3 +70,8 @@ Image `nfc-defconfig` builds its kernel from defconfig and `kernel/walleye.confi
 `topic/walleye-panel-s6e3fa5` @ f2ea0c8d8aa3 gains one commit: after display on the driver reads DCS 0x0A and says a panel that has not both sleep out and display on set (a failed read is a warning; prepare never fails on it).
 `topic/panel-power-mode-debugfs` @ 48fd46906737 is one carried commit on it (upstream item `panel-power-mode-debugfs`, held; decision `2026-12-23-the-panel-s-on-demand-power-mode-read-is-a`): the debugfs file `DSI-N/panel/power_mode`, one line `panel=prepared|unprepared rc=N power_mode=0xNN|unread`, which the glass read asks (`procedures/steps/src/panel_power_mode.rs`).
 List `ufs-off-panel-series` holds both: tag `/5`, image `display-panel-power-mode` (research `walleye-panel-power-mode-image-built`). Not booted: whether a DSI read returns on our host is not known yet.
+
+## The vibrator's board half (2026-12-28)
+
+`topic/walleye-drv2624-board` @ b73342b6dee4 is two commits on `topic/walleye-board` (item walleye-haptics-on-the-base): the board's vibrator node (`vibrator@5a` on `blsp1_i2c6`, reset GPIO 95, the actuator's values from the phone's own dtbo and the wahoo GPL tree)
+and `CONFIG_INPUT_DRV2624_HAPTICS=y` in the defconfig. The driver is `topic/walleye-drv2624` (its record: kernel/drv2624/README.md); neither builds without the other. Built in, as the fuel gauge's: the ramdisk's module list stays as it was.
