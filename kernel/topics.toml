@@ -447,22 +447,30 @@ state = "known-good"
 test_run = "debian-5-run-77"
 tested_commit = "1b4ffcf3bc92"
 
-# proven/11's candidate, on int/walleye/proven/v7.3/7 (item walleye-fuel-gauge-board-enable): the PMI8998 fuel gauge. The driver and the node in pmi8998.dtsi are not ours and not in mainline: the posted RFC series (upstream item
+# proven/11's fuel gauge (items walleye-fuel-gauge-board-enable and walleye-fuel-gauge-false-discharging): the PMI8998 fuel gauge. The driver and the node in pmi8998.dtsi are not ours and not in mainline: the posted RFC series (upstream item
 # fuel-gauge-rfc-heidelberg), tried once on walleye as image fg1 (research walleye-fg1-tried-capacity-matches). Our board node and defconfig symbol are a topic of their own on topic/walleye-board; it needs the RFC's label and symbol,
 # so it builds only in a tag that holds both. Why not the newer series of 2026-12-09: it writes the gauge's SRAM (research walleye-fg-gen3-series-read).
+# Known-good since 2026-12-28 by run 85 on the tag int/walleye/proven/v7.3/8 (research walleye-debian-9-run-85); each tested_commit is the second parent of the tag's merge of the topic. Written by hand (decision
+# 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand).
 [[lists.proven.entries]]
 branch = "topic/walleye-fuel-gauge-rfc"
 for = "the fuel gauge's binding, driver and pmi8998 node, as posted (RFC patches 1-3 of 8, 20251124); the driver sets the gauge's memory interface bits and writes none of its battery profile"
-state = "trying"
+state = "known-good"
+test_run = "walleye-debian-9-run-85"
+tested_commit = "f77c77d5d24d"
 
 [[lists.proven.entries]]
 branch = "topic/walleye-fuel-gauge-board"
 for = "the board's half of the fuel gauge: &pmi8998_fg on with the battery node and the charger as its supplier, and defconfig's BATTERY_PMI8998_FG=y"
-state = "trying"
+state = "known-good"
+test_run = "walleye-debian-9-run-85"
+tested_commit = "081da5f9d40f"
 
 # The gauge's status (item walleye-fuel-gauge-false-discharging; research walleye-fg-discharging): run 84 read "Discharging" with the cable in. The rule is in the RFC's driver, not in the board's node, so the cure is a change to that
-# driver in a topic of our own, stacked on the RFC's.
+# driver in a topic of our own, stacked on the RFC's. Run 85 read Unknown at every read: the charger's notice did not reach the gauge in an hour (item walleye-fuel-gauge-charger-link).
 [[lists.proven.entries]]
 branch = "topic/walleye-fuel-gauge-status"
 for = "the fuel gauge says its status is unknown until the charger has reported, in place of a guess from the current whose sign is the wrong way round"
-state = "trying"
+state = "known-good"
+test_run = "walleye-debian-9-run-85"
+tested_commit = "727556c23273"

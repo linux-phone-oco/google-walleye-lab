@@ -106,7 +106,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/walleye/proven/v7.3/6"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
+tag = "int/walleye/proven/v7.3/8"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "kernel/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it (build/walleye.config until 2026-12-24: older comments below name it so)
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
@@ -208,9 +208,11 @@ run = "78"
 name = "shutdown-ends/sysrq"
 run = "81"
 
-# debian-8, one change over proven/10: the fuel gauge (parts/lab/fuel-gauge.toml, its health check), with the kernel that turns it on, int/walleye/proven/v7.3/7 (item walleye-fuel-gauge-board-enable). No run yet: unproven.
+# proven/11, one change over proven/10: the fuel gauge (parts/lab/fuel-gauge.toml, its health check), with the kernel that turns it on, int/walleye/proven/v7.3/8, whose gauge says its status is unknown until the charger has reported (items
+# walleye-fuel-gauge-board-enable and walleye-fuel-gauge-false-discharging): run 84 read the gauge first (as debian-8, /7, which said Discharging with the cable in), run 85 passed the gate from memory on /8.
 [[composition.part]]
 name = "lab/fuel-gauge"
+run = "85"
 
 # The Debian root's packages that are files of the lab, held by sha256 (lab-tools osfact/README.md, "A package that is only a file of the lab").
 # tools/walleye-debian-root puts them under `dir` (a folder of this lab through its images link) from where [procedures.walleye-debian-root] says.
@@ -836,9 +838,15 @@ root_sha256 = "cdb62519d08b7ebdf424d57fa3014400db895fe1814c5477b65bab05b840e379"
 kernel_tag = "int/walleye/proven/v7.3/7"
 unproven_part = "lab/fuel-gauge"
 
-# debian-9: debian-8 with ONE change, what the fuel gauge says its status is: kernel int/walleye/proven/v7.3/8 is /7 and topic/walleye-fuel-gauge-status (run 84 read "Discharging" with the cable in: the RFC driver's own rule; research
-# walleye-fg-discharging). The root's parts are debian-8's. A candidate, not yet through the gate, started on no phone (research walleye-debian-9-packed). debian-8 keeps its table: a try holds its tag.
-[images.debian-9]
+# proven/11 (items walleye-fuel-gauge-board-enable and walleye-fuel-gauge-false-discharging; research walleye-debian-9-packed, walleye-debian-9-run-85 and walleye-proven-11-declared): proven/10 and ONE change, walleye's fuel gauge: kernel int/walleye/proven/v7.3/8
+# (/6 and topic/walleye-fuel-gauge-rfc, -board and -status: the gauge's binding, driver and node as posted, the board's node and CONFIG_BATTERY_PMI8998_FG=y, and a status that says unknown until the charger has reported, never a Discharging it does not know,
+# research walleye-fg-discharging) and the part lab/fuel-gauge (its health check). Was debian-9: the same bytes, pack 873ff7b3df32. debian-8 (the same root's parts on /7) keeps its table: a try holds its tag.
+# PROVEN ON THESE BYTES (run 85, GO 18, outcome A2): three starts from memory, health 30 pass, 0 fail each, the 53 outcome lines of run 84's; the third held an hour, then a new report healthy at 0 fail; status Unknown at all 5 reads with the charger saying Full and online 1; proven/10 back on slot a after each. NOT a registering modem (no SIM).
+# NOT PROVEN: a start from storage; the mark; a write of proven/11 (slot a holds proven/10, run 83); a hung start (promote's "hands" cell); off the cable; the gauge's capacity over a discharge; charge_counter and charge_full (the driver gives neither);
+# the charger's notice never reached the gauge in an hour on the cable, so the status stayed Unknown (item walleye-fuel-gauge-charger-link); dtbs_check is not clean (the RFC v1's mfd binding does not name the gauge's node).
+# CARRIED FROM PROVEN/10 (another root's bytes) AND NOT RUN AGAIN: a reboot hung in device_shutdown ended by the sysrq bound (run 81), and the root's end in the bootloader when sshd stops (run 82). Proven/10's open points stay not proven: poweroff, the hook's
+# ARMED/FIRED lines, a hang inside the hook phase, a qcom_wdt bite, a dead cable with sshd active, and the held-write patch after a modem crash (expected, unseen). unproven_part says what the packed root's own composition file says (`part lab/fuel-gauge unproven`): run 85 proved the part afterwards.
+[images.proven-11]
 path = "debian-root/root/873ff7b3df32/boot.img"
 sha256 = "ecd45acc9dfb79f8434feee64b2109e65fc59175dd5a3e76c8f616c2318a096e"
 root_sha256 = "eb5d2f2e20c254522046442d2b6805b4928716244da11216a67599803c2dcdfb"
@@ -1195,11 +1203,11 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
-# here reaches the phone. The kernel is debian-9's (int/walleye/proven/v7.3/8) and the dtb debian-8's (/7..8 touches no device tree), both in parts_dir below, the display's part of the ramdisk proven-5's.
+# here reaches the phone. The kernel is proven/11's (int/walleye/proven/v7.3/8) and the dtb debian-8's (/7..8 touches no device tree), both in parts_dir below (built as debian-9), the display's part of the ramdisk proven-5's.
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-9"                  # debian-8 with the fuel gauge's status said as unknown until the charger reports, on int/walleye/proven/v7.3/8
+image = "proven-11"                 # proven/10 with the fuel gauge, on int/walleye/proven/v7.3/8 (was debian-9, the same root)
 parts_dir = "~/Projects/walleye-build/debian-9/boot/d6e6f360d01a/parts"
 kernel_sha256 = "fd409c80ddfe0ba29c24863d8478d11e6c6894cbdf45bee6c47e419d89ac677c"
 dtb_sha256 = "fe1e5346f54a99a91803787a263a0ac2853e24ad7b021dc4151585ce886f301a"
