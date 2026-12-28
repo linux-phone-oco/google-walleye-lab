@@ -1,0 +1,59 @@
+#!/bin/sh
+# run 85, GO 18: ONE start of debian-9 from RAM, by hand-steps of run 84 laid in a row. $1 = lab worktree, $2 = run folder, $3 = start number (3 holds the hour).
+# Each step's raw answer in its own file; a failing gate stops the start. The phone only through the door; every fastboot names the serial.
+set -u
+WT=$1; R=$2; K=$3; M=$R/start-$K; P=$HOME/Projects/walleye-build/debian-root/root/873ff7b3df32
+mkdir -p "$M"; cd "$WT" || exit 1
+stop() { echo "STOP start $K: $*" | tee -a "$M/verdict.txt"; exit 1; }
+door() { devlab phone root --connection root --device device.toml "$@"; }
+S=$(awk '/^\[fastboot\]/{f=1;next} /^\[/{f=0} f&&/^serial *=/{gsub(/[" ]/,"",$0); sub(/^serial=/,""); sub(/#.*/,""); print}' device.toml); [ -n "$S" ] || stop "no serial"
+II=$(sh bin/install-image-install.sh) || stop "no image-install"
+lpoco lab keeper status > "$M/lease.txt"; grep -q '^kept by walleye-keeper' "$M/lease.txt" || stop "the lease is not mine"
+# (1) to the bootloader through the door
+date -Is > "$M/1-reboot-sent.time"
+echo 'systemctl --no-block reboot --reboot-argument=bootloader' | door --within 30 > "$M/1-reboot.txt" 2> "$M/1-reboot.err"; echo $? > "$M/1-reboot-rc.txt"
+end=$(( $(date +%s) + 90 ))
+until timeout 5 fastboot -s "$S" getvar product >/dev/null 2>&1; do [ "$(date +%s)" -lt "$end" ] || stop "not in fastboot within 90 s"; sleep 1; done
+date -Is > "$M/1-fastboot-seen.time"
+: > "$M/1-getvar.raw"
+for v in battery-voltage current-slot slot-successful:a slot-successful:b slot-unbootable:a slot-unbootable:b slot-retry-count:a slot-retry-count:b; do timeout 10 fastboot -s "$S" getvar "$v" >> "$M/1-getvar.raw" 2>&1; done
+grep -E '^(battery-voltage|current-slot|slot-[a-z-]+:[ab]):' "$M/1-getvar.raw" > "$M/1-getvar.txt"
+[ "$(wc -l < "$M/1-getvar.txt")" -eq 8 ] || stop "getvar gave not 8 lines"
+V=$(sed -n 's/^battery-voltage: //p' "$M/1-getvar.txt"); [ "$V" -ge 3700 ] || stop "battery $V mV below 3700"
+grep -qx 'current-slot: a' "$M/1-getvar.txt" || stop "current slot is not a"
+# every sum right before the boot, the dry run equal
+sha256sum -c "$R/go.sha256" > "$M/2-sums.txt" 2>&1 || stop "a sum differs"
+WALLEYE_SERIAL=x "$II" run now --dry-run --plan "$P/install-left-up.toml" > "$M/2-dry-run.txt" 2> "$M/2-dry-run.err" || stop "the dry run failed"
+cmp "$M/2-dry-run.txt" "$P/dry-run-left-up.txt" || stop "the dry run differs"
+# (2) the plan
+date -Is > "$M/2-start.time"
+rc=0; WALLEYE_SERIAL=$S "$II" run now --plan "$P/install-left-up.toml" > "$R/private/start-$K-2-plan.raw" 2>&1 || rc=$?
+date -Is > "$M/2-end.time"; echo $rc > "$M/2-plan-rc.txt"
+cp "$P/install.log" "$R/private/start-$K-2-install.log" 2>/dev/null
+[ "$rc" -eq 0 ] || stop "the plan ended with $rc (outcome D or C: read private/start-$K-2-plan.raw)"
+# (3) the status read in debian-9's root
+door --within 60 < "$R/3-read.sh" > "$R/private/start-$K-3-read.raw" 2> "$M/3-read.err" || stop "the status read through the door failed ($?)"
+date -Is > "$M/3-read.time"
+if [ "$K" -eq 3 ]; then
+  for at in 1800 3600; do
+    up=$(echo 'cut -d. -f1 /proc/uptime' | door --within 30 2>> "$M/3-uptime.err") || stop "uptime not read before $at"
+    [ "$up" -lt "$at" ] && sleep $(( at - up ))
+    door --within 60 < "$R/status-read.sh" > "$M/3-status-$at.txt" 2> "$M/3-status-$at.err" || stop "the status read at $at failed ($?)"
+    lpoco lab keeper renew walleye-keeper >> "$M/lease.txt" 2>&1
+  done
+  # the root's health suite at the hour's end: HEALTH_CMD is laid by the keeper once the coordinator has agreed the command
+  [ -s "$R/hour-health.sh" ] || stop "no hour-health.sh: the hour's health is not run; the phone is left up"
+  door --within 300 < "$R/hour-health.sh" > "$R/private/start-$K-3-hour-health.raw" 2> "$M/3-hour-health.err"; echo $? > "$M/3-hour-health-rc.txt"
+fi
+# (4) back
+date -Is > "$M/4-reboot-sent.time"
+echo 'systemctl reboot' | door --within 60 > "$M/4-reboot.txt" 2> "$M/4-reboot.err"; echo $? > "$M/4-reboot-rc.txt"
+sleep 60
+end=$(( $(date +%s) + 300 )); ok=
+while [ "$(date +%s)" -lt "$end" ]; do
+  if door --within 40 < "$R/4-read.sh" > "$R/private/start-$K-4-read.raw" 2> "$M/4-read.err" && grep -q '^== uname 7.3.0-proven-6$' "$R/private/start-$K-4-read.raw" && grep -q '^lpoco-health [^ ]*: ' "$R/private/start-$K-4-read.raw"; then ok=1; break; fi
+  sleep 10
+done
+date -Is > "$M/4-read.time"
+[ -n "$ok" ] || stop "proven/10 not read back with a health line within 360 s (outcome E: read getvar, write no flag)"
+echo "START $K DONE: plan rc 0, read back on proven-6" | tee -a "$M/verdict.txt"

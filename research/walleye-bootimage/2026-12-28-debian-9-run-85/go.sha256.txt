@@ -1,0 +1,6 @@
+fdaffdd22282ca2088dd19c3759c4faa463471ecadaaaf581911873b6263590c  ~/Projects/walleye-build/debian-root/root/873ff7b3df32/install-left-up.toml
+ecd45acc9dfb79f8434feee64b2109e65fc59175dd5a3e76c8f616c2318a096e  ~/Projects/walleye-build/debian-root/root/873ff7b3df32/boot.img
+9dcd21adec732ab0b298cfe5fd73b5af4d73eeaae4a63b1bfd80b2d90178a495  ~/Projects/walleye-build/debian-root/root/873ff7b3df32/root.tar.gz
+eb5d2f2e20c254522046442d2b6805b4928716244da11216a67599803c2dcdfb  ~/Projects/walleye-build/debian-root/root/873ff7b3df32/rootfs.img
+7781b0fabf34a6520ffefe9ec2bbce5af5c463949c936ed4fa4d7b6ec39c97dd  ~/Projects/walleye-build/debian-root/root/873ff7b3df32/dry-run-left-up.txt
+7781b0fabf34a6520ffefe9ec2bbce5af5c463949c936ed4fa4d7b6ec39c97dd  ~/.local/share/agent-worktrees/google-walleye-lab/walleye-keeper-1798489663/research/walleye-bootimage/2026-12-28-debian-9/dry-run-left-up.txt

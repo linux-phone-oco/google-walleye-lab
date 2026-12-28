@@ -1,0 +1,1 @@
+door status to the bootloader 0, stderr lines 0; door status of the way back 0, stderr lines 0

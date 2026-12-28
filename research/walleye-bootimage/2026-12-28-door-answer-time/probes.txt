@@ -1,0 +1,29 @@
+early tick 1 within 4: at 2026-12-28T22:43:46+01:00 wall .019834653 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 1 within 30: at 2026-12-28T22:43:46+01:00 wall .011269828 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 2 within 4: at 2026-12-28T22:43:54+01:00 wall .010253541 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 2 within 30: at 2026-12-28T22:43:54+01:00 wall .010924409 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 3 within 4: at 2026-12-28T22:44:02+01:00 wall .010363051 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 3 within 30: at 2026-12-28T22:44:02+01:00 wall .010828569 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 4 within 4: at 2026-12-28T22:44:10+01:00 wall .010484570 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 4 within 30: at 2026-12-28T22:44:10+01:00 wall .011088689 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 5 within 4: at 2026-12-28T22:44:18+01:00 wall .029423779 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 5 within 30: at 2026-12-28T22:44:18+01:00 wall .020175983 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 6 within 4: at 2026-12-28T22:44:26+01:00 wall .022506038 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 6 within 30: at 2026-12-28T22:44:26+01:00 wall .016768224 s status 240 stderr-last: devlab: door: no-phone (240)
+early tick 7 within 4: at 2026-12-28T22:44:38+01:00 wall 4.046657901 s status 242 stderr-last: devlab: door: timeout (242)
+early tick 7 within 30: at 2026-12-28T22:44:46+01:00 wall 7.431189989 s status 0 stderr-last: 
+early tick 8 within 4: at 2026-12-28T22:44:55+01:00 wall .951673478 s status 0 stderr-last: 
+early tick 8 within 30: at 2026-12-28T22:44:56+01:00 wall .994822206 s status 0 stderr-last: 
+early tick 9 within 4: at 2026-12-28T22:45:05+01:00 wall 1.040253209 s status 0 stderr-last: 
+early tick 9 within 30: at 2026-12-28T22:45:06+01:00 wall .970379507 s status 0 stderr-last: 
+early: 3 answered ticks of 9
+late tick 1 within 4: at 2026-12-28T22:55:05+01:00 wall 4.026085030 s status 242 stderr-last: devlab: door: timeout (242)
+late tick 1 within 30: at 2026-12-28T22:55:12+01:00 wall 7.278566262 s status 0 stderr-last: 
+late tick 2 within 4: at 2026-12-28T22:55:36+01:00 wall 4.022089807 s status 242 stderr-last: devlab: door: timeout (242)
+late tick 2 within 30: at 2026-12-28T22:55:44+01:00 wall 7.339880839 s status 0 stderr-last: 
+late: 2 answered ticks of 2
+idle-then-at-once tick 1 within 4: at 2026-12-28T22:56:06+01:00 wall 4.071086654 s status 242 stderr-last: devlab: door: timeout (242)
+idle-then-at-once tick 1 within 30: at 2026-12-28T22:56:13+01:00 wall 7.287160507 s status 0 stderr-last: 
+idle-then-at-once tick 2 within 4: at 2026-12-28T22:56:14+01:00 wall 1.119463756 s status 0 stderr-last: 
+idle-then-at-once tick 2 within 30: at 2026-12-28T22:56:15+01:00 wall 1.089239058 s status 0 stderr-last: 
+idle-then-at-once: 2 answered ticks of 2
