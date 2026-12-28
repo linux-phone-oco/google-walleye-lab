@@ -1,0 +1,43 @@
+#!/bin/sh
+# run 80, GO 13: the declared row for debian-7 "proven/10": four starts, in order: start-1 short, start-2 case-a, start-3 case-b, start-4 case-c.
+# STOP RULE: after start 1 and 2 the row goes on only when run.sh and judge end 0; after start 3 when run.sh ends 0 and the judge 0 (GUARD) or
+# 20 (BITE); start 4 is the last. It stops before a start when the keeper has laid $SD/row.stop. $1 = the lab worktree, $2 = this folder (both
+# absolute), $3 = the start to begin with (1 to 4; default 1), to take a stopped row up again. A start's folder is never used twice.
+WT=$1; SD=$2; from=${3:-1}
+case $from in 1|2|3|4) ;; *) echo "row.sh: the start to begin with is 1, 2, 3 or 4, not '$from'" >&2; exit 2;; esac
+note() { echo "$*" >> "$SD/row.txt"; }
+keeper_stop() {
+  [ ! -e "$SD/row.stop" ] || { note "row stopped by the keeper's stop file before start $1 $(date -Is)"; exit 0; }
+}
+# every start's judged line, as its folder has it
+judged() {
+  for i in 1 2 3 4; do note "  start $i judged: $(tail -n 1 "$SD/start-$i/judge.txt" 2>/dev/null || echo "not judged in this folder")"; done
+}
+# one start: $1 = its number, $2 = short | case-a | case-b | case-c. Ends the row where the stop rule says so.
+one_start() {
+  keeper_stop "$1"
+  M="$SD/start-$1"; mkdir "$M" || { note "row stopped at start $1: $M is there already, a start's folder is never used twice $(date -Is)"; exit 3; }
+  ( cd "$WT" && lpoco lab keeper renew walleye-keeper ) > "$M/lease-renew.txt" 2>&1; echo "renew rc $?" >> "$M/lease-renew.txt"
+  sh "$SD/run.sh" "$WT" "$M" "$1" "$SD" "$2" > "$M/run.out" 2> "$M/run.err"; rc=$?
+  sh "$SD/judge.sh" "$M" "$SD/start-1" "$2" > "$M/judge.txt" 2>&1; j=$?
+  said=$(tail -n 1 "$M/judge.txt")
+  note "start $1 ($2): run.sh rc $rc, the tool's rc $(cat "$M/rc.txt" 2>/dev/null || echo none), judge $j ($said), $(cat "$M/start.txt" 2>/dev/null) to $(cat "$M/after-end.txt" 2>/dev/null || date -Is)"
+  case_line=$(grep '^CASE ' "$M/case.txt" 2>/dev/null | tail -n 1)
+  [ -z "$case_line" ] || note "  $case_line"
+  [ $rc != 0 ] || [ $j != 0 ] || return 0
+  if [ "$1" = 3 ] && [ $rc = 0 ] && [ $j = 20 ]; then note "proven/10 not shown by this row (CASE B BITE): start 4 is still made"; return 0; fi
+  proven=
+  [ $j != 10 ] || proven="NOT PROVEN, "
+  note "row ended at start $1 ($2): ${proven}run.sh rc $rc, judge $j: $said $(date -Is)"
+  [ "$1" != 4 ] || judged
+  exit 0
+}
+note "row begun at start $from $(date -Is)"
+[ "$from" -gt 1 ] || one_start 1 short
+[ "$from" -gt 2 ] || one_start 2 case-a
+[ "$from" -gt 3 ] || one_start 3 case-b
+one_start 4 case-c
+if [ "$from" -eq 1 ]; then note "row ended: all four starts made, the last ended 0 (compare and the new kernel lines are read by the keeper) $(date -Is)"
+else note "row ended: starts $from to 4 made, taken up again (compare and the new kernel lines are read by the keeper) $(date -Is)"
+fi
+judged

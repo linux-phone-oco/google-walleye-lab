@@ -1,0 +1,8 @@
+BEFORE: uptime 402.54, modem running, GUARDED lines 7
+USB PORT: 3-1, recorded before the boot and the port of enp10s0f3u1i2
+PUSHED: zz-hold-60 to /usr/lib/systemd/system-shutdown/zz-hold-60, its sum read there is the go's
+REBOOT: T 1798439490.671990237 (2026-12-28T07:31:30+01:00), ssh rc 0 after 0.595 s, reboot rc 0
+D: 63.906 s (disconnect at 1798439554.577649, T 1798439490.671990237, port 3-1)
+ANDROID: adb answered 20 s after the disconnect (at 2026-12-28T07:32:54+01:00, state device)
+CASE B: NEITHER (D 63.906 s)
+the phone at the end of the case: android

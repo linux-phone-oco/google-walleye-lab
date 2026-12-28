@@ -1,0 +1,2 @@
+9d917ec48cfa6afb789e9074ff6cdee0cd3eae2c1935e30027ce0273c6a48477  /usr/lib/systemd/system-shutdown/zz-hold-60
+-rwxr-xr-x 1 root root 241 Aug 30 17:25 /usr/lib/systemd/system-shutdown/zz-hold-60

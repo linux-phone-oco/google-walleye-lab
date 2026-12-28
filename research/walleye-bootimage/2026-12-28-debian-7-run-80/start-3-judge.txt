@@ -1,0 +1,22 @@
+the tool's rc: 0
+verdict lines:  1 healthy: 29 pass, 9 in known gaps, 14 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+root-says-up in the last report (run id 19700830-172041): pass: lpoco-up.timer active; the last beat: wrote; the lease says 714, the uptime is 125 s
+shutdown-bound in the last report: pass: a reboot that has not ended 20 s after the shutdown's hooks is restarted, a poweroff 30 s after them
+shutdown-bound-fired in the last report: skip: not known: the pstore holds nothing of a shutdown, and none was counted before
+dmesg-follow files with content 1: 'is now up' 1, the first at 87.900149; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last stamp 362.327443
+readings complete 115, the last at uptime 401.33 (313.430 s after the up), the modem then running; modem readings after the up not running 0
+the reboot at uptime 403.75; after it, counted and not judged: complete readings 0, modem readings not running 0
+'taking the device back' in the tool's output: no (expected: the plan leaves the phone up)
+the keeper's way-out timer, the set's last line: rc 0
+followers ended by the host: yes
+BEFORE: uptime 402.54, modem running, GUARDED lines 7
+USB PORT: 3-1, recorded before the boot and the port of enp10s0f3u1i2
+PUSHED: zz-hold-60 to /usr/lib/systemd/system-shutdown/zz-hold-60, its sum read there is the go's
+REBOOT: T 1798439490.671990237 (2026-12-28T07:31:30+01:00), ssh rc 0 after 0.595 s, reboot rc 0
+D: 63.906 s (disconnect at 1798439554.577649, T 1798439490.671990237, port 3-1)
+ANDROID: adb answered 20 s after the disconnect (at 2026-12-28T07:32:54+01:00, state device)
+CASE B: NEITHER (D 63.906 s)
+the phone at the end of the case: android
+the phone as before: yes
+JUDGED: FAIL (the case's outcome; CASE B: NEITHER (D 63.906 s))

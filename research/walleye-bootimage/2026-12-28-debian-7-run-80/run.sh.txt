@@ -1,0 +1,150 @@
+#!/bin/sh
+# run 80, GO 13: debian-7 for "proven/10", ONE start of the row. From run 78's run.sh.
+# $1 = the lab worktree, $2 = the start's folder, $3 = the start's number, $4 = the scripts' folder (both folders absolute), $5 = short | case-a | case-b | case-c.
+# Every step stops the run when it fails. The after-readings are part of the unit, so a keeper that stands still loses nothing.
+# Every fastboot call names walleye's serial: another phone stands in fastboot on the same USB.
+set -eu
+WT=$1; M=$2; N=$3; SD=$4; KIND=$5; MODE=$5; P=$HOME/Projects/walleye-build/debian-root/root/8bd721c750ec
+# a case is a left-up start, with case.sh in place of left-up.sh
+case $KIND in
+  short) PLAN=install.toml; DRY=dry-run.txt;;
+  case-a|case-b|case-c) CASE=${KIND#case-}; KIND=left-up; PLAN=install-left-up.toml; DRY=dry-run-left-up.txt;;
+  *) echo "run.sh: kind '$KIND' is not short, case-a, case-b or case-c" >&2; exit 2;;
+esac
+# the overrides are the trial's alone: in a run they would replace a command or shorten a wait
+OVER=${SSH_CMD:-}${FASTBOOT:-}${ADB:-}${PORT_CMD:-}${LEFT_UP_UPTIME_NEED:-}${POLL_UPTIME:-}${POLL_FASTBOOT:-}${FB_PASS:-}${FB_MAX:-}${STOPPED_WAIT:-}${LEVELS_EVERY:-}${WAY_OUT_RETRY:-}
+OVER=$OVER${JOURNAL_CMD:-}${IP_CMD:-}${SYS_NET:-}${SYS_USB:-}${CASE_MODEM_NEED:-}${CASE_MODEM_MAX:-}${CASE_D_WAIT:-}${CASE_D_AFTER:-}${CASE_ADB_WAIT:-}
+[ "${WALLEYE_TRIAL:-}" = 1 ] || [ -z "$OVER" ] || { echo "run.sh: a trial override is set in the environment (SSH_CMD FASTBOOT ADB PORT_CMD or a wait): unset it" >&2; exit 2; }
+FASTBOOT=${FASTBOOT:-fastboot}; ADB=${ADB:-adb}
+KEY="$HOME/lab-material/walleye/walleye-test-image-ed25519"
+H=${READINGS_HOST:-172.16.43.1}
+SSH=${SSH_CMD:-"ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR root@$H"}
+cd "$WT"
+II=$(sh bin/install-image-install.sh)
+S=$(awk '/^\[fastboot\]/{f=1;next} /^\[/{f=0} f&&/^serial *=/{gsub(/[" ]/,"",$0); sub(/^serial=/,""); sub(/#.*/,""); print}' device.toml)
+[ -n "$S" ]
+
+# the seven slot lines as the bootloader says them, kept literally ($1.txt), and the seven alone ($1-slots.txt)
+seven() {
+  timeout 10 "$FASTBOOT" -s "$S" getvar current-slot > "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-successful:a >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-successful:b >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-unbootable:a >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-unbootable:b >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-retry-count:a >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-retry-count:b >> "$1.txt" 2>&1
+  grep -E '^(current-slot|slot-successful:a|slot-successful:b|slot-unbootable:a|slot-unbootable:b|slot-retry-count:a|slot-retry-count:b):' "$1.txt" > "$1-slots.txt"
+}
+# wait up to $1 s for the phone in fastboot; $1 s for Android to have booted
+in_fastboot() {
+  end=$(( $(date +%s) + $1 ))
+  until timeout 5 "$FASTBOOT" -s "$S" getvar product >/dev/null 2>&1; do
+    [ "$(date +%s)" -lt "$end" ] || { echo "run.sh: not in fastboot within $1 s" >&2; return 1; }
+    sleep 1
+  done
+}
+in_android() {
+  end=$(( $(date +%s) + $1 ))
+  until [ "$(timeout 10 "$ADB" -s "$S" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+    [ "$(date +%s)" -lt "$end" ] || { echo "run.sh: Android not booted within $1 s" >&2; return 1; }
+    sleep 2
+  done
+}
+android_reading() { timeout 30 "$ADB" -s "$S" shell 'getprop ro.boot.slot_suffix; getprop sys.boot_completed' > "$1"; }
+# one reading that gates nothing: its answer and rc, kept literally
+blockdev_android() {
+  rc=0; timeout 20 "$ADB" -s "$S" shell blockdev --getsize64 "/dev/block/by-name/$1" >> "$M/blockdev-android.txt" 2>&1 || rc=$?
+  echo "rc $rc" >> "$M/blockdev-android.txt"
+}
+
+# Android before
+android_reading "$M/before-android.txt"
+grep -qx '_b' "$M/before-android.txt"; grep -qx '1' "$M/before-android.txt"
+sh tests/host/battery-ok.sh > "$M/battery-before.txt"
+# the host's tools (recorded) and no SIM in the phone
+lpoco --version > "$M/lpoco-version.txt"
+timeout 30 "$ADB" -s "$S" shell getprop gsm.sim.state | tr -d "\r" > "$M/sim-state.txt"; grep -qx ABSENT "$M/sim-state.txt"
+lpoco lab keeper status > "$M/walleye-lease.txt"; grep -q '^kept by walleye-keeper' "$M/walleye-lease.txt"
+# walleye's USB port, before the boot: case.sh reads D from this port's disconnect. Exactly one device has walleye's serial.
+for d in "${SYS_USB:-/sys/bus/usb/devices}"/*; do [ "$(cat "$d/serial" 2>/dev/null)" != "$S" ] || basename "$d"; done > "$M/usb-port.txt"
+[ "$(wc -l < "$M/usb-port.txt")" -eq 1 ]
+: > "$M/blockdev-android.txt"
+blockdev_android boot_a
+blockdev_android system_a
+# to fastboot, the slots' flags
+timeout 30 "$ADB" -s "$S" reboot bootloader
+in_fastboot 60
+seven "$M/getvar-before"
+[ "$(wc -l < "$M/getvar-before-slots.txt")" -eq 7 ]
+grep -qx 'current-slot: b' "$M/getvar-before-slots.txt"; grep -qx 'slot-successful:b: yes' "$M/getvar-before-slots.txt"; grep -qx 'slot-unbootable:b: no' "$M/getvar-before-slots.txt"
+# every sum, right before the boot; the dry run equal to the pack's, and the pack's to the research folder's
+sha256sum -c "$SD/go.sha256" > "$M/sums.txt"
+( cd "$P" && sha256sum -c SHA256SUMS ) >> "$M/sums.txt"
+WALLEYE_SERIAL=x "$II" run now --dry-run --plan "$P/$PLAN" > "$M/dry-run-at-boot.txt"
+cmp "$M/dry-run-at-boot.txt" "$P/$DRY"
+cmp "$P/$DRY" "$WT/research/walleye-bootimage/2026-12-28-debian-7/$DRY"
+( [ -e "$P/install.log" ] && wc -c < "$P/install.log" || echo 0 ) > "$M/log-size-before.txt"
+date -Is > "$M/start.txt"; START=$(date '+%Y-%m-%d %H:%M:%S')
+
+# while this file is there the followers stay, though the tool has ended; it goes however this script ends
+trap 'rm -f "$M/hold-followers"' EXIT
+trap 'exit 130' HUP INT TERM
+[ "$KIND" != left-up ] || : > "$M/hold-followers"
+set +e
+UNIT=walleye-proven-10-go-13-start-$N
+WALLEYE_SERIAL=$S systemd-run --user --scope --slice=app.slice --quiet --unit "$UNIT" -- taskset -c 0-11 "$II" run now --plan "$P/$PLAN" > "$M/install.out.txt" 2> "$M/install.err.txt" &
+R=$!
+sleep 5
+for p in $(cat "/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice/$UNIT.scope/cgroup.procs" 2>/dev/null); do echo "$p $(tr '\0' ' ' < /proc/$p/cmdline | cut -c1-80) $(grep Cpus_allowed_list /proc/$p/status)"; done > "$M/cpus.txt"
+# the followed readings and the way-out timer (host-readings.sh). Its failure stops nothing of the run.
+sh "$SD/host-readings.sh" "$M" "$SD" "$R" "$KIND" > "$M/host-readings.out" 2>&1 &
+RD=$!
+wait $R; rc=$?
+[ "$KIND" = left-up ] || wait $RD
+echo $rc > "$M/rc.txt"; date -Is > "$M/end.txt"
+echo "run ended rc $rc"
+# this start's part of the tool's log
+slice_log() { if [ -e "$P/install.log" ]; then tail -c +$(( $(cat "$M/log-size-before.txt") + 1 )) "$P/install.log" > "$M/install.log.this-run.txt"; fi; }
+
+if [ "$KIND" = left-up ]; then
+  slice_log
+  if [ $rc = 0 ]; then
+    # the timer's tries may still run: at most five of 30 s
+    n=0; until grep -q '^way-out timer' "$M/readings-times.txt" 2>/dev/null || [ $n -ge 180 ]; do n=$((n+1)); sleep 1; done
+    if [ "$(tail -n 1 "$M/way-out-set.txt" 2>/dev/null)" = "rc 0" ]; then
+      sh "$SD/case.sh" "$M" "$SD" "$S" "$CASE" > "$M/case.out" 2>&1
+    else
+      echo "CASE $(echo "$CASE" | tr abc ABC): NOT MEASURED (the way-out timer was not set)" > "$M/case.txt"
+      timeout 20 $SSH 'sync; echo b > /proc/sysrq-trigger' < /dev/null > "$M/way-back-ssh.txt" 2>&1
+      echo "rc $?" >> "$M/way-back-ssh.txt"
+    fi
+  fi
+  rm -f "$M/hold-followers"
+  wait $RD
+else
+  sleep 20
+fi
+# the host's NetworkManager journal for the cable, from the boot to past the way back
+journalctl -u NetworkManager --since "$START" --no-pager -o short-iso > "$M/nm-journal.txt" 2>&1
+[ "$KIND" = left-up ] || slice_log
+
+# after: only when the phone answers; a phone that does not is left for the keeper to read
+set -e
+if [ "$KIND" = left-up ] && timeout 30 "$FASTBOOT" -s "$S" getvar product >/dev/null 2>&1; then
+  : # a phone that stands in fastboot after its case: the slots are read there
+else
+  in_android 240
+  android_reading "$M/after-android.txt"
+  sh tests/host/battery-ok.sh > "$M/battery-after.txt" || true
+  timeout 30 "$ADB" -s "$S" reboot bootloader
+  in_fastboot 60
+fi
+seven "$M/getvar-after"
+timeout 30 "$FASTBOOT" -s "$S" reboot > "$M/after-reboot.txt" 2>&1
+in_android 240
+android_reading "$M/after-android-1.txt"
+date -Is > "$M/after-end.txt"
+echo "after-readings ended"
+# read by the keeper, judged by nothing here: never fails the run
+sh "$SD/compare.sh" "$M" "$MODE" "$WT/device.toml" > "$M/compare.out" 2>&1 || true
+sh "$SD/dmesg-new.sh" "$M" > "$M/dmesg-new.out" 2>&1 || true

@@ -1,0 +1,5 @@
+---hooks
+total 4
+-rwxr-xr-x 1 root root 403 Jan  1  2026 lpoco-shutdown-bound
+---running
+running

@@ -1,0 +1,92 @@
+#!/bin/sh
+# run 78, GO 11: the host's side of one start's readings. $1 = the start's folder, $2 = the scripts' folder, $3 = the install tool's pid,
+# $4 = short | left-up | hour. From run 77's.
+# When port 22 first answers: the keeper's way-out timer (in the root's /run, a one-off reboot), then three followed, read-only ssh: the kernel log
+# (dmesg -w), up's and health's journal and reading.sh. They are alive while the tool runs OR $1/hold-followers is there, and the host ends them after;
+# one that ends by itself while they are alive and port 22 answers is begun again in the next numbered file, 5 times at most.
+# Short and hour also take the leveled dmesg every 60 s. Every ssh is made as run 67 made it (plain timeout, no ServerAlive options).
+# Raw on the lab disk only. A failure here stops nothing of the start.
+M=$1; S=$2; R=$3; KIND=${4:-short}
+KEY="$HOME/lab-material/walleye/walleye-test-image-ed25519"
+H=${READINGS_HOST:-172.16.43.1}; P=${READINGS_PORT:-22}
+SSH=${SSH_CMD:-"ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR root@$H"}
+LEVELS_EVERY=${LEVELS_EVERY:-60}; WAY_OUT_RETRY=${WAY_OUT_RETRY:-2}
+case $KIND in
+  left-up) T=2700; WAY_OUT=2400; SHELL_ON_PHONE='sh -s -- hour';;
+  hour)    T=4600; WAY_OUT=4500; SHELL_ON_PHONE='sh -s -- hour';;
+  *)       T=600;  WAY_OUT=2400; SHELL_ON_PHONE='sh';;
+esac
+port() { if [ -n "${PORT_CMD:-}" ]; then $PORT_CMD; else timeout 1 bash -c "</dev/tcp/$H/$P" 2>/dev/null; fi; }
+say() { echo "$* $(date -Is)" >> "$M/readings-times.txt"; }
+alive() { kill -0 "$R" 2>/dev/null || [ -e "$M/hold-followers" ]; }
+# the keeper's way-out timer: each try's answer and rc kept, the last line "rc N"
+set_way_out() {
+  : > "$M/way-out-set.txt"
+  i=0
+  while [ $i -lt 5 ]; do
+    i=$((i+1))
+    timeout 30 $SSH "systemd-run --on-active=$WAY_OUT --unit=walleye-keeper-way-out systemctl reboot" < /dev/null >> "$M/way-out-set.txt" 2>&1
+    way_rc=$?
+    echo "rc $way_rc" >> "$M/way-out-set.txt"
+    [ $way_rc != 0 ] || break
+    [ $i -ge 5 ] || sleep "$WAY_OUT_RETRY"
+  done
+  say "way-out timer $WAY_OUT s: rc $way_rc after $i tries"
+}
+# the warnings and worse of the kernel log: the file holds the last complete answer
+levels() {
+  timeout 30 $SSH 'dmesg -l warn,err,crit,alert,emerg' < /dev/null > "$M/dmesg-levels.tmp" 2>> "$M/dmesg-levels.err" && mv "$M/dmesg-levels.tmp" "$M/dmesg-levels.txt"
+}
+# begin follower $1, its try $2, in this shell, so that $! is its timeout's own pid and a kill of it reaches its ssh
+begin() {
+  out=$M/$1; [ "$2" = 1 ] || out=$M/$1-$2
+  case $1 in
+    dmesg-follow) timeout $T $SSH 'dmesg -w' > "$out.txt" 2> "$out.err" & ;;
+    up-follow)    timeout $T $SSH 'journalctl -b -n all -f -o short-monotonic -u lpoco-up.service -u lpoco-up.timer -u lpoco-health.service' > "$out.txt" 2> "$out.err" & ;;
+    reading)      timeout $T $SSH "$SHELL_ON_PHONE" < "$S/reading.sh" > "$out.txt" 2> "$out.err" & ;;
+  esac
+}
+# follower $1 with pid $2 ("-": ended and noted) on its try $3: sets pid and try
+tend() {
+  pid=$2; try=$3
+  if [ "$pid" != - ]; then
+    kill -0 "$pid" 2>/dev/null && return 0
+    wait "$pid"; say "$1 ssh $try ended by itself, rc $?"; pid=-
+  fi
+  if [ "$try" -le 5 ] && alive && port; then try=$((try+1)); begin "$1" "$try"; pid=$!; fi
+}
+# end follower $1 with pid $2 on its try $3, by its own pid, and note its rc
+finish() {
+  [ "$2" != - ] || return 0
+  kill "$2" 2>/dev/null; wait "$2"; say "$1 ssh $3 rc $?"
+}
+# the tool's line of the way back, noted once
+wayback=
+note_way_back() {
+  if [ -z "$wayback" ] && grep -q 'taking the device back' "$M/install.out.txt" 2>/dev/null; then wayback=1; say "way back begun"; fi
+}
+n=0; until port; do n=$((n+1)); [ $n -lt 300 ] || { echo "port 22 never answered" > "$M/readings-times.txt"; exit 9; }; sleep 1; done
+echo "port 22 answered $(date -Is)" > "$M/readings-times.txt"
+set_way_out
+begin dmesg-follow 1; dp=$!; dt=1
+begin up-follow 1; jp=$!; jt=1
+begin reading 1; qp=$!; qt=1
+# however long it is held, the host stops after T
+end=$(( $(date +%s) + T )); next_levels=$(( $(date +%s) + LEVELS_EVERY ))
+while alive && [ "$(date +%s)" -lt "$end" ]; do
+  note_way_back
+  tend dmesg-follow "$dp" $dt; dp=$pid; dt=$try
+  tend up-follow "$jp" $jt; jp=$pid; jt=$try
+  tend reading "$qp" $qt; qp=$pid; qt=$try
+  if [ "$KIND" != left-up ] && [ "$(date +%s)" -ge "$next_levels" ]; then
+    next_levels=$(( $(date +%s) + LEVELS_EVERY ))
+    ! port || levels
+  fi
+  sleep 1
+done
+note_way_back
+sleep 3
+finish dmesg-follow "$dp" $dt
+finish up-follow "$jp" $jt
+finish reading "$qp" $qt
+say "followers ended by the host"

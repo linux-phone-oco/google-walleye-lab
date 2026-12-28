@@ -1,0 +1,7 @@
+row begun at start 1 2026-12-28T07:10:58+01:00
+start 1 (short): run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, one up at 87.983418, 0 crash lines, running at the last complete reading 136.82, 48.837 s after the up; announce-failed 1)), 2026-12-28T07:11:11+01:00 to 2026-12-28T07:15:12+01:00
+start 2 (case-a): run.sh rc 0, the tool's rc 0, judge 0 (JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, one up at 88.022840, 0 crash lines, running at the last complete reading 402.61, 314.587 s after the up; announce-failed 1; CASE A: PASS (D 3.861 s))), 2026-12-28T07:15:26+01:00 to 2026-12-28T07:24:18+01:00
+  CASE A: PASS (D 3.861 s)
+start 3 (case-b): run.sh rc 0, the tool's rc 0, judge 10 (JUDGED: FAIL (the case's outcome; CASE B: NEITHER (D 63.906 s))), 2026-12-28T07:24:32+01:00 to 2026-12-28T07:34:19+01:00
+  CASE B: NEITHER (D 63.906 s)
+row ended at start 3 (case-b): NOT PROVEN, run.sh rc 0, judge 10: JUDGED: FAIL (the case's outcome; CASE B: NEITHER (D 63.906 s)) 2026-12-28T07:34:19+01:00
