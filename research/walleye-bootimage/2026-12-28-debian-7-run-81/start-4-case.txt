@@ -1,0 +1,9 @@
+BEFORE: uptime 404.56, modem running, GUARDED lines 7
+USB PORT: 3-1, recorded before the boot and the port of enp10s0f3u1i2
+PUSHED: lpoco_hang_shutdown.ko to /run/lpoco_hang_shutdown.ko, its sum read there is the go's
+INSMOD: rc 0, lsmod lines 1
+REBOOT: T 1798441538.326520602 (2026-12-28T08:05:38+01:00), ssh rc 0 after 0.608 s, reboot rc 0
+D: 24.330 s (disconnect at 1798441562.656665, T 1798441538.326520602, port 3-1)
+ANDROID: adb answered 21 s after the disconnect (at 2026-12-28T08:06:23+01:00, state device)
+CASE C: GUARD (D 24.330 s)
+the phone at the end of the case: android
