@@ -1,0 +1,6 @@
+echo "== date $(date -Is)"; echo "== uptime $(cat /proc/uptime)"; echo "== boot_id $(cat /proc/sys/kernel/random/boot_id)"
+echo "== slot $(tr ' ' '\n' </proc/cmdline | grep slot_suffix)"; echo "== uname $(uname -r)"
+echo "== composition $(sha256sum /usr/share/osfact/composition)"; grep -i -m3 kernel /usr/share/osfact/composition
+echo "== supplies $(ls /sys/class/power_supply/)"
+echo "== health"; journalctl -b -o cat -u lpoco-health.service | grep '^lpoco-health [^ ]*: ' | tail -n 1
+echo "== reports"; cat /var/lib/lpoco-health/[0-9]*.jsonl
