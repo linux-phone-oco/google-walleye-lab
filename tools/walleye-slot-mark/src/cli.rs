@@ -9,7 +9,7 @@ contract! {
         Mark => MARK = "mark", "On the phone, as its own unit: check, mark slot a successful once, judge (plan S8).";
         Restart => RESTART = "restart", "On the phone, after the restart from slot a: judge the tables against the mark's after-dumps (plan S9).";
         Dump => DUMP = "dump", "Read the six disks' GPT dumps into a file.";
-        Check => CHECK = "check", "Judge one dump file: the six tables whole, copies equal, the 16 pairs on sda (plan S2 b).";
+        Check => CHECK = "check", "Judge one dump file: the six tables whole, copies equal, the 16 pairs on sda; names the slot bits the copies differ in (plan S2 b).";
         Judge_ => JUDGE = "judge", "Judge two dump files: flash (plan S4), mark (S8) or restart (S9).";
     }
 

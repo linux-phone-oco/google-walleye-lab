@@ -1,7 +1,9 @@
 //! The commands that write nothing on the phone: the restart judge (plan S9), a dump of the six tables, and the
 //! judges on dumps kept in files (plan S2 b, S4, and S8 read again).
 
-use crate::judge::{judge_flash, judge_mark, judge_restart, layout_check, Written};
+use crate::judge::{
+    judge_flash, judge_mark, judge_restart, layout_check, slot_differences, Written,
+};
 use crate::phone;
 use crate::report::{Outcome, Report, STOP};
 use crate::tables::{read_disks, Tables};
@@ -54,10 +56,16 @@ pub fn restart(disks: &Path, against: &Path, out: &Path) -> i32 {
     }
 }
 
-/// Plan S2 b.
+/// Plan S2 b. The slot bits the two copies differ in are said before the verdict, and do not stop it.
 pub fn check(dumps: &Path) -> i32 {
     match Tables::load(dumps) {
-        Ok(tables) => verdict(&mut Report::printed(), &layout_check(&tables)),
+        Ok(tables) => {
+            let mut report = Report::printed();
+            for line in slot_differences(&tables) {
+                report.say(line);
+            }
+            verdict(&mut report, &layout_check(&tables))
+        }
         Err(why) => unread(why),
     }
 }

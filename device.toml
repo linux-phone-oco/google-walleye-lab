@@ -1169,7 +1169,7 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # A keeper pushes it to the phone's /run, checks this sha256 and runs it as its own unit (research walleye-bootimage/2026-12-28-first-write-plan, S8 and S9). It is in NO image and in no rootfs. Never run on the phone yet: NOT KNOWN YET.
 [images.walleye-slot-mark]
 path = "walleye-slot-mark/walleye-slot-mark"
-sha256 = "c453d05b81ee2407a3a6b2a951bd9ab1334fa95038657f44b99faf1781bb2fb8"
+sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
