@@ -1,12 +1,16 @@
-//! walleye-proven-image: the host checks of a proven-N image that brings one unproven part up.
-//! The checks, in order, are [`CHECKS`]; how each reads the clone, the built folder and the root is read.rs.
+//! walleye-proven-image: the host checks of a proven-N image that brings one unproven part up, and of the pack of the
+//! first write to storage.
+//! An image's checks, in order, are [`CHECKS`]; how each reads the clone, the built folder and the root is read.rs, and
+//! how the first write's pack is read is write.rs.
 
 mod cli;
 mod read;
+mod write;
 
 use argenv_resolve::InputResolveExt;
 use cli::Contract as C;
 use read::{Found, Lab};
+use std::path::Path;
 
 /// One check: what it shows, and its reading.
 type Check = (&'static str, fn(&Lab) -> Found);
@@ -69,20 +73,34 @@ fn main() {
         print!("{}", cli::usage());
         return;
     }
-    let Some(image) = C::IMAGE.get_from(&r) else {
-        eprintln!(
-            "walleye-proven-image: --image NAME is required\n\n{}",
-            cli::usage()
-        );
-        std::process::exit(64);
-    };
     let strict = C::STRICT.get_from(&r).unwrap_or(false);
-    let lab = match Lab::open(
-        &image,
-        C::LAB.get_from(&r),
-        C::KERNEL_REPO.get_from(&r),
-        C::BUILD.get_from(&r),
-    ) {
+    match (C::IMAGE.get_from(&r), C::WRITE_PACK.get_from(&r)) {
+        (Some(image), None) => read_the_image(
+            &image,
+            strict,
+            C::LAB.get_from(&r),
+            C::KERNEL_REPO.get_from(&r),
+            C::BUILD.get_from(&r),
+        ),
+        (None, Some(pack)) => read_the_first_write(&pack, strict, C::LAB.get_from(&r)),
+        _ => {
+            eprintln!(
+                "walleye-proven-image: exactly one of --image NAME and --write-pack DIR is required\n\n{}",
+                cli::usage()
+            );
+            std::process::exit(64);
+        }
+    }
+}
+
+fn read_the_image(
+    image: &str,
+    strict: bool,
+    lab: Option<String>,
+    kernel_repo: Option<String>,
+    build: Option<String>,
+) {
+    let lab = match Lab::open(image, lab, kernel_repo, build) {
         Ok(lab) => lab,
         Err(e) => {
             println!("fail walleye-proven-image host {e}");
@@ -98,6 +116,18 @@ fn main() {
         })
         .collect();
     lab.close();
+    say_the_verdict(image, &found, strict);
+}
+
+fn read_the_first_write(pack: &str, strict: bool, lab: Option<String>) {
+    let lab = lab.unwrap_or_else(|| ".".into());
+    let found = write::first_write(Path::new(&lab), Path::new(pack));
+    println!("{}", found.line(write::NAME));
+    say_the_verdict(pack, &[found], strict);
+}
+
+/// The last line, pass, fail or skip, and the exit status that says the same.
+fn say_the_verdict(what: &str, found: &[Found], strict: bool) {
     let count = |want: fn(&Found) -> bool| found.iter().filter(|f| want(f)).count();
     let (failed, skipped) = (
         count(|f| matches!(f, Found::Fail(_))),
@@ -105,14 +135,14 @@ fn main() {
     );
     let total = found.len();
     if failed > 0 {
-        println!("fail walleye-proven-image host {image}: {failed} of {total} checks failed");
+        println!("fail walleye-proven-image host {what}: {failed} of {total} checks failed");
         std::process::exit(1);
     } else if skipped > 0 && strict {
-        println!("fail walleye-proven-image host {image}: {skipped} of {total} checks could not be read on this machine, and --strict takes that for a failure");
+        println!("fail walleye-proven-image host {what}: {skipped} of {total} checks could not be read on this machine, and --strict takes that for a failure");
         std::process::exit(1);
     } else if skipped > 0 {
-        println!("skip walleye-proven-image host {image}: {skipped} of {total} checks not known yet (what they read is not on this machine)");
+        println!("skip walleye-proven-image host {what}: {skipped} of {total} checks not known yet (what they read is not on this machine)");
         std::process::exit(2);
     }
-    println!("pass walleye-proven-image host {image}: {total} checks pass");
+    println!("pass walleye-proven-image host {what}: {total} checks pass");
 }

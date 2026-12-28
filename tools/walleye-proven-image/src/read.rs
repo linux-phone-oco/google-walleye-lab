@@ -28,7 +28,7 @@ impl Found {
         }
     }
 
-    fn of(r: Result<String, String>) -> Found {
+    pub fn of(r: Result<String, String>) -> Found {
         match r {
             Ok(said) => Found::Ok(said),
             Err(said) => Found::Fail(said),
@@ -68,7 +68,7 @@ const UFS_TREE: [&str; 4] = [
 
 const DTB: &str = "parts/qcom/msm8998-google-walleye.dtb";
 
-fn table(path: &Path) -> Result<Table, String> {
+pub fn table(path: &Path) -> Result<Table, String> {
     fs::read_to_string(path)
         .map_err(|e| format!("{}: {e}", path.display()))?
         .parse()
@@ -105,7 +105,7 @@ fn text(program: &str, args: &[&str], dir: &Path) -> Result<String, String> {
 }
 
 /// A file's sha256.
-fn sum_of(file: &Path) -> Result<String, String> {
+pub fn sum_of(file: &Path) -> Result<String, String> {
     let said = text("sha256sum", &[&file.to_string_lossy()], Path::new("."))?;
     said.split_whitespace()
         .next()
@@ -859,9 +859,65 @@ fn named_plan_is_the_reviewed(lab: &Lab, image: &Image, plan: &str) -> Result<St
     ))
 }
 
-/// The built pack's own plan is the named plan; the files it writes are the pack's own rootfs.img and
-/// boot.img, each of the sum the plan names, as is the way back's tool; and the pinned image-install, asked for
-/// its dry run of that plan (which runs and writes nothing), prints the reviewed one.
+/// The plan is held to `want`: image-install reads the file the plan names at each run and dry run, and refuses one
+/// whose values differ from the plan's sum of them. So a plan held to another file than the one read here is held to
+/// values this check never saw - and one held to a file that is not there is run unchecked.
+pub fn held_to(plan: &Table, want: &Path) -> Result<(), String> {
+    let name = want.file_name().unwrap_or_default().to_string_lossy();
+    let named = steps::declaration_path(plan, &name)?;
+    let want = fs::canonicalize(want).map_err(|e| format!("{}: {e}", want.display()))?;
+    // by name, not by where it leads today: a link that is gone at the run is a file that is not there
+    if Path::new(named) != want {
+        return Err(format!(
+            "the plan is held to {named}, not to {}: what is read here is not what holds it at a run",
+            want.display()
+        ));
+    }
+    Ok(())
+}
+
+/// The files the plan writes are the pack's own rootfs.img and boot.img, each of the sum the plan names; `folder` is
+/// the pack's, as the system names it.
+pub fn writes_the_packs_own_files(plan: &Table, folder: &Path) -> Result<(), String> {
+    let [rootfs, boot] = steps::images(plan)?;
+    for (image, name) in [(&rootfs, "rootfs.img"), (&boot, "boot.img")] {
+        let own = folder.join(name);
+        if Path::new(&image.file) != own {
+            return Err(format!(
+                "the plan writes {}, which is not the built pack's own {}",
+                image.file,
+                own.display()
+            ));
+        }
+        if sum_of(&own)? != image.sha256 {
+            return Err(format!("{} is not the sha256 the plan names", image.file));
+        }
+    }
+    Ok(())
+}
+
+/// What the pinned image-install, the lab's (bin/install-image-install.sh), prints of `plan` when asked for its dry
+/// run, which runs and writes nothing.
+pub fn pinned_dry_run(lab: &Path, plan: &Path) -> Result<String, String> {
+    // the script takes another number from the environment; here the pin is meant
+    let install = [
+        "-u",
+        "IMAGE_INSTALL_VERSION",
+        "sh",
+        "bin/install-image-install.sh",
+    ];
+    let image_install = text("env", &install, lab)?;
+    let printed = said(
+        &image_install,
+        &["run", "now", "--plan", &plan.to_string_lossy(), "--dry-run"],
+        lab,
+    )?;
+    Ok(String::from_utf8_lossy(&printed).into_owned())
+}
+
+/// The built pack's own plan is the named plan, held to this lab's device.toml; the files it writes are the pack's own
+/// rootfs.img and boot.img, each of the sum the plan names, as is the way back's tool; and the pinned image-install,
+/// asked for its dry run of that plan, prints the reviewed one.
 fn built_pack_is_the_plan(
     lab: &Lab,
     pack: &Pack,
@@ -881,41 +937,17 @@ fn built_pack_is_the_plan(
             packed.display()
         ));
     }
+    held_to(&t, &lab.dir.join("device.toml"))?;
     let folder = pack.dir_in(&lab.build);
     let folder = fs::canonicalize(&folder).map_err(|e| format!("{}: {e}", folder.display()))?;
-    let [rootfs, boot] = steps::images(&t)?;
-    for (image, name) in [(&rootfs, "rootfs.img"), (&boot, "boot.img")] {
-        let own = folder.join(name);
-        if Path::new(&image.file) != own {
-            return Err(format!(
-                "the plan writes {}, which is not the built pack's own {}",
-                image.file,
-                own.display()
-            ));
-        }
-        if sum_of(&own)? != image.sha256 {
-            return Err(format!("{} is not the sha256 the plan names", image.file));
-        }
-    }
+    writes_the_packs_own_files(&t, &folder)?;
     let tool = steps::way_back_tool(&t).ok_or("the plan names no way back tool")?;
     if sum_of(Path::new(&tool.file))? != tool.sha256 {
         return Err(format!("{} is not the sha256 the plan names", tool.file));
     }
-    let image_install = text("sh", &["bin/install-image-install.sh"], &lab.dir)?;
-    let printed = said(
-        &image_install,
-        &[
-            "run",
-            "now",
-            "--plan",
-            &packed.to_string_lossy(),
-            "--dry-run",
-        ],
-        &lab.dir,
-    )?;
-    steps::dry_run_is_the_plans(&t, &String::from_utf8_lossy(&printed))
+    steps::dry_run_is_the_plans(&t, &pinned_dry_run(&lab.dir, packed)?)
         .map_err(|why| format!("the pinned image-install's dry run of the built plan: {why}"))?;
-    Ok("the built pack's own plan is this plan over the pack's own rootfs.img and boot.img, each of its sum, as is the way back's tool; the pinned image-install's dry run of it is the reviewed one".to_string())
+    Ok("the built pack's own plan is this plan, held to this lab's device.toml, over the pack's own rootfs.img and boot.img, each of its sum, as is the way back's tool; the pinned image-install's dry run of it is the reviewed one".to_string())
 }
 
 pub fn plan_writes_nothing(lab: &Lab) -> Found {

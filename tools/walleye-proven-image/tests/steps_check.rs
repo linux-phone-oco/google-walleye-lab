@@ -42,7 +42,11 @@ fn read(lab: &Path, file: &str) -> String {
     fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()))
 }
 
-/// A lab like this one whose plans of proven-4-lease and proven-5 are the ones made again with the slot rules.
+/// The device.toml the captured plans are held to, as the lab host's clone had it.
+const HELD_TO: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/device.toml";
+
+/// A lab like this one whose plans of proven-4-lease and proven-5 are the ones made again with the slot rules, held
+/// to its own device.toml.
 fn captured_lab(name: &str) -> PathBuf {
     let made = scratch(name);
     for file in [
@@ -52,12 +56,15 @@ fn captured_lab(name: &str) -> PathBuf {
     ] {
         put(&made, file, &read(&lab(), file));
     }
+    let own = made.join("device.toml").display().to_string();
     for (capture, at) in [
         ("install-steps.toml", LEASE_PLAN),
         ("dry-run.txt", LEASE_DRY_RUN),
         ("proven-5-install-steps.toml", PROVEN_5_PLAN),
     ] {
-        put(&made, at, &read(&lab(), &format!("{CAPTURE}/{capture}")));
+        let text = read(&lab(), &format!("{CAPTURE}/{capture}"));
+        assert!(text.contains(HELD_TO), "{capture} is held to another file");
+        put(&made, at, &text.replace(HELD_TO, &own));
     }
     made
 }
@@ -227,6 +234,33 @@ fn proven_5s_row_that_does_not_say_what_its_plan_differs_in_fails() {
         fs::remove_dir_all(made).unwrap();
         fs::remove_dir_all(build).unwrap();
     }
+}
+
+/// image-install holds a plan to the file it names, and runs it unchecked where that file is not there: the built
+/// plan is held to the lab's own device.toml, never to a copy of it or to another one.
+#[test]
+fn a_built_plan_held_to_another_device_toml_fails() {
+    let (made, build) = (captured_lab("other-held-lab"), scratch("other-held"));
+    let elsewhere = made.join("elsewhere/device.toml");
+    put(&made, "elsewhere/device.toml", &read(&made, "device.toml"));
+    let own = made.join("device.toml").display().to_string();
+    for file in [LEASE_PLAN, LEASE_DRY_RUN] {
+        let text = read(&made, file);
+        let changed = text.replace(&own, &elsewhere.display().to_string());
+        assert_ne!(changed, text, "{file}");
+        put(&made, file, &changed);
+    }
+    fs::copy(made.join(LEASE_PLAN), build.join("pack/install-steps.toml")).unwrap();
+    fs::write(build.join("pack/boot.img"), b"").unwrap();
+
+    let line = steps_line(&made, &build);
+    assert!(line.starts_with(&format!("FAIL {CHECK}")), "{line}");
+    assert!(
+        line.contains("the plan is held to") && line.contains("elsewhere/device.toml"),
+        "{line}"
+    );
+    fs::remove_dir_all(made).unwrap();
+    fs::remove_dir_all(build).unwrap();
 }
 
 #[test]
