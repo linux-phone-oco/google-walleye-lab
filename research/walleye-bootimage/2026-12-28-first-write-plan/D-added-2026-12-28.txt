@@ -1,0 +1,17 @@
+Added to the plan's D (NAMED EFFECTS), 2026-12-28, after run 83 (research first-write-run-83). plan.txt itself is unchanged.
+Written by walleye-keeper at lc-w-o's word, from the Top. Each line says who read it.
+
+1. cmnlib64, storsec, apdp, msadp (left out of the plan's 26 sums). Read by run 83 after S4, Android b, as root:
+   cmnlib64_a = cmnlib64_b (b10eef20...), storsec_a = storsec_b (fa43239b...), apdp_a = apdp_b (d5daf6bc...),
+   msadp_a = msadp_b (fe09c41d...): 8 of 8 equal to the sums kept on 2026-11-19.
+   The file: S4b-four.txt in the run's folder on the lab disk (lab-material, not in this repository).
+
+2. lockbooter_a 61b455fc..., lockbooter_b e22ed64a... (a and b differ). Read by run 83: 3 reads each (S2 before and after
+   one restart, S4 after the write), all equal, and equal to the 2026-11-19 sums.
+   As lc-w-o gave it, not read again by this keeper: lockbooter_a is unchanged in all 66 kept reads from 2026-11-19 to
+   2026-12-23 and run 83, and the phone was started with a current in runs 9, 10, 12 (ssh from a), C1 (fastboot on a), 38
+   and run 83's S7, S9 and S10.
+   Run 83 made no read of these sums after S6 (set_active a) or after S8 (the mark): from S5's park on, the phone was not
+   in Android again. Whether lockbooter_a is as before after the mark: not read yet.
+
+3. What lockbooter is: not known. As lc-w-o gave it: ramoops shows the bootloader's LockBooterGetFlag, provisioning disabled.
