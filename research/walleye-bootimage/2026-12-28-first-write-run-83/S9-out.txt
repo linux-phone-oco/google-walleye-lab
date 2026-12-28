@@ -1,0 +1,21 @@
+0 s  the way-out timer is inactive; systemctl reboot is sent  (2026-12-28T13:55:26+01:00)
+2 s  port 22 open, ssh does not answer  (2026-12-28T13:55:28+01:00)
+5 s  nothing answers  (2026-12-28T13:55:31+01:00)
+102 s  ssh  (2026-12-28T13:57:08+01:00)
+102 s  UP (uptime 83.60 606.85)  (2026-12-28T13:57:08+01:00)
+S9 the readings
+  boot id 2e268a5c-4b05-4624-83fc-3bda69534657
+  the boot id is new (not S7-boot-id.txt's)
+  system_a is /dev/sda22
+overlay / overlay rw,relatime,lowerdir=/run/root/lower,upperdir=/run/root/over/upper,workdir=/run/root/over/work,uuid=on 0 0
+  composition c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb
+  cmdline slot_suffix word(s): androidboot.slot_suffix=_a; words in all: 40
+  root=PARTUUID names system_a's entry number (22)
+  sectors written 0 and discarded 0 on each of 81 sd* lines
+  waiting for the health suite's verdict (up to 300 s)
+  the suite (read, not judged): lpoco-health 19700830-235138: healthy: 29 pass, 9 in known gaps, 14 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+JUDGE PASS
+  what it read: ok
+  sectors written 0 and discarded 0 on each of 81 sd* lines
+S9 OUTCOME: PURPOSE MET, JUDGE PASS
+exit 0

@@ -1,0 +1,414 @@
+#!/bin/sh
+# Plan S5: the pack's boot.img started FROM MEMORY with slot b current; its root, entered from system_a, is read and
+# left by the petter's fall back to fastboot; then the flags are read. Nothing is written; set_active is never sent.
+# Gate met: the phone is LEFT IN THE BOOTLOADER (S6 goes straight from there). Needs the lease and surya paused.
+# Usage: sh S5.sh now        the step, about 17 min, up to about 40: run it where nothing kills it sooner
+#        sh S5.sh park now   for the hold after S5: flags read, b current and not unbootable, restart to Android
+#        (`load` defines the steps and runs nothing, for a trial with stand-ins)
+set -u
+# shellcheck source=lib5.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib5.sh"
+
+# the root's ssh, word for word run 82's host-readings.sh (and run 78's); key and address as [install.root_connection]
+KEY="$HOME/lab-material/walleye/walleye-test-image-ed25519"
+H=172.16.43.1
+SSH="ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR root@$H"
+# run 82's way back, run on the phone in the open session: its own file, not a copy
+C_ON_PHONE=$HOME/lab-material/walleye/proven-10-go-15-row-run-82-2026-12-28/c-on-phone.sh
+SUM_C_ON_PHONE=69f73e78b9d6dd335630b8a35a941f8d912739a0c961c4b3ef26b5dae185cdad
+SUM_COMPOSITION=c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb
+
+BOUND_UP=720    # from the send: the plan's 12 min
+BOUND_BACK=660  # from the stop of ssh.service: fastboot within this
+STILL_UP=700    # from the stop: given up on
+SESSION_END=760 # not back by then: the open session is kept this long, past its own reboot at 720 s (run 82's FB_MAX)
+HEALTH_WAIT=300 # from the readings' turn to the suite: device.toml [install.root] check_wait
+WAY_OUT=2400
+
+now_s() { date +%s; }
+port() { timeout 1 bash -c "</dev/tcp/$H/22" 2>/dev/null; } # run 82's port
+phone() { # SECONDS COMMAND: one plain ssh
+  # shellcheck disable=SC2086 # SSH is a command and its words
+  timeout "$1" $SSH "$2" </dev/null
+}
+kept() { # FILE SECONDS COMMAND: the phone's answer in FILE, raw but for the serial; RC the ssh's status
+  k_out=$(phone "$2" "$3" 2>>"$M/S5-ssh.err")
+  RC=$?
+  printf '%s\n' "$k_out" | scrub >"$1" || stop "cannot write $1"
+}
+note() { printf '%s s  %s  (%s)\n' "$(($(now_s) - T0))" "$*" "$(date -Is)" | tee -a "$M/S5-watch.txt"; }
+differ() {
+  BAD="$BAD [$*]"
+  echo "  NOT AS EXPECTED: $*"
+}
+
+# ---- the judges (each on a kept file) ----
+
+judge_mounts() { # MOUNTS NODE: / is the init's overlay over its lower; a visible line of NODE is ro. J why not
+  j_root=$(awk '$2 == "/" {l = $0} END {print l}' "$1")
+  case $j_root in
+    "overlay / overlay "*) ;;
+    *) J="/ is not an overlay: '$j_root'" && return 1 ;;
+  esac
+  j_opts=$(printf '%s\n' "$j_root" | awk '{print $4}')
+  case ",$j_opts," in
+    *,lowerdir=/run/root/lower,*) ;;
+    *) J="the overlay's lowerdir is not /run/root/lower: $j_opts" && return 1 ;;
+  esac
+  J=$(awk -v d="$2" '$1 == d && index("," $4 ",", ",ro,") == 0' "$1")
+  [ -z "$J" ] || { J="system_a is mounted not read-only: $J" && return 1; }
+}
+judge_lower() { # EXT4FILE (options, ---getro, getro): the node is mounted ext4, ro, and set read-only as the init sets it
+  J="no ext4 mount of system_a's node reads ro, or the node is not set read-only ($1)"
+  sed -n '/^---getro$/q;p' "$1" | grep -qx ro && ! sed -n '/^---getro$/q;p' "$1" | grep -qx rw &&
+    [ "$(sed -n '/^---getro$/{n;p;}' "$1")" = 1 ]
+}
+judge_health() { # JOURNAL: VERDICT its last verdict line; true where healthy with 0 fail (device.toml [install.root] check)
+  VERDICT=$(grep '^lpoco-health [^ ]*: ' "$1" | tail -n 1)
+  printf '%s\n' "$VERDICT" |
+    grep -q "^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail"
+}
+judge_stat() { # STAT (PATH then the stat line): fields 7 and 14 are 0 on every sd* disk and partition. J the lines that are not
+  J=$(awk '
+    $1 !~ /^\/sys\/(class\/)?block\/sd[a-z]+[0-9]*$/ || NF < 15 {print "UNREAD not a stat line: " $0; next}
+    $1 ~ /\/sd[a-z]+$/ {disks++}
+    $8 != "0" || $15 != "0" {print "NONZERO " $1 " sectors written " $8 ", discarded " $15}
+    END {if (disks < 6) print "UNREAD " disks + 0 " whole disks read, not sda to sdf"}' "$1")
+  [ -z "$J" ]
+}
+
+# ---- the steps ----
+
+before() {
+  host_ready
+  file_is "$SUM_BOOT" "$PACK/boot.img"
+  file_is "$SUM_C_ON_PHONE" "$C_ON_PHONE"
+  [ -r "$KEY" ] || stop "no key at $KEY"
+  need_s4_flags
+  if fb_listed; then
+    AT=fastboot
+  else
+    need_android
+    AT=android
+  fi
+  battery "$M/S5-battery.txt"
+  cat "$M/S5-battery.txt"
+  if [ "$AT" = android ]; then
+    adbq 30 reboot bootloader || stop "adb reboot bootloader failed"
+    wait_fastboot
+  fi
+  echo "S5 the flags before the start"
+  read_flags "$M/S5-getvar-before.txt"
+  flags_are_s4 "$M/S5-getvar-before.txt" || {
+    rule_b
+    stop "the flags before the start are not S4's; nothing was started, phone LEFT IN THE BOOTLOADER"
+  }
+}
+
+send() {
+  : >"$M/S5-watch.txt" || stop "cannot write S5-watch.txt"
+  T0=$(now_s)
+  note "the send of boot.img starts"
+  run_scrubbed "$M/S5-boot.txt" fbq 120 boot "$PACK/boot.img"
+  cat "$M/S5-boot.txt"
+  note "fastboot boot ended, exit $RC"
+  [ "$RC" != 0 ] || return 0
+  if grep -q 'FAILED' "$M/S5-boot.txt"; then
+    echo "S5 the flags after the refusal (the bootloader may have flagged b)"
+    read_flags "$M/S5-getvar-after.txt"
+    rule_b
+    if flags_are_s4 "$M/S5-getvar-after.txt"; then f="equal to S4's"; else f="NOT equal to S4's"; fi
+    ends "fastboot refuses the image (exit $RC, S5-boot.txt); flags $f; nothing more sent, phone IN THE BOOTLOADER"
+  fi
+  differ "fastboot boot ended $RC without saying FAILED"
+}
+
+# what answers, each change stamped, until it is UP; every other end ends the script
+watch() {
+  w_was='' w_gone=0
+  while :; do
+    w_t=$(($(now_s) - T0))
+    if port; then
+      w_up=$(phone 15 'cat /proc/uptime' 2>>"$M/S5-ssh.err") && state=ssh || state="port 22 open, ssh does not answer"
+    elif fb_listed; then
+      state=fastboot
+    else
+      w_adb=$(adb_word)
+      state=${w_adb:+adb $w_adb}
+      state=${state:-nothing answers}
+    fi
+    [ "$state" = "$w_was" ] || note "$state"
+    w_was=$state
+    case $state in
+      ssh)
+        note "UP (uptime $w_up)"
+        return
+        ;;
+      fastboot) # the bootloader may still be listed just after the send: counted once it was gone, or after 30 s
+        if [ "$w_gone" = 1 ] || [ "$w_t" -ge 30 ]; then back_in_fastboot "$w_t"; fi
+        ;;
+      adb\ *) ends "ANDROID COMES BY ITSELF, ${w_t} s from the send ($state): by the plan the kernel panicked; nothing sent, flags not read" ;;
+      *) w_gone=1 ;;
+    esac
+    [ "$w_t" -lt "$BOUND_UP" ] || nothing_came
+    sleep 3
+  done
+}
+
+back_in_fastboot() { # SECONDS from the send; the bands read "about": 50-150 s and 290-390 s
+  if [ "$1" -ge 50 ] && [ "$1" -le 150 ]; then
+    why="about 1 to 2 min: the init gave up (root not found, unclean, wrong label, mount failed)"
+  elif [ "$1" -ge 290 ] && [ "$1" -le 390 ]; then
+    why="about 5 to 6 min: it hung, the petter's 300 s window took it back"
+  else
+    why="in neither of the plan's two bands: no cause said"
+  fi
+  [ "$w_gone" = 1 ] || why="$why; fastboot was never seen gone"
+  echo "S5 the flags"
+  read_flags "$M/S5-getvar-after.txt"
+  rule_b
+  if flags_are_s4 "$M/S5-getvar-after.txt"; then f="equal to S4's"; else f="NOT equal to S4's"; fi
+  ends "BACK IN FASTBOOT at $1 s - $why; flags $f; nothing sent, phone IN THE BOOTLOADER"
+}
+
+nothing_came() {
+  sh "$LAB/tests/host/phone-state.sh" "$LAB/device.toml" 2>&1 | scrub >"$M/S5-phone-state.txt"
+  cat "$M/S5-phone-state.txt"
+  n_verdict=$(sed -n 's/^verdict //p' "$M/S5-phone-state.txt")
+  case $n_verdict in
+    gone\ *) ends "NOTHING ON USB after 12 min: hung before the petter. HANDS: volume down and power to fastboot, then read the flags" ;;
+  esac
+  ends "NO OUTCOME 12 min from the send, and not nothing on USB: phone-state says '$n_verdict'; nothing sent"
+}
+
+way_out() {
+  : >"$M/S5-way-out.txt"
+  o_n=0
+  while [ "$o_n" -lt 5 ]; do # run 82's set_way_out
+    o_n=$((o_n + 1))
+    phone 30 "systemd-run --on-active=$WAY_OUT --unit=walleye-keeper-way-out systemctl reboot" >>"$M/S5-way-out.txt" 2>&1
+    o_rc=$?
+    echo "rc $o_rc" >>"$M/S5-way-out.txt"
+    [ "$o_rc" != 0 ] || break
+    sleep 2
+  done
+  T_OUT=$(now_s)
+  o_is=$(phone 30 'systemctl is-active walleye-keeper-way-out.timer' 2>>"$M/S5-ssh.err")
+  echo "is-active: $o_is" >>"$M/S5-way-out.txt"
+  if [ "$o_is" = active ]; then
+    note "the way-out timer of $WAY_OUT s is active"
+  else
+    note "!!!!!! THE WAY-OUT TIMER IS NOT SET (is-active: '${o_is:-no answer}'): the gate cannot be met !!!!!!"
+    differ "the way-out timer is not active"
+  fi
+}
+
+readings() {
+  echo "S5 the readings"
+  kept "$M/S5-boot-id.txt" 30 'cat /proc/sys/kernel/random/boot_id'
+  case $(cat "$M/S5-boot-id.txt") in
+    ????????-????-????-????-????????????) echo "  boot id $(cat "$M/S5-boot-id.txt")" ;;
+    *) differ "no boot id read" ;;
+  esac
+
+  kept "$M/S5-system_a-node.txt" 30 'readlink -f /dev/disk/by-partlabel/system_a'
+  NODE=$(cat "$M/S5-system_a-node.txt")
+  case $NODE in
+    /dev/sd[a-z][0-9]*) ;;
+    *) differ "system_a's node reads '$NODE'" && NODE=/dev/none ;;
+  esac
+  kept "$M/S5-mounts.txt" 30 'cat /proc/mounts'
+  judge_mounts "$M/S5-mounts.txt" "$NODE" || differ "$J"
+  kept "$M/S5-lower.txt" 30 "cat /proc/fs/ext4/${NODE##*/}/options; echo ---getro; PATH=/sbin:/usr/sbin:\$PATH blockdev --getro $NODE"
+  judge_lower "$M/S5-lower.txt" || differ "$J"
+  echo "  system_a is $NODE; lines naming it in /proc/mounts: $(grep -c "^$NODE " "$M/S5-mounts.txt") (the lower mount stays outside the new root)"
+  grep '^overlay / ' "$M/S5-mounts.txt"
+
+  kept "$M/S5-composition.txt" 30 'sha256sum /usr/share/osfact/composition'
+  got=$(awk '{print $1; exit}' "$M/S5-composition.txt")
+  echo "  composition $got"
+  [ "$got" = "$SUM_COMPOSITION" ] || differ "the composition's sum is '$got'"
+
+  kept "$M/S5-system_a-sum.txt" 600 "dd if=/dev/disk/by-partlabel/system_a bs=4194304 count=$((ROOTFS_BYTES / 4194304)) 2>/dev/null | sha256sum"
+  got=$(awk '{print $1; exit}' "$M/S5-system_a-sum.txt")
+  echo "  system_a's first $ROOTFS_BYTES bytes $got"
+  [ "$got" = "$SUM_ROOTFS" ] || differ "system_a's sum is '$got', not rootfs.img's"
+
+  kept "$PRIV/S5-cmdline.txt" 30 'cat /proc/cmdline'
+  chmod 600 "$PRIV/S5-cmdline.txt"
+  if grep -q 'slot_suffix=_b' "$PRIV/S5-cmdline.txt"; then
+    echo "  cmdline has slot_suffix=_b: yes"
+  else
+    echo "  cmdline has slot_suffix=_b: no"
+    differ "cmdline has no slot_suffix=_b"
+  fi
+
+  health
+  stat_last
+}
+
+health() { # the suite runs about 120 s after boot: its verdict is waited for
+  echo "  waiting for the health suite's verdict (up to $HEALTH_WAIT s)"
+  h_end=$(($(now_s) + HEALTH_WAIT))
+  while :; do
+    kept "$M/S5-health.txt" 30 'journalctl -b -o cat -u lpoco-health.service'
+    grep -Eq '^lpoco-health [^ ]*: (healthy|UNHEALTHY): ' "$M/S5-health.txt" && break
+    [ "$(now_s)" -lt "$h_end" ] || break
+    sleep 10
+  done
+  kept "$M/S5-reports.jsonl" 30 'cat /var/lib/lpoco-health/[0-9]*.jsonl'
+  if judge_health "$M/S5-health.txt"; then
+    echo "  $VERDICT"
+  elif [ -n "$VERDICT" ]; then
+    HEALTH_FAIL=1
+    differ "the suite: $VERDICT"
+  else
+    differ "the suite gave no verdict within $HEALTH_WAIT s"
+  fi
+}
+
+stat_last() { # LAST of the readings
+  # shellcheck disable=SC2016 # expanded on the phone
+  kept "$M/S5-stat.txt" 60 'for d in /sys/class/block/sd*; do echo "$d $(cat $d/stat)"; done'
+  if judge_stat "$M/S5-stat.txt"; then
+    echo "  sectors written 0 and discarded 0 on each of $(grep -c . "$M/S5-stat.txt") sd* lines"
+  else
+    printf '%s\n' "$J"
+    case $J in *NONZERO*) SECTORS=1 ;; esac
+    differ "the sd* counters: $(printf '%s' "$J" | head -n 3 | tr '\n' ';')"
+  fi
+  grep -q "/${NODE##*/} " "$M/S5-stat.txt" || differ "no stat line of system_a's node"
+}
+
+where_at_give_up() {
+  sh "$LAB/tests/host/phone-state.sh" "$LAB/device.toml" 2>&1 | scrub >"$M/S5-phone-state.txt"
+  cat "$M/S5-phone-state.txt"
+  if port; then echo "port 22 answers"; else echo "port 22 does not answer"; fi
+}
+
+way_back() {
+  echo "S5 the way back: systemctl stop ssh.service over an open session"
+  : >"$M/S5-c-session.txt"
+  t_sent=$(now_s)
+  note "the open session is sent (run 82's c-on-phone.sh)"
+  # shellcheck disable=SC2086
+  timeout 1000 $SSH sh <"$C_ON_PHONE" >"$M/S5-c-session.txt" 2>"$M/S5-c-session.err" &
+  cpid=$!
+  trap 'kill "$cpid" 2>/dev/null' EXIT
+  while :; do
+    stopped=$(grep -m1 '^---C stopped rc [0-9][0-9]* [0-9]' "$M/S5-c-session.txt")
+    [ -z "$stopped" ] || break
+    [ $(($(now_s) - t_sent)) -lt 60 ] || break
+    sleep 1
+  done
+  T1=$(now_s)
+  note "${stopped:-no stopped line within 60 s}"
+  if port; then echo answers; else echo refused; fi >"$M/S5-c-port-after-stop.txt"
+  case $stopped in
+    "---C stopped rc 0 "*) ;;
+    *) differ "ssh.service was not stopped: ${stopped:-no stopped line}" ;;
+  esac
+  while :; do
+    b_t=$(($(now_s) - T1))
+    if fb_listed; then
+      BACK=fastboot
+      break
+    fi
+    b_adb=$(adb_word)
+    if [ -n "$b_adb" ]; then
+      BACK=android
+      break
+    fi
+    if [ "$b_t" -ge "$STILL_UP" ]; then
+      BACK=no
+      break
+    fi
+    sleep 2
+  done
+  if [ "$BACK" = no ]; then # a killed session would take its own way out with it
+    note "NOT in fastboot $b_t s after the stop; the open session is kept to $SESSION_END s: its script restarts the phone at 720 s"
+    while [ $(($(now_s) - T1)) -lt "$SESSION_END" ]; do sleep 5; done
+  fi
+  kill "$cpid" 2>/dev/null
+  wait "$cpid"
+  note "the open session ended, rc $?"
+  trap - EXIT
+  case $BACK in
+    fastboot)
+      note "in fastboot $b_t s after the stop"
+      [ "$b_t" -le "$BOUND_BACK" ] || differ "in fastboot only $b_t s after the stop, the bound is $BOUND_BACK"
+      ;;
+    android)
+      note "Android answers ($b_adb) $b_t s after the stop"
+      if [ $(($(now_s) - T_OUT)) -ge "$WAY_OUT" ]; then
+        echo "  the way-out timer fired: the reads stand (plan)"
+      else
+        differ "Android answered before the way-out timer's time: no fall back to fastboot"
+      fi
+      wait_android
+      adbq 30 reboot bootloader || stop "adb reboot bootloader failed; phone in Android, flags not read"
+      wait_fastboot
+      ;;
+    no)
+      where_at_give_up
+      ends "NOT BACK $b_t s after the stop: the fall back to fastboot is not shown; nothing more is sent (the open session's script and the way-out timer restart a root still up: Android b); readings not as expected:${BAD:- none}"
+      ;;
+  esac
+}
+
+conclude() {
+  echo "S5 the flags, before any restart"
+  read_flags "$M/S5-getvar-after.txt"
+  flags_are_s4 "$M/S5-getvar-after.txt" || differ "the flags after are not S4's"
+  sh "$LAB/tests/host/battery-ok.sh" "$LAB/device.toml" 2>&1 | tee "$M/S5-battery-after.txt" # read, judges nothing
+  if [ -z "$BAD" ]; then
+    printf 'S5 OUTCOME: %s\n' "$GATE_MET" | tee "$M/S5-gate.txt"
+    return
+  fi
+  rule_b
+  head="UP, NOT AS EXPECTED"
+  [ -z "$HEALTH_FAIL" ] || head="UP, A FAIL"
+  [ -z "$SECTORS" ] || head="SECTORS WRITTEN OR DISCARDED not 0"
+  ends "$head:$BAD - GATE TO S6 NOT MET, no set_active; phone IN THE BOOTLOADER"
+}
+
+s5() {
+  STEP=S5 WORD=STOP BAD='' HEALTH_FAIL='' SECTORS=''
+  need_new "$M/S5-watch.txt" "$M/S5-getvar-before.txt" "$M/S5-getvar-after.txt" "$M/S5-boot.txt" \
+    "$PRIV/S5-cmdline.txt" "$M/S5-c-session.txt" "$M/S5-gate.txt"
+  before
+  send
+  watch
+  way_out
+  readings
+  way_back
+  conclude
+}
+
+park() {
+  STEP=S5 WORD="NOT PARKED"
+  need_new "$M/S5-park-getvar.txt"
+  host_ready
+  fb_listed || stop "fastboot does not answer; nothing sent"
+  read_flags "$M/S5-park-getvar.txt"
+  var_in "$M/S5-park-getvar.txt" current-slot
+  [ "$VAR" = b ] || {
+    rule_b
+    stop "current-slot is '$VAR', not b; nothing sent, phone LEFT IN THE BOOTLOADER"
+  }
+  var_in "$M/S5-park-getvar.txt" slot-unbootable:b
+  [ "$VAR" = no ] || {
+    rule_b
+    stop "slot-unbootable:b is '$VAR'; nothing sent, phone LEFT IN THE BOOTLOADER"
+  }
+  fbq 30 reboot || stop "fastboot reboot failed; phone left in the bootloader"
+  wait_android
+  echo "S5 OUTCOME: PARKED, Android b is up"
+}
+
+case "${1:-} ${2:-}" in
+  "now ") s5 ;;
+  "park now") park ;;
+  "load ") ;;
+  *) echo "usage: sh S5.sh now | sh S5.sh park now (nothing was run)" >&2 && exit 2 ;;
+esac

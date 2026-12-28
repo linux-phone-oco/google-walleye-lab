@@ -1,0 +1,106 @@
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling walleye-gpt v0.1.0 (/home/mll/.local/share/agent-worktrees/google-walleye-lab/walleye-keeper-1798455946/tools/walleye-gpt)
+   Compiling syn v3.0.12
+   Compiling serde_derive v1.0.230
+   Compiling argenv v0.6.1
+   Compiling argenv-resolve v0.6.1
+   Compiling walleye-slot-mark v0.1.0 (/home/mll/.local/share/agent-worktrees/google-walleye-lab/walleye-keeper-1798455946/tools/walleye-slot-mark)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.47s
+     Running unittests src/lib.rs (tools/walleye-slot-mark/target/debug/build/walleye-slot-mark/689dbc174a38db1f/out/walleye_slot_mark-689dbc174a38db1f)
+
+running 3 tests
+test phone::tests::a_dump_without_slot_a_is_an_error ... ok
+test phone::tests::slot_a_is_read_from_qbootctls_own_block ... ok
+test cli::tests::the_declaration_is_whole ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (tools/walleye-slot-mark/target/debug/build/walleye-slot-mark/1f2bbbddb6c0ad1b/out/walleye_slot_mark-1f2bbbddb6c0ad1b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/judges.rs (tools/walleye-slot-mark/target/debug/build/walleye-slot-mark/dbd27b8742e76918/out/judges-dbd27b8742e76918)
+
+running 14 tests
+test check_names_the_differing_slot_bits_where_it_stops_too ... ok
+test check_names_the_slot_bits_the_two_copies_differ_in_and_still_passes ... ok
+test what_cannot_be_read_is_not_a_pass ... ok
+test restart_reads_the_disks_and_judges_against_the_kept_dumps ... ok
+test a_priority_changed_after_the_restart_stops ... ok
+test a_boot_b_unbootable_after_the_restart_stops ... ok
+test another_disk_changed_after_the_restart_stops ... ok
+test a_boot_a_no_longer_successful_stops ... ok
+test check_passes_sound_tables_and_stops_on_a_missing_label ... ok
+test a_tries_change_on_an_entry_without_slots_stops ... ok
+test the_restart_may_change_the_tries_of_ab_entries ... ok
+test a_table_that_is_not_whole_stops_each_judge_of_a_restart_or_flash ... ok
+test the_flash_may_change_boot_as_slot_byte_alone ... ok
+test the_mark_judge_names_the_outcome_of_two_dumps ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+
+     Running tests/mark.rs (tools/walleye-slot-mark/target/debug/build/walleye-slot-mark/a4e2a148e985e6c8/out/mark-a4e2a148e985e6c8)
+
+running 42 tests
+test a_disk_read_only_is_refused ... ok
+test a_broken_entries_crc_is_refused ... ok
+test a_boot_a_already_successful_is_refused ... ok
+test a_broken_header_crc_is_refused ... ok
+test a_boot_a_not_active_is_refused ... ok
+test a_backup_not_at_the_last_block_is_refused ... ok
+test a_death_after_the_write_leaves_the_timer_stopped_and_no_outcome ... ok
+test a_backup_header_that_places_itself_elsewhere_is_refused ... ok
+test a_boot_a_unbootable_in_the_backup_alone_is_refused ... ok
+test a_partlabel_pair_qbootctl_would_write_is_refused ... ok
+test a_partlabel_that_is_missing_is_refused ... ok
+test a_partlabel_that_leads_elsewhere_is_refused ... ok
+test a_byte_of_another_disk_changed_is_other_bytes ... ok
+test a_missing_label_is_refused ... ok
+test a_label_on_another_disk_too_is_refused ... ok
+test a_changed_name_is_other_bytes ... ok
+test a_pair_qbootctl_would_write_beside_the_plan_is_refused ... ok
+test a_qbootctl_that_reads_otherwise_is_refused ... ok
+test a_changed_disk_guid_is_other_bytes ... ok
+test a_good_mark_is_marked_and_the_timer_is_set_again ... ok
+test a_stop_that_fails_after_stopping_sets_the_timer_again ... ok
+test a_timer_state_that_cannot_be_read_after_the_stop_is_no_stop ... ok
+test a_second_bit_changed_is_other_bytes ... ok
+test a_timer_still_active_after_its_stop_is_refused_before_the_write ... ok
+test a_stdout_that_takes_nothing_costs_the_run_nothing ... ok
+test a_second_run_writes_over_nothing ... ok
+test a_timer_that_is_not_active_is_refused ... ok
+test a_successful_bit_cleared_is_other_bytes ... ok
+test a_successful_bit_on_a_b_entry_is_other_bytes ... ok
+test a_successful_bit_on_an_entry_without_slots_is_other_bytes ... ok
+test a_timer_that_cannot_be_set_again_is_said_in_the_last_line_and_the_status ... ok
+test an_unbootable_boot_a_is_refused ... ok
+test a_whole_mark_qbootctl_says_it_failed_is_partly ... ok
+test copies_that_differ_are_refused ... ok
+test a_whole_mark_qbootctl_does_not_read_is_partly ... ok
+test headers_that_do_not_name_each_other_are_refused ... ok
+test a_write_said_done_with_nothing_changed_is_partly ... ok
+test an_entry_of_the_16_left_unmarked_is_partly ... ok
+test bit_55_flipped_is_other_bytes ... ok
+test an_after_equal_to_the_before_is_not_written ... ok
+test one_copy_marked_and_the_other_not_is_partly ... ok
+test copies_that_differ_in_an_id_or_a_place_alone_are_refused ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.90s
+
+   Doc-tests walleye_slot_mark
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

@@ -1,0 +1,53 @@
+S4 what was written, read again after a restart
+  partition-size:boot_a 0x2000000 = 33554432 bytes, boot.img's length: the whole partition is summed
+S4 the six GPTs against S2's
+JUDGE PASS
+JUDGE PASS
+S4 the bootloader's flags
+current-slot: b
+Finished. Total time: 0.000s
+slot-successful:a: no
+Finished. Total time: 0.001s
+slot-successful:b: yes
+Finished. Total time: 0.000s
+slot-unbootable:a: no
+Finished. Total time: 0.000s
+slot-unbootable:b: no
+Finished. Total time: 0.000s
+slot-retry-count:a: 1
+Finished. Total time: 0.000s
+slot-retry-count:b: 0
+Finished. Total time: 0.000s
+partition-size:boot_a:  0x2000000
+Finished. Total time: 0.000s
+Rebooting                                          OKAY [  0.000s]
+Finished. Total time: 0.050s
+S4 S2 c) again
+  boot_b read
+  system_b read
+  vendor_b read
+  modem_b read
+  dtbo_b read
+  vbmeta_b read
+  abl_a read
+  abl_b read
+  xbl_a read
+  xbl_b read
+  tz_a read
+  tz_b read
+  hyp_a read
+  hyp_b read
+  keymaster_a read
+  keymaster_b read
+  cmnlib_a read
+  cmnlib_b read
+  devcfg_a read
+  devcfg_b read
+  rpm_a read
+  rpm_b read
+  pmic_a read
+  pmic_b read
+  lockbooter_a read
+  lockbooter_b read
+S4 OUTCOME: AS EXPECTED
+exit 0

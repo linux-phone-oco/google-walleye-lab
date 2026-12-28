@@ -1,0 +1,1 @@
+S10 OUTCOME: back in fastboot at 606 s, flags as expected, came back from a by itself

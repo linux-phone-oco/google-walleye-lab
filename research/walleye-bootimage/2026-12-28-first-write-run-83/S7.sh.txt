@@ -1,0 +1,96 @@
+#!/bin/sh
+# Plan S7: the FIRST START FROM SLOT a. `fastboot reboot` with current a; as soon as ssh answers the way-out timer is set
+# and the root is read. Pass: the phone is LEFT UP (S8 follows in this start; no restart). Anything else: everything is
+# kept, the plan's line is printed and NOTHING IS SENT. set_active is never sent.
+# Before the mark, any restart lands on Android b (a has one try, S6).
+# Usage: sh S7.sh now    (`load` defines the steps and runs nothing, for a trial with stand-ins)
+set -u
+# shellcheck source=lib7.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib7.sh"
+
+flags_of_s6() { # FILE: DIFF what is not as S6 left it
+  DIFF=
+  expect "$1" current-slot a
+  expect "$1" slot-unbootable:a no
+  expect "$1" slot-retry-count:a 1
+  expect "$1" slot-successful:b yes
+  expect "$1" slot-unbootable:b no
+}
+
+before() {
+  host_ready
+  [ -r "$KEY" ] || stop "no key at $KEY"
+  flags_of_s6 "$M/S6-getvar.txt"
+  [ -z "$DIFF" ] || stop "S6's kept flags are not S6's pass:${DIFF}; nothing sent"
+  fb_listed || stop "fastboot does not answer; nothing sent"
+  battery "$M/S7-battery.txt" # plan E: the floor, read before the start (the root cannot say it)
+  cat "$M/S7-battery.txt"
+  echo "S7 the flags before the start"
+  read_flags "$M/S7-getvar-before.txt"
+  flags_of_s6 "$M/S7-getvar-before.txt"
+  [ -z "$DIFF" ] || {
+    echo "PLAN S6, for the keeper: current not a, or b unbootable, or anything else: set_active b, reboot, stop."
+    stop "the flags are not S6's:${DIFF}; nothing sent, phone IN THE BOOTLOADER"
+  }
+}
+
+send() {
+  : >"$M/S7-watch.txt" || stop "cannot write S7-watch.txt"
+  T0=$(now_s)
+  note "fastboot reboot is sent"
+  run_scrubbed "$M/S7-reboot.txt" fbq 30 reboot
+  cat "$M/S7-reboot.txt"
+  [ "$RC" = 0 ] || differ "fastboot reboot ended $RC"
+}
+
+came_up() {
+  watch
+  [ "$W" = ssh ] || not_up \
+    "FASTBOOT: the bootloader refused or the init gave up" \
+    "ANDROID BY ITSELF: the bootloader gave up a, or the start died and the try was spent (getvar needs the bootloader: not read)" \
+    "PLAN S7, FASTBOOT, for the keeper: set_active b, reboot (getvar is read and kept first)." \
+    "PLAN S7, NOTHING ON USB, for the keeper: hands (volume down and power), then set_active b, reboot."
+}
+
+readings() {
+  way_out # FIRST: a is unmarked, its try spent, so the timer's restart lands on b
+  read_cmdline # AT ONCE
+  echo "S7 the readings"
+  the_three "$M/S5-boot-id.txt"
+  judge_cmdline "$PRIV/S7-cmdline.txt" "$NODE"
+  # the one field that leaves private/ (for b-lt-o)
+  tr -s ' ' '\n' <"$PRIV/S7-cmdline.txt" | grep '^androidboot\.boottime=' >"$M/S7-boottime.txt" || :
+  echo "  S7-boottime.txt: $(grep -c . "$M/S7-boottime.txt") line(s)"
+  health
+  stat_judged "$M/S7-stat.txt" # LAST
+}
+
+conclude() {
+  if [ -z "$BAD" ]; then
+    echo "  the phone is LEFT UP; the way-out timer restarts it (to Android b) $WAY_OUT s after it was set: S8 before that"
+    echo "S7 OUTCOME: UP FROM a, 0 fail" | tee "$M/S7-gate.txt"
+    return
+  fi
+  head="UP, NOT AS EXPECTED"
+  [ -z "$HEALTH_FAIL" ] || head="UP, A FAIL"
+  [ -z "$SECTORS" ] || head="SECTORS WRITTEN OR DISCARDED not 0"
+  echo "PLAN S7, for the keeper: keep the report, no mark; systemctl reboot -> Android b (not sent by this script)."
+  ends "$head:$BAD - no mark; nothing sent, the phone LEFT UP (its way-out timer, if set, restarts it by itself)"
+}
+
+s7() {
+  STEP=S7 WORD=STOP BAD='' HEALTH_FAIL='' SECTORS=''
+  need_new "$M/S7-watch.txt" "$M/S7-getvar-before.txt" "$M/S7-getvar-after.txt" "$M/S7-reboot.txt" \
+    "$PRIV/S7-cmdline.txt" "$M/S7-gate.txt"
+  before
+  send
+  came_up
+  readings
+  conclude
+}
+
+case ${1:-} in
+  now) s7 ;;
+  load) ;;
+  *) echo "usage: sh S7.sh now (nothing was run)" >&2 && exit 2 ;;
+esac

@@ -1,0 +1,42 @@
+S10 the way-out timer of 900 s, then systemctl stop ssh.service, in one short command
+0 s  the short command is sent  (2026-12-28T14:08:10+01:00)
+Running timer as unit: walleye-keeper-way-out.timer
+Will run service as unit: walleye-keeper-way-out.service
+---C timer active
+---C before 746.60 lease 1345
+---C stopped rc 0 746.68
+---C ssh.service inactive
+---C 746.75 lease 1345 up-timer active way-out active
+1 s  ---C stopped rc 0 746.68 (the door: ok)  (2026-12-28T14:08:11+01:00)
+  margin: the backstop is 900 s on the phone from before the stop, the bound 660 s from the door's return (1 s after the send): at least 239 s
+  NOT RECORDED, against the plan: the 5 s trace of the lease and the timers during the wait (no open session)
+0 s  nothing answers  (2026-12-28T14:08:11+01:00)
+607 s  fastboot  (2026-12-28T14:18:18+01:00)
+627 s  in fastboot 606 s after the stop  (2026-12-28T14:18:38+01:00)
+S10 the flags, in the bootloader
+current-slot: a
+slot-successful:a: yes
+slot-successful:b: yes
+slot-unbootable:a: no
+slot-unbootable:b: no
+slot-retry-count:a: 0
+slot-retry-count:b: 0
+partition-size:boot_a:  0x2000000
+0 s  fastboot reboot is sent  (2026-12-28T14:18:38+01:00)
+Rebooting                                          OKAY [  0.000s]
+1 s  nothing answers  (2026-12-28T14:18:39+01:00)
+95 s  ssh  (2026-12-28T14:20:13+01:00)
+95 s  UP (uptime 81.93 599.74)  (2026-12-28T14:20:13+01:00)
+S10 the readings
+  boot id 15ad6d21-50cc-4e46-8f96-8063ab007590
+  the boot id is new (not S10-boot-id-before.txt's)
+  system_a is /dev/sda22
+overlay / overlay rw,relatime,lowerdir=/run/root/lower,upperdir=/run/root/over/upper,workdir=/run/root/over/work,uuid=on 0 0
+  composition c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb
+  cmdline slot_suffix word(s): androidboot.slot_suffix=_a; words in all: 40
+  root=PARTUUID names system_a's entry number (22)
+  sectors written 0 and discarded 0 on each of 81 sd* lines
+  waiting for the health suite's verdict (up to 300 s)
+  the suite (read, not judged): lpoco-health 19700831-001448: healthy: 29 pass, 9 in known gaps, 14 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+S10 OUTCOME: back in fastboot at 606 s, flags as expected, came back from a by itself
+exit 0

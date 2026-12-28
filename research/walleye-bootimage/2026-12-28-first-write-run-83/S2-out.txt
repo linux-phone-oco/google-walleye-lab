@@ -1,0 +1,99 @@
+S2 a) flags from the bootloader; sizes, battery, SIM in Android
+current-slot: b
+Finished. Total time: 0.000s
+slot-successful:a: no
+Finished. Total time: 0.000s
+slot-successful:b: yes
+Finished. Total time: 0.000s
+slot-unbootable:a: yes
+Finished. Total time: 0.000s
+slot-unbootable:b: no
+Finished. Total time: 0.000s
+slot-retry-count:a: 0
+Finished. Total time: 0.000s
+slot-retry-count:b: 0
+Finished. Total time: 0.000s
+partition-size:boot_a:  0x2000000
+Finished. Total time: 0.000s
+Rebooting                                          OKAY [  0.000s]
+Finished. Total time: 0.050s
+S2 b) the six GPTs
+JUDGE PASS
+S2 c) the sums of what must stay
+  boot_b read
+  system_b read
+  vendor_b read
+  modem_b read
+  dtbo_b read
+  vbmeta_b read
+  abl_a read
+  abl_b read
+  xbl_a read
+  xbl_b read
+  tz_a read
+  tz_b read
+  hyp_a read
+  hyp_b read
+  keymaster_a read
+  keymaster_b read
+  cmnlib_a read
+  cmnlib_b read
+  devcfg_a read
+  devcfg_b read
+  rpm_a read
+  rpm_b read
+  pmic_a read
+  pmic_b read
+  lockbooter_a read
+  lockbooter_b read
+S2 d) one plain restart of Android, c) again
+  boot_b read
+  system_b read
+  vendor_b read
+  modem_b read
+  dtbo_b read
+  vbmeta_b read
+  abl_a read
+  abl_b read
+  xbl_a read
+  xbl_b read
+  tz_a read
+  tz_b read
+  hyp_a read
+  hyp_b read
+  keymaster_a read
+  keymaster_b read
+  cmnlib_a read
+  cmnlib_b read
+  devcfg_a read
+  devcfg_b read
+  rpm_a read
+  rpm_b read
+  pmic_a read
+  pmic_b read
+  lockbooter_a read
+  lockbooter_b read
+S2 e) image-install probe (the write's script on files of its own)
+probe of google-walleye: the write's own script on files in /data/local/tmp/image-install-probe, an image of 37752832 bytes (sha256 3e371da3ad2746859c29551e879ec4964130918b1d41506b24d2e4f6e9818751)
+short-input: holds - status 1, 0 pieces: a staged copy shorter than the image is refused before anything is written
+  standard error, 1 lines, the first: the staged image is 4096 bytes, not the image's 37752832
+other-sum: holds - status 1, 3 pieces: a staged copy whose sha256 is not the image's is refused before anything is written
+  standard error, 1 lines, the first: the staged image is not the image's sha256
+missing-target: holds - status 1, 3 pieces: a node that is not there is refused, and nothing is made in its place
+  exercises: for p in FIRST:COUNT, ${p%:*}, ${p#*:}, dd skip=, echo PIECE >&3
+  standard error, 1 lines, the first: no partition node /data/local/tmp/image-install-probe/absent
+write: holds - status 0, 9 pieces: the write's script writes in pieces, each said on descriptor 3, says the sha256 of what the target then holds over the image's length as its answer line, and nothing on standard error
+  exercises: for p in FIRST:COUNT, ${p%:*}, ${p#*:}, dd skip=, dd seek=, echo PIECE >&3
+bytes-past-the-image: holds - status 0, 0 pieces: every piece is where it belongs, the bytes past the image's length are as they were and the target keeps its length
+  exercises: dd seek=
+read-back: holds - status 0, 3 pieces: the read-back script alone says the same sum, and nothing on standard error
+  exercises: for p in FIRST:COUNT, ${p%:*}, ${p#*:}, dd skip=, echo PIECE >&3
+write-dd-fails: holds - status 153, 4 pieces: a dd of the write that fails part way ends the script, which says no sum (the failure is made by `ulimit -f` before the script)
+  it stopped at the failed dd and said no sum
+sum-dd-fails: holds - status 0, 0 pieces: what the script says where a dd it sums by reads nothing (the read-back of a folder): never the image's sum
+  status 0 and the sum e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 of what dd did read: the script does not stop at a dd that fails inside a sum; a write is refused only because that sum is not the image's
+a run's answer line is the last line, trimmed, of standard output followed by standard error: a line on standard error after a script that went well is taken for the sum, and the step fails
+the script SUMS PAST A FAILED DD: status 0 and a sum of what was read; a write is refused only by comparing that sum
+removed: everything the probe made
+S2 OUTCOME: EQUAL
+exit 0

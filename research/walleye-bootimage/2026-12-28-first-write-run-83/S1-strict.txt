@@ -1,0 +1,4 @@
+$ walleye-proven-image --write-pack PACK --lab . --strict
+ok   the first write's plan and dry runs are the reviewed ones, held to this lab's device.toml: but for its images the plan is the reviewed first write: rootfs to system_{other}, boot to boot_{other}, slot a its target and slot b kept, nothing made active or started; held to the pack's own plan-device.toml, which is what this lab's device.toml declares; its files are as kept and the pack's own, its root the proven one, its boot.img made of the [boot] this lab declares; the dry run kept beside it is the reviewed one, as is the pinned image-install's of it now; the plan read is /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/install-steps.toml, sha256 4f70dc88717b6038a109290894e8047cdf93171aeb68df92fe9ee4a89b2c587c
+pass walleye-proven-image host /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934: 1 checks pass
+exit 0

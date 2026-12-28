@@ -1,0 +1,36 @@
+# shellcheck shell=sh disable=SC2034
+# What S5.sh and S6.sh share beyond lib.sh, which it sources (lib.sh has run and is not edited). Sourced, never run.
+# shellcheck source=lib.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib.sh"
+
+# the one line S5 writes to S5-gate.txt when its gate is met, and S6 asks for
+GATE_MET="UP, 0 fail, flags equal to S4's - GATE TO S6 MET, phone IN THE BOOTLOADER"
+
+scrub() { sed "s/$SER/SERIAL/g"; }
+
+# where the phone is, without waiting for it (the forms of tests/host/phone-state.sh)
+fb_listed() {
+  timeout -k 1 6 fastboot devices 2>/dev/null | tr -d '\r' | awk -v s="$SER" '$1 == s {f = 1} END {exit !f}'
+}
+adb_word() { # the state adb names for the serial, empty where it lists none
+  timeout -k 1 6 adb devices 2>/dev/null | tr -d '\r' | awk -v s="$SER" '$1 == s {print $2; exit}'
+}
+
+need_s4_flags() {
+  [ "$(grep -c -E '^(current-slot|slot-(successful|unbootable|retry-count):[ab]|partition-size:boot_a):' "$M/S4-getvar.txt" 2>/dev/null)" = 8 ] ||
+    stop "S4-getvar.txt is not there with its 8 lines"
+}
+flag_lines() { grep -v '^Finished\.' "$1"; } # without fastboot's timing lines
+flags_are_s4() {                             # FILE: line for line
+  [ "$(flag_lines "$1")" = "$(flag_lines "$M/S4-getvar.txt")" ]
+}
+read_flags() { # FILE: read in the bootloader, kept literally, printed
+  getvars "$1"
+  cat "$1"
+}
+rule_b() { # plan S5, AFTER EVERY S5 ENDING IN FASTBOOT: for the keeper to act on; no script sends set_active b
+  cat <<'EOF'
+PLAN, for the keeper: If b is unbootable or current is not b: `fastboot -s $WALLEYE_SERIAL set_active b` first, read
+the flags again (b current, b not unbootable), then `fastboot -s ... reboot` = Android b, and stop.
+EOF
+}

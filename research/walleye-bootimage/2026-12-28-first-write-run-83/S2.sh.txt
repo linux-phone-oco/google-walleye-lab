@@ -1,0 +1,133 @@
+#!/bin/sh
+# Plan S2, the baseline, read only: a) to e) in order; the first thing not as expected stops it. Needs the lease and
+# surya paused. Usage: sh S2.sh now    (`load` defines the steps and runs nothing, for a trial with stand-ins)
+set -u
+# shellcheck source=lib.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib.sh"
+
+expect() { # FILE NAME VALUE: a difference is noted in DIFF
+  var_in "$1" "$2"
+  [ "$VAR" = "$3" ] || DIFF="$DIFF [$2 is '$VAR', expected $3]"
+}
+
+sim_absent() { # plan E; Android says it a little after boot, so it is waited for
+  w_end=$(($(date +%s) + 60))
+  until sim=$(adbq 10 shell getprop gsm.sim.state | tr -d '\r') && [ "$sim" = ABSENT ]; do
+    [ "$(date +%s)" -lt "$w_end" ] || stop "gsm.sim.state is '$sim', not ABSENT"
+    sleep 2
+  done
+  printf '%s\n' "$sim" >"$M/S2-sim.txt"
+}
+
+size_at_least() { # NAME BYTES
+  SIZE=$(adbq 30 shell blockdev --getsize64 "/dev/block/by-name/$1" | tr -d '\r')
+  printf '%s %s\n' "$1" "$SIZE" >>"$M/S2-sizes.txt"
+  case $SIZE in *[!0-9]* | '') stop "no size of $1: '$SIZE'" ;; esac
+  [ "$SIZE" -ge "$2" ] || ends "SIZE SMALLER THAN THE IMAGE: $1 is $SIZE bytes, the image $2"
+}
+
+a_baseline() {
+  echo "S2 a) flags from the bootloader; sizes, battery, SIM in Android"
+  need_android
+  adbq 30 reboot bootloader || stop "adb reboot bootloader failed"
+  wait_fastboot
+  getvars "$M/S2-getvar.txt"
+  cat "$M/S2-getvar.txt"
+  # a restart out of the bootloader is sent only where it goes to a b that starts
+  var_in "$M/S2-getvar.txt" current-slot
+  [ "$VAR" = b ] || stop "current-slot is '$VAR', not b; phone LEFT IN THE BOOTLOADER"
+  var_in "$M/S2-getvar.txt" slot-unbootable:b
+  [ "$VAR" = no ] || stop "slot-unbootable:b is '$VAR'; phone LEFT IN THE BOOTLOADER"
+  fbq 30 reboot || stop "fastboot reboot failed; phone left in the bootloader"
+  wait_android
+  as_root
+  DIFF=
+  expect "$M/S2-getvar.txt" slot-successful:a no
+  expect "$M/S2-getvar.txt" slot-unbootable:a yes
+  expect "$M/S2-getvar.txt" slot-retry-count:a 0
+  expect "$M/S2-getvar.txt" slot-successful:b yes
+  [ -z "$DIFF" ] || stop "the flags are not those expected from run 78:$DIFF"
+  : >"$M/S2-sizes.txt"
+  size_at_least system_a "$ROOTFS_BYTES"
+  size_at_least boot_a "$BOOT_BYTES"
+  var_in "$M/S2-getvar.txt" partition-size:boot_a
+  case $VAR in 0x*[!0-9a-fA-F]* | '') stop "partition-size:boot_a is '$VAR'" ;; 0x*) ;; *) stop "partition-size:boot_a is '$VAR'" ;; esac
+  [ $((VAR)) -ge "$BOOT_BYTES" ] || ends "SIZE SMALLER THAN THE IMAGE: partition-size:boot_a is $VAR"
+  battery "$M/S2-battery.txt"
+  sim_absent
+}
+
+b_layout() {
+  echo "S2 b) the six GPTs"
+  read_gpts "$PRIV/S2.txt"
+  slot_mark "$M/S2-check.txt" check --dumps "$PRIV/S2.txt"
+  [ "$RC" = 0 ] || ends "LAYOUT DIFFERS: JUDGE STOP (S2-check.txt)"
+  ! grep -q 'primary and backup differ' "$M/S2-check.txt" || ends "LAYOUT DIFFERS: primary and backup differ (S2-check.txt)"
+}
+
+old_sum() { # NAME: OLD, its sum of 2026-11-19
+  OLD=$(awk -v n="$1.img" '$2 == n {print $1}' "$SUMS19")
+  is_sum "$OLD" || stop "no one 2026-11-19 sum of $1 in $SUMS19"
+}
+
+c_sums_and_chain() {
+  echo "S2 c) the sums of what must stay"
+  read_sums "$M/S2-c1.txt"
+  DIFF=
+  for stem in $CHAIN $CHAIN_APART; do
+    sum_in "$M/S2-c1.txt" "${stem}_a"
+    a=$SUM
+    sum_in "$M/S2-c1.txt" "${stem}_b"
+    b=$SUM
+    old_sum "${stem}_a"
+    [ "$a" = "$OLD" ] || DIFF="$DIFF ${stem}_a(not 2026-11-19's)"
+    old_sum "${stem}_b"
+    [ "$b" = "$OLD" ] || DIFF="$DIFF ${stem}_b(not 2026-11-19's)"
+    case " $CHAIN " in *" $stem "*) [ "$a" = "$b" ] || DIFF="$DIFF ${stem}(a not b)" ;; esac
+  done
+  [ -z "$DIFF" ] || ends "A CHAIN DIFFERS:$DIFF"
+}
+
+d_restart_and_again() {
+  echo "S2 d) one plain restart of Android, c) again"
+  boot_id || stop "no boot id before the restart"
+  before=$BOOT_ID
+  adbq 30 reboot || stop "adb reboot failed"
+  wait_android "$before"
+  printf 'before %s\nafter %s\n' "$before" "$BOOT_ID" >"$M/S2-boot-ids.txt"
+  as_root
+  read_sums "$M/S2-c2.txt"
+  differing "$M/S2-c1.txt" "$M/S2-c2.txt"
+  [ -z "$DIFF" ] || stop "differs across the restart (a person reads it and takes it out of the list):$DIFF"
+}
+
+e_probe() {
+  echo "S2 e) image-install probe (the write's script on files of its own)"
+  file_is "$SUM_DECLARATION" "$PACK/plan-device.toml"
+  run_scrubbed "$M/S2-probe.txt" timeout 900 "$II" probe now --device "$PACK/plan-device.toml"
+  cat "$M/S2-probe.txt"
+  {
+    [ "$RC" = 0 ] &&
+      grep -q ': holds - ' "$M/S2-probe.txt" &&
+      ! grep -Eq ': (FAILS|NOT SHOWN) - ' "$M/S2-probe.txt" &&
+      grep -qx 'removed: everything the probe made' "$M/S2-probe.txt"
+  } || ends "PROBE NOT PASSED, no write (exit $RC, S2-probe.txt)"
+}
+
+s2() {
+  STEP=S2 WORD=STOP
+  need_new "$M/S2-getvar.txt" "$PRIV/S2.txt" "$M/S2-c1.txt" "$M/S2-c2.txt" "$M/S2-probe.txt"
+  host_ready
+  a_baseline
+  b_layout
+  c_sums_and_chain
+  d_restart_and_again
+  e_probe
+  echo "S2 OUTCOME: EQUAL"
+}
+
+case ${1:-} in
+  now) s2 ;;
+  load) ;;
+  *) echo "usage: sh S2.sh now (nothing was run)" >&2 && exit 2 ;;
+esac

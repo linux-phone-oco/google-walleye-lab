@@ -1,0 +1,56 @@
+#!/bin/sh
+# Plan S3, THE WRITE: system_a and boot_a by image-install's plan of the pack, nothing made active. Once: it never
+# retries, and refuses where a run was made. About 3 min, at most 3 h: run it where nothing kills it sooner.
+# Usage: sh S3.sh now    (`load` defines the steps and runs nothing, for a trial with stand-ins)
+set -u
+# shellcheck source=lib.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib.sh"
+
+bytes_of_the_go() { # host_ready has checked image-install's and walleye-slot-mark's
+  file_is "$SUM_SUMS" "$PACK/SHA256SUMS"
+  file_is "$SUM_BOOT" "$PACK/boot.img"
+  file_is "$SUM_ROOTFS" "$PACK/rootfs.img"
+  file_is "$SUM_STEPS" "$PACK/install-steps.toml"
+  file_is "$SUM_QBOOTCTL" "$QBOOTCTL"
+  (cd "$PACK" && sha256sum -c SHA256SUMS) >"$M/S3-pack-sums.txt" 2>&1 || stop "the pack is not its SHA256SUMS (S3-pack-sums.txt)"
+}
+
+write() {
+  WORD="NOT PASS"
+  echo "S3 start $(date -Is)" >"$M/S3-run.txt" || stop "cannot write S3-run.txt"
+  run_scrubbed "$M/S3-run.txt" timeout 3h "$II" run now --plan "$PACK/install-steps.toml"
+  echo "S3 end $(date -Is) exit $RC" >>"$M/S3-run.txt"
+  # image-install's own log lies beside its plan; a copy with the run
+  [ ! -f "$PACK/install.log" ] || sed "s/$SER/SERIAL/g" "$PACK/install.log" >"$M/S3-install.log"
+}
+
+# PASS needs exit 0 (a step whose read-back sum differs ends the run otherwise) and the run's own lines of both
+# steps and of its end. It prints no line of its own for a read-back that matched: the "read back:" lines at the
+# top of its output are the plan listed before anything runs, and prove nothing.
+judge() {
+  grep -E 'written by this run|failed|^image-install: ' "$M/S3-run.txt" # the run's own words, no verdict
+  {
+    [ "$RC" = 0 ] &&
+      grep -qxF 'slot step 1 (write rootfs to system_{other} via android-dd)' "$M/S3-run.txt" &&
+      grep -qxF 'slot step 2 (write boot to boot_{other} via fastboot)' "$M/S3-run.txt" &&
+      grep -qxF 'the run is done: the way back is not run (after = "stay"); the device stays where the last step left it' "$M/S3-run.txt"
+  } || stop "read S3-run.txt (exit $RC)"
+}
+
+s3() {
+  STEP=S3 WORD="NOT RUN, nothing written"
+  need_new "$M/S3-run.txt" "$PACK/install.log"
+  host_ready
+  bytes_of_the_go
+  need_android
+  battery "$M/S3-battery.txt"
+  write
+  judge
+  echo "S3 OUTCOME: PASS"
+}
+
+case ${1:-} in
+  now) s3 ;;
+  load) ;;
+  *) echo "usage: sh S3.sh now (nothing was run)" >&2 && exit 2 ;;
+esac
