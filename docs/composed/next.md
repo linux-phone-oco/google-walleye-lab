@@ -137,6 +137,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 40 | `walleye-ice-port` | open | walleye-ufs-match-android-z | Inline crypto engine port for msm8998 (ICE node, binding compatible), only if inline encryption is wanted |
 | 40 | `walleye-modem-q6voice-port` | open | modem-calls | Call audio: diff the q6voice series (sdm845-mainline wip/q6voice, sc7280-mainline PR 27) against walleye's kernel and the Pixel 2 earpiece/mic route; go or no-go for a port |
 | 40 | `walleye-qrtr-announce-after-recovery` | open | modem-calls | After a modem recovery the AP's QRTR services are not announced to it ('failed to announce new service', 'failed while handling packet from 0:-2'): find the failing send and whether upstream knows |
+| 40 | `walleye-run-judge-as-a-tool` | open | walleye-bootimage | The run's judge as a tool, not a shell file written anew for each run |
 | 40 | `walleye-tas2557-builds-review-left` | open | walleye-tas2557-driver | walleye-tas2557-builds: the review's leftovers - main.rs as one Check list, board facts out of steps.rs into data, apk add pinned beyond a digest |
 | 45 | `walleye-way-back-measures-in-the-other-boots` | open | walleye-first-fastboot-boot | slpi-boot and reboot-twice end in rehearsal_way_back: a stop after their boot skips the after-reads too |
 | 45 | `walleye-wdt-s2-binding-patch` | open | walleye-pmic-wdt-v1-image | The dt-bindings patch for qcom,s2-type in qcom,pm8916-wdt.yaml, first in the series, dt_binding_check clean |
