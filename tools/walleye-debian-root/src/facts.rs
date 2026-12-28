@@ -545,6 +545,22 @@ mod tests {
         }
     }
 
+    /// proven/10 is the base of the default in slot a (item walleye-default-enters-system-a): its part has its run,
+    /// so `--self-start` takes its root.
+    #[test]
+    fn proven_10s_root_is_one_a_self_start_takes() {
+        let (at, text) = declared();
+        let mut said: toml::Table = text.parse().unwrap();
+        said["procedures"]["walleye-debian-root"]["image"] = "proven-10".into();
+        let root = said["images"]["proven-10"]["root_sha256"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let text = toml::to_string(&said).unwrap();
+        let (_, proven) = Facts::of(&at, &text).unwrap().itself.proven.unwrap();
+        assert_eq!(proven.to_string(), root);
+    }
+
     /// The plans name another manifest than the one packed from: it says what a plan is made from as that one does.
     #[test]
     fn plans_are_held_only_to_a_manifest_that_makes_the_same_plans() {

@@ -98,9 +98,8 @@ steps_plan = "research/walleye-bootimage/2026-12-27-debian-6-steps/install-steps
 steps_lease = "root"
 composition_as_packed = "research/walleye-bootimage/2026-12-27-debian-6/composition.txt"
 
-[debian-7]
-# proven/9 and ONE change, the shutdown's sysrq bound (lab-tools shutdown-ends/sysrq, with lpoco-health 0.66.10): research walleye-debian-7-packed. Candidate of proven/10, started on no phone.
-counts_as = 10
+[proven-10]
+# Was debian-7: proven/9 and ONE change, the shutdown's sysrq bound (lab-tools shutdown-ends/sysrq, with lpoco-health 0.66.10): research walleye-debian-7-packed. Declared by GO 13's run 80 and GO 14's run 81 (item walleye-proven-10-shutdown-guard).
 debian_pack = "debian-root/root/8bd721c750ec"
 keeps_kernel_of = "proven-8"   # one change, a part in the root: the kernel, the dtb and the appended dtb are proven-8's, which proven-9 keeps too
 topics = ["topic/walleye-modem", "topic/htc-radio-smem", "backport/qrtr-announce-again/v7.3"]   # as proven-9

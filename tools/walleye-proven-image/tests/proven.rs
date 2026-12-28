@@ -641,7 +641,7 @@ fn the_modem_part_carries_the_labs_check_and_lets_rmtfs_write_nothing() {
 }
 
 /// The declared images after proven-5: below, a made-up next image of another kernel stands in their place.
-const AFTER_5: [&str; 4] = ["proven-6", "proven-7", "proven-8", "proven-9"];
+const AFTER_5: [&str; 5] = ["proven-6", "proven-7", "proven-8", "proven-9", "proven-10"];
 
 /// The lab's words about images without the rows of [`AFTER_5`].
 fn told_without_6() -> Table {
@@ -772,7 +772,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     untold.remove("debian-4");
     untold.remove("proven-8");
     untold.remove("proven-9");
-    untold.remove("debian-7");
+    untold.remove("proven-10");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -1008,12 +1008,14 @@ fn a_kernel_of_its_own_is_refused_outside_a_debian_image_and_beside_a_kept_one()
     }
 }
 
-/// The manifest as it stood when the Debian tool packed proven-9: it packed that image, and neither `up` nor
-/// `health/up` had a run.
+/// The manifest as it stood when the Debian tool packed proven-9: it packed that image, neither `up` nor
+/// `health/up` had a run, and proven/10's part was not composed yet.
 fn as_proven_9_was_packed(mut manifest: Table) -> Table {
     manifest["procedures"]["walleye-debian-root"]["image"] = Value::from("proven-9");
     for composition in manifest["composition"].as_array_mut().unwrap() {
-        for part in composition["part"].as_array_mut().unwrap() {
+        let parts = composition["part"].as_array_mut().unwrap();
+        parts.retain(|part| part["name"].as_str() != Some("shutdown-ends/sysrq"));
+        for part in parts {
             let part = part.as_table_mut().unwrap();
             if matches!(part["name"].as_str(), Some("up" | "health/up")) {
                 part.remove("run");
