@@ -1,0 +1,75 @@
+GO 13, given by lc-w-o--lane-coordinator--walleye--owner on 2026-12-28: is debian-7 (proven/9 and ONE change, the part
+shutdown-ends/sysrq) proven/10, and what does its shutdown guard do on walleye's own kernel? From RAM; nothing written.
+
+IMAGE (research walleye-debian-7-packed, #2374)
+PACK: /home/mll/Projects/walleye-build/debian-root/root/8bd721c750ec
+  boot.img 38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6 (proven/9's, byte for byte)
+  rootfs.img ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8
+  root.tar.gz 9d3413038b290a567cb8b8b47c155f57dd8d9daba7ca1e43528863ac5244dc3c
+  install.toml 8806915f6bb164a17977f9895935aa2ae7947dde67f41d401b41506891b287b8
+  install-left-up.toml 98294f724fe3d3ca2dfee72d7e3dac8216bb012924c16516a09b524e13e2c393
+  Check SHA256SUMS and the plans' sums before start 1. The plans name the main clone's device.toml: run them from
+  there, with main as it is at start 1.
+TEST FILES, NOT part of the image, put only into the running RAM root of one case:
+  zz-hold-60 (this folder) sha256 9d917ec48cfa6afb789e9074ff6cdee0cd3eae2c1935e30027ce0273c6a48477
+  lpoco_hang_shutdown.ko (research walleye-hang-module, #2369), /home/mll/.cache/agent-build/ee9ada/hang-module/
+  ccd093c68b6b/, sha256 ccd093c68b6be287b44b9fe79430b96a6dadcda8e5121c331af089a6e42cef55, vermagic 7.3.0-proven-6
+
+WHAT IS KNOWN BEFORE (lab-tools' owner's reading of lease-petter 0.4.1 and the part, 2026-12-28; not seen on a phone):
+- systemd-shutdown's kill sweep (T0) ends both petter processes at once: no restart by the word, no petter sysrq. The
+  watchdog it held stays armed and unpetted: a bite would come about 28-30 s after T0, silently (no line).
+- The part's hook arms when systemd-shutdown runs the hooks (Th, after T0): sysrq s,b at Th+20 s (the bound file).
+- ssh dies at T0, so nothing after it is seen from the phone: no ARMED or FIRED line can be read in this go, and after
+  a reset the next start is Android's (slot b), so the pstore is "not known" here (README "Before the part goes on a
+  phone", second point: stays open until a start from storage follows a b).
+INSTRUMENT: the host's kernel journal (`journalctl -k -o short-precise` on grig), the walleye gadget's USB disconnect
+  line, as research walleye-modem-way-back-slow-read-reboot-f-hangs-with-ipa timed it; T = the second the keeper's
+  `systemctl reboot` returns over ssh (keep its own date line). D = disconnect - T. Android's first adb answer after,
+  kept. The reset's cause is told by D only.
+
+CONDITIONS, each measured before start 1, as GO 11's: battery above [health] battery_floor_mv; no SIM; walleye's lease
+held; the seven getvar lines with -s, kept literally, and again after every start (they must stay equal). Every
+fastboot call has -s with walleye's serial (surya is on the same USB). The keeper's way-out timer (GO 11's amendment,
+2400 s) is set in every start that stays up.
+NEVER: no partition written; no qbootctl; no set_active, flash, erase; no SIM, radio, mmcli --enable; nothing to
+/sys/class/remoteproc; no poweroff (a cold power-on with the cable ends at the charging screen and needs a hand:
+research walleye-wdt-reset-boots-charger-mode-how-it-stands).
+
+THE JUDGE: run 78's own scripts, as they are (~/lab-material/walleye/debian-6-go-11-row-run-78-2026-12-27/:
+judge.sh c9ba3ea3f93aaf6d..., run.sh, host-readings.sh, reading.sh, dmesg-new.sh, compare.sh; copy them with their
+sums into this run's folder), and against run 78 (`lpoco-lab judge compare`). Added only: the guard's checks and the
+D readings below. No new judge.
+
+START 1: install.toml (short, its own way back).
+  PASS: rc 0, healthy with 0 fail; the suite has `shutdown-bound` passing (hook, bound 20, verb) and
+  `shutdown-bound-fired` passing or `not known`; one up, 0 crash lines; the modem running more than 40 s after its up;
+  compare against run 78's start 1 names only the two new shutdown-bound checks and the composed-base line.
+
+START 2, CASE A, a healthy restart: install-left-up.toml. When the start is judged as start 1, and the modem has run
+  at least 300 s: the keeper runs `systemctl reboot` over ssh.
+  PASS: D under 15 s, then Android answers adb. Proves: a healthy shutdown of this root, the modem up, ends well
+  inside the 20 s bound (b-lt-o wants the figure; near 20 means the bound is wrong). Send D to b-lt-o.
+  Not shown: that ARMED was said (it cannot be read here).
+
+START 3, CASE B, the hook phase held: install-left-up.toml, judged as start 1. Then copy zz-hold-60 to
+  /usr/lib/systemd/system-shutdown/zz-hold-60 in the RAM root (check its sum there, chmod 755), then `systemctl
+  reboot`.
+  Outcome, by D:
+    GUARD:   D from 20 to 26 s. Proves the part's b ends a held shutdown on this kernel, before the bite.
+    BITE:    D from 27 to 35 s. Proves a qcom_wdt bite resets walleye (item walleye-qcom-wdt-bite-resets) and that
+             the hook did not fire before it here; the guard NOT shown.
+    NEITHER: D 55 s or more (the hold ended by itself, or systemd's own hook timeout). Guard NOT shown; no bite.
+    OTHER:   any other D, or no disconnect in 300 s (then CASE C is not run; the keeper asks lc-w-o for hands).
+
+START 4, CASE C, a hang inside device_shutdown (the Top's case; only if B was GUARD or BITE): install-left-up.toml,
+  judged as start 1. Then copy lpoco_hang_shutdown.ko to /run (check its sum), `insmod /run/lpoco_hang_shutdown.ko
+  armed=1` as the last step, then `systemctl reboot`. Its device shuts down first, all others still up.
+  Outcome, by D: GUARD (20-26 s), BITE (27-35 s), HUNG (no disconnect in 300 s). HUNG needs a hand on the power key:
+  the keeper stops there and tells lc-w-o, who asks the Top for hands. Nothing is lost.
+
+DECLARED before the run: START 1 PASS, CASE A PASS and CASE B GUARD, with every start's health 0 fail and the getvar
+lines equal throughout: debian-7 is proven/10, the guard shown on this kernel for a held shutdown. CASE C does not
+decide proven/10: GUARD shows the real case too; BITE or HUNG are recorded on walleye-shutdown-guard-before-first-
+write and the Top decides whether the first write waits. Any fail or death: NOT PROVEN, nothing explained away.
+NOT SHOWN by this go: ARMED/FIRED lines and the pstore across b (not readable from RAM); poweroff (needs a hand; its
+hung case ends as a restart by design); the start from system_a; the watchdog's own bite unless B or C say BITE.

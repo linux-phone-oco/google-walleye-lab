@@ -1,0 +1,5 @@
+#!/bin/sh
+# GO 13 case B only: a shutdown hook that holds the hook phase for 60 s, put in the RAM root by the keeper.
+echo "walleye-go-13: zz-hold-60 entered" > /dev/kmsg
+sleep 60
+echo "walleye-go-13: zz-hold-60 ended by itself" > /dev/kmsg
