@@ -1,0 +1,328 @@
+WALLEYE - PLAN OF THE FIRST WRITE. Reviewed; GO 16 (2026-12-28-first-write-go-16/go.txt) makes it the go. 2026-12-28, by b-w-wp--builder--walleye--write-plan.
+Read by lc-w-o (who gives the go or not), then surya's coordinator, before any go. No phone was touched for it.
+
+PURPOSE: proven/10 lies in slot a and comes up by itself; Android on slot b stays as it is.
+ASKED OF THE ROOT: system_a written, boot_a written, a made active, a started, a marked successful, a restarted by
+itself. ASKED OF ANDROID: nothing on b written; only the slot flags of the GPT change.
+
+
+A. BYTES. The images are the same in every pack made so far:
+  boot.img            e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2   -> boot_a    (33554432 bytes)
+  rootfs.img          ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8   -> system_a  (536870912 bytes)
+  its composition     c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb   (/usr/share/osfact/composition)
+  THE PACK, "PACK" below, and the go names it: ~/Projects/walleye-build/debian-root/self-start/436425bde934, named by
+  the sum of its SHA256SUMS. Its files, as read on the disk 2026-12-28:
+    SHA256SUMS          436425bde93468d8039230be74ed9a15a4ac7f2868a9094c1a69150e1ac8a39b
+    install-steps.toml  4f70dc88717b6038a109290894e8047cdf93171aeb68df92fe9ee4a89b2c587c   (the plan)
+    dry-run.txt         840e3d9b1039a2686acbe9b0e71b12b5d342ca8e70aabdb375f2a29df8bd3dc4
+    plan-device.toml    2a74156f9d398cb74a394c635233fe9865f62063d8fa76bd3d2789bd3b2b3dec   (the plan's declaration)
+    device.toml         04d0a9c789a30530c6db8fc07dc4d18321cbbd6c7762955ddf1c061334852534
+  SHA256SUMS lists 8 files; install-steps.toml, dry-run.txt and plan.log are not among them, so THE FOLDER'S NAME DOES
+  NOT COVER THE PLAN. The go names install-steps.toml's sum beside the two images' and walleye-slot-mark's.
+  image-install 0.6.0, the release's x86_64 binary 56187f21a8ea23442aeba4f7a68ff4a3fefce5571a41fcc750461da6251536a3
+  (bin/install-image-install.sh puts it in ~/.local/share/walleye-lab/bin/). Main pins 0.6.0 (#2398); walleye's five
+  lab-tools pins are held for this write (docs #1667, #1668: moved only on walleye's word until the write is done).
+  Under 0.6.0 (research walleye-self-start-pack-060, main f9a7857b): --write-pack --strict exit 0; check ok on
+  plan-device.toml and on the lab's device.toml; the dry run is byte for byte the kept one. No new pack. Its 11 lines
+  write system_{other} and boot_{other} and make nothing active. (188a9e0e446a, of 0.4.1, is refused since 0.5.0.)
+  A new pack has new sums: they are written here, its dry run is read line by line (not only summed), and S5 is
+  asked of its bytes. If boot.img or rootfs.img differ, gate points 1 and 3 are open again (B).
+  The mark, both not in the image:
+    qbootctl: Debian trixie qbootctl_0.2.2-1_arm64.deb 76b9be97107f14a79641bc274a00010aade3362b5099df5ae8b85603cbb6eb22,
+      its usr/bin/qbootctl dcb00e4c4f038071a5d9979263128325e16b848903371f6c00d49cf3e25c34d9 (GO 11; run 78 b: reads
+      this phone's slots equal to getvar and cmdline).
+    walleye-slot-mark: ~/Projects/walleye-build/walleye-slot-mark/walleye-slot-mark, device.toml
+      [images.walleye-slot-mark] 84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e (equal, 2026-12-28).
+  A sum that differs: nothing runs. A pack made again: this plan is asked again.
+  boot.img e747c101 HAS NEVER STARTED ON THIS PHONE. The RAM starts that proved proven/10 ran 38453f47 (another init:
+  it receives the root; e747c101 finds it on system_a). The root on system_a has never been entered on the phone.
+
+
+B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-write-is-quality, amended by
+   2026-12-26-the-first-write-is-n-as-proven-today). Any point not met stops the write. As read today:
+  1 proven (0 fail, three starts, hour): proven/10 declared (walleye-proven-10-declared). GO 15 (run 82) on these bytes:
+    the hour PASS and the fall back PASS (research proven-10-run-82).
+  2 write shown on a VM disk: MET at 0.6.0, the version the write pins (main: #2398) - walleye-write-vm-tested-060:
+    from the clean tag image-install-v0.6.0 (f2e1b49c), slot_write_vm 1 passed and partition_write_vm 3 passed, 0
+    failed, nothing ignored (GitHub's CI ignores them; adb, fastboot, bootloader stood in). A VM's disk under busybox
+    and the tag's source, not the released binary or the phone. (0.4.1 before: walleye-write-vm-tested-041.)
+  3 start from storage and fall back in a VM: MET for boot.img e747c101 and rootfs.img ca0a899d (decision
+    2026-12-28-walleye-reads-gate-point-3; walleye-self-start-10-vm-kept and walleye-self-start-10-vm). It is of those
+    bytes, not of a pack: with both sums equal in the pack to be written, no second VM run. Either sum differs: points
+    1 and 3 are open again. How the bytes get onto storage is point 2.
+  4 way back, checked ON THE DAY (not met before S2): decision 2026-12-28-walleye-reads-gate-point-4 - slot b never
+    written, restarted that day with the sums of what must stay equal (S2 d), and set_active b the one command back (C1).
+  5 MET, plan writes nothing but the named partitions: system_a and boot_a (the dry run). The GPT slot flags, type GUIDs
+    and boot LUN change by set_active (within the gate, same decision, condition S2 c) and flags by the mark (bit 54).
+  6 MET: lc-w-o and the Top have each read the evidence, not the report (decision 2026-12-28-walleye-reads-gate-point-6).
+  Also before the day:
+  7 MET, the mark's program: tools/walleye-slot-mark on main (#2396, #2397; decision
+    2026-12-28-slot-mark-is-walleyes-own-program; sum in A). One run does S8 b-d; its judges also run on kept dumps
+    (S2 b, S4, S9). Its 59 tests pass natively and against the built file under qemu-aarch64; its layout check passes on
+    every kept capture and run 78's tables, primary and backup equal in all (research walleye-slot-mark-look).
+    NOT SHOWN: systemctl, systemd-run, blockdev, sync, qbootctl and by-partlabel were stand-ins; nothing of it ran on a
+    phone. A power loss inside qbootctl's write can tear a table; the way back then, S6's set_active b, works only if
+    the table reads.
+  8 Why 7 is needed: an unmarked a is spent by one restart, so nothing "comes up by itself" without the mark.
+  9 MET: PACK passes image-install 0.6.0 and A is filled in.
+    The write script since 0.5.0 has never run on a phone as it is: its piece loop, fd 3 and dd skip/seek are new there
+    (the rest ran in runs 38 and 39: walleye-dd-run-before). S2 e is its first run on the phone.
+
+
+C. LOST FOR GOOD: what system_a and boot_a hold now (our earlier test writes). Android on b is not written. userdata
+   takes a 512 MiB staged copy in /data/local/tmp, removed after the read back.
+
+
+D. NAMED EFFECTS
+  - set_active a clears b's ACTIVE flag. b keeps successful and its contents (read 2026-11-17, runs 38/39).
+  - set_active also swaps the A/B partitions' type GUIDs and moves the UFS boot LUN (stage 2 run 10): the boot chain
+    that runs is then slot a's. abl, xbl, tz, hyp, keymaster, cmnlib, devcfg, rpm, pmic a = b by sum (2026-11-19);
+    lockbooter a and b differ (what it does: not known).
+  - fastboot flash boot_a itself resets a's flags (stage 2 runs 1, 5): successful no, unbootable no, getvar retry 1.
+    So a, unbootable today (run 78), is bootable after the write; current stays b, a plain restart goes to Android.
+
+
+E. STANDING RULES OF THE DAY
+  Every fastboot call: -s $WALLEYE_SERIAL (device.toml [fastboot] serial). surya is on the same USB.
+  No bootloader, GPT layout, erase, purge; no fastboot flash but boot_a by the plan; no SIM, no radio.
+  modemst1, modemst2, fsg, fsc: only read, mode 600, never in git or a message.
+  Private material (GPT dumps, cmdline with serial): folder 700, files 600, never in git, a record, a message or a
+  log. A dump is never written back.
+  Write under `timeout 3h` without -k. No other storage write on the lab host; surya's coordinator told before S2 and
+  after S10, and its starts paused for that window (F, TIMES): they push about 100 MB over the same USB.
+  WHICH ROOT ANSWERS (same address and key from memory and from storage): in S5, S7, S9 and S10 ask all three - a new
+  boot id (/proc/sys/kernel/random/boot_id), system_a's node (/dev/disk/by-partlabel/system_a) as the lower mount in
+  /proc/mounts, and the composition's sum (A).
+  WHAT WAS WRITTEN ("mounted ro" is not "nothing written"; ext4 may replay a journal): at the end of S5, S7 and S9,
+  sectors written and discarded of every sd* (/sys/class/block/*/stat, fields 7 and 14): 0 on every partition. Any
+  other number: keep the counters, stop (at S5: no set_active; at S7: no mark).
+  THE KEEPER'S WAY-OUT TIMER, set in the running root (S5, S7) as soon as ssh answers, /run only:
+  `systemd-run --on-active=2400 --unit=walleye-keeper-way-out systemctl reboot`.
+  Walleye lease held, renewed before 90 min. Quiet lab machine. Raw logs read at each hold, not a summary.
+  On the cable, battery at or above 3700 mV ([health] battery_floor_mv), SIM absent.
+  HOLDS (surya's lesson): the keeper ends its turn after S4 and after S5 and reports with the raw logs; lc-w-o
+  says go on.
+
+
+F. STEPS. Each: what runs, the outcomes it can tell apart (fixed now), the way back.
+
+TIMES. "about" is what to expect, not a limit; a step past it is looked at, and surya's coordinator told if the window
+grows. "bound" is where a wait becomes an outcome or gives up.
+  step  about   bound                                        from
+  S1    5 min   -                                            no run (host only, no phone)
+  S2    8 min   -                                            run 39: to fastboot 13 s, Android back 22 s; rest guessed
+  S3    3 min   60 s per 16 MiB, 600 s per send, 3 h in all  run 39: push 1.4 s; sum, one dd, read back 6.9 s
+  S4    5 min   -                                            run 39 for the restarts; rest guessed
+  S5    17 min  40 min (timer); 12 min nothing on USB        runs 78, 82: root up at 88 s, fall back 596 s
+  S6    1 min   -                                            run 39: set_active under 1 s
+  S7    5 min   12 min nothing on USB                        runs 78, 82: up at 88 s; the suite guessed at 3 min
+  S8    5 min   -                                            guessed (the program's own work is seconds)
+  S9    5 min   -                                            guessed, with one restart
+  S10   13 min  700 s to fastboot                            runs 78, 82: 596 s
+  S1 to S10: 67 min of steps. The holds after S4 and S5 are not measured; at 10 min each, about 1 h 30 in all.
+  SURYA'S STARTS PAUSE from S2's first command to S10's end: about 1 h 25 expected; ask for 2 h.
+
+S1 host, no phone, before the lease. A dry run is not a check: every host-side step runs for real, from the pack's
+   folder, with the day's environment (WALLEYE_SERIAL, image-install 0.6.0 as A):
+   `sha256sum -c SHA256SUMS`; the plan's, dry run's and declaration's sums as A (SHA256SUMS does not cover the first
+   two); in a clone of main: `walleye-proven-image --write-pack PACK --lab CLONE --strict` exit 0;
+   `image-install check --device PACK/plan-device.toml --plan PACK/install-steps.toml` - ok, and the declaration
+   "reads as when the plan was made"; `run now --plan ... --dry-run`, its lines read against the kept dry run.
+   (The strict check passed at f9a7857b and check with --plan passed, both under 0.6.0, on 2026-12-28.)
+   The mark: qbootctl's and walleye-slot-mark's sums as A; the program's self-test against that very file, in a clone
+   of main: `WALLEYE_SLOT_MARK_BIN=FILE WALLEYE_SLOT_MARK_RUNNER=QEMU cargo test --locked --manifest-path
+   tools/walleye-slot-mark/Cargo.toml` = 59 passed (FILE as A; QEMU = `nix-build --no-out-link build/qemu.nix` +
+   /bin/qemu-aarch64). "slot-mark" in S2 b, S4 and S8 on the host is `QEMU FILE`.
+   STOP: anything else.
+
+S2 baseline, read only. Android b up.
+   a) in the bootloader, kept literally: getvar current-slot, slot-successful, slot-unbootable, slot-retry-count (a
+      and b), partition-size:boot_a; in Android: blockdev --getsize64 system_a and boot_a, battery, SIM.
+      Expected from run 78: current b; a successful no, unbootable yes, retry 0; b successful yes, unbootable no.
+   b) GPT dumps of sda..sdf (gpt_dump_command) to the private folder (S2.txt); `slot-mark check --dumps S2.txt`:
+      JUDGE PASS (six tables whole, copies equal in name, type GUID, unique GUID, first and last LBA; the 16 pairs on
+      sda, no other pair). Expected: no "primary and backup differ" line. ANY SUCH LINE: hold before the write, lc-w-o.
+   c) sha256 of what must stay: boot_b, system_b, vendor_b, modem_b, dtbo_b, vbmeta_b, and the a/b boot chain of D.
+   d) one plain restart of Android, then c) again. A difference Android makes by itself is taken out of the list now,
+      not explained after the write.
+   OUTCOMES: EQUAL / LAYOUT DIFFERS (no write; Top and lc-w-o look) / SIZE SMALLER THAN THE IMAGE (no write) /
+     A CHAIN DIFFERS (the Top, 2026-12-28: from S6 slot a's own boot chain runs, so c) must find each part of a's chain
+     of D equal to b's that day AND to the sums of 2026-11-19; anything else stops here, before S3).
+   e) `image-install probe now --device PACK/plan-device.toml` (0.6.0): the write's own script, and its refusals, on
+      files of its own in /data/local/tmp/image-install-probe, removed after; no partition named; adbd restarts as
+      root. Its --dry-run was read on the host 2026-12-28. ANYTHING BUT A PASS: no write.
+   WAY BACK: nothing was written to a partition.
+
+S3 the write: `WALLEYE_SERIAL=... image-install run now --plan PACK/install-steps.toml` (from Android b).
+   OUTCOMES, by the run's own lines:
+     REFUSED before writing (from slot a; {other} not agreed by bootloader and Android; size; declaration): nothing
+       written. Read which; no second try without the cause.
+     ROOTFS read back differs: system_a is garbage, boot_a untouched, b current. Stop.
+     BOOT flash refused: boot_a as it was. Stop.
+     BOOT flashed, read back differs: boot_a is garbage, nothing made active. Stop; no set_active.
+     PASS: both sums read back; the phone is in Android b.
+     ENDED IN THE MIDDLE (adb or fastboot gone, a stall, the 3 h limit, the run killed): what was being written is
+       unknown (system_a, or boot_a); b is current and unwritten; NOTHING IS MADE ACTIVE. Look first where the phone is
+       (adb, fastboot, nothing); in Android, whether a dd still runs (`ps -A`, root): while it does, no second write
+       and nothing restarted - let it end. In fastboot, read the flags. Then lc-w-o; no second try without the cause.
+   WAY BACK: none needed in any of them; b is current and unwritten.
+
+S4 after the write, read only (Android, then bootloader, then Android).
+   In Android, after the restart S3's last read back made: sha256 AGAIN of system_a (its first 536870912 bytes) =
+   rootfs.img's and of boot_a = boot.img's (S3 read system_a back in the boot that wrote it, and the script's
+   flushbufs there may fail unsaid).
+   GPT dumps again (S4.txt); `slot-mark judge flash --before S2.txt --after S4.txt`: JUDGE PASS (sdb..sdf as before,
+   sda other only in boot_a's slot byte and the CRCs); `check --dumps S4.txt`: no differ line, so the backup changed as
+   the primary did.
+   OUTCOMES: AS EXPECTED: both sums; current b; a successful no, unbootable no, retry 1; b as S2; c) of S2 equal; both
+     judges as said. OTHER: any other byte or sum. Stop; keep the dumps; lc-w-o and the Top look before anything more.
+   WAY BACK: b is current; nothing to do.
+
+S5 e747c101 FROM MEMORY, slot b current: `fastboot -s $WALLEYE_SERIAL boot PACK/boot.img` (see section G). It finds
+   the root on system_a by name and label and enters it read-only under a tmpfs overlay.
+   OUTCOMES, fixed now (times from the start of the send):
+     UP: ssh root@172.16.43.1 answers. FIRST set the way-out timer (E): b is current, so its restart is Android b;
+       it closes the case of a link that dies while the root is well. Then: the three of E, system_a mounted ro, its
+       sha256 over 536870912 bytes = rootfs.img's, sectors written 0 (E); the suite says healthy, 0 fail. Keep
+       /proc/cmdline (private): it has slot_suffix=_b and root=PARTUUID naming system_b, which the init ignores.
+       Leave by S5's way back before the timer runs out; if it fired, the reads stand, `adb reboot bootloader`, and
+       the flags are read as below.
+     UP, A FAIL: keep the report; no set_active. (Same root as the RAM starts: a new fail is a finding about storage.)
+     BACK IN FASTBOOT, about 1 to 2 min: the init gave up (root not found, unclean, wrong label, mount failed).
+     BACK IN FASTBOOT, about 5 to 6 min: it hung; the petter's 300 s window took it back.
+     ANDROID COMES BY ITSELF: the kernel panicked (restarts after 5 to 10 s, slot b current).
+     NOTHING ON USB after 12 min: hung before the petter. Hands: volume down and power to fastboot.
+     fastboot refuses the image: nothing started, BUT the bootloader may then have flagged the ACTIVE slot, b,
+       unbootable (research walleye-slot-flip-why, 2026-11-17: inferred from its published source and what was seen
+       on slot a). What it does with b unbootable and a at one try is not known. Read the flags, as below.
+   The finder's verdict word is not kept over a restart; which give-up it was is then not known from the phone.
+   WAY BACK: healthy: `systemctl stop ssh.service` over an open session - the petter falls back to fastboot within
+   660 s (shown, run 78 c). Every other case ends in fastboot or Android.
+   AFTER EVERY S5 ENDING IN FASTBOOT (the Top, 2026-12-28), before any reboot: read getvar current-slot,
+   slot-unbootable:a/b, slot-successful:a/b, slot-retry-count:a/b, kept literally. If b is unbootable or current is
+   not b: `fastboot -s $WALLEYE_SERIAL set_active b` first, read the flags again (b current, b not unbootable), then
+   `fastboot -s ... reboot` = Android b, and stop. Only flags equal to S4's go on to S6.
+   GATE TO S6: UP with 0 fail, then in the bootloader the flags read equal to S4's. Anything else: stop.
+   This costs nothing beyond, at worst, the one `set_active b` above (the way back shown on this phone, C1), and
+   shows: the image, the init, UFS, system_a's bytes, the root entered from storage. It does
+   NOT show: the bootloader loading boot_a, its AVB footer, slot a's boot chain and dtbo at a start (dtbo entry 3,
+   the one used, is byte equal in a and b). So a failure at S7 lies in the bootloader's path, not in image or root.
+
+S6 `fastboot -s $WALLEYE_SERIAL set_active a` (in the bootloader, straight from S5's way back).
+   OUTCOMES: current a; a successful no, unbootable no, retry 1 (READ IT, keep it); b successful yes - go on.
+     current not a, or b unbootable, or anything else: `set_active b`, `reboot`, stop.
+   WAY BACK: `fastboot -s $WALLEYE_SERIAL set_active b`, then `reboot` (done in run C1 2026-11-25: flags and boot
+   chain equal to before).
+
+S7 FIRST START FROM SLOT a: `fastboot -s $WALLEYE_SERIAL reboot`. As soon as ssh answers, the way-out timer (E): a
+   unmarked, its try spent, so that restart lands on b; it closes the dead-link case until the mark. Keep
+   /proc/cmdline at once (private).
+   OUTCOMES:
+     UP FROM a: ssh answers; the three of E; system_a mounted ro; sectors written 0 (E); cmdline cut after
+       androidboot.pk (no slot_suffix) and root=PARTUUID naming system_a's entry number. -> suite: healthy 0 fail.
+     FASTBOOT: the bootloader refused or the init gave up: `set_active b`, `reboot`. Read getvar first and keep it.
+     ANDROID BY ITSELF: the bootloader gave up a, or the start died and the try was spent (run 39: Android back 205 s
+       later, a unbootable). Keep getvar. Stop.
+     REPEATING RESTARTS: the retry was more than 1; wait, it ends in Android or fastboot; then as above.
+     NOTHING ON USB after 12 min: hands (volume down and power), then `set_active b`, `reboot`.
+     UP, A FAIL: keep the report, no mark; `systemctl reboot` -> Android b.
+   From the kept cmdline, only the androidboot.boottime field goes to b-lt-o.
+   WAY BACK: any restart before the mark lands on Android b (inferred from run 39; with S6's retry 1).
+
+S8 THE MARK, late in this same start, by hand, only if S7 is UP with 0 fail, on the cable, battery above the floor.
+   No restart between S7 and here. The program: tools/walleye-slot-mark (B7).
+   a) push /run/qbootctl and /run/walleye-slot-mark, sums as A, chmod 700 both;
+      `systemctl is-active walleye-keeper-way-out.timer` = active (else set it, E);
+      `systemd-run --unit=walleye-slot-mark --property=RemainAfterExit=yes /run/walleye-slot-mark mark`
+      (its own unit: a dropped ssh session does not end it; one run per start, its folder is made new).
+   b) it REFUSES, writing nothing, unless: sda writable (blockdev --getro 0); by-partlabel, which qbootctl writes
+      through, leads to sda for the 16 pairs, and none of aop qupfw vbmeta_system system_ext product is a pair; the six
+      tables whole; sda's backup at the last block, its copies equal in name, type GUID, unique GUID, first and last
+      LBA; the 16 pairs on sda alone; boot_a not unbootable (-m would flip that bit, 55, on the 16), active, not
+      successful; bare qbootctl says a Active, not Successful, Bootable; the way-out timer active. (before.txt)
+   c) it stops the way-out timer, sees it inactive, and runs `/run/qbootctl -m a` once (the 16: abl apdp cmnlib
+      cmnlib64 devcfg dtbo hyp keymaster msadp storsec tz vbmeta boot system vendor modem).
+   d) it syncs, flushes sda..sdf, reads the after-dumps (after.txt) and judges: sdb..sdf byte identical; sda differs
+      only in bit 54 (mask 0x40 of attribute byte 6) of those 16 _a entries, each copy against its own before-dump, and
+      in the two CRCs of each header. MARKED only if qbootctl also exited 0 and reads a Successful.
+   Read, until SubState is exited or failed: `systemctl show -p ActiveState,SubState,ExecMainStatus walleye-slot-mark`
+   and /run/walleye-slot-mark.run/report.txt, whose last line names the outcome.
+   OUTCOMES (exit): OUTCOME MARKED (0) / NOT WRITTEN (2) / PARTLY (3; also qbootctl exit 0 with nothing changed) /
+     OTHER BYTES CHANGED (4) / REFUSED (6; its why: lines) / any of them with ", TIMER NOT SET" (5) / NO OUTCOME line
+     (70: it died after the write; not known). (1: the command line, nothing ran.)
+     TIMER: set anew by the program after MARKED and NOT WRITTEN; REFUSED leaves it; after PARTLY, OTHER BYTES CHANGED
+     or no OUTCOME it stays stopped (`is-active` = inactive). TIMER NOT SET: set it by hand (E) after MARKED, NOT
+     WRITTEN or REFUSED.
+     On PARTLY, OTHER BYTES CHANGED or no OUTCOME: keep the dumps; do NOT run again, do not restart, leave ssh.service
+     running (the lease stays written); lc-w-o and the Top. A link dead then needs hands.
+   AFTER EVERY OUTCOME, before any restart (/run is tmpfs): pull before.txt, after.txt (where written) and report.txt
+   to the private folder; where there is an after.txt, `slot-mark check --dumps after.txt`: JUDGE PASS, no differ line.
+   WAY BACK: not marked: `systemctl reboot` -> Android b. No dump is ever written back.
+
+S9 it comes up by itself, after MARKED and its dumps pulled: `systemctl stop walleye-keeper-way-out.timer`, then
+   `systemctl reboot`. Nothing else sent.
+   OUTCOMES: ssh answers, the three of E, system_a mounted ro, cmdline cut: PURPOSE MET. Android instead: the mark
+     did not hold. Fastboot: as S7. Proof of a restart is the new boot id, not an answer.
+   Then, from the root itself: sectors written 0 (E); push /run/walleye-slot-mark (sum as A, chmod 700) and after.txt
+   again, and `/run/walleye-slot-mark restart --against /run/after.txt` must say JUDGE PASS - the proof on the flash,
+   no bootloader visit needed. Pull what it read (/run/walleye-slot-mark.restart, private).
+   IT JUDGES against S8's after-dumps. Attribute byte 6 (entry byte 54): priority 0x03, active 0x04, tries 0x38,
+   successful 0x40, unbootable 0x80 (qbootctl 0.2.2 gpt-utils.h:65-69; the published CAF bootloader,
+   PartitionTableUpdate.h:91-101).
+   MAY DIFFER: the tries (0x38) of A/B entries, and the two CRCs of each header. Nothing else: by that bootloader's
+   source a start of a successful slot changes neither tries nor priority, sets active on the current slot's entries
+   (done at S7) and writes both copies from the primary (walleye's own bootloader build not read).
+   ASKED OUTRIGHT, both copies: boot_a active, successful, not unbootable; the other 15 _a of S8 successful; boot_b
+   successful, not unbootable, as before.
+   JUDGE STOP (6), or it cannot read (64): keep the dumps, lc-w-o and the Top.
+
+S10 IT COMES HOME WHEN IT ISN'T WELL, from slot a, marked (section I rests on this path and nothing shows it yet;
+   about 15 minutes, no hand): `systemctl stop ssh.service` once, over an open session.
+   OUTCOMES: in fastboot within 660 s - read getvar current-slot, slot-successful, slot-unbootable,
+     slot-retry-count (a and b), kept. Expected: current a; a successful yes, unbootable no; b successful yes.
+     Then `fastboot -s $WALLEYE_SERIAL reboot`: it comes back from a by itself (the three of E).
+     Still up after 700 s: the fall back from a is not shown; `systemctl reboot` over the session still open (else
+     volume down and power), record it, lc-w-o.
+     After the reboot, Android: a was not kept. Fastboot: the init gave up or the bootloader refused.
+     Flags other than expected: `set_active b`, `reboot`, stop.
+   WAY BACK: from fastboot, `set_active b`, `reboot` = Android b.
+   END STATE: the phone runs our base from a, root writing its own lease, on the cable. Keeper records and releases.
+
+
+G. COULD e747c101 BE SEEN STARTING BEFORE WE DEPEND ON IT? (the Top's question) YES, S5.
+  1 Order, not a split. The reviewed plan writes system_a AND boot_a and makes nothing active: a written boot_a is
+    unused while b is current (stage 2 runs 1, 5: after the flash the restart went to Android b). So the reviewed plan
+    runs unchanged and S5 sits between it and set_active. A failure costs nothing: Android stays active.
+    Splitting is possible if boot_a must stay untouched until the proof: image-install takes a plan of one write step
+    (system_{other}), refuses it from slot a and never writes b; but walleye-proven-image --write-pack demands both
+    writes, so a new reviewed plan would be needed. boot_a holds nothing a way back rests on: not worth it.
+  2 The command line is NOT the same, and e747c101 does not need it to be. The bootloader's line follows the current
+    slot, not the way of starting: with a current it cuts after androidboot.pk=g-pxl-p on a slot start and on a
+    `fastboot boot` alike (run C1 and stage 2); with b current it is whole (run 78: slot_suffix=_b). Lost with a
+    current: slot_suffix, skip_initramfs, rootwait, ro, init=/init. root=PARTUUID stays, early in the line.
+    e747c101's init reads none of it: `lpoco-root-finder --partition system_a --label debian` (read in the pack's
+    ramdisk). Our root: rmtfs runs with -o (copies in /run), modem firmware is mounted from modem_b and vendor_b by
+    name, the health test-layer check reads only a layer word, mark-when-well is not composed.
+    A RAM start with a current would give the exact line, but then a panic boots boot_a again; not taken.
+
+
+H. WHAT NEEDS THE AUTHOR'S HAND (only these)
+  - Nothing on USB after a start: volume down and power to fastboot, the lab does the rest.
+  - The cable's gadget dies while sshd runs AFTER the mark: the lease stays written, no hard limit ends it: a restart
+    by hand (it comes back on a; to leave a: fastboot by the keys, then set_active b).
+  - A cold power-on with the cable boots the charging screen; a poweroff needs a hand to undo. No step powers off.
+
+
+I. AFTER THE MARK, the fall back changes (S10 shows it): a root that is not well ends in FASTBOOT and waits (petter);
+  it does not go to Android by itself. Back to Android: `set_active b`, `reboot`, by the lab. To the bootloader on purpose: stop
+  ssh.service (shown), or `systemctl reboot --reboot-argument=bootloader` (not seen on this phone).
+
+
+J. NOT SHOWN (by nothing so far, and by this plan only where a step says so)
+  e747c101 on the phone (S5, S7); a start from boot_a of these bytes (S7); walleye-slot-mark on a phone (S8, S9);
+  image-install's Android write script on a phone (S2 e, S3); the fall back from a marked slot a (S10); the mark's
+  write on walleye, qbootctl's backup write and a table torn by power loss in it (S8); whether XBL/ABL use the backup
+  GPT if the primary is bad;
+  pstore across slot b; poweroff; a hang inside the shutdown hook phase; a qcom_wdt bite; a dead cable with sshd
+  active; the modem registering (no SIM). "Sectors written 0" (E) was measured once from RAM (run 82, start 2: 0 on sda..sdf at 101 s and
+  186 s); from storage it is not measured yet (S5, S7, S9).
