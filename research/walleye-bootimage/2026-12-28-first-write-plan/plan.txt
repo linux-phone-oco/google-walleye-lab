@@ -38,9 +38,10 @@ B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-writ
    2026-12-26-the-first-write-is-n-as-proven-today). Any point not met stops the write. As read today:
   1 proven (0 fail, three starts, hour): proven/10 declared (walleye-proven-10-declared). GO 15 (run 82) on these bytes:
     the hour PASS and the fall back PASS (research proven-10-run-82).
-  2 write shown on a VM disk: walleye-write-vm-tested-041 - tag image-install-v0.4.1, slot_write_vm and
-    partition_write_vm passed, nothing ignored (GitHub's CI ignores them; adb, fastboot, bootloader stood in). The
-    write pins 0.6.0: the same run from tag image-install-v0.6.0.
+  2 write shown on a VM disk: MET at 0.6.0, the version the write pins (main: #2398) - walleye-write-vm-tested-060:
+    from the clean tag image-install-v0.6.0 (f2e1b49c), slot_write_vm 1 passed and partition_write_vm 3 passed, 0
+    failed, nothing ignored (GitHub's CI ignores them; adb, fastboot, bootloader stood in). A VM's disk under busybox
+    and the tag's source, not the released binary or the phone. (0.4.1 before: walleye-write-vm-tested-041.)
   3 start from storage and fall back in a VM: MET for boot.img e747c101 and rootfs.img ca0a899d (decision
     2026-12-28-walleye-reads-gate-point-3; walleye-self-start-10-vm-kept and walleye-self-start-10-vm). It is of those
     bytes, not of a pack: with both sums equal in the pack to be written, no second VM run. Either sum differs: points
@@ -59,7 +60,7 @@ B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-writ
     phone. A power loss inside qbootctl's write can tear a table; the way back then, S6's set_active b, works only if
     the table reads.
   8 Why 7 is needed: an unmarked a is spent by one restart, so nothing "comes up by itself" without the mark.
-  9 NOT MET: image-install 0.6.0's pin, its pack made and reviewed, A filled in, point 2 run from its tag.
+  9 NOT MET: the pack at 0.6.0 made and reviewed, A filled in.
     The write script since 0.5.0 has never run on a phone as it is: its piece loop, fd 3 and dd skip/seek are new there
     (the rest ran in runs 38 and 39: walleye-dd-run-before).
 
