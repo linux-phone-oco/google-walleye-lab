@@ -7,7 +7,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | rank | item | status | about | what |
 |---|---|---|---|---|
 | 1 | `walleye-default-enters-system-a` | in-progress | walleye-bootimage | Walleye's proven/8 lies in slot a and comes up by itself: system_a entered with no host, written by a plan of boot_a and system_a only |
-| 1 | `walleye-proven-8-lapse-control` | in-progress | walleye-bootimage | GO 12: do proven/8's bytes show run 78's new kernel lines in the petter's restart (a control for proven/9) |
 | 1 | `walleye-proven-9-up` | in-progress | walleye-bootimage | GO 11: is debian-6 (proven/8 and up) proven/9 - three starts from RAM, up held and falling back, the hour |
 | 6 | `walleye-procedures-on-step-groups` | in-progress | walleye-attend-program-display | The walleye procedures use lpoco-attended's step groups: phone_ready and leave_known_good in place of the repeated gate, boot, shell and way-back lines |
 | 7 | `walleye-adsp-q6-mi2s` | in-progress | walleye-audio-haptics | Take porthole's ADSP remoteproc, q6 and sound card patches (0084, 0085, 0159) onto our kernel |
