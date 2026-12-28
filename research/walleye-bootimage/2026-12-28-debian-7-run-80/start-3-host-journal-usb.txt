@@ -1,0 +1,7 @@
+Dec 28 07:32:34.577649 grig kernel: usb 3-1: USB disconnect, device number 94
+Dec 28 07:32:54.616973 grig kernel: usb 3-1: new high-speed USB device number 95 using xhci_hcd
+Dec 28 07:32:54.741128 grig kernel: usb 3-1: New USB device found, idVendor=18d1, idProduct=4ee7, bcdDevice= 4.40
+Dec 28 07:32:54.743408 grig kernel: usb 3-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Dec 28 07:32:54.743727 grig kernel: usb 3-1: Product: Pixel 2
+Dec 28 07:32:54.743924 grig kernel: usb 3-1: Manufacturer: Google
+Dec 28 07:32:54.744101 grig kernel: usb 3-1: SerialNumber: (cut)

@@ -1,0 +1,7 @@
+BEFORE: uptime 406.53, modem running, GUARDED lines 7
+USB PORT: 3-1, recorded before the boot and the port of enp10s0f3u1i2
+REBOOT: T 1798438947.636817146 (2026-12-28T07:22:27+01:00), ssh rc 0 after 0.614 s, reboot rc 0
+D: 3.861 s (disconnect at 1798438951.497662, T 1798438947.636817146, port 3-1)
+ANDROID: adb answered 23 s after the disconnect (at 2026-12-28T07:22:54+01:00, state device)
+CASE A: PASS (D 3.861 s)
+the phone at the end of the case: android

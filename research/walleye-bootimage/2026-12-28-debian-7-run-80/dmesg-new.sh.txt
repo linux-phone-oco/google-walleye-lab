@@ -1,0 +1,27 @@
+#!/bin/sh
+# run 78, GO 11: the kernel lines of this start that none of run 77's eleven starts had. $1 = the start's folder; writes $1/dmesg-new.txt only.
+# A line is normalised: its stamp dropped, every 0x-hex, hex string of 8 or more and run of digits written N. Nothing is judged here.
+M=$1
+OLD=$HOME/lab-material/walleye/debian-5-go-10-row-run-77-2026-12-26
+T=$(mktemp -d) || exit 1; trap 'rm -rf "$T"' EXIT
+# a file less a last line cut off by the link's drop
+whole() { if [ -n "$(tail -c 1 "$1")" ]; then sed '$d' "$1"; else cat "$1"; fi; }
+starts=0
+for s in "$OLD"/start-*; do [ ! -s "$s/dmesg-follow.txt" ] || starts=$((starts+1)); done
+[ $starts -eq 11 ] || { echo "dmesg-new.sh: $starts of run 77's 11 starts have a dmesg under $OLD: nothing compared" >&2; exit 1; }
+i=0
+for f in "$OLD"/start-*/dmesg-follow*.txt; do i=$((i+1)); whole "$f" > "$T/old-$i"; done
+i=0
+for f in "$M"/dmesg-follow*.txt; do [ -s "$f" ] || continue; i=$((i+1)); whole "$f" > "$T/new-$i"; done
+[ $i -gt 0 ] || { echo "dmesg-new.sh: no dmesg of this start in $M: nothing compared" >&2; exit 1; }
+# a restarted follower's file begins with the whole buffer again: a line's count is the most in any one file
+awk '
+  function norm(l) { sub(/^\[ *[0-9]+\.[0-9]+\] ?/, "", l); gsub(/0x[0-9a-fA-F]+/, "N", l); gsub(/[0-9a-fA-F]{8,}/, "N", l); gsub(/[0-9]+/, "N", l); return l }
+  side == "old" { known[norm($0)] = 1; next }
+  { k = norm($0); if (k in known) next
+    if (!(k in example)) { example[k] = $0; order[++n] = k }
+    seen[FILENAME, k]++; if (seen[FILENAME, k] > count[k]) count[k] = seen[FILENAME, k] }
+  END { print "normalised kernel lines not seen in run 77'\''s 11 starts: " n+0
+        for (j = 1; j <= n; j++) { k = order[j]; print count[k] "x " k; print "    e.g. " example[k] } }
+' side=old "$T"/old-* side=new "$T"/new-* > "$M/dmesg-new.txt"
+head -n 1 "$M/dmesg-new.txt"

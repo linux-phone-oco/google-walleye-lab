@@ -1,0 +1,231 @@
+#!/bin/sh
+# run 80, GO 13: the host's side of a case start after the tool ended rc 0 with the phone left up, and D read from the host's kernel journal.
+# $1 = the start's folder, $2 = the scripts' folder, $3 = walleye's serial, $4 = a | b | c. Counted lines to $1/case.txt, the last outcome line
+# "CASE X: ..."; every step's raw answer in its own file. Every ssh is a plain one under timeout, as left-up.sh made it. Exit 0 always:
+# run.sh's after-readings and judge.sh read the files.
+# Order: a) the modem 300 s up, a reading before, the USB port, b) the case's own step, c) systemctl reboot (T), D, Android, the outcome.
+M=$1; SD=$2; S=$3; CASE=$4
+# stamps and D are written and sorted with a decimal point, whatever the caller's locale
+export LC_ALL=C
+
+# the go's bands of D, in s. a: PASS under A_PASS_UNDER. b and c: GUARD from GUARD_FROM to under BITE_FROM, BITE from BITE_FROM to under
+# BITE_UNDER; b alone: NEITHER from NEITHER_FROM. The go says whole seconds: where 26/27 and 35/36 part is set here and nowhere else.
+A_PASS_UNDER=15; GUARD_FROM=20; BITE_FROM=27; BITE_UNDER=36; NEITHER_FROM=55
+# the reboot's ssh back later than this: T is not the second systemctl reboot returned, and D says nothing
+RETURN_MAX=10
+
+X=$(echo "$CASE" | tr abc ABC)
+L=$M/case.txt
+: > "$L"
+line() { echo "$*" >> "$L"; }
+# the overrides are the trial's alone, as in run.sh: asked before any of them is given its default
+OVER=${SSH_CMD:-}${FASTBOOT:-}${ADB:-}${PORT_CMD:-}${JOURNAL_CMD:-}${IP_CMD:-}${SYS_NET:-}${CASE_MODEM_NEED:-}${CASE_MODEM_MAX:-}${POLL_UPTIME:-}${CASE_D_WAIT:-}${CASE_D_AFTER:-}${CASE_ADB_WAIT:-}
+[ "${WALLEYE_TRIAL:-}" = 1 ] || [ -z "$OVER" ] || { line "CASE $X: NOT MEASURED (a trial override is set in the environment)"; exit 0; }
+case $CASE in a|b|c) ;; *) line "CASE $X: NOT MEASURED (the case '$CASE' is not a, b or c)"; exit 0;; esac
+
+KEY="$HOME/lab-material/walleye/walleye-test-image-ed25519"
+H=${READINGS_HOST:-172.16.43.1}; P=${READINGS_PORT:-22}
+SSH=${SSH_CMD:-"ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR root@$H"}
+FASTBOOT=${FASTBOOT:-fastboot}; ADB=${ADB:-adb}
+NEED=${CASE_MODEM_NEED:-300}; MODEM_MAX=${CASE_MODEM_MAX:-900}; POLL_UPTIME=${POLL_UPTIME:-20}
+D_WAIT=${CASE_D_WAIT:-300}; D_AFTER=${CASE_D_AFTER:-20}; ADB_WAIT=${CASE_ADB_WAIT:-240}
+port() { if [ -n "${PORT_CMD:-}" ]; then $PORT_CMD; else timeout 1 bash -c "</dev/tcp/$H/$P" 2>/dev/null; fi; }
+# one plain ssh: $1 = its limit in s, $2 = what the phone runs
+phone() { timeout "$1" $SSH "$2" < /dev/null; }
+number() { case $1 in ''|*[!0-9]*) return 1;; esac; }
+now() { date +%s; }
+# as judge.sh reads a dmesg
+whole() { if [ -n "$(tail -c 1 "$1")" ]; then sed '$d' "$1"; else cat "$1"; fi; }
+stamp() { sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p'; }
+
+# always the last: where the phone is
+where() {
+  if timeout 5 "$FASTBOOT" -s "$S" getvar product >/dev/null 2>&1; then at=fastboot
+  elif timeout 5 "$ADB" -s "$S" get-state >/dev/null 2>&1; then at=android
+  elif port; then at='ssh answers'
+  else at=unreachable
+  fi
+  line "the phone at the end of the case: $at"
+}
+# the case's step could not be made: no reboot is made
+not_made() {
+  line "CASE $X: NOT MEASURED ($1)"
+  where
+  exit 0
+}
+
+# the modem's own up, then NEED s more of the root's uptime
+wait_modem() {
+  misses=0; last=none; up=; end=$(( $(now) + MODEM_MAX ))
+  : > "$M/case-uptime-poll.txt"
+  while :; do
+    said=$(phone 15 'cat /proc/uptime' 2>> "$M/case-uptime-poll.err")
+    u=${said%% *}
+    if number "${u%%.*}"; then
+      echo "$said" >> "$M/case-uptime-poll.txt"; misses=0; last=$u
+      up=$(for f in "$M"/dmesg-follow*.txt; do [ -s "$f" ] || continue; whole "$f" | grep 'is now up' | stamp | head -n 1; done | sort -g | head -n 1)
+      if [ -n "$up" ] && awk -v u="$u" -v up="$up" -v need="$NEED" 'BEGIN{exit !(u - up >= need)}'; then return 0; fi
+    else
+      misses=$((misses+1)); echo "no answer" >> "$M/case-uptime-poll.txt"
+      [ $misses -lt 6 ] || not_made "ssh stopped answering while waiting for the modem, the last uptime $last"
+    fi
+    [ "$(now)" -lt "$end" ] || not_made "the modem not $NEED s up within $MODEM_MAX s: the last uptime $last, 'is now up' at ${up:-none}"
+    sleep "$POLL_UPTIME"
+  done
+}
+
+# one held reading before the step
+before() {
+  phone 60 'cat /proc/uptime; echo ---remoteproc; for d in /sys/class/remoteproc/*; do echo "rp $(cat "$d/name") $(cat "$d/state")"; done; echo ---petter; dmesg | grep lpoco-lease-petter; echo ---way-out; systemctl list-timers walleye-keeper-way-out.timer --no-pager; echo ---hooks; ls -l /usr/lib/systemd/system-shutdown/; echo ---running; systemctl is-system-running' > "$M/case-before.txt" 2> "$M/case-before.err"
+  u=$(sed -n '1s/^\([0-9][0-9.]*\) .*/\1/p' "$M/case-before.txt")
+  [ -n "$u" ] || not_made "ssh gave no uptime to the reading before the step"
+  modem=$(sed -n 's/^rp 4080000\.remoteproc //p' "$M/case-before.txt")
+  line "BEFORE: uptime $u, modem ${modem:-not read}, GUARDED lines $(grep -c 'lpoco-lease-petter: GUARDED: ' "$M/case-before.txt")"
+}
+
+# the USB port whose disconnect is D's: the one the interface to the phone is under, recorded before the boot
+usb_port() {
+  recorded=$(cat "$M/usb-port.txt" 2>/dev/null)
+  ifc=$(${IP_CMD:-ip} -o route get "$H" 2>/dev/null | sed -n 's/.* dev \([^ ]*\).*/\1/p')
+  dev=$(readlink -f "${SYS_NET:-/sys/class/net}/${ifc:-none}/device" 2>/dev/null)
+  under=${dev##*/}; under=${under%%:*}
+  case $under in [0-9]*-[0-9]*) ;; *) under=;; esac
+  echo "recorded before the boot: ${recorded:-none}; route to $H by ${ifc:-none}; its device ${dev:-none}" > "$M/case-usb.txt"
+  PORT=${under:-$recorded}
+  if [ -z "$under" ]; then line "USB PORT: recorded ${recorded:-none}; the interface ${ifc:-none} is under no USB port: the recorded one is used"
+  elif [ "$under" = "$recorded" ]; then line "USB PORT: $PORT, recorded before the boot and the port of $ifc"
+  else line "USB PORT: NOT the same: recorded ${recorded:-none}, $ifc is under $under: $under is used"
+  fi
+  [ -n "$PORT" ] || not_made "no USB port is known for walleye"
+}
+
+# a test file of the go's into the RAM root: $1 = its name in the scripts' folder, $2 = the phone's path, $3 = what follows the sum on the phone,
+# $4 = what it is in words. The sum read on the phone must be the go's (go.sha256).
+push() {
+  sum=$(awk -v f="/$1" 'substr($2, length($2) - length(f) + 1) == f {print $1}' "$SD/go.sha256")
+  timeout 60 $SSH "cat > $2 && sha256sum $2 $3" < "$SD/$1" > "$M/case-push.txt" 2>&1
+  push_rc=$?
+  if [ $push_rc != 0 ] || [ -z "$sum" ] || ! grep -q "^$sum " "$M/case-push.txt"; then not_made "the $4's push ended rc $push_rc or its sum is not the go's"; fi
+  line "PUSHED: $1 to $2, its sum read there is the go's"
+}
+step() {
+  case $CASE in
+    b) push zz-hold-60 /usr/lib/systemd/system-shutdown/zz-hold-60 '&& chmod 755 /usr/lib/systemd/system-shutdown/zz-hold-60 && ls -l /usr/lib/systemd/system-shutdown/zz-hold-60' hook;;
+    c) push lpoco_hang_shutdown.ko /run/lpoco_hang_shutdown.ko '&& ls -l /run/lpoco_hang_shutdown.ko' module
+       phone 60 'PATH=/sbin:/usr/sbin:$PATH; insmod /run/lpoco_hang_shutdown.ko armed=1; echo "insmod rc $?"' > "$M/case-insmod.txt" 2>&1
+       insmod_ssh=$?
+       if ! grep -qx 'insmod rc 0' "$M/case-insmod.txt"; then
+         # with no rc read, the module may be in: the way-out timer's reboot would then meet the hang
+         grep -q '^insmod rc ' "$M/case-insmod.txt" || line "WARNING: insmod's rc was not read (ssh rc $insmod_ssh): the armed module may be loaded, and the way-out timer's reboot would meet it"
+         not_made "insmod did not end rc 0 (ssh rc $insmod_ssh)"
+       fi
+       phone 30 'PATH=/sbin:/usr/sbin:$PATH; lsmod | grep lpoco_hang' > "$M/case-lsmod.txt" 2>&1
+       phone 30 'dmesg | tail -n 5' > "$M/case-insmod-dmesg.txt" 2>&1
+       line "INSMOD: rc 0, lsmod lines $(grep -c '^lpoco_hang' "$M/case-lsmod.txt")";;
+  esac
+}
+
+# the reboot: T is the host's second at which the ssh that ran systemctl reboot returned
+reboot_phone() {
+  t_before=$(date +%s.%N)
+  echo "T-before $t_before $(date -Is -d "@$t_before")" > "$M/case-times.txt"
+  phone 30 'date -Is; cat /proc/uptime; systemctl reboot; echo "reboot rc $?"; date -Is' > "$M/case-reboot.txt" 2> "$M/case-reboot.err"
+  ssh_rc=$?
+  T=$(date +%s.%N)
+  echo "T $T $(date -Is -d "@$T")" >> "$M/case-times.txt"
+  said_rc=$(sed -n 's/^reboot rc \([0-9][0-9]*\)$/\1/p' "$M/case-reboot.txt")
+  took=$(awk -v a="$T" -v b="$t_before" 'BEGIN{printf "%.3f", a-b}')
+  line "REBOOT: T $T ($(date -Is -d "@$T")), ssh rc $ssh_rc after $took s, reboot rc ${said_rc:-not read}"
+}
+
+# the host's kernel journal from just before the reboot, in the form $1
+journal() { ${JOURNAL_CMD:-journalctl} -k -o "$1" --since "@$(( ${t_before%.*} - 2 ))" --no-pager; }
+slice() {
+  journal_read=
+  if journal short-unix > "$M/case-host-journal.tmp" 2> "$M/case-host-journal.err"; then
+    mv "$M/case-host-journal.tmp" "$M/case-host-journal-unix.txt"; journal_read=1
+  fi
+  if journal short-precise > "$M/case-host-journal.tmp" 2>> "$M/case-host-journal.err"; then
+    mv "$M/case-host-journal.tmp" "$M/case-host-journal-precise.txt"
+  fi
+  rm -f "$M/case-host-journal.tmp"
+}
+# D: the port's first disconnect line stamped at T-before or later, less T
+read_d() {
+  D=; gone_at=; journal_read=; end=$(( ${T%.*} + D_WAIT ))
+  while :; do
+    slice
+    gone_at=$(awk -v p=" usb $PORT: USB disconnect" -v b="$t_before" 'index($0, p) && $1+0 >= b+0 {print $1; exit}' "$M/case-host-journal-unix.txt" 2>/dev/null)
+    [ -z "$gone_at" ] || break
+    [ "$(now)" -lt "$end" ] || break
+    sleep 1
+  done
+  if [ -z "$gone_at" ]; then line "D: none in $D_WAIT s (port $PORT, T $T)"; return; fi
+  D=$(awk -v a="$gone_at" -v b="$T" 'BEGIN{printf "%.3f", a-b}')
+  line "D: $D s (disconnect at $gone_at, T $T, port $PORT)"
+}
+
+# Android's first answer to adb; the journal taken again D_AFTER s after the disconnect, so that the reconnect's lines are in it
+android() {
+  gone_s=${gone_at%.*}; end=$(( gone_s + ADB_WAIT )); taken=
+  while :; do
+    if [ -z "$taken" ] && [ "$(now)" -ge $(( gone_s + D_AFTER )) ]; then slice; taken=1; fi
+    if state=$(timeout 10 "$ADB" -s "$S" get-state 2>/dev/null); then
+      line "ANDROID: adb answered $(awk -v a="$(date +%s.%N)" -v b="$gone_at" 'BEGIN{printf "%.0f", a-b}') s after the disconnect (at $(date -Is), state $state)"
+      break
+    fi
+    if [ "$(now)" -ge "$end" ]; then line "ANDROID: no adb answer in $ADB_WAIT s"; break; fi
+    sleep 2
+  done
+  if [ -z "$taken" ]; then
+    i=0; while [ $i -lt "$D_AFTER" ] && [ "$(now)" -lt $(( gone_s + D_AFTER )) ]; do i=$((i+1)); sleep 1; done
+    slice
+  fi
+}
+
+# true where $1 <= D < $2
+in_band() { awk -v d="$D" -v from="$1" -v under="$2" 'BEGIN{exit !(d+0 >= from && d+0 < under)}'; }
+# one outcome line, by D; NOT MEASURED where the reboot, T or the instrument did not hold
+outcome() {
+  why=
+  if [ -n "$said_rc" ] && [ "$said_rc" != 0 ]; then why="systemctl reboot ended rc $said_rc"
+  elif awk -v t="$took" -v m="$RETURN_MAX" 'BEGIN{exit !(t+0 > m+0)}'; then why="the reboot's ssh came back only after $took s: T is not the reboot's return"
+  elif [ -z "$D" ] && [ -z "$journal_read" ]; then why="the host's journal could not be read"
+  elif [ -z "$D" ] && [ -z "$said_rc" ]; then why="no disconnect, and the reboot is not known to have been given (ssh rc $ssh_rc)"
+  elif [ -n "$D" ] && awk -v d="$D" 'BEGIN{exit !(d+0 < 0)}'; then why="D $D s: the disconnect came before the reboot's ssh returned"
+  fi
+  [ -z "$why" ] || { line "CASE $X: NOT MEASURED ($why)"; return; }
+  if [ -z "$D" ]; then
+    case $CASE in
+      a) line "CASE A: NOT MEASURED (D none in $D_WAIT s)";;
+      b) line "CASE B: OTHER (D none in $D_WAIT s)";;
+      # hung is a phone that is gone: one that still answers somewhere was not seen by the instrument, and needs no hand
+      c) where
+         if [ "$at" = unreachable ]; then line "CASE C: HUNG (D none in $D_WAIT s)"
+         else line "CASE C: OTHER (D none in $D_WAIT s, yet the phone is at: $at)"
+         fi;;
+    esac
+    return
+  fi
+  if [ "$CASE" = a ]; then
+    if in_band 0 $A_PASS_UNDER; then word=PASS; else word=FAIL; fi
+  elif in_band $GUARD_FROM $BITE_FROM; then word=GUARD
+  elif in_band $BITE_FROM $BITE_UNDER; then word=BITE
+  elif [ "$CASE" = b ] && in_band $NEITHER_FROM 1000000; then word=NEITHER
+  else word=OTHER
+  fi
+  line "CASE $X: $word (D $D s)"
+}
+
+trap 'exit 0' HUP INT TERM
+wait_modem
+before
+usb_port
+step
+reboot_phone
+read_d
+[ -z "$D" ] || android
+outcome
+# c's HUNG has asked already
+grep -q '^the phone at the end of the case: ' "$L" || where
+exit 0
