@@ -10,6 +10,9 @@ why = "a static aarch64 program, not a boot image: packed in [images.nfc]'s ramd
 [outside.walleye-reboot]
 why = "a static aarch64 program, not a boot image: the stage 1 way back pushes it to the phone's /tmp (device.toml, item walleye-reboot-reason-restart2-tool)"
 
+[outside.walleye-slot-mark]
+why = "a static aarch64 program, not a boot image: a keeper pushes it to the phone's /run and runs it as its own unit (device.toml, research walleye-bootimage/2026-12-28-first-write-plan)"
+
 [outside.proven-4]
 why = "UFS is ON in it: booted only as the stage's step 1 under the author's stage go (item walleye-ufs-on-the-base-stage-go; research/walleye-bootimage/2026-12-03-proven-4/install-step-1.toml), never by the named image boot; it joins [kernels] test when a run proves the UFS part (device.toml)"
 

@@ -1,0 +1,27 @@
+[package]
+name = "walleye-slot-mark"
+version = "0.1.0"
+edition = "2021"
+description = "Marks the Pixel 2's slot a successful once, as its own unit: refuses unless both GPT copies are sound, judges that only the mark changed, and ends in one named outcome"
+license = "0BSD"
+publish = false
+
+[lib]
+name = "walleye_slot_mark"
+
+[[bin]]
+name = "walleye-slot-mark"
+path = "src/main.rs"
+
+[dependencies]
+# a disk's GPT dump and what makes it whole, the reading the attended procedures use
+walleye-gpt = { path = "../walleye-gpt" }
+# the command line is declared once (argenv), not parsed by hand
+argenv-resolve = "0.6"
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true

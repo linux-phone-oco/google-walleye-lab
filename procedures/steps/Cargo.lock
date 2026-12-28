@@ -796,6 +796,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "walleye-gpt"
+version = "0.1.0"
+
+[[package]]
 name = "walleye-images-complete"
 version = "0.1.0"
 dependencies = [
@@ -823,6 +827,7 @@ dependencies = [
  "sha2",
  "toml",
  "walleye-glass-health",
+ "walleye-gpt",
  "walleye-images-complete",
  "walleye-petter",
  "xz2",

@@ -6,6 +6,7 @@ Every decision still in force - one that a later decision supersedes is left out
 
 | date | decision | about |
 |---|---|---|
+| 2026-12-28 | `2026-12-28-slot-mark-is-walleyes-own-program` The slot's mark is tools/walleye-slot-mark, run on the phone as its own unit; where qbootctl or the timer does what the plan does not name, it stops on the safe side and says so | walleye-bootimage |
 | 2026-12-28 | `2026-12-28-the-first-writes-pack-is-read-as-it-was-kept` walleye's first write is read by walleye-proven-image --write-pack: reviewed plan and dry run, the pack as kept, its root proven, its init of the lab's [boot] | walleye-bootimage |
 | 2026-12-24 | `2026-12-24-boot-to-login-is-switch-root-to-the-sshd` Boot-to-login is switch_root to the sshd listener's start, read by the check both roots share; the host's first ssh answer where no run has said it | walleye-bootimage |
 | 2026-12-24 | `2026-12-24-proven-5-is-a-base-of-its-own-on-proven-4-s` proven/5 is a base of its own on proven-4's kernel: an image's number counts compositions, a tag's counts kernels; its checks judge the verdict; its hold is 4500 s | walleye-bootimage |

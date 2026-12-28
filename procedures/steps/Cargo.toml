@@ -24,6 +24,8 @@ walleye-images-complete = { path = "../../tools/walleye-images-complete" }
 walleye-petter = { path = "../../tools/walleye-petter" }
 # the DRM state, the encoder's counts and the panel's power-mode line are read by the same code as the phone's own health check
 walleye-glass-health = { path = "../../tools/walleye-glass-health" }
+# a disk's GPT dump and what makes it whole, shared with the program that marks the slot on the phone
+walleye-gpt = { path = "../../tools/walleye-gpt" }
 # the guided touch test sends its drawn screen to the phone gzipped (pure-Rust backend): an 8 MB frame of two colours is a few tens of kilobytes over the phone line shell
 flate2 = "1.1.11"
 # the guided touch test hashes the frame it sent, to compare with the hash the phone reads back from its framebuffer
