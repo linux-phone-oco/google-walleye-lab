@@ -1,4 +1,4 @@
-WALLEYE - PLAN OF THE FIRST WRITE. DRAFT, not a go. 2026-12-28, by b-w-wp--builder--walleye--write-plan.
+WALLEYE - PLAN OF THE FIRST WRITE. Reviewed; GO 16 (2026-12-28-first-write-go-16/go.txt) makes it the go. 2026-12-28, by b-w-wp--builder--walleye--write-plan.
 Read by lc-w-o (who gives the go or not), then surya's coordinator, before any go. No phone was touched for it.
 
 PURPOSE: proven/10 lies in slot a and comes up by itself; Android on slot b stays as it is.
@@ -54,7 +54,7 @@ B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-writ
     written, restarted that day with the sums of what must stay equal (S2 d), and set_active b the one command back (C1).
   5 MET, plan writes nothing but the named partitions: system_a and boot_a (the dry run). The GPT slot flags, type GUIDs
     and boot LUN change by set_active (within the gate, same decision, condition S2 c) and flags by the mark (bit 54).
-  6 NOT MET: lc-w-o and the Top have each read the evidence, not the report - neither is recorded yet.
+  6 MET: lc-w-o and the Top have each read the evidence, not the report (decision 2026-12-28-walleye-reads-gate-point-6).
   Also before the day:
   7 MET, the mark's program: tools/walleye-slot-mark on main (#2396, #2397; decision
     2026-12-28-slot-mark-is-walleyes-own-program; sum in A). One run does S8 b-d; its judges also run on kept dumps
@@ -324,5 +324,5 @@ J. NOT SHOWN (by nothing so far, and by this plan only where a step says so)
   write on walleye, qbootctl's backup write and a table torn by power loss in it (S8); whether XBL/ABL use the backup
   GPT if the primary is bad;
   pstore across slot b; poweroff; a hang inside the shutdown hook phase; a qcom_wdt bite; a dead cable with sshd
-  active; the modem registering (no SIM). "Sectors written 0" (E) is by design (ro,noload; rmtfs -o /run), never
-  measured on this phone.
+  active; the modem registering (no SIM). "Sectors written 0" (E) was measured once from RAM (run 82, start 2: 0 on sda..sdf at 101 s and
+  186 s); from storage it is not measured yet (S5, S7, S9).

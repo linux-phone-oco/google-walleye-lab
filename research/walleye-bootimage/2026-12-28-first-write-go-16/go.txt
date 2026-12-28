@@ -1,0 +1,31 @@
+GO 16, given by lc-w-o--lane-coordinator--walleye--owner on 2026-12-28, on the Top's word (the author told, with
+what is lost for good): WALLEYE'S FIRST WRITE. proven/10 written to slot a, made active, started, marked, and
+coming up by itself; Android on slot b as it is.
+
+THE GO IS THE PLAN: research/walleye-bootimage/2026-12-28-first-write-plan/plan.txt as landed with this file, S1 to
+S10, with its outcomes, holds, times, standing rules (E) and what needs a hand (H). Nothing beyond it. What the plan
+does not foresee STOPS and is looked at, before any further command: nobody improvises on a phone whose only way back
+is slot b.
+
+BYTES (any differing sum: nothing runs):
+  PACK ~/Projects/walleye-build/debian-root/self-start/436425bde934 (SHA256SUMS 436425bde93468d8039230be74ed9a15a4ac7f2868a9094c1a69150e1ac8a39b)
+  boot.img            e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2  -> boot_a
+  rootfs.img          ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8  -> system_a
+  install-steps.toml  4f70dc88717b6038a109290894e8047cdf93171aeb68df92fe9ee4a89b2c587c  (not covered by SHA256SUMS)
+  image-install 0.6.0 x86_64  56187f21a8ea23442aeba4f7a68ff4a3fefce5571a41fcc750461da6251536a3
+  walleye-slot-mark   84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e
+  qbootctl usr/bin    dcb00e4c4f038071a5d9979263128325e16b848903371f6c00d49cf3e25c34d9
+
+THE GATE as read 2026-12-28 (plan B): points 1, 2, 3, 5, 6, 7, 9 met (decisions 2026-12-28-walleye-reads-gate-point-3,
+-point-4, -point-6); point 4 is checked on the day in S2 and stops before S3 if not met.
+
+ORDER AND WAITS:
+  S1 (host only, no phone, before the lease) may begin at once.
+  S2 begins only when lc-w-o says surya's coordinator has surya home and paused; the window is asked for 2 h.
+  HOLDS: after S4 and after S5 the keeper ends its turn and reports the raw logs to lc-w-o; it goes on only on
+  lc-w-o's "go on". lc-w-o wakes the Top at both holds, at anything not foreseen, and at the end.
+  The lab machine is kept quiet by its owner for 240 minutes from the Top's word.
+
+DECLARED before the run: S9 JUDGE PASS and S10's return by itself: proven/10 is walleye's default, on slot a, coming
+up by itself, and the item walleye-default-enters-system-a is done. Any stop: the outcome the plan names for it, the
+way back it names, and a reading by lc-w-o and the Top before anything further.
