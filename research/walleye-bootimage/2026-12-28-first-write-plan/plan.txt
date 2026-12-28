@@ -19,9 +19,10 @@ A. BYTES. The images are the same in every pack made so far:
                          dry run 840e3d9b1039a2686acbe9b0e71b12b5d342ca8e70aabdb375f2a29df8bd3dc4
                          (main pins 0.5.0 since #2388; research walleye-write-pack-050; one dry-run line differs: the
                          root is written "16 MiB at a time")
-    THE ONE THE WRITE PINS: the release with `image-install probe now` (lab-tools, being built). Not made yet.
+    THE ONE THE WRITE PINS: image-install 0.6.0, which has `probe now` (tagged 2026-12-28). Walleye's pin and a pack on
+    it are not made yet.
   A new pack has new sums: they are written here, its dry run is read line by line (not only summed), and S5 is
-  asked of its bytes. If boot.img or rootfs.img differ, run 82 no longer speaks for them (the Top).
+  asked of its bytes. If boot.img or rootfs.img differ, gate points 1 and 3 are open again (B).
   The mark, both not in the image:
     qbootctl: Debian trixie qbootctl_0.2.2-1_arm64.deb 76b9be97107f14a79641bc274a00010aade3362b5099df5ae8b85603cbb6eb22,
       its usr/bin/qbootctl dcb00e4c4f038071a5d9979263128325e16b848903371f6c00d49cf3e25c34d9 (GO 11; run 78 b: reads
@@ -39,11 +40,11 @@ B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-writ
     the hour PASS and the fall back PASS (research proven-10-run-82).
   2 write shown on a VM disk: walleye-write-vm-tested-041 - tag image-install-v0.4.1, slot_write_vm and
     partition_write_vm passed, nothing ignored (GitHub's CI ignores them; adb, fastboot, bootloader stood in). The
-    release the write pins needs the same run from its own tag.
-  3 start from storage and fall back in a VM: MET ON 436425bde934, as decision 2026-12-28-walleye-reads-gate-point-3
-    reads it (walleye-self-start-10-vm-kept: entered system_a by itself, a stand-in watchdog, the root's lease at 166 s,
-    still petted at 1385 s; crash, hang and other label fall back: walleye-self-start-10-vm). The decision asks it on
-    the pack to be written: again on the new one.
+    write pins 0.6.0: the same run from tag image-install-v0.6.0.
+  3 start from storage and fall back in a VM: MET for boot.img e747c101 and rootfs.img ca0a899d (decision
+    2026-12-28-walleye-reads-gate-point-3; walleye-self-start-10-vm-kept and walleye-self-start-10-vm). It is of those
+    bytes, not of a pack: with both sums equal in the pack to be written, no second VM run. Either sum differs: points
+    1 and 3 are open again. How the bytes get onto storage is point 2.
   4 way back on the day: decision 2026-12-28-walleye-reads-gate-point-4 - slot b never written, restarted that day
     with the sums of what must stay equal (S2 d), and set_active b the one command back (C1). Met on the day by S2.
   5 plan writes nothing but the named partitions: system_a and boot_a (the dry run). The GPT slot flags, type GUIDs
@@ -58,9 +59,9 @@ B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-writ
     phone. A power loss inside qbootctl's write can tear a table; the way back then, S6's set_active b, works only if
     the table reads.
   8 Why 7 is needed: an unmarked a is spent by one restart, so nothing "comes up by itself" without the mark.
-  9 NOT MET: the release with `probe now` out, its pack made and reviewed, A filled in, point 2 run from its tag.
-    0.5.0's write script has never run on a phone as it is: its piece loop, fd 3 and dd skip/seek are new there (the
-    rest ran in runs 38 and 39: walleye-dd-run-before).
+  9 NOT MET: image-install 0.6.0's pin, its pack made and reviewed, A filled in, point 2 run from its tag.
+    The write script since 0.5.0 has never run on a phone as it is: its piece loop, fd 3 and dd skip/seek are new there
+    (the rest ran in runs 38 and 39: walleye-dd-run-before).
 
 
 C. LOST FOR GOOD: what system_a and boot_a hold now (our earlier test writes). Android on b is not written. userdata
@@ -82,8 +83,8 @@ E. STANDING RULES OF THE DAY
   modemst1, modemst2, fsg, fsc: only read, mode 600, never in git or a message.
   Private material (GPT dumps, cmdline with serial): folder 700, files 600, never in git, a record, a message or a
   log. A dump is never written back.
-  Write under `timeout 3h` without -k. No other storage write on the lab host; surya's coordinator told first, and
-  again when S3 begins (its starts push about 100 MB over the same USB and stay out of it).
+  Write under `timeout 3h` without -k. No other storage write on the lab host; surya's coordinator told before S2 and
+  after S10, and its starts paused for that window (F, TIMES): they push about 100 MB over the same USB.
   WHICH ROOT ANSWERS (same address and key from memory and from storage): in S5, S7, S9 and S10 ask all three - a new
   boot id (/proc/sys/kernel/random/boot_id), system_a's node (/dev/disk/by-partlabel/system_a) as the lower mount in
   /proc/mounts, and the composition's sum (A).
@@ -99,6 +100,22 @@ E. STANDING RULES OF THE DAY
 
 
 F. STEPS. Each: what runs, the outcomes it can tell apart (fixed now), the way back.
+
+TIMES. "about" is what to expect, not a limit; a step past it is looked at, and surya's coordinator told if the window
+grows. "bound" is where a wait becomes an outcome or gives up.
+  step  about   bound                                        from
+  S1    5 min   -                                            no run (host only, no phone)
+  S2    8 min   -                                            run 39: to fastboot 13 s, Android back 22 s; rest guessed
+  S3    3 min   60 s per 16 MiB, 600 s per send, 3 h in all  run 39: push 1.4 s; sum, one dd, read back 6.9 s
+  S4    5 min   -                                            run 39 for the restarts; rest guessed
+  S5    17 min  40 min (timer); 12 min nothing on USB        runs 78, 82: root up at 88 s, fall back 596 s
+  S6    1 min   -                                            run 39: set_active under 1 s
+  S7    5 min   12 min nothing on USB                        runs 78, 82: up at 88 s; the suite guessed at 3 min
+  S8    5 min   -                                            guessed (the program's own work is seconds)
+  S9    5 min   -                                            guessed, with one restart
+  S10   13 min  700 s to fastboot                            runs 78, 82: 596 s
+  S1 to S10: 67 min of steps. The holds after S4 and S5 are not measured; at 10 min each, about 1 h 30 in all.
+  SURYA'S STARTS PAUSE from S2's first command to S10's end: about 1 h 25 expected; ask for 2 h.
 
 S1 host, no phone, before the lease. A dry run is not a check: every host-side step runs for real, from the pack's
    folder, with the day's environment (WALLEYE_SERIAL, the release's pinned binary):
