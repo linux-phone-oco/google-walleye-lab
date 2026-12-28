@@ -9,5 +9,7 @@
     echo stand-in >/tmp/udc && /bin/busybox mount --bind /tmp/udc $u &&
         echo 'VM: the gadget reads as bound, a stand-in' >/dev/kmsg
 ) &
+# the watchdog, a third lack, is stood in for the case that must be kept past the petter's window: its own file
+[ ! -f /qemu-watchdog ] || . /qemu-watchdog
 /bin/busybox ip link set eth0 name usb0
 exec /init

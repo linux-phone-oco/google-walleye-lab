@@ -1,11 +1,16 @@
-//! The judge of a start from storage on what four real QEMU starts left (research/walleye-bootimage/
-//! 2026-12-27-default-system-a/vm, the plan beside them). Each failing case is a captured start with one thing of it
-//! changed, named in the test. No QEMU here.
+//! The judge of a start from storage on what real QEMU starts left: the four that end at the petter's window or
+//! before (research/walleye-bootimage/2026-12-27-default-system-a/vm) and the one kept past it with a stand-in
+//! watchdog (2026-12-28-self-start-10-vm-kept/vm), each set with its plan beside it. Each failing case is a captured
+//! start with one thing of it changed, named in the test. No QEMU here.
 
-use walleye_enter_qemu::start::{judge, Case, ItsPlan, Seen, CASES};
+use walleye_enter_qemu::start::{judge, kept_long_enough, Case, ItsPlan, Pets, Seen, CASES};
 
 const PLAN: &str = include_str!(
     "../../../research/walleye-bootimage/2026-12-27-default-system-a/install-steps.toml"
+);
+
+const KEPT_PLAN: &str = include_str!(
+    "../../../research/walleye-bootimage/2026-12-28-self-start-10-vm-kept/install-steps.toml"
 );
 
 macro_rules! left_by {
@@ -48,11 +53,34 @@ fn seen(console: &str, partition: &str, end: &str) -> Seen {
         seconds,
         sum_before: sum("before "),
         sum_after: sum("after "),
+        pets: Pets::default(),
     }
+}
+
+/// pets.txt as the tool writes it: `UPTIME PETS` at each of the petter's GUARDED lines, then `stray N`.
+fn pets(text: &str) -> Pets {
+    let mut pets = Pets::default();
+    for line in text.lines() {
+        match line.split_once(' ').unwrap() {
+            ("stray", bytes) => pets.stray = bytes.parse().unwrap(),
+            (uptime, count) => pets
+                .at
+                .push((uptime.parse().unwrap(), count.parse().unwrap())),
+        }
+    }
+    pets
 }
 
 fn plan() -> ItsPlan {
     ItsPlan::of(&PLAN.parse().unwrap(), "a").unwrap()
+}
+
+/// The plan a case's captured start was made from.
+fn plan_of(case: Case) -> ItsPlan {
+    match case {
+        Case::Kept => ItsPlan::of(&KEPT_PLAN.parse().unwrap(), "a").unwrap(),
+        _ => plan(),
+    }
 }
 
 fn captured(case: Case) -> Seen {
@@ -61,15 +89,132 @@ fn captured(case: Case) -> Seen {
         Case::InitCrashes => left_by!("init-crashes"),
         Case::InitHangs => left_by!("init-hangs"),
         Case::OtherLabel => left_by!("other-label"),
+        Case::Kept => {
+            macro_rules! kept {
+                ($file:literal) => {
+                    include_str!(concat!(
+                        "../../../research/walleye-bootimage/2026-12-28-self-start-10-vm-kept/vm/kept/",
+                        $file
+                    ))
+                };
+            }
+            Seen {
+                pets: pets(kept!("pets.txt")),
+                ..seen(
+                    kept!("console.txt"),
+                    kept!("partition.txt"),
+                    kept!("end.txt"),
+                )
+            }
+        }
     }
 }
 
 fn failing(case: Case, seen: &Seen) -> Vec<&'static str> {
-    judge(case, &plan(), seen)
+    judge(case, &plan_of(case), seen)
         .into_iter()
         .filter(|(_, found)| found.is_err())
         .map(|(name, _)| name)
         .collect()
+}
+
+/// The captured kept start with one thing of its pets changed, and what then fails.
+fn kept_with(change: impl FnOnce(&mut Pets)) -> Vec<&'static str> {
+    let mut seen = captured(Case::Kept);
+    change(&mut seen.pets);
+    failing(Case::Kept, &seen)
+}
+
+#[test]
+fn pets_that_stop_or_do_not_reach_600_s_or_share_their_port_fail() {
+    let no_pets = ["pets keep arriving past the window"];
+    let neither = [
+        "pets keep arriving past the window",
+        "the root renews its lease: held past the first one's end",
+    ];
+    // stopped: the count of the last minute is the one before
+    assert_eq!(
+        kept_with(|pets| {
+            let last = pets.at.len() - 1;
+            pets.at[last].1 = pets.at[last - 1].1;
+        }),
+        no_pets
+    );
+    assert_eq!(kept_with(|pets| pets.at.retain(|at| at.0 < 600)), neither);
+    assert_eq!(kept_with(|pets| pets.at.retain(|at| at.0 > 300)), no_pets);
+    assert_eq!(kept_with(|pets| pets.stray = 1), no_pets);
+    assert_eq!(kept_with(|pets| pets.at.clear()), neither);
+    // a minute of 20 s with no pet, and one with a writer's own newlines beside the petter's
+    for off in [-10_i64, 10] {
+        assert_eq!(
+            kept_with(|pets| {
+                let last = pets.at.len() - 1;
+                pets.at[last].1 = pets.at[last].1.checked_add_signed(off).unwrap();
+            }),
+            no_pets
+        );
+    }
+}
+
+#[test]
+fn the_ports_bytes_are_pets_by_their_newlines_and_anything_else_is_stray() {
+    assert_eq!(Pets::counted(b"\r\n\r\n"), (2, 0));
+    assert_eq!(Pets::counted(b"\r\nlogin: \r\n"), (2, 7));
+}
+
+#[test]
+fn a_kept_root_is_watched_to_600_s_past_its_first_leases_end() {
+    let console = captured(Case::Kept).console;
+    assert!(kept_long_enough(&console));
+    // without the petter's last line the watch goes on
+    let before_the_last = &console[..console.rfind("GUARDED: ").unwrap()];
+    assert!(!kept_long_enough(before_the_last));
+    assert!(!kept_long_enough(&console.replace("lease taken at", "")));
+}
+
+#[test]
+fn a_kept_start_without_the_stand_in_the_lease_or_its_end_fails() {
+    let without = |words: &str| {
+        let mut seen = captured(Case::Kept);
+        seen.console = seen.console.replace(words, "");
+        failing(Case::Kept, &seen)
+    };
+    assert_eq!(
+        without(" stand-in.watchdog"),
+        ["the petter holds the stand-in watchdog"]
+    );
+    assert_eq!(
+        without("lease taken at"),
+        [
+            "the root's lease is taken",
+            "the root renews its lease: held past the first one's end"
+        ]
+    );
+    // a first lease that outlasts the watch shows no renewal
+    let mut seen = captured(Case::Kept);
+    seen.console = seen.console.replace("held until ", "held until 9");
+    assert_eq!(
+        failing(Case::Kept, &seen),
+        ["the root renews its lease: held past the first one's end"]
+    );
+    let mut seen = captured(Case::Kept);
+    seen.console
+        .push_str("[  900.0] lpoco-lease-petter: falling back at 900 s: the lease lapsed\n");
+    assert_eq!(failing(Case::Kept, &seen), ["the petter never falls back"]);
+    let mut seen = captured(Case::Kept);
+    seen.restarted = true;
+    assert_eq!(failing(Case::Kept, &seen), ["the machine is still running"]);
+    let mut seen = captured(Case::Kept);
+    seen.console
+        .push_str("[ 1400.0] Kernel panic - not syncing: a made-up one\n");
+    assert_eq!(failing(Case::Kept, &seen), ["the kernel never panics"]);
+    // a petter that took another driver's watchdog, as an image that asks for the wrong one would
+    let mut seen = captured(Case::Kept);
+    seen.console = seen.console.replace(" qcom_wdt ", " stand_in_wdt ");
+    assert_eq!(
+        failing(Case::Kept, &seen),
+        ["the petter holds the stand-in watchdog"]
+    );
 }
 
 #[test]

@@ -1,0 +1,6 @@
+port 22 answered 2026-12-28T10:11:46+01:00
+way-out timer 2400 s: rc 0 after 1 tries 2026-12-28T10:11:57+01:00
+dmesg-follow ssh 1 rc 255 2026-12-28T10:23:54+01:00
+up-follow ssh 1 rc 255 2026-12-28T10:23:54+01:00
+reading ssh 1 rc 255 2026-12-28T10:23:54+01:00
+followers ended by the host 2026-12-28T10:23:54+01:00

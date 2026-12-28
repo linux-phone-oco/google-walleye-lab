@@ -1,0 +1,168 @@
+#!/bin/sh
+# run 82, GO 15: reads one start's files on the host and judges it by counted readings. $1 = the start's folder, $2 = the first start's folder
+# (its getvar-before-slots.txt), $3 = short | left-up | hour. Changes nothing. The last line is always the JUDGED line. From run 78's.
+# Exit 0: PASS. Exit 10: FAIL (a fail sign). Exit 30: NOT MEASURED (a reading missing). Exit 1: STOP (the phone not as before, no fail sign).
+# FAIL wins over NOT MEASURED, NOT MEASURED over STOP; a phone not as before is named in whichever line is said.
+M=$1; F=$2; MODE=${3:-short}
+case $MODE in short|left-up|hour) ;; *) echo "JUDGED: STOP (judge.sh: the kind '$MODE' is not short, left-up or hour)"; exit 1;; esac
+fails=; missed=; phone=
+fail() { fails="$fails${fails:+; }$*"; }
+missing() { missed="$missed${missed:+; }$*"; }
+not_as_before() { phone="$phone${phone:+; }$*"; }
+# a file less a last line cut off by the link's drop
+whole() { if [ -n "$(tail -c 1 "$1")" ]; then sed '$d' "$1"; else cat "$1"; fi; }
+larger() { if [ "$1" -gt "$2" ]; then echo "$1"; else echo "$2"; fi; }
+earlier() { if [ -z "$1" ]; then echo "$2"; elif [ -z "$2" ]; then echo "$1"; else awk -v a="$1" -v b="$2" 'BEGIN{print (b+0 < a+0) ? b : a}'; fi; }
+later() { if [ -z "$1" ]; then echo "$2"; elif [ -z "$2" ]; then echo "$1"; else awk -v a="$1" -v b="$2" 'BEGIN{print (b+0 > a+0) ? b : a}'; fi; }
+over() { awk -v a="$1" -v b="$2" 'BEGIN{exit !(a+0 > b+0)}'; }   # a > b
+stamp() { sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p'; }
+CRASH='crash detected|fatal error|DOG_HB'
+
+# the tool's rc
+rc=$(cat "$M/rc.txt" 2>/dev/null); echo "the tool's rc: ${rc:-none}"
+case $rc in 0) ;; "") missing "no rc.txt";; *) fail "the tool's rc $rc";; esac
+
+# the health verdicts in the tool's log: healthy lines say "N pass ... N fail", UNHEALTHY lines "N failing of M"
+v=$(grep -o '< lpoco-health [^:]*: [a-zA-Z]*: [0-9][^;]*' "$M/install.log.this-run.txt" 2>/dev/null)
+said=$(printf '%s\n' "$v" | sed 's/< lpoco-health [^:]*: //')
+echo "verdict lines: $(printf '%s\n' "$said" | grep . | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
+if [ "$MODE" = hour ]; then
+  echo "distinct verdict lines with their report ids: $(printf '%s\n' "$v" | grep . | sort -u | wc -l): $(printf '%s\n' "$v" | grep . | sed 's/< lpoco-health //' | sort -u | tr '\n' ';')"
+fi
+last=$(printf '%s\n' "$said" | tail -n 1)
+case $last in
+  "healthy: "*", 0 fail"*) echo "the last verdict: healthy, 0 fail";;
+  "") echo "the last verdict: none"; missing "no verdict line";;
+  *) echo "the last verdict: $last"; fail "the last verdict is not healthy with 0 fail ($last)";;
+esac
+
+# the root's own up, in the report lines of the last run id in the tool's log
+reports=$(sed -n 's/^\[[^]]*\] < \({"run".*\)$/\1/p' "$M/install.log.this-run.txt" 2>/dev/null)
+id=$(printf '%s\n' "$reports" | jq -R -r 'fromjson? | .run' | tail -n 1)
+rsu=$(printf '%s\n' "$reports" | jq -R -r --arg r "$id" 'fromjson? | select(.run == $r and .test == "root-says-up") | "\(.outcome): \(.detail)"' | tail -n 1)
+echo "root-says-up in the last report (run id ${id:-none}): ${rsu:-absent}"
+case $rsu in
+  "pass: "*) ;;
+  "") fail "no root-says-up line in the last report";;
+  *) fail "root-says-up $rsu";;
+esac
+
+# GO 15: the shutdown's bound, in the last report; in the hour also in the boot's. $1 = which report, $2 = its run id, $3 = the report lines
+shutdown_bound() {
+  sb=$(printf '%s\n' "$3" | jq -R -r --arg r "$2" 'fromjson? | select(.run == $r and .test == "shutdown-bound") | "\(.outcome): \(.detail)"' | tail -n 1)
+  echo "shutdown-bound in the $1 report (run id ${2:-none}): ${sb:-absent}"
+  case $sb in
+    "pass: "*) ;;
+    "") fail "no shutdown-bound line in the $1 report";;
+    *) fail "shutdown-bound $sb";;
+  esac
+}
+shutdown_bound last "$id" "$reports"
+if [ "$MODE" = hour ]; then
+  # the hour's plan prints the last report alone: the boot's is from reports.jsonl, which host-readings.sh read from the phone
+  boot=$(cat "$M/reports.jsonl" 2>/dev/null)
+  ids=$(printf '%s\n' "$boot" | jq -R -r 'fromjson? | .run' | awk '!seen[$0]++')
+  echo "distinct run ids in reports.jsonl: $(printf '%s\n' "$ids" | grep -c .)"
+  first_id=$(printf '%s\n' "$ids" | grep -v -x -F -e "$id" | grep . | head -n 1)
+  named=$(sed -n 's/^\[[^]]*\] < ---boot-report \(.*\)\.jsonl$/\1/p' "$M/install.log.this-run.txt" 2>/dev/null | tail -n 1)
+  echo "the boot report the tool's log names: ${named:-not named}"
+  if [ -z "$first_id" ]; then missing "no boot report read from the phone"
+  else
+    [ -z "$named" ] || [ "$named" = "$first_id" ] || missing "the boot report read is not the one the plan names"
+    shutdown_bound first "$first_id" "$boot"
+  fi
+fi
+
+# the kernel log: every dmesg-follow file begins with the whole buffer, so counts are the most in any one file, never a sum
+nd=0; up=0; crash=0; ann=0; upt=; ct=; dlast=
+for f in "$M"/dmesg-follow*.txt; do
+  [ -s "$f" ] || continue
+  nd=$((nd+1))
+  up=$(larger "$(whole "$f" | grep -c 'is now up')" "$up")
+  crash=$(larger "$(whole "$f" | grep -c -E "$CRASH")" "$crash")
+  ann=$(larger "$(whole "$f" | grep -c 'failed to announce new service')" "$ann")
+  upt=$(earlier "$upt" "$(whole "$f" | grep 'is now up' | stamp | head -n 1)")
+  ct=$(earlier "$ct" "$(whole "$f" | grep -E "$CRASH" | stamp | head -n 1)")
+  dlast=$(later "$dlast" "$(whole "$f" | stamp | tail -n 1)")
+done
+echo "dmesg-follow files with content $nd: 'is now up' $up, the first at ${upt:-none}; crash detected|fatal error|DOG_HB $crash, the first at ${ct:-none}; 'failed to announce new service' $ann; the last stamp ${dlast:-none}"
+[ "$crash" -eq 0 ] || fail "$crash crash lines, the first at ${ct:-none}"
+if [ "$nd" -eq 0 ]; then missing "no dmesg"
+elif [ "$up" -gt 1 ]; then fail "'is now up' $up times"
+elif [ "$up" -eq 0 ]; then
+  if over "${dlast:-0}" 120; then fail "'is now up' 0 times in a dmesg that reaches $dlast s"; else missing "no 'is now up' in a dmesg that reaches only ${dlast:-none} s"; fi
+elif [ -z "$upt" ]; then missing "no stamp on 'is now up'"
+fi
+
+# left-up stops sshd in c): the modem is judged up to the uptime of that stop, and only counted after it
+stop=
+[ "$MODE" != left-up ] || stop=$(sed -n 's/^---C stopped rc [0-9]* \([0-9][0-9.]*\).*/\1/p' "$M/c-session.txt" 2>/dev/null | head -n 1)
+# reading.sh's blocks: a complete one ends in "---R-end rc 0 "
+counted=$(for f in "$M"/reading.txt "$M"/reading-[0-9]*.txt; do [ -s "$f" ] || continue; whole "$f"; echo "---file-end"; done | awk -v u="$upt" -v s="$stop" '
+  function past() { return s != "" && t != "" && t+0 > s+0 }
+  /^---file-end/ { t=""; st=""; next }
+  /^---R / { t=$2; st=""; next }
+  /^---R-end rc 0 / { if (t != "") { if (past()) ac++; else { c++; if (lt == "" || t+0 >= lt+0) { lt=t; ls=st } } } t=""; next }
+  /^---R-end / { t=""; next }
+  /^rp 4080000\.remoteproc / { st=$3; if ($0 !~ / running$/) { if (past()) an++; else if (u != "" && t != "" && t+0 > u+0) nr++ } }
+  END { print c+0, (lt == "" ? "none" : lt), (ls == "" ? "none" : ls), nr+0, ac+0, an+0 }')
+read -r complete lt ls notrunning after_complete after_notrunning <<EOF
+$counted
+EOF
+after=none
+if [ -n "$upt" ] && [ "$lt" != none ]; then after=$(awk -v a="$lt" -v b="$upt" 'BEGIN{printf "%.3f", a-b}'); fi
+echo "readings complete $complete, the last at uptime $lt ($after s after the up), the modem then $ls; modem readings after the up not running $notrunning"
+[ "$MODE" != left-up ] || echo "c)'s stop at uptime ${stop:-none (every reading is judged)}; after it, counted and not judged: complete readings $after_complete, modem readings not running $after_notrunning"
+[ "$notrunning" -eq 0 ] || fail "the modem read not running $notrunning times after the up"
+if [ "$complete" -eq 0 ]; then missing "no complete reading"
+else
+  [ "$ls" != none ] || missing "no modem state in the last complete reading"
+  if [ "$MODE" = hour ]; then
+    over 3700 "$lt" && missing "the last complete reading is at uptime $lt, before 3700"
+  elif [ "$after" != none ] && ! over "$after" 40.0; then
+    missing "the last complete reading is $after s after the up, not more than 40.0"
+  fi
+fi
+
+# the way back, the keeper's timer, and who ended the followers
+if grep -q 'taking the device back' "$M/install.out.txt" 2>/dev/null; then echo "'taking the device back' in the tool's output: yes"
+else
+  if [ "$MODE" = left-up ]; then echo "'taking the device back' in the tool's output: no (expected: the plan leaves the phone up)"
+  else
+    echo "'taking the device back' in the tool's output: no"
+    [ "$rc" != 0 ] || fail "rc 0 without 'taking the device back'"
+  fi
+fi
+wo=$(grep '^rc ' "$M/way-out-set.txt" 2>/dev/null | tail -n 1)
+echo "the keeper's way-out timer, the set's last line: ${wo:-none}"
+[ "$MODE" != left-up ] || [ "$wo" = "rc 0" ] || missing "the keeper's way-out timer was not set"
+if grep -q '^followers ended by the host' "$M/readings-times.txt" 2>/dev/null; then echo "followers ended by the host: yes"; else echo "followers ended by the host: no"; fi
+
+# left-up's counted lines: c) is judged, the others printed
+c_line=
+if [ "$MODE" = left-up ]; then
+  cat "$M/left-up.txt" 2>/dev/null
+  c_line=$(grep '^c) FALLS BACK: ' "$M/left-up.txt" 2>/dev/null | tail -n 1)
+  case $c_line in "") missing "no 'c) FALLS BACK:' line";; "c) FALLS BACK: PASS"*) ;; "c) FALLS BACK: NOT MEASURED"*) missing "$c_line";; *) fail "$c_line";; esac
+fi
+
+# the phone back as before: the seven slot lines, and Android
+F_SLOTS=$F/getvar-before-slots.txt; B_SLOTS=$M/getvar-before-slots.txt; A_SLOTS=$M/getvar-after-slots.txt
+n=$(grep -c -E '^(current-slot|slot-successful:[ab]|slot-unbootable:[ab]|slot-retry-count:[ab]): ' "$A_SLOTS" 2>/dev/null)
+[ "$n" = 7 ] && cmp -s "$F_SLOTS" "$A_SLOTS" && cmp -s "$B_SLOTS" "$A_SLOTS" || not_as_before "the slot lines after differ from before, or were not read"
+androids='after-android-1.txt'
+[ "$MODE" = left-up ] || androids="after-android.txt after-android-1.txt"
+for a in $androids; do
+  grep -qx '_b' "$M/$a" 2>/dev/null && grep -qx 1 "$M/$a" || not_as_before "$a: slot _b or boot completed not as before"
+done
+[ -s "$M/after-end.txt" ] || not_as_before "the after-readings did not end"
+if [ -z "$phone" ]; then echo "the phone as before: yes"; else echo "the phone as before: NO ($phone)"; fi
+
+also=${phone:+"; also phone not as before: $phone"}
+if [ -n "$fails" ]; then echo "JUDGED: FAIL ($fails${missed:+"; also missing: $missed"}$also)"; exit 10; fi
+if [ -n "$missed" ]; then echo "JUDGED: NOT MEASURED ($missed$also)"; exit 30; fi
+if [ -n "$phone" ]; then echo "JUDGED: STOP (phone not as before: $phone)"; exit 1; fi
+held=
+[ "$MODE" != left-up ] || held="; c) ${c_line#"c) FALLS BACK: PASS "}"
+echo "JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, shutdown-bound pass, one up at $upt, 0 crash lines, running at the last complete reading $lt, $after s after the up; announce-failed $ann$held)"
+exit 0

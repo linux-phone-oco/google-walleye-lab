@@ -6,6 +6,7 @@ Every decision still in force - one that a later decision supersedes is left out
 
 | date | decision | about |
 |---|---|---|
+| 2026-12-28 | `2026-12-28-slot-mark-is-walleyes-own-program` The slot's mark is tools/walleye-slot-mark, run on the phone as its own unit; where qbootctl or the timer does what the plan does not name, it stops on the safe side and says so | walleye-bootimage |
 | 2026-12-28 | `2026-12-28-the-first-writes-pack-is-read-as-it-was-kept` walleye's first write is read by walleye-proven-image --write-pack: reviewed plan and dry run, the pack as kept, its root proven, its init of the lab's [boot] | walleye-bootimage |
 | 2026-12-28 | `2026-12-28-walleye-reads-gate-point-3` Walleye's reading of the gate's point 3: the VM shows the good root kept (petter holds a watchdog, the root's lease on the console, up past 300 s); health 0 fail and the guard are shown on the phone | walleye-bootimage |
 | 2026-12-28 | `2026-12-28-walleye-reads-gate-point-4` Walleye's reading of the gate's point 4: Android's unwritten slot b, restarted that day with its sums equal, and set_active b as the one command back | walleye-bootimage |

@@ -13,7 +13,7 @@ name = "walleye_tries"
 # Ctrl-C and a hang-up reach the watching parent, which then runs the way back
 ctrlc = { version = "3", features = ["termination"] }
 # the runner every attended procedure shares; its release is the tag
-lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-attended-v0.47.65" }
+lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-attended-v0.47.66" }
 # the procedure's own choice (the pin) is declared once, as the runner's options are
 argenv-resolve = "0.4"
 # the recipe of an image is read from the manifest
@@ -24,6 +24,8 @@ walleye-images-complete = { path = "../../tools/walleye-images-complete" }
 walleye-petter = { path = "../../tools/walleye-petter" }
 # the DRM state, the encoder's counts and the panel's power-mode line are read by the same code as the phone's own health check
 walleye-glass-health = { path = "../../tools/walleye-glass-health" }
+# a disk's GPT dump and what makes it whole, shared with the program that marks the slot on the phone
+walleye-gpt = { path = "../../tools/walleye-gpt" }
 # the guided touch test sends its drawn screen to the phone gzipped (pure-Rust backend): an 8 MB frame of two colours is a few tens of kilobytes over the phone line shell
 flate2 = "1.1.11"
 # the guided touch test hashes the frame it sent, to compare with the hash the phone reads back from its framebuffer

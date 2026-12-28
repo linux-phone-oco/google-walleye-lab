@@ -262,22 +262,22 @@ fn the_steps_plan_is_read_from_the_folder_named_by_the_root() {
     made.pack("pack", &composition());
     put(&made.build(), "pack/install-steps.toml", "");
     // the plan proven-5's row names, and the plan and dry run that stand for its dry run: at those paths the ones
-    // made again with the slot rules (research walleye-slot-rules-dry-run)
+    // made again with the slot rules (research walleye-slot-rules-dry-run), the dry run the pinned release's
     for (capture, at) in [
         (
-            "proven-5-install-steps.toml",
+            "2026-12-28-slot-rules-dry-run/proven-5-install-steps.toml",
             "2026-12-24-proven-5/install-steps.toml",
         ),
         (
-            "install-steps.toml",
+            "2026-12-28-slot-rules-dry-run/install-steps.toml",
             "2026-12-24-step-2-dry-run-on-image-install/install-steps.toml",
         ),
         (
-            "dry-run.txt",
+            "2026-12-28-image-install-050/dry-run.txt",
             "2026-12-24-step-2-dry-run-on-image-install/dry-run.txt",
         ),
     ] {
-        let capture = format!("research/walleye-bootimage/2026-12-28-slot-rules-dry-run/{capture}");
+        let capture = format!("research/walleye-bootimage/{capture}");
         let at = format!("research/walleye-bootimage/{at}");
         put(&made.dir.join("lab"), &at, &real(&capture));
     }

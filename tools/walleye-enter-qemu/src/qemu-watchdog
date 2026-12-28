@@ -1,0 +1,22 @@
+# Sourced by qemu-init-itself for the case `kept`: the SoC watchdog, which QEMU's board lacks, stood in as
+# lab-tools stands it in (its main at 8b85be2b: bringup/tests/common/mod.rs GUARD, lease-petter/tests/stand-in/init).
+# /dev/watchdog0 is a node of the machine's second serial port (ttyAMA1 here, ttyS1 there), so every pet is a byte
+# the host counts, and sysfs shows that number as a watchdog whose device is bound to the driver the image's own
+# petter line asks for, which stays as the image has it. Laid once the image's init has mounted /sys, /dev and
+# configfs; the petter asks for its watchdog again at every beat.
+(
+    while [ ! -e /sys/kernel/config/usb_gadget ]; do /bin/busybox sleep 1; done
+    driver=$(/bin/busybox sed -n 's/.*--watchdog-driver \([^ ]*\) .*/\1/p' /init | /bin/busybox head -n 1)
+    port=$(/bin/busybox cat /sys/class/tty/ttyAMA1/dev)
+    w=/sys/class/watchdog
+    /bin/busybox rm -f /dev/watchdog0
+    /bin/busybox mknod /dev/watchdog0 c "${port%:*}" "${port#*:}" &&
+        /bin/busybox mount -t tmpfs tmpfs $w &&
+        /bin/busybox mkdir -p $w/watchdog0 $w/.devices/stand-in.watchdog "$w/.drivers/$driver" &&
+        echo "$port" >$w/watchdog0/dev &&
+        echo stand-in >$w/watchdog0/identity &&
+        /bin/busybox ln -s ../.devices/stand-in.watchdog $w/watchdog0/device &&
+        /bin/busybox ln -s "../../.drivers/$driver" $w/.devices/stand-in.watchdog/driver &&
+        echo "VM: /dev/watchdog0 is a stand-in on the second serial port ($port), driver $driver" >/dev/kmsg ||
+        echo "VM: no stand-in watchdog could be laid (port $port, driver $driver)" >/dev/kmsg
+) &
