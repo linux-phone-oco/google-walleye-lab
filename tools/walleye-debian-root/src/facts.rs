@@ -291,9 +291,15 @@ impl Facts {
                 "[package_files.debian.{kernel_package}] is not declared"
             ));
         }
+        // of [procedures.promote] image-install reads the kept slot alone (its README)
+        let kept_slot = whole
+            .get("procedures")
+            .and_then(|p| p.get("promote")?.get("kept_slot"));
         let install_tables = ["device", "boot", "install"]
             .iter()
-            .map(|key| whole.get(*key).map(ToString::to_string).unwrap_or_default())
+            .map(|key| whole.get(*key))
+            .chain([kept_slot])
+            .map(|said| said.map(ToString::to_string).unwrap_or_default())
             .collect::<Vec<_>>()
             .join("\n");
         let proven = proven_image(&whole, &table.image).map(|(boot, sum)| (lab.join(boot), sum));
@@ -438,5 +444,16 @@ mod tests {
             .collect();
         let why = Facts::of(&at, &without).unwrap_err();
         assert!(why.contains("no url_"), "{why}");
+    }
+
+    /// image-install makes a slot plan from `[procedures.promote] kept_slot` too: a change of it is another kept
+    /// folder.
+    #[test]
+    fn the_kept_slot_is_among_what_a_plan_is_made_from() {
+        let (at, text) = declared();
+        let made_from = |text: &str| Facts::of(&at, text).unwrap().install_tables;
+        let moved = text.replace("\nkept_slot = \"b\"", "\nkept_slot = \"a\"");
+        assert_ne!(moved, text);
+        assert_ne!(made_from(&moved), made_from(&text));
     }
 }

@@ -112,12 +112,19 @@ pub fn writes_only(kept: &Kept, image_install: &Path) -> Result<(), String> {
             .map_err(|e| format!("{}: {e}", from_memory.display()))?;
     }
     let made = std::fs::read_to_string(&plan).map_err(|e| format!("{}: {e}", plan.display()))?;
-    only_the_two_writes(&made).map_err(|e| format!("{}: {e}", plan.display()))?;
+    // image-install names the file as it was given, made absolute
+    let named =
+        std::path::absolute(&declaration).map_err(|e| format!("{}: {e}", declaration.display()))?;
+    only_the_two_writes(&made, &named).map_err(|e| format!("{}: {e}", plan.display()))?;
     checked_and_dry_run(&declaration, kept, image_install, &plan, "dry-run.txt")
 }
 
-/// The two writes of the image that starts by itself, as image-install's plan says them.
+/// The two writes of the image that starts by itself, as image-install's plan says them, and the slot rules the plan
+/// must carry beside them: a is written, b, Android's, is kept.
 const THE_TWO_WRITES: &str = r#"
+target_slot = "a"
+kept_slot = "b"
+
 [[slot_step]]
 write = "rootfs"
 to = "system_{other}"
@@ -131,8 +138,8 @@ via = "fastboot"
 
 /// The plan read back before it is one to run: image-install makes it from the declaration, and whatever else a later
 /// declaration or a new pin would put into it (another write, an activation, a start, a partition handed over) is
-/// refused here.
-fn only_the_two_writes(plan: &str) -> Result<(), String> {
+/// refused here. It is held to `declaration`, the one it was made from: a run refuses it once that file says otherwise.
+fn only_the_two_writes(plan: &str, declaration: &Path) -> Result<(), String> {
     let plan: toml::Table = plan.parse().map_err(|e| format!("no TOML: {e}"))?;
     let writes: toml::Table = THE_TWO_WRITES.parse().map_err(|e| format!("{e}"))?;
     let table = |of: &toml::Table, key: &str| {
@@ -152,10 +159,29 @@ fn only_the_two_writes(plan: &str) -> Result<(), String> {
             "image",
             "slot_step",
             "way_back",
+            "target_slot",
+            "kept_slot",
+            "declaration",
         ],
     )?;
     if install.get("slot_step") != writes.get("slot_step") {
         return Err("its writes are not rootfs to system_{other} and boot to boot_{other}".into());
+    }
+    for rule in ["target_slot", "kept_slot"] {
+        if install.get(rule) != writes.get(rule) {
+            return Err(format!(
+                "its {rule} is not the one of this write: a is written and b is kept"
+            ));
+        }
+    }
+    let held_to = install
+        .get("declaration")
+        .and_then(|d| d.get("path")?.as_str());
+    if held_to.map(Path::new) != Some(declaration) {
+        return Err(format!(
+            "its [install.declaration] is not {}, which it was made from",
+            declaration.display()
+        ));
     }
     let way_back = table(&install, "way_back")?;
     only_keys(&way_back, &["via", "do", "wait", "back_on"])?;
@@ -236,10 +262,41 @@ fn written_whole(
 mod tests {
     use super::*;
 
-    /// image-install 0.1.0's own plan (the kept set's, research walleye-default-system-a).
+    /// image-install 0.4.0's own plan of this write (the pinned release, of the kept set's images and the declaration
+    /// this tool writes beside them; research walleye-slot-rules-dry-run). It names its declaration too.
     const MADE: &str = include_str!(
+        "../../../research/walleye-bootimage/2026-12-28-slot-rules-dry-run/write-install-steps.toml"
+    );
+
+    /// image-install 0.1.0's plan of the same write (research walleye-default-system-a): no slot rule in it.
+    const BEFORE_THE_SLOT_RULES: &str = include_str!(
         "../../../research/walleye-bootimage/2026-12-27-default-system-a/install-steps.toml"
     );
+
+    /// MADE with `rules` where its two slot rules are.
+    fn with_rules(rules: &str) -> String {
+        const RULES: &str = "target_slot = \"a\"\nkept_slot = \"b\"\n";
+        assert!(MADE.contains(RULES));
+        MADE.replacen(RULES, rules, 1)
+    }
+
+    /// The declaration file MADE was made from, as MADE names it.
+    const DECLARATION: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-28-slot-rules-dry-run/write-plan-device.toml.txt";
+
+    fn only_the_two_writes(plan: &str) -> Result<(), String> {
+        super::only_the_two_writes(plan, Path::new(DECLARATION))
+    }
+
+    #[test]
+    fn a_plan_held_to_no_declaration_or_to_another_is_refused() {
+        for other in [
+            MADE.replace("[install.declaration]", "[install.other]"),
+            MADE.replace("write-plan-device.toml.txt", "another.toml"),
+        ] {
+            assert_ne!(other, MADE);
+            assert!(only_the_two_writes(&other).is_err(), "{other}");
+        }
+    }
 
     #[test]
     fn a_plan_that_says_more_than_the_two_writes_is_refused() {
@@ -259,10 +316,25 @@ mod tests {
             ("boot_{other}", "boot_{current}"),
             ("do = \"reboot\"", "do = \"erase\""),
         ] {
-            assert!(
-                only_the_two_writes(&MADE.replace(from, to)).is_err(),
-                "{to}"
-            );
+            let plan = MADE.replace(from, to);
+            assert_ne!(plan, MADE);
+            assert!(only_the_two_writes(&plan).is_err(), "{to}");
+        }
+    }
+
+    #[test]
+    fn a_plan_that_does_not_name_slot_a_as_its_target_and_slot_b_as_kept_is_refused() {
+        // 0.1.0's plan names neither: run from slot a it would overwrite slot b
+        assert!(only_the_two_writes(BEFORE_THE_SLOT_RULES).is_err());
+        for other in [
+            "",
+            "target_slot = \"a\"\n",
+            "kept_slot = \"b\"\n",
+            "target_slot = \"b\"\nkept_slot = \"b\"\n",
+            "target_slot = \"a\"\nkept_slot = \"a\"\n",
+            "target_slot = 1\nkept_slot = \"b\"\n",
+        ] {
+            assert!(only_the_two_writes(&with_rules(other)).is_err(), "{other}");
         }
     }
 

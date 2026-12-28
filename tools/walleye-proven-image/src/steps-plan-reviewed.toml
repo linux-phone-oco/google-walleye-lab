@@ -2,6 +2,8 @@
 device = "google-walleye"
 serial_env = "WALLEYE_SERIAL"
 after = "way-back"
+target_slot = "a"
+kept_slot = "b"
 
 [install.connection]
 address = "172.16.43.1"

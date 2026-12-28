@@ -16,8 +16,8 @@
 //!  - the flags a fall-back leaves (the slot left unbootable, retry count 0, not successful; Android's slot current, successful, bootable): research
 //!    walleye-stage2-run4-stops-at-step-21-no-ssh-from-slot-a, and research/walleye-bootimage/2026-11-23/rehearsal-6-slots-before.txt, the text the phone printed in that state;
 //!  - the flags before (run 38 left slot a at retry count 0, not unbootable, not successful): research/walleye-bootimage/2026-12-13-proven-4-lease-run-38-step-2/slots-after.txt;
-//!  - the plan and its dry run: research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself (what osfact's pack wrote and printed of it when it still planned and ran; image-install writes and prints the same); the dry run
-//!    reviewed: fixtures/slot-fallback-dry-run-reviewed.txt;
+//!  - the plan and its dry run: research/walleye-bootimage/2026-12-28-slot-rules-dry-run (what the pinned image-install's `plan now` wrote and its dry run printed; osfact's pack wrote and printed the same
+//!    before the slot rules, research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself); the dry run reviewed: fixtures/slot-fallback-dry-run-reviewed.txt;
 //!  - that this image's own end at its window is a boot the bootloader counts as failed: run 39 (research slot-fallback-run-39), on the plan this file made before osfact packed one.
 
 use crate::android::Android;
@@ -49,9 +49,10 @@ const WAY_BACK_FILE: &str = "slots-way-back.txt";
 /// The tables of step 2's plan that are its hand-over: the lease the host keeps, the root's own connection and the root on the partition.
 const HAND_OVER: [&str; 3] = ["lease", "root_connection", "partition_root"];
 
-/// The dry run osfact printed while it still ran plans (research slot-fallback-left-to-itself, its dry-run.txt and made-with.txt; image-install prints the same) of the plan its pack wrote for the start left to itself, the images'
-/// files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`. Line 9: after the activation's read back image-install asks the bootloader the activated slot's three flags (`getvar
-/// slot-retry-count`, `slot-unbootable`, `slot-successful`), says them and never judges them - reads only, before the start. Lines 10, 12 and 13 say the start hands nothing over.
+/// The dry run the pinned image-install 0.4.0 printed of the plan it made for the start left to itself (research walleye-slot-rules-dry-run,
+/// its dry-run-left-to-itself.txt), the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>` and the declaration's file as `<<declaration.path>>`. Line 2: the plan's target
+/// is slot a and slot b is kept, each a refusal before a write. Line 10: after the activation's read back image-install asks the bootloader the activated slot's three flags (`getvar
+/// slot-retry-count`, `slot-unbootable`, `slot-successful`), says them and never judges them - reads only, before the start. Lines 11, 13 and 14 say the start hands nothing over.
 const REVIEWED_DRY_RUN: &str = include_str!("../fixtures/slot-fallback-dry-run-reviewed.txt");
 
 /// Seconds between two looks at the phone while it is left alone (a look itself takes up to about 25 s: tests/host/phone-state.sh).
@@ -165,7 +166,16 @@ pub fn dry_run_is_the_reviewed_one(plan: &str, dry_run: &str) -> Done {
     let plan: toml::Table = plan
         .parse()
         .map_err(|e| format!("the fall-back plan is not TOML: {e}"))?;
-    let mut want = REVIEWED_DRY_RUN.trim_end().to_string();
+    let declaration = plan
+        .get("install")
+        .and_then(|i| i.get("declaration")?.get("path")?.as_str())
+        .filter(|path| path.starts_with('/') && path.ends_with("/device.toml"))
+        .ok_or(
+            "the plan names no [install.declaration] path to a device.toml: it is held to none",
+        )?;
+    let mut want = REVIEWED_DRY_RUN
+        .trim_end()
+        .replace("<<declaration.path>>", declaration);
     for name in ["rootfs", "boot"] {
         let (file, sha256) = image_of(&plan, name)?;
         want = want
@@ -696,9 +706,9 @@ mod tests {
     use std::cell::{Cell, RefCell};
     use std::path::PathBuf;
 
-    /// What osfact's pack wrote for UFS step 2 (the reviewed plan's source).
+    /// What the pinned image-install's `plan now` wrote for UFS step 2 (the reviewed plan's source).
     const STEP_2_PLAN: &str = include_str!(
-        "../../../research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml"
+        "../../../research/walleye-bootimage/2026-12-28-slot-rules-dry-run/install-steps.toml"
     );
     /// The flags the phone printed after run 38: slot a retry count 0, not unbootable, not successful; b current and successful.
     const AFTER_RUN_38: &str = include_str!("../../../research/walleye-bootimage/2026-12-13-proven-4-lease-run-38-step-2/slots-after.txt");
@@ -717,10 +727,9 @@ mod tests {
         plan["install"].as_table().unwrap().clone()
     }
 
-    /// What the pinned osfact's pack wrote for the start left to itself, from device.toml's start step (`also_left_to_itself = true`), beside step 2's plan: research
-    /// slot-fallback-left-to-itself, a copy of the built pack's own file (its SHA256SUMS.txt).
+    /// What the same `plan now` wrote for the start left to itself, from device.toml's start step (`also_left_to_itself = true`), beside step 2's plan.
     const LEFT_TO_ITSELF_PLAN: &str = include_str!(
-        "../../../research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself/install-steps-left-to-itself.toml"
+        "../../../research/walleye-bootimage/2026-12-28-slot-rules-dry-run/install-steps-left-to-itself.toml"
     );
     /// Step 2's plan with its hand-over cut out by hand, what this file made until osfact packed a plan of its own (research fallback-on-the-pin); run 39 took one like it.
     const STRIPPED_PLAN: &str = include_str!(
@@ -751,11 +760,14 @@ mod tests {
             [
                 "android",
                 "connection",
+                "declaration",
                 "device",
                 "from_android",
                 "image",
+                "kept_slot",
                 "serial_env",
                 "slot_step",
+                "target_slot",
                 "way_back"
             ]
         );
@@ -783,10 +795,14 @@ mod tests {
         let said = steps[3].as_table_mut().unwrap().remove("hand_over");
         assert_eq!(said, Some(Value::Boolean(false)));
         assert_eq!(&steps, theirs);
-        // and it is the plan run 39's was, table for table, but for the start's own word and the `after` that plan wrote out: what fell back then is what image-install plans now
+        // and it is the plan run 39's was, table for table, but for the start's own word, the `after` that plan wrote out and the slot rules and declaration of a
+        // release after run 39: what fell back then is what image-install plans now
         let mut packed: toml::Table = LEFT_TO_ITSELF_PLAN.parse().unwrap();
         packed["install"]["slot_step"] = Value::Array(steps);
         let install = packed["install"].as_table_mut().unwrap();
+        for added in ["target_slot", "kept_slot", "declaration"] {
+            assert!(install.remove(added).is_some(), "{added}");
+        }
         assert!(install
             .insert("after".into(), Value::String("stay".into()))
             .is_none());
@@ -835,9 +851,13 @@ mod tests {
             .contains("no [install]"));
     }
 
-    /// The reviewed dry run with the packed plan's own images in it, as osfact printed it when it ran plans (research slot-fallback-left-to-itself).
+    /// The reviewed dry run with the captured plan's own images and declaration in it.
     fn printed() -> String {
         REVIEWED_DRY_RUN
+            .replace(
+                "<<declaration.path>>",
+                "/home/mll/Projects/linux-phone-oco/google-walleye-lab/device.toml",
+            )
             .replace(
                 "<<rootfs.file>>",
                 "/home/mll/Projects/walleye-build/proven-4-lease/pack/rootfs.img",
@@ -856,26 +876,58 @@ mod tests {
             )
     }
 
-    /// What osfact printed of the packed plan when it ran plans (image-install prints the same): research slot-fallback-left-to-itself, captured on the lab host with no phone.
+    /// What the pinned image-install's dry run printed of the captured plan (research walleye-slot-rules-dry-run), captured with no phone.
     const PIN_DRY_RUN: &str = include_str!(
+        "../../../research/walleye-bootimage/2026-12-28-slot-rules-dry-run/dry-run-left-to-itself.txt"
+    );
+    /// The same plan's dry run before the slot rules, as osfact printed it when it ran plans (research slot-fallback-left-to-itself).
+    const EARLIER_DRY_RUN: &str = include_str!(
         "../../../research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself/dry-run.txt"
     );
 
     #[test]
     fn the_captured_dry_run_is_the_reviewed_one() {
         dry_run_is_the_reviewed_one(LEFT_TO_ITSELF_PLAN, PIN_DRY_RUN).unwrap();
-        // three getvars of the activated slot's flags, read and said, never judged and never a write: between the activation's read back and the start
-        // (lab-tools image-install/src/slot.rs; #811); then the start, which says it hands nothing over, and after the image's answer the line that says what that means
+        // the plan's target is slot a and slot b is kept, said before a write; three getvars of the activated slot's flags, read and said, never judged and never
+        // a write: between the activation's read back and the start (lab-tools image-install/src/slot.rs; #811); then the start, which says it hands nothing over,
+        // and after the image's answer the line that says what that means
         let lines: Vec<&str> = REVIEWED_DRY_RUN.lines().collect();
-        assert!(lines[7].starts_with(
+        assert!(lines[1].ends_with(
+            "the plan's target is slot a: refused where the device runs from it; slot b is kept: refused where {other} is it"
+        ));
+        assert!(lines[8].starts_with(
             "read back: `fastboot -s $WALLEYE_SERIAL getvar current-slot` names {other}"
         ));
         assert!(
-            lines[8].starts_with("the tries the bootloader gives {other}, said and never judged:")
+            lines[9].starts_with("the tries the bootloader gives {other}, said and never judged:")
         );
-        assert!(lines[9].starts_with("start from {other} with no hand-over (fastboot):"));
-        assert!(lines[10].starts_with("wait for the connection 172.16.43.1:23"));
-        assert!(lines[11].starts_with("no hand-over (hand_over = false): no lease is kept, no root is entered and nothing is sent to the started image"));
+        assert!(lines[10].starts_with("start from {other} with no hand-over (fastboot):"));
+        assert!(lines[11].starts_with("wait for the connection 172.16.43.1:23"));
+        assert!(lines[12].starts_with("no hand-over (hand_over = false): no lease is kept, no root is entered and nothing is sent to the started image"));
+    }
+
+    /// The text of a release that names no target slot is refused at the line that now says it, and a plan that names no declaration is held to none.
+    #[test]
+    fn a_dry_run_without_the_slot_rules_or_a_plan_without_a_declaration_is_refused() {
+        let why = dry_run_is_the_reviewed_one(LEFT_TO_ITSELF_PLAN, EARLIER_DRY_RUN).unwrap_err();
+        assert!(why.contains("line 2"), "{why}");
+        let none = LEFT_TO_ITSELF_PLAN.replace("[install.declaration]", "[install.other]");
+        assert_ne!(none, LEFT_TO_ITSELF_PLAN);
+        let why = dry_run_is_the_reviewed_one(&none, &printed()).unwrap_err();
+        assert!(why.contains("names no [install.declaration]"), "{why}");
+        // another file than a device.toml is refused, though the dry run printed for it says the same
+        let other = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/other.toml";
+        let plan = LEFT_TO_ITSELF_PLAN.replace(
+            "/home/mll/Projects/linux-phone-oco/google-walleye-lab/device.toml",
+            other,
+        );
+        assert_ne!(plan, LEFT_TO_ITSELF_PLAN);
+        let dry_run = printed().replace(
+            "/home/mll/Projects/linux-phone-oco/google-walleye-lab/device.toml",
+            other,
+        );
+        let why = dry_run_is_the_reviewed_one(&plan, &dry_run).unwrap_err();
+        assert!(why.contains("to a device.toml"), "{why}");
     }
 
     #[test]
@@ -899,17 +951,17 @@ mod tests {
         );
         assert!(dry_run_is_the_reviewed_one(plan, &lease)
             .unwrap_err()
-            .contains("line 18"));
+            .contains("line 20"));
         // a start that does not say it hands nothing over (the text reviewed for the plan cut by hand) is refused where the start is said
         let hands_over = printed().replace(" with no hand-over (fastboot)", " (fastboot)");
         assert_ne!(hands_over, printed());
         assert!(dry_run_is_the_reviewed_one(plan, &hands_over)
             .unwrap_err()
-            .contains("line 10"));
+            .contains("line 11"));
         let erased = printed().replace("set_active {other}", "erase system_{other}");
         assert!(dry_run_is_the_reviewed_one(plan, &erased)
             .unwrap_err()
-            .contains("line 7"));
+            .contains("line 8"));
         let short = printed().lines().take(9).collect::<Vec<_>>().join("\n");
         assert!(dry_run_is_the_reviewed_one(plan, &short)
             .unwrap_err()

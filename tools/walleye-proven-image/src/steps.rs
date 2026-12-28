@@ -1,42 +1,62 @@
-//! The plan of the steps a device declares (install-steps.toml, `image-install plan`'s over osfact's pack) and its dry run: what is written
-//! is the spare slot's system and boot and nothing else.
+//! The plan of the steps a device declares (install-steps.toml, `image-install plan`'s) and its dry run: what is written
+//! is the spare slot's system and boot and nothing else, the spare being slot a and slot b kept.
 //!
-//! Nothing here judges a command or a word: a plan passes only when, but for its two images, it IS the plan
-//! the lab reviewed, and a dry run only when it IS, line for line, the reviewed dry run with that plan's
-//! images in it. Whatever else a plan or a dry run says - another partition, a typed slot, an erase, a mark
-//! of success, a command in another place - is a difference, and a difference is refused.
+//! Nothing here judges a command or a word: a plan passes only when, but for its two images and the name of the
+//! declaration it was made from, it IS the plan the lab reviewed, and a dry run only when it IS, line for line, the
+//! reviewed dry run with that plan's images in it. Whatever else a plan or a dry run says - another partition, a
+//! typed slot, an erase, a mark of success, a command in another place - is a difference, and a difference is refused.
 
 use toml::{Table, Value};
 
-/// The reviewed plan without its `[[install.image]]` rows: UFS step 2 whole. Source: what osfact's
-/// pack wrote, when it still planned (`image-install plan` writes the same bytes), from this lab's device.toml for proven-4-lease,
-/// research/walleye-bootimage/2026-12-13-step-2-plan/install-steps.toml: rootfs to system_{other} by
+/// The reviewed plan without its `[[install.image]]` rows and its `[install.declaration]`: UFS step 2 whole. Source:
+/// what the pinned image-install 0.4.0's `plan now` wrote of this lab's device.toml for proven-4-lease,
+/// research/walleye-bootimage/2026-12-28-slot-rules-dry-run/install-steps.toml: rootfs to system_{other} by
 /// Android's dd, boot to boot_{other} by fastboot, {other} made active, the device started from it under the
 /// lease, the root on system_{other} entered read-only under a tmpfs overlay, and the way back through the
-/// bootloader. It repeats device.toml's tables on purpose: a declaration that changes is reviewed here
-/// before a plan of it passes.
+/// bootloader, with slot a the plan's target and slot b kept. It repeats device.toml's tables on purpose: a
+/// declaration that changes is reviewed here before a plan of it passes.
 const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 
-/// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>` and the lease's
-/// hard limit as `<<lease.hard_limit>>`: the one place an image's dry run differs where its reviewed plan does.
-/// Source: research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/dry-run.txt, what the pinned
-/// image-install 0.1.0's `run now --plan ... --dry-run` printed of that plan.
-/// Line 9: the bootloader is asked the activated slot's tries after the activation's read back, said and never
+/// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`, the lease's hard
+/// limit as `<<lease.hard_limit>>` and the declaration's file as `<<declaration.path>>`: the one place an image's
+/// dry run differs where its reviewed plan does.
+/// Source: research/walleye-bootimage/2026-12-28-slot-rules-dry-run/dry-run.txt, what the pinned image-install
+/// 0.4.0's `run now --plan ... --dry-run` printed of that plan (research walleye-slot-rules-dry-run says each line
+/// that 0.1.0's did not have).
+/// Line 2: the plan's target is slot a and slot b is kept, each a refusal before a write.
+/// Line 3, and lines 4 and 6: each image is held to its partition's size, as the device says it, before its write.
+/// Line 10: the bootloader is asked the activated slot's tries after the activation's read back, said and never
 /// judged (lab-tools #811).
-/// Line 13: after the lease of a start that hands over, image-install says whether the started image is asked
-/// which slot it started from (image-install 0.1.0's image-install/src/slot_start.rs
-/// `started_slot_said`; osfact's own `install now` said the same). It is asked only where `[install.connection]` declares
-/// `started_slot`, a shell line the started image answers with `_a` or `_b` (install.rs `Connection`);
-/// device.toml declares none, so it is not known: a bootloader that fell back to the other slot would have the
-/// root entered on the partition written while the old slot's image runs, and nothing here sees it.
-/// Before it: 2026-12-20-step-2-on-the-pin/dry-run.txt (osfact, without line 13),
-/// 2026-12-13-switch-root-foreground/dry-run.txt, the hand-over line in the foreground (`switch_root ROOT
-/// COMMAND`, its status and words read by the plan), and run 38's in the older folder, which sent that line to
-/// the background.
+/// Line 14: after the lease of a start that hands over, image-install says whether the started image is asked
+/// which slot it started from. It is asked only where `[install.connection]` declares `started_slot`, a shell line
+/// the started image answers with `_a` or `_b`; device.toml declares none, so it is not known: a bootloader that
+/// fell back to the other slot would have the root entered on the partition written while the old slot's image
+/// runs, and nothing here sees it.
+/// Line 17: the partition is set read-only and mounted without its journal replayed.
+/// Line 29: the declaration still reads as when the plan was made; a changed one is another line, refused here.
+/// The dry runs of releases before the slot rules are refused from line 2 on (the research folders of
+/// 2026-12-24-step-2-dry-run-on-image-install, 2026-12-20-step-2-on-the-pin and 2026-12-13-switch-root-foreground).
 const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
 
 /// How the reviewed dry run's line of the host's lease begins: a plan with no lease has no such line.
 const THE_LEASE_LINE: &str = "the lease ";
+
+fn is_sum(text: &str) -> bool {
+    text.len() == 64
+        && text
+            .chars()
+            .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
+}
+
+/// One absolute path with nothing a line of a dry run could read as more than a path.
+fn is_plain_path(path: &str) -> bool {
+    let plain = |c: char| c.is_ascii_alphanumeric() || "._/+-".contains(c);
+    path.starts_with('/')
+        && path.chars().all(plain)
+        && !path.contains("..")
+        && !path.contains("//")
+        && !path.ends_with('/')
+}
 
 /// The images a steps plan carries, in the order the reviewed plan has them.
 const IMAGES: [&str; 2] = ["rootfs", "boot"];
@@ -82,19 +102,12 @@ pub fn images(plan: &Table) -> Result<[Image; 2], String> {
                 .ok_or(format!("an image of the plan has no text `{key}`"))
         };
         let (file, sha256) = (text("file")?, text("sha256")?);
-        let hex = |c: char| c.is_ascii_digit() || ('a'..='f').contains(&c);
-        if sha256.len() != 64 || !sha256.chars().all(hex) {
+        if !is_sum(sha256) {
             return Err(format!(
                 "the plan's sha256 `{sha256}` is not 64 lowercase hex digits"
             ));
         }
-        let plain = |c: char| c.is_ascii_alphanumeric() || "._/+-".contains(c);
-        if !file.starts_with('/')
-            || !file.chars().all(plain)
-            || file.contains("..")
-            || file.contains("//")
-            || file.ends_with('/')
-        {
+        if !is_plain_path(file) {
             return Err(format!(
                 "the plan's image file `{file}` is not one plain absolute path"
             ));
@@ -170,13 +183,41 @@ fn differs_only_in_images(plan: &Table, reviewed: &Table) -> Result<String, Stri
     let reviewed = install(reviewed, "the reviewed plan")?;
     let mut rest = install(plan, "the plan")?.clone();
     rest.remove("image");
+    rest.remove("declaration");
     let differs = |key: &&String| rest.get(*key) != reviewed.get(*key);
     if let Some(key) = rest.keys().chain(reviewed.keys()).find(differs) {
+        if ["target_slot", "kept_slot"].contains(&key.as_str()) && !rest.contains_key(key) {
+            return Err(format!(
+                "the plan's [install] names no `{key}`: it was made before image-install's slot rules, and the pinned release runs it not; make it anew, in a new folder"
+            ));
+        }
         return Err(format!(
             "the plan's [install] `{key}` is not the reviewed plan's: what it writes or runs there is not known to be the spare slot's system and boot"
         ));
     }
-    Ok("but for its images the plan is the reviewed one: rootfs to system_{other}, boot to boot_{other}, {other} made active and started from {other}, its root entered read-only under a tmpfs overlay, the way back through the bootloader by the lab's reboot tool".to_string())
+    declaration_path(plan)?;
+    Ok("but for its images the plan is the reviewed one: rootfs to system_{other}, boot to boot_{other}, slot a its target and slot b kept, {other} made active and started from {other}, its root entered read-only under a tmpfs overlay, the way back through the bootloader by the lab's reboot tool".to_string())
+}
+
+/// The file the plan says it was made from: `[install.declaration]`, a device.toml by one plain absolute path and
+/// the sum of its values, which image-install holds the plan to at each run.
+fn declaration_path(plan: &Table) -> Result<&str, String> {
+    let declaration = install(plan, "the plan")?
+        .get("declaration")
+        .and_then(Value::as_table)
+        .ok_or("the plan has no [install.declaration]: it is held to no device.toml")?;
+    let text = |key: &str| declaration.get(key).and_then(Value::as_str);
+    match (text("path"), text("values_sha256"), declaration.len()) {
+        (Some(path), Some(sum), 2)
+            if is_sum(sum) && is_plain_path(path) && path.ends_with("/device.toml") =>
+        {
+            Ok(path)
+        }
+        _ => Err(
+            "the plan's [install.declaration] is not a device.toml's plain absolute path and the sum of its values"
+                .to_string(),
+        ),
+    }
 }
 
 /// The declared `[[install.step]]` rows as this plan carries them: each row whole but for `also_left_to_itself`, the start step's word for the device's second install - image-install
@@ -222,6 +263,20 @@ pub fn plan_is_the_declarations(
         if packed.get(in_plan) != declared.get(in_manifest) {
             return Err(format!(
                 "the plan's [install] `{in_plan}` is not device.toml's [install] `{in_manifest}`"
+            ));
+        }
+    }
+    // the slot the plan writes is [install]'s word, the slot never written the promote procedure's
+    let kept_slot = manifest
+        .get("procedures")
+        .and_then(|p| p.get("promote")?.get("kept_slot"));
+    for (rule, said) in [
+        ("target_slot", declared.get("target_slot")),
+        ("kept_slot", kept_slot),
+    ] {
+        if said.is_none() || packed.get(rule) != said {
+            return Err(format!(
+                "the plan's [install] `{rule}` is not device.toml's: {rule} is not the slot declared there"
             ));
         }
     }
@@ -291,10 +346,11 @@ pub fn way_back_tool(plan: &Table) -> Option<Image> {
     })
 }
 
-/// The dry run is, line for line, the reviewed one with this plan's images and its lease's hard limit in it; a
-/// plan with no lease is the reviewed one without the lease's line.
+/// The dry run is, line for line, the reviewed one with this plan's images, its lease's hard limit and its
+/// declaration's file in it; a plan with no lease is the reviewed one without the lease's line.
 pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, String> {
     let images = images(plan)?;
+    let declaration = declaration_path(plan)?;
     let mut want = match install(plan, "the plan")?.get("lease") {
         Some(lease) => {
             let hard_limit = lease
@@ -309,6 +365,8 @@ pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, Strin
             .collect(),
     };
     let lines = want.lines().count();
+    want = want.replace("<<declaration.path>>", declaration);
+
     for (name, image) in IMAGES.iter().zip(&images) {
         want = want
             .replace(&format!("<<{name}.file>>"), &image.file)
