@@ -108,3 +108,15 @@ plan = "research/walleye-bootimage/2026-12-28-debian-7/install.toml"   # one sta
 steps_plan = "research/walleye-bootimage/2026-12-28-debian-7-steps/install-steps.toml"
 steps_lease = "root"
 composition_as_packed = "research/walleye-bootimage/2026-12-28-debian-7/composition.txt"
+
+[debian-8]
+# walleye's fuel gauge (research walleye-debian-8-packed), proven/11 once a run proves it: proven/10 and one change, the part lab/fuel-gauge with its kernel (item walleye-fuel-gauge-board-enable).
+counts_as = 11
+debian_pack = "debian-root/root/a3f72804d260"
+kernel_built = "debian-8/boot/0a786e920195"   # kernel and dtb of int/walleye/proven/v7.3/7, built as [procedures.walleye-debian-root] parts_dir
+topics = ["topic/walleye-fuel-gauge-rfc", "topic/walleye-fuel-gauge-board"]   # the gauge's kernel topics, trying in [lists.proven] until a run proves them
+plan = "research/walleye-bootimage/2026-12-28-debian-8/install.toml"   # one start from memory, nothing written; the hour's plan and the one left running are beside it
+# The declared steps' plan writes the spare slot: read by the check, no part of this image's proof. It has no lease of the host's: the root writes it.
+steps_plan = "research/walleye-bootimage/2026-12-28-debian-8-steps/install-steps.toml"
+steps_lease = "root"
+composition_as_packed = "research/walleye-bootimage/2026-12-28-debian-8/composition.txt"

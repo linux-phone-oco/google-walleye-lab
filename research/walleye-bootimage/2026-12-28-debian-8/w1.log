@@ -1,0 +1,65 @@
+  HOSTCC  scripts/dtc/libfdt/fdt_strerror.o
+Warning: drivers/power/supply/pmi8998_fg.c:60 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:61 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:62 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:63 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:64 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:65 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:66 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:67 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:68 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+Warning: drivers/power/supply/pmi8998_fg.c:79 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:80 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:81 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:82 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:83 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:84 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:85 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:86 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:87 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+Warning: drivers/power/supply/pmi8998_fg.c:110 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:111 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+Warning: drivers/power/supply/pmi8998_fg.c:139 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:140 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:141 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:142 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:143 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:144 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:145 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+Warning: drivers/power/supply/pmi8998_fg.c:165 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:166 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:167 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:168 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:169 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:170 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:171 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+Warning: drivers/power/supply/pmi8998_fg.c:192 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:193 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:194 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:195 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:196 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:197 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:198 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+Warning: drivers/power/supply/pmi8998_fg.c:224 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:225 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:226 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:227 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:228 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:229 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:230 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+Warning: drivers/power/supply/pmi8998_fg.c:250 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:251 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:252 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:253 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:254 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:255 Cannot find identifier on line:
+ * @return int 0 on success, negative errno on error
+Warning: drivers/power/supply/pmi8998_fg.c:256 Cannot find identifier on line:
+Warning: drivers/power/supply/pmi8998_fg.c:257 This comment starts with '/**', but isn't a kernel-doc comment. Refer to Documentation/doc-guide/kernel-doc.rst
+arch/arm64/boot/dts/qcom/msm8998.dtsi:3007.27-3062.6: Warning (avoid_unnecessary_addr_size): /soc@0/display-subsystem@c900000/dsi@c996000: unnecessary #address-cells/#size-cells without "ranges", "dma-ranges" or child "reg" or "ranges" property

@@ -1,0 +1,6 @@
+make[1]: Entering directory '/out'
+  CHKDT   /src/Documentation/devicetree/bindings
+  LINT    /src/Documentation/devicetree/bindings
+  STYLE   /src/Documentation/devicetree/bindings
+make[1]: Leaving directory '/out'
+dt-check: clean (ARCH=arm64 DT_SCHEMA_FILES=qcom,pmi8998-fg.yaml dt_binding_check)

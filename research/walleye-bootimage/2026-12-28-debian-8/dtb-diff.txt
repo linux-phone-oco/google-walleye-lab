@@ -1,0 +1,43 @@
+# debian-8 dtb (fe1e5346) against proven/10 dtb (2b6e1f31), decompiled, every number masked and lines sorted: all that differs beside phandle numbers and symbol order. The full diff: ~/Projects/walleye-build/debian-8/dtb/fe1e5346f54a/dtb.diff
+826a827
+> 				};
+1227d1227
+< 		};
+1909a1910
+> 					compatible = "qcom,pmi8998-fg";
+2486a2488
+> 					interrupt-names = "soc-delta";
+2564a2567
+> 					interrupts = <N N N N>;
+2752a2756
+> 					monitored-battery = <N>;
+2997a3002
+> 					phandle;
+3304d3308
+< 			phandle;
+3530,3531c3534,3535
+< 		pmi8998_fg: pmi8998_fg {
+< 		pmi8998_fg = "/vendor-overlay-stubs/pmi8998_fg";
+---
+> 				pmi8998_fg: fuel-gauge@4000 {
+> 		pmi8998_fg = "/soc@0/spmi@800f000/pmic@2/fuel-gauge@4000";
+3649a3654
+> 					power-supplies = <N>;
+3776a3782
+> 					reg = <N>;
+4271a4278
+> 					status = "okay";
+# the node as it stands
+				pmi8998_fg: fuel-gauge@4000 {
+					compatible = "qcom,pmi8998-fg";
+					interrupt-names = "soc-delta";
+					interrupts = <0x02 0x40 0x03 0x01>;
+					monitored-battery = <0x5d>;
+					phandle = <0x103>;
+					power-supplies = <0x5f>;
+					reg = <0x4000>;
+					status = "okay";
+				};
+
+				pmi8998_gpios: gpio@c000 {
+					#gpio-cells = <0x02>;
