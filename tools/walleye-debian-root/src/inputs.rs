@@ -57,6 +57,11 @@ pub fn fetched_for_itself(facts: &Facts) -> Result<ItsTools, String> {
     })
 }
 
+/// The lab's pinned image-install, installed when it is not there.
+pub fn image_install(facts: &Facts) -> Result<PathBuf, String> {
+    installed(&facts.lab, "bin/install-image-install.sh")
+}
+
 fn the_proven_parts_hold(facts: &Facts) -> Result<(), String> {
     facts.kernel_sha256.holds(&facts.parts_dir.join("kernel"))?;
     facts.dtb_sha256.holds(&dtb(facts))?;

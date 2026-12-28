@@ -10,9 +10,11 @@ use toml_edit::{Array, DocumentMut};
 /// Its exit status is the commands' own.
 const DOOR: &str = r#"PATH="$HOME/.local/bin:$PATH"; printf '%s\n' "$1" | lpoco lab phone --connection "$2" --device "$3" --within "$4" root"#;
 
-/// Seconds the door's whole verb may take, under the time image-install gives each command: its probe 5 s, its reboot
-/// and each try of the way back's confirmation 10 s.
-const PROBE_S: u32 = 4;
+/// Seconds the door's whole verb may take. The reboot and each try of the way back's confirmation stay under the 10 s
+/// image-install gives them. The probe covers the door's first answer after 20 s or more of quiet, 7.3 s (4 of 4; a
+/// call right after another about 1 s: research walleye-door-answer-read). image-install 0.6.0 ends a probe at 5 s all
+/// the same: until a plan can declare that time, a go sends the door `true` right before image-install.
+const PROBE_S: u32 = 20;
 const COMMAND_S: u32 = 8;
 
 #[derive(Debug, Clone)]
@@ -184,6 +186,31 @@ mod tests {
 
     fn own_root() -> OwnRoot {
         lab().1.own_root.expect("walleye declares its default")
+    }
+
+    /// GO 19's timed calls of the door on proven/10 (research walleye-door-answer-read).
+    const GO_19: &str =
+        include_str!("../../../research/walleye-bootimage/2026-12-28-door-answer-time/probes.txt");
+
+    /// Seconds of the slowest call GO 19 saw answered: the first after a pause of 20 s or more.
+    fn slowest_answer_s() -> f64 {
+        GO_19
+            .lines()
+            .filter(|l| l.contains(" status 0 "))
+            .filter_map(|l| l.split(" wall ").nth(1)?.split(' ').next()?.parse().ok())
+            .fold(0.0, f64::max)
+    }
+
+    #[test]
+    fn the_probe_waits_out_the_door_s_slow_first_answer_twice_over() {
+        let slowest = slowest_answer_s();
+        assert!(slowest > 7.0, "GO 19 read otherwise: {slowest}");
+        let probe = own_root().probe(device());
+        let within: f64 = probe.last().unwrap().parse().unwrap();
+        assert!(
+            within >= 2.0 * slowest,
+            "{within} s for a first answer of {slowest} s"
+        );
     }
 
     /// What the phone answers: its command line's serial and slot, its `/` and whether system_a's ext4 is mounted.
