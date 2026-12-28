@@ -1,0 +1,19 @@
+the tool's rc: 0
+verdict lines:  1 healthy: 28 pass, 9 in known gaps, 11 not measured, 0 fail;
+the last verdict: healthy, 0 fail
+root-says-up in the last report (run id 19700830-100522): pass: lpoco-up.timer active; the last beat: wrote; the lease says 715, the uptime is 126 s
+dmesg-follow files with content 1: 'is now up' 1, the first at 88.679487; crash detected|fatal error|DOG_HB 0, the first at none; 'failed to announce new service' 0; the last stamp 1525.660092
+readings complete 159, the last at uptime 925.52 (836.841 s after the up), the modem then running; modem readings after the up not running 0
+c)'s stop at uptime 932.48; after it, counted and not judged: complete readings 59, modem readings not running 0
+'taking the device back' in the tool's output: no (expected: the plan leaves the phone up)
+the keeper's way-out timer, the set's last line: rc 0
+followers ended by the host: yes
+a) HELD: PASS (uptime 914, lease 1490, GUARDED lines 16, lines naming a hard limit 0)
+GPT READ: collected for 6 of 6 disks (both parts 32768 bytes)
+BOOT PARTS: both on sda yes
+SETRO: 6 of 6 disks read back 1
+b) QBOOTCTL: ran, rc 0
+c) FALLS BACK: PASS (in fastboot 596 s after the stop)
+the phone at the end of left-up: fastboot
+the phone as before: yes
+JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, one up at 88.679487, 0 crash lines, running at the last complete reading 925.52, 836.841 s after the up; announce-failed 0; a) (uptime 914, lease 1490, GUARDED lines 16, lines naming a hard limit 0); c) (in fastboot 596 s after the stop))

@@ -1,0 +1,7 @@
+normalised kernel lines not seen in run 77's 11 starts: 3
+1x lpoco-lease-petter: falling back at N s: the lease lapsed at N s with no renewal
+    e.g. [ 1520.472670] lpoco-lease-petter: falling back at 1520 s: the lease lapsed at 1519 s with no renewal
+1x sysrq: Emergency Sync
+    e.g. [ 1520.486555] sysrq: Emergency Sync
+1x Emergency Sync complete
+    e.g. [ 1520.490765] Emergency Sync complete

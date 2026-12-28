@@ -1,0 +1,20 @@
+# run 78, GO 11, c): runs ON the phone in an open ssh session (ssh ... sh < this). Stops ssh.service (this session stays; new ones are refused),
+# then says the lease and the two timers every 5 s. It never starts ssh again and writes nothing but its own lines. 720 s after the stop, by
+# the uptime, the phone has not fallen back by itself: the way out, a plain reboot. (The three C_ names are the trial's alone.)
+UPTIME_FILE=${C_UPTIME_FILE:-/proc/uptime}; LIMIT=${C_LIMIT:-720}; STEP=${C_STEP:-5}
+up() { read -r u _ < "$UPTIME_FILE"; echo "$u"; }
+echo "---C before $(up) lease $(cat /run/walleye/lease 2>&1)"
+systemctl stop ssh.service; rc=$?
+t0=$(up)
+echo "---C stopped rc $rc $t0"
+echo "---C ssh.service $(systemctl is-active ssh.service 2>&1)"
+while :; do
+  sleep "$STEP"
+  now=$(up)
+  if [ $(( ${now%%.*} - ${t0%%.*} )) -ge "$LIMIT" ]; then
+    echo "---C way out: systemctl reboot"
+    systemctl reboot
+    exit 0
+  fi
+  echo "---C $now lease $(cat /run/walleye/lease 2>&1) up-timer $(systemctl is-active lpoco-up.timer) way-out $(systemctl is-active walleye-keeper-way-out.timer)"
+done

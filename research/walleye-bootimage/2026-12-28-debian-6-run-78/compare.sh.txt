@@ -1,0 +1,26 @@
+#!/bin/sh
+# run 78, GO 11: this start's report lines against run 77's (proven/8). $1 = the start's folder, $2 = short | left-up | hour, $3 = the lab's
+# device.toml. Writes only into $1. Nothing is judged here: the keeper reads compare*.json (rc 1: a check not expected; no --expected, no --same).
+M=$1; KIND=$2; DEV=$3
+OLD=$HOME/lab-material/walleye/debian-5-go-10-row-run-77-2026-12-26
+case $KIND in hour) FROM=$OLD/start-hour;; *) FROM=$OLD/start-1;; esac
+report_lines() { sed -n 's/^\[[^]]*\] < \({"run".*\)$/\1/p' "$1/install.log.this-run.txt"; }
+report_lines "$M" > "$M/after.jsonl"
+report_lines "$FROM" > "$M/before.jsonl"
+# $1 = the name's end, $2 = before, $3 = after
+compare() {
+  lpoco-lab judge compare --device "$DEV" "$2" "$3" > "$M/compare$1.json" 2> "$M/compare$1.err"
+  echo $? > "$M/compare$1-rc.txt"
+  echo "compare$1: rc $(cat "$M/compare$1-rc.txt")"
+}
+compare "" "$M/before.jsonl" "$M/after.jsonl"
+# a log may hold several reports (the hour: the boot's and the hour's): one run id of each side, $1 = first or last
+one_id() {
+  for side in before after; do
+    id=$(jq -R -r 'fromjson? | .run' "$M/$side.jsonl" | awk '!seen[$0]++' | if [ "$1" = first ]; then head -n 1; else tail -n 1; fi)
+    grep -F "{\"run\":\"$id\"," "$M/$side.jsonl" > "$M/$side-$1.jsonl"
+  done
+  compare "-$1" "$M/before-$1.jsonl" "$M/after-$1.jsonl"
+}
+one_id last
+[ "$KIND" != hour ] || one_id first

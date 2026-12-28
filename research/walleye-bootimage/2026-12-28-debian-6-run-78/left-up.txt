@@ -1,0 +1,7 @@
+a) HELD: PASS (uptime 914, lease 1490, GUARDED lines 16, lines naming a hard limit 0)
+GPT READ: collected for 6 of 6 disks (both parts 32768 bytes)
+BOOT PARTS: both on sda yes
+SETRO: 6 of 6 disks read back 1
+b) QBOOTCTL: ran, rc 0
+c) FALLS BACK: PASS (in fastboot 596 s after the stop)
+the phone at the end of left-up: fastboot

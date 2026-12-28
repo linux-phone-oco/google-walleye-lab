@@ -1,0 +1,5 @@
+the last lease write: uptime 1429.54, lease 1519
+the stretch ended: no write: uptime 1459, the need 1450
+not in fastboot 300 s after the stretch ended
+the way-out timer: set
+the seven getvar lines after equal those before: yes

@@ -1,0 +1,181 @@
+#!/bin/sh
+# run 79, GO 12: the CONTROL start of proven/8. From RAM by the lapse plan; the lease written until uptime 1450 s, then left to lapse, so that the
+# image's petter restarts the phone to the bootloader. From run 78's run.sh and its left-up branch.
+# $1 = the lab worktree, $2 = the start's folder (made by the caller, empty), $3 = this folder (all absolute).
+# Every step before the boot stops the run when it fails; after it every wait ends by itself except the one for the install tool, which has its own.
+# Every fastboot call names walleye's serial: another phone stands in fastboot on the same USB.
+set -eu
+WT=$1; M=$2; SD=$3
+P8=$HOME/Projects/walleye-build/debian-root/root/482274459041
+PD=$HOME/Projects/walleye-build/debian-root/controls/go-12-proven-8-lapse; PLAN=$PD/install-lapse.toml
+# the overrides are the trial's alone: in a run they would replace a command or shorten a wait
+OVER=${SSH_CMD:-}${FASTBOOT:-}${ADB:-}${PORT_CMD:-}${LEFT_UP_UPTIME_NEED:-}${POLL_UPTIME:-}${POLL_FASTBOOT:-}${FB_PASS:-}${FB_MAX:-}${STOPPED_WAIT:-}${LEVELS_EVERY:-}${WAY_OUT_RETRY:-}
+OVER=$OVER${STRETCH_NEED:-}${STRETCH_EVERY:-}${STRETCH_LIMIT:-}${FB_WAIT:-}${FB_EVERY:-}
+[ "${WALLEYE_TRIAL:-}" = 1 ] || [ -z "$OVER" ] || { echo "control.sh: a trial override is set in the environment (SSH_CMD FASTBOOT ADB PORT_CMD or a wait): unset it" >&2; exit 2; }
+[ ! -e "$M/start.txt" ] || { echo "control.sh: $M holds a start already: a start's folder is never used twice" >&2; exit 2; }
+NEED=${STRETCH_NEED:-1450}; EVERY=${STRETCH_EVERY:-30}; LIMIT=${STRETCH_LIMIT:-1700}; FB_WAIT=${FB_WAIT:-300}; FB_EVERY=${FB_EVERY:-2}
+FASTBOOT=${FASTBOOT:-fastboot}; ADB=${ADB:-adb}
+KEY="$HOME/lab-material/walleye/walleye-test-image-ed25519"
+H=${READINGS_HOST:-172.16.43.1}; PORT=${READINGS_PORT:-22}
+SSH=${SSH_CMD:-"ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR root@$H"}
+cd "$WT"
+II=$(sh bin/install-image-install.sh)
+S=$(awk '/^\[fastboot\]/{f=1;next} /^\[/{f=0} f&&/^serial *=/{gsub(/[" ]/,"",$0); sub(/^serial=/,""); sub(/#.*/,""); print}' device.toml)
+[ -n "$S" ]
+
+# the seven slot lines as the bootloader says them, kept literally ($1.txt), and the seven alone ($1-slots.txt)
+seven() {
+  timeout 10 "$FASTBOOT" -s "$S" getvar current-slot > "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-successful:a >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-successful:b >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-unbootable:a >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-unbootable:b >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-retry-count:a >> "$1.txt" 2>&1
+  timeout 10 "$FASTBOOT" -s "$S" getvar slot-retry-count:b >> "$1.txt" 2>&1
+  grep -E '^(current-slot|slot-successful:a|slot-successful:b|slot-unbootable:a|slot-unbootable:b|slot-retry-count:a|slot-retry-count:b):' "$1.txt" > "$1-slots.txt"
+}
+# wait up to $1 s for the phone in fastboot; $1 s for Android to have booted
+in_fastboot() {
+  end=$(( $(date +%s) + $1 ))
+  until timeout 5 "$FASTBOOT" -s "$S" getvar product >/dev/null 2>&1; do
+    [ "$(date +%s)" -lt "$end" ] || { echo "control.sh: not in fastboot within $1 s" >&2; return 1; }
+    sleep 1
+  done
+}
+in_android() {
+  end=$(( $(date +%s) + $1 ))
+  until [ "$(timeout 10 "$ADB" -s "$S" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+    [ "$(date +%s)" -lt "$end" ] || { echo "control.sh: Android not booted within $1 s" >&2; return 1; }
+    sleep 2
+  done
+}
+android_reading() { timeout 30 "$ADB" -s "$S" shell 'getprop ro.boot.slot_suffix; getprop sys.boot_completed' > "$1"; }
+now() { date +%s; }
+port() { if [ -n "${PORT_CMD:-}" ]; then $PORT_CMD; else timeout 1 bash -c "</dev/tcp/$H/$PORT" 2>/dev/null; fi; }
+say() { echo "$*" >> "$M/control.txt"; }
+# the warnings and worse of the kernel log: the file holds the last complete answer
+levels() {
+  timeout -k 5 30 $SSH 'dmesg -l warn,err,crit,alert,emerg' < /dev/null > "$M/dmesg-levels.tmp" 2>> "$M/dmesg-levels.err" && mv "$M/dmesg-levels.tmp" "$M/dmesg-levels.txt"
+}
+
+# THE STRETCH: every EVERY s the tool's own lease line, written only while the phone's uptime is under NEED (decided on the phone, in the same ssh);
+# every second round the leveled dmesg. It ends at the first "no write", after 6 rounds in a row without an answer, or at LIMIT s. Sets ended.
+WRITE='u=$(cut -d. -f1 /proc/uptime); if [ "$u" -ge '$NEED' ]; then echo "no write: uptime $u"; else mkdir -p /run/walleye && echo $(( $(cut -d. -f1 /proc/uptime) + 90 )) > /run/walleye/lease; echo "rc $? $(cat /proc/uptime) lease $(cat /run/walleye/lease)"; fi'
+stretch() {
+  begun=$(now); round=0; silent=0
+  : > "$M/lease-writes.txt"
+  while :; do
+    [ $(( $(now) - begun )) -lt "$LIMIT" ] || { why="the wall-clock limit of $LIMIT s"; break; }
+    at=$(now); round=$((round+1))
+    said=$(timeout -k 5 15 $SSH "$WRITE" < /dev/null 2>> "$M/lease-writes.err")
+    echo "$(date -Is) ${said:-no answer}" >> "$M/lease-writes.txt"
+    case $said in
+      'no write'*) why="$said, the need $NEED"; break;;
+      '') silent=$((silent+1)); [ $silent -lt 6 ] || { why="6 rounds in a row without an answer"; break; };;
+      *) silent=0;;
+    esac
+    [ $((round % 2)) -ne 0 ] || levels
+    pause=$(( at + EVERY - $(now) ))
+    [ "$pause" -le 0 ] || sleep "$pause"
+  done
+  ended=$(now)
+  levels
+  last=$(sed -n 's/^[^ ]* rc 0 \([0-9.]*\) [0-9.]* lease \([0-9]*\)$/uptime \1, lease \2/p' "$M/lease-writes.txt" | tail -n 1)
+  say "the last lease write: ${last:-none answered rc 0}"
+  say "the stretch ended: $why"
+}
+# the petter's restart: the phone in fastboot within FB_WAIT s of the stretch's end. Not there and port 22 answers: the way back over ssh.
+fall_back() {
+  while :; do
+    if timeout 5 "$FASTBOOT" -s "$S" getvar product >/dev/null 2>&1; then say "in fastboot $(( $(now) - ended )) s after the stretch ended"; return 0; fi
+    [ $(( $(now) - ended )) -lt "$FB_WAIT" ] || break
+    sleep "$FB_EVERY"
+  done
+  say "not in fastboot $FB_WAIT s after the stretch ended"
+  port || return 0
+  timeout 20 $SSH 'sync; echo b > /proc/sysrq-trigger' < /dev/null > "$M/way-back-ssh.txt" 2>&1
+  echo "rc $?" >> "$M/way-back-ssh.txt"
+  say "way back by sysrq: the restart was not the petter's"
+}
+
+# Android before
+android_reading "$M/before-android.txt"
+grep -qx '_b' "$M/before-android.txt"; grep -qx '1' "$M/before-android.txt"
+sh tests/host/battery-ok.sh > "$M/battery-before.txt"
+# the host's tools (recorded) and no SIM in the phone
+lpoco --version > "$M/lpoco-version.txt"
+timeout 30 "$ADB" -s "$S" shell getprop gsm.sim.state | tr -d "\r" > "$M/sim-state.txt"; grep -qx ABSENT "$M/sim-state.txt"
+lpoco lab keeper status > "$M/walleye-lease.txt"; grep -q '^kept by walleye-keeper' "$M/walleye-lease.txt"
+# to fastboot, the slots' flags
+timeout 30 "$ADB" -s "$S" reboot bootloader
+in_fastboot 60
+seven "$M/getvar-before"
+[ "$(wc -l < "$M/getvar-before-slots.txt")" -eq 7 ]
+grep -qx 'current-slot: b' "$M/getvar-before-slots.txt"; grep -qx 'slot-successful:b: yes' "$M/getvar-before-slots.txt"; grep -qx 'slot-unbootable:b: no' "$M/getvar-before-slots.txt"
+# every sum, right before the boot; the plan one line off the pack's; its dry run equal to the research copy and to the one beside it
+sha256sum -c "$SD/go.sha256" > "$M/sums.txt"
+( cd "$P8" && sha256sum -c SHA256SUMS ) >> "$M/sums.txt"
+diff "$P8/install.toml" "$PLAN" > "$M/plan-diff.txt" || [ $? = 1 ]
+printf '4c4\n< after = "way-back"\n---\n> after = "stay"\n' | cmp - "$M/plan-diff.txt"
+WALLEYE_SERIAL=x "$II" run now --dry-run --plan "$PLAN" > "$M/dry-run-at-boot.txt"
+cmp "$M/dry-run-at-boot.txt" "$SD/dry-run-lapse.research.txt"
+cmp "$M/dry-run-at-boot.txt" "$PD/dry-run-lapse.txt"
+( [ -e "$PD/install.log" ] && wc -c < "$PD/install.log" || echo 0 ) > "$M/log-size-before.txt"
+date -Is > "$M/start.txt"; START=$(date '+%Y-%m-%d %H:%M:%S')
+
+# while this file is there the followers stay, though the tool has ended; it goes however this script ends
+trap 'rm -f "$M/hold-followers"' EXIT
+trap 'exit 130' HUP INT TERM
+: > "$M/control.txt"
+: > "$M/hold-followers"
+set +e
+UNIT=walleye-go-12-control-start
+WALLEYE_SERIAL=$S systemd-run --user --scope --slice=app.slice --quiet --unit "$UNIT" -- taskset -c 0-11 "$II" run now --plan "$PLAN" > "$M/install.out.txt" 2> "$M/install.err.txt" &
+R=$!
+sleep 5
+for p in $(cat "/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice/$UNIT.scope/cgroup.procs" 2>/dev/null); do echo "$p $(tr '\0' ' ' < /proc/$p/cmdline | cut -c1-80) $(grep Cpus_allowed_list /proc/$p/status)"; done > "$M/cpus.txt"
+# the followed readings and the way-out timer (host-readings.sh). Its failure stops nothing of the run.
+sh "$SD/host-readings.sh" "$M" "$SD" "$R" left-up > "$M/host-readings.out" 2>&1 &
+RD=$!
+wait $R; rc=$?
+echo $rc > "$M/rc.txt"; date -Is > "$M/end.txt"
+echo "run ended rc $rc"
+if [ $rc = 0 ]; then
+  stretch
+  fall_back
+else
+  say "the tool's rc $rc: no stretch"
+fi
+rm -f "$M/hold-followers"
+wait $RD
+case $(tail -n 1 "$M/way-out-set.txt" 2>/dev/null) in
+  "rc 0") say "the way-out timer: set";;
+  *) say "the way-out timer: NOT set";;
+esac
+# this start's part of the tool's log, beside the plan
+[ ! -e "$PD/install.log" ] || tail -c +$(( $(cat "$M/log-size-before.txt") + 1 )) "$PD/install.log" > "$M/install.log.this-run.txt"
+# the host's NetworkManager journal for the cable, from the boot to past the way back
+journalctl -u NetworkManager --since "$START" --no-pager -o short-iso > "$M/nm-journal.txt" 2>&1
+
+# after: only when the phone answers; a phone that does not is left for the keeper to read
+set -e
+if timeout 30 "$FASTBOOT" -s "$S" getvar product >/dev/null 2>&1; then
+  : # in fastboot: the slots are read there
+else
+  in_android 240
+  android_reading "$M/after-android.txt"
+  sh tests/host/battery-ok.sh > "$M/battery-after.txt" || true
+  timeout 30 "$ADB" -s "$S" reboot bootloader
+  in_fastboot 60
+fi
+seven "$M/getvar-after"
+if cmp -s "$M/getvar-before-slots.txt" "$M/getvar-after-slots.txt"; then same=yes; else same=no; fi
+say "the seven getvar lines after equal those before: $same"
+timeout 30 "$FASTBOOT" -s "$S" reboot > "$M/after-reboot.txt" 2>&1
+in_android 240
+android_reading "$M/after-android-1.txt"
+date -Is > "$M/after-end.txt"
+echo "after-readings ended"
+# read by the keeper, judged by nothing here: never fails the run
+sh "$SD/dmesg-new.sh" "$M" > "$M/dmesg-new.out" 2>&1 < /dev/null || true
+sh "$SD/kinds.sh" "$M" > "$M/kinds.out" 2>&1 < /dev/null || true

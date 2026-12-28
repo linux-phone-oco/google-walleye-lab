@@ -1,0 +1,26 @@
+_b
+1
+pass walleye-battery-ok host 4343 mV from android (minimum 3700)
+ABSENT
+lpoco 0.66.5
+# blockdev on Android (owed to lab-tools), literal
+blockdev: /dev/block/by-name/boot_a: Permission denied
+rc 1
+blockdev: /dev/block/by-name/system_a: Permission denied
+rc 1
+# way-out timer
+Running timer as unit: walleye-keeper-way-out.timer
+Will run service as unit: walleye-keeper-way-out.service
+rc 0
+port 22 answered 2026-12-28T00:06:25+01:00
+way-out timer 2400 s: rc 0 after 1 tries 2026-12-28T00:06:36+01:00
+way back begun 2026-12-28T00:07:29+01:00
+dmesg-follow ssh 1 rc 255 2026-12-28T00:07:53+01:00
+up-follow ssh 1 rc 255 2026-12-28T00:07:53+01:00
+reading ssh 1 rc 255 2026-12-28T00:07:53+01:00
+followers ended by the host 2026-12-28T00:07:53+01:00
+# after
+_b
+1
+_b
+1

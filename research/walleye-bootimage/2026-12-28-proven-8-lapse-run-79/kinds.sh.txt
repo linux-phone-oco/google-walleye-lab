@@ -1,0 +1,72 @@
+#!/bin/sh
+# run 79, GO 12: which kinds of kernel lines of run 78's restart this start's restart shows. $1 = the start's folder; writes $1/kinds.txt only.
+# A kind is a line normalised exactly as dmesg-new.sh does it (its norm() and whole(), copied). Run 78's window: start 2's lines stamped 1520.8 or
+# later whose kind none of run 77's eleven starts had. This start's restart window: from the first 'lpoco-lease-petter: falling back' line to the
+# end. A count is the most in any one followed file. Nothing is judged here.
+M=$1
+OLD=$HOME/lab-material/walleye/debian-5-go-10-row-run-77-2026-12-26
+R78=$HOME/lab-material/walleye/debian-6-go-11-row-run-78-2026-12-27/start-2
+T=$(mktemp -d) || exit 1; trap 'rm -rf "$T"' EXIT
+# a file less a last line cut off by the link's drop
+whole() { if [ -n "$(tail -c 1 "$1")" ]; then sed '$d' "$1"; else cat "$1"; fi; }
+starts=0
+for s in "$OLD"/start-*; do [ ! -s "$s/dmesg-follow.txt" ] || starts=$((starts+1)); done
+[ $starts -eq 11 ] || { echo "kinds.sh: $starts of run 77's 11 starts have a dmesg under $OLD: nothing compared" >&2; exit 1; }
+i=0
+for f in "$OLD"/start-*/dmesg-follow*.txt; do i=$((i+1)); whole "$f" > "$T/old-$i"; done
+i=0
+for f in "$R78"/dmesg-follow*.txt; do [ -s "$f" ] || continue; i=$((i+1)); whole "$f" > "$T/r78-$i"; done
+[ $i -gt 0 ] || { echo "kinds.sh: no dmesg of run 78's start 2 in $R78: nothing compared" >&2; exit 1; }
+i=0
+for f in "$M"/dmesg-follow*.txt; do [ -s "$f" ] || continue; i=$((i+1)); whole "$f" > "$T/new-$i"; done
+[ $i -gt 0 ] || { echo "kinds.sh: no dmesg of this start in $M: nothing compared" >&2; exit 1; }
+awk '
+  function norm(l) { sub(/^\[ *[0-9]+\.[0-9]+\] ?/, "", l); gsub(/0x[0-9a-fA-F]+/, "N", l); gsub(/[0-9a-fA-F]{8,}/, "N", l); gsub(/[0-9]+/, "N", l); return l }
+  function stamp(l) { if (!match(l, /^\[ *[0-9]+\.[0-9]+\]/)) return -1; return substr(l, 2, RLENGTH - 2) + 0 }
+  FNR == 1 { inside = 0 }
+  side == "old" { known[norm($0)] = 1; next }
+  side == "r78" {
+    if (stamp($0) < 1520.8) next
+    k = norm($0); if (k in known) next
+    if (!(k in ex78)) { ex78[k] = $0; order78[++n78] = k }
+    c = ++seen[FILENAME, k]; if (c > count78[k]) count78[k] = c
+    next
+  }
+  {
+    t = stamp($0); if (t > last) last = t
+    if (!inside && /4080000\.remoteproc is now up/) up = t
+    if (!inside && /lpoco-lease-petter: falling back/) { inside = 1; fell = t }
+    if (/restarting by the word/) { c = ++said[FILENAME]; if (c > words) words = c }
+    if (!inside) next
+    k = norm($0)
+    if (!(k in ex)) { ex[k] = $0; order[++n] = k }
+    c = ++seen[FILENAME, k]; if (c > count[k]) count[k] = c
+    if (/GSI command .* timed out/) { c = ++gsi[FILENAME]; if (c > timeouts) timeouts = c }
+    if (/global error/) { c = ++glo[FILENAME]; if (c > errors) errors = c }
+    if (/WARNING: .*__netif_napi_del_locked/) { c = ++napi[FILENAME]; if (c > warnings) warnings = c }
+  }
+  END {
+    for (j = 1; j <= n78; j++) if (order78[j] in count) a++
+    for (j = 1; j <= n; j++) if (!(order[j] in ex78) && !(order[j] in known)) only++
+    print "run 78'\''s window kinds: " n78+0
+    at_up = up == "" ? "'\''is now up'\'' not seen" : sprintf("'\''is now up'\'' at %.6f", up)
+    if (fell == "") at_fall = "no '\''falling back'\'' line, so the restart window is empty"
+    else at_fall = sprintf("'\''falling back'\'' at %.6f", fell) (up == "" ? "" : sprintf(" (the modem up %.1f s)", fell - up))
+    printf "this start: %s; %s; '\''restarting by the word'\'' lines %d; last stamp %.6f\n", at_up, at_fall, words, last
+    print "kinds of run 78'\''s window seen in this start'\''s restart window: " a+0 " of " n78+0
+    print "kinds of run 78'\''s window not seen in this start'\''s restart window: " n78 - a
+    print "kinds in this start'\''s restart window not in run 78'\''s window and not in run 77: " only+0
+    print "\n== seen: kinds of run 78'\''s window in this restart (this start'\''s count)"
+    for (j = 1; j <= n78; j++) { k = order78[j]; if (k in count) { print count[k] "x " k; print "    e.g. " ex[k] } }
+    print "\n== not seen (run 78'\''s count and line)"
+    for (j = 1; j <= n78; j++) { k = order78[j]; if (!(k in count)) { print count78[k] "x " k; print "    run 78: " ex78[k] } }
+    print "\n== only here: not in run 78'\''s window, not in run 77"
+    for (j = 1; j <= n; j++) { k = order[j]; if (!(k in ex78) && !(k in known)) { print count[k] "x " k; print "    e.g. " ex[k] } }
+    print "\n== the named families, lines in this start'\''s restart window"
+    print "'\''GSI command .* timed out'\'': " timeouts+0
+    print "'\''global error'\'': " errors+0
+    print "'\''WARNING: .*__netif_napi_del_locked'\'': " warnings+0
+  }
+' side=old "$T"/old-* side=r78 "$T"/r78-* side=new "$T"/new-* > "$M/kinds.txt"
+head -n 5 "$M/kinds.txt"
+head -n 1 "$M/kinds.txt" | grep -qx "run 78's window kinds: 44" || { echo "kinds.sh: run 78's window is not the 44 kinds of its dmesg-new.txt: the comparison does not hold" >&2; exit 1; }

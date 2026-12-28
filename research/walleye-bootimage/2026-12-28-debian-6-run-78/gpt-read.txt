@@ -1,0 +1,6 @@
+sda: getsz read yes, first bytes 32768, last bytes 32768
+sdb: getsz read yes, first bytes 32768, last bytes 32768
+sdc: getsz read yes, first bytes 32768, last bytes 32768
+sdd: getsz read yes, first bytes 32768, last bytes 32768
+sde: getsz read yes, first bytes 32768, last bytes 32768
+sdf: getsz read yes, first bytes 32768, last bytes 32768

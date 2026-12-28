@@ -1,0 +1,7 @@
+38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6  /home/mll/Projects/walleye-build/debian-root/root/11679622fff7/boot.img
+2d067f2fbce0d03fec48e4971912c5c6616289be8136d6d01e23178ba0fb0b6a  /home/mll/Projects/walleye-build/debian-root/root/11679622fff7/rootfs.img
+3d3d7a8bac2393f6265b1646ed56232829c9f872ee26bc7c5c7053545036a390  /home/mll/Projects/walleye-build/debian-root/root/11679622fff7/root.tar.gz
+f7d8219eaa91a80e1fa64b1a73f04beb0e2db20ee09abb91076d6d0c9db713c0  /home/mll/Projects/walleye-build/debian-root/root/11679622fff7/install.toml
+c3eae604ae657db0fbaadf2faea6a5b9622e3baefc0f0313b4de93c82ea2007b  /home/mll/Projects/walleye-build/debian-root/root/11679622fff7/install-hour.toml
+870f7ee2143e12e317952eb0cfe23ca208938649ee0d899529d15479660578f1  /home/mll/Projects/walleye-build/debian-root/root/11679622fff7/install-left-up.toml
+dcb00e4c4f038071a5d9979263128325e16b848903371f6c00d49cf3e25c34d9  /home/mll/lab-material/walleye/debian-6-go-11-row-run-78-2026-12-27/qbootctl

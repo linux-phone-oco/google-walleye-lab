@@ -1,0 +1,104 @@
+run 78's window kinds: 44
+this start: 'is now up' at 87.860027; 'falling back' at 1520.472670 (the modem up 1432.6 s); 'restarting by the word' lines 0; last stamp 1520.490765
+kinds of run 78's window seen in this start's restart window: 3 of 44
+kinds of run 78's window not seen in this start's restart window: 41
+kinds in this start's restart window not in run 78's window and not in run 77: 0
+
+== seen: kinds of run 78's window in this restart (this start's count)
+1x lpoco-lease-petter: falling back at N s: the lease lapsed at N s with no renewal
+    e.g. [ 1520.472670] lpoco-lease-petter: falling back at 1520 s: the lease lapsed at 1519 s with no renewal
+1x sysrq: Emergency Sync
+    e.g. [ 1520.486555] sysrq: Emergency Sync
+1x Emergency Sync complete
+    e.g. [ 1520.490765] Emergency Sync complete
+
+== not seen (run 78's count and line)
+1x lpoco-lease-petter: restarting by the word bootloader
+    run 78: [ 1521.903394] lpoco-lease-petter: restarting by the word bootloader
+1x arm-smmu cdN.iommu: disabling translation
+    run 78: [ 1522.213786] arm-smmu cd00000.iommu: disabling translation
+22x ipa NeN.ipa: GSI command N for channel N timed out, state N
+    run 78: [ 1522.367361] ipa 1e40000.ipa: GSI command 2 for channel 7 timed out, state 4
+17x ipa NeN.ipa: channel N global error ee N code N
+    run 78: [ 1522.727589] ipa 1e40000.ipa: channel 7 global error ee 0x00000000 code 0x00000002
+2x ipa NeN.ipa: error -N attempting to stop endpoint N
+    run 78: [ 1523.209504] ipa 1e40000.ipa: error -11 attempting to stop endpoint 15
+3x ipa NeN.ipa: channel N bad state N before reset
+    run 78: [ 1524.135344] ipa 1e40000.ipa: channel 7 bad state 4 before reset
+2x ------------[ cut here ]------------
+    run 78: [ 1524.225187] ------------[ cut here ]------------
+2x WARNING: net/core/dev.c:N at __netif_napi_del_locked+N/N, CPU#N: lpoco-lease-pet/N
+    run 78: [ 1524.246288] WARNING: net/core/dev.c:7794 at __netif_napi_del_locked+0xb0/0x100, CPU#5: lpoco-lease-pet/157
+2x Modules linked in: qcom_spmi_adcN qcom_vadc_common rpmsg_ctrl rpmsg_char gpio_shared_proxy socinfo rtc_pmNxxx qcom_spmi_temp_alarm qcom_stats nfc cfgN rfkill fuse ipa qcom_qNvN_mss rmtfs_mem rmi_iNc rmi_core panel_samsung_sNeNfaN msm llcc_qcom ubwc_config ocmem drm_gpuvm drm_exec gpu_sched drm_dp_aux_bus drm_display_helper cec drm_client_lib drm_kms_helper drm backlight
+    run 78: [ 1524.278070] Modules linked in: qcom_spmi_adc5 qcom_vadc_common rpmsg_ctrl rpmsg_char gpio_shared_proxy socinfo rtc_pm8xxx qcom_spmi_temp_alarm qcom_stats nfc cfg80211 rfkill fuse ipa qcom_q6v5_mss rmtfs_mem rmi_i2c rmi_core panel_samsung_s6e3fa5 msm llcc_qcom ubwc_config ocmem drm_gpuvm drm_exec gpu_sched drm_dp_aux_bus drm_display_helper cec drm_client_lib drm_kms_helper drm backlight
+1x CPU: N UID: N PID: N Comm: lpoco-lease-pet Not tainted N.N.N-proven-N #N PREEMPT 
+    run 78: [ 1524.374070] CPU: 5 UID: 0 PID: 157 Comm: lpoco-lease-pet Not tainted 7.3.0-proven-6 #1 PREEMPT 
+2x Hardware name: Google Pixel N (DT)
+    run 78: [ 1524.405847] Hardware name: Google Pixel 2 (DT)
+2x pstate: N (nzcv daif -PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+    run 78: [ 1524.426888] pstate: 00000005 (nzcv daif -PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+2x pc : __netif_napi_del_locked+N/N
+    run 78: [ 1524.448096] pc : __netif_napi_del_locked+0xb0/0x100
+2x lr : gsi_channel_teardown_one+N/N [ipa]
+    run 78: [ 1524.469166] lr : gsi_channel_teardown_one+0x4c/0x39c [ipa]
+2x sp : N
+    run 78: [ 1524.490481] sp : ffff8000824a3b40
+12x xN: N xN: N xN: N
+    run 78: [ 1524.501038] x29: ffff8000824a3b40 x28: ffff000081ebf000 x27: ffff0000808e4870
+2x xN: N xN: N xN : N
+    run 78: [ 1524.623944] x11: 0000000000000000 x10: 0000000000000000 x9 : 0000000000000010
+6x xN : N xN : N xN : N
+    run 78: [ 1524.643765] x8 : 0000000000000000 x7 : 00000072b5503510 x6 : 0000000000300000
+2x Call trace:
+    run 78: [ 1524.701276] Call trace:
+2x  __netif_napi_del_locked+N/N (P)
+    run 78: [ 1524.710551]  __netif_napi_del_locked+0xb0/0x100 (P)
+2x  gsi_channel_teardown_one+N/N [ipa]
+    run 78: [ 1524.729002]  gsi_channel_teardown_one+0x4c/0x39c [ipa]
+2x  gsi_teardown+N/N [ipa]
+    run 78: [ 1524.747666]  gsi_teardown+0xac/0x178 [ipa]
+2x  ipa_remove+N/N [ipa]
+    run 78: [ 1524.757196]  ipa_remove+0xb8/0x1fc [ipa]
+2x  platform_shutdown+N/N
+    run 78: [ 1524.766641]  platform_shutdown+0x24/0x30
+2x  device_shutdown+N/N
+    run 78: [ 1524.775861]  device_shutdown+0x134/0x208
+2x  kernel_restart+N/N
+    run 78: [ 1524.784990]  kernel_restart+0x40/0x10c
+2x  __armN_sys_reboot+N/N
+    run 78: [ 1524.794052]  __arm64_sys_reboot+0x19c/0x2d0
+2x  invoke_syscall+N/N
+    run 78: [ 1524.811794]  invoke_syscall+0x48/0xf4
+2x  elN_svc_common+N/N
+    run 78: [ 1524.820789]  el0_svc_common+0x8c/0xd4
+2x  do_elN_svc+N/N
+    run 78: [ 1524.829658]  do_el0_svc+0x1c/0x28
+2x  elN_svc+N/N
+    run 78: [ 1524.838405]  el0_svc+0x3c/0x94
+2x  elNt_N_sync_handler+N/N
+    run 78: [ 1524.847034]  el0t_64_sync_handler+0x68/0xdc
+2x  elNt_N_sync+N/N
+    run 78: [ 1524.863949]  el0t_64_sync+0x198/0x19c
+2x ---[ end trace N ]---
+    run 78: [ 1524.872556] ---[ end trace 0000000000000000 ]---
+2x ipa NeN.ipa: channel N bad state N before dealloc
+    run 78: [ 1524.895791] ipa 1e40000.ipa: channel 7 bad state 4 before dealloc
+1x CPU: N UID: N PID: N Comm: lpoco-lease-pet Tainted: G        W           N.N.N-proven-N #N PREEMPT 
+    run 78: [ 1525.041276] CPU: 3 UID: 0 PID: 157 Comm: lpoco-lease-pet Tainted: G        W           7.3.0-proven-6 #1 PREEMPT 
+1x Tainted: [W]=WARN
+    run 78: [ 1525.070216] Tainted: [W]=WARN
+1x ipa NeN.ipa: IPA driver removed
+    run 78: [ 1525.603952] ipa 1e40000.ipa: IPA driver removed
+1x arm-smmu NcN.iommu: disabling translation
+    run 78: [ 1525.622964] arm-smmu 16c0000.iommu: disabling translation
+1x arm-smmu N.iommu: disabling translation
+    run 78: [ 1525.641114] arm-smmu 1680000.iommu: disabling translation
+1x reboot: Restarting system with command 'bootloader'
+    run 78: [ 1525.660092] reboot: Restarting system with command 'bootloader'
+
+== only here: not in run 78's window, not in run 77
+
+== the named families, lines in this start's restart window
+'GSI command .* timed out': 0
+'global error': 0
+'WARNING: .*__netif_napi_del_locked': 0
