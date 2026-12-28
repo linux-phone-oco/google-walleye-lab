@@ -1,0 +1,36 @@
+GO 14, given by lc-w-o--lane-coordinator--walleye--owner on 2026-12-28: does the part shutdown-ends/sysrq end a hang
+AFTER the shutdown's hooks on walleye's own kernel? GO 13's CASE C alone. From RAM; nothing written.
+
+WHY: run 80 (GO 13, research debian-7-run-80) passed START 1 and CASE A (D 3.861 s). Its CASE B was NEITHER (D 63.906
+s), and that was the design, not a gap: the part's bound counts from the END of the hook phase (lab-tools
+health/src/shutdown_bound.rs:307-314; its check's line "a reboot that has not ended 20 s after the shutdown's hooks is
+restarted", :454), and systemd bounds the hook phase itself (90 s). GO 13's B rested on lc-w-o's misreading. So B proved
+nothing either way; only a hang after the hooks, inside reboot(2)'s device_shutdown, shows the guard. Also learned: no
+bite came in B, so in a RAM start the petter's watchdog does not stand behind a hung device shutdown (systemd-shutdown
+took it over or disarmed it): the hook is the only bound there.
+
+IMAGE: GO 13's, unchanged: pack /home/mll/Projects/walleye-build/debian-root/root/8bd721c750ec, its sums as GO 13 names
+them (boot.img 38453f47..., rootfs.img ca0a899d..., root.tar.gz 9d341303..., install-left-up.toml 98294f72...).
+TEST FILE: lpoco_hang_shutdown.ko, sha256 ccd093c68b6be287b44b9fe79430b96a6dadcda8e5121c331af089a6e42cef55 (GO 13's,
+research walleye-hang-module).
+THE ROW: run 80's scripts, as they are (~/lab-material/walleye/debian-7-go-13-row-run-80-2026-12-28/: case.sh f1b85d71,
+row.sh b2151735, run.sh 9faa1e93, judge.sh bdd39a42, host-readings.sh 2a494bbe, reading.sh d5708d0c, dmesg-new.sh
+2a3f6f2b, compare.sh eb188cde, material.sh b70f6eac): one start, its CASE C. Conditions, NEVER, the serial, the way-out
+timer, D's instrument and the getvar reads: GO 13's and run 80's readings 1-7, unchanged.
+
+THE START, CASE C: install-left-up.toml, judged as run 80's starts (rc 0, healthy 0 fail, shutdown-bound pass, one up,
+0 crash lines, the modem running at least 300 s). Then copy the .ko to /run (check its sum there), `insmod
+/run/lpoco_hang_shutdown.ko armed=1` (rc 0, else NOT MEASURED, the way back by sysrq b), then `systemctl reboot`.
+No other test hook is in the root.
+  Outcome, by D:
+    GUARD: 18 <= D < 30. Expected near 21-25 s (the hooks' end, 1 s sync, then b; lab-tools' VM run). Proves the
+           part ends a hang inside device_shutdown on this kernel, the real case (the ipa teardown).
+    EARLY: D < 18 (the module did not hold, or something else reset it). Guard NOT shown; keep dmesg up to the reboot.
+    LATE:  30 <= D < 300. Something ended it, not the bound as designed; lab-tools' owner reads it.
+    HUNG:  no disconnect in 300 s. The guard did not fire: a gap in the part. The keeper stops, presses nothing, and
+           tells lc-w-o, who asks the Top for a hand on the power key (power and volume down) and sends lab-tools'
+           owner the raw files. Nothing is lost: Android's slot b is untouched.
+DECLARED before the run: GUARD, with the start judged PASS and the getvar lines equal throughout: with run 80's START 1
+and CASE A, debian-7 is proven/10 (the guard shown for a hang after the hooks). Anything else: NOT PROVEN.
+NOT SHOWN: ARMED/FIRED lines and the pstore across b (not readable from RAM); poweroff; a hang inside the hook phase
+(bounded by systemd's own 90 s); the start from system_a.
