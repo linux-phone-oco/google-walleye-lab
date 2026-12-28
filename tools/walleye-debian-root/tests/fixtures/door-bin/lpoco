@@ -1,0 +1,6 @@
+#!/bin/sh
+# The root's door as the tests stand it up: the phone is the folder $HOME, the commands come on standard input and
+# their exit status is the command's own, as `lpoco lab phone ... root` gives it (lpoco-lab 0.67.3).
+[ "$1 $2 $3 $4" = "lab phone --connection root" ] || exit 64
+[ "$5 $7 $9" = "--device --within root" ] || exit 64
+sed "s#/proc/#$HOME/proc/#g; s#/dev/disk/#$HOME/dev/disk/#g" | sh
