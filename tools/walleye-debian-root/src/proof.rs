@@ -24,7 +24,6 @@ struct Composed {
     #[serde(default)]
     services_off: Vec<String>,
     /// the health checks the composed parts declare
-    #[serde(default)]
     health: Vec<String>,
     files: Vec<Placed>,
 }
@@ -212,8 +211,11 @@ fn bounds_its_shutdown(read: &str, declared: &[String]) -> Result<(), String> {
         return Ok(());
     }
     let said = section(read, SHUTDOWN_BOUND)?;
-    let pass = format!("pass {SHUTDOWN_BOUND} ");
-    if said.iter().any(|line| line.starts_with(&pass)) {
+    let says = |word: &str| {
+        let line = format!("{word} {SHUTDOWN_BOUND} ");
+        said.iter().any(|said| said.starts_with(&line))
+    };
+    if says("pass") && !says("fail") {
         Ok(())
     } else {
         Err(format!(
@@ -314,6 +316,13 @@ mod tests {
         assert!(bounds_its_shutdown(&fails, &declared)
             .unwrap_err()
             .contains("fail shutdown-bound"));
+        // a check that exits non-zero after its pass says both
+        let both = BOUND.replacen(
+            "pass shutdown-bound ",
+            "fail shutdown-bound x\npass shutdown-bound ",
+            1,
+        );
+        assert!(bounds_its_shutdown(&both, &declared).is_err());
         assert!(bounds_its_shutdown("== shutdown-bound\n== end\n", &declared).is_err());
         assert!(bounds_its_shutdown("== end\n", &declared).is_err());
         bounds_its_shutdown("== shutdown-bound\n== end\n", &[]).unwrap();

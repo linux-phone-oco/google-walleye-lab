@@ -18,10 +18,16 @@ fn main() {
     let device = C::DEVICE
         .get_from(&r)
         .unwrap_or_else(|| "device.toml".into());
-    let made = if C::SELF_START.get_from(&r).unwrap_or(false) {
-        make_the_image_that_starts_by_itself(&device)
-    } else {
-        pack_the_debian_root(&device, C::PLANS_HELD_TO.get_from(&r))
+    let made = match (
+        C::SELF_START.get_from(&r).unwrap_or(false),
+        C::PLANS_HELD_TO.get_from(&r),
+    ) {
+        (true, None) => make_the_image_that_starts_by_itself(&device),
+        (true, Some(_)) => Err(
+            "--plans-held-to is not for --self-start: its plan is held to the declaration kept in its pack"
+                .to_string(),
+        ),
+        (false, held_to) => pack_the_debian_root(&device, held_to),
     };
     if let Err(why) = made {
         eprintln!("walleye-debian-root: {why}");
@@ -68,7 +74,7 @@ fn made_in(facts: &Facts, work: &Work) -> Result<(), String> {
 fn pack_the_debian_root(device: &str, plans_held_to: Option<String>) -> Result<(), String> {
     let mut facts = Facts::read(device.as_ref())?;
     if let Some(file) = plans_held_to {
-        facts.plans_held_to = std::fs::canonicalize(&file).map_err(|e| format!("{file}: {e}"))?;
+        facts.hold_plans_to(file.as_ref())?;
     }
     lease::agrees(&facts)?;
     let work = Work::fresh(&facts)?;
