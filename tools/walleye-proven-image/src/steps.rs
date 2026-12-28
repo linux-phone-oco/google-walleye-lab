@@ -24,7 +24,7 @@ const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 /// Line 9: the bootloader is asked the activated slot's tries after the activation's read back, said and never
 /// judged (lab-tools #811).
 /// Line 13: after the lease of a start that hands over, image-install says whether the started image is asked
-/// which slot it started from (lab-tools tag image-install-v0.1.0, image-install/src/slot_start.rs
+/// which slot it started from (image-install 0.1.0's image-install/src/slot_start.rs
 /// `started_slot_said`; osfact's own `install now` said the same). It is asked only where `[install.connection]` declares
 /// `started_slot`, a shell line the started image answers with `_a` or `_b` (install.rs `Connection`);
 /// device.toml declares none, so it is not known: a bootloader that fell back to the other slot would have the
