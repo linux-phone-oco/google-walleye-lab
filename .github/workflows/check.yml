@@ -384,6 +384,36 @@ jobs:
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
+  reserved-ranges:
+    name: our board dtb reserves what the Pixel 2's own tree reserves (walleye-reserved-ranges, for the kernel [layer.kernel] names; proven/8 is a known failure, its seven ranges named)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq device-tree-compiler
+      - name: tests, fmt, clippy
+        run: |
+          cd tools/reserved-ranges
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+      - name: the committed cut of the phone's tree holds only what its keep list names, and nothing shaped like a MAC, serial or IMEI
+        run: cargo run --locked -q --manifest-path tools/reserved-ranges/Cargo.toml -- check-cut --name walleye-reserved-ranges-cut --cut tests/fixtures/phone-text/walleye-running-fdt-cut.cap --keep tests/host/reserved-ranges-keep.toml
+      - name: our board dtb of the kernel the layer names (built here from the public tree, dtb only) against the phone's
+        run: |
+          set -e
+          tag=$(sed -n '/^\[layer\.kernel\]/,/^tag = /s/^tag = "\([^"]*\)".*/\1/p' device.toml)
+          test -n "$tag"
+          git init -q linux
+          git -C linux remote add origin https://github.com/linux-phone-oco/linux
+          git -C linux sparse-checkout set arch/arm64/boot/dts/qcom include/dt-bindings include/uapi/linux
+          git -C linux fetch -q --depth 1 --filter=blob:none origin "refs/tags/$tag"
+          git -C linux checkout -q FETCH_HEAD
+          dts=arch/arm64/boot/dts/qcom
+          (cd linux && cpp -nostdinc -I include -I "$dts" -undef -D__DTS__ -x assembler-with-cpp "$dts/msm8998-google-walleye.dts" -o ../ours.dts)
+          dtc -q -I dts -O dtb -o ours.dtb ours.dts
+          dtc -q -I dts -O dtb -o phone.dtb tests/fixtures/phone-text/walleye-running-fdt-cut.cap
+          cargo run --locked -q --manifest-path tools/reserved-ranges/Cargo.toml -- compare --name walleye-reserved-ranges --label "$tag" --ours ours.dtb --phone phone.dtb --exceptions tests/host/reserved-ranges-exceptions.toml --known-gap tests/host/reserved-ranges-known-gap.toml
   device-toml:
     name: device.toml is read by its pinned lpoco-lab and the newest
     runs-on: ubuntu-latest

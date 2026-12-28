@@ -1,0 +1,36 @@
+#:schema ../../tools/reserved-ranges/schema/keep.schema.json
+# What the committed cut of the Pixel 2's running device tree may hold (tools/reserved-ranges cut and check-cut; test walleye-reserved-ranges). The phone's tree holds its serial and MAC addresses, so
+# only these nodes are kept, each with these properties: the memory banks, the reserved ranges, the Wi-Fi node and the four regulators its supplies name (decision of lc-w-o, 2026-12-29).
+
+[[node]]
+path = "/"
+props = ["#address-cells", "#size-cells"]
+
+[[node]]
+path = "/memory"
+props = ["device_type", "reg"]
+
+[[node]]
+path = "/reserved-memory"
+props = ["#address-cells", "#size-cells", "ranges"]
+children = ["compatible", "status", "reg", "size", "alignment", "alloc-ranges", "no-map", "reusable", "label", "linux,cma-default"]
+
+[[node]]
+path = "/soc/qcom,icnss@18800000"
+props = ["compatible", "qcom,wlan-msa-memory", "vdd-0.8-cx-mx-supply", "vdd-1.8-xo-supply", "vdd-1.3-rfa-supply", "vdd-3.3-ch0-supply", "qcom,vdd-0.8-cx-mx-config", "qcom,vdd-3.3-ch0-config"]
+
+[[node]]
+path = "/soc/qcom,rpm-smd/rpm-regulator-ldoa5/regulator-l5"
+props = ["compatible", "regulator-name", "regulator-min-microvolt", "regulator-max-microvolt", "phandle"]
+
+[[node]]
+path = "/soc/qcom,rpm-smd/rpm-regulator-ldoa7/regulator-l7-pin-ctrl"
+props = ["compatible", "regulator-name", "regulator-min-microvolt", "regulator-max-microvolt", "phandle"]
+
+[[node]]
+path = "/soc/qcom,rpm-smd/rpm-regulator-ldoa17/regulator-l17-pin-ctrl"
+props = ["compatible", "regulator-name", "regulator-min-microvolt", "regulator-max-microvolt", "phandle"]
+
+[[node]]
+path = "/soc/qcom,rpm-smd/rpm-regulator-ldoa25/regulator-l25-pin-ctrl"
+props = ["compatible", "regulator-name", "regulator-min-microvolt", "regulator-max-microvolt", "phandle"]

@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RangesTable",
+  "description": "Ranges, each with why it stands and where that is written: an exceptions file, or a known\ngap when it lists `builds`.",
+  "type": "object",
+  "properties": {
+    "builds": {
+      "description": "The builds a known gap holds for; an exceptions file has none.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "range": {
+      "description": "A row per range.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/RangeRow"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "RangeRow": {
+      "description": "One range and why it stands.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "What the range is called.",
+          "type": "string"
+        },
+        "range": {
+          "description": "Start and size in bytes. (A list, not a pair: toml reads a longer list into a pair.)",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "reason": {
+          "description": "The reason, in a sentence; an empty one is refused.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Where the reason is written; an empty one is refused.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "range",
+        "reason",
+        "source"
+      ]
+    }
+  }
+}

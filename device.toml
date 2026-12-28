@@ -822,6 +822,7 @@ unproven_part = "up"
 # NOT PROVEN: the hook's ARMED/FIRED lines and the pstore across b (not readable from RAM; open until a start from storage follows a b: that the reset was the hook's sysrq b is told by D alone); poweroff (needs a hand); a hang inside the hook phase (systemd's own 90 s bounds it);
 # a bite of qcom_wdt: in a RAM start no bite came in a held hook phase, so the hook is the only bound behind a hung device shutdown there (cause not known; item walleye-qcom-wdt-bite-resets); the start by itself from system_a (its pack, self-start/436425bde934, is made and read, not run on the phone; nothing written); the mark; a dead cable with sshd active.
 # EXPECTED AND UNSEEN, as proven/8: the held-write patch after a modem crash. NOT MEASURED: the modem's writes to its storage. unproven_part says what the packed root's own composition file says (`part shutdown-ends/sysrq unproven`): run 81 proved the part afterwards.
+# KNOWN GAP (test walleye-reserved-ranges): reserved ranges the phone holds are free RAM in our dtb (its kernel, int/walleye/proven/v7.3/8, predates topic/walleye-reserved; tests/host/reserved-ranges-known-gap.toml).
 [images.proven-10]
 path = "debian-root/root/8bd721c750ec/boot.img"
 sha256 = "38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6"
@@ -846,6 +847,7 @@ unproven_part = "lab/fuel-gauge"
 # the charger's notice never reached the gauge in an hour on the cable, so the status stayed Unknown (item walleye-fuel-gauge-charger-link); dtbs_check is not clean (the RFC v1's mfd binding does not name the gauge's node).
 # CARRIED FROM PROVEN/10 (another root's bytes) AND NOT RUN AGAIN: a reboot hung in device_shutdown ended by the sysrq bound (run 81), and the root's end in the bootloader when sshd stops (run 82). Proven/10's open points stay not proven: poweroff, the hook's
 # ARMED/FIRED lines, a hang inside the hook phase, a qcom_wdt bite, a dead cable with sshd active, and the held-write patch after a modem crash (expected, unseen). unproven_part says what the packed root's own composition file says (`part lab/fuel-gauge unproven`): run 85 proved the part afterwards.
+# KNOWN GAP (test walleye-reserved-ranges): reserved ranges the phone holds are free RAM in our dtb (its kernel, int/walleye/proven/v7.3/8, predates topic/walleye-reserved; tests/host/reserved-ranges-known-gap.toml).
 [images.proven-11]
 path = "debian-root/root/873ff7b3df32/boot.img"
 sha256 = "ecd45acc9dfb79f8434feee64b2109e65fc59175dd5a3e76c8f616c2318a096e"

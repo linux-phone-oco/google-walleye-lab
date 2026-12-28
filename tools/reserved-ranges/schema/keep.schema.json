@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KeepTable",
+  "description": "The keep list: what a cut of a phone's tree may hold.",
+  "type": "object",
+  "properties": {
+    "node": {
+      "description": "A row per kept node.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/KeepRow"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "node"
+  ],
+  "definitions": {
+    "KeepRow": {
+      "description": "One kept node.",
+      "type": "object",
+      "properties": {
+        "children": {
+          "description": "When given, every direct child is kept, with these properties.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "path": {
+          "description": "The node's path from the root.",
+          "type": "string"
+        },
+        "props": {
+          "description": "The properties kept on it.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ]
+    }
+  }
+}

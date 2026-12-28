@@ -13,3 +13,4 @@ serial 1 procedures/steps/src/lab.rs  # a test's made-up serial
 serial 1 procedures/steps/src/touch.rs  # a test's made-up serial
 serial 1 tests/host/mainline-shell-selftest.sh  # a self-test's made-up serial
 serial 1 tests/host/part-compare-selftest.sh  # a self-test's made-up serial
+hardware-address 1 tools/reserved-ranges/tests/walleye.rs  # a test's made-up address

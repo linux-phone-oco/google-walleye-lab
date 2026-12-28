@@ -1,0 +1,8 @@
+#:schema ../../tools/reserved-ranges/schema/ranges.schema.json
+# Ranges of our board's device tree the Pixel 2 does not reserve at a fixed address, each with why it stands (test walleye-reserved-ranges, tools/reserved-ranges). A range here must cover nothing the phone reserves.
+
+[[range]]
+name = "rmtfs_mem"
+range = [0x88f00000, 0x200000]
+reason = "the phone allocates it at run time: its qcom,rmtfs_sharedmem@0 is reg <0x0 0x200000>, address 0; mainline's msm8998.dtsi fixes it, in DRAM no other processor holds"
+source = "research walleye-reserved-ranges; phone fdt b15ec009 node qcom,rmtfs_sharedmem@0"

@@ -1,0 +1,47 @@
+#:schema ../../tools/reserved-ranges/schema/ranges.schema.json
+# KNOWN GAP, test walleye-reserved-ranges: reserved ranges the phone holds are free RAM in our dtb. The builds listed here predate topic/walleye-reserved (kernel commit 832823e4a841); for each, exactly these
+# ranges free is a known failure, and anything else (a range more, a range fewer, another fault) is a failure. A build that carries the topic passes and needs no row here; a proven tag that lacks it is not listed
+# and fails. proven/10 and proven/11 run on the kernel of int/walleye/proven/v7.3/8.
+builds = ["int/walleye/proven/v7.3/8"]
+
+[[range]]
+name = "removed_regions@85800000"
+range = [0x85f00000, 0x100000]
+reason = "kernel before topic/walleye-reserved: the 1 MiB hyp, xbl, smem and tz leave of the phone's removed_regions, writer not known"
+source = "research walleye-reserved-ranges; phone fdt b15ec009"
+
+[[range]]
+name = "easel_mem@95c00000"
+range = [0x95c00000, 0x4000000]
+reason = "kernel before topic/walleye-reserved: Easel's carveout"
+source = "research walleye-reserved-ranges; phone fdt b15ec009"
+
+[[range]]
+name = "splash_region@9d600000"
+range = [0x9d400000, 0x2400000]
+reason = "kernel before topic/walleye-reserved: the bootloader's splash, scanned out until the display is taken over"
+source = "research walleye-reserved-ranges; phone fdt b15ec009"
+
+[[range]]
+name = "htc_reserve_region@0"
+range = [0xa1300000, 0x500000]
+reason = "kernel before topic/walleye-reserved: HTC's reserve, the bootloader's log in its first 1 MiB"
+source = "research walleye-reserved-ranges; phone fdt b15ec009"
+
+[[range]]
+name = "htc_rtel_region@0"
+range = [0xa1800000, 0x2000000]
+reason = "kernel before topic/walleye-reserved: the modem's runtime log, only once a driver hands it over"
+source = "research walleye-reserved-ranges; phone fdt b15ec009"
+
+[[range]]
+name = "alt_ramoops_region"
+range = [0xa3800000, 0x200000]
+reason = "kernel before topic/walleye-reserved: the second ramoops block, writer not known"
+source = "research walleye-reserved-ranges; phone fdt b15ec009"
+
+[[range]]
+name = "ramoops_meta_region@affff000"
+range = [0xaffff000, 0x1000]
+reason = "kernel before topic/walleye-reserved: the ramoops keys, written by Android's userspace"
+source = "research walleye-reserved-ranges; phone fdt b15ec009"

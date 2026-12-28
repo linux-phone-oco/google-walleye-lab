@@ -1,0 +1,72 @@
+// Captured, not typed: our board dtb of linux-phone-oco/linux int/walleye/proven/v7.3/8 (the kernel of images proven/10 and proven/11),
+// msm8998-google-walleye.dts through cpp and dtc, then cut.
+// command: reserved-ranges cut --phone OURS.dtb --keep tests/host/reserved-ranges-keep.toml
+/dts-v1/;
+
+/ {
+	#address-cells = <0x00000002>;
+	#size-cells = <0x00000002>;
+	reserved-memory {
+		#address-cells = <0x00000002>;
+		#size-cells = <0x00000002>;
+		ranges;
+		memory@85800000 {
+			reg = <0x00000000 0x85800000 0x00000000 0x00600000>;
+			no-map;
+		};
+		memory@85e00000 {
+			reg = <0x00000000 0x85e00000 0x00000000 0x00100000>;
+			no-map;
+		};
+		smem-mem@86000000 {
+			reg = <0x00000000 0x86000000 0x00000000 0x00200000>;
+			no-map;
+		};
+		memory@86200000 {
+			reg = <0x00000000 0x86200000 0x00000000 0x02d00000>;
+			no-map;
+		};
+		memory@88f00000 {
+			compatible = "qcom,rmtfs-mem";
+			reg = <0x00000000 0x88f00000 0x00000000 0x00200000>;
+			no-map;
+		};
+		memory@8ab00000 {
+			reg = <0x00000000 0x8ab00000 0x00000000 0x00700000>;
+			no-map;
+		};
+		memory@8b200000 {
+			reg = <0x00000000 0x8b200000 0x00000000 0x01a00000>;
+			no-map;
+		};
+		memory@8cc00000 {
+			reg = <0x00000000 0x8cc00000 0x00000000 0x07800000>;
+			no-map;
+		};
+		mpss-metadata {
+			alloc-ranges = <0x00000000 0xa0000000 0x00000000 0x20000000>;
+			size = <0x00000000 0x00004000>;
+			no-map;
+		};
+		memory@94700000 {
+			reg = <0x00000000 0x94700000 0x00000000 0x00500000>;
+			no-map;
+		};
+		memory@94500000 {
+			reg = <0x00000000 0x94500000 0x00000000 0x00200000>;
+			no-map;
+		};
+		memory@94c00000 {
+			reg = <0x00000000 0x94c00000 0x00000000 0x00f00000>;
+			no-map;
+		};
+		memory@95b00000 {
+			reg = <0x00000000 0x95b00000 0x00000000 0x00100000>;
+			no-map;
+		};
+		ramoops@a1100000 {
+			compatible = "ramoops";
+			reg = <0x00000000 0xa1100000 0x00000000 0x00200000>;
+		};
+	};
+};

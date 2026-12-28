@@ -1,0 +1,27 @@
+[package]
+name = "reserved-ranges"
+version = "0.1.0"
+edition = "2021"
+description = "Are the RAM ranges a board's device tree reserves the ones the phone's own running tree reserves? Two dtbs, an exceptions file; also cuts a phone's tree to the nodes a check reads"
+license = "0BSD"
+publish = false
+
+[lib]
+name = "reserved_ranges"
+
+[[bin]]
+name = "reserved-ranges"
+path = "src/main.rs"
+
+[dependencies]
+# the command line is declared once (argenv), not parsed by hand
+argenv-resolve = "0.6"
+# reading a flattened device tree
+fdt = "0.1"
+toml = "0.8"
+serde = { version = "1", features = ["derive"] }
+# the schemas of the data files are generated from their types (schema/)
+schemars = "1"
+
+[dev-dependencies]
+schema-from-types = { git = "https://github.com/grenudi/schema-from-types", tag = "v0.1.1" }

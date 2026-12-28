@@ -63,6 +63,9 @@ source = "file:research/walleye-android-touch-capture/2026-11-25/dt-i2c.txt"
 [scripts."walleye-running-fdt-memory.cap"]
 source = "research:walleye-slpi-carveout-answer"
 
+[scripts."walleye-running-fdt-cut.cap"]
+source = "research:walleye-reserved-ranges"   # the running fdt (stock kernel, sha256 b15ec009...), cut by tools/reserved-ranges to the nodes and properties of tests/host/reserved-ranges-keep.toml
+
 [scripts."slpi-boot-qrtr-read.cap"]
 source = "file:research/walleye-slpi-boot-qrtr/read.txt"
 
