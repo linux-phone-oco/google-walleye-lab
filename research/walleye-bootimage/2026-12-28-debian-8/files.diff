@@ -1,0 +1,20 @@
+# root.tar.gz of proven/10 (root/8bd721c750ec) against debian-8 (root/a3f72804d260): every regular file's sha256, and every entry's type, mode, owner and name; all that differs
+# the modules of the two releases are not listed: under usr/lib/modules/7.3.0-proven-6 and -7, 1682 regular files each, the same names once the release is masked; their lines are left out below
+## content (< proven/10 (root/8bd721c750ec), > debian-8 (root/a3f72804d260))
+> 7d6530d3b4158c673a38f0d120cc6753f849f21142762547abe19ba2bb68d754  ./usr/lib/lpoco-health/device/base/battery-capacity.sh
+< c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb  ./usr/share/osfact/composition
+< adaa5230a5b20872d82bdf9bbe5b9c98d01d905029cc41b1d241c3398f6c32da  ./usr/share/osfact/composition-needs
+< 6ba5a566c12932297e3d294fc990be0fbd89ef733a12a074a128773e43265daa  ./usr/share/osfact/packages
+> 291bfe6c9e6b2893393ca7a6c16374f795fb51411675314093813b6003bb13aa  ./usr/share/osfact/composition
+> 00c0ec9c985a3d7741bcee7ee09c54dd1e92fe526880a75a3e453b03a10163bd  ./usr/share/osfact/composition-needs
+> 8104fb14de9ceb0b1d8c60c1b3ddfcb05c6ce4f21aa1ce24f038f8f1833f7b51  ./usr/share/osfact/packages
+< a97944170ce1154aafc721ecb3f3bb586349f933ab23ababa7e00dd316f18693  ./var/lib/dpkg/info/linux-google-walleye.list
+< 4ec330edde1e75d800eecd89d6532c0fa5918554e881f6201d44e431e29118a7  ./var/lib/dpkg/info/linux-google-walleye.md5sums
+> ae717638e3f76014d4eb504ca821b4545256265aaa572752f86ee8965b09a781  ./var/lib/dpkg/info/linux-google-walleye.list
+> 0371fffbc0058f705c99f78bcbdeed29ff31080f9102e450068884358c026759  ./var/lib/dpkg/info/linux-google-walleye.md5sums
+< c8154aebfd67b49f007b4eb7ca11ed01c4be03380d7e49910929a99e90e9278b  ./var/lib/dpkg/status
+< abd3e5e714a24f62dd6edad7c1f661e744b3d010a34dafff81dbc86389d38835  ./var/lib/dpkg/status-old
+> 091e5d7bebc044bb100579035131ea2b6670569f6223a49b687fc33af9499626  ./var/lib/dpkg/status
+> e40f8a45d72dc6b80204e0ebb2e247fb5ac37c313cccec1beed58436545137a9  ./var/lib/dpkg/status-old
+## entries
+> -rw-r--r-- 0/0 ./usr/lib/lpoco-health/device/base/battery-capacity.sh

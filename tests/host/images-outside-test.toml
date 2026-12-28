@@ -36,3 +36,6 @@ why = "walleye's proven base (run 77): started from RAM by its install plans und
 
 [outside.proven-9]
 why = "walleye's proven base (run 78): started from RAM by its install plans under a go, never by the named image boot; [procedures.walleye-debian-root] names a later image (proven-10), so no table names this one (device.toml)"
+
+[outside.proven-10]
+why = "walleye's proven base (runs 80-83, written to slot a in run 83): started from RAM by its install plans and from slot a, never by the named image boot; [procedures.walleye-debian-root] names a later image (debian-8), so no table names this one (device.toml)"

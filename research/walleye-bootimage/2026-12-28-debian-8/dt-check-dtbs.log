@@ -1,0 +1,12 @@
+make[1]: Entering directory '/out'
+*** Default configuration is based on 'defconfig'
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/out'
+/src/arch/arm64/Makefile:33: Detected assembler with broken .inst; disassembly will be unreliable
+arch/arm64/boot/dts/qcom/msm8998-google-walleye.dtb: pmic@2 (qcom,pmi8998): 'fuel-gauge@4000' does not match any of the regexes: '(.*)?(wled|leds)@[0-9a-f]+$', '^adc-tm@[0-9a-f]+$', '^adc@[0-9a-f]+$', '^audio-codec@[0-9a-f]+$', '^battery@[0-9a-f]+$', '^charger@[0-9a-f]+$', '^haptics@[0-9a-f]+$', '^led-controller@[0-9a-f]+$', '^mpps@[0-9a-f]+$', '^nvram@[0-9a-f]+$', '^pbs@[0-9a-f]+$', '^pinctrl-[0-9]+$', '^rtc@[0-9a-f]+$', '^temp-alarm@[0-9a-f]+$', '^temperature-sensor@[0-9a-f]+$', '^typec@[0-9a-f]+$', '^usb-detect@[0-9a-f]+$', '^usb-vbus-regulator@[0-9a-f]+$', '^vibrator@[0-9a-f]+$', 'gpio@[0-9a-f]+$', 'phy@[0-9a-f]+$', 'pon@[0-9a-f]+$'
+	from schema $id: http://devicetree.org/schemas/mfd/qcom,spmi-pmic.yaml
+arch/arm64/boot/dts/qcom/msm8998-google-walleye.dtb: ipa@1e40000 (qcom,msm8998-ipa): 'interconnects' is a required property
+	from schema $id: http://devicetree.org/schemas/net/qcom,ipa.yaml
+dt-check: failed (ARCH=arm64 CHECK_DTBS=y defconfig qcom/msm8998-google-walleye.dtb): 2 violation(s), named above

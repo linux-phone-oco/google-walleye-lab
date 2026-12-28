@@ -15,7 +15,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use walleye_health_roots::{empty, reads, root_of, said, POWER_SUPPLY};
+use walleye_health_roots::{empty, lab, reads, root_of, said, POWER_SUPPLY};
 
 const CHECK: &str = "tests/health/base/battery-capacity.sh";
 const FG1: &str = "power-supply-facts-fg1-2026-11-19.cap";
@@ -162,4 +162,19 @@ fn a_voltage_that_is_no_number_of_microvolts_fails() {
     ] {
         fails(&fg1_with(name, "voltage_now", value), &[says]);
     }
+}
+
+/// The root carries the check through parts/lab/fuel-gauge.toml, a copy (osfact has no way yet to take a
+/// lab's check folder), with the fuel gauge and not with lab/health (item
+/// walleye-charger-fg-checks-on-the-base): its `[[file]]` holds the lab's file byte for byte.
+#[test]
+fn the_fuel_gauge_part_carries_the_check_as_the_lab_has_it() {
+    let part = fs::read_to_string(lab().join("parts/lab/fuel-gauge.toml")).expect("the part");
+    let check = fs::read_to_string(lab().join(CHECK)).expect("the check");
+    let path = "usr/lib/lpoco-health/device/base/battery-capacity.sh";
+    let file = format!("path = \"{path}\"\ncontent = '''\n{check}'''\n");
+    assert!(
+        part.contains(&file),
+        "parts/lab/fuel-gauge.toml's {path} is not {CHECK}"
+    );
 }
