@@ -83,7 +83,9 @@ S2 baseline, read only. Android b up.
    c) sha256 of what must stay: boot_b, system_b, vendor_b, modem_b, dtbo_b, vbmeta_b, and the a/b boot chain of D.
    d) one plain restart of Android, then c) again. A difference Android makes by itself is taken out of the list now,
       not explained after the write.
-   OUTCOMES: EQUAL / LAYOUT DIFFERS (no write; Top and lc-w-o look) / SIZE SMALLER THAN THE IMAGE (no write).
+   OUTCOMES: EQUAL / LAYOUT DIFFERS (no write; Top and lc-w-o look) / SIZE SMALLER THAN THE IMAGE (no write) /
+     A CHAIN DIFFERS (the Top, 2026-12-28: from S6 slot a's own boot chain runs, so c) must find each part of a's chain
+     of D equal to b's that day AND to the sums of 2026-11-19; anything else stops here, before S3).
    WAY BACK: nothing was written.
 
 S3 the write: `WALLEYE_SERIAL=... image-install run now --plan PACK/install-steps.toml` (from Android b).
@@ -112,12 +114,19 @@ S5 e747c101 FROM MEMORY, slot b current: `fastboot -s $WALLEYE_SERIAL boot PACK/
      BACK IN FASTBOOT, about 5 to 6 min: it hung; the petter's 300 s window took it back.
      ANDROID COMES BY ITSELF: the kernel panicked (restarts after 5 to 10 s, slot b current).
      NOTHING ON USB after 12 min: hung before the petter. Hands: volume down and power to fastboot.
-     fastboot refuses the image: nothing started.
+     fastboot refuses the image: nothing started, BUT the bootloader may then have flagged the ACTIVE slot, b,
+       unbootable (research walleye-slot-flip-why, 2026-11-17: inferred from its published source and what was seen
+       on slot a). What it does with b unbootable and a at one try is not known. Read the flags, as below.
    The finder's verdict word is not kept over a restart; which give-up it was is then not known from the phone.
    WAY BACK: healthy: `systemctl stop ssh.service` over an open session - the petter falls back to fastboot within
-   660 s (shown, run 78 c). Every other case ends in fastboot or Android; `fastboot -s ... reboot` = Android b.
+   660 s (shown, run 78 c). Every other case ends in fastboot or Android.
+   AFTER EVERY S5 ENDING IN FASTBOOT (the Top, 2026-12-28), before any reboot: read getvar current-slot,
+   slot-unbootable:a/b, slot-successful:a/b, slot-retry-count:a/b, kept literally. If b is unbootable or current is
+   not b: `fastboot -s $WALLEYE_SERIAL set_active b` first, read the flags again (b current, b not unbootable), then
+   `fastboot -s ... reboot` = Android b, and stop. Only flags equal to S4's go on to S6.
    GATE TO S6: UP with 0 fail, then in the bootloader the flags read equal to S4's. Anything else: stop.
-   This costs nothing and shows: the image, the init, UFS, system_a's bytes, the root entered from storage. It does
+   This costs nothing beyond, at worst, the one `set_active b` above (the way back shown on this phone, C1), and
+   shows: the image, the init, UFS, system_a's bytes, the root entered from storage. It does
    NOT show: the bootloader loading boot_a, its AVB footer, slot a's boot chain and dtbo at a start (dtbo entry 3,
    the one used, is byte equal in a and b). So a failure at S7 lies in the bootloader's path, not in image or root.
 
