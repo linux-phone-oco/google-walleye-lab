@@ -35,8 +35,8 @@ A. BYTES. The images are the same in every pack made so far:
 
 B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-write-is-quality, amended by
    2026-12-26-the-first-write-is-n-as-proven-today). Any point not met stops the write. As read today:
-  1 proven (0 fail, three starts, hour): proven/10 declared (walleye-proven-10-declared). GO 15 (run 82: the hour and
-    the fall back on these bytes) has no verdict yet. Either FAIL: the declaration is read again, no write.
+  1 proven (0 fail, three starts, hour): proven/10 declared (walleye-proven-10-declared). GO 15 (run 82) on these bytes:
+    the hour PASS and the fall back PASS (research proven-10-run-82).
   2 write shown on a VM disk: walleye-write-vm-tested-041 - tag image-install-v0.4.1, slot_write_vm and
     partition_write_vm passed, nothing ignored (GitHub's CI ignores them; adb, fastboot, bootloader stood in). The
     release the write pins needs the same run from its own tag.
