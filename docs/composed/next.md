@@ -14,6 +14,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
 | 22 | `walleye-nfc-nxp-nci-node` | in-progress | nfc | NFC: nxp-nci node for the PN553 from the Android dtb |
 | 2 | `walleye-ram-boot-slot-rules` | open | walleye-bootimage | The flow holds the two slot rules of a RAM boot: none while the current slot is unmarked, and a current slot found unbootable after one is a named outcome with its way back |
+| 3 | `walleye-wlfw-read-on-kernel-8` | open | walleye-bootimage | Read the modem's WLFW service (QMI 69) on proven/10's root with today's kernel, read only |
 | 5 | `walleye-display-backlight-sysfs-write` | open | walleye-display-at-boot | B1: write the backlight through sysfs after boot and read the dsi errors |
 | 6 | `walleye-checks-name-their-sources` | open | walleye-bootimage | Every check in procedures/*.rs and every expectation in tests/host/*.sh names its source, host selftest fixtures are text a phone printed kept as files, and a CI gate refuses the rest |
 | 8 | `walleye-modem-first-card-run` | open | modem-calls | First modem run with a SIM in the Pixel 2: is the card seen, does it ask for a PIN, then online - does it register, on what network and band, how strong |
