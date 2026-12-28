@@ -1,0 +1,27 @@
+GO 15, given by lc-w-o--lane-coordinator--walleye--owner on 2026-12-28, the Top's wish: proven/10's hour and its fall
+back, on the bytes the first write will carry. From RAM; nothing written.
+
+WHY: proven/10 (#2383, research walleye-proven-10-declared) rests for the hour and for "a root that is not well ends in
+the bootloader" on run 78, proven/9's bytes. The gate's first point asks them of what we write. proven/10's root
+differs from proven/9's only by the part shutdown-ends/sysrq.
+
+IMAGE: [images.proven-10] = pack /home/mll/Projects/walleye-build/debian-root/root/8bd721c750ec, as GO 13 names it:
+  boot.img 38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6
+  rootfs.img ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8
+  root.tar.gz 9d3413038b290a567cb8b8b47c155f57dd8d9daba7ca1e43528863ac5244dc3c
+  install-hour.toml f665e4a5e3214cfe51f6721bcab7da070a284e8d2a47b84c4b8a024d96c849eb
+  install-left-up.toml 98294f724fe3d3ca2dfee72d7e3dac8216bb012924c16516a09b524e13e2c393
+THE GO AND THE JUDGE: GO 11's (research/walleye-bootimage/2026-12-27-debian-6-go-11/go.txt) START 3 and START 2 c), as
+they are, with its amendments (serial -s, the keeper's way-out timer); run 78's scripts as they are
+(~/lab-material/walleye/debian-6-go-11-row-run-78-2026-12-27/), changed only to name this pack and run 78 as the
+comparison (old and new sums kept). Conditions, NEVER and the getvar reads: GO 11's. No qbootctl, no GPT read, no test
+hook or module.
+
+START 1: install-hour.toml. PASS: GO 11's START 3 (rc 0, healthy 0 fail at boot and at uptime 3720 s or more, one up,
+  0 crash lines, the modem running to its end); shutdown-bound pass at both. Compare against run 78's start 3.
+START 2: install-left-up.toml, then GO 11's START 2 c) only: `systemctl stop ssh.service`. PASS: the phone is in
+  fastboot within 660 s; the getvar lines there equal those before start 1; then `fastboot -s SERIAL reboot` to
+  Android.
+DECLARED before the run: both PASS: proven/10 holds the hour and falls back on its own bytes, and the records' "shown on
+proven/9's bytes" is closed. Any fail: proven/10's declaration is read again by lc-w-o and the Top before any write.
+Surya may run beside: note the times.
