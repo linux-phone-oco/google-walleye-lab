@@ -40,6 +40,47 @@ fn marked_a(name: &str) -> bool {
         .is_some_and(|stem| MARKED.contains(&stem))
 }
 
+fn ab(name: &str) -> bool {
+    name.ends_with("_a") || name.ends_with("_b")
+}
+
+/// Each A/B entry whose slot bits differ between the two copies, the bits by name. No reason to stop: the mark sets
+/// its bit in each copy's own byte. A write of both copies from the primary would change these in the backup.
+pub fn slot_differences(tables: &Tables) -> Vec<String> {
+    let mut lines = Vec::new();
+    for disk in DISKS {
+        let dump = tables.of(disk);
+        let Ok(layout) = whole(dump) else {
+            continue; // layout_check says it
+        };
+        let backup = entries(dump, layout, TableCopy::Backup);
+        for (p, b) in entries(dump, layout, TableCopy::Primary)
+            .iter()
+            .zip(&backup)
+        {
+            let differ = p.slot_byte ^ b.slot_byte;
+            if ab(&p.name) && differ != 0 {
+                let bits: Vec<&str> = [
+                    (ACTIVE, "active"),
+                    (SUCCESSFUL, "successful"),
+                    (UNBOOTABLE, "unbootable"),
+                    (TRIES, "tries"),
+                    (PRIORITY, "priority"),
+                ]
+                .into_iter()
+                .filter_map(|(mask, bit)| (differ & mask != 0).then_some(bit))
+                .collect();
+                lines.push(format!(
+                    "sd{disk} {}: primary and backup differ in {}",
+                    p.name,
+                    bits.join(", ")
+                ));
+            }
+        }
+    }
+    lines
+}
+
 /// Where the two copies of one disk's table differ in anything but the attributes.
 fn copies_differ(disk: char, dump: &[u8], layout: Layout) -> Vec<String> {
     let (p, b) = (
@@ -358,15 +399,13 @@ pub fn judge_restart(before: &Tables, after: &Tables) -> Vec<String> {
         let Ok(layout) = whole(before.of(disk)) else {
             continue;
         };
-        let ab = slot_bytes(before.of(disk), layout, |n| {
-            n.ends_with("_a") || n.ends_with("_b")
-        });
+        let slots = slot_bytes(before.of(disk), layout, ab);
         reasons.extend(not_allowed(
             disk,
             layout,
             before.of(disk),
             after.of(disk),
-            |at, b, a| crc_field(at) || (ab.contains(&at) && (a ^ b) & !TRIES == 0),
+            |at, b, a| crc_field(at) || (slots.contains(&at) && (a ^ b) & !TRIES == 0),
         ));
     }
     let dump = after.of(MARKED_DISK);

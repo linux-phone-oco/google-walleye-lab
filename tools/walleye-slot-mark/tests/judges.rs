@@ -3,7 +3,7 @@
 mod common;
 
 use common::{said, Disk, Phone, Where};
-use walleye_slot_mark::walleye::{PRIORITY, SUCCESSFUL, TRIES, UNBOOTABLE};
+use walleye_slot_mark::walleye::{ACTIVE, PRIORITY, SUCCESSFUL, TRIES, UNBOOTABLE};
 
 /// `judge KIND` of the tables before and after `change`: exit status and print.
 fn judged(kind: &str, start: impl Fn(&Phone), change: impl Fn(&Phone)) -> (Option<i32>, String) {
@@ -195,6 +195,50 @@ fn check_passes_sound_tables_and_stops_on_a_missing_label() {
     let bad = phone.dumped("bad.txt");
     let out = phone.run(&["check", "--dumps", &bad]);
     stops((out.status.code(), said(&out)), "vendor_a must be on sda");
+}
+
+#[test]
+fn check_names_the_slot_bits_the_two_copies_differ_in_and_still_passes() {
+    let phone = Phone::new();
+    sda(&phone, |d| {
+        d.slot("boot_a", Where::Backup, |b| b & !PRIORITY | 0x01)
+            .slot("boot_b", Where::Backup, |b| b & !(SUCCESSFUL | TRIES))
+            .slot("system_a", Where::Backup, |b| b & !ACTIVE | UNBOOTABLE)
+            .slot("misc", Where::Backup, |b| b | SUCCESSFUL)
+    });
+    phone.put(
+        'b',
+        &Disk::new('b').slot("xbl_a", Where::Primary, |b| b | 0x08),
+    );
+    let kept = phone.dumped("kept.txt");
+    let out = phone.run(&["check", "--dumps", &kept]);
+    assert_eq!(out.status.code(), Some(0), "{}", said(&out));
+    // the whole print, the lines before the verdict: the label and the bits' names, never a value of the entry
+    assert_eq!(
+        String::from_utf8(out.stdout).unwrap(),
+        "sda boot_a: primary and backup differ in priority\n\
+         sda boot_b: primary and backup differ in successful, tries\n\
+         sda system_a: primary and backup differ in active, unbootable\n\
+         sdb xbl_a: primary and backup differ in tries\n\
+         JUDGE PASS\n"
+    );
+}
+
+#[test]
+fn check_names_the_differing_slot_bits_where_it_stops_too() {
+    let phone = Phone::new();
+    sda(&phone, |d| {
+        d.rename("vendor_a", "gone", Where::Both)
+            .slot("boot_a", Where::Backup, |b| b ^ TRIES)
+    });
+    let kept = phone.dumped("kept.txt");
+    let out = phone.run(&["check", "--dumps", &kept]);
+    let print = said(&out);
+    assert!(
+        print.contains("sda boot_a: primary and backup differ in tries"),
+        "{print}"
+    );
+    stops((out.status.code(), print), "vendor_a must be on sda");
 }
 
 #[test]
