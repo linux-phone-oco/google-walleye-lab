@@ -10,7 +10,7 @@
 use toml::{Table, Value};
 
 /// The reviewed plan without its `[[install.image]]` rows and its `[install.declaration]`: UFS step 2 whole. Source:
-/// what the pinned image-install 0.4.0's `plan now` wrote of this lab's device.toml for proven-4-lease,
+/// what image-install 0.4.0's `plan now` wrote of this lab's device.toml for proven-4-lease,
 /// research/walleye-bootimage/2026-12-28-slot-rules-dry-run/install-steps.toml: rootfs to system_{other} by
 /// Android's dd, boot to boot_{other} by fastboot, {other} made active, the device started from it under the
 /// lease, the root on system_{other} entered read-only under a tmpfs overlay, and the way back through the
@@ -21,11 +21,12 @@ const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 /// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`, the lease's hard
 /// limit as `<<lease.hard_limit>>` and the declaration's file as `<<declaration.path>>`: the one place an image's
 /// dry run differs where its reviewed plan does.
-/// Source: research/walleye-bootimage/2026-12-28-slot-rules-dry-run/dry-run.txt, what the pinned image-install
-/// 0.4.0's `run now --plan ... --dry-run` printed of that plan (research walleye-slot-rules-dry-run says each line
-/// that 0.1.0's did not have).
+/// Source: research/walleye-bootimage/2026-12-28-image-install-050/dry-run.txt, what the pinned image-install
+/// 0.5.0's `run now --plan ... --dry-run` printed of that plan, 0.4.0's (research walleye-slot-rules-dry-run says
+/// each line that 0.1.0's did not have) but for line 4.
 /// Line 2: the plan's target is slot a and slot b is kept, each a refusal before a write.
 /// Line 3, and lines 4 and 6: each image is held to its partition's size, as the device says it, before its write.
+/// Line 4: the write by Android's dd, as the first write's line 4 below.
 /// Line 10: the bootloader is asked the activated slot's tries after the activation's read back, said and never
 /// judged (lab-tools #811).
 /// Line 14: after the lease of a start that hands over, image-install says whether the started image is asked
@@ -41,7 +42,7 @@ const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
 
 /// The first write's reviewed plan: walleye's root and the boot image that enters it by itself, written to the spare
 /// slot, {other}, with slot a the target and slot b kept, and nothing made active and nothing started. Source, whole
-/// and as captured: what the pinned image-install 0.4.0's `plan now` wrote of the plan-device.toml
+/// and as captured: what image-install 0.4.0's `plan now` wrote of the plan-device.toml
 /// `walleye-debian-root --self-start` makes of this lab's device.toml and of the kept set
 /// debian-root/self-start/f6860ef2c2fa (research/walleye-bootimage/2026-12-28-slot-rules-dry-run/
 /// write-install-steps.toml). That set is proven/8's; the pack that will run is made anew, so its `[[install.image]]`
@@ -49,22 +50,29 @@ const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
 const REVIEWED_WRITE_PLAN: &str = include_str!("write-plan-reviewed.toml");
 
 /// The first write's reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>` and the
-/// declaration's file as `<<declaration.path>>`. Source: the same folder's write-dry-run.txt, what 0.4.0's
-/// `run now --plan ... --dry-run` printed of that plan. What each line does and what it writes on the phone:
+/// declaration's file as `<<declaration.path>>`. Source: research/walleye-bootimage/2026-12-28-image-install-050/
+/// write-dry-run.txt, what the pinned image-install 0.5.0's `run now --plan ... --dry-run` printed of the plan above
+/// (0.4.0's but for line 4; research walleye-write-pack-050). What each line does and what it writes on the
+/// phone:
 /// 1. a phone in Android is restarted into its bootloader and waited for, one already there is left. Writes nothing.
 /// 2. the slot it runs from is read in the bootloader and in Android, which must agree; {other} is the other one,
 ///    and the run is refused where the phone runs from slot a, the target, or where {other} would be b, the kept
 ///    slot. So {other} is a and the phone runs from b. Writes nothing.
 /// 3. each image is held to its partition's size before the first write. Writes nothing.
 /// 4. as root in Android: the size of system_{other} is read; the root image is pushed to /data/local/tmp/rootfs.img
-///    (a staged copy, written to userdata) and copied by one dd to system_{other}. Writes the staged copy and
-///    system_{other}: what system_{other} held is gone.
-/// 5. system_{other} is read back over the image's length and its sha256 compared; the staged copy is removed.
-///    Writes nothing but that removal.
-/// 6. in the bootloader: the size of boot_{other} is read, then `fastboot flash boot_{other}`. Writes boot_{other}:
-///    what it held is gone.
-/// 7. the phone is restarted to Android (no slot was made active) and boot_{other} is read back as root and its
-///    sha256 compared. Writes nothing.
+///    (a staged copy, written to userdata; `adb push` held to [install.android] write_wait), and one root script sums
+///    the staged copy, writes it by dd to system_{other} 16 MiB at a time, each piece synced, and sums what the
+///    partition then holds. Writes the staged copy and system_{other}: what system_{other} held is gone. The script
+///    has no total: it says each piece it has done and is given up once it finishes no further one for
+///    [install.android] stall_wait, 60 s where not said (0.4.1: one dd, the whole script within write_wait). A script
+///    given up may leave system_{other} untouched, partly written, or written and not verified; slot b and Android
+///    are untouched.
+/// 5. system_{other} is read back over the image's length and its sha256 compared (by line 4's script); the staged
+///    copy is removed. Writes nothing but that removal.
+/// 6. in the bootloader: the size of boot_{other} is read, then `fastboot flash boot_{other}` (held to write_wait).
+///    Writes boot_{other}: what it held is gone.
+/// 7. the phone is restarted to Android (no slot was made active) and boot_{other} is read back as root, in pieces
+///    under stall_wait as line 4's, and its sha256 compared. Writes nothing.
 /// 8. nothing follows the last step: no slot is made active, nothing is started and nothing is marked, so the next
 ///    start is still from the slot it ran from, b.
 /// 9. and 10. the way back, run where a step fails: `fastboot reboot`, then adb waited for. It writes nothing and

@@ -1,0 +1,51 @@
+What image-install 0.5.0 runs on walleye's Android for the first write (lab-tools tag image-install-v0.5.0,
+image-install/src/slot.rs write_script, piecewise, sum_of; device.rs run_captured). No phone touched.
+
+SENT AS
+  `adb -s SERIAL push rootfs.img /data/local/tmp/rootfs.img`, then one `adb -s SERIAL shell SCRIPT`: the whole
+  script is one argv argument, no host shell, stdin empty. No exec-out. Then `adb shell rm -f` of the staged copy.
+  Before it: `adb root` (refused if it says "cannot run as root"), `adb wait-for-device`, `id -u` must say 0,
+  `getprop ro.boot.slot_suffix`, `blockdev --getsize64 NODE` (the room check).
+
+SHELL CONSTRUCTS
+  set -e                 the only option. No pipefail (that is in the RAM writer's line alone, partition_run.rs).
+  exec 3>&1              descriptor 3 is the script's own stdout; `echo PIECE >&3` says a piece done from
+                         inside a loop whose stdout is piped to sha256sum.
+  for p in 0:4096 4096:4096 ... 126976:4096; do ... ; done      32 words, counted on the host.
+  ${p%:*}  ${p#*:}       first block and count of the piece; no $(( )) (Android's shell counts in 32 bits).
+  size=$(wc -c < FILE); [ $size = 536870912 ] || { echo ... >&2; exit 1; }      $size unquoted.
+  [ "$( LOOP | sha256sum | cut -d' ' -f1)" = SHA ] || { ...; exit 1; }
+  [ -e NODE ] || { ...; exit 1; }
+  blockdev --flushbufs NODE 2>/dev/null || true
+
+DD (block size 4096; 4096 blocks = 16 MiB a piece; 32 pieces for the 512 MiB root)
+  staged sum, node sum:  dd if=SRC bs=4096 skip=${p%:*} count=${p#*:} 2>/dev/null
+  the write:             dd if=STAGED of=NODE bs=4096 skip=${p%:*} seek=${p%:*} count=${p#*:} conv=fsync,notrunc 2>/dev/null
+  No iflag, no oflag, no status=.
+
+STATUS AND ANSWER
+  adb's exit status (the device shell's, over adb's shell protocol) must be 0. The answer kept is stdout then
+  stderr; its LAST line, trimmed, must be the image's sha256. So a line on stderr from a script that succeeded
+  would become the last line and fail the step (a false failure, not a false pass).
+  A script with no further PIECE line for [install.android] stall_wait (60 s) is given up; no total.
+
+PROVEN ON WALLEYE BEFORE, AND WHAT IS NEW
+  2026-11-22 (item walleye-install-write-rootfs, 16 of 16): tools/walleye-tries' own one-line
+  `dd if=STAGED of=/dev/block/by-name/system_a bs=4096 count=N conv=fsync,notrunc`, not lpoco-attended's
+  write_script; its flags probed to a file first (research walleye-install-rehearsal-run-passed).
+  2026-12-13 and -14 (runs 38 and 39, research step-2-run-38-root-boots, slot-fallback-run-39): osfact's script,
+  write_script's direct predecessor, wrote system_a under Android's shell: set -e, size=$(wc -c < ...), the
+  $(sha256sum | cut) test, [ -e NODE ], dd conv=fsync,notrunc, blockdev --flushbufs, the read-back through
+  sha256sum | cut. ~/lab-material/walleye/slot-fallback-20261214-001713/install.log line 36: 536870912 bytes,
+  status 0, read back equal, staged sum + write + read-back in 6.9 s.
+  NOT RUN ON WALLEYE: the for loop over FIRST:COUNT words, ${p%:*} ${p#*:}, dd skip= and seek=, exec 3>&1 with
+  echo >&3 past a pipe and out of $( ) (the staged copy's sum is taken inside one). Not known: whether Android b is
+  the build it was in December (the probe prints it).
+
+THE PROBE
+  read-only-probe.sh here, on system_a: the read-back script itself (read-back-system_a.device.txt) and the sum
+  inside $( ) as write_script takes the staged copy's (sum-in-substitution-system_a.device.txt, slot.rs's sum_of),
+  each against one plain dd. Both .txt lines were made by compiling slot.rs's own functions. On this host, with a
+  stand-in adb and the pack's rootfs.img as system_a, it passed (32 pieces, ca0a899d) and failed with slot a, a
+  wrong size and a missing node. The write lines (seek, conv) are image-install's own `probe now`, which b-lt-o is
+  building.
