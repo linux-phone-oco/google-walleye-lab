@@ -23,6 +23,9 @@ const SSHD_SAYS: [&str; 2] = [
 struct Composed {
     #[serde(default)]
     services_off: Vec<String>,
+    /// the health checks the composed parts declare
+    #[serde(default)]
+    health: Vec<String>,
     files: Vec<Placed>,
 }
 
@@ -112,6 +115,7 @@ pub fn of_the_root(
     installed.push(&bootimg);
     judged(&read, &installed, &off.services_off)?;
     renews_its_own_lease(&read, &facts.lease)?;
+    bounds_its_shutdown(&read, &off.health)?;
     println!(
         "root: its composition by osfact verify; in an arm64 chroot the boot image package installs, {} files' packages installed, sshd -T offers no password, {} timers masked",
         names.len(),
@@ -199,6 +203,25 @@ fn judged(read: &str, names: &[&str], off: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// The health check of a part that bounds a hung shutdown (lab-tools shutdown-ends/sysrq).
+const SHUTDOWN_BOUND: &str = "shutdown-bound";
+
+/// Where the composition declares that check, the root's own run of it, in the chroot, says it passes.
+fn bounds_its_shutdown(read: &str, declared: &[String]) -> Result<(), String> {
+    if !declared.iter().any(|name| name == SHUTDOWN_BOUND) {
+        return Ok(());
+    }
+    let said = section(read, SHUTDOWN_BOUND)?;
+    let pass = format!("pass {SHUTDOWN_BOUND} ");
+    if said.iter().any(|line| line.starts_with(&pass)) {
+        Ok(())
+    } else {
+        Err(format!(
+            "the root's check {SHUTDOWN_BOUND} does not pass: {said:?}"
+        ))
+    }
+}
+
 /// A root that writes its own lease names the file the petter's line reads, and the writer's timer is on.
 fn renews_its_own_lease(read: &str, lease: &str) -> Result<(), String> {
     let said = section(read, "own-lease")?;
@@ -278,6 +301,22 @@ mod tests {
     #[test]
     fn the_captured_root_writes_the_petters_lease() {
         renews_its_own_lease(OWN_LEASE, "/run/walleye/lease").unwrap();
+    }
+
+    /// The `shutdown-bound` part of what in-root.sh printed of debian-7's root (tests/fixtures/SOURCES.md).
+    const BOUND: &str = include_str!("../tests/fixtures/shutdown-bound-read.txt");
+
+    #[test]
+    fn a_composition_that_bounds_its_shutdown_wants_the_roots_own_pass() {
+        let declared = ["shutdown-bound".to_string()];
+        bounds_its_shutdown(BOUND, &declared).unwrap();
+        let fails = BOUND.replacen("pass shutdown-bound ", "fail shutdown-bound ", 1);
+        assert!(bounds_its_shutdown(&fails, &declared)
+            .unwrap_err()
+            .contains("fail shutdown-bound"));
+        assert!(bounds_its_shutdown("== shutdown-bound\n== end\n", &declared).is_err());
+        assert!(bounds_its_shutdown("== end\n", &declared).is_err());
+        bounds_its_shutdown("== shutdown-bound\n== end\n", &[]).unwrap();
     }
 
     #[test]

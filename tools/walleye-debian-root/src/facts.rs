@@ -166,6 +166,8 @@ pub struct Hour {
 pub struct Facts {
     /// the manifest, absolute
     pub device: PathBuf,
+    /// the manifest the root's plans name, which image-install reads again at each run: this one unless another is given
+    pub plans_held_to: PathBuf,
     /// the lab's folder: the manifest's
     pub lab: PathBuf,
     /// where the packages and the kept sets go
@@ -361,6 +363,7 @@ impl Facts {
             install_tables,
             itself,
             device: device.to_path_buf(),
+            plans_held_to: device.to_path_buf(),
             lab,
         })
     }

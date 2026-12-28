@@ -21,7 +21,7 @@ fn main() {
     let made = if C::SELF_START.get_from(&r).unwrap_or(false) {
         make_the_image_that_starts_by_itself(&device)
     } else {
-        pack_the_debian_root(&device)
+        pack_the_debian_root(&device, C::PLANS_HELD_TO.get_from(&r))
     };
     if let Err(why) = made {
         eprintln!("walleye-debian-root: {why}");
@@ -65,8 +65,11 @@ fn made_in(facts: &Facts, work: &Work) -> Result<(), String> {
     Ok(())
 }
 
-fn pack_the_debian_root(device: &str) -> Result<(), String> {
-    let facts = Facts::read(device.as_ref())?;
+fn pack_the_debian_root(device: &str, plans_held_to: Option<String>) -> Result<(), String> {
+    let mut facts = Facts::read(device.as_ref())?;
+    if let Some(file) = plans_held_to {
+        facts.plans_held_to = std::fs::canonicalize(&file).map_err(|e| format!("{file}: {e}"))?;
+    }
     lease::agrees(&facts)?;
     let work = Work::fresh(&facts)?;
     packed_in(&facts, &work).map_err(|why| {

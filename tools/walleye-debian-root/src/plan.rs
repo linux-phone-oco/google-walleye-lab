@@ -26,10 +26,12 @@ pub fn planned_and_dry_run(
     off: &[Unit],
 ) -> Result<(), String> {
     let image_install = || Command::new(&tools.image_install);
+    // the plans name the manifest they are made from, and each run reads it again
+    let held_to = &facts.plans_held_to;
     run::ran(
         image_install()
             .args(["check", "--device"])
-            .arg(&facts.device)
+            .arg(held_to)
             .args(["--image", &facts.image]),
     )?;
     let plan = kept.folder.join("install.toml");
@@ -37,19 +39,13 @@ pub fn planned_and_dry_run(
         run::logged(
             image_install()
                 .args(["plan", "now", "--device"])
-                .arg(&facts.device)
+                .arg(held_to)
                 .arg("--set")
                 .arg(kept.folder.join("image-set.json")),
             log,
         )
     })?;
-    checked_and_dry_run(
-        &facts.device,
-        kept,
-        &tools.image_install,
-        &plan,
-        "dry-run.txt",
-    )?;
+    checked_and_dry_run(held_to, kept, &tools.image_install, &plan, "dry-run.txt")?;
     let text = kept.folder.join("hour-check.toml.txt");
     written_whole(&text, |to| {
         write(to, &hour::check_line(facts.hour.uptime_s, off))
@@ -59,7 +55,7 @@ pub fn planned_and_dry_run(
         write(to, &the_hours_plan(facts, &plan, &text)?)
     })?;
     checked_and_dry_run(
-        &facts.device,
+        held_to,
         kept,
         &tools.image_install,
         &hour_plan,
@@ -73,7 +69,7 @@ pub fn planned_and_dry_run(
         write(to, &left_running(&start)?)
     })?;
     checked_and_dry_run(
-        &facts.device,
+        held_to,
         kept,
         &tools.image_install,
         &left_up,

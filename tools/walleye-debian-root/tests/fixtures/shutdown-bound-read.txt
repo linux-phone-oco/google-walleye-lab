@@ -1,0 +1,5 @@
+== shutdown-bound
+pass shutdown-bound power a reboot that has not ended 20 s after the shutdown's hooks is restarted, a poweroff 30 s after them
+skip shutdown-bound-fired power not known: no pstore (/sys/module/pstore/parameters/backend: No such file or directory (os error 2))
+skip hung-restart-ends power this root asks no watchdog time for a restart (no /etc/systemd/system.conf.d/surya-hung-restart-ends.conf)
+== end

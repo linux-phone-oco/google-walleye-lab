@@ -191,13 +191,20 @@ run = "77"
 name = "modem-debian"
 run = "77"
 
-# proven/9, one change over proven/8: up (parts/up.toml) with what it needs, the lease the root writes itself (health/up), proven by run 78. No run is written
-# on either until the next image is packed, as the comment above says.
+# proven/9, one change over proven/8: up (parts/up.toml) with what it needs, the lease the root writes itself (health/up), proven by run 78.
 [[composition.part]]
 name = "health/up"
+run = "78"
 
 [[composition.part]]
 name = "up"
+run = "78"
+
+# debian-7, one change over proven/9: a shutdown that hangs is ended by sysrq. The part is the debian distribution's own, lab-tools'
+# osfact/distributions/debian/parts/shutdown-ends/sysrq.toml (its health/README.md, "A shutdown that ends in time"). The other leg,
+# shutdown-ends/watchdog, is not taken: that walleye's watchdog bite resets it is not shown (item walleye-qcom-wdt-bite-resets). No run until one proves it.
+[[composition.part]]
+name = "shutdown-ends/sysrq"
 
 # The Debian root's packages that are files of the lab, held by sha256 (lab-tools osfact/README.md, "A package that is only a file of the lab").
 # tools/walleye-debian-root puts them under `dir` (a folder of this lab through its images link) from where [procedures.walleye-debian-root] says.
@@ -209,8 +216,8 @@ file = "linux-google-walleye_7.3.0+proven6_arm64.deb"
 sha256 = "bbe48d7802d31096f7a54c312590ab7efda201a56c9a1ed21accc3e2aaface59"
 
 [package_files.debian.lpoco-health]
-file = "lpoco-health_0.66.4_arm64.deb"
-sha256 = "c83bc03ad5040bc9ddaa07095954317e4e57eb3bedbbff12042c01ec83f8bdd9"
+file = "lpoco-health_0.66.10_arm64.deb"
+sha256 = "9a2460d08e0077df1916ae407d5812f7c1e31127eb916d24e0b0b0a4269f982e"
 may_be_passed_on = true
 
 [package_files.debian.lpoco-console-scale]
@@ -797,6 +804,16 @@ root_sha256 = "2d067f2fbce0d03fec48e4971912c5c6616289be8136d6d01e23178ba0fb0b6a"
 kernel_tag = "int/walleye/proven/v7.3/6"
 unproven_part = "up"
 
+# debian-7: proven/9 and ONE change, the shutdown's sysrq bound (lab-tools shutdown-ends/sysrq, with lpoco-health 0.66.10): the hook systemd-shutdown
+# runs leaves a process that writes sysrq s, b where a reboot has not ended 20 s after the hooks (a poweroff: s, o, then b 10 s later). The same kernel,
+# dtb and petter line. The candidate of proven/10, started on no phone (research walleye-debian-7-packed).
+[images.debian-7]
+path = "debian-root/root/8bd721c750ec/boot.img"
+sha256 = "38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6"
+root_sha256 = "ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8"
+kernel_tag = "int/walleye/proven/v7.3/6"
+unproven_part = "shutdown-ends/sysrq"
+
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:
 # QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, QCOM_Q6V5_PAS=y, QCOM_SYSMON=y, QCOM_MDT_LOADER=y), version 7.3.0-00012-gcfab9228e249, Image.gz 2627fb91.
@@ -1142,9 +1159,10 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
 # here reaches the phone. The kernel and dtb are debian-4's (int/walleye/proven/v7.3/6, parts_dir below), the display's part of the ramdisk proven-5's.
+# From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "proven-9"                  # proven/8 and up: the root that writes its own lease (parts/up.toml)
+image = "debian-7"                  # proven/9 and the shutdown's sysrq bound (lab-tools shutdown-ends/sysrq)
 parts_dir = "~/Projects/walleye-build/debian-4/boot/1d8fff1348b5/parts"
 kernel_sha256 = "026386a16a951031da64905151bd9302c8e0ba7432dc8fb37f2f521c5a01a4f4"
 dtb_sha256 = "2b6e1f31eff5cb2ede513f58251ff812a2ddc3a15e6b6c443d2d5ed57138a9d8"
@@ -1189,7 +1207,7 @@ self_start_finder_url = "https://github.com/linux-phone-oco/lab-tools/releases/d
 self_start_finder_sha256 = "34ec1ef5f3bd009706276e198850ccb8b63b13d84ea2b00c75d21f2b93ec2da3"
 
 # url_NAME: where the file of [package_files.debian.NAME] comes from, the kernel's aside (packed here); a procedure's values are flat
-url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.4/lpoco-health_0.66.4_arm64.deb"
+url_lpoco-health = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.10/lpoco-health_0.66.10_arm64.deb"
 url_lpoco-console-scale = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-health-v0.66.0/lpoco-console-scale_0.66.0_arm64.deb"
 url_neard = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/n/neard/neard_0.20-3_arm64.deb"
 url_libnl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-3-200_3.12.0-2+b1_arm64.deb"

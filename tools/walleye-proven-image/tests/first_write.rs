@@ -208,7 +208,11 @@ impl Made {
             scratch(&format!("{name}-packs")),
         );
         let manifest = fs::read_to_string(repo().join("device.toml")).unwrap();
-        let proven = table(&manifest)["images"]["proven-9"]["root_sha256"]
+        let declared = table(&manifest);
+        let image = declared["procedures"]["walleye-debian-root"]["image"]
+            .as_str()
+            .unwrap();
+        let proven = declared["images"][image]["root_sha256"]
             .as_str()
             .unwrap()
             .to_string();
