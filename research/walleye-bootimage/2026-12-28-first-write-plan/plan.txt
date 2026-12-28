@@ -10,17 +10,21 @@ A. BYTES. The images are the same in every pack made so far:
   boot.img            e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2   -> boot_a    (33554432 bytes)
   rootfs.img          ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8   -> system_a  (536870912 bytes)
   its composition     c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb   (/usr/share/osfact/composition)
-  The pack, its plan and its dry run follow image-install's release, and THE GO NAMES THEM (packs in
-  ~/Projects/walleye-build/debian-root/self-start/, each named by its SHA256SUMS' sum; "PACK" below is the go's):
-    188a9e0e446a  0.4.1  plan 4e3d0bed2d69322a1cf903d1cd1a8f200e9d483011d52ab3cf2ee1d5015797f6
-                         dry run 632d3c8ae521dbe128dc9e4e412cf88c8f277f94ced31648c05ee62e6495f5db  (reviewed;
-                         0.5.0's strict check refuses it)
-    436425bde934  0.5.0  plan 4f70dc88717b6038a109290894e8047cdf93171aeb68df92fe9ee4a89b2c587c
-                         dry run 840e3d9b1039a2686acbe9b0e71b12b5d342ca8e70aabdb375f2a29df8bd3dc4
-                         (main pins 0.5.0 since #2388; research walleye-write-pack-050; one dry-run line differs: the
-                         root is written "16 MiB at a time")
-    THE ONE THE WRITE PINS: image-install 0.6.0, which has `probe now` (tagged 2026-12-28). Walleye's pin and a pack on
-    it are not made yet.
+  THE PACK, "PACK" below, and the go names it: ~/Projects/walleye-build/debian-root/self-start/436425bde934, named by
+  the sum of its SHA256SUMS. Its files, as read on the disk 2026-12-28:
+    SHA256SUMS          436425bde93468d8039230be74ed9a15a4ac7f2868a9094c1a69150e1ac8a39b
+    install-steps.toml  4f70dc88717b6038a109290894e8047cdf93171aeb68df92fe9ee4a89b2c587c   (the plan)
+    dry-run.txt         840e3d9b1039a2686acbe9b0e71b12b5d342ca8e70aabdb375f2a29df8bd3dc4
+    plan-device.toml    2a74156f9d398cb74a394c635233fe9865f62063d8fa76bd3d2789bd3b2b3dec   (the plan's declaration)
+    device.toml         04d0a9c789a30530c6db8fc07dc4d18321cbbd6c7762955ddf1c061334852534
+  SHA256SUMS lists 8 files; install-steps.toml, dry-run.txt and plan.log are not among them, so THE FOLDER'S NAME DOES
+  NOT COVER THE PLAN. The go names install-steps.toml's sum beside the two images' and walleye-slot-mark's.
+  image-install 0.6.0, the release's x86_64 binary 56187f21a8ea23442aeba4f7a68ff4a3fefce5571a41fcc750461da6251536a3
+  (bin/install-image-install.sh puts it in ~/.local/share/walleye-lab/bin/). Main pins 0.6.0 (#2398); walleye's five
+  lab-tools pins are held for this write (docs #1667, #1668: moved only on walleye's word until the write is done).
+  Under 0.6.0 (research walleye-self-start-pack-060, main f9a7857b): --write-pack --strict exit 0; check ok on
+  plan-device.toml and on the lab's device.toml; the dry run is byte for byte the kept one. No new pack. Its 11 lines
+  write system_{other} and boot_{other} and make nothing active. (188a9e0e446a, of 0.4.1, is refused since 0.5.0.)
   A new pack has new sums: they are written here, its dry run is read line by line (not only summed), and S5 is
   asked of its bytes. If boot.img or rootfs.img differ, gate points 1 and 3 are open again (B).
   The mark, both not in the image:
@@ -46,11 +50,11 @@ B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-writ
     2026-12-28-walleye-reads-gate-point-3; walleye-self-start-10-vm-kept and walleye-self-start-10-vm). It is of those
     bytes, not of a pack: with both sums equal in the pack to be written, no second VM run. Either sum differs: points
     1 and 3 are open again. How the bytes get onto storage is point 2.
-  4 way back on the day: decision 2026-12-28-walleye-reads-gate-point-4 - slot b never written, restarted that day
-    with the sums of what must stay equal (S2 d), and set_active b the one command back (C1). Met on the day by S2.
-  5 plan writes nothing but the named partitions: system_a and boot_a (the dry run). The GPT slot flags, type GUIDs
+  4 way back, checked ON THE DAY (not met before S2): decision 2026-12-28-walleye-reads-gate-point-4 - slot b never
+    written, restarted that day with the sums of what must stay equal (S2 d), and set_active b the one command back (C1).
+  5 MET, plan writes nothing but the named partitions: system_a and boot_a (the dry run). The GPT slot flags, type GUIDs
     and boot LUN change by set_active (within the gate, same decision, condition S2 c) and flags by the mark (bit 54).
-  6 lc-w-o and the Top have read the evidence: pending.
+  6 NOT MET: lc-w-o and the Top have each read the evidence, not the report - neither is recorded yet.
   Also before the day:
   7 MET, the mark's program: tools/walleye-slot-mark on main (#2396, #2397; decision
     2026-12-28-slot-mark-is-walleyes-own-program; sum in A). One run does S8 b-d; its judges also run on kept dumps
@@ -60,9 +64,9 @@ B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-writ
     phone. A power loss inside qbootctl's write can tear a table; the way back then, S6's set_active b, works only if
     the table reads.
   8 Why 7 is needed: an unmarked a is spent by one restart, so nothing "comes up by itself" without the mark.
-  9 NOT MET: the pack at 0.6.0 made and reviewed, A filled in.
+  9 MET: PACK passes image-install 0.6.0 and A is filled in.
     The write script since 0.5.0 has never run on a phone as it is: its piece loop, fd 3 and dd skip/seek are new there
-    (the rest ran in runs 38 and 39: walleye-dd-run-before).
+    (the rest ran in runs 38 and 39: walleye-dd-run-before). S2 e is its first run on the phone.
 
 
 C. LOST FOR GOOD: what system_a and boot_a hold now (our earlier test writes). Android on b is not written. userdata
@@ -119,12 +123,12 @@ grows. "bound" is where a wait becomes an outcome or gives up.
   SURYA'S STARTS PAUSE from S2's first command to S10's end: about 1 h 25 expected; ask for 2 h.
 
 S1 host, no phone, before the lease. A dry run is not a check: every host-side step runs for real, from the pack's
-   folder, with the day's environment (WALLEYE_SERIAL, the release's pinned binary):
-   `sha256sum -c SHA256SUMS`; the plan's and dry run's sums as the go names them; clone at the commit the pack was
-   planned from; `walleye-proven-image --write-pack PACK --lab CLONE --strict` exit 0;
+   folder, with the day's environment (WALLEYE_SERIAL, image-install 0.6.0 as A):
+   `sha256sum -c SHA256SUMS`; the plan's, dry run's and declaration's sums as A (SHA256SUMS does not cover the first
+   two); in a clone of main: `walleye-proven-image --write-pack PACK --lab CLONE --strict` exit 0;
    `image-install check --device PACK/plan-device.toml --plan PACK/install-steps.toml` - ok, and the declaration
    "reads as when the plan was made"; `run now --plan ... --dry-run`, its lines read against the kept dry run.
-   (check passed on both packs of A on 2026-12-28.)
+   (The strict check passed at f9a7857b and check with --plan passed, both under 0.6.0, on 2026-12-28.)
    The mark: qbootctl's and walleye-slot-mark's sums as A; the program's self-test against that very file, in a clone
    of main: `WALLEYE_SLOT_MARK_BIN=FILE WALLEYE_SLOT_MARK_RUNNER=QEMU cargo test --locked --manifest-path
    tools/walleye-slot-mark/Cargo.toml` = 59 passed (FILE as A; QEMU = `nix-build --no-out-link build/qemu.nix` +
@@ -144,8 +148,9 @@ S2 baseline, read only. Android b up.
    OUTCOMES: EQUAL / LAYOUT DIFFERS (no write; Top and lc-w-o look) / SIZE SMALLER THAN THE IMAGE (no write) /
      A CHAIN DIFFERS (the Top, 2026-12-28: from S6 slot a's own boot chain runs, so c) must find each part of a's chain
      of D equal to b's that day AND to the sums of 2026-11-19; anything else stops here, before S3).
-   e) `image-install probe now` (arguments as the release gives them): the real write and read-back script against a
-      file in the stage folder, no partition written. PROBE FAILS: no write.
+   e) `image-install probe now --device PACK/plan-device.toml` (0.6.0): the write's own script, and its refusals, on
+      files of its own in /data/local/tmp/image-install-probe, removed after; no partition named; adbd restarts as
+      root. Its --dry-run was read on the host 2026-12-28. ANYTHING BUT A PASS: no write.
    WAY BACK: nothing was written to a partition.
 
 S3 the write: `WALLEYE_SERIAL=... image-install run now --plan PACK/install-steps.toml` (from Android b).
