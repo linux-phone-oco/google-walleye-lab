@@ -142,7 +142,7 @@ fn started_from_storage(call: &Call, case: Option<&str>) -> Result<Vec<Check>, S
     for (case, seen) in seen {
         let seen = seen.map_err(Stop::Wrong)?;
         if let Some(folder) = &call.capture {
-            captured_start(&folder.join(case.name()), &seen).map_err(Stop::Wrong)?;
+            captured_start(case, &folder.join(case.name()), &seen).map_err(Stop::Wrong)?;
         }
         println!("case {}:", case.name());
         for (name, found) in start::judge(case, &declared, &seen) {
@@ -242,7 +242,7 @@ fn enter_image_install_sends(call: &Call) -> Result<Enter, Stop> {
     Ok(enter)
 }
 
-fn captured_start(folder: &Path, seen: &start::Seen) -> Result<(), String> {
+fn captured_start(case: Case, folder: &Path, seen: &start::Seen) -> Result<(), String> {
     let write = |name: &str, text: String| {
         std::fs::write(folder.join(name), text).map_err(|e| format!("{}: {e}", folder.display()))
     };
@@ -257,7 +257,12 @@ fn captured_start(folder: &Path, seen: &start::Seen) -> Result<(), String> {
     } else {
         "still running"
     };
-    write("end.txt", format!("{end} after {} s\n", seen.seconds))
+    write("end.txt", format!("{end} after {} s\n", seen.seconds))?;
+    if case != Case::Kept {
+        return Ok(());
+    }
+    // written also with no count: an earlier run's file is not left beside this one, and the stray bytes are said
+    write("pets.txt", seen.pets.text())
 }
 
 fn captured(folder: &Path, sent: &[String], seen: &Seen) -> Result<(), String> {

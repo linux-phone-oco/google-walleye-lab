@@ -32,7 +32,8 @@ pub struct Parts {
 /// Run the enter once and return what it left.
 pub fn seen(parts: &Parts, declared: &Declared, enter: &Enter) -> Result<Seen, String> {
     fs::create_dir_all(&parts.work).map_err(|e| format!("{}: {e}", parts.work.display()))?;
-    let (kernel, ramdisk) = kernel_and_ramdisk(&parts.work, &declared.boot, CABLE)?;
+    let (kernel, ramdisk) =
+        kernel_and_ramdisk(&parts.work, &declared.boot, &[("qemu-init", CABLE)])?;
     let disk = Disk::with_the_root(&parts.work, &declared.rootfs.file, &declared.partition)?;
     let sum_before = disk.partition_sum()?;
     let port = free_port()?;
@@ -43,6 +44,7 @@ pub fn seen(parts: &Parts, declared: &Declared, enter: &Enter) -> Result<Seen, S
         &disk.file,
         "console=ttyAMA0 rdinit=/qemu-init panic=-1",
         Some(port),
+        None,
     )?;
     let (telnet, hand_over_taken) = asked_over_telnet(&enter.asked(declared), port, &mut machine);
     if hand_over_taken {
@@ -60,11 +62,12 @@ pub fn seen(parts: &Parts, declared: &Declared, enter: &Enter) -> Result<Seen, S
 /// What stands for the USB cable, run as PID 1 before the image's own /init.
 const CABLE: &[u8] = include_bytes!("qemu-init");
 
-/// The plan's boot image's kernel and its ramdisk with `init` added as `/qemu-init`, written into `work`.
+/// The plan's boot image's kernel and its ramdisk with `added` scripts at its root (`/qemu-init` and what it
+/// sources), written into `work`.
 pub(crate) fn kernel_and_ramdisk(
     work: &Path,
     boot: &Image,
-    init: &[u8],
+    added: &[(&str, &[u8])],
 ) -> Result<(PathBuf, PathBuf), String> {
     let image = fs::read(&boot.file).map_err(|e| format!("{}: {e}", boot.file))?;
     if sha256_hex(&image[..]).unwrap_or_default() != boot.sha256 {
@@ -78,9 +81,11 @@ pub(crate) fn kernel_and_ramdisk(
             .map_err(|e| format!("{}: {e}", file.display()))
     };
     let mut with_the_cable = ramdisk.to_vec();
-    // an uncompressed archive after a compressed one starts on four bytes (the kernel's init/initramfs.c)
-    with_the_cable.resize(with_the_cable.len().next_multiple_of(4), 0);
-    with_the_cable.extend(archive_of("qemu-init", 0o100755, init));
+    for (name, script) in added {
+        // an uncompressed archive after another starts on four bytes (the kernel's init/initramfs.c)
+        with_the_cable.resize(with_the_cable.len().next_multiple_of(4), 0);
+        with_the_cable.extend(archive_of(name, 0o100755, script));
+    }
     Ok((
         write("Image", &inflated(kernel)?)?,
         write("ramdisk", &with_the_cable)?,
@@ -162,11 +167,10 @@ pub(crate) struct Machine {
 
 impl Machine {
     /// QEMU on its `virt` board. The disk is writable, so a write would show in the partition's sum. A restart
-    /// ends QEMU (-no-reboot), and the image's own petter restarts a machine nobody ends - at 180 s with no
-    /// lease, by its hard limit of 900 s at the latest, by sysrq where the board has no watchdog (seen at
-    /// 181 s in the first hand try, research step-2-enter-in-qemu) - so a QEMU whose tool was killed is not
-    /// left running.
-    /// `append` is the kernel's command line; with `port`, this machine's port reaches the image's telnet.
+    /// ends QEMU (-no-reboot), and QEMU ends with this tool (-run-with exit-with-parent=on), so one whose tool was
+    /// killed is not left running: a kept root has no end of its own.
+    /// `append` is the kernel's command line; with `port`, this machine's port reaches the image's telnet; with
+    /// `second_serial`, the machine has a second serial port (ttyAMA1) and what is written to it goes to that file.
     pub(crate) fn started(
         parts: &Parts,
         kernel: &Path,
@@ -174,6 +178,7 @@ impl Machine {
         disk: &Path,
         append: &str,
         port: Option<u16>,
+        second_serial: Option<&Path>,
     ) -> Result<Machine, String> {
         let console = parts.work.join("console.txt");
         let _ = fs::remove_file(&console);
@@ -182,6 +187,10 @@ impl Machine {
             || cable.to_string(),
             |port| format!("{cable},hostfwd=tcp:127.0.0.1:{port}-{TELNET}"),
         );
+        let second_serial = second_serial.map(|file| {
+            let _ = fs::remove_file(file);
+            ["-serial".into(), format!("file:{}", file.display())]
+        });
         let qemu = Command::new(&parts.qemu)
             .args([
                 "-M",
@@ -194,6 +203,7 @@ impl Machine {
                 "2048",
             ])
             .args(["-display", "none", "-no-reboot"])
+            .args(["-run-with", "exit-with-parent=on"])
             .arg("-kernel")
             .arg(kernel)
             .arg("-initrd")
@@ -201,6 +211,8 @@ impl Machine {
             .args(["-append", append])
             .arg("-serial")
             .arg(format!("file:{}", console.display()))
+            // after the console's, so the second port
+            .args(second_serial.iter().flatten())
             .arg("-drive")
             .arg(format!(
                 "file={},format=raw,if=none,id=root",
@@ -220,7 +232,7 @@ impl Machine {
         matches!(self.qemu.try_wait(), Ok(None))
     }
 
-    fn console(&self) -> String {
+    pub(crate) fn console(&self) -> String {
         String::from_utf8_lossy(&fs::read(&self.console).unwrap_or_default()).replace('\r', "")
     }
 

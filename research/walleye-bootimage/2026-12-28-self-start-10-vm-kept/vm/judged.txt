@@ -1,0 +1,22 @@
+case kept:
+  ok the root is entered: walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+  ok the root's systemd runs: [!p]104[?7h[  111.188063] systemd[1]: systemd 257.13-1~deb13u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+  ok the petter holds the stand-in watchdog: [    4.004415] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt stand-in.watchdog
+  ok the root's lease is taken: localhost login: [  166.135859] lpoco-lease-petter: lease taken at 166 s: held until 765 s
+  ok the petter never falls back: the console never says `lpoco-lease-petter: falling back`
+  ok the kernel never panics: the console never says `Kernel panic - not syncing`
+  ok pets keep arriving past the window: 691 pets at 1385 s of the guest's uptime, one every 2 s between the petter's lines from 4 s: 4 1, 64 31, 124 61, 184 91, 244 121, 304 151, 364 181, 424 211, 484 241, 544 271, 604 301, 664 331, 724 361, 784 391, 844 421, 904 451, 964 481, 1024 511, 1084 541, 1145 571, 1205 601, 1265 631, 1325 661, 1385 691, stray 0
+  ok the root renews its lease: held past the first one's end: the first lease ended at 765 s of uptime and the petter still held its watchdog at 1385 s: the root was writing its lease at 785 s or later
+  ok the machine is still running: after 1386 s of the host's clock
+  ok the partition is not written: system_a's sha256 is ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8
+ok the root is entered: walleye-init: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+ok the root's systemd runs: [!p]104[?7h[  111.188063] systemd[1]: systemd 257.13-1~deb13u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+ok the petter holds the stand-in watchdog: [    4.004415] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt stand-in.watchdog
+ok the root's lease is taken: localhost login: [  166.135859] lpoco-lease-petter: lease taken at 166 s: held until 765 s
+ok the petter never falls back: the console never says `lpoco-lease-petter: falling back`
+ok the kernel never panics: the console never says `Kernel panic - not syncing`
+ok pets keep arriving past the window: 691 pets at 1385 s of the guest's uptime, one every 2 s between the petter's lines from 4 s: 4 1, 64 31, 124 61, 184 91, 244 121, 304 151, 364 181, 424 211, 484 241, 544 271, 604 301, 664 331, 724 361, 784 391, 844 421, 904 451, 964 481, 1024 511, 1084 541, 1145 571, 1205 601, 1265 631, 1325 661, 1385 691, stray 0
+ok the root renews its lease: held past the first one's end: the first lease ended at 765 s of uptime and the petter still held its watchdog at 1385 s: the root was writing its lease at 785 s or later
+ok the machine is still running: after 1386 s of the host's clock
+ok the partition is not written: system_a's sha256 is ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8
+pass walleye-enter-qemu host /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/install-steps.toml: the image starts from storage as each case says, 10 checks pass
