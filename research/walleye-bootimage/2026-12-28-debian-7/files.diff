@@ -1,0 +1,57 @@
+# root.tar.gz of proven/9 (root/11679622fff7) against debian-7 (root/8bd721c750ec): every regular file's sha256, and every entry's type, mode, owner and name; all that differs
+## content (< proven/9, > debian-7)
+94a95
+> 5378796307535df3ec8d8b15a2e2dc5641419c3d3060cfe32238c0fa973f7aa3  ./etc/lpoco-health/shutdown-bound
+330c331
+< 93c9e93520ea883669e9b7c112c378ae0009a8b8649c4a8f4abd481a407f079d  ./usr/bin/lpoco-health
+---
+> f33ce2cbd89a2a1df6a64551d24a17f28454334ecbb7142794f6e4b7f1c9027e  ./usr/bin/lpoco-health
+1724a1726,1727
+> cc719c64c8614189006cfcd287489ceb891225a8e186f987f71f70fe4e923fb4  ./usr/lib/lpoco-health/checks/base/98-boot-slot-mark.sh
+> a13e5e4464a73b439aaa40227890d1b102e1443bff0f8a5c9da72e4d1501c22c  ./usr/lib/lpoco-health/checks/base/99-shutdown-bound.sh
+3507a3511
+> 5706c5c5e8c44816639308c486974b5c44695e565d2141fcbbc7f59e9fdd89fe  ./usr/lib/systemd/system-shutdown/lpoco-shutdown-bound
+3574a3579,3580
+> 217bd5f5098d9f6d3ad59da1241c0b84053dedcb66cd517aa457f26d6add06ca  ./usr/lib/systemd/system/lpoco-mark.service
+> 7866a046cd7f836bad275f224de624d5813d0f6ba1eae7a2552919f5b54b79d0  ./usr/lib/systemd/system/lpoco-mark.timer
+8272,8274c8278,8280
+< 4591de6dcd9b84bb48507cdc5e53354a26b9831d6b4ce15fdc9606ab16974027  ./usr/share/osfact/composition
+< d0d00192b5cad1e42de4eec3e07afe7d6b8207416cd00c7937e5ea0c941698df  ./usr/share/osfact/composition-needs
+< 8f5e6a467ba571863ae997d179e3a04175da198d0bf452cd807d50f19d49291a  ./usr/share/osfact/packages
+---
+> c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb  ./usr/share/osfact/composition
+> adaa5230a5b20872d82bdf9bbe5b9c98d01d905029cc41b1d241c3398f6c32da  ./usr/share/osfact/composition-needs
+> 6ba5a566c12932297e3d294fc990be0fbd89ef733a12a074a128773e43265daa  ./usr/share/osfact/packages
+9614,9615c9620,9621
+< 4972afe187820fa69601092646c5eb42fc80b6db4ec16c72a989a61eb58bd8b5  ./var/lib/dpkg/info/lpoco-health.list
+< 1473c4aafa2c96905f5071cfc1b24af201c096ffc0277665f96dcc914ddff5b7  ./var/lib/dpkg/info/lpoco-health.md5sums
+---
+> 630a389545c196d651b98ad8d5f0cd5124af54aca0e3ace6ed08370bac5de6da  ./var/lib/dpkg/info/lpoco-health.list
+> a6ebe046a336a7164a2f77df17ed51bcb80cf5e7f9b11f4cc8150bc4ac69393d  ./var/lib/dpkg/info/lpoco-health.md5sums
+9777,9778c9783,9784
+< 8e0a94ff252246388940b7ed3729f5e9a09a54b684a703448247216e0ba742c2  ./var/lib/dpkg/status
+< 4ce9a118c112f4c026c01e8284e584826f2dcf8843ca8ccaa14591389d2087ac  ./var/lib/dpkg/status-old
+---
+> c8154aebfd67b49f007b4eb7ca11ed01c4be03380d7e49910929a99e90e9278b  ./var/lib/dpkg/status
+> abd3e5e714a24f62dd6edad7c1f661e744b3d010a34dafff81dbc86389d38835  ./var/lib/dpkg/status-old
+## type, mode, owner, name: the difference (nothing below means none)
+160a161
+> -rw-r--r-- 0/0 ./etc/lpoco-health/shutdown-bound  
+2274a2276,2277
+> -rw-r--r-- 0/0 ./usr/lib/lpoco-health/checks/base/98-boot-slot-mark.sh  
+> -rw-r--r-- 0/0 ./usr/lib/lpoco-health/checks/base/99-shutdown-bound.sh  
+4582a4586,4587
+> drwxr-xr-x 0/0 ./usr/lib/systemd/system-shutdown/  
+> -rwxr-xr-x 0/0 ./usr/lib/systemd/system-shutdown/lpoco-shutdown-bound  
+4672a4678,4679
+> -rw-r--r-- 0/0 ./usr/lib/systemd/system/lpoco-mark.service  
+> -rw-r--r-- 0/0 ./usr/lib/systemd/system/lpoco-mark.timer  
+## usr/share/osfact/packages
+7c7
+< file lpoco-health c83bc03ad5040bc9ddaa07095954317e4e57eb3bedbbff12042c01ec83f8bdd9 may-be-passed-on
+---
+> file lpoco-health 9a2460d08e0077df1916ae407d5812f7c1e31127eb916d24e0b0b0a4269f982e may-be-passed-on
+149c149
+< package lpoco-health 0.66.4
+---
+> package lpoco-health 0.66.10

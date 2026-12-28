@@ -61,6 +61,7 @@ pub fn in_a_folder_named_by_content(
         &sums,
         &facts.install_tables,
         &plan::hour_declared(facts, &proof.off),
+        &facts.plans_held_to,
     ));
     settled(&set, folder, &sums)
 }
@@ -169,10 +170,11 @@ fn settled(set: &Path, folder: PathBuf, sums: &str) -> Result<Kept, String> {
     Ok(Kept { folder })
 }
 
-/// The folder's name: the files' sums, the tables the plan beside them is made from and the hour's own declaration, so a
-/// change of any is another folder and a plan that is kept is never one of an older declaration.
-fn name_of(sums: &str, install_tables: &str, hour: &str) -> String {
-    Sum::of(format!("{sums}{install_tables}{hour}").as_bytes())
+/// The folder's name: the files' sums, the tables the plan beside them is made from, the hour's own declaration and the
+/// manifest the plan is held to, so a change of any is another folder and a plan that is kept is never one of an older
+/// declaration.
+fn name_of(sums: &str, install_tables: &str, hour: &str, held_to: &Path) -> String {
+    Sum::of(format!("{sums}{install_tables}{hour}{}", held_to.display()).as_bytes())
         .short()
         .to_string()
 }
@@ -185,4 +187,16 @@ fn copy(from: &Path, to: &Path) -> Result<(), String> {
 
 fn write(path: &Path, text: &str) -> Result<(), String> {
     std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plans_held_to_another_manifest_are_in_another_folder() {
+        let name = |held_to: &str| name_of("sums", "tables", "hour", Path::new(held_to));
+        assert_eq!(name("/lab/device.toml"), name("/lab/device.toml"));
+        assert_ne!(name("/lab/device.toml"), name("/worktree/device.toml"));
+    }
 }

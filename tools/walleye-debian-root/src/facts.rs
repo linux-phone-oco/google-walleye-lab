@@ -107,8 +107,39 @@ struct Root {
     command: String,
 }
 
+/// The tables image-install makes a plan from, as text. Of [procedures.promote] it reads the kept slot alone (its
+/// README).
+fn plan_tables(whole: &toml::Table) -> String {
+    let kept_slot = whole
+        .get("procedures")
+        .and_then(|p| p.get("promote")?.get("kept_slot"));
+    ["device", "boot", "install"]
+        .iter()
+        .map(|key| whole.get(*key))
+        .chain([kept_slot])
+        .map(|said| said.map(ToString::to_string).unwrap_or_default())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// Whether the debian composition's `part` names a run that proved it.
+fn has_a_run(whole: &toml::Table, part: &str) -> bool {
+    whole
+        .get("composition")
+        .and_then(toml::Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|c| c.get("distribution").and_then(toml::Value::as_str) == Some("debian"))
+        .filter_map(|c| c.get("part")?.as_array())
+        .flatten()
+        .any(|p| {
+            p.get("name").and_then(toml::Value::as_str) == Some(part) && p.get("run").is_some()
+        })
+}
+
 /// `[images] dir` and the entry of the image the root is taken from; the other entries have other shapes and are not
-/// read. An image not yet packed has no entry, so only the image that starts by itself asks for it.
+/// read. An image not yet packed has no entry, so only the image that starts by itself asks for it. Its root is proven
+/// once the part it brought (`unproven_part`) names a run.
 fn proven_image(whole: &toml::Table, image: &str) -> Result<(PathBuf, Sum), String> {
     let images = whole.get("images").and_then(|i| i.as_table());
     let said = |table: Option<&toml::Table>, key: &str| {
@@ -127,6 +158,13 @@ fn proven_image(whole: &toml::Table, image: &str) -> Result<(PathBuf, Sum), Stri
             "[images] dir and [images.{image}] path and root_sha256: the root to start from is not known"
         ));
     };
+    if let Some(part) = said(entry, "unproven_part") {
+        if !has_a_run(whole, &part) {
+            return Err(format!(
+                "[images.{image}] brings {part}, which has no run: its root is not proven and is not the one to start from"
+            ));
+        }
+    }
     Ok((Path::new(&dir).join(path), Sum::try_from(sum)?))
 }
 
@@ -166,6 +204,8 @@ pub struct Hour {
 pub struct Facts {
     /// the manifest, absolute
     pub device: PathBuf,
+    /// the manifest the root's plans name, which image-install reads again at each run: this one unless another is given
+    pub plans_held_to: PathBuf,
     /// the lab's folder: the manifest's
     pub lab: PathBuf,
     /// where the packages and the kept sets go
@@ -245,6 +285,25 @@ impl Facts {
         Facts::of(&device, &text)
     }
 
+    /// The plans name `file` instead of this manifest, refused unless it says what a plan is made from as this one
+    /// does: image-install takes those tables from the file the plan names, not from the one packed from.
+    pub fn hold_plans_to(&mut self, file: &Path) -> Result<(), String> {
+        let why = |e: &dyn std::fmt::Display| format!("{}: {e}", file.display());
+        let file_at = file.canonicalize().map_err(|e| why(&e))?;
+        let text = std::fs::read_to_string(&file_at).map_err(|e| why(&e))?;
+        let held: toml::Table = text.parse().map_err(|e| why(&e))?;
+        if plan_tables(&held) != self.install_tables {
+            return Err(format!(
+                "{} says [device], [boot], [install] or [procedures.promote] kept_slot otherwise than {}: its plans \
+                 would not be this packing's",
+                file_at.display(),
+                self.device.display()
+            ));
+        }
+        self.plans_held_to = file_at;
+        Ok(())
+    }
+
     pub fn of(device: &Path, text: &str) -> Result<Facts, String> {
         let said: Manifest =
             toml::from_str(text).map_err(|e| format!("{}: {e}", device.display()))?;
@@ -291,17 +350,7 @@ impl Facts {
                 "[package_files.debian.{kernel_package}] is not declared"
             ));
         }
-        // of [procedures.promote] image-install reads the kept slot alone (its README)
-        let kept_slot = whole
-            .get("procedures")
-            .and_then(|p| p.get("promote")?.get("kept_slot"));
-        let install_tables = ["device", "boot", "install"]
-            .iter()
-            .map(|key| whole.get(*key))
-            .chain([kept_slot])
-            .map(|said| said.map(ToString::to_string).unwrap_or_default())
-            .collect::<Vec<_>>()
-            .join("\n");
+        let install_tables = plan_tables(&whole);
         let proven = proven_image(&whole, &table.image).map(|(boot, sum)| (lab.join(boot), sum));
         let itself = Itself {
             partition: table.self_start_partition,
@@ -361,6 +410,7 @@ impl Facts {
             install_tables,
             itself,
             device: device.to_path_buf(),
+            plans_held_to: device.to_path_buf(),
             lab,
         })
     }
@@ -455,5 +505,63 @@ mod tests {
         let moved = text.replace("\nkept_slot = \"b\"", "\nkept_slot = \"a\"");
         assert_ne!(moved, text);
         assert_ne!(made_from(&moved), made_from(&text));
+    }
+
+    /// The lab's declaration with proven-9 as the image packed, and `change` made to its debian composition's parts.
+    fn packing_proven_9(change: impl Fn(&mut Vec<toml::Value>)) -> (PathBuf, String) {
+        let (at, text) = declared();
+        let mut said: toml::Table = text.parse().unwrap();
+        said["procedures"]["walleye-debian-root"]["image"] = "proven-9".into();
+        let debian = said["composition"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|c| c["distribution"].as_str() == Some("debian"))
+            .unwrap();
+        change(debian["part"].as_array_mut().unwrap());
+        (at, toml::to_string(&said).unwrap())
+    }
+
+    #[test]
+    fn a_root_is_proven_only_when_the_part_its_image_brought_has_a_run() {
+        let proven = |change: fn(&mut Vec<toml::Value>)| {
+            let (at, text) = packing_proven_9(change);
+            Facts::of(&at, &text).unwrap().itself.proven
+        };
+        assert!(proven(|_| {}).is_ok());
+        for change in [
+            (|parts| {
+                for part in parts
+                    .iter_mut()
+                    .filter(|p| p["name"].as_str() == Some("up"))
+                {
+                    part.as_table_mut().unwrap().remove("run");
+                }
+            }) as fn(&mut Vec<toml::Value>),
+            |parts| parts.retain(|p| p["name"].as_str() != Some("up")),
+        ] {
+            let why = proven(change).unwrap_err();
+            assert!(why.contains("brings up, which has no run"), "{why}");
+        }
+    }
+
+    /// The plans name another manifest than the one packed from: it says what a plan is made from as that one does.
+    #[test]
+    fn plans_are_held_only_to_a_manifest_that_makes_the_same_plans() {
+        let (at, text) = declared();
+        let held = std::env::temp_dir().join(format!("held-to-{}.toml", std::process::id()));
+        let mut facts = Facts::of(&at, &text).unwrap();
+        std::fs::write(&held, format!("{text}\n[another]\nkey = 1\n")).unwrap();
+        facts.hold_plans_to(&held).unwrap();
+        assert_eq!(facts.plans_held_to, held.canonicalize().unwrap());
+
+        let moved = text.replace("\nkept_slot = \"b\"", "\nkept_slot = \"a\"");
+        assert_ne!(moved, text);
+        std::fs::write(&held, moved).unwrap();
+        let mut facts = Facts::of(&at, &text).unwrap();
+        let why = facts.hold_plans_to(&held).unwrap_err();
+        assert!(why.contains("kept_slot"), "{why}");
+        assert_eq!(facts.plans_held_to, facts.device);
+        std::fs::remove_file(&held).unwrap();
     }
 }

@@ -30,3 +30,6 @@ why = "walleye's Debian base with the qrtr fix: started from RAM by an install p
 
 [outside.proven-8]
 why = "walleye's proven base (run 77): started from RAM by its install plans under a go, never by the named image boot; [procedures.walleye-debian-root] names a later image (proven-9), so no table names this one (device.toml)"
+
+[outside.proven-9]
+why = "walleye's proven base (run 78): started from RAM by its install plans under a go, never by the named image boot; [procedures.walleye-debian-root] names a later image (debian-7), so no table names this one (device.toml)"

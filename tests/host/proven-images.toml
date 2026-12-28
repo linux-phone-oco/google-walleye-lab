@@ -97,3 +97,15 @@ plan = "research/walleye-bootimage/2026-12-27-debian-6/install.toml"   # one sta
 steps_plan = "research/walleye-bootimage/2026-12-27-debian-6-steps/install-steps.toml"
 steps_lease = "root"
 composition_as_packed = "research/walleye-bootimage/2026-12-27-debian-6/composition.txt"
+
+[debian-7]
+# proven/9 and ONE change, the shutdown's sysrq bound (lab-tools shutdown-ends/sysrq, with lpoco-health 0.66.10): research walleye-debian-7-packed. Candidate of proven/10, started on no phone.
+counts_as = 10
+debian_pack = "debian-root/root/8bd721c750ec"
+keeps_kernel_of = "proven-8"   # one change, a part in the root: the kernel, the dtb and the appended dtb are proven-8's, which proven-9 keeps too
+topics = ["topic/walleye-modem", "topic/htc-radio-smem", "backport/qrtr-announce-again/v7.3"]   # as proven-9
+plan = "research/walleye-bootimage/2026-12-28-debian-7/install.toml"   # one start from memory, nothing written; the hour's plan and the one left running are beside it
+# The declared steps' plan writes the spare slot: read by the check, no part of this image's proof.
+steps_plan = "research/walleye-bootimage/2026-12-28-debian-7-steps/install-steps.toml"
+steps_lease = "root"
+composition_as_packed = "research/walleye-bootimage/2026-12-28-debian-7/composition.txt"

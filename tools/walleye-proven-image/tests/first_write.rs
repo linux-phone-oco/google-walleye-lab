@@ -208,6 +208,16 @@ impl Made {
             scratch(&format!("{name}-packs")),
         );
         let manifest = fs::read_to_string(repo().join("device.toml")).unwrap();
+        // a first write starts from a proven root: proven-9's here, whatever the tool packs now
+        let packed = table(&manifest)["procedures"]["walleye-debian-root"]["image"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let manifest = with(
+            &manifest,
+            &format!("image = \"{packed}\""),
+            "image = \"proven-9\"",
+        );
         let proven = table(&manifest)["images"]["proven-9"]["root_sha256"]
             .as_str()
             .unwrap()
@@ -380,6 +390,17 @@ fn a_pack_whose_init_is_not_the_one_the_lab_declares_now_fails() {
         "self_start_listen_wait = 46",
     );
     made.fails("[boot]");
+}
+
+#[test]
+fn a_first_write_of_a_root_no_run_proved_fails() {
+    let made = Made::new("unproven-root");
+    made.change(
+        &made.lab.join("device.toml"),
+        "name = \"up\"\nrun = \"78\"\n",
+        "name = \"up\"\n",
+    );
+    made.fails("brings up, which has no run");
 }
 
 #[test]

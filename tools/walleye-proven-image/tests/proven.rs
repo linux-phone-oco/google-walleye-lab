@@ -772,6 +772,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     untold.remove("debian-4");
     untold.remove("proven-8");
     untold.remove("proven-9");
+    untold.remove("debian-7");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -1007,10 +1008,25 @@ fn a_kernel_of_its_own_is_refused_outside_a_debian_image_and_beside_a_kept_one()
     }
 }
 
+/// The manifest as it stood when the Debian tool packed proven-9: it packed that image, and neither `up` nor
+/// `health/up` had a run.
+fn as_proven_9_was_packed(mut manifest: Table) -> Table {
+    manifest["procedures"]["walleye-debian-root"]["image"] = Value::from("proven-9");
+    for composition in manifest["composition"].as_array_mut().unwrap() {
+        for part in composition["part"].as_array_mut().unwrap() {
+            let part = part.as_table_mut().unwrap();
+            if matches!(part["name"].as_str(), Some("up" | "health/up")) {
+                part.remove("run");
+            }
+        }
+    }
+    manifest
+}
+
 #[test]
 fn a_part_and_what_only_it_needs_is_the_one_change_of_a_root() {
-    // proven-9, the image the Debian tool packs now: its root is held to the lab's parts of today
-    let manifest = table(&lab("device.toml"));
+    // proven-9 as the Debian tool packed it: it brought up, and health/up with it, both without a run then
+    let manifest = as_proven_9_was_packed(table(&lab("device.toml")));
     let i = image(&manifest, &told(), "proven-9").unwrap();
     let root = lab("research/walleye-bootimage/2026-12-27-debian-6/composition.txt");
     let said = composes(&manifest, &root, &i, None).unwrap();

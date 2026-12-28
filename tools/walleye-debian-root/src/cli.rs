@@ -1,5 +1,5 @@
 //! walleye-debian-root's invocation surface, declared once with argenv.
-//!   walleye-debian-root [--device FILE] [--self-start]
+//!   walleye-debian-root [--device FILE] [--self-start] [--plans-held-to FILE]
 
 use argenv_resolve::*;
 
@@ -22,6 +22,15 @@ contract! {
         ..Input::EMPTY
     };
 
+    PLANS_HELD_TO: String = Input {
+        key: "plans_held_to",
+        ty: Type::String,
+        arg: Some(Arg { value_name: "FILE", ..Arg::long("plans-held-to") }),
+        env: Some(Env::new("WALLEYE_DEBIAN_ROOT_PLANS_HELD_TO")),
+        summary: "The manifest the root's plans name, which image-install reads again at each run (default: the --device file). From a worktree, name the lab's main clone's: it stays when the worktree goes.",
+        ..Input::EMPTY
+    };
+
     HELP: bool = Input {
         key: "help",
         ty: Type::Bool,
@@ -34,7 +43,7 @@ contract! {
 /// The usage `--help` prints, read from the declaration above.
 pub fn usage() -> String {
     let mut out = String::from(
-        "Usage: walleye-debian-root [--device FILE] [--self-start]\n\nPack walleye's Debian root and its RAM-boot image on this machine, prove them here, keep them in a folder named by their content and plan their install, one start and the hour. No phone is asked anything.\nRun it from the lab's folder under nice -n 40 ionice -c3; it needs the images link (build/images) and user namespaces.\n\nArguments:\n",
+        "Usage: walleye-debian-root [--device FILE] [--self-start] [--plans-held-to FILE]\n\nPack walleye's Debian root and its RAM-boot image on this machine, prove them here, keep them in a folder named by their content and plan their install, one start and the hour. No phone is asked anything.\nRun it from the lab's folder under nice -n 40 ionice -c3; it needs the images link (build/images) and user namespaces.\n\nArguments:\n",
     );
     for r in &Contract::records() {
         let sig = r.usage();

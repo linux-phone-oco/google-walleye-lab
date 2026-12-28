@@ -24,4 +24,7 @@ systemctl --root=/ is-enabled "$@" || true
 echo '== own-lease'
 cat /etc/lpoco-health/up.env 2>/dev/null || true
 systemctl --root=/ is-enabled lpoco-up.timer 2>/dev/null || true
+# the root's own health check of its shutdown bound, placed by the part shutdown-ends/sysrq; none where it is not taken
+echo '== shutdown-bound'
+sh /usr/lib/lpoco-health/checks/base/99-shutdown-bound.sh 2>&1 || true
 echo '== end'
