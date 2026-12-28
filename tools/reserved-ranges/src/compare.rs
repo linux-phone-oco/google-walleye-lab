@@ -149,7 +149,10 @@ fn judge_one_of_ours(range: &Range, phone: &Ram, exceptions: &[Row], out: &mut V
     match exceptions.iter().find(|row| same(range, &row.range)) {
         // another processor writes it: the kernel must neither map it nor hand it out
         Some(_) if touched.is_empty() && (!range.no_map || range.reusable) => out.faults.push(
-            format!("{} stands by an exception and is not no-map, kept from the kernel", said(range)),
+            format!(
+                "{} stands by an exception and must be no-map and not reusable, kept from the kernel",
+                said(range)
+            ),
         ),
         Some(row) if touched.is_empty() => out.excepted.push(format!(
             "{}: {} ({})",

@@ -143,7 +143,11 @@ fn an_excepted_range_the_kernel_may_map_or_hand_out_fails() {
         }
         let found = compare::judge(&changed, &phone("mapped"), &exceptions());
         assert_eq!(found.faults.len(), 1, "{:?}", found.faults);
-        assert!(found.faults[0].contains("not no-map"), "{:?}", found.faults);
+        assert!(
+            found.faults[0].contains("must be no-map"),
+            "{:?}",
+            found.faults
+        );
     }
 }
 
