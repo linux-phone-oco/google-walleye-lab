@@ -1,0 +1,9 @@
+case.sh: OK
+compare.sh: OK
+dmesg-new.sh: OK
+host-readings.sh: OK
+judge.sh: OK
+reading.sh: OK
+row.sh: OK
+run.sh: OK
+trial/trial.sh: OK

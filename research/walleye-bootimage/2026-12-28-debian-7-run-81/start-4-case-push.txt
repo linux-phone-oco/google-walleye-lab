@@ -1,0 +1,2 @@
+ccd093c68b6be287b44b9fe79430b96a6dadcda8e5121c331af089a6e42cef55  /run/lpoco_hang_shutdown.ko
+-rw-r--r-- 1 root root 8296 Aug 30 17:59 /run/lpoco_hang_shutdown.ko
