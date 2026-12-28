@@ -84,9 +84,8 @@ steps_hard_limit = 4500   # as debian-4: device.toml [install.lease.proven-8]
 steps_dry_run_of = "debian-3"   # as debian-4's
 composition_as_packed = "research/walleye-bootimage/2026-12-26-debian-5/composition.txt"
 
-[debian-6]
-# proven/8 and ONE change, up (parts/up.toml): the root writes its own lease while sshd is active, and the RAM init's petter line takes it (research walleye-debian-6-packed). The candidate of proven/9; no run yet.
-counts_as = 9
+[proven-9]
+# Was debian-6: proven/8 and ONE change, up (parts/up.toml): the root writes its own lease while sshd is active, and the RAM init's petter line takes it (research walleye-debian-6-packed). Declared by GO 11's row, run 78 (item walleye-proven-9-up).
 unproven_with = ["health/up"]   # the pack brings up `up (with health/up)` (research/walleye-bootimage/2026-12-27-debian-6/composition-needs.txt)
 debian_pack = "debian-root/root/11679622fff7"
 keeps_kernel_of = "proven-8"   # one change, up: the kernel, the dtb and the appended dtb are proven-8's

@@ -29,4 +29,4 @@ why = "walleye's Debian base with the modem: started from RAM by an install plan
 why = "walleye's Debian base with the qrtr fix: started from RAM by an install plan under the go (runs 67-71), never by the named image boot; [procedures.walleye-debian-root] names a later image, so no table names this one (device.toml)"
 
 [outside.proven-8]
-why = "walleye's proven base (run 77): started from RAM by its install plans under a go, never by the named image boot; [procedures.walleye-debian-root] names the next image (debian-6), so no table names this one (device.toml)"
+why = "walleye's proven base (run 77): started from RAM by its install plans under a go, never by the named image boot; [procedures.walleye-debian-root] names a later image (proven-9), so no table names this one (device.toml)"

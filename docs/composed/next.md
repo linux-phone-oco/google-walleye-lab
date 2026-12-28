@@ -6,14 +6,14 @@ The open work in order: what is in progress first, then what is open by rank, th
 
 | rank | item | status | about | what |
 |---|---|---|---|---|
-| 1 | `walleye-default-enters-system-a` | in-progress | walleye-bootimage | Walleye's proven/8 lies in slot a and comes up by itself: system_a entered with no host, written by a plan of boot_a and system_a only |
-| 1 | `walleye-proven-9-up` | in-progress | walleye-bootimage | GO 11: is debian-6 (proven/8 and up) proven/9 - three starts from RAM, up held and falling back, the hour |
+| 1 | `walleye-default-enters-system-a` | in-progress | walleye-bootimage | Walleye's proven/9 lies in slot a and comes up by itself: system_a entered with no host, written by a plan of boot_a and system_a only |
 | 6 | `walleye-procedures-on-step-groups` | in-progress | walleye-attend-program-display | The walleye procedures use lpoco-attended's step groups: phone_ready and leave_known_good in place of the repeated gate, boot, shell and way-back lines |
 | 7 | `walleye-adsp-q6-mi2s` | in-progress | walleye-audio-haptics | Take porthole's ADSP remoteproc, q6 and sound card patches (0084, 0085, 0159) onto our kernel |
 | 8 | `walleye-tas2557-driver` | in-progress | walleye-audio-haptics | Build the TAS2557 series on walleye from Boiano's v3: binding, driver, walleye dts |
 | 10 | `walleye-cable-lease-outlives-the-hour` | in-progress | walleye-bootimage | The cable's DHCP lease outlives any run: the ramdisk's udhcpd and the root's DHCP server give one lease length, and the root renews what the ramdisk gave |
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
 | 22 | `walleye-nfc-nxp-nci-node` | in-progress | nfc | NFC: nxp-nci node for the PN553 from the Android dtb |
+| 1 | `walleye-shutdown-guard-before-first-write` | open | walleye-bootimage | A plain restart of walleye's default ends even when a driver's shutdown hangs: the system-shutdown sysrq part, before the first write |
 | 2 | `walleye-ram-boot-slot-rules` | open | walleye-bootimage | The flow holds the two slot rules of a RAM boot: none while the current slot is unmarked, and a current slot found unbootable after one is a named outcome with its way back |
 | 5 | `walleye-display-backlight-sysfs-write` | open | walleye-display-at-boot | B1: write the backlight through sysfs after boot and read the dsi errors |
 | 6 | `walleye-checks-name-their-sources` | open | walleye-bootimage | Every check in procedures/*.rs and every expectation in tests/host/*.sh names its source, host selftest fixtures are text a phone printed kept as files, and a CI gate refuses the rest |
@@ -144,4 +144,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 95 | `walleye-fingerprint-spi-hwid` | open | fingerprint | Fingerprint: read the sensor's HWID over SPI from a test kernel (one try), find the QUP and whether TrustZone blocks it |
 | - | `kernel-b4-config-in-lane` | open |  | The lane's b4 config takes the pack's lines (rust-ide-check b4-config: prep-perpatch-check-cmd set to the gate's own checkpatch command) and adds only the lane's recipients; b4 am for FROMLIST topics; sending stays the author's word |
 | - | `kernel-gate-in-walleye-land-check` | open |  | The walleye lane's land-check runs the kernel gate (lab-tools' kernel check verb, which runs the pack's rust-ide-check) for each topic with an upstream item and refuses on a finding; trailers: upstream-bound commits carry Assisted-by naming the tools the run record shows, no agent Signed-off-by, no Co-Authored-By (the author: 'yes, obviously') |
+| - | `walleye-ipa-shutdown-with-modem-live` | open | walleye-bootimage | A restart with the modem live tears ipa down under it: GSI timeouts, 2 kernel WARNINGs, about 4 s, once minutes |
+| - | `walleye-qcom-wdt-bite-resets` | open | walleye-bootimage | Does a qcom_wdt bite reset walleye, and how slowly? |
 

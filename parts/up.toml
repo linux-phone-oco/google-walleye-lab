@@ -1,6 +1,6 @@
 #:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/main/osfact/schema/part.schema.json
-# walleye's two words for the shared part health/up. A candidate (device.toml's composition gives it no run): proven/8
-# with this and nothing else.
+# walleye's two words for the shared part health/up. proven/9 is proven/8 with this and nothing else (run 78); the composition
+# gives it its run when the next image is packed.
 #
 # Without it a start from storage ends at the petter's 300 s window in the bootloader, however good the root. With it
 # the root writes uptime+600 s into LEASE every 30 s while WELL passes. The petter takes a deadline up to its

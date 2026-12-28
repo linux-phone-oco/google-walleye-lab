@@ -142,7 +142,7 @@ run = "29"
 # The Debian root (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports): the parts above, the UFS read check proven-5's root also
 # carries (run 35: it passed on the composed base), and parts/debian.toml, first proven by run 59 (healthy, 0 fail; held an hour in run 60, proven/6 by run 61).
 # A `run` is the run that proved the part on this phone, on the Alpine root where the number is below 59. The one part with no run is the one the image brings up
-# (lpoco-health's composed-base check takes one): for debian-6, up with health/up. A proven image's own part takes its `run` when the next image is packed, as debian took 59, lab/usb-access 62 and the modem 77.
+# (lpoco-health's composed-base check takes one): for proven/9 (was debian-6), up with health/up. A proven image's own part takes its `run` when the next image is packed, as debian took 59, lab/usb-access 62 and the modem 77.
 [[composition]]
 distribution = "debian"
 
@@ -191,8 +191,8 @@ run = "77"
 name = "modem-debian"
 run = "77"
 
-# The candidate, one change over proven/8: up (parts/up.toml) with what it needs, the lease the root writes itself (health/up). No run on either until
-# this root is proven.
+# proven/9, one change over proven/8: up (parts/up.toml) with what it needs, the lease the root writes itself (health/up), proven by run 78. No run is written
+# on either until the next image is packed, as the comment above says.
 [[composition.part]]
 name = "health/up"
 
@@ -440,7 +440,7 @@ reach = 90
 period = 30
 hard_limit = 4500
 
-# proven-6's lease, written by the host, as every Debian image's up to proven/8 (debian-6's root writes its own, parts/up.toml): the petter's line reads this file, its hard limit is this one, and
+# proven-6's lease, written by the host, as every Debian image's up to proven/8 (proven/9's root writes its own, parts/up.toml): the petter's line reads this file, its hard limit is this one, and
 # it enters the pushed root at [install.root] path. 4500 s as proven-5's, for the flow's hour (runs 59-61).
 [install.lease.proven-6]
 path = "/run/walleye/lease"
@@ -778,9 +778,17 @@ root_sha256 = "76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1"
 kernel_tag = "int/walleye/proven/v7.3/6"
 unproven_part = "modem-debian"
 
-# debian-6: proven/8 and ONE change, up (parts/up.toml): the root writes its own lease while sshd is active; the same kernel, and an init
-# whose petter line takes that lease. The candidate of proven/9.
-[images.debian-6]
+# proven/9 (item walleye-proven-9-up, GO 11; research walleye-debian-6-packed, debian-6-run-78, proven-8-run-79 and walleye-proven-9-declared): proven/8 and ONE change, up (parts/up.toml): the root writes its own lease while sshd is
+# active, and the RAM init's petter line takes it. It stands by GO 11's declared row, run 78: three starts from memory, each healthy at 0 fail: one and the way back; one left running, its own lease holding it past 900 s and, sshd stopped, the
+# petter taking it to the bootloader 596 s later; one hour healthy 28 pass, 0 fail, the modem running in 449 of 449 readings. `judge compare` against proven/8 (run 77) names nothing. Made by tools/walleye-debian-root in
+# ~/Projects/walleye-build/debian-root/root/11679622fff7 (rootfs.img 2d067f2f = root_sha256, root.tar.gz 3d3d7a8b, which the runs pushed). It was debian-6. Its kernel, dtb and appended dtb are proven-8's (tag /6, [lists.proven] unchanged).
+# NOT AS PROVEN/8 ALSO: its petter falls back by restart2's word bootloader, through the kernel's device shutdown, where proven/8's restarted plainly by sysrq b (run 79, the control: NOT COMPARABLE). On that way ipa is removed with the modem
+# live: GSI timeouts and 2 kernel WARNINGs, 3.7 s in run 78's start 2, new against run 77, held the kernel's and not this root's (item walleye-ipa-shutdown-with-modem-live).
+# PROVEN: what proven/8 was, and the root holds itself while sshd is active and ends in the bootloader when it is not. NOT a registering modem (no SIM).
+# NOT PROVEN: the start by itself from system_a (the self-start pack is proven/8's, nothing written); the mark; a dead cable with sshd active (up asks only sshd, and no hard limit ends it); a plain `systemctl reboot` with the modem live
+# (no guard of its own: item walleye-shutdown-guard-before-first-write); whether a qcom_wdt bite resets walleye (item walleye-qcom-wdt-bite-resets). EXPECTED AND UNSEEN, as proven/8: the held-write patch after a modem crash. NOT MEASURED:
+# the modem's writes to its storage. unproven_part says what the packed root's own composition file says (`part up unproven`): run 78 proved the part afterwards.
+[images.proven-9]
 path = "debian-root/root/11679622fff7/boot.img"
 sha256 = "38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6"
 root_sha256 = "2d067f2fbce0d03fec48e4971912c5c6616289be8136d6d01e23178ba0fb0b6a"
@@ -1134,7 +1142,7 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # here reaches the phone. The kernel and dtb are debian-4's (int/walleye/proven/v7.3/6, parts_dir below), the display's part of the ramdisk proven-5's.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-6"                  # proven/8 and up: the root that writes its own lease (parts/up.toml)
+image = "proven-9"                  # proven/8 and up: the root that writes its own lease (parts/up.toml)
 parts_dir = "~/Projects/walleye-build/debian-4/boot/1d8fff1348b5/parts"
 kernel_sha256 = "026386a16a951031da64905151bd9302c8e0ba7432dc8fb37f2f521c5a01a4f4"
 dtb_sha256 = "2b6e1f31eff5cb2ede513f58251ff812a2ddc3a15e6b6c443d2d5ed57138a9d8"
@@ -1186,8 +1194,9 @@ url_libnl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/p
 url_libnl-genl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-genl-3-200_3.12.0-2+b1_arm64.deb"
 url_tqftpserv = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/t/tqftpserv/tqftpserv_1.3-1_arm64.deb"
 
-# The one write of walleye's default into slot a (item walleye-default-enters-system-a; lpoco-promote's keys, its README). NOT RUNNABLE YET: the root that renews its lease (debian-6, up) is
-# not proven, there is no mark (lab-tools' boot/mark-and-restart), no records of the runs, and no procedures/promote.rs; mark and mark_kept stand empty for them, and lpoco-promote would refuse the table as it is.
+# The one write of walleye's default into slot a (item walleye-default-enters-system-a; lpoco-promote's keys, its README). NOT RUNNABLE YET: the root that renews its lease is declared (proven/9, run 78), but the self-start pack
+# is still proven/8's (candidate and plan move together when it is built from proven/9), there is no mark (lab-tools' boot/mark-and-restart), no guard on a plain restart (item walleye-shutdown-guard-before-first-write), no records of the runs, and no
+# procedures/promote.rs; mark and mark_kept stand empty for them, and lpoco-promote would refuse the table as it is.
 # The plan is the write alone, made by `tools/walleye-debian-root --self-start` (its folder is named by its content: a rebuild moves this line): boot_{other} and system_{other}, no activate, no start; it is run while
 # Android is on b, so {other} is a - never bare: with slot a current it overwrites b, which image-install cannot refuse (only lpoco-promote's kept_slot holds it). NEVER slot b, the boot chain, the table's layout, calibration, radio or modemst1/modemst2/fsg/fsc. set_active a clears b's ACTIVE flag only: b's contents and marks stay.
 [procedures.promote]
