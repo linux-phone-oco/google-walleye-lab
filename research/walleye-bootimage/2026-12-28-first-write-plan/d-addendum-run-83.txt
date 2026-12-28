@@ -1,0 +1,13 @@
+Addendum to the plan's D (boot chain), written after run 83 (2026-12-28) by lc-w-o; plan.txt itself is unchanged.
+
+The four parts D did not name: cmnlib64, storsec, apdp, msadp - each a = b, 8 of 8 equal to 2026-11-19's
+sha256sums (run 83, S4b-four.txt, read before S5).
+
+lockbooter, the only a/b pair that differs: lockbooter_a 61b455fc..., lockbooter_b e22ed64a..., unchanged in all
+66 kept sha256sums files from 2026-11-19 to 2026-12-23 and in run 83's S2 and S4 reads. Slot a's chain, with these
+bytes, started with a current in stage 2 runs 9, 10 and 12 (2026-11-23; run 12 answered ssh from a), C1
+(2026-11-25; ABL and fastboot on a), run 38 (2026-12-13), and run 83's S7, S9 and S10. No sums were read on the days
+of runs 38 and 39; reads before and after are equal and nothing between writes lockbooter.
+What lockbooter is: not known. The bootloader loads it as a secure app at every start (ramoops of 2026-11-28:
+LoadSecureApps ... partition(lockbooter); ABL's LockBooterGetFlag, "provisioning is disabled"). Which half is loaded is
+not printed. A failure before ABL would show no fastboot and need hands; EDL has no loader for us. Not seen.
