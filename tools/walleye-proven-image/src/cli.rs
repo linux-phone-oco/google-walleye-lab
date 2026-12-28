@@ -13,6 +13,15 @@ contract! {
         ..Input::EMPTY
     };
 
+    WRITE_PACK: String = Input {
+        key: "write_pack",
+        ty: Type::String,
+        arg: Some(Arg { value_name: "DIR", ..Arg::long("write-pack") }),
+        summary: "Read the first write's pack instead of an image: the folder walleye-debian-root --self-start kept (debian-root/self-start/SHA12). Absent: not known yet.",
+        ..Input::EMPTY
+    };
+
+
     LAB: String = Input {
         key: "lab",
         ty: Type::String,
@@ -60,7 +69,7 @@ contract! {
 /// The usage `--help` prints, read from the declaration above.
 pub fn usage() -> String {
     let mut out = String::from(
-        "Usage: walleye-proven-image --image NAME [--lab DIR] [--kernel-repo DIR] [--build DIR] [--strict]\n\nRead a proven-N image that brings one unproven part up, on the lab host: the tag holds every topic of the list proven, the part's guard is in the tag's source and in what was built, the dtb turns the part on, the root composes every proven part with its run and that one part unproven, and the plan of its first run (named in tests/host/proven-images.toml) writes nothing.\nPrints one line per check (ok|FAIL|skip), then pass|fail|skip walleye-proven-image host DETAIL; exit 0 on pass, 2 on skip (1 with --strict), 1 on fail, 64 on a wrong call.\n\nArguments:\n",
+        "Usage: walleye-proven-image --image NAME [--lab DIR] [--kernel-repo DIR] [--build DIR] [--strict]\n       walleye-proven-image --write-pack DIR [--lab DIR] [--strict]\n\nRead a proven-N image that brings one unproven part up, on the lab host: the tag holds every topic of the list proven, the part's guard is in the tag's source and in what was built, the dtb turns the part on, the root composes every proven part with its run and that one part unproven, and the plan of its first run (named in tests/host/proven-images.toml) writes nothing.\n\nWith --write-pack, read the pack of the first write to storage (walleye-debian-root --self-start) before its go: its plan is the reviewed one (rootfs to system_{other}, boot to boot_{other}, slot a its target and slot b kept, nothing made active or started), held to the pack's own plan-device.toml, which is what this lab's device.toml declares; its files are the pack's own and its root the proven one; and the dry run kept beside it, like the pinned image-install's of it now, is the reviewed one line for line.\nPrints one line per check (ok|FAIL|skip), then pass|fail|skip walleye-proven-image host DETAIL; exit 0 on pass, 2 on skip (1 with --strict), 1 on fail, 64 on a wrong call.\n\nArguments:\n",
     );
     for r in &Contract::records() {
         let sig = r.usage();

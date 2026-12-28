@@ -1,5 +1,6 @@
 //! The plan of the steps a device declares (install-steps.toml, `image-install plan`'s) and its dry run: what is written
-//! is the spare slot's system and boot and nothing else, the spare being slot a and slot b kept.
+//! is the spare slot's system and boot and nothing else, the spare being slot a and slot b kept. Two plans are read
+//! here: the declared steps' (with its start) and the first write's (the two writes alone).
 //!
 //! Nothing here judges a command or a word: a plan passes only when, but for its two images and the name of the
 //! declaration it was made from, it IS the plan the lab reviewed, and a dry run only when it IS, line for line, the
@@ -37,6 +38,49 @@ const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 /// The dry runs of releases before the slot rules are refused from line 2 on (the research folders of
 /// 2026-12-24-step-2-dry-run-on-image-install, 2026-12-20-step-2-on-the-pin and 2026-12-13-switch-root-foreground).
 const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
+
+/// The first write's reviewed plan: walleye's root and the boot image that enters it by itself, written to the spare
+/// slot, {other}, with slot a the target and slot b kept, and nothing made active and nothing started. Source, whole
+/// and as captured: what the pinned image-install 0.4.0's `plan now` wrote of the plan-device.toml
+/// `walleye-debian-root --self-start` makes of this lab's device.toml and of the kept set
+/// debian-root/self-start/f6860ef2c2fa (research/walleye-bootimage/2026-12-28-slot-rules-dry-run/
+/// write-install-steps.toml). That set is proven/8's; the pack that will run is made anew, so its `[[install.image]]`
+/// rows and its `[install.declaration]` are no part of what is compared.
+const REVIEWED_WRITE_PLAN: &str = include_str!("write-plan-reviewed.toml");
+
+/// The first write's reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>` and the
+/// declaration's file as `<<declaration.path>>`. Source: the same folder's write-dry-run.txt, what 0.4.0's
+/// `run now --plan ... --dry-run` printed of that plan. What each line does and what it writes on the phone:
+/// 1. a phone in Android is restarted into its bootloader and waited for, one already there is left. Writes nothing.
+/// 2. the slot it runs from is read in the bootloader and in Android, which must agree; {other} is the other one,
+///    and the run is refused where the phone runs from slot a, the target, or where {other} would be b, the kept
+///    slot. So {other} is a and the phone runs from b. Writes nothing.
+/// 3. each image is held to its partition's size before the first write. Writes nothing.
+/// 4. as root in Android: the size of system_{other} is read; the root image is pushed to /data/local/tmp/rootfs.img
+///    (a staged copy, written to userdata) and copied by one dd to system_{other}. Writes the staged copy and
+///    system_{other}: what system_{other} held is gone.
+/// 5. system_{other} is read back over the image's length and its sha256 compared; the staged copy is removed.
+///    Writes nothing but that removal.
+/// 6. in the bootloader: the size of boot_{other} is read, then `fastboot flash boot_{other}`. Writes boot_{other}:
+///    what it held is gone.
+/// 7. the phone is restarted to Android (no slot was made active) and boot_{other} is read back as root and its
+///    sha256 compared. Writes nothing.
+/// 8. nothing follows the last step: no slot is made active, nothing is started and nothing is marked, so the next
+///    start is still from the slot it ran from, b.
+/// 9. and 10. the way back, run where a step fails: `fastboot reboot`, then adb waited for. It writes nothing and
+///    takes nothing back: what was written stays.
+/// 11. the plan-device.toml the plan was made from still reads as it did; a changed one refuses the run. Writes
+///     nothing.
+///
+/// No line erases, formats, unlocks, names a partition but system_{other} and boot_{other} to write, or sends
+/// set_active.
+const REVIEWED_WRITE_DRY_RUN: &str = include_str!("write-dry-run-reviewed.txt");
+
+/// The file the first write's plan is held to: the pack's own, as `walleye-debian-root --self-start` names it.
+pub const WRITE_DECLARATION: &str = "plan-device.toml";
+
+/// The file a plan of the declared steps is held to.
+pub const STEPS_DECLARATION: &str = "device.toml";
 
 /// How the reviewed dry run's line of the host's lease begins: a plan with no lease has no such line.
 const THE_LEASE_LINE: &str = "the lease ";
@@ -128,7 +172,7 @@ pub fn plan_is_the_reviewed_one(plan: &Table, hard_limit: Option<i64>) -> Result
     if let Some(hard_limit) = hard_limit {
         reviewed["install"]["lease"]["hard_limit"] = Value::Integer(hard_limit);
     }
-    differs_only_in_images(plan, &reviewed)
+    the_reviewed_steps(plan, &reviewed)
 }
 
 /// The same for an image whose root writes its own lease (its row's `steps_lease = "root"`): the reviewed plan
@@ -138,7 +182,7 @@ pub fn plan_without_a_lease_is_the_reviewed_one(plan: &Table) -> Result<String, 
     if let Some(Value::Table(install)) = reviewed.get_mut("install") {
         install.remove("lease");
     }
-    differs_only_in_images(plan, &reviewed)
+    the_reviewed_steps(plan, &reviewed)
 }
 
 /// The reading of an image's plan by what its row says of the lease: the host's (nothing said, with `hard_limit`
@@ -175,15 +219,22 @@ fn reviewed_plan() -> Table {
     REVIEWED_PLAN.parse().expect("the reviewed plan is TOML")
 }
 
-fn differs_only_in_images(plan: &Table, reviewed: &Table) -> Result<String, String> {
+/// But for its images and the file it is held to, `plan` is `reviewed`: every key and value of it, and nothing beside
+/// [install]; the file it is held to is named `declaration`.
+fn differs_only_in_images(plan: &Table, reviewed: &Table, declaration: &str) -> Result<(), String> {
     if let Some(other) = plan.keys().find(|k| k.as_str() != "install") {
         return Err(format!("the plan has `{other}` beside [install]"));
     }
     images(plan)?;
-    let reviewed = install(reviewed, "the reviewed plan")?;
-    let mut rest = install(plan, "the plan")?.clone();
-    rest.remove("image");
-    rest.remove("declaration");
+    // the two plans' images and the files they are held to are each their own
+    let beside_those = |of: &Table, who: &str| -> Result<Table, String> {
+        let mut rest = install(of, who)?.clone();
+        rest.remove("image");
+        rest.remove("declaration");
+        Ok(rest)
+    };
+    let reviewed = beside_those(reviewed, "the reviewed plan")?;
+    let rest = beside_those(plan, "the plan")?;
     let differs = |key: &&String| rest.get(*key) != reviewed.get(*key);
     if let Some(key) = rest.keys().chain(reviewed.keys()).find(differs) {
         if ["target_slot", "kept_slot"].contains(&key.as_str()) && !rest.contains_key(key) {
@@ -195,28 +246,45 @@ fn differs_only_in_images(plan: &Table, reviewed: &Table) -> Result<String, Stri
             "the plan's [install] `{key}` is not the reviewed plan's: what it writes or runs there is not known to be the spare slot's system and boot"
         ));
     }
-    declaration_path(plan)?;
+    declaration_path(plan, declaration)?;
+    Ok(())
+}
+
+/// The declared steps' plan is `reviewed` but for its images; what that says of it.
+fn the_reviewed_steps(plan: &Table, reviewed: &Table) -> Result<String, String> {
+    differs_only_in_images(plan, reviewed, STEPS_DECLARATION)?;
     Ok("but for its images the plan is the reviewed one: rootfs to system_{other}, boot to boot_{other}, slot a its target and slot b kept, {other} made active and started from {other}, its root entered read-only under a tmpfs overlay, the way back through the bootloader by the lab's reboot tool".to_string())
 }
 
-/// The file the plan says it was made from: `[install.declaration]`, a device.toml by one plain absolute path and
-/// the sum of its values, which image-install holds the plan to at each run.
-fn declaration_path(plan: &Table) -> Result<&str, String> {
+/// The first write's plan is the reviewed one but for its images and the pack's own plan-device.toml it is held to:
+/// the two writes, to the spare slot, and nothing made active or started.
+pub fn write_plan_is_the_reviewed_one(plan: &Table) -> Result<String, String> {
+    let reviewed = REVIEWED_WRITE_PLAN
+        .parse()
+        .expect("the reviewed write plan is TOML");
+    differs_only_in_images(plan, &reviewed, WRITE_DECLARATION)?;
+    Ok("but for its images the plan is the reviewed first write: rootfs to system_{other}, boot to boot_{other}, slot a its target and slot b kept, nothing made active or started".to_string())
+}
+
+/// The file the plan says it was made from: `[install.declaration]`, a file named `file` by one plain absolute path
+/// and the sum of its values, which image-install holds the plan to at each run.
+pub fn declaration_path<'a>(plan: &'a Table, file: &str) -> Result<&'a str, String> {
     let declaration = install(plan, "the plan")?
         .get("declaration")
         .and_then(Value::as_table)
-        .ok_or("the plan has no [install.declaration]: it is held to no device.toml")?;
+        .ok_or(format!(
+            "the plan has no [install.declaration]: it is held to no {file}"
+        ))?;
     let text = |key: &str| declaration.get(key).and_then(Value::as_str);
     match (text("path"), text("values_sha256"), declaration.len()) {
         (Some(path), Some(sum), 2)
-            if is_sum(sum) && is_plain_path(path) && path.ends_with("/device.toml") =>
+            if is_sum(sum) && is_plain_path(path) && path.ends_with(&format!("/{file}")) =>
         {
             Ok(path)
         }
-        _ => Err(
-            "the plan's [install.declaration] is not a device.toml's plain absolute path and the sum of its values"
-                .to_string(),
-        ),
+        _ => Err(format!(
+            "the plan's [install.declaration] is not a {file}'s plain absolute path and the sum of its values"
+        )),
     }
 }
 
@@ -349,9 +417,7 @@ pub fn way_back_tool(plan: &Table) -> Option<Image> {
 /// The dry run is, line for line, the reviewed one with this plan's images, its lease's hard limit and its
 /// declaration's file in it; a plan with no lease is the reviewed one without the lease's line.
 pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, String> {
-    let images = images(plan)?;
-    let declaration = declaration_path(plan)?;
-    let mut want = match install(plan, "the plan")?.get("lease") {
+    let want = match install(plan, "the plan")?.get("lease") {
         Some(lease) => {
             let hard_limit = lease
                 .get("hard_limit")
@@ -364,6 +430,31 @@ pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, Strin
             .filter(|line| !line.starts_with(THE_LEASE_LINE))
             .collect(),
     };
+    let lines = lines_are(want, plan, STEPS_DECLARATION, dry_run)?;
+    Ok(format!(
+        "the dry run is the reviewed one's {lines} lines with the plan's images: the slot read two ways before a write, each write read back, the slot set back before the restart"
+    ))
+}
+
+/// The first write's dry run is, line for line, the reviewed one with this pack's files, sums and declaration in it.
+pub fn write_dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, String> {
+    let want = REVIEWED_WRITE_DRY_RUN.to_string();
+    let lines = lines_are(want, plan, WRITE_DECLARATION, dry_run)?;
+    Ok(format!(
+        "the dry run is the reviewed first write's {lines} lines with the plan's images: the slot read two ways before a write, system_{{other}} and boot_{{other}} written and read back, nothing made active, started or marked"
+    ))
+}
+
+/// `dry_run` is `want`, the reviewed text, with the plan's images and its declaration's file in it; how many lines
+/// that is.
+fn lines_are(
+    mut want: String,
+    plan: &Table,
+    declaration: &str,
+    dry_run: &str,
+) -> Result<usize, String> {
+    let images = images(plan)?;
+    let declaration = declaration_path(plan, declaration)?;
     let lines = want.lines().count();
     want = want.replace("<<declaration.path>>", declaration);
 
@@ -387,7 +478,5 @@ pub fn dry_run_is_the_plans(plan: &Table, dry_run: &str) -> Result<String, Strin
             at + 1
         ));
     }
-    Ok(format!(
-        "the dry run is the reviewed one's {lines} lines with the plan's images: the slot read two ways before a write, each write read back, the slot set back before the restart"
-    ))
+    Ok(lines)
 }
