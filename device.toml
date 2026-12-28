@@ -141,8 +141,9 @@ run = "29"
 
 # The Debian root (items walleye-debian-root-deb-parts, walleye-debian-root-boots-and-reports): the parts above, the UFS read check proven-5's root also
 # carries (run 35: it passed on the composed base), and parts/debian.toml, first proven by run 59 (healthy, 0 fail; held an hour in run 60, proven/6 by run 61).
-# A `run` is the run that proved the part on this phone, on the Alpine root where the number is below 59. The one part with no run is the one the image brings up
-# (lpoco-health's composed-base check takes one): for proven/9 (was debian-6), up with health/up. A proven image's own part takes its `run` when the next image is packed, as debian took 59, lab/usb-access 62 and the modem 77.
+# A `run` is the run that proved the part on this phone, on the Alpine root where the number is below 59. A part with no run is the one an image brings up
+# (lpoco-health's composed-base check takes one). A proven image's own part takes its `run` when the next image is packed, as debian took 59, lab/usb-access 62 and the modem 77,
+# or at once where the image itself is written: shutdown-ends/sysrq (81), because walleye-debian-root --self-start takes no root whose part has no run.
 [[composition]]
 distribution = "debian"
 
@@ -200,11 +201,12 @@ run = "78"
 name = "up"
 run = "78"
 
-# debian-7, one change over proven/9: a shutdown that hangs is ended by sysrq. The part is the debian distribution's own, lab-tools'
+# proven/10, one change over proven/9, the shutdown's sysrq bound: a reboot hung in device_shutdown is ended (sysrq b, inferred from D), run 81, with run 80's start and healthy reboot. The part is the debian distribution's own, lab-tools'
 # osfact/distributions/debian/parts/shutdown-ends/sysrq.toml (its health/README.md, "A shutdown that ends in time"). The other leg,
-# shutdown-ends/watchdog, is not taken: that walleye's watchdog bite resets it is not shown (item walleye-qcom-wdt-bite-resets). No run until one proves it.
+# shutdown-ends/watchdog, is not taken: that walleye's watchdog bite resets it is not shown (item walleye-qcom-wdt-bite-resets).
 [[composition.part]]
 name = "shutdown-ends/sysrq"
+run = "81"
 
 # The Debian root's packages that are files of the lab, held by sha256 (lab-tools osfact/README.md, "A package that is only a file of the lab").
 # tools/walleye-debian-root puts them under `dir` (a folder of this lab through its images link) from where [procedures.walleye-debian-root] says.
@@ -449,7 +451,7 @@ reach = 90
 period = 30
 hard_limit = 4500
 
-# proven-6's lease, written by the host, as every Debian image's up to proven/8 (proven/9's root writes its own, parts/up.toml): the petter's line reads this file, its hard limit is this one, and
+# proven-6's lease, written by the host, as every Debian image's up to proven/8 (from proven/9 the root writes its own, parts/up.toml): the petter's line reads this file, its hard limit is this one, and
 # it enters the pushed root at [install.root] path. 4500 s as proven-5's, for the flow's hour (runs 59-61).
 [install.lease.proven-6]
 path = "/run/walleye/lease"
@@ -804,10 +806,17 @@ root_sha256 = "2d067f2fbce0d03fec48e4971912c5c6616289be8136d6d01e23178ba0fb0b6a"
 kernel_tag = "int/walleye/proven/v7.3/6"
 unproven_part = "up"
 
-# debian-7: proven/9 and ONE change, the shutdown's sysrq bound (lab-tools shutdown-ends/sysrq, with lpoco-health 0.66.10): the hook systemd-shutdown
-# runs leaves a process that writes sysrq s, b where a reboot has not ended 20 s after the hooks (a poweroff: s, o, then b 10 s later). The same kernel,
-# dtb and petter line. The candidate of proven/10, started on no phone (research walleye-debian-7-packed).
-[images.debian-7]
+# proven/10 (item walleye-proven-10-shutdown-guard, GO 13 and GO 14; research walleye-debian-7-packed, debian-7-run-80, debian-7-run-81 and walleye-proven-10-declared): proven/9 and ONE change, the shutdown's sysrq bound (lab-tools shutdown-ends/sysrq,
+# with lpoco-health 0.66.10): the hook systemd-shutdown runs leaves a process that writes sysrq s, b where a reboot has not ended 20 s after the hooks (a poweroff: s, o, then b 10 s later). It stands by run 80's START 1 (healthy 29 pass, 0 fail, shutdown-bound pass)
+# and CASE A (a healthy reboot with the modem up, D 3.861 s: the host's USB disconnect less the reboot's ssh returning), and run 81's CASE C: a hang inside device_shutdown (lpoco_hang_shutdown.ko armed=1) ended at D 24.330 s, GUARD, the start judged PASS, getvar equal, nothing written.
+# Run 80's CASE B (a held hook phase, D 63.906 s) was the designed course, the bound counting from the hooks' end. It was debian-7: ~/Projects/walleye-build/debian-root/root/8bd721c750ec (rootfs.img ca0a899d = root_sha256, root.tar.gz 9d341303, which the runs pushed),
+# the same boot.img, kernel, dtb and petter line as proven/9 (tag /6, [lists.proven] unchanged).
+# PROVEN ON THESE BYTES: a start healthy at 0 fail, a healthy reboot with the modem up, and a reboot hung in device_shutdown ended. NOT a registering modem (no SIM).
+# CARRIED FROM PROVEN/9 (run 78, another root's bytes) AND NOT RUN AGAIN: the hour, the root holding itself past 900 s on its own lease, and its end in the bootloader when sshd stops.
+# NOT PROVEN: the hook's ARMED/FIRED lines and the pstore across b (not readable from RAM; open until a start from storage follows a b: that the reset was the hook's sysrq b is told by D alone); poweroff (needs a hand); a hang inside the hook phase (systemd's own 90 s bounds it);
+# a bite of qcom_wdt: in a RAM start no bite came in a held hook phase, so the hook is the only bound behind a hung device shutdown there (cause not known; item walleye-qcom-wdt-bite-resets); the start by itself from system_a (the self-start pack is proven/8's, nothing written); the mark; a dead cable with sshd active.
+# EXPECTED AND UNSEEN, as proven/8: the held-write patch after a modem crash. NOT MEASURED: the modem's writes to its storage. unproven_part says what the packed root's own composition file says (`part shutdown-ends/sysrq unproven`): run 81 proved the part afterwards.
+[images.proven-10]
 path = "debian-root/root/8bd721c750ec/boot.img"
 sha256 = "38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6"
 root_sha256 = "ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8"
@@ -1162,7 +1171,7 @@ sha256 = "ab2cf4c11650bd7c20e7b31fffd4e2437dee9ed431d31baa90cffc6e28a21171"
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-7"                  # proven/9 and the shutdown's sysrq bound (lab-tools shutdown-ends/sysrq)
+image = "proven-10"                 # proven/9 and the shutdown's sysrq bound (lab-tools shutdown-ends/sysrq)
 parts_dir = "~/Projects/walleye-build/debian-4/boot/1d8fff1348b5/parts"
 kernel_sha256 = "026386a16a951031da64905151bd9302c8e0ba7432dc8fb37f2f521c5a01a4f4"
 dtb_sha256 = "2b6e1f31eff5cb2ede513f58251ff812a2ddc3a15e6b6c443d2d5ed57138a9d8"
@@ -1214,8 +1223,8 @@ url_libnl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/p
 url_libnl-genl-3-200 = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/libn/libnl3/libnl-genl-3-200_3.12.0-2+b1_arm64.deb"
 url_tqftpserv = "https://snapshot.debian.org/archive/debian/20261218T000000Z/pool/main/t/tqftpserv/tqftpserv_1.3-1_arm64.deb"
 
-# The one write of walleye's default into slot a (item walleye-default-enters-system-a; lpoco-promote's keys, its README). NOT RUNNABLE YET: the root that renews its lease is declared (proven/9, run 78), but the self-start pack
-# is still proven/8's (candidate and plan move together when it is built from proven/9), there is no mark (lab-tools' boot/mark-and-restart), no guard on a plain restart (item walleye-shutdown-guard-before-first-write), no records of the runs, and no
+# The one write of walleye's default into slot a (item walleye-default-enters-system-a; lpoco-promote's keys, its README). NOT RUNNABLE YET: the base is declared (proven/10, runs 80 and 81: the root renews its lease, a hung restart is ended), but the self-start pack
+# is still proven/8's (candidate and plan move together when it is built from proven/10), there is no mark (lab-tools' boot/mark-and-restart), no records of the runs, and no
 # procedures/promote.rs; mark and mark_kept stand empty for them, and lpoco-promote would refuse the table as it is.
 # The plan is the write alone, made by `tools/walleye-debian-root --self-start` (its folder is named by its content: a rebuild moves this line): boot_{other} and system_{other}, no activate, no start; it is run while
 # Android is on b, so {other} is a - never bare. The plan at `plan` below was made by image-install 0.1.0 and names no target slot, so the pinned release runs it not (research walleye-slot-rules-dry-run). Made again from the same files, it names a as its target ([install] target_slot) and b as kept (kept_slot below) and is refused from slot a; it moves with the pack, when candidate does. NEVER slot b, the boot chain, the table's layout, calibration, radio or modemst1/modemst2/fsg/fsc. set_active a clears b's ACTIVE flag only: b's contents and marks stay.
