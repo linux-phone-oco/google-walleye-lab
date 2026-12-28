@@ -1,0 +1,49 @@
+# Read 2026-12-28 on the lab host, main f9a7857b, no phone touched. image-install: /home/mll/.local/share/walleye-lab/bin/image-install-0.6.0
+$ sha256sum image-install-0.6.0
+56187f21a8ea23442aeba4f7a68ff4a3fefce5571a41fcc750461da6251536a3
+
+$ walleye-proven-image --write-pack /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934 --lab . --strict   (exit 0)
+ok   the first write's plan and dry runs are the reviewed ones, held to this lab's device.toml: but for its images the plan is the reviewed first write: rootfs to system_{other}, boot to boot_{other}, slot a its target and slot b kept, nothing made active or started; held to the pack's own plan-device.toml, which is what this lab's device.toml declares; its files are as kept and the pack's own, its root the proven one, its boot.img made of the [boot] this lab declares; the dry run kept beside it is the reviewed one, as is the pinned image-install's of it now; the plan read is /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/install-steps.toml, sha256 4f70dc88717b6038a109290894e8047cdf93171aeb68df92fe9ee4a89b2c587c
+pass walleye-proven-image host /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934: 1 checks pass
+
+$ image-install check --device /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/plan-device.toml   (exit 0)
+lease: none (no image of the device declares one)
+ok: /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/plan-device.toml
+
+$ image-install check --device device.toml   (exit 0)
+lease for image debian-3: /run/walleye/lease every 30 s, 90 s ahead, never past 4500 s of uptime
+lease for image debian-4: /run/walleye/lease every 30 s, 90 s ahead, never past 4500 s of uptime
+lease for image proven-4-lease: /run/walleye/lease every 30 s, 90 s ahead, never past 900 s of uptime
+lease for image proven-5: /run/walleye/lease every 30 s, 90 s ahead, never past 4500 s of uptime
+lease for image proven-6: /run/walleye/lease every 30 s, 90 s ahead, never past 4500 s of uptime
+lease for image proven-7: /run/walleye/lease every 30 s, 90 s ahead, never past 4500 s of uptime
+lease for image proven-8: /run/walleye/lease every 30 s, 90 s ahead, never past 4500 s of uptime
+note: device.toml: a plan needs the name of its image in the set: this device declares a lease per image
+ok: device.toml
+
+$ image-install run now --plan /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/install-steps.toml --dry-run   (exit 0, 11 lines; equal byte for byte to the pack's kept dry-run.txt)
+bring the phone to fastboot: if `adb -s {serial} get-state` ends with status 0 (in Android) run `adb -s {serial} reboot bootloader`, then wait for `fastboot -s {serial} getvar product` (until status 0, 60 s); a phone already in fastboot is left
+read the slot the device runs from: `fastboot -s $WALLEYE_SERIAL getvar current-slot` in the bootloader and `adb -s $WALLEYE_SERIAL shell getprop ro.boot.slot_suffix` in Android must name the same slot; {other} is the other one, and nothing is written before the two agree; the plan's target is slot a: refused where the device runs from it; slot b is kept: refused where {other} is it
+before the first write every image is held to its partition's size, as the device says it where the step writes: one that does not fit writes nothing
+write rootfs to system_{other} (android-dd): in Android as root, once `adb -s $WALLEYE_SERIAL shell blockdev --getsize64 /dev/block/by-name/system_{other}` says a size no smaller than the image's (else this step writes nothing), `adb -s $WALLEYE_SERIAL push /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/rootfs.img /data/local/tmp/rootfs.img`, then the staged copy written by dd to /dev/block/by-name/system_{other}, 16 MiB at a time
+read back: the same script reads /dev/block/by-name/system_{other} over the image's length, and its sha256 is ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8 or the step fails; the staged copy is removed
+write boot to boot_{other} (fastboot): in the bootloader, once `fastboot -s $WALLEYE_SERIAL getvar partition-size:boot_{other}` says a size no smaller than the image's (else this step writes nothing), `fastboot -s $WALLEYE_SERIAL flash boot_{other} /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/boot.img`
+read back: the device is taken to Android (`fastboot -s $WALLEYE_SERIAL reboot`), where /dev/block/by-name/boot_{other} is read as root over the image's length, and its sha256 is e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2 or the step fails
+after the last step: the device stays where the last step left it, an activated slot the one it starts from next (after = "stay")
+way back: fastboot -s $WALLEYE_SERIAL reboot (wait 240 s for google-walleye)
+way back confirmed by: adb -s {serial} get-state (until it ends with status 0, 240 s)
+declaration: /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/plan-device.toml reads as when the plan was made
+
+$ sha256sum, the pack's 12 files
+436425bde93468d8039230be74ed9a15a4ac7f2868a9094c1a69150e1ac8a39b  SHA256SUMS
+169c5b05ea0ba7087bdb80d2cfc0005ee8637ee75b4971661561b6ec075400a7  NOTE
+e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2  boot.img
+04d0a9c789a30530c6db8fc07dc4d18321cbbd6c7762955ddf1c061334852534  device.toml
+840e3d9b1039a2686acbe9b0e71b12b5d342ca8e70aabdb375f2a29df8bd3dc4  dry-run.txt
+da42ed81e6e76a6ac1adf4c219a9ce04001158fd734ac1959e45890fe55e9165  image-set.json
+4f70dc88717b6038a109290894e8047cdf93171aeb68df92fe9ee4a89b2c587c  install-steps.toml
+2a74156f9d398cb74a394c635233fe9865f62063d8fa76bd3d2789bd3b2b3dec  plan-device.toml
+2167be02c9f4c354c145a70b54cb4499776e6d153fa6bdf797f90a11731b4f79  plan.log
+f59d68d71cab7d2b89f5cb3b8649b04a7e1210c2db247851c5d7273b5419561d  ramdisk
+9d3413038b290a567cb8b8b47c155f57dd8d9daba7ca1e43528863ac5244dc3c  root.tar.gz
+ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8  rootfs.img
