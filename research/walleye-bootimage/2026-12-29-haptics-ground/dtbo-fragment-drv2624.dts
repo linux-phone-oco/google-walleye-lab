@@ -1,0 +1,30 @@
+// fragment@133 of overlay 5 of dtbo_a.img (slot readback 2026-11-20, sha256 453ffc0fa945911b68f6980159295c12fe965dac58821f44b2aff4388b5e89d4), decompiled with dtc.
+// All 13 overlays of the image carry a drv2624 node; fragment@33 enables i2c_6, fragment@57 disables it, fragment@133 enables it again and adds the chip.
+	fragment@133 {
+		target = <&i2c_6>;
+
+		__overlay__ {
+			status = "okay";
+
+			drv2624@5a {
+				compatible = "ti,drv2624";
+				reg = <0x5a>;
+				ti,reset-gpio = <&tlmm>, <0x5f 0x00>;
+				ti,smart-loop = <0x00>;
+				ti,actuator = <0x01>;
+				ti,rated-voltage = <0x4d>;
+				ti,odclamp-voltage = <0xa5>;
+				ti,lra-frequency = <0x9b>;
+				ti,ol-lra-frequency = <0x9b>;
+				ti,bemf-factor = <0x96>;
+				ti,bemf-gain = <0x00>;
+				ti,voltage-comp = <0x12>;
+				ti,blanking-time = <0x02>;
+				ti,idiss-time = <0x02>;
+				ti,zc-det-time = <0x00>;
+				ti,lra-wave-shape = <0x00>;
+				ti,waveform-interval = <0x01>;
+				status = "ok";
+			};
+		};
+	};

@@ -1,0 +1,9 @@
+# The vibrator as the phone printed it in the drv1 boot (2026-11-19, research walleye-drv1-tried-drv2624-probes): lines of
+# ~/lab-material/walleye/drv1-try1/answers2.txt, the terminal colour codes taken out, nothing else changed.
+lrwxrwxrwx    1 0        0                0 Jan  1 00:00 /sys/bus/i2c/devices/0-005a/driver -> ../../../../../../bus/i2c/drivers/drv2624
+lrwxrwxrwx    1 0        0                0 Jan  1 00:00 driver -> ../../../../../../bus/i2c/drivers/drv2624
+lrwxrwxrwx    1 0        0                0 Jan  1 00:00 of_node -> ../../../../../../firmware/devicetree/base/soc@0/i2c@c17a000/vibrator@5a
+~ # cat /sys/bus/i2c/devices/0-005a/name
+drv2624
+[    1.159568] drv2624 0-005a: DRV2624 id 0x03
+[    1.163745] input: drv2624:haptics as /devices/platform/soc@0/c17a000.i2c/i2c-0/0-005a/input/input1

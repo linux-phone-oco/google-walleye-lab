@@ -14,10 +14,12 @@ use std::process::Command;
 /// What busybox `cat` printed where the phone had no such file: the key then gets no file in the root.
 const NO_SUCH_FILE: &str = "cat: can't open";
 
-/// The two words of the suite's library the checks use (`say`, `check`: lab-tools health/suite/lib.sh), a
-/// stand-in, since the lab's CI has no lab-tools: a line here reads `RESULT TEST COMPONENT DETAIL`.
+/// The words of the suite's library the checks use (`say`, `check`, `klog`: lab-tools health/suite/lib.sh),
+/// a stand-in, since the lab's CI has no lab-tools: a line here reads `RESULT TEST COMPONENT DETAIL`, and
+/// the kernel log is the root's `klog` file (empty where the root has none).
 const HEALTH_WORDS: &str = r#"say() { printf "%s %s %s %s\n" "$3" "$1" "$2" "$4"; }
 check() { if [ "$3" = true ]; then say "$1" "$2" pass "$4"; else say "$1" "$2" fail "$4"; fi; }
+klog() { cat "${LPOCO_HEALTH_ROOT:-}/klog" 2>/dev/null; }
 "#;
 
 /// One power supply as the phone printed it: its name and the files it could read, in the capture's order.
