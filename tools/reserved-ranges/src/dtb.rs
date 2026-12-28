@@ -86,7 +86,7 @@ fn is_memory(node: &FdtNode) -> bool {
         .is_some_and(|s| s == "memory")
 }
 
-fn is_available(node: &FdtNode) -> bool {
+pub(crate) fn is_available(node: &FdtNode) -> bool {
     match node.property("status").and_then(|p| p.as_str()) {
         None | Some("okay" | "ok") => true,
         Some(_) => false,

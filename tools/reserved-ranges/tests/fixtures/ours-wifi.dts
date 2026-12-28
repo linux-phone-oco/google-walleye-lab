@@ -1,0 +1,45 @@
+// Captured, not typed: our board dtb of int/walleye/proven/v7.3/8 merged with topic/walleye-reserved (832823e4a841) and topic/walleye-wifi-wcn3990 (50c1b357b844),
+// msm8998-google-walleye.dts through cpp and dtc, then cut.
+// command: reserved-ranges cut --phone OURS.dtb --keep tools/reserved-ranges/tests/fixtures/ours-wifi-keep.toml
+/dts-v1/;
+
+/ {
+	remoteproc {
+		glink-edge {
+			rpm-requests {
+				regulators-0 {
+					l5 {
+						regulator-min-microvolt = <0x000c3500>;
+						regulator-max-microvolt = <0x000c3500>;
+						phandle = <0x000000b1>;
+					};
+					l7 {
+						regulator-min-microvolt = <0x001b7740>;
+						regulator-max-microvolt = <0x001b7740>;
+						phandle = <0x000000b2>;
+					};
+					l17 {
+						regulator-min-microvolt = <0x0013e5c0>;
+						regulator-max-microvolt = <0x0013e5c0>;
+						phandle = <0x000000b3>;
+					};
+					l25 {
+						regulator-min-microvolt = <0x002f5d00>;
+						regulator-max-microvolt = <0x00328980>;
+						phandle = <0x000000b4>;
+					};
+				};
+			};
+		};
+	};
+	soc@0 {
+		wifi@18800000 {
+			compatible = "qcom,wcn3990-wifi";
+			status = "okay";
+			vdd-0.8-cx-mx-supply = <0x000000b1>;
+			vdd-1.8-xo-supply = <0x000000b2>;
+			vdd-1.3-rfa-supply = <0x000000b3>;
+			vdd-3.3-ch0-supply = <0x000000b4>;
+		};
+	};
+};

@@ -385,7 +385,7 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
   reserved-ranges:
-    name: our board dtb reserves what the Pixel 2's own tree reserves (walleye-reserved-ranges, for the kernel [layer.kernel] names; proven/8 is a known failure, its seven ranges named)
+    name: our board dtb reserves what the Pixel 2's own tree reserves and asks its voltages (walleye-reserved-ranges, for the kernel [layer.kernel] names; proven/8 is a known failure, its seven ranges named)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -414,6 +414,7 @@ jobs:
           dtc -q -I dts -O dtb -o ours.dtb ours.dts
           dtc -q -I dts -O dtb -o phone.dtb tests/fixtures/phone-text/walleye-running-fdt-cut.cap
           cargo run --locked -q --manifest-path tools/reserved-ranges/Cargo.toml -- compare --name walleye-reserved-ranges --label "$tag" --ours ours.dtb --phone phone.dtb --exceptions tests/host/reserved-ranges-exceptions.toml --known-gap tests/host/reserved-ranges-known-gap.toml
+          cargo run --locked -q --manifest-path tools/reserved-ranges/Cargo.toml -- supplies --name walleye-wifi-supplies --label "$tag" --ours ours.dtb --ours-node /soc@0/wifi@18800000 --phone phone.dtb --phone-node /soc/qcom,icnss@18800000
   device-toml:
     name: device.toml is read by its pinned lpoco-lab and the newest
     runs-on: ubuntu-latest
