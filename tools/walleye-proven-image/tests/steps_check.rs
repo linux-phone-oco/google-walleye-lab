@@ -13,6 +13,8 @@ use std::process::Command;
 const CHECK: &str =
     "the plan of the declared steps writes the spare slot's system and boot and nothing else";
 const CAPTURE: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run";
+/// The pinned release's dry runs of the plans in `CAPTURE`.
+const DRY_RUNS: &str = "research/walleye-bootimage/2026-12-28-image-install-050";
 const LEASE_PLAN: &str =
     "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml";
 const LEASE_DRY_RUN: &str =
@@ -58,11 +60,14 @@ fn captured_lab(name: &str) -> PathBuf {
     }
     let own = made.join("device.toml").display().to_string();
     for (capture, at) in [
-        ("install-steps.toml", LEASE_PLAN),
-        ("dry-run.txt", LEASE_DRY_RUN),
-        ("proven-5-install-steps.toml", PROVEN_5_PLAN),
+        (format!("{CAPTURE}/install-steps.toml"), LEASE_PLAN),
+        (format!("{DRY_RUNS}/dry-run.txt"), LEASE_DRY_RUN),
+        (
+            format!("{CAPTURE}/proven-5-install-steps.toml"),
+            PROVEN_5_PLAN,
+        ),
     ] {
-        let text = read(&lab(), &format!("{CAPTURE}/{capture}"));
+        let text = read(&lab(), &capture);
         assert!(text.contains(HELD_TO), "{capture} is held to another file");
         put(&made, at, &text.replace(HELD_TO, &own));
     }

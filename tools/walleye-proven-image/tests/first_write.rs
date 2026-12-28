@@ -1,9 +1,9 @@
 //! The first write's plan and dry run against captured text: research/walleye-bootimage/2026-12-28-slot-rules-dry-run
-//! (write-install-steps.toml, write-dry-run.txt, write-plan-device.toml.txt: what the pinned image-install 0.4.0's
-//! `plan now` and `run now --dry-run` made and said of the set of debian-root/self-start/f6860ef2c2fa). A case is one of
-//! those texts with one thing changed here. The program's own cases run it on a pack made up in a temporary folder,
-//! whose image-install is a stand-in that prints the text the case gives it: the real one's refusals are
-//! image-install's own to show.
+//! (write-install-steps.toml, write-plan-device.toml.txt, write-dry-run.txt: what image-install 0.4.0's `plan now` and
+//! `run now --dry-run` made and said of the set of debian-root/self-start/f6860ef2c2fa) and, for the dry run the pinned
+//! release prints of that same plan, 2026-12-28-image-install-050/write-dry-run.txt. A case is one of those texts with
+//! one thing changed here. The program's own cases run it on a pack made up in a temporary folder, whose image-install
+//! is a stand-in that prints the text the case gives it: the real one's refusals are image-install's own to show.
 
 use sha2::{Digest, Sha256};
 use std::fs;
@@ -16,6 +16,8 @@ use walleye_debian_root::itself::{declaration, plan_declaration};
 use walleye_proven_image::steps;
 
 const CAPTURE: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run";
+/// The pinned release's dry run of the plan above.
+const DRY_RUN: &str = "research/walleye-bootimage/2026-12-28-image-install-050/write-dry-run.txt";
 const PACKED: &str = "/home/mll/Projects/walleye-build/debian-root/self-start/f6860ef2c2fa";
 const ROOTFS: &str = "76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1";
 const BOOT: &str = "e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2";
@@ -25,9 +27,13 @@ fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn captured(file: &str) -> String {
-    let p = repo().join(CAPTURE).join(file);
+fn read_repo(path: &str) -> String {
+    let p = repo().join(path);
     fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+fn captured(file: &str) -> String {
+    read_repo(&format!("{CAPTURE}/{file}"))
 }
 
 fn table(text: &str) -> Table {
@@ -50,8 +56,19 @@ fn of_pack(folder: &str, rootfs: &str, boot: &str) -> (String, String) {
     };
     (
         as_of(captured("write-install-steps.toml")),
-        as_of(captured("write-dry-run.txt")),
+        as_of(read_repo(DRY_RUN)),
     )
+}
+
+/// image-install 0.5.0 writes and reads back in pieces of 16 MiB; a dry run that says one dd is another release's.
+#[test]
+fn an_earlier_releases_dry_run_with_one_dd_is_refused_at_the_write() {
+    let (plan, _) = of_pack("/packs/a", ROOTFS, BOOT);
+    let earlier = captured("write-dry-run.txt")
+        .replace(HELD_TO, "/packs/a/plan-device.toml")
+        .replace(PACKED, "/packs/a");
+    let refused = steps::write_dry_run_is_the_plans(&table(&plan), &earlier).unwrap_err();
+    assert!(refused.contains("line 4 is not the reviewed"), "{refused}");
 }
 
 #[test]

@@ -367,7 +367,7 @@ via = "fastboot"
 # install.toml, and `osfact install now --plan install-steps.toml` writes NAME_{other}, reads each write back, activates {other}; without it the steps above are read only).
 # stage and by_name are the proven write's own (the lab's write run of 2026-11-22, 16 of 16, item walleye-install-write-rootfs).
 # wait is [boot] back_wait, the lab's bound for Android answering adb after a restart (Android was back after 31 s: research walleye-install-flash-boot-rehearsal-7-passed).
-# write_wait is a bound, not a measurement: how long the 2026-11-22 write with its read-back took was not kept (NOT KNOWN YET; the first keeper run under osfact reads it).
+# write_wait is a bound, not a measurement: it holds each send of an image (adb push, fastboot flash). The scripts that write and read back have no total since image-install 0.5.0, only stall_wait per 16 MiB (60 s, not declared).
 # Read on the phone, the whole 2684354560-byte system_a hashed in 12 s (the same research row), so the read-back is a small part of the bound.
 # tools/walleye-proven-image (its steps check, through steps_plan of tests/host/proven-images.toml) passes a packed plan and its dry run only when they are the reviewed ones:
 # system_{other} and boot_{other} written, {other} activated, nothing else; a change of this table or of the steps above is reviewed there first.
@@ -814,7 +814,7 @@ unproven_part = "up"
 # PROVEN ON THESE BYTES: a start healthy at 0 fail, a healthy reboot with the modem up, and a reboot hung in device_shutdown ended. NOT a registering modem (no SIM).
 # CARRIED FROM PROVEN/9 (run 78, another root's bytes) AND NOT RUN AGAIN: the hour, the root holding itself past 900 s on its own lease, and its end in the bootloader when sshd stops.
 # NOT PROVEN: the hook's ARMED/FIRED lines and the pstore across b (not readable from RAM; open until a start from storage follows a b: that the reset was the hook's sysrq b is told by D alone); poweroff (needs a hand); a hang inside the hook phase (systemd's own 90 s bounds it);
-# a bite of qcom_wdt: in a RAM start no bite came in a held hook phase, so the hook is the only bound behind a hung device shutdown there (cause not known; item walleye-qcom-wdt-bite-resets); the start by itself from system_a (its pack, self-start/188a9e0e446a, is made and read, not run; nothing written); the mark; a dead cable with sshd active.
+# a bite of qcom_wdt: in a RAM start no bite came in a held hook phase, so the hook is the only bound behind a hung device shutdown there (cause not known; item walleye-qcom-wdt-bite-resets); the start by itself from system_a (its pack, self-start/436425bde934, is made and read, not run on the phone; nothing written); the mark; a dead cable with sshd active.
 # EXPECTED AND UNSEEN, as proven/8: the held-write patch after a modem crash. NOT MEASURED: the modem's writes to its storage. unproven_part says what the packed root's own composition file says (`part shutdown-ends/sysrq unproven`): run 81 proved the part afterwards.
 [images.proven-10]
 path = "debian-root/root/8bd721c750ec/boot.img"
@@ -1225,12 +1225,12 @@ url_tqftpserv = "https://snapshot.debian.org/archive/debian/20261218T000000Z/poo
 
 # The one write of walleye's default into slot a (item walleye-default-enters-system-a; lpoco-promote's keys, its README). NOT RUNNABLE YET: the pack is made from proven/10 (runs 80 and 81: the root renews its lease, a hung restart is ended), but there is
 # no mark (lab-tools' boot/mark-and-restart), no records of the runs, and no procedures/promote.rs; mark and mark_kept stand empty for them, and lpoco-promote would refuse the table as it is.
-# The plan is the write alone, made by `tools/walleye-debian-root --self-start` from [images.proven-10] (research walleye-self-start-10-packed; its folder is named by its content, this file among it: a rebuild moves this line): boot_{other} and system_{other}, no activate, no start; it is run while
+# The plan is the write alone, made by `tools/walleye-debian-root --self-start` from [images.proven-10] (research walleye-self-start-10-packed, made again under image-install 0.5.0: walleye-write-pack-050; its folder is named by its content, this file among it: a rebuild moves this line): boot_{other} and system_{other}, no activate, no start; it is run while
 # Android is on b, so {other} is a - never bare. It names a as its target ([install] target_slot) and b as kept (kept_slot below), so image-install refuses it from slot a; before a go it is read with `walleye-proven-image --write-pack PACK --lab LAB --strict`. NEVER slot b, the boot chain, the table's layout, calibration, radio or modemst1/modemst2/fsg/fsc. set_active a clears b's ACTIVE flag only: b's contents and marks stay.
 [procedures.promote]
 lane = "walleye"
 candidate = "proven-10"            # the accepted composition is [images.proven-10]; the written boot image is it with system_a entered by itself (no `word` judged yet)
-plan = "~/Projects/walleye-build/debian-root/self-start/188a9e0e446a/install-steps.toml"
+plan = "~/Projects/walleye-build/debian-root/self-start/436425bde934/install-steps.toml"
 writes = "boot_{other} system_{other}"
 product = "walleye"                # `fastboot getvar product` on this phone (research/walleye-bootimage/2026-12-24-debian-hour-run-60/slots.txt)
 kept_slot = "b"                    # Android's, the slot never written

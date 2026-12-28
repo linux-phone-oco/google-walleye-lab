@@ -1,9 +1,10 @@
 //! The declared steps' plan against captured text, never typed stand-ins:
-//!  - research/walleye-bootimage/2026-12-28-slot-rules-dry-run/install-steps.toml and dry-run.txt: what the pinned
-//!    image-install 0.4.0's `plan now` wrote of this lab's device.toml for proven-4-lease, from the files of its
-//!    built pack, and what its `run now --dry-run` printed of it (the folder's README says how);
-//!  - the same folder's proven-5-install-steps.toml and debian-6-install-steps.toml with debian-6-dry-run.txt: the
-//!    same of those images' packs; proven-5's dry run is derived here, not kept;
+//!  - research/walleye-bootimage/2026-12-28-slot-rules-dry-run/install-steps.toml: what image-install 0.4.0's
+//!    `plan now` wrote of this lab's device.toml for proven-4-lease, from the files of its built pack (the folder's
+//!    README says how), and 2026-12-28-image-install-050/dry-run.txt: what the pinned release's `run now --dry-run`
+//!    prints of it;
+//!  - the first folder's proven-5-install-steps.toml and debian-6-install-steps.toml, with the second's
+//!    debian-6-dry-run.txt: the same of those images' packs; proven-5's dry run is derived here, not kept;
 //!  - research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml and dry-run.txt:
 //!    proven-4-lease's plan made before the slot rules, which its row names, and image-install 0.1.0's dry run of
 //!    it; 2026-12-20-step-2-on-the-pin/dry-run.txt and 2026-12-13-switch-root-foreground/dry-run.txt: osfact's of
@@ -17,6 +18,8 @@ use toml::Table;
 use walleye_proven_image::{steps, told_of, TOLD};
 
 const CAPTURE: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run";
+/// The pinned release's dry runs of the plans in `CAPTURE`.
+const DRY_RUNS: &str = "research/walleye-bootimage/2026-12-28-image-install-050";
 const BEFORE_THE_SLOT_RULES: &str =
     "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install";
 const EARLIER_DRY_RUNS: [&str; 2] = [
@@ -41,7 +44,7 @@ fn plan() -> String {
 }
 
 fn dry_run() -> String {
-    lab(&format!("{CAPTURE}/dry-run.txt"))
+    lab(&format!("{DRY_RUNS}/dry-run.txt"))
 }
 
 /// The captured text with `from` replaced once; a case that changes nothing is a broken test.
@@ -669,7 +672,7 @@ fn a_dry_run_with_a_line_more_a_line_less_or_another_plans_images_is_refused() {
 fn a_plan_of_a_root_that_writes_its_lease_is_the_reviewed_one_without_the_hosts() {
     let (plan, dry_run) = (
         table(&lab(&format!("{CAPTURE}/debian-6-install-steps.toml"))),
-        lab(&format!("{CAPTURE}/debian-6-dry-run.txt")),
+        lab(&format!("{DRY_RUNS}/debian-6-dry-run.txt")),
     );
     steps::plan_without_a_lease_is_the_reviewed_one(&plan).unwrap();
     assert!(steps::plan_is_the_reviewed_one(&plan, None)
