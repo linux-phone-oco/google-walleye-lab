@@ -1,0 +1,35 @@
+#!/bin/sh
+# run 82, GO 15: the git material from the raw files. $1 = the run's folder on the lab disk, $2 = the research folder to make. Counted lines and
+# the scripts only; no raw log, no report line with the phone's own ids. From run 80's material.sh.
+set -eu
+SD=$1; R=$2; OLD=$HOME/lab-material/walleye/debian-6-go-11-row-run-78-2026-12-27
+mkdir "$R"
+cp "$SD/row.txt" "$R/row.txt"
+for s in row run judge compare left-up c-on-phone host-readings reading dmesg-new material; do cp "$SD/$s.sh" "$R/$s.sh.txt"; done
+cp "$SD/go.sha256" "$R/go.sha256.txt"
+{ echo "# run 82's scripts"; cat "$SD/scripts.sha256"; echo "# run 78's scripts, from which they are made (run 78's scripts.sha256)"; cat "$OLD/scripts.sha256"; } > "$R/scripts-sums.txt"
+grep -E '^(ok|not ok) |cases, ' "$SD/trial/trial.out" > "$R/trial-cases.txt"
+for n in 1 2; do
+  M=$SD/start-$n
+  [ -d "$M" ] || continue
+  cp "$M/judge.txt" "$R/start-$n-judge.txt"
+  cp "$M/getvar-before-slots.txt" "$R/start-$n-getvar-before-slots.txt"
+  cp "$M/getvar-after-slots.txt" "$R/start-$n-getvar-after-slots.txt"
+  cp "$M/compare-last.json" "$R/start-$n-compare-last.txt"
+  cp "$M/compare.json" "$R/start-$n-compare.txt"
+  [ ! -e "$M/compare-first.json" ] || cp "$M/compare-first.json" "$R/start-$n-compare-first.txt"
+  cp "$M/dmesg-new.txt" "$R/start-$n-dmesg-new.txt"
+  cp "$M/readings-times.txt" "$R/start-$n-readings-times.txt"
+  { echo "start $(cat "$M/start.txt") after-readings ended $(cat "$M/after-end.txt")"; cat "$M/battery-before.txt"; cat "$M/battery-after.txt" 2>/dev/null || true
+    echo "sim $(cat "$M/sim-state.txt")"; cat "$M/walleye-lease.txt"; cat "$M/lpoco-version.txt"
+    echo "sums: $(grep -c ': OK$' "$M/sums.txt") OK of $(grep -c . "$M/sums.txt")"; echo "the tool's rc $(cat "$M/rc.txt")"
+    echo "android after: $(tr '\n' ' ' < "$M/after-android.txt" 2>/dev/null || true)then $(tr '\n' ' ' < "$M/after-android-1.txt")"; } > "$R/start-$n-conditions.txt"
+done
+if [ -d "$SD/start-2" ]; then
+  M=$SD/start-2
+  cp "$M/left-up.txt" "$R/start-2-left-up.txt"
+  cp "$M/c-times.txt" "$R/start-2-c-times.txt"
+  cp "$M/c-port-after-stop.txt" "$R/start-2-c-port-after-stop.txt"
+  grep -E '^---C (before|stopped|ssh\.service|way out)' "$M/c-session.txt" > "$R/start-2-c-session-marks.txt" || true
+  { echo "---C lines with the lease: $(grep -c '^---C [0-9.]* lease ' "$M/c-session.txt")"; grep '^---C [0-9.]* lease ' "$M/c-session.txt" | sed -n '1p;$p'; } > "$R/start-2-c-session-count.txt"
+fi

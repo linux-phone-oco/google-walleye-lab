@@ -1,0 +1,6 @@
+38453f472f3e0ccd31b80282ba2428e5683bccd253762423f295353871d1b5e6  /home/mll/Projects/walleye-build/debian-root/root/8bd721c750ec/boot.img
+ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8  /home/mll/Projects/walleye-build/debian-root/root/8bd721c750ec/rootfs.img
+9d3413038b290a567cb8b8b47c155f57dd8d9daba7ca1e43528863ac5244dc3c  /home/mll/Projects/walleye-build/debian-root/root/8bd721c750ec/root.tar.gz
+f665e4a5e3214cfe51f6721bcab7da070a284e8d2a47b84c4b8a024d96c849eb  /home/mll/Projects/walleye-build/debian-root/root/8bd721c750ec/install-hour.toml
+98294f724fe3d3ca2dfee72d7e3dac8216bb012924c16516a09b524e13e2c393  /home/mll/Projects/walleye-build/debian-root/root/8bd721c750ec/install-left-up.toml
+3106666e58b4e0aa58668c0a3154df5ffcc99d2831aaa923bbf1e40e97840b3c  /home/mll/lab-material/walleye/proven-10-go-15-row-run-82-2026-12-28/go.txt

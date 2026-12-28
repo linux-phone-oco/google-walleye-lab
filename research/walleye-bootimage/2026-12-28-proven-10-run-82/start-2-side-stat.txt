@@ -1,0 +1,18 @@
+/sys/block/sd[a-f]/stat in start 2, read over plain ssh (side-stat.sh), read-only; fields 5 (writes completed) and 7 (sectors written); judges nothing
+uptime 101.17 s:
+  /sys/block/sda writes completed 0, sectors written 0
+  /sys/block/sdb writes completed 0, sectors written 0
+  /sys/block/sdc writes completed 0, sectors written 0
+  /sys/block/sdd writes completed 0, sectors written 0
+  /sys/block/sde writes completed 0, sectors written 0
+  /sys/block/sdf writes completed 0, sectors written 0
+uptime 185.73 s:
+  /sys/block/sda writes completed 0, sectors written 0
+  /sys/block/sdb writes completed 0, sectors written 0
+  /sys/block/sdc writes completed 0, sectors written 0
+  /sys/block/sdd writes completed 0, sectors written 0
+  /sys/block/sde writes completed 0, sectors written 0
+  /sys/block/sdf writes completed 0, sectors written 0
+rc 0 2026-12-28T10:11:57+01:00
+rc 0 2026-12-28T10:13:22+01:00 after 25 tries, uptime read 185
+left-up.sh's stop of ssh.service: uptime 218.79 s
