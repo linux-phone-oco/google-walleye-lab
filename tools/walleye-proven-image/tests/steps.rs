@@ -555,7 +555,7 @@ fn a_dry_run_with_a_line_more_a_line_less_or_another_plans_images_is_refused() {
         .contains("line 4"));
 }
 
-/// debian-6's root writes its own lease, so its plan carries no lease of the host's: it is the reviewed plan but
+/// proven-9's root writes its own lease, so its plan carries no lease of the host's: it is the reviewed plan but
 /// for that, its dry run (the pinned image-install's, kept beside it) is the reviewed one without the lease's line,
 /// and it is not the plan of an image whose host writes the lease.
 #[test]
