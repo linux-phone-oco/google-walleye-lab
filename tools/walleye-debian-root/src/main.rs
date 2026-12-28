@@ -20,19 +20,35 @@ fn main() {
         .unwrap_or_else(|| "device.toml".into());
     let made = match (
         C::SELF_START.get_from(&r).unwrap_or(false),
+        C::FROM_ROOT.get_from(&r),
         C::PLANS_HELD_TO.get_from(&r),
     ) {
-        (true, None) => make_the_image_that_starts_by_itself(&device),
-        (true, Some(_)) => Err(
+        (true, None, None) => make_the_image_that_starts_by_itself(&device),
+        (true, Some(_), _) => Err("--from-root is not for --self-start".to_string()),
+        (true, None, Some(_)) => Err(
             "--plans-held-to is not for --self-start: its plan is held to the declaration kept in its pack"
                 .to_string(),
         ),
-        (false, held_to) => pack_the_debian_root(&device, held_to),
+        (false, Some(_), Some(_)) => Err(
+            "--plans-held-to is not for --from-root: the pack's plans name the manifest".to_string(),
+        ),
+        (false, Some(pack), None) => from_root_again(&device, &pack),
+        (false, None, held_to) => pack_the_debian_root(&device, held_to),
     };
     if let Err(why) = made {
         eprintln!("walleye-debian-root: {why}");
         std::process::exit(1);
     }
+}
+
+fn from_root_again(device: &str, pack: &str) -> Result<(), String> {
+    let mut facts = Facts::read(device.as_ref())?;
+    let image_install = inputs::image_install(&facts)?;
+    // image-install reads each plan's files by their whole paths, so the pack's is one too
+    let pack = std::path::absolute(pack).map_err(|e| format!("{pack}: {e}"))?;
+    let folder = plan::from_root_again(&pack, &mut facts, &image_install)?;
+    println!("kept: {}", folder.display());
+    Ok(())
 }
 
 fn make_the_image_that_starts_by_itself(device: &str) -> Result<(), String> {

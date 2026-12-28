@@ -1205,6 +1205,8 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
 # here reaches the phone. The kernel is proven/11's (int/walleye/proven/v7.3/8) and the dtb debian-8's (/7..8 touches no device tree), both in parts_dir below (built as debian-9), the display's part of the ramdisk proven-5's.
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
+# `--from-root PACK` makes a kept pack's from-root plans again in a folder of its own (PACK/from-root-SHA12), the pack's files untouched; proven/11's are in
+# root/873ff7b3df32/from-root-31fee080e14a, the door's probe 20 s (research walleye-from-root-probe-20s: half, image-install ends a probe at 5 s).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
 image = "proven-11"                 # proven/10 with the fuel gauge, on int/walleye/proven/v7.3/8 (was debian-9, the same root)

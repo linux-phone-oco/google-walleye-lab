@@ -8,7 +8,8 @@ use crate::inputs::Tools;
 use crate::keep::Kept;
 use crate::own_root::OwnRoot;
 use crate::run;
-use std::path::Path;
+use crate::sum::Sum;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// What the hour's plan is made of beyond the install tables: its own check and that check's wait.
@@ -46,7 +47,13 @@ pub fn planned_and_dry_run(
             log,
         )
     })?;
-    checked_and_dry_run(held_to, kept, &tools.image_install, &plan, "dry-run.txt")?;
+    checked_and_dry_run(
+        held_to,
+        &kept.folder,
+        &tools.image_install,
+        &plan,
+        "dry-run.txt",
+    )?;
     let text = kept.folder.join("hour-check.toml.txt");
     written_whole(&text, |to| {
         write(to, &hour::check_line(facts.hour.uptime_s, off))
@@ -57,7 +64,7 @@ pub fn planned_and_dry_run(
     })?;
     checked_and_dry_run(
         held_to,
-        kept,
+        &kept.folder,
         &tools.image_install,
         &hour_plan,
         "dry-run-hour.txt",
@@ -71,13 +78,16 @@ pub fn planned_and_dry_run(
     })?;
     checked_and_dry_run(
         held_to,
-        kept,
+        &kept.folder,
         &tools.image_install,
         &left_up,
         "dry-run-left-up.txt",
     )?;
     match &facts.own_root {
-        Some(root) => from_our_root(root, held_to, kept, &tools.image_install),
+        Some(root) => {
+            let made = made_from_root(&kept.folder, root, held_to)?;
+            written_from_root(&made, &kept.folder, held_to, &tools.image_install)
+        }
         None => Ok(()),
     }
 }
@@ -102,20 +112,80 @@ const FROM_OUR_ROOT: [(&str, &str, &str); 3] = [
     ),
 ];
 
-fn from_our_root(
-    root: &OwnRoot,
+/// A plan from our root as the generator makes it: its file, its dry run's and its text.
+type Made = (&'static str, &'static str, String);
+
+fn made_from_root(folder: &Path, root: &OwnRoot, held_to: &Path) -> Result<Vec<Made>, String> {
+    FROM_OUR_ROOT
+        .iter()
+        .map(|&(of, name, dry_run)| {
+            let of = folder.join(of);
+            let start =
+                std::fs::read_to_string(&of).map_err(|e| format!("{}: {e}", of.display()))?;
+            Ok((name, dry_run, root.planned(&start, held_to)?))
+        })
+        .collect()
+}
+
+fn written_from_root(
+    made: &[Made],
+    folder: &Path,
     held_to: &Path,
-    kept: &Kept,
     image_install: &Path,
 ) -> Result<(), String> {
-    for (of, name, dry_run) in FROM_OUR_ROOT {
-        let of = kept.folder.join(of);
-        let plan = kept.folder.join(name);
-        let made = std::fs::read_to_string(&of).map_err(|e| format!("{}: {e}", of.display()))?;
-        written_once(&plan, &root.planned(&made, held_to)?)?;
-        checked_and_dry_run(held_to, kept, image_install, &plan, dry_run)?;
+    for (name, dry_run, text) in made {
+        let plan = folder.join(name);
+        written_once(&plan, text)?;
+        checked_and_dry_run(held_to, folder, image_install, &plan, dry_run)?;
     }
     Ok(())
+}
+
+/// The plans from our root of a kept pack made again by what the generator says now, in a folder of the pack's own
+/// named by their bytes. The pack's files are read and none is rewritten: a plan a go names stays as it is. The door
+/// is told the manifest the pack's plans name, which must still say what they were made from.
+pub fn from_root_again(
+    pack: &Path,
+    facts: &mut Facts,
+    image_install: &Path,
+) -> Result<PathBuf, String> {
+    facts.hold_plans_to(&declaration_of(pack)?)?;
+    let root = facts
+        .own_root
+        .as_ref()
+        .ok_or("the phone is not declared to run our own root: [procedures.promote] default")?;
+    let held_to = &facts.plans_held_to;
+    let made = made_from_root(pack, root, held_to)?;
+    let texts: String = made.iter().map(|(_, _, text)| text.as_str()).collect();
+    let folder = pack.join(format!("from-root-{}", Sum::of(texts.as_bytes()).short()));
+    std::fs::create_dir_all(&folder).map_err(|e| format!("{}: {e}", folder.display()))?;
+    written_from_root(&made, &folder, held_to, image_install)?;
+    Ok(folder)
+}
+
+/// The manifest every plan of a start from memory in `pack` names in its [install.declaration].
+fn declaration_of(pack: &Path) -> Result<PathBuf, String> {
+    let mut named: Option<PathBuf> = None;
+    for (of, _, _) in FROM_OUR_ROOT {
+        let of = pack.join(of);
+        let why = |e: &dyn std::fmt::Display| format!("{}: {e}", of.display());
+        let plan: toml::Table = std::fs::read_to_string(&of)
+            .map_err(|e| why(&e))?
+            .parse()
+            .map_err(|e| why(&e))?;
+        let path = plan
+            .get("install")
+            .and_then(|i| i.get("declaration")?.get("path")?.as_str())
+            .map(PathBuf::from)
+            .ok_or_else(|| why(&"the plan names no manifest in [install.declaration]"))?;
+        if named.as_ref().is_some_and(|first| *first != path) {
+            return Err(why(
+                &"the plan names another manifest than the pack's first",
+            ));
+        }
+        named = Some(path);
+    }
+    named.ok_or_else(|| "no plan to read".to_string())
 }
 
 /// `file` holds `text`: written where it is missing. A file that says something else was made of a declaration or a
@@ -166,7 +236,13 @@ pub fn writes_only(kept: &Kept, image_install: &Path) -> Result<(), String> {
     let named =
         std::path::absolute(&declaration).map_err(|e| format!("{}: {e}", declaration.display()))?;
     only_the_two_writes(&made, &named).map_err(|e| format!("{}: {e}", plan.display()))?;
-    checked_and_dry_run(&declaration, kept, image_install, &plan, "dry-run.txt")
+    checked_and_dry_run(
+        &declaration,
+        &kept.folder,
+        image_install,
+        &plan,
+        "dry-run.txt",
+    )
 }
 
 /// The two writes of the image that starts by itself, as image-install's plan says them, and the slot rules the plan
@@ -266,7 +342,7 @@ fn the_hours_plan(facts: &Facts, plan: &Path, text: &Path) -> Result<String, Str
 /// The pinned image-install accepts `plan` for this device (its waits within the lease), and its dry run is kept.
 fn checked_and_dry_run(
     device: &Path,
-    kept: &Kept,
+    folder: &Path,
     image_install: &Path,
     plan: &Path,
     dry_run: &str,
@@ -278,7 +354,7 @@ fn checked_and_dry_run(
             .arg("--plan")
             .arg(plan),
     )?;
-    written_whole(&kept.folder.join(dry_run), |log| {
+    written_whole(&folder.join(dry_run), |log| {
         run::logged(
             Command::new(image_install)
                 .args(["run", "now", "--dry-run", "--plan"])
@@ -402,6 +478,62 @@ mod tests {
         let table: toml::Table = left.parse().unwrap();
         assert_eq!(table["install"]["after"].as_str(), Some("stay"));
         assert!(left_running(&left).unwrap_err().contains("0 lines"));
+    }
+
+    #[test]
+    fn a_kept_pack_s_from_root_plans_are_made_again_beside_the_old_which_stay() {
+        let pack = std::env::temp_dir().join(format!("from-root-again-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&pack);
+        std::fs::create_dir_all(&pack).unwrap();
+        let lab = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../device.toml")
+            .canonicalize()
+            .unwrap();
+        let start = held_to(&lab);
+        for (of, old, _) in FROM_OUR_ROOT {
+            std::fs::write(pack.join(of), &start).unwrap();
+            std::fs::write(pack.join(old), "as it was made before").unwrap();
+        }
+        let text = std::fs::read_to_string(&lab).unwrap();
+        // the facts of a packing elsewhere: the door must still be told what the pack's plans name
+        let facts = || Facts::of(Path::new("/worktree/device.toml"), &text).unwrap();
+        // `true` accepts every check and dry run, as image-install does of a plan it takes
+        let again = || from_root_again(&pack, &mut facts(), Path::new("true"));
+        let folder = again().unwrap();
+        assert_eq!(folder.parent(), Some(pack.as_path()));
+        let root = facts().own_root.expect("walleye declares its default");
+        for (of, name, dry_run) in FROM_OUR_ROOT {
+            let made = std::fs::read_to_string(folder.join(name)).unwrap();
+            assert_eq!(made, root.planned(&start, &lab).unwrap());
+            assert!(folder.join(dry_run).exists(), "{dry_run}");
+            assert_eq!(std::fs::read_to_string(pack.join(of)).unwrap(), start);
+            assert_eq!(
+                std::fs::read_to_string(pack.join(name)).unwrap(),
+                "as it was made before"
+            );
+        }
+        assert_eq!(again().unwrap(), folder);
+        std::fs::write(pack.join("install.toml"), start.replace("way-back", "stay")).unwrap();
+        assert_ne!(again().unwrap(), folder, "other plans, another folder");
+        for (other, why) in [
+            (held_to(Path::new("/other/device.toml")), "another manifest"),
+            (START.to_string(), "names no manifest"),
+        ] {
+            std::fs::write(pack.join("install-left-up.toml"), other).unwrap();
+            let refused = again().unwrap_err();
+            assert!(refused.contains(why), "{refused}");
+        }
+        std::fs::remove_file(pack.join("install-hour.toml")).unwrap();
+        assert!(again().unwrap_err().contains("install-hour.toml"));
+        std::fs::remove_dir_all(&pack).unwrap();
+    }
+
+    /// START, which names no manifest (image-install 0.1.0's), naming `file` as the pinned release's plans do.
+    fn held_to(file: &Path) -> String {
+        format!(
+            "{START}\n[install.declaration]\npath = \"{}\"\n",
+            file.display()
+        )
     }
 
     #[test]
