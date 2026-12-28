@@ -54,7 +54,7 @@ B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-writ
     Rust, proven first on stage 2's captures and doctored ones. Run 78 collected the six tables; no count of them is
     recorded (primary = backup: not known yet on this phone).
   8 Without 7 the first start must not happen: an unmarked a is spent by one restart, so nothing "comes up by itself".
-  9 The release with `probe now` is out, its pack made and reviewed, A filled in, point 2 run from its tag.
+  9 NOT MET: the release with `probe now` out, its pack made and reviewed, A filled in, point 2 run from its tag.
     image-install's Android write script has never run on a phone (a VM's busybox stood in for mksh and toybox).
 
 
@@ -231,7 +231,8 @@ S10 IT COMES HOME WHEN IT ISN'T WELL, from slot a, marked (section I rests on th
    OUTCOMES: in fastboot within 660 s - read getvar current-slot, slot-successful, slot-unbootable,
      slot-retry-count (a and b), kept. Expected: current a; a successful yes, unbootable no; b successful yes.
      Then `fastboot -s $WALLEYE_SERIAL reboot`: it comes back from a by itself (the three of E).
-     Still up after 700 s: the fall back from a is not shown; `systemctl reboot`, record it, lc-w-o.
+     Still up after 700 s: the fall back from a is not shown; `systemctl reboot` over the session still open (else
+     volume down and power), record it, lc-w-o.
      After the reboot, Android: a was not kept. Fastboot: the init gave up or the bootloader refused.
      Flags other than expected: `set_active b`, `reboot`, stop.
    WAY BACK: from fastboot, `set_active b`, `reboot` = Android b.
@@ -272,4 +273,5 @@ J. NOT SHOWN (by nothing so far, and by this plan only where a step says so)
   image-install's Android write script on a phone (S2 e, S3); the fall back from a marked slot a (S10); the mark's
   write on walleye and qbootctl's backup write (S8); whether XBL/ABL use the backup GPT if the primary is bad;
   pstore across slot b; poweroff; a hang inside the shutdown hook phase; a qcom_wdt bite; a dead cable with sshd
-  active; the modem registering (no SIM).
+  active; the modem registering (no SIM). "Sectors written 0" (E) is by design (ro,noload; rmtfs -o /run), never
+  measured on this phone.
