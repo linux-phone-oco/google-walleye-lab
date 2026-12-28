@@ -48,7 +48,8 @@ B. BEFORE THE DAY: the gate (docs decision 2026-12-23-the-gate-to-the-first-writ
   Also before the day:
   7 THE MARK'S PROGRAM DOES NOT EXIST. One program, the whole of S8 b-d, so no gap lies between the judge's
     before-dump and the write (surya's lesson): dump, refuse or mark once, sync, flushbufs, dump, judge, say the
-    outcome by its name; its judge alone also runs on a dump taken later (S4, S9).
+    outcome by its name; its judge alone also runs on a dump taken later (S4, S9). It runs as its own unit, so a
+    dropped ssh session does not end it half way; its report stays in /run until read.
     procedures/steps/src/flash_boot.rs has gpt_dump_command and gpt_is_whole (both copies' signatures and CRCs); its
     gpt_switch_only allows more than the mark may change, and nothing compares names, GUIDs and LBAs across copies.
     Rust, proven first on stage 2's captures and doctored ones. Run 78 collected the six tables; no count of them is
