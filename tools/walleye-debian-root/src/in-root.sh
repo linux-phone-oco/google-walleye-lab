@@ -27,4 +27,7 @@ systemctl --root=/ is-enabled lpoco-up.timer 2>/dev/null || true
 # the root's own health check of its shutdown bound, placed by the part shutdown-ends/sysrq; none where it is not taken
 echo '== shutdown-bound'
 sh /usr/lib/lpoco-health/checks/base/99-shutdown-bound.sh 2>&1 || true
+# the board data ath10k could take for the Wi-Fi chip before the phone's board.bin (judged: src/proof.rs)
+echo '== wcn3990-board'
+(cd / && { [ ! -d usr/lib/firmware ] || find -L usr/lib/firmware -path '*/ath10k/WCN3990/*' -name 'board-2.bin*'; })
 echo '== end'

@@ -115,6 +115,7 @@ pub fn of_the_root(
     judged(&read, &installed, &off.services_off)?;
     renews_its_own_lease(&read, &facts.lease)?;
     bounds_its_shutdown(&read, &off.health)?;
+    ships_no_board_2(&read, BUILT_FROM_THE_PHONE)?;
     println!(
         "root: its composition by osfact verify; in an arm64 chroot the boot image package installs, {} files' packages installed, sshd -T offers no password, {} timers masked",
         names.len(),
@@ -200,6 +201,33 @@ fn judged(read: &str, names: &[&str], off: &[String]) -> Result<(), String> {
         return Err(format!("{unit} is {state}, not masked"));
     }
     Ok(())
+}
+
+/// The only `board-2.bin` a root may hold: one built from the phone's own `bdwlan.bin`, as (its path from the root,
+/// where and how it is built). None is built.
+const BUILT_FROM_THE_PHONE: &[(&str, &str)] = &[];
+
+/// ath10k takes a `board-2.bin` before the `board.bin` beside it, and Debian's firmware-atheros ships a generic one
+/// for the Pixel 2's Wi-Fi chip: it would stand in place of the phone's own calibration.
+fn ships_no_board_2(read: &str, built: &[(&str, &str)]) -> Result<(), String> {
+    section(read, "end")?;
+    let is_built = |path: &str| {
+        built
+            .iter()
+            .any(|(file, source)| *file == path && !source.is_empty())
+    };
+    let others: Vec<&str> = section(read, "wcn3990-board")?
+        .into_iter()
+        .filter(|path| !is_built(path))
+        .collect();
+    if others.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "the root holds board data ath10k would take instead of the phone's, not built from its bdwlan.bin: {}",
+            others.join(" ")
+        ))
+    }
 }
 
 /// The health check of a part that bounds a hung shutdown (lab-tools shutdown-ends/sysrq).
@@ -326,6 +354,36 @@ mod tests {
         assert!(bounds_its_shutdown("== shutdown-bound\n== end\n", &declared).is_err());
         assert!(bounds_its_shutdown("== end\n", &declared).is_err());
         bounds_its_shutdown("== shutdown-bound\n== end\n", &[]).unwrap();
+    }
+
+    /// The `wcn3990-board` part of in-root.sh on a root with Debian's firmware-atheros (tests/fixtures/SOURCES.md).
+    const BOARD: &str = include_str!("../tests/fixtures/wcn3990-board-read.txt");
+
+    #[test]
+    fn a_root_with_a_board_2_not_built_from_the_phone_is_refused() {
+        let debians = "usr/lib/firmware/ath10k/WCN3990/hw1.0/board-2.bin";
+        let ours = "usr/lib/firmware/updates/ath10k/WCN3990/hw1.0/board-2.bin";
+        let refused = ships_no_board_2(BOARD, &[]).unwrap_err();
+        assert!(
+            refused.contains(debians) && refused.contains(ours),
+            "{refused}"
+        );
+        let refused = ships_no_board_2(BOARD, &[(ours, "a test's builder")]).unwrap_err();
+        assert!(
+            refused.contains(debians) && !refused.contains(ours),
+            "{refused}"
+        );
+        // a row that writes no source allows nothing
+        assert!(ships_no_board_2(BOARD, &[(debians, ""), (ours, "a test's builder")]).is_err());
+        ships_no_board_2(
+            BOARD,
+            &[(debians, "a test's builder"), (ours, "a test's builder")],
+        )
+        .unwrap();
+        ships_no_board_2("== wcn3990-board\n== end\n", &[]).unwrap();
+        // a root read that said nothing of it is not a pass
+        assert!(ships_no_board_2("== end\n", &[]).is_err());
+        assert!(ships_no_board_2("== wcn3990-board\n", &[]).is_err());
     }
 
     #[test]

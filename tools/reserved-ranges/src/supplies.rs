@@ -1,6 +1,7 @@
 //! The voltages a node of ours asks for, held to the ones the phone's node asks for: on each
 //! side every `*-supply` is followed to its regulator, whose `regulator-min-microvolt` and
 //! `regulator-max-microvolt` are read. Both directions: a supply only one side names fails.
+//! Voltages alone are judged, not which rail is wired: another rail of the same voltage passes.
 
 use crate::dtb::is_available;
 use crate::{Asked, UNREAD};

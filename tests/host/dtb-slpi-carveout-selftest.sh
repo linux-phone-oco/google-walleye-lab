@@ -14,16 +14,15 @@ want() { # NAME WORD DTB: the check must fail with WORD in its line
 }
 sym() { fdtget "$DTB" /__symbols__ "$1"; }
 case_dtb() { cp "$DTB" "$W/$1.dtb"; echo "$W/$1.dtb"; }
-# topic/walleye-reserved holds the phone's easel region (0x95c00000): the cases that move a block there take it out first, so the check they name is the one that fails
-easel_free() { fdtput -r "$1" /reserved-memory/memory@95c00000 2>/dev/null || true; }
+# topic/walleye-reserved holds the phone's easel region (0x95c00000): the cases that move a block there take it out first, so the check they name is the one that fails (`-d` fails on a tree without it, hence `|| true`)
 if out=$(DTB="$DTB" sh "$CHECK"); then echo "ok   the good dtb passes"; else echo "FAIL the good dtb: $out"; bad=1; fi
 SL=$(sym slpi_mem); MB=$(sym mba_mem); VE=$(sym venus_mem); MP=$(sym mpss_mem); IG=$(sym ipa_gpu_mem); RP=$(sym remoteproc_slpi)
 d=$(case_dtb small);    fdtput -t x "$d" "$SL" reg 0 94c00000 0 700000; want "a 7 MiB slpi_mem" "not 15 MiB" "$d"
-d=$(case_dtb moved);    easel_free "$d"; fdtput -t x "$d" "$SL" reg 0 95c00000 0 f00000; want "slpi_mem at another base" "pil_slpi_region" "$d"
+d=$(case_dtb moved);    fdtput -r "$d" /reserved-memory/memory@95c00000 2>/dev/null || true; fdtput -t x "$d" "$SL" reg 0 95c00000 0 f00000; want "slpi_mem at another base" "pil_slpi_region" "$d"
 d=$(case_dtb nomap);    fdtput -d "$d" "$SL" no-map;                    want "slpi_mem without no-map" "not no-map" "$d"
 d=$(case_dtb overlap);  fdtput -t x "$d" "$MB" reg 0 94b00000 0 200000; want "mba_mem inside slpi_mem" "overlap" "$d"
 d=$(case_dtb outside);  fdtput -t x "$d" "$MB" reg 1 80000000 0 200000; want "a block past the phone's DRAM" "outside DRAM" "$d"
-d=$(case_dtb easel);    easel_free "$d"; fdtput -t x "$d" "$IG" reg 0 95c00000 0 100000; want "ipa_gpu_mem inside the phone's easel region" "ipa_gpu_mem is" "$d"
+d=$(case_dtb easel);    fdtput -r "$d" /reserved-memory/memory@95c00000 2>/dev/null || true; fdtput -t x "$d" "$IG" reg 0 95c00000 0 100000; want "ipa_gpu_mem inside the phone's easel region" "ipa_gpu_mem is" "$d"
 d=$(case_dtb venus);    fdtput -t x "$d" "$VE" reg 0 94700000 0 400000; want "venus_mem of another size" "venus_mem is" "$d"
 d=$(case_dtb mpss);     fdtput -t x "$d" "$MP" reg 0 8cc00000 0 7000000; want "mpss_mem of mainline's size" "mpss_mem is" "$d"
 d=$(case_dtb mba);      fdtput -t x "$d" "$MB" reg 0 94500000 0 100000; want "mba_mem of another size" "mba_mem is" "$d"

@@ -116,7 +116,7 @@ contract! {
 /// The usage `--help` prints, read from the declaration above.
 pub fn usage() -> String {
     let mut out = String::from(
-        "Usage: reserved-ranges compare|supplies|cut|check-cut [flags]\n\nAre the RAM ranges our device tree reserves, and the voltages it asks for, the phone's own?\nEach line is `pass|fail|known-fail|skip NAME WHAT: what was read`; exit 0 on pass or known-fail, 1 on fail, 2 when not read.\n\nCommands:\n",
+        "Usage: reserved-ranges compare|supplies|cut|check-cut [flags]\n\nAre the RAM ranges our device tree reserves, and the voltages it asks for, the phone's own?\nEach line is `pass|fail|known-fail|skip NAME WHAT: what was read`; exit 0 on pass or known-fail (and supplies' skip of a disabled node), 1 on fail, 2 when not read.\n\nCommands:\n",
     );
     for c in Contract::commands() {
         out.push_str(&format!(

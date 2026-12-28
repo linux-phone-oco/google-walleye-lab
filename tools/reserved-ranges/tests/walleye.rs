@@ -130,6 +130,23 @@ fn an_exception_cannot_stand_over_a_range_of_the_phone() {
     assert!(found.faults[0].contains("stands by an exception"));
 }
 
+#[test]
+fn an_excepted_range_the_kernel_may_map_or_hand_out_fails() {
+    let starts: Vec<u64> = exceptions().iter().map(|row| row.range.start).collect();
+    // the one excepted range of the capture, as it is but for one property
+    for (no_map, reusable) in [(false, false), (true, true)] {
+        let mut changed = ours("ours-kernel-8", "mapped");
+        for range in &mut changed.reserved {
+            if starts.contains(&range.start) {
+                (range.no_map, range.reusable) = (no_map, reusable);
+            }
+        }
+        let found = compare::judge(&changed, &phone("mapped"), &exceptions());
+        assert_eq!(found.faults.len(), 1, "{:?}", found.faults);
+        assert!(found.faults[0].contains("not no-map"), "{:?}", found.faults);
+    }
+}
+
 fn exit_of(fixture: &str, label: &str, test: &str) -> i32 {
     let tree = |path: PathBuf, whose: &str| compiled(&text(&path), &format!("{test}-{whose}"));
     compare::run(&Files {
@@ -392,6 +409,31 @@ fn a_supply_that_names_no_regulator_fails() {
     let faults = supply_faults_after("phandle = <0x000000b1>;", "", "dangling");
     assert_eq!(faults.len(), 1, "{faults:?}");
     assert!(faults[0].contains("not read (names no node)"), "{faults:?}");
+}
+
+fn supplies_exit(ours: &str, phone: &str, test: &str) -> i32 {
+    supplies::run(&supplies::Files {
+        ours: compiled(ours, &format!("{test}-exit-ours")),
+        ours_node: OUR_WIFI.into(),
+        phone: compiled(phone, &format!("{test}-exit-phone")),
+        phone_node: PHONE_WIFI.into(),
+        asked: Asked {
+            name: "test".into(),
+            label: test.into(),
+        },
+    })
+}
+
+#[test]
+fn ci_reads_supplies_by_its_exit_code() {
+    let ours = text(&here("tests/fixtures/ours-wifi.dts"));
+    let phone = text(&phone_cut());
+    assert_eq!(supplies_exit(&ours, &phone, "equal"), 0);
+    let disabled = ours.replace("status = \"okay\";", "status = \"disabled\";");
+    assert_eq!(supplies_exit(&disabled, &phone, "off"), 0);
+    // the phone's node with no supply of its own: every one of ours is one the phone lacks
+    let bare = phone.replace("-supply = <", "-unsupplied = <");
+    assert_eq!(supplies_exit(&ours, &bare, "bare"), 1);
 }
 
 #[test]
