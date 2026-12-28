@@ -147,6 +147,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `walleye-build-steps-in-rust` | open | walleye-bootimage | The kernel, dtb and ramdisk steps of a walleye image are a tool's verbs, not shell records copied from the last image's folder |
 | - | `walleye-fuel-gauge-charge-counter` | open | walleye-bootimage | walleye's battery supply gives no charge counter: CHARGE_COUNTER and CHARGE_FULL are missing from the RFC fuel gauge driver |
 | - | `walleye-ipa-shutdown-with-modem-live` | open | walleye-bootimage | A restart with the modem live tears ipa down under it: GSI timeouts, 2 kernel WARNINGs, about 4 s, once minutes |
+| - | `walleye-kernel-config-slim` | open | walleye-bootimage | walleye's kernel builds only what walleye has: a config made from the board, not arm64 defconfig (no nouveau, Mellanox and the like) |
 | - | `walleye-plans-back-from-root` | open | walleye-bootimage | walleye's RAM plans start from and return to our root: the default is proven/10 in slot a since run 83, and walleye-debian-root's plans still take Android (adb) to start from and to come back to |
 | - | `walleye-qcom-wdt-bite-resets` | open | walleye-bootimage | Does a qcom_wdt bite reset walleye, and how slowly? |
 
