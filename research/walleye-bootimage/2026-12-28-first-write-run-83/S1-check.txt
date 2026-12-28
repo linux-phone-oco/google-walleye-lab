@@ -1,0 +1,5 @@
+lease: none (no image of the device declares one)
+ok: /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/plan-device.toml
+declaration: /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/plan-device.toml reads as when the plan was made
+ok: /home/mll/Projects/walleye-build/debian-root/self-start/436425bde934/install-steps.toml
+exit 0

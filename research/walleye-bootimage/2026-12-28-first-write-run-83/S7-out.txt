@@ -1,0 +1,42 @@
+pass walleye-battery-ok host 4375 mV from fastboot (minimum 3700)
+S7 the flags before the start
+current-slot: a
+Finished. Total time: 0.000s
+slot-successful:a: no
+Finished. Total time: 0.000s
+slot-successful:b: yes
+Finished. Total time: 0.000s
+slot-unbootable:a: no
+Finished. Total time: 0.000s
+slot-unbootable:b: no
+Finished. Total time: 0.000s
+slot-retry-count:a: 1
+Finished. Total time: 0.000s
+slot-retry-count:b: 0
+Finished. Total time: 0.000s
+partition-size:boot_a:  0x2000000
+Finished. Total time: 0.000s
+0 s  fastboot reboot is sent  (2026-12-28T13:34:08+01:00)
+Rebooting                                          OKAY [  0.000s]
+Finished. Total time: 0.050s
+1 s  nothing answers  (2026-12-28T13:34:09+01:00)
+97 s  ssh  (2026-12-28T13:35:45+01:00)
+97 s  UP (uptime 84.31 609.45)  (2026-12-28T13:35:45+01:00)
+98 s  the way-out timer of 2400 s is active  (2026-12-28T13:35:46+01:00)
+S7 the readings
+  boot id 1b421ea4-5ac8-4d3e-8180-66ffae1b0564
+  the boot id is new (not S5-boot-id.txt's)
+  system_a is /dev/sda22
+overlay / overlay rw,relatime,lowerdir=/run/root/lower,upperdir=/run/root/over/upper,workdir=/run/root/over/work,uuid=on 0 0
+  composition c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb
+  cmdline has slot_suffix: yes
+  NOT AS EXPECTED: cmdline has slot_suffix
+  cmdline has root=PARTUUID: yes, and it names system_a's entry number (22)
+  cmdline ends at androidboot.pk (read, not judged): no
+  S7-boottime.txt: 1 line(s)
+  waiting for the health suite's verdict (up to 300 s)
+  lpoco-health 19700830-233014: healthy: 29 pass, 9 in known gaps, 14 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+  sectors written 0 and discarded 0 on each of 81 sd* lines
+PLAN S7, for the keeper: keep the report, no mark; systemctl reboot -> Android b (not sent by this script).
+S7 OUTCOME: UP, NOT AS EXPECTED: [cmdline has slot_suffix] - no mark; nothing sent, the phone LEFT UP (its way-out timer, if set, restarts it by itself)
+exit 1

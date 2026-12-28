@@ -1,0 +1,38 @@
+S6 the flags before
+current-slot: b
+Finished. Total time: 0.000s
+slot-successful:a: no
+Finished. Total time: 0.000s
+slot-successful:b: yes
+Finished. Total time: 0.000s
+slot-unbootable:a: no
+Finished. Total time: 0.000s
+slot-unbootable:b: no
+Finished. Total time: 0.000s
+slot-retry-count:a: 1
+Finished. Total time: 0.000s
+slot-retry-count:b: 0
+Finished. Total time: 0.000s
+partition-size:boot_a:  0x2000000
+Finished. Total time: 0.000s
+Setting current slot to 'a'                        OKAY [  0.269s]
+Finished. Total time: 0.270s
+S6 the flags after set_active a
+current-slot: a
+Finished. Total time: 0.000s
+slot-successful:a: no
+Finished. Total time: 0.000s
+slot-successful:b: yes
+Finished. Total time: 0.000s
+slot-unbootable:a: no
+Finished. Total time: 0.000s
+slot-unbootable:b: no
+Finished. Total time: 0.000s
+slot-retry-count:a: 1
+Finished. Total time: 0.000s
+slot-retry-count:b: 0
+Finished. Total time: 0.000s
+partition-size:boot_a:  0x2000000
+Finished. Total time: 0.000s
+S6 OUTCOME: current a, retry 1 - go on
+exit 0

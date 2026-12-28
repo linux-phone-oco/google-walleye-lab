@@ -1,0 +1,1 @@
+S5 OUTCOME: UP, 0 fail, flags equal to S4's - GATE TO S6 MET, phone IN THE BOOTLOADER

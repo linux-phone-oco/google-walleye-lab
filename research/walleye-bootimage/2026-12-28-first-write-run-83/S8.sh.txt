@@ -1,0 +1,190 @@
+#!/bin/sh
+# Plan S8: THE MARK, in the start S7 left up. Both programs pushed and their sums read back, the way-out timer seen
+# active, `walleye-slot-mark mark` started ONCE as its own unit, waited for, its report and dumps pulled before anything
+# else, and judged. No restart is sent. Pass writes S8-gate.txt.
+# Usage: sh S8.sh now    (`load` defines the steps and runs nothing, for a trial with stand-ins)
+set -u
+# shellcheck source=lib7.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib7.sh"
+
+# the program has no timeout of its own (tools/walleye-slot-mark src/phone.rs runs each command to its end); the plan
+# gives S8 about 5 min and calls the program's own work seconds: past this it is no outcome
+MARK_BOUND=300
+
+before() {
+  host_ready
+  file_is "$SUM_QBOOTCTL" "$QBOOTCTL"
+  need_line "$M/S7-gate.txt" "S7 OUTCOME: UP FROM a, 0 fail" "S7's gate is not met (no S7-gate.txt)"
+  need_ssh "$M/S8-boot-id.txt"
+  [ "$(cat "$M/S8-boot-id.txt")" = "$(cat "$M/S7-boot-id.txt" 2>/dev/null)" ] ||
+    stop "not the start S7 left up (the boot id differs); nothing run"
+  b_said=$(phone 30 'if [ -e /run/walleye-slot-mark.run ]; then echo there; else echo none; fi' 2>>"$M/S8-ssh.err")
+  [ "$b_said" = none ] || stop "a run folder of the mark is on the phone already, or it was not read ('$b_said'); nothing run"
+  echo "  the battery is not read here: the root has no fuel gauge line (none in S5-reports.jsonl) and run 82's scripts read"
+  echo "  it only from the host over adb or fastboot. Last read, before S7's start: $(cat "$M/S7-battery.txt" 2>/dev/null)"
+}
+
+push_programs() { # plan S8 a
+  push "$QBOOTCTL" "$SUM_QBOOTCTL" /run/qbootctl 700 || stop "/run/qbootctl did not read back with its sum; nothing run"
+  push "$SLOTMARK" "$SUM_SLOTMARK" /run/walleye-slot-mark 700 || stop "/run/walleye-slot-mark did not read back with its sum; nothing run"
+  echo "  both programs on the phone, sums as the plan's"
+}
+
+timer_active() { # plan S8 a: active, else set it as E and require active
+  if [ "$(timer_is)" = active ]; then
+    echo "  the way-out timer is active"
+  else
+    way_out
+    [ -z "$BAD" ] || stop "the way-out timer is not active and was not set; the mark NOT started"
+  fi
+}
+
+start_mark() { # ONCE: the file is written before the send, so a lost link still counts as started
+  echo "$(date -Is) the mark's systemd-run is sent" >"$M/S8-mark-started.txt" || stop "cannot write S8-mark-started.txt"
+  : >"$M/S8-watch.txt"
+  T0=$(now_s)
+  note "systemd-run of walleye-slot-mark mark is sent"
+  phone 60 'systemd-run --unit=walleye-slot-mark --property=RemainAfterExit=yes /run/walleye-slot-mark mark' >"$M/S8-systemd-run.txt" 2>&1
+  s_rc=$?
+  echo "rc $s_rc" >>"$M/S8-systemd-run.txt"
+  cat "$M/S8-systemd-run.txt"
+}
+
+wait_mark() { # until SubState is exited or failed. CODE the unit's exit status, empty where it did not end
+  CODE='' m_was=''
+  while :; do
+    m_said=$(phone 30 'systemctl show -p ActiveState,SubState,ExecMainStatus walleye-slot-mark' 2>>"$M/S8-ssh.err")
+    if [ "$m_said" != "$m_was" ]; then
+      note "$(printf '%s' "${m_said:-no answer}" | tr '\n' ' ')"
+      m_was=$m_said
+    fi
+    case $(printf '%s\n' "$m_said" | sed -n 's/^SubState=//p') in
+      exited | failed)
+        CODE=$(printf '%s\n' "$m_said" | sed -n 's/^ExecMainStatus=//p')
+        return
+        ;;
+    esac
+    if [ $(($(now_s) - T0)) -ge "$MARK_BOUND" ]; then
+      note "the unit did not end within $MARK_BOUND s"
+      return
+    fi
+    sleep 3
+  done
+}
+
+pull_the_run() { # BEFORE anything else: /run does not outlive a restart
+  pull /run/walleye-slot-mark.run/report.txt "$PRIV/S8-report.txt"
+  REPORT=$PULLED
+  pull /run/walleye-slot-mark.run/before.txt "$PRIV/S8-before.txt"
+  BEFORE=$PULLED
+  pull /run/walleye-slot-mark.run/after.txt "$PRIV/S8-after.txt"
+  AFTER=$PULLED
+  echo "S8 pulled: report.txt $REPORT, before.txt $BEFORE, after.txt $AFTER"
+  case " $REPORT $BEFORE $AFTER " in
+    *" failed "*) echo "  NOT PULLED IN FULL: /run/walleye-slot-mark.run is lost at a restart. Pull it over ssh BEFORE any restart." ;;
+  esac
+}
+
+say_report() { # OUT: the program's words, from report.txt's last line AND the unit's exit status; they must agree
+  LAST=''
+  if [ "$REPORT" = ok ]; then
+    LAST=$(tail -n 1 "$PRIV/S8-report.txt")
+    if grep -qF "$SER" "$PRIV/S8-report.txt"; then
+      echo "  report.txt holds the serial: it stays in private/, not printed"
+    else
+      cp "$PRIV/S8-report.txt" "$M/S8-report.txt"
+      grep -E '^(why:|timer:|DIED |OUTCOME )' "$M/S8-report.txt"
+    fi
+  fi
+  TNS=''
+  case "$CODE $LAST" in
+    "0 OUTCOME MARKED") OUT=MARKED ;;
+    "2 OUTCOME NOT WRITTEN") OUT="NOT WRITTEN" ;;
+    "3 OUTCOME PARTLY") OUT=PARTLY ;;
+    "4 OUTCOME OTHER BYTES CHANGED") OUT="OTHER BYTES CHANGED" ;;
+    "6 OUTCOME REFUSED") OUT=REFUSED ;;
+    "5 OUTCOME MARKED, TIMER NOT SET") OUT=MARKED TNS=1 ;;
+    "5 OUTCOME NOT WRITTEN, TIMER NOT SET") OUT="NOT WRITTEN" TNS=1 ;;
+    "5 OUTCOME REFUSED, TIMER NOT SET") OUT=REFUSED TNS=1 ;;
+    *) OUT="NO OUTCOME" ;;
+  esac
+  [ "$CODE $REPORT" != "1 absent" ] || OUT="NOTHING RAN"
+}
+
+check_after() { # plan S8, AFTER EVERY OUTCOME: the after-dumps judged on the host
+  [ "$AFTER" != failed ] || differ "after.txt was not pulled with its sum"
+  [ "$BEFORE" != failed ] || differ "before.txt was not pulled with its sum"
+  if [ "$AFTER" != ok ]; then
+    [ "$OUT" != MARKED ] || differ "MARKED, and no after.txt pulled"
+    return
+  fi
+  timeout -k 1 120 "$QEMU" "$SLOTMARK" check --dumps "$PRIV/S8-after.txt" >"$M/S8-check.txt" 2>&1
+  c_rc=$?
+  cat "$M/S8-check.txt"
+  if [ "$c_rc" != 0 ] || ! grep -qx 'JUDGE PASS' "$M/S8-check.txt"; then
+    differ "check --dumps of after.txt did not say JUDGE PASS (exit $c_rc)"
+  fi
+  ! grep -q 'primary and backup differ' "$M/S8-check.txt" || differ "after.txt has a 'primary and backup differ' line"
+}
+
+judge_timer() { # plan S8, TIMER: set by hand only after MARKED, NOT WRITTEN or REFUSED with TIMER NOT SET
+  t_is=$(timer_is)
+  echo "  the way-out timer reads '$t_is'"
+  case $OUT in
+    MARKED | "NOT WRITTEN" | REFUSED)
+      if [ -n "$TNS" ]; then
+        way_out
+      else
+        [ "$t_is" = active ] || differ "the way-out timer reads '$t_is', the plan has it active after $OUT"
+      fi
+      ;;
+    PARTLY | "OTHER BYTES CHANGED" | "NO OUTCOME")
+      [ "$t_is" = inactive ] || differ "the way-out timer reads '$t_is', the plan has it stopped: NOT touched here"
+      ;;
+  esac
+}
+
+conclude() {
+  words="$OUT (exit ${CODE:-none}${TNS:+, TIMER NOT SET})"
+  case $OUT in
+    MARKED)
+      if [ -z "$BAD" ]; then
+        if [ -n "$TNS" ]; then words="S8 OUTCOME: MARKED (exit 5, TIMER NOT SET; set by hand, active)"; else words="S8 OUTCOME: MARKED"; fi
+        echo "  the way-out timer is running again: the phone restarts by itself $WAY_OUT s after it was set; S9 before that"
+        echo "$words" | tee "$M/S8-gate.txt"
+        return
+      fi
+      echo "PLAN, for the keeper: keep the dumps; no S9 before lc-w-o and the Top have looked. Nothing sent."
+      ;;
+    "NOT WRITTEN" | REFUSED | "NOTHING RAN")
+      echo "PLAN S8, for the keeper: not marked: systemctl reboot -> Android b (not sent by this script)."
+      ;;
+    *)
+      echo "PLAN S8, for the keeper: keep the dumps; do NOT run again, do not restart, leave ssh.service running; lc-w-o and the Top."
+      ;;
+  esac
+  ends "$words${BAD:+ - NOT AS EXPECTED:$BAD}; no gate to S9"
+}
+
+s8() {
+  STEP=S8 WORD=STOP BAD=''
+  T0=$(now_s)
+  [ ! -e "$M/S8-mark-started.txt" ] || stop "the mark was started once already (S8-mark-started.txt): never again; nothing sent"
+  need_new "$M/S8-gate.txt" "$M/S8-report.txt" "$PRIV/S8-report.txt" "$PRIV/S8-before.txt" "$PRIV/S8-after.txt"
+  before
+  push_programs
+  timer_active
+  start_mark
+  wait_mark
+  pull_the_run
+  say_report
+  check_after
+  judge_timer
+  conclude
+}
+
+case ${1:-} in
+  now) s8 ;;
+  load) ;;
+  *) echo "usage: sh S8.sh now (nothing was run)" >&2 && exit 2 ;;
+esac

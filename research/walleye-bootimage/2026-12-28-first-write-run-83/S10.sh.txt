@@ -1,0 +1,158 @@
+#!/bin/sh
+# Plan S10: IT COMES HOME WHEN IT ISN'T WELL, from the marked slot a. ssh.service stopped once over an open session,
+# fastboot within 660 s, the flags read; if as expected `fastboot reboot` and it comes back from a by itself. The END
+# STATE on the pass is the phone running our base from a: it is left so (no way-out timer, the plan sets none).
+# The open session is run 82's c-on-phone.sh: a root still up, it restarts it at 720 s (the plan says after 700).
+# set_active is never sent. About 15 min: run it where nothing kills it sooner.
+# Usage: sh S10.sh now    (`load` defines the steps and runs nothing, for a trial with stand-ins)
+set -u
+# shellcheck source=lib7.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib7.sh"
+
+before() {
+  host_ready
+  file_is "$SUM_C_ON_PHONE" "$C_ON_PHONE"
+  need_line "$M/S9-gate.txt" "S9 OUTCOME: PURPOSE MET, JUDGE PASS" "S9's gate is not met (no S9-gate.txt)"
+  need_ssh "$M/S10-boot-id-before.txt"
+  [ "$(cat "$M/S10-boot-id-before.txt")" = "$(cat "$M/S9-boot-id.txt" 2>/dev/null)" ] ||
+    stop "not the start S9 left up (the boot id differs); ssh.service NOT stopped"
+}
+
+# S5.sh's way_back; changed: no way-out timer here (Android in the wait is its own end), and what a restart lands on
+way_back() {
+  echo "S10 systemctl stop ssh.service over an open session"
+  : >"$M/S10-watch.txt"
+  : >"$M/S10-c-session.txt"
+  T0=$(now_s)
+  t_sent=$T0
+  note "the open session is sent (run 82's c-on-phone.sh)"
+  # shellcheck disable=SC2086
+  timeout 1000 $SSH sh <"$C_ON_PHONE" >"$M/S10-c-session.txt" 2>"$M/S10-c-session.err" &
+  cpid=$!
+  trap 'kill "$cpid" 2>/dev/null' EXIT
+  while :; do
+    stopped=$(grep -m1 '^---C stopped rc [0-9][0-9]* [0-9]' "$M/S10-c-session.txt")
+    [ -z "$stopped" ] || break
+    [ $(($(now_s) - t_sent)) -lt 60 ] || break
+    sleep 1
+  done
+  T1=$(now_s)
+  note "${stopped:-no stopped line within 60 s}"
+  if port; then echo answers; else echo refused; fi >"$M/S10-c-port-after-stop.txt"
+  case $stopped in
+    "---C stopped rc 0 "*) ;;
+    *) differ "ssh.service was not stopped: ${stopped:-no stopped line}" ;;
+  esac
+  while :; do
+    b_t=$(($(now_s) - T1))
+    if fb_listed; then
+      BACK=fastboot
+      break
+    fi
+    b_adb=$(adb_word)
+    if [ -n "$b_adb" ]; then
+      BACK=android
+      break
+    fi
+    if [ "$b_t" -ge "$STILL_UP" ]; then
+      BACK=no
+      break
+    fi
+    sleep 2
+  done
+  if [ "$BACK" = no ]; then # a killed session would take its own way out with it
+    note "NOT in fastboot $b_t s after the stop; the open session is kept to $SESSION_END s: its script restarts the phone at 720 s"
+    while [ $(($(now_s) - T1)) -lt "$SESSION_END" ]; do sleep 5; done
+  fi
+  kill "$cpid" 2>/dev/null
+  wait "$cpid"
+  note "the open session ended, rc $?"
+  trap - EXIT
+  case $BACK in
+    fastboot)
+      note "in fastboot $b_t s after the stop"
+      [ "$b_t" -le "$BOUND_BACK" ] || differ "in fastboot only $b_t s after the stop, the bound is $BOUND_BACK"
+      ;;
+    android)
+      ends "ANDROID ($b_adb) $b_t s after the stop, not fastboot: not foreseen; nothing sent${BAD:+; also:$BAD}"
+      ;;
+    no)
+      sh "$LAB/tests/host/phone-state.sh" "$LAB/device.toml" 2>&1 | scrub >"$M/S10-phone-state.txt"
+      cat "$M/S10-phone-state.txt"
+      echo "PLAN S10, for the keeper: record it, lc-w-o. WAY BACK: from fastboot, set_active b, reboot."
+      ends "THE FALL BACK FROM a IS NOT SHOWN: not in fastboot $b_t s after the stop (the open session's systemctl reboot at 720 s was left to run)${BAD:+; also:$BAD}"
+      ;;
+  esac
+}
+
+flags() {
+  echo "S10 the flags, in the bootloader"
+  read_flags "$M/S10-getvar.txt"
+  DIFF=
+  expect "$M/S10-getvar.txt" current-slot a
+  expect "$M/S10-getvar.txt" slot-successful:a yes
+  expect "$M/S10-getvar.txt" slot-unbootable:a no
+  expect "$M/S10-getvar.txt" slot-successful:b yes
+  var_in "$M/S10-getvar.txt" slot-unbootable:b
+  [ "$VAR" = no ] || echo "  NOTE (the plan does not judge it): slot-unbootable:b is '$VAR'"
+  [ -z "$DIFF" ] || {
+    echo "PLAN S10, for the keeper: flags other than expected: set_active b, reboot, stop."
+    ends "flags other than expected:$DIFF${BAD:+; also:$BAD}; nothing sent, phone IN THE BOOTLOADER"
+  }
+  [ -z "$BAD" ] || {
+    echo "PLAN S10, WAY BACK, for the keeper: from fastboot, set_active b, reboot = Android b."
+    ends "flags as expected, but not foreseen:$BAD; nothing sent, phone IN THE BOOTLOADER"
+  }
+}
+
+send() {
+  FELL_AT=$b_t
+  T0=$(now_s)
+  note "fastboot reboot is sent"
+  run_scrubbed "$M/S10-reboot.txt" fbq 30 reboot
+  cat "$M/S10-reboot.txt"
+  [ "$RC" = 0 ] || differ "fastboot reboot ended $RC"
+}
+
+came_up() {
+  watch "$(cat "$M/S10-boot-id-before.txt")"
+  [ "$W" = ssh ] || not_up \
+    "after the reboot, FASTBOOT: the init gave up or the bootloader refused" \
+    "after the reboot, ANDROID: a was not kept" \
+    "PLAN S10, WAY BACK, for the keeper: from fastboot, set_active b, reboot = Android b." \
+    "PLAN, for the keeper: hands (volume down and power), then set_active b, reboot."
+}
+
+readings() {
+  echo "S10 the readings"
+  the_three "$M/S10-boot-id-before.txt"
+  stat_read "$M/S10-stat.txt" || echo "  (the sd* counters: read, not judged)"
+  suite_for_the_record
+}
+
+conclude() {
+  if [ -z "$BAD" ]; then
+    echo "S10 OUTCOME: back in fastboot at $FELL_AT s, flags as expected, came back from a by itself"
+    return
+  fi
+  ends "came back after fastboot at $FELL_AT s, NOT AS EXPECTED:$BAD - nothing more sent, the phone LEFT UP"
+}
+
+s10() {
+  STEP=S10 WORD=STOP BAD=''
+  T0=$(now_s)
+  need_new "$M/S10-watch.txt" "$M/S10-c-session.txt" "$M/S10-getvar.txt" "$M/S10-getvar-after.txt" "$M/S10-reboot.txt"
+  before
+  way_back
+  flags
+  send
+  came_up
+  readings
+  conclude
+}
+
+case ${1:-} in
+  now) s10 ;;
+  load) ;;
+  *) echo "usage: sh S10.sh now (nothing was run)" >&2 && exit 2 ;;
+esac

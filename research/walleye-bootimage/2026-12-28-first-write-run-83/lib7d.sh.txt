@@ -1,0 +1,345 @@
+# shellcheck shell=sh disable=SC2034
+# What S7.sh to S10.sh share beyond lib5.sh, which sources lib.sh (both have run and are not edited). Sourced, never run.
+# Nothing here sends set_active, flashes or erases. Readings are kept in $M/$STEP-*, private ones in $PRIV (600).
+# shellcheck source=lib5.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib5.sh"
+
+# lib7d.sh is lib7.sh with the phone reached through the lab's door (device.toml [connections.root]), nothing else.
+# The door passes a command's status back as 0 or 1 only, and passes its output on only when it has ended.
+H=172.16.43.1
+DEVLAB=$HOME/.local/bin/devlab
+DEVICE_TOML=$LAB/device.toml
+DOOR="$DEVLAB phone root --connection root --device $DEVICE_TOML" # commands on standard input
+# run 82's way back, run on the phone in the open session: its own file, not a copy. It restarts a root still up at 720 s
+C_ON_PHONE=$HOME/lab-material/walleye/proven-10-go-15-row-run-82-2026-12-28/c-on-phone.sh
+SUM_C_ON_PHONE=69f73e78b9d6dd335630b8a35a941f8d912739a0c961c4b3ef26b5dae185cdad
+SUM_COMPOSITION=c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb
+BOUND_UP=720    # from the send: the plan's 12 min
+BOUND_BACK=660  # from the stop of ssh.service: fastboot within this
+STILL_UP=700    # from the stop: given up on
+SESSION_END=760 # not back by then: the open session is kept this long, past its own reboot at 720 s (run 82's FB_MAX)
+HEALTH_WAIT=300 # from the readings' turn to the suite: device.toml [install.root] check_wait
+WAY_OUT=2400
+# ---- new ----
+SETTLE=20 # fastboot listed this long after it was gone: it stays there, not one of repeating restarts
+
+now_s() { date +%s; }
+port() { timeout 1 bash -c "</dev/tcp/$H/22" 2>/dev/null; } # run 82's port
+phone() { # SECONDS COMMAND: one call through the door
+  # shellcheck disable=SC2086 # DOOR is a command and its words
+  printf '%s\n' "$2" | timeout "$1" $DOOR
+}
+# as S5.sh, but the files are the step's own
+kept() { # FILE SECONDS COMMAND: the phone's answer in FILE, raw but for the serial; RC the door's status (0 or 1; 124)
+  k_out=$(phone "$2" "$3" 2>>"$M/$STEP-ssh.err")
+  RC=$?
+  printf '%s\n' "$k_out" | scrub >"$1" || stop "cannot write $1"
+}
+note() { printf '%s s  %s  (%s)\n' "$(($(now_s) - T0))" "$*" "$(date -Is)" | tee -a "$M/$STEP-watch.txt"; }
+differ() {
+  BAD="$BAD [$*]"
+  echo "  NOT AS EXPECTED: $*"
+}
+
+# ---- the judges, from S5.sh, unchanged (each on a kept file) ----
+
+judge_mounts() { # MOUNTS NODE: / is the init's overlay over its lower; a visible line of NODE is ro. J why not
+  j_root=$(awk '$2 == "/" {l = $0} END {print l}' "$1")
+  case $j_root in
+    "overlay / overlay "*) ;;
+    *) J="/ is not an overlay: '$j_root'" && return 1 ;;
+  esac
+  j_opts=$(printf '%s\n' "$j_root" | awk '{print $4}')
+  case ",$j_opts," in
+    *,lowerdir=/run/root/lower,*) ;;
+    *) J="the overlay's lowerdir is not /run/root/lower: $j_opts" && return 1 ;;
+  esac
+  J=$(awk -v d="$2" '$1 == d && index("," $4 ",", ",ro,") == 0' "$1")
+  [ -z "$J" ] || { J="system_a is mounted not read-only: $J" && return 1; }
+}
+judge_lower() { # EXT4FILE (options, ---getro, getro): the node is mounted ext4, ro, and set read-only as the init sets it
+  J="no ext4 mount of system_a's node reads ro, or the node is not set read-only ($1)"
+  sed -n '/^---getro$/q;p' "$1" | grep -qx ro && ! sed -n '/^---getro$/q;p' "$1" | grep -qx rw &&
+    [ "$(sed -n '/^---getro$/{n;p;}' "$1")" = 1 ]
+}
+judge_health() { # JOURNAL: VERDICT its last verdict line; true where healthy with 0 fail (device.toml [install.root] check)
+  VERDICT=$(grep '^lpoco-health [^ ]*: ' "$1" | tail -n 1)
+  printf '%s\n' "$VERDICT" |
+    grep -q "^lpoco-health [^ ]*: healthy: [0-9]* pass, [0-9]* in known gaps, [0-9]* not measured, 0 fail"
+}
+judge_stat() { # STAT (PATH then the stat line): fields 7 and 14 are 0 on every sd* disk and partition. J the lines that are not
+  J=$(awk '
+    $1 !~ /^\/sys\/(class\/)?block\/sd[a-z]+[0-9]*$/ || NF < 15 {print "UNREAD not a stat line: " $0; next}
+    $1 ~ /\/sd[a-z]+$/ {disks++}
+    $8 != "0" || $15 != "0" {print "NONZERO " $1 " sectors written " $8 ", discarded " $15}
+    END {if (disks < 6) print "UNREAD " disks + 0 " whole disks read, not sda to sdf"}' "$1")
+  [ -z "$J" ]
+}
+
+# new. No slot_suffix, and the bootloader's root=PARTUUID names system_a's entry number: its form is
+# 0000NNNN-0000-0000-0000-000000000000, NNNN hex the partition's number (procedures/steps flash_boot.rs,
+# slot_of_root_partuuid). The number comes from the node read on the phone. The line is private: yes or no is said.
+judge_cmdline() { # CMDLINE NODE
+  c_words=$(tr -s ' ' '\n' <"$1")
+  if grep -q 'slot_suffix' "$1"; then
+    echo "  cmdline has slot_suffix: yes"
+    differ "cmdline has slot_suffix"
+  else
+    echo "  cmdline has slot_suffix: no"
+  fi
+  c_root=$(printf '%s\n' "$c_words" | grep '^root=PARTUUID=' | tail -n 1)
+  c_num=${2##*[!0-9]}
+  if [ -z "$c_root" ]; then
+    echo "  cmdline has root=PARTUUID: no"
+    differ "cmdline has no root=PARTUUID"
+  elif [ -n "$c_num" ] && [ "$c_root" = "$(printf 'root=PARTUUID=%08x-0000-0000-0000-000000000000' "$c_num")" ]; then
+    echo "  cmdline has root=PARTUUID: yes, and it names system_a's entry number ($c_num)"
+  else
+    echo "  cmdline has root=PARTUUID: yes, and it does NOT name system_a's entry number (${c_num:-not read})"
+    differ "root=PARTUUID does not name system_a's entry number"
+  fi
+  case $(printf '%s\n' "$c_words" | grep . | tail -n 1) in
+    androidboot.pk=*) echo "  cmdline ends at androidboot.pk (read, not judged): yes" ;;
+    *) echo "  cmdline ends at androidboot.pk (read, not judged): no" ;;
+  esac
+}
+read_cmdline() { # into private/$STEP-cmdline.txt, never printed
+  kept "$PRIV/$STEP-cmdline.txt" 30 'cat /proc/cmdline'
+  chmod 600 "$PRIV/$STEP-cmdline.txt"
+}
+
+# as S5.sh, but the file is the step's own and is added to (S8 may set it twice)
+way_out() {
+  o_n=0
+  while [ "$o_n" -lt 5 ]; do # run 82's set_way_out
+    o_n=$((o_n + 1))
+    phone 30 "systemd-run --on-active=$WAY_OUT --unit=walleye-keeper-way-out systemctl reboot" >>"$M/$STEP-way-out.txt" 2>&1
+    o_rc=$?
+    echo "rc $o_rc" >>"$M/$STEP-way-out.txt"
+    [ "$o_rc" != 0 ] || break
+    sleep 2
+  done
+  o_is=$(timer_is)
+  echo "is-active: $o_is" >>"$M/$STEP-way-out.txt"
+  if [ "$o_is" = active ]; then
+    note "the way-out timer of $WAY_OUT s is active"
+  else
+    note "!!!!!! THE WAY-OUT TIMER IS NOT SET (is-active: '${o_is:-no answer}') !!!!!!"
+    differ "the way-out timer is not active"
+  fi
+}
+timer_is() { phone 30 'systemctl is-active walleye-keeper-way-out.timer' 2>>"$M/$STEP-ssh.err"; }
+
+# S5.sh's readings of plan E's three (boot id, system_a ro under the overlay, composition), one function, and the
+# boot id must differ from the one in OLD. NODE is left set.
+the_three() { # OLD_BOOT_ID_FILE
+  kept "$M/$STEP-boot-id.txt" 30 'cat /proc/sys/kernel/random/boot_id'
+  got=$(cat "$M/$STEP-boot-id.txt")
+  case $got in
+    ????????-????-????-????-????????????) echo "  boot id $got" ;;
+    *) differ "no boot id read" ;;
+  esac
+  t_old=$(cat "$1" 2>/dev/null)
+  if [ -n "$t_old" ] && [ "$got" != "$t_old" ]; then
+    echo "  the boot id is new (not ${1##*/}'s)"
+  else
+    differ "the boot id is not shown new against ${1##*/}"
+  fi
+
+  kept "$M/$STEP-system_a-node.txt" 30 'readlink -f /dev/disk/by-partlabel/system_a'
+  NODE=$(cat "$M/$STEP-system_a-node.txt")
+  case $NODE in
+    /dev/sd[a-z][0-9]*) ;;
+    *) differ "system_a's node reads '$NODE'" && NODE=/dev/none ;;
+  esac
+  kept "$M/$STEP-mounts.txt" 30 'cat /proc/mounts'
+  judge_mounts "$M/$STEP-mounts.txt" "$NODE" || differ "$J"
+  kept "$M/$STEP-lower.txt" 30 "cat /proc/fs/ext4/${NODE##*/}/options; echo ---getro; PATH=/sbin:/usr/sbin:\$PATH blockdev --getro $NODE"
+  judge_lower "$M/$STEP-lower.txt" || differ "$J"
+  echo "  system_a is $NODE"
+  grep '^overlay / ' "$M/$STEP-mounts.txt"
+
+  kept "$M/$STEP-composition.txt" 30 'sha256sum /usr/share/osfact/composition'
+  got=$(awk '{print $1; exit}' "$M/$STEP-composition.txt")
+  echo "  composition $got"
+  [ "$got" = "$SUM_COMPOSITION" ] || differ "the composition's sum is '$got'"
+}
+
+# S5.sh's health, split: the waiting and keeping here, the judging in the caller
+suite_read() { # the suite runs about 120 s after boot: its verdict is waited for
+  echo "  waiting for the health suite's verdict (up to $HEALTH_WAIT s)"
+  h_end=$(($(now_s) + HEALTH_WAIT))
+  while :; do
+    kept "$M/$STEP-health.txt" 30 'journalctl -b -o cat -u lpoco-health.service'
+    grep -Eq '^lpoco-health [^ ]*: (healthy|UNHEALTHY): ' "$M/$STEP-health.txt" && break
+    [ "$(now_s)" -lt "$h_end" ] || break
+    sleep 10
+  done
+  kept "$M/$STEP-reports.jsonl" 30 'cat /var/lib/lpoco-health/[0-9]*.jsonl'
+}
+health() { # judged
+  suite_read
+  if judge_health "$M/$STEP-health.txt"; then
+    echo "  $VERDICT"
+  elif [ -n "$VERDICT" ]; then
+    HEALTH_FAIL=1
+    differ "the suite: $VERDICT"
+  else
+    differ "the suite gave no verdict within $HEALTH_WAIT s"
+  fi
+}
+suite_for_the_record() { # read and printed, judges nothing
+  suite_read
+  judge_health "$M/$STEP-health.txt" || :
+  echo "  the suite (read, not judged): ${VERDICT:-no verdict within $HEALTH_WAIT s}"
+}
+
+# S5.sh's stat_last, split the same way
+stat_read() { # FILE: 0 where every sd* reads 0 written and discarded and system_a's node is among them
+  # shellcheck disable=SC2016 # expanded on the phone
+  kept "$1" 60 'for d in /sys/class/block/sd*; do echo "$d $(cat $d/stat)"; done'
+  s_ok=0
+  if judge_stat "$1"; then
+    echo "  sectors written 0 and discarded 0 on each of $(grep -c . "$1") sd* lines"
+  else
+    printf '%s\n' "$J"
+    s_ok=1
+  fi
+  grep -q "/${NODE##*/} " "$1" || { J="${J:+$J }no stat line of system_a's node" && s_ok=1; }
+  return "$s_ok"
+}
+stat_judged() { # FILE
+  stat_read "$1" && return
+  case $J in *NONZERO*) SECTORS=1 ;; esac
+  differ "the sd* counters: $(printf '%s' "$J" | head -n 3 | tr '\n' ';')"
+}
+
+# ---- the watch (S5.sh's, changed: it says what it saw in W and lets the step speak) ----
+# W: ssh | fastboot | android | bound. AT_S: seconds from T0. CYCLES: times fastboot was listed and did not stay.
+watch() { # [BOOT_ID_THAT_IS_NO_ANSWER]
+  w_old=${1:-} w_was='' w_gone=0 w_fb='' CYCLES=0
+  while :; do
+    w_t=$(($(now_s) - T0))
+    if port; then
+      if w_said=$(phone 15 'cat /proc/sys/kernel/random/boot_id /proc/uptime' 2>>"$M/$STEP-ssh.err"); then
+        state=ssh
+        [ -z "$w_old" ] || [ "$(printf '%s\n' "$w_said" | head -n 1)" != "$w_old" ] || state="ssh answers with the OLD boot id"
+      else
+        state="port 22 open, ssh does not answer"
+      fi
+    elif fb_listed; then
+      state=fastboot
+    else
+      w_adb=$(adb_word)
+      state=${w_adb:+adb $w_adb}
+      state=${state:-nothing answers}
+    fi
+    [ "$state" = "$w_was" ] || note "$state"
+    w_was=$state
+    case $state in
+      ssh)
+        note "UP (uptime $(printf '%s\n' "$w_said" | tail -n 1))"
+        [ "$CYCLES" = 0 ] || differ "fastboot was listed and left again $CYCLES time(s) before the root came up"
+        W=ssh AT_S=$w_t
+        return
+        ;;
+      fastboot) # counted once it was gone, or after 30 s (the bootloader is still listed just after a send)
+        if [ "$w_gone" = 1 ] || [ "$w_t" -ge 30 ]; then
+          w_fb=${w_fb:-$w_t}
+          if [ $((w_t - w_fb)) -ge "$SETTLE" ] || [ "$w_t" -ge "$BOUND_UP" ]; then
+            W=fastboot AT_S=$w_fb
+            return
+          fi
+        fi
+        ;;
+      adb\ *)
+        W=android AT_S=$w_t
+        return
+        ;;
+      *)
+        if [ -n "$w_fb" ]; then
+          if [ "$w_fb" -ge 30 ]; then # before that the bootloader of the send itself may come and go
+            CYCLES=$((CYCLES + 1))
+            note "fastboot did not stay: repeating restarts ($CYCLES)"
+          fi
+          w_fb=''
+        fi
+        w_gone=1
+        ;;
+    esac
+    if [ "$w_t" -ge "$BOUND_UP" ]; then
+      W=bound AT_S=$w_t
+      return
+    fi
+    sleep 3
+  done
+}
+
+# every end of the watch but ssh. Read only: the plan's line is printed for the keeper, nothing is sent
+not_up() { # FASTBOOT_WORDS ANDROID_WORDS PLAN_LINE_FASTBOOT PLAN_LINE_NOTHING
+  n_more=''
+  [ "$CYCLES" = 0 ] || n_more="; REPEATING RESTARTS seen ($CYCLES): the retry was more than 1"
+  [ -z "$BAD" ] || n_more="$n_more; also:$BAD"
+  case $W in
+    fastboot)
+      [ "$w_gone" = 1 ] || n_more="$n_more; fastboot was never seen gone"
+      echo "$STEP the flags (read only)"
+      read_flags "$M/$STEP-getvar-after.txt"
+      printf '%s\n' "$3"
+      ends "$1, $AT_S s$n_more; flags kept in $STEP-getvar-after.txt; nothing sent, phone IN THE BOOTLOADER"
+      ;;
+    android) ends "$2, $AT_S s ($state)$n_more; nothing sent" ;;
+  esac
+  case $state in
+    *"OLD boot id") ends "NO RESTART: ssh still answers with the old boot id $AT_S s after the send; nothing more sent" ;;
+  esac
+  sh "$LAB/tests/host/phone-state.sh" "$LAB/device.toml" 2>&1 | scrub >"$M/$STEP-phone-state.txt"
+  cat "$M/$STEP-phone-state.txt"
+  n_verdict=$(sed -n 's/^verdict //p' "$M/$STEP-phone-state.txt")
+  case $n_verdict in
+    gone\ *)
+      printf '%s\n' "$4"
+      ends "NOTHING ON USB after 12 min: HANDS (volume down and power to fastboot)$n_more; nothing sent"
+      ;;
+  esac
+  ends "NO OUTCOME 12 min from the send, and not nothing on USB: phone-state says '$n_verdict'$n_more; nothing sent"
+}
+
+# ---- new: flags, the open root, files over ssh ----
+
+expect() { # FILE NAME VALUE: S6.sh's expect, the file named; a difference is noted in DIFF
+  var_in "$1" "$2"
+  [ "$VAR" = "$3" ] || DIFF="$DIFF [$2 is '$VAR', expected $3]"
+}
+need_line() { # FILE LINE WHY: the gate an earlier step wrote
+  grep -qxF "$2" "$1" 2>/dev/null || stop "$3; nothing sent"
+}
+need_ssh() { # FILE: the running root's boot id
+  port || stop "ssh does not answer (port 22); nothing sent"
+  kept "$1" 30 'cat /proc/sys/kernel/random/boot_id'
+  case $(cat "$1") in
+    ????????-????-????-????-????????????) ;;
+    *) stop "no boot id read over ssh; nothing sent" ;;
+  esac
+}
+# a file put on the phone by the door's put, then its mode set and its sum read back there
+push() { # HOSTFILE SUM PHONEPATH MODE
+  p_said=''
+  timeout 120 "$DEVLAB" phone put --connection root --device "$DEVICE_TOML" "$1" "$3" >>"$M/$STEP-ssh.err" 2>&1
+  p_rc=$?
+  if [ "$p_rc" = 0 ]; then
+    p_said=$(phone 30 "chmod $4 $3 && sha256sum $3" 2>>"$M/$STEP-ssh.err")
+    p_rc=$?
+  fi
+  printf 'rc %s  %s\n' "$p_rc" "$p_said" >>"$M/$STEP-push.txt"
+  [ "$p_rc" = 0 ] && [ "${p_said%% *}" = "$2" ]
+}
+pull() { # PHONEPATH HOSTFILE: PULLED ok (the two sums equal, 600) | absent | failed
+  PULLED=failed
+  u_sum=$(phone 60 "if [ -e $1 ]; then sha256sum $1; else echo absent; fi" 2>>"$M/$STEP-ssh.err") || return 0
+  [ "$u_sum" != absent ] || { PULLED=absent && return 0; }
+  phone 120 "cat $1" >"$2" 2>>"$M/$STEP-ssh.err" || return 0
+  chmod 600 "$2"
+  u_got=$(sha256sum "$2")
+  [ "${u_got%% *}" != "${u_sum%% *}" ] || PULLED=ok
+}

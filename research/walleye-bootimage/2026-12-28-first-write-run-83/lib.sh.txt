@@ -1,0 +1,182 @@
+# shellcheck shell=sh disable=SC2034
+# Shared by S2.sh, S3.sh and S4.sh of walleye's first write (GO 16; research/walleye-bootimage/
+# 2026-12-28-first-write-plan/plan.txt). Sourced, never run. The paths, the list of S2 c), the go's sums, the phone
+# calls and the checks. A check that fails ends the script in "Sn OUTCOME: ...". The serial is written nowhere.
+umask 077
+
+M=$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28
+PRIV=$M/private
+LAB=$HOME/.local/share/agent-worktrees/google-walleye-lab/walleye-keeper-1798455946
+PACK=$HOME/Projects/walleye-build/debian-root/self-start/436425bde934
+II=$HOME/.local/share/walleye-lab/bin/image-install-0.6.0
+SLOTMARK=$HOME/Projects/walleye-build/walleye-slot-mark/walleye-slot-mark
+QBOOTCTL=$HOME/lab-material/walleye/debian-6-go-11-row-run-78-2026-12-27/qbootctl
+SUMS19=$HOME/lab-material/walleye/bootchain-2026-11-19/sha256sums
+
+# PLAN S2 c), WHAT MUST STAY: the one place. A name a person takes out (S2 d) is taken out here, S4 follows.
+C_OTHER="boot_b system_b vendor_b modem_b dtbo_b vbmeta_b"
+CHAIN="abl xbl tz hyp keymaster cmnlib devcfg rpm pmic" # plan D: a equals b, and each its 2026-11-19 sum
+CHAIN_APART="lockbooter"                                # plan D: a and b differ, each its own 2026-11-19 sum
+C_LIST=$C_OTHER
+for s in $CHAIN $CHAIN_APART; do C_LIST="$C_LIST ${s}_a ${s}_b"; done
+
+# go.txt BYTES, and the plan's declaration (plan A)
+SUM_SUMS=436425bde93468d8039230be74ed9a15a4ac7f2868a9094c1a69150e1ac8a39b
+SUM_BOOT=e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2
+SUM_ROOTFS=ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8
+SUM_STEPS=4f70dc88717b6038a109290894e8047cdf93171aeb68df92fe9ee4a89b2c587c
+SUM_II=56187f21a8ea23442aeba4f7a68ff4a3fefce5571a41fcc750461da6251536a3
+SUM_SLOTMARK=84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e
+SUM_QBOOTCTL=dcb00e4c4f038071a5d9979263128325e16b848903371f6c00d49cf3e25c34d9
+SUM_DECLARATION=2a74156f9d398cb74a394c635233fe9865f62063d8fa76bd3d2789bd3b2b3dec
+BOOT_BYTES=33554432
+ROOTFS_BYTES=536870912
+
+# STEP and WORD are set by the script: the step's name and the plan's word for "not the expected outcome"
+ends() { # a whole outcome line
+  printf '%s OUTCOME: %s\n' "$STEP" "$*"
+  exit 1
+}
+stop() { ends "$WORD: $*"; }
+
+# ---- the host ----
+
+file_is() { # SUM FILE
+  f_sum=$(sha256sum "$2") || stop "cannot read $2"
+  [ "${f_sum%% *}" = "$1" ] || stop "a sum differs, nothing runs: $2"
+}
+need_new() { # an earlier run's reading is never written over
+  for f_new in "$@"; do
+    [ ! -e "$f_new" ] || stop "$f_new exists (an earlier run's): move it aside after reading it"
+  done
+}
+# the serial from device.toml, and what every script needs from the host
+host_ready() {
+  [ -d "$M" ] && [ -d "$PRIV" ] || stop "no run folder $PRIV"
+  SER=$(awk '/^\[/ {s = ($0 == "[fastboot]")} s && /^serial *=/ {gsub(/^[^"]*"|".*$/, ""); print; exit}' "$LAB/device.toml")
+  [ -n "$SER" ] || stop "no [fastboot] serial in $LAB/device.toml"
+  export WALLEYE_SERIAL="$SER"
+  file_is "$SUM_SLOTMARK" "$SLOTMARK"
+  file_is "$SUM_II" "$II"
+  [ -r "$SUMS19" ] || stop "no 2026-11-19 sums at $SUMS19"
+  QEMU=$(cat "$M/qemu-path.txt") && [ -x "$QEMU" ] || stop "no qemu at the path in $M/qemu-path.txt"
+}
+# the command's output kept in FILE with the serial replaced; RC its exit status, also kept beside FILE
+run_scrubbed() { # FILE command...
+  r_file=$1
+  shift
+  { "$@" 2>&1; echo $? >"${r_file%.txt}-rc.txt"; } | sed -u "s/$SER/SERIAL/g" >>"$r_file" || stop "cannot write $r_file"
+  RC=$(cat "${r_file%.txt}-rc.txt") || stop "no exit status kept for $r_file"
+}
+
+# ---- the phone ----
+
+adbq() { # SECONDS adb-arguments...
+  q_t=$1
+  shift
+  timeout -k 1 "$q_t" adb -s "$SER" "$@"
+}
+fbq() { # SECONDS fastboot-arguments...
+  q_t=$1
+  shift
+  timeout -k 1 "$q_t" fastboot -s "$SER" "$@"
+}
+need_android() {
+  a_state=$(adbq 10 get-state | tr -d '\r')
+  [ "$a_state" = device ] || stop "adb state is '${a_state:-none}', not device"
+}
+boot_id() { # BOOT_ID, false where Android does not say it
+  BOOT_ID=$(adbq 10 shell cat /proc/sys/kernel/random/boot_id 2>/dev/null | tr -d '\r')
+  [ -n "$BOOT_ID" ]
+}
+wait_android() { # [OLD_BOOT_ID]: until boot completed and, where given, another boot than that
+  w_end=$(($(date +%s) + 240))
+  until [ "$(adbq 10 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] &&
+    boot_id && [ "$BOOT_ID" != "${1:-}" ]; do
+    [ "$(date +%s)" -lt "$w_end" ] || stop "Android not booted within 240 s"
+    sleep 2
+  done
+}
+wait_fastboot() {
+  w_end=$(($(date +%s) + 120))
+  until fbq 5 getvar product >/dev/null 2>&1; do
+    [ "$(date +%s)" -lt "$w_end" ] || stop "not in fastboot within 120 s"
+    sleep 1
+  done
+}
+as_root() { # adbd restarts as root (not kept over a restart), waited for until it answers as uid 0
+  adbq 30 root >/dev/null || stop "adb root failed"
+  w_end=$(($(date +%s) + 60))
+  until [ "$(adbq 10 shell id -u 2>/dev/null | tr -d '\r')" = 0 ]; do
+    [ "$(date +%s)" -lt "$w_end" ] || stop "adbd does not answer as root within 60 s"
+    sleep 1
+  done
+}
+battery() { # FILE
+  sh "$LAB/tests/host/battery-ok.sh" "$LAB/device.toml" >"$1" || stop "the battery rule did not pass: $(cat "$1")"
+}
+
+# ---- readings ----
+
+getvars() { # FILE: the bootloader's lines, literally
+  : >"$1" || stop "cannot write $1"
+  for g_var in current-slot slot-successful:a slot-successful:b slot-unbootable:a slot-unbootable:b \
+    slot-retry-count:a slot-retry-count:b partition-size:boot_a; do
+    g_out=$(fbq 10 getvar "$g_var" 2>&1) || stop "getvar $g_var failed; phone LEFT IN THE BOOTLOADER"
+    printf '%s\n' "$g_out" | sed "s/$SER/SERIAL/g" >>"$1" || stop "cannot write $1"
+  done
+}
+var_in() { # FILE NAME: VAR, empty where the file does not say NAME once
+  VAR=$(sed -n "s/^(bootloader) //; s/^$2: *//p" "$1" | tr -d ' \r')
+}
+
+is_sum() {
+  case $1 in *[!0-9a-f]* | '') return 1 ;; esac
+  [ ${#1} -eq 64 ]
+}
+sum_in() { # FILE NAME: SUM of /dev/block/by-name/NAME
+  SUM=$(awk -v n="/dev/block/by-name/$2" '$2 == n {print $1}' "$1")
+  is_sum "$SUM" || stop "no one sha256 of $2 in $1"
+}
+read_sums() { # FILE: S2 c), sha256sum's own lines (needs root)
+  : >"$1" || stop "cannot write $1"
+  for p_name in $C_LIST; do
+    p_line=$(adbq 600 shell sha256sum "/dev/block/by-name/$p_name") || stop "sha256sum of $p_name failed"
+    printf '%s\n' "$p_line" | tr -d '\r' >>"$1" || stop "cannot write $1"
+    sum_in "$1" "$p_name"
+    echo "  $p_name read"
+  done
+}
+differing() { # FILE FILE: DIFF, the names of C_LIST whose sums differ
+  DIFF=
+  for d_name in $C_LIST; do
+    sum_in "$1" "$d_name"
+    d_first=$SUM
+    sum_in "$2" "$d_name"
+    [ "$SUM" = "$d_first" ] || DIFF="$DIFF $d_name"
+  done
+}
+
+# procedures/steps/src/flash_boot.rs gpt_dump_command("/dev/block/sd", LETTER), to the byte
+gpt_command() { # LETTER
+  printf '%s' "sz=\$(cat /sys/block/sd$1/size); [ \"\${sz:-0}\" -gt 64 ] || exit 1; (dd if=/dev/block/sd$1 bs=4096 count=6 2>/dev/null; dd if=/dev/block/sd$1 bs=4096 skip=\$((sz/8-5)) count=5 2>/dev/null) | od -An -v -tx1 | tr -d ' \\n'"
+}
+read_gpts() { # FILE (private): one `sdX HEX` line per disk, as walleye-slot-mark reads it (needs root)
+  : >"$1" || stop "cannot write $1"
+  for l_disk in a b c d e f; do
+    l_hex=$(adbq 60 shell "$(gpt_command "$l_disk")") || stop "the GPT of sd$l_disk was not read"
+    l_hex=$(printf '%s' "$l_hex" | tr -d ' \r\n')
+    [ ${#l_hex} -eq 90112 ] || stop "the GPT dump of sd$l_disk is ${#l_hex} hex digits, not 90112"
+    printf 'sd%s %s\n' "$l_disk" "$l_hex" >>"$1" || stop "cannot write $1"
+  done
+}
+# walleye-slot-mark under qemu: RC 0 is JUDGE PASS, 6 is JUDGE STOP, anything else is no judgement
+slot_mark() { # FILE arguments...
+  s_file=$1
+  shift
+  timeout -k 1 120 "$QEMU" "$SLOTMARK" "$@" >"$s_file" 2>&1
+  RC=$?
+  cat "$s_file"
+  [ "$RC" = 0 ] || [ "$RC" = 6 ] || stop "walleye-slot-mark judged nothing (exit $RC): $s_file"
+  [ "$RC" = 6 ] || grep -qx 'JUDGE PASS' "$s_file" || stop "no JUDGE PASS line in $s_file"
+}

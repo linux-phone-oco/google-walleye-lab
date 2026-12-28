@@ -1,0 +1,63 @@
+pass walleye-battery-ok host 4375 mV from android (minimum 3700)
+S5 the flags before the start
+current-slot: b
+Finished. Total time: 0.000s
+slot-successful:a: no
+Finished. Total time: 0.000s
+slot-successful:b: yes
+Finished. Total time: 0.000s
+slot-unbootable:a: no
+Finished. Total time: 0.000s
+slot-unbootable:b: no
+Finished. Total time: 0.000s
+slot-retry-count:a: 1
+Finished. Total time: 0.000s
+slot-retry-count:b: 0
+Finished. Total time: 0.000s
+partition-size:boot_a:  0x2000000
+Finished. Total time: 0.000s
+0 s  the send of boot.img starts  (2026-12-28T12:58:14+01:00)
+Sending 'boot.img' (32768 KB)                      OKAY [  0.772s]
+Booting                                            OKAY [  0.051s]
+Finished. Total time: 0.835s
+1 s  fastboot boot ended, exit 0  (2026-12-28T12:58:15+01:00)
+2 s  fastboot  (2026-12-28T12:58:16+01:00)
+14 s  nothing answers  (2026-12-28T12:58:28+01:00)
+95 s  ssh  (2026-12-28T12:59:49+01:00)
+95 s  UP (uptime 80.53 586.16)  (2026-12-28T12:59:49+01:00)
+96 s  the way-out timer of 2400 s is active  (2026-12-28T12:59:50+01:00)
+S5 the readings
+  boot id 78aff66d-3073-4949-bddc-1a4f1da21027
+  system_a is /dev/sda22; lines naming it in /proc/mounts: 0 (the lower mount stays outside the new root)
+overlay / overlay rw,relatime,lowerdir=/run/root/lower,upperdir=/run/root/over/upper,workdir=/run/root/over/work,uuid=on 0 0
+  composition c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb
+  system_a's first 536870912 bytes ca0a899d3202092f937613d3a711c12e7a2355f5d64e4de94f09a6f7382860d8
+  cmdline has slot_suffix=_b: yes
+  waiting for the health suite's verdict (up to 300 s)
+  lpoco-health 19700830-225423: healthy: 29 pass, 9 in known gaps, 14 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]
+  sectors written 0 and discarded 0 on each of 81 sd* lines
+S5 the way back: systemctl stop ssh.service over an open session
+149 s  the open session is sent (run 82's c-on-phone.sh)  (2026-12-28T13:00:43+01:00)
+150 s  ---C stopped rc 0 136.00  (2026-12-28T13:00:44+01:00)
+750 s  the open session ended, rc 255  (2026-12-28T13:10:44+01:00)
+750 s  in fastboot 600 s after the stop  (2026-12-28T13:10:44+01:00)
+S5 the flags, before any restart
+current-slot: b
+Finished. Total time: 0.000s
+slot-successful:a: no
+Finished. Total time: 0.000s
+slot-successful:b: yes
+Finished. Total time: 0.000s
+slot-unbootable:a: no
+Finished. Total time: 0.000s
+slot-unbootable:b: no
+Finished. Total time: 0.000s
+slot-retry-count:a: 1
+Finished. Total time: 0.000s
+slot-retry-count:b: 0
+Finished. Total time: 0.000s
+partition-size:boot_a:  0x2000000
+Finished. Total time: 0.000s
+pass walleye-battery-ok host 4375 mV from fastboot (minimum 3700)
+S5 OUTCOME: UP, 0 fail, flags equal to S4's - GATE TO S6 MET, phone IN THE BOOTLOADER
+exit 0

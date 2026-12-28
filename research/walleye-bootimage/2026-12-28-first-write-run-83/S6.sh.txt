@@ -1,0 +1,70 @@
+#!/bin/sh
+# Plan S6: `set_active a` in the bootloader, straight from S5's way back, and the flags read. No restart (S7 is its
+# own step). It runs only where S5 wrote its gate line and the flags are still S4's. set_active b is never sent here.
+# Usage: sh S6.sh now    (`load` defines the steps and runs nothing, for a trial with stand-ins)
+set -u
+# shellcheck source=lib5.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib5.sh"
+
+way_back_line() {
+  cat <<'EOF'
+PLAN S6, for the keeper: current not a, or b unbootable, or anything else: `set_active b`, `reboot`, stop.
+WAY BACK: `fastboot -s $WALLEYE_SERIAL set_active b`, then `reboot`.
+EOF
+}
+
+expect() { # NAME VALUE: a difference is noted in DIFF
+  var_in "$M/S6-getvar.txt" "$1"
+  [ "$VAR" = "$2" ] || DIFF="$DIFF [$1 is '$VAR', expected $2]"
+}
+
+before() {
+  host_ready
+  need_s4_flags
+  grep -qxF "S5 OUTCOME: $GATE_MET" "$M/S5-gate.txt" 2>/dev/null || stop "S5's gate is not met (no S5-gate.txt); set_active a NOT sent"
+  fb_listed || stop "fastboot does not answer; set_active a NOT sent"
+  echo "S6 the flags before"
+  read_flags "$M/S6-getvar-before.txt"
+  flags_are_s4 "$M/S6-getvar-before.txt" || {
+    way_back_line
+    stop "the flags are not S4's; set_active a NOT sent"
+  }
+}
+
+activate() {
+  run_scrubbed "$M/S6-set-active.txt" fbq 30 set_active a
+  cat "$M/S6-set-active.txt"
+  SENT=$RC
+}
+
+judge() {
+  echo "S6 the flags after set_active a"
+  read_flags "$M/S6-getvar.txt"
+  DIFF=
+  [ "$SENT" = 0 ] || DIFF=" [set_active a ended $SENT]"
+  expect current-slot a
+  expect slot-successful:a no
+  expect slot-unbootable:a no
+  expect slot-retry-count:a 1
+  expect slot-successful:b yes
+  expect slot-unbootable:b no
+  [ -z "$DIFF" ] || {
+    way_back_line
+    stop "${DIFF# }; phone IN THE BOOTLOADER"
+  }
+}
+
+s6() {
+  STEP=S6 WORD=OTHER
+  need_new "$M/S6-getvar-before.txt" "$M/S6-set-active.txt" "$M/S6-getvar.txt"
+  before
+  activate
+  judge
+  echo "S6 OUTCOME: current a, retry 1 - go on"
+}
+
+case ${1:-} in
+  now) s6 ;;
+  load) ;;
+  *) echo "usage: sh S6.sh now (nothing was run)" >&2 && exit 2 ;;
+esac

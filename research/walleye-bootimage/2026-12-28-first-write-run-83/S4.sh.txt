@@ -1,0 +1,92 @@
+#!/bin/sh
+# Plan S4, after the write, read only: Android, the bootloader, Android. The first byte or sum not as expected stops
+# it and nothing more is sent. Needs S2's readings. Usage: sh S4.sh now    (`load` runs nothing, for a trial)
+set -u
+# shellcheck source=lib.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib.sh"
+
+prefix_is() { # NAME BYTES SUM: the partition's first BYTES, a multiple of 4 MiB
+  p_line=$(adbq 600 shell "dd if=/dev/block/by-name/$1 bs=4194304 count=$(($2 / 4194304)) 2>/dev/null | sha256sum") ||
+    stop "no sum of $1"
+  printf '%s first %s bytes: %s\n' "$1" "$2" "$p_line" | tr -d '\r' >>"$M/S4-written.txt"
+  got=${p_line%% *}
+  [ "$got" = "$3" ] || stop "$1's first $2 bytes are $got, not the image's $3"
+}
+
+written() {
+  echo "S4 what was written, read again after a restart"
+  var_in "$M/S2-getvar.txt" partition-size:boot_a
+  [ "$VAR" = 0x2000000 ] || stop "S2 read partition-size:boot_a '$VAR', not 0x2000000 = boot.img's $BOOT_BYTES bytes"
+  echo "  partition-size:boot_a $VAR = $BOOT_BYTES bytes, boot.img's length: the whole partition is summed"
+  : >"$M/S4-written.txt"
+  prefix_is system_a "$ROOTFS_BYTES" "$SUM_ROOTFS"
+  prefix_is boot_a "$BOOT_BYTES" "$SUM_BOOT"
+}
+
+tables() {
+  echo "S4 the six GPTs against S2's"
+  read_gpts "$PRIV/S4.txt"
+  slot_mark "$M/S4-judge.txt" judge flash --before "$PRIV/S2.txt" --after "$PRIV/S4.txt"
+  [ "$RC" = 0 ] || stop "judge flash says STOP (S4-judge.txt)"
+  slot_mark "$M/S4-check.txt" check --dumps "$PRIV/S4.txt"
+  [ "$RC" = 0 ] || stop "check says STOP (S4-check.txt)"
+  ! grep -q 'primary and backup differ' "$M/S4-check.txt" || stop "primary and backup differ (S4-check.txt)"
+}
+
+expect() { # NAME VALUE: a difference is noted in DIFF
+  var_in "$M/S4-getvar.txt" "$1"
+  { [ -n "$VAR" ] && [ "$VAR" = "$2" ]; } || DIFF="$DIFF [$1 is '$VAR', expected $2]"
+}
+as_s2() { # NAME: as S2 kept it
+  var_in "$M/S2-getvar.txt" "$1"
+  expect "$1" "$VAR"
+}
+
+flags() {
+  echo "S4 the bootloader's flags"
+  adbq 30 reboot bootloader || stop "adb reboot bootloader failed"
+  wait_fastboot
+  getvars "$M/S4-getvar.txt"
+  cat "$M/S4-getvar.txt"
+  DIFF=
+  expect current-slot b
+  expect slot-successful:a no
+  expect slot-unbootable:a no
+  expect slot-retry-count:a 1
+  as_s2 slot-successful:b
+  as_s2 slot-unbootable:b
+  as_s2 slot-retry-count:b
+  [ -z "$DIFF" ] || stop "flags, phone LEFT IN THE BOOTLOADER:$DIFF"
+  fbq 30 reboot || stop "fastboot reboot failed; phone left in the bootloader"
+  wait_android
+  as_root
+}
+
+stays() {
+  echo "S4 S2 c) again"
+  read_sums "$M/S4-c.txt"
+  differing "$M/S2-c2.txt" "$M/S4-c.txt"
+  [ -z "$DIFF" ] || stop "differs from S2-c2:$DIFF"
+}
+
+s4() {
+  STEP=S4 WORD=OTHER
+  need_new "$M/S4-written.txt" "$PRIV/S4.txt" "$M/S4-getvar.txt" "$M/S4-c.txt"
+  host_ready
+  [ -s "$M/S2-getvar.txt" ] && [ -s "$PRIV/S2.txt" ] && [ -s "$M/S2-c2.txt" ] || stop "S2's readings are not all there"
+  need_android
+  wait_android
+  battery "$M/S4-battery.txt" # plan E's standing floor, before the bootloader
+  as_root
+  written
+  tables
+  flags
+  stays
+  echo "S4 OUTCOME: AS EXPECTED"
+}
+
+case ${1:-} in
+  now) s4 ;;
+  load) ;;
+  *) echo "usage: sh S4.sh now (nothing was run)" >&2 && exit 2 ;;
+esac

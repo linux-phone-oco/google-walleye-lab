@@ -1,0 +1,121 @@
+#!/bin/sh
+# Plan S9: IT COMES UP BY ITSELF. The way-out timer stopped, `systemctl reboot`, nothing else sent; a new boot id from
+# the root, then `walleye-slot-mark restart --against` S8's after-dumps on the phone. NO way-out timer is set here: the
+# plan sets none (a is marked, a restart would land on a again). Pass writes S9-gate.txt.
+# Usage: sh S9.sh now    (`load` defines the steps and runs nothing, for a trial with stand-ins)
+set -u
+# shellcheck source=lib7.sh
+. "$HOME/lab-material/walleye/first-write-go-16-run-83-2026-12-28/scripts/lib7.sh"
+
+# S9b: lc-w-o's word (a) of 2026-12-28 13:40, the Top's: "the command line, whole or cut, is recorded and not judged;
+# what must hold is system_a's entry number in root=PARTUUID, and if slot_suffix is there it says _a." Only this judge differs from S9.sh.
+judge_cmdline() { # CMDLINE NODE
+  c_words=$(tr -s ' ' '\n' <"$1")
+  c_slot=$(printf '%s\n' "$c_words" | grep 'slot_suffix')
+  echo "  cmdline slot_suffix word(s): ${c_slot:-none}; words in all: $(printf '%s\n' "$c_words" | grep -c .)"
+  [ -z "$c_slot" ] || [ "$c_slot" = androidboot.slot_suffix=_a ] || differ "slot_suffix is there and does not say _a"
+  c_root=$(printf '%s\n' "$c_words" | grep '^root=PARTUUID=' | tail -n 1)
+  c_num=${2##*[!0-9]}
+  if [ -n "$c_num" ] && [ "$c_root" = "$(printf 'root=PARTUUID=%08x-0000-0000-0000-000000000000' "$c_num")" ]; then
+    echo "  root=PARTUUID names system_a's entry number ($c_num)"
+  else
+    differ "root=PARTUUID does not name system_a's entry number (${c_num:-not read})"
+  fi
+}
+
+before() {
+  host_ready
+  grep -q '^S8 OUTCOME: MARKED' "$M/S8-gate.txt" 2>/dev/null || stop "S8's gate is not met (no S8-gate.txt); nothing sent"
+  [ -s "$PRIV/S8-before.txt" ] && [ -s "$PRIV/S8-after.txt" ] || stop "S8's dumps are not pulled; nothing sent"
+  need_ssh "$M/S9-boot-id-before.txt"
+  [ "$(cat "$M/S9-boot-id-before.txt")" = "$(cat "$M/S7-boot-id.txt" 2>/dev/null)" ] ||
+    stop "the phone has restarted since S7 (the way-out timer's time?): not foreseen; nothing sent"
+}
+
+send() {
+  phone 30 'systemctl stop walleye-keeper-way-out.timer' >"$M/S9-reboot.txt" 2>&1
+  s_is=$(timer_is)
+  echo "stop, then is-active: $s_is" >>"$M/S9-reboot.txt"
+  [ "$s_is" = inactive ] || stop "the way-out timer reads '$s_is' after its stop, not inactive; reboot NOT sent"
+  : >"$M/S9-watch.txt"
+  T0=$(now_s)
+  note "the way-out timer is inactive; systemctl reboot is sent"
+  phone 30 'systemctl reboot' >>"$M/S9-reboot.txt" 2>&1
+  s_rc=$?
+  echo "rc $s_rc" >>"$M/S9-reboot.txt" # not judged: the link may close under it; the new boot id is the proof
+}
+
+came_up() {
+  watch "$(cat "$M/S9-boot-id-before.txt")"
+  [ "$W" = ssh ] || not_up \
+    "FASTBOOT, as S7: the bootloader refused or the init gave up" \
+    "ANDROID instead: THE MARK DID NOT HOLD" \
+    "PLAN S9, as S7, for the keeper: set_active b, reboot (getvar is read and kept first)." \
+    "PLAN, for the keeper: hands (volume down and power), then set_active b, reboot."
+}
+
+readings() {
+  echo "S9 the readings"
+  the_three "$M/S7-boot-id.txt"
+  read_cmdline
+  judge_cmdline "$PRIV/S9-cmdline.txt" "$NODE"
+  stat_judged "$M/S9-stat.txt"
+  suite_for_the_record
+}
+
+restart_judge() { # JUDGE: the proof on the flash, no bootloader visit
+  JUDGE="not run"
+  a_sum=$(sha256sum "$PRIV/S8-after.txt")
+  push "$SLOTMARK" "$SUM_SLOTMARK" /run/walleye-slot-mark 700 || { differ "slot-mark did not read back with its sum" && return; }
+  push "$PRIV/S8-after.txt" "${a_sum%% *}" /run/after.txt 600 || { differ "after.txt did not read back with its sum" && return; }
+  j_out=$(phone 180 '/run/walleye-slot-mark restart --against /run/after.txt' 2>&1)
+  j_rc=$?
+  printf '%s\n' "$j_out" | scrub >"$M/S9-restart.txt"
+  echo "$j_rc" >"$M/S9-restart-rc.txt"
+  cat "$M/S9-restart.txt"
+  pull /run/walleye-slot-mark.restart "$PRIV/S9-restart-dumps.txt"
+  echo "  what it read: $PULLED"
+  if [ "$j_rc" = 0 ] && grep -qx 'JUDGE PASS' "$M/S9-restart.txt"; then
+    JUDGE=PASS
+    [ "$PULLED" = ok ] || differ "what the restart judge read was not pulled"
+  else
+    case $j_rc in
+      6) JUDGE="STOP (6)" ;;
+      64) JUDGE="cannot read (64)" ;;
+      *) JUDGE="no judgement (exit $j_rc)" ;;
+    esac
+    differ "the restart judge: JUDGE $JUDGE"
+  fi
+}
+
+conclude() {
+  stat_judged "$M/S9-stat-end.txt" # plan E: at the end of S9
+  if [ -z "$BAD" ]; then
+    echo "S9 OUTCOME: PURPOSE MET, JUDGE PASS" | tee "$M/S9-gate.txt"
+    return
+  fi
+  echo "PLAN S9, for the keeper: keep the dumps; lc-w-o and the Top. Nothing sent."
+  head="UP, NOT AS EXPECTED"
+  [ -z "$SECTORS" ] || head="SECTORS WRITTEN OR DISCARDED not 0"
+  [ "$JUDGE" = PASS ] || head="UP, JUDGE $JUDGE"
+  ends "$head:$BAD - nothing sent, the phone LEFT UP"
+}
+
+s9() {
+  STEP=S9 WORD=STOP BAD='' SECTORS='' JUDGE="not run"
+  T0=$(now_s)
+  need_new "$M/S9-reboot.txt" "$M/S9-watch.txt" "$M/S9-getvar-after.txt" "$M/S9-restart.txt" "$PRIV/S9-cmdline.txt" \
+    "$PRIV/S9-restart-dumps.txt" "$M/S9-gate.txt"
+  before
+  send
+  came_up
+  readings
+  restart_judge
+  conclude
+}
+
+case ${1:-} in
+  now) s9 ;;
+  load) ;;
+  *) echo "usage: sh S9.sh now (nothing was run)" >&2 && exit 2 ;;
+esac

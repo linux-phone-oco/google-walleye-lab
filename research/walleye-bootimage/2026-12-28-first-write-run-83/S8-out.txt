@@ -1,0 +1,17 @@
+  the battery is not read here: the root has no fuel gauge line (none in S5-reports.jsonl) and run 82's scripts read
+  it only from the host over adb or fastboot. Last read, before S7's start: pass walleye-battery-ok host 4375 mV from fastboot (minimum 3700)
+  both programs on the phone, sums as the plan's
+  the way-out timer is active
+0 s  systemd-run of walleye-slot-mark mark is sent  (2026-12-28T13:40:32+01:00)
+Running as unit: walleye-slot-mark.service; invocation ID: 78bed54ec82b4ccea7d05a565dc6d838
+rc 0
+1 s  ExecMainStatus=0 ActiveState=active SubState=running  (2026-12-28T13:40:33+01:00)
+5 s  ExecMainStatus=0 ActiveState=active SubState=exited  (2026-12-28T13:40:37+01:00)
+S8 pulled: report.txt ok, before.txt ok, after.txt ok
+timer: walleye-keeper-way-out.timer is set again
+OUTCOME MARKED
+JUDGE PASS
+  the way-out timer reads 'active'
+  the way-out timer is running again: the phone restarts by itself 2400 s after it was set; S9 before that
+S8 OUTCOME: MARKED
+exit 0
