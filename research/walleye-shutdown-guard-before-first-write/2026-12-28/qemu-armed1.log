@@ -1,0 +1,7 @@
+[    2.308609] lpoco_hang_shutdown: shutdown entered, never returning
+[    7.425576] lpoco_hang_shutdown: still in shutdown after 5 s
+[   12.545267] lpoco_hang_shutdown: still in shutdown after 10 s
+[   17.664238] lpoco_hang_shutdown: still in shutdown after 15 s
+[   22.313606] sysrq: Emergency Sync
+[   22.785019] lpoco_hang_shutdown: still in shutdown after 20 s
+[   23.335507] sysrq: Resetting
