@@ -48,7 +48,7 @@ fn proven_4_is_declared_on_its_tag_and_brings_ufs_up() {
 #[test]
 fn an_image_whose_layer_tag_is_another_is_refused() {
     let moved = lab("device.toml").replacen(
-        "tag = \"int/walleye/proven/v7.3/6\"",
+        "tag = \"int/walleye/proven/v7.3/8\"",
         "tag = \"int/walleye/proven/v7.3/3\"",
         1,
     );
@@ -73,22 +73,26 @@ const RUN_35: &str = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base";
 /// 1beffe6e1dd8: 95c321bd73df f8202bcac426, merge topic/walleye-ufs), read 2026-12-12.
 /// proven/8's three are known-good by run 77: the modem topics at the second parents of /5's two merges of
 /// them (1c820ffc5b69, d571cffa1373), and the backport at its one commit on v7.3, read 2026-12-26.
+/// proven/11's three are known-good by run 85, each at the second parent of the tag /8's merge of it
+/// (`git log --first-parent --format='%p | %s' int/walleye/proven/v7.3/8`: cd3980bc9e7d, 58ff1dbc725e,
+/// 5cdc03e0c6a5), read 2026-12-28.
 #[test]
-fn the_list_is_known_good_up_to_proven_8s_by_runs_35_and_77_and_the_fuel_gauges_three_are_trying() {
+fn the_list_is_known_good_up_to_the_fuel_gauges_three_by_runs_35_77_and_85() {
     let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
     // the ten proven before the modem, then the two modem topics and the qrtr fix, then the fuel gauge's three
-    // topics, trying until a run proves them
     assert_eq!(list.len(), 16);
-    assert!(list[..13].iter().all(|e| matches!(e, Entry::Proven { .. })));
-    let trying = |branch: &str| Entry::Trying {
+    assert!(list.iter().all(|e| matches!(e, Entry::Proven { .. })));
+    let by_85 = |branch: &str, commit: &str| Entry::Proven {
         branch: branch.into(),
+        commit: commit.into(),
+        run: "walleye-debian-9-run-85".into(),
     };
     assert_eq!(
         list[13..],
         [
-            trying("topic/walleye-fuel-gauge-rfc"),
-            trying("topic/walleye-fuel-gauge-board"),
-            trying("topic/walleye-fuel-gauge-status"),
+            by_85("topic/walleye-fuel-gauge-rfc", "f77c77d5d24d"),
+            by_85("topic/walleye-fuel-gauge-board", "081da5f9d40f"),
+            by_85("topic/walleye-fuel-gauge-status", "727556c23273"),
         ]
     );
     let by_77 = |branch: &str, commit: &str| Entry::Proven {
@@ -187,9 +191,9 @@ fn a_part_without_topics_a_topic_off_the_list_and_topics_without_a_part_are_refu
         .contains("names topics but [images.proven-4] declares no unproven_part"));
     // an image with no row and no part brings nothing up: it fits a list with nothing trying but a later image's
     let mut only_later = told();
-    only_later.retain(|name, _| matches!(name, "debian-3" | "debian-8" | "debian-9"));
+    only_later.retain(|name, _| matches!(name, "debian-3" | "debian-8" | "proven-11"));
     let i = image(&no_part, &only_later, "proven-4").unwrap();
-    assert!(part_topics_fit(&i, &list).is_ok());
+    assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-fuel-gauge-status")).is_ok());
     assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-ufs"))
         .unwrap_err()
         .contains("declares no unproven_part"));
@@ -659,8 +663,8 @@ const AFTER_5: [&str; 7] = [
     "proven-8",
     "proven-9",
     "proven-10",
+    "proven-11",
     "debian-8",
-    "debian-9",
 ];
 
 /// The lab's words about images without the rows of [`AFTER_5`].
@@ -777,22 +781,22 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
                 "topic/htc-radio-smem",
                 "topic/walleye-fuel-gauge-rfc",
                 "topic/walleye-fuel-gauge-board",
-                "topic/walleye-fuel-gauge-status",
-                "backport/qrtr-announce-again/v7.3"
+                "backport/qrtr-announce-again/v7.3",
+                "topic/walleye-fuel-gauge-status"
             ],
             "{name}"
         );
         part_topics_fit(&i, &list).unwrap();
     }
     let modem = image(&manifest, &told(), "debian-3").unwrap();
-    // proven/9 names the qrtr fix too, debian-8 and debian-9 the fuel gauge's, none of which debian-3's tag holds
+    // proven/9 names the qrtr fix too, debian-8 and proven/11 the fuel gauge's, none of which debian-3's tag holds
     assert_eq!(
         modem.later_topics,
         [
             "topic/walleye-fuel-gauge-rfc",
             "topic/walleye-fuel-gauge-board",
-            "topic/walleye-fuel-gauge-status",
-            "backport/qrtr-announce-again/v7.3"
+            "backport/qrtr-announce-again/v7.3",
+            "topic/walleye-fuel-gauge-status"
         ]
     );
     let said = part_topics_fit(&modem, &list).unwrap();
@@ -805,7 +809,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     untold.remove("proven-9");
     untold.remove("proven-10");
     untold.remove("debian-8");
-    untold.remove("debian-9");
+    untold.remove("proven-11");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -892,7 +896,7 @@ fn debian_composition(manifest: &mut Table) -> &mut Vec<Value> {
 /// What the lab's manifest says once the Debian tool packs the next image: the composition is that image's, not proven-6's.
 fn moved_on() -> Table {
     let mut manifest = while_packing_proven_6();
-    manifest["procedures"]["walleye-debian-root"]["image"] = "debian-9".into();
+    manifest["procedures"]["walleye-debian-root"]["image"] = "proven-11".into();
     let mut part = Table::new();
     part.insert("name".into(), "lab/next".into());
     debian_composition(&mut manifest).push(Value::Table(part));
@@ -1025,17 +1029,18 @@ fn an_earlier_try_stays_read_once_its_proven_image_is_declared_above_it() {
     assert!(e.contains("the next tag"), "{e}");
 }
 
-/// debian-9 is a second try of proven/11, on the tag after debian-8's: the topic it adds to the list is no stray of
-/// debian-8, whose tag does not hold it, and debian-9's own three are all its part's.
+/// proven/11 (debian-9 as tried) is the try after debian-8, on the tag after its: the topic it adds to the list, trying
+/// as it was until run 85, is no stray of debian-8, whose tag does not hold it, and proven/11's own three are all its
+/// part's.
 #[test]
 fn a_later_trys_topic_is_no_stray_of_the_earlier_try_of_the_same_number() {
-    let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
+    let list = list_with_trying("topic/walleye-fuel-gauge-status");
     let manifest = table(&lab("device.toml"));
     let earlier = image(&manifest, &told(), "debian-8").unwrap();
     assert_eq!(earlier.later_topics, ["topic/walleye-fuel-gauge-status"]);
     part_topics_fit(&earlier, &list).unwrap();
 
-    let later = image(&manifest, &told(), "debian-9").unwrap();
+    let later = image(&manifest, &told(), "proven-11").unwrap();
     assert_eq!((later.tag_number, later.later_topics.len()), (8, 0));
     let said = part_topics_fit(&later, &list).unwrap();
     assert!(
@@ -1045,7 +1050,7 @@ fn a_later_trys_topic_is_no_stray_of_the_earlier_try_of_the_same_number() {
 
     // on debian-8's own tag it would be no later try: its topic is then one that tag must hold
     let mut manifest = manifest;
-    manifest["images"].as_table_mut().unwrap()["debian-9"]["kernel_tag"] =
+    manifest["images"].as_table_mut().unwrap()["proven-11"]["kernel_tag"] =
         format!("{TAG_STEM}7").into();
     let earlier = image(&manifest, &told(), "debian-8").unwrap();
     assert!(
@@ -1074,12 +1079,17 @@ fn a_kernel_of_its_own_is_refused_outside_a_debian_image_and_beside_a_kept_one()
 }
 
 /// The manifest as it stood when the Debian tool packed proven-9: it packed that image, neither `up` nor
-/// `health/up` had a run, and proven/10's part was not composed yet.
+/// `health/up` had a run, and the parts of proven/10 and proven/11 were not composed yet.
 fn as_proven_9_was_packed(mut manifest: Table) -> Table {
     manifest["procedures"]["walleye-debian-root"]["image"] = Value::from("proven-9");
     for composition in manifest["composition"].as_array_mut().unwrap() {
         let parts = composition["part"].as_array_mut().unwrap();
-        parts.retain(|part| part["name"].as_str() != Some("shutdown-ends/sysrq"));
+        parts.retain(|part| {
+            !matches!(
+                part["name"].as_str(),
+                Some("shutdown-ends/sysrq" | "lab/fuel-gauge")
+            )
+        });
         for part in parts {
             let part = part.as_table_mut().unwrap();
             if matches!(part["name"].as_str(), Some("up" | "health/up")) {

@@ -12,6 +12,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 8 | `walleye-tas2557-driver` | in-progress | walleye-audio-haptics | Build the TAS2557 series on walleye from Boiano's v3: binding, driver, walleye dts |
 | 10 | `walleye-cable-lease-outlives-the-hour` | in-progress | walleye-bootimage | The cable's DHCP lease outlives any run: the ramdisk's udhcpd and the root's DHCP server give one lease length, and the root renews what the ramdisk gave |
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
+| 11 | `walleye-fuel-gauge-board-enable` | in-progress | walleye-bootimage | The fuel gauge is enabled on walleye's board (&pmi8998_fg okay with the battery) and BATTERY_PMI8998_FG built, on top of topic/walleye-fuel-gauge-rfc |
 | 22 | `walleye-nfc-nxp-nci-node` | in-progress | nfc | NFC: nxp-nci node for the PN553 from the Android dtb |
 | 2 | `walleye-ram-boot-slot-rules` | open | walleye-bootimage | The flow holds the two slot rules of a RAM boot: none while the current slot is unmarked, and a current slot found unbootable after one is a named outcome with its way back |
 | 3 | `walleye-wlfw-read-on-kernel-8` | open | walleye-bootimage | Read the modem's WLFW service (QMI 69) on proven/10's root with today's kernel, read only |
@@ -39,7 +40,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 10 | `walleye-rmtfs-stale-state-after-crash` | open | modem-calls | rmtfs keeps a crashed modem's state: a second up is served by the old handles and buffers |
 | 10 | `walleye-upstream-panel-series` | open | walleye-display-s6e3fa5 | Upstream series for the Pixel 2's panel: dt-bindings for samsung,s6e3fa5 and the panel driver, as two patches, with a clean boot of the exact series |
 | 11 | `walleye-enter-qemu-names-its-dry-run-by-record` | open | walleye-bootimage | tools/walleye-enter-qemu's comments name its dry-run capture by its record (2026-12-13-switch-root-foreground), not as 'the pinned osfact's' |
-| 11 | `walleye-fuel-gauge-board-enable` | open | walleye-bootimage | The fuel gauge is enabled on walleye's board (&pmi8998_fg okay with the battery) and BATTERY_PMI8998_FG built, on top of topic/walleye-fuel-gauge-rfc |
 | 11 | `walleye-lab-old-local-branches-swept` | open | walleye-bootimage | The shared clone's old local branches are swept: each of the ~1879 local branches is gone, or kept with its owner and end named |
 | 11 | `walleye-modem-on-composed-base` | open | walleye-bootimage | The modem joins the composed base: [lists.proven] + topic/walleye-modem, the root with the modem part's services; modem-up passes with every proven part's check, then kernel propose takes it to proven N+1 |
 | 11 | `walleye-pages-follow-the-data-check` | open | walleye-bootimage | A check refuses a landing whose rendered pages (docs/) are behind its data (data/), so the base's pages never lag its records |
@@ -51,6 +51,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 11 | `walleye-unproven-part-in-the-manifest` | open | walleye-bootimage | [images.proven-4]'s unproven_part moves from tests/host/proven-images.toml into device.toml, and tools/walleye-proven-image reads it from the manifest |
 | 11 | `walleye-upstream-board-dts-next` | open | walleye-display-s6e3fa5 | The board dts series grows: touch, haptics, display and the PMIC watchdog nodes without the lab hacks, one clean boot of the exact dtb, then the bindings first |
 | 12 | `walleye-cleanup-checks-not-replaced` | open | walleye-bootimage | Each check the cleanup removed with nothing in its place is either replaced where a kept thing needs it, or named as not needed with why |
+| 12 | `walleye-fuel-gauge-binding-gap` | open | walleye-fuel-gauge-board-enable | dtbs_check is not clean on walleye's fuel gauge: qcom,spmi-pmic.yaml does not name fuel-gauge@4000 (the RFC v1's mfd binding gap) |
 | 12 | `walleye-glass-read-settles-the-crc` | open | walleye-display-s6e3fa5 | The glass read settles its CRC sign: why the CRC gives no line after unblank, and whether it changes with the picture |
 | 12 | `walleye-guided-start-touch-strays` | open | walleye-bootimage | The guided test's start touch: a tap made before the start screen, or a double tap, is taken as the start/ask 1 answer |
 | 12 | `walleye-host-selftests-in-ci` | open | walleye-bootimage | CI checks lab-tools out, so modem-up-selftest.sh and the four other selftests that need its lib.sh run as jobs, or each says why not |
@@ -70,6 +71,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 12 | `walleye-slot-fallback-asks-osfact-not-its-text` | open | walleye-bootimage | The slot-fallback step asks osfact for the tries and the plan, not its printed line or an untyped table |
 | 12 | `walleye-steps-shed-the-stage-2-kinds` | open | walleye-bootimage | The steps crate sheds the stage 2 kinds no procedure runs: RootfsBoot's rw-write and wdt0 kinds, flash_boot's install run, and their Try variants |
 | 13 | `run-judge-is-shell-rewritten-each-run` | open | walleye-bootimage | A run's row and its verdict are judged by shell written anew for each run; the judge belongs in a tool |
+| 13 | `walleye-fuel-gauge-charger-link` | open | walleye-fuel-gauge-board-enable | The charger's status did not reach the fuel gauge in an hour: qcom-battery stays Unknown on a full battery on the cable |
 | 13 | `walleye-modem-ramdisk-drops-qrtr-ns` | open | modem-calls | The modem ramdisk starts no userspace qrtr-ns, at its next rebuild that happens anyway |
 | 13 | `walleye-pack-twice-and-compare-is-a-tool` | open | walleye-bootimage | Packing an image twice and comparing is one tool, not a script kept per image |
 | 13 | `walleye-profile-tests-ask-osfact` | open | walleye-bootimage | walleye's osfact profile tests (alpine, debian) become one Rust test that asks osfact's model instead of re-reading parts' text |
