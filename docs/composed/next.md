@@ -6,6 +6,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 
 | rank | item | status | about | what |
 |---|---|---|---|---|
+| 2 | `walleye-fuel-gauge-false-discharging` | in-progress | walleye-fuel-gauge-board-enable | walleye's fuel gauge says Discharging with the cable in: the RFC driver only learns the charger's status from a later notice, and its guess from the current has the sign backwards |
 | 6 | `walleye-procedures-on-step-groups` | in-progress | walleye-attend-program-display | The walleye procedures use lpoco-attended's step groups: phone_ready and leave_known_good in place of the repeated gate, boot, shell and way-back lines |
 | 7 | `walleye-adsp-q6-mi2s` | in-progress | walleye-audio-haptics | Take porthole's ADSP remoteproc, q6 and sound card patches (0084, 0085, 0159) onto our kernel |
 | 8 | `walleye-tas2557-driver` | in-progress | walleye-audio-haptics | Build the TAS2557 series on walleye from Boiano's v3: binding, driver, walleye dts |

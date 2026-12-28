@@ -74,11 +74,11 @@ const RUN_35: &str = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base";
 /// proven/8's three are known-good by run 77: the modem topics at the second parents of /5's two merges of
 /// them (1c820ffc5b69, d571cffa1373), and the backport at its one commit on v7.3, read 2026-12-26.
 #[test]
-fn the_list_is_known_good_up_to_proven_8s_by_runs_35_and_77_and_the_fuel_gauges_two_are_trying() {
+fn the_list_is_known_good_up_to_proven_8s_by_runs_35_and_77_and_the_fuel_gauges_three_are_trying() {
     let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
-    // the ten proven before the modem, then the two modem topics and the qrtr fix, then the fuel gauge's two
+    // the ten proven before the modem, then the two modem topics and the qrtr fix, then the fuel gauge's three
     // topics, trying until a run proves them
-    assert_eq!(list.len(), 15);
+    assert_eq!(list.len(), 16);
     assert!(list[..13].iter().all(|e| matches!(e, Entry::Proven { .. })));
     let trying = |branch: &str| Entry::Trying {
         branch: branch.into(),
@@ -88,6 +88,7 @@ fn the_list_is_known_good_up_to_proven_8s_by_runs_35_and_77_and_the_fuel_gauges_
         [
             trying("topic/walleye-fuel-gauge-rfc"),
             trying("topic/walleye-fuel-gauge-board"),
+            trying("topic/walleye-fuel-gauge-status"),
         ]
     );
     let by_77 = |branch: &str, commit: &str| Entry::Proven {
@@ -186,7 +187,7 @@ fn a_part_without_topics_a_topic_off_the_list_and_topics_without_a_part_are_refu
         .contains("names topics but [images.proven-4] declares no unproven_part"));
     // an image with no row and no part brings nothing up: it fits a list with nothing trying but a later image's
     let mut only_later = told();
-    only_later.retain(|name, _| name == "debian-3" || name == "debian-8");
+    only_later.retain(|name, _| matches!(name, "debian-3" | "debian-8" | "debian-9"));
     let i = image(&no_part, &only_later, "proven-4").unwrap();
     assert!(part_topics_fit(&i, &list).is_ok());
     assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-ufs"))
@@ -652,13 +653,14 @@ fn the_modem_part_carries_the_labs_check_and_lets_rmtfs_write_nothing() {
 }
 
 /// The declared images after proven-5: below, a made-up next image of another kernel stands in their place.
-const AFTER_5: [&str; 6] = [
+const AFTER_5: [&str; 7] = [
     "proven-6",
     "proven-7",
     "proven-8",
     "proven-9",
     "proven-10",
     "debian-8",
+    "debian-9",
 ];
 
 /// The lab's words about images without the rows of [`AFTER_5`].
@@ -775,6 +777,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
                 "topic/htc-radio-smem",
                 "topic/walleye-fuel-gauge-rfc",
                 "topic/walleye-fuel-gauge-board",
+                "topic/walleye-fuel-gauge-status",
                 "backport/qrtr-announce-again/v7.3"
             ],
             "{name}"
@@ -782,12 +785,13 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
         part_topics_fit(&i, &list).unwrap();
     }
     let modem = image(&manifest, &told(), "debian-3").unwrap();
-    // proven/9 names the qrtr fix too and debian-8 the fuel gauge's, none of which debian-3's tag holds
+    // proven/9 names the qrtr fix too, debian-8 and debian-9 the fuel gauge's, none of which debian-3's tag holds
     assert_eq!(
         modem.later_topics,
         [
             "topic/walleye-fuel-gauge-rfc",
             "topic/walleye-fuel-gauge-board",
+            "topic/walleye-fuel-gauge-status",
             "backport/qrtr-announce-again/v7.3"
         ]
     );
@@ -801,6 +805,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     untold.remove("proven-9");
     untold.remove("proven-10");
     untold.remove("debian-8");
+    untold.remove("debian-9");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -1018,6 +1023,38 @@ fn an_earlier_try_stays_read_once_its_proven_image_is_declared_above_it() {
         .insert("proven-8".into(), proven);
     let e = image(&manifest, &told, "second-try").unwrap_err();
     assert!(e.contains("the next tag"), "{e}");
+}
+
+/// debian-9 is a second try of proven/11, on the tag after debian-8's: the topic it adds to the list is no stray of
+/// debian-8, whose tag does not hold it, and debian-9's own three are all its part's.
+#[test]
+fn a_later_trys_topic_is_no_stray_of_the_earlier_try_of_the_same_number() {
+    let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
+    let manifest = table(&lab("device.toml"));
+    let earlier = image(&manifest, &told(), "debian-8").unwrap();
+    assert_eq!(earlier.later_topics, ["topic/walleye-fuel-gauge-status"]);
+    part_topics_fit(&earlier, &list).unwrap();
+
+    let later = image(&manifest, &told(), "debian-9").unwrap();
+    assert_eq!((later.tag_number, later.later_topics.len()), (8, 0));
+    let said = part_topics_fit(&later, &list).unwrap();
+    assert!(
+        said.contains("topic/walleye-fuel-gauge-status (trying)"),
+        "{said}"
+    );
+
+    // on debian-8's own tag it would be no later try: its topic is then one that tag must hold
+    let mut manifest = manifest;
+    manifest["images"].as_table_mut().unwrap()["debian-9"]["kernel_tag"] =
+        format!("{TAG_STEM}7").into();
+    let earlier = image(&manifest, &told(), "debian-8").unwrap();
+    assert!(
+        earlier.later_topics.is_empty(),
+        "{:?}",
+        earlier.later_topics
+    );
+    let e = part_topics_fit(&earlier, &list).unwrap_err();
+    assert!(e.contains("topic/walleye-fuel-gauge-status"), "{e}");
 }
 
 /// The keys of a kernel of its own are a Debian image's alone, and never beside a kept kernel.
