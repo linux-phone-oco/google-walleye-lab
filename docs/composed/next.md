@@ -144,6 +144,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 95 | `walleye-fingerprint-spi-hwid` | open | fingerprint | Fingerprint: read the sensor's HWID over SPI from a test kernel (one try), find the QUP and whether TrustZone blocks it |
 | - | `kernel-b4-config-in-lane` | open |  | The lane's b4 config takes the pack's lines (rust-ide-check b4-config: prep-perpatch-check-cmd set to the gate's own checkpatch command) and adds only the lane's recipients; b4 am for FROMLIST topics; sending stays the author's word |
 | - | `kernel-gate-in-walleye-land-check` | open |  | The walleye lane's land-check runs the kernel gate (lab-tools' kernel check verb, which runs the pack's rust-ide-check) for each topic with an upstream item and refuses on a finding; trailers: upstream-bound commits carry Assisted-by naming the tools the run record shows, no agent Signed-off-by, no Co-Authored-By (the author: 'yes, obviously') |
+| - | `lease-reach-typed-again` | open | walleye-bootimage | lease_reach is typed again beside lpoco-health's REACH_S and follows it by hand |
 | - | `walleye-ipa-shutdown-with-modem-live` | open | walleye-bootimage | A restart with the modem live tears ipa down under it: GSI timeouts, 2 kernel WARNINGs, about 4 s, once minutes |
 | - | `walleye-qcom-wdt-bite-resets` | open | walleye-bootimage | Does a qcom_wdt bite reset walleye, and how slowly? |
 
