@@ -1,0 +1,9 @@
+start 2026-12-28T09:05:42+01:00 after-readings ended 2026-12-28T10:09:48+01:00
+pass walleye-battery-ok host 4373 mV from android (minimum 3700)
+pass walleye-battery-ok host 4375 mV from android (minimum 3700)
+sim ABSENT
+kept by walleye-keeper, renewed 0 min ago
+lpoco 0.66.11
+sums: 13 OK of 13
+the tool's rc 0
+android after: _b 1 then _b 1 

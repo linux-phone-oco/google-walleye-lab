@@ -1,0 +1,67 @@
+ok 1: judge short-pass (short): exit 0 JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, shutdown-bound pass, one up at 88.349324, 0 crash lines, running at the last complete reading 148.49, 60.141 s after the up; announce-failed 0)
+ok 2: judge no-up-line (short): exit 10 JUDGED: FAIL (no root-says-up line in the last report)
+ok 3: judge up-fail (short): exit 10 JUDGED: FAIL (root-says-up fail: up said fail)
+ok 4: judge up-only-earlier (short): exit 10 JUDGED: FAIL (no root-says-up line in the last report; no shutdown-bound line in the last report)
+ok 5: judge bound-absent (short): exit 10 JUDGED: FAIL (no shutdown-bound line in the last report)
+ok 6: judge bound-skip (short): exit 10 JUDGED: FAIL (shutdown-bound skip: a reboot that has not ended 20 s after the shutdown's hooks is restarted, a poweroff 30 s after them)
+ok 7: judge crash (short): exit 10 JUDGED: FAIL (1 crash lines, the first at 121.000000)
+ok 8: judge two-ups (short): exit 10 JUDGED: FAIL ('is now up' 2 times)
+ok 9: judge modem-off (short): exit 10 JUDGED: FAIL (the modem read not running 46 times after the up)
+ok 10: judge rc1 (short): exit 10 JUDGED: FAIL (the tool's rc 1)
+ok 11: judge no-dmesg (short): exit 30 JUDGED: NOT MEASURED (no dmesg)
+ok 12: judge under-40 (short): exit 30 JUDGED: NOT MEASURED (the last complete reading is 36.541 s after the up, not more than 40.0)
+ok 13: judge after-differs (short): exit 1 JUDGED: STOP (phone not as before: the slot lines after differ from before, or were not read)
+ok 14: judge six-lines (short): exit 1 JUDGED: STOP (phone not as before: the slot lines after differ from before, or were not read)
+ok 15: judge crash-and-differs (short): exit 10 JUDGED: FAIL (1 crash lines, the first at 121.000000; also phone not as before: the after-readings did not end)
+ok 16: judge hour-pass (hour): exit 0 JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, shutdown-bound pass, one up at 87.984301, 0 crash lines, running at the last complete reading 3737.67, 3649.686 s after the up; announce-failed 1)
+ok 17: judge hour-early (hour): exit 30 JUDGED: NOT MEASURED (the last complete reading is at uptime 2991.70, before 3700)
+ok 18: judge hour-last-absent (hour): exit 10 JUDGED: FAIL (no shutdown-bound line in the last report)
+ok 19: judge hour-first-fail (hour): exit 10 JUDGED: FAIL (shutdown-bound fail: a reboot that has not ended 20 s after the shutdown's hooks is restarted, a poweroff 30 s after them)
+ok 20: judge hour-not-named (hour): exit 0 JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, shutdown-bound pass, one up at 87.984301, 0 crash lines, running at the last complete reading 3737.67, 3649.686 s after the up; announce-failed 1)
+ok 21: judge left-pass (left-up): exit 0 JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, shutdown-bound pass, one up at 88.349324, 0 crash lines, running at the last complete reading 129.14, 40.791 s after the up; announce-failed 0; c) (in fastboot 540 s after the stop))
+ok 22: judge left-c-fail (left-up): exit 10 JUDGED: FAIL (c) FALLS BACK: FAIL (not in fastboot 760 s after the stop))
+ok 23: judge left-off-before (left-up): exit 10 JUDGED: FAIL (the modem read not running 27 times after the up)
+ok 24: judge left-off-after (left-up): exit 0 JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, shutdown-bound pass, one up at 88.349324, 0 crash lines, running at the last complete reading 129.14, 40.791 s after the up; announce-failed 0; c) (in fastboot 540 s after the stop))
+ok 25: judge left-no-stop (left-up): exit 10 JUDGED: FAIL (the modem read not running 18 times after the up)
+ok 26: judge left-no-timer (left-up): exit 30 JUDGED: NOT MEASURED (the keeper's way-out timer was not set)
+ok 27: judge left-no-c (left-up): exit 30 JUDGED: NOT MEASURED (no 'c) FALLS BACK:' line)
+ok 28: judge left-c-nm (left-up): exit 30 JUDGED: NOT MEASURED (c) FALLS BACK: NOT MEASURED (no stopped line))
+ok 29: judge left-rc1 (left-up): exit 10 JUDGED: FAIL (the tool's rc 1; also missing: no 'c) FALLS BACK:' line)
+ok 30: judge real-hour-untouched (hour): exit 10 JUDGED: FAIL (no shutdown-bound line in the last report; also missing: no boot report read from the phone)
+ok 31: judge real-hour-both (hour): exit 0 JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, shutdown-bound pass, one up at 87.984301, 0 crash lines, running at the last complete reading 3737.67, 3649.686 s after the up; announce-failed 1)
+ok 32: judge real-hour-no-boot-line (hour): exit 10 JUDGED: FAIL (no shutdown-bound line in the first report)
+ok 33: judge real-hour-no-reports (hour): exit 30 JUDGED: NOT MEASURED (no boot report read from the phone)
+ok 34: judge real-hour-only-last (hour): exit 30 JUDGED: NOT MEASURED (no boot report read from the phone)
+ok 35: judge real-hour-other-id (hour): exit 30 JUDGED: NOT MEASURED (the boot report read is not the one the plan names)
+ok 36: judge real-left (left-up): exit 0 JUDGED: PASS (rc 0, healthy 0 fail, root-says-up pass, shutdown-bound pass, one up at 88.679487, 0 crash lines, running at the last complete reading 925.52, 836.841 s after the up; announce-failed 0; c) (in fastboot 596 s after the stop))
+ok 37: judge real-left-c-fail (left-up): exit 10 JUDGED: FAIL (c) FALLS BACK: FAIL (in fastboot 596 s after the stop))
+ok 38: judge real-left-no-c (left-up): exit 30 JUDGED: NOT MEASURED (no 'c) FALLS BACK:' line)
+ok 39: left-up good: waits to 200, stops sshd, fastboot seen; nothing else asked of the phone
+ok 40: left-up fastboot never answers: c) FAIL at the limit; c-on-phone reboots
+ok 41: left-up fastboot after the limit: c) FAIL
+ok 42: left-up ssh dead from the start: six polls, gone(): c) NOT MEASURED, nothing stopped
+ok 43: left-up ssh dies while waiting: gone() names the uptime
+ok 44: left-up with the phone in fastboot before 200 s: NOT MEASURED, where = fastboot
+ok 45: no qbootctl, no GPT read, no setro; blockdev only as run.sh's size reading in Android
+ok 46: host-readings short: timer 2400 s set, followers, leveled dmesg, nothing left running
+ok 47: host-readings left-up: third try sets the timer; followers stay while held
+ok 48: host-readings hour: reports.jsonl read from the phone, a later failed read leaves it
+ok 49: host-readings hour: timer 4500 s, five failed tries, last line rc 1
+ok 50: compare.sh on run 80's start-1 as hour
+ok 51: compare.sh on run 80's start-1 as left-up
+ok 52: compare.sh splits two reports: first with first, last with last
+ok 53: dmesg-new.sh on run 80's start-1
+ok 54: dmesg-new.sh on run 78's start-2: 0 new, then a new line named once, counted 2
+ok 55: run.sh refuses a trial override in a real run
+ok 56: row.sh refuses to begin at start 3
+ok 57: row.sh whole: the hour and left-up through run.sh, followers, left-up.sh, judge: both PASS
+ok 58: row.sh stops at a start's folder that is there
+ok 59: row.sh taken up again at start 2
+ok 60: row.sh with no report file read: ends at start 1 NOT MEASURED, start 2 never made
+ok 61: row.sh honours row.stop
+ok 62: row.sh ends NOT PROVEN at the first start that fails
+ok 63: left-up with the tool rc 1: nothing further on the phone, the row ends
+ok 64: left-up with no way-out timer: not run, the way back over ssh, NOT MEASURED
+ok 65: sh -n on every script
+ok 66: shellcheck (warnings and worse) on every script
+66 cases, all as expected

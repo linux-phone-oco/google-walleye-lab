@@ -1,0 +1,2 @@
+c) FALLS BACK: PASS (in fastboot 596 s after the stop)
+the phone at the end of left-up: fastboot

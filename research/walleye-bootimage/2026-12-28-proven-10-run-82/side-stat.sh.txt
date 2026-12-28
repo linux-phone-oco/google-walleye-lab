@@ -1,0 +1,19 @@
+#!/bin/sh
+# run 82, the coordinator's read-only addition (judges nothing): /sys/block/sd[a-f]/stat in start 2, once as soon as ssh answers and once at
+# uptime 185 s or more, before left-up.sh's stop at 200 s. Plain ssh as host-readings.sh makes it. $1 = the run's folder. Writes $1/side-stat/ only.
+SD=$1; O=$SD/side-stat; M=$SD/start-2
+KEY="$HOME/lab-material/walleye/walleye-test-image-ed25519"
+SSH="ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR root@172.16.43.1"
+READ='cat /proc/uptime; for d in /sys/block/sd[a-f]; do echo "$d $(cat $d/stat)"; done'
+mkdir "$O" || exit 1
+until grep -q '^port 22 answered' "$M/readings-times.txt" 2>/dev/null; do sleep 2; done
+timeout 20 $SSH "$READ" < /dev/null > "$O/stat-first.txt" 2> "$O/stat-first.err"; echo "rc $? $(date -Is)" >> "$O/times.txt"
+tries=0
+while [ $tries -lt 80 ]; do
+  tries=$((tries+1))
+  u=$(timeout 10 $SSH 'cut -d. -f1 /proc/uptime' < /dev/null 2>/dev/null)
+  case $u in ''|*[!0-9]*) sleep 3; continue;; esac
+  [ "$u" -lt 185 ] || break
+  sleep 3
+done
+timeout 20 $SSH "$READ" < /dev/null > "$O/stat-last.txt" 2> "$O/stat-last.err"; echo "rc $? $(date -Is) after $tries tries, uptime read ${u:-none}" >> "$O/times.txt"
