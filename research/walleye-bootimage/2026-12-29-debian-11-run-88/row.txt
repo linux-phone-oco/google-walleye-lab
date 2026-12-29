@@ -1,0 +1,4 @@
+start 1: rc 0: START 1 DONE: plan rc 0, 32/8/14/0, 54 lines equal expected, one drv2624:haptics event, 7 ranges nomap, back on slot a, rmtfs as expected
+start 2: rc 0: START 2 DONE: plan rc 0, 32/8/14/0, 54 lines equal expected, one drv2624:haptics event, 7 ranges nomap, back on slot a
+start 3: rc 0: START 3 DONE: plan rc 0, 32/8/14/0, 54 lines equal expected, one drv2624:haptics event, 7 ranges nomap, back on slot a, the hour held
+ROW DONE

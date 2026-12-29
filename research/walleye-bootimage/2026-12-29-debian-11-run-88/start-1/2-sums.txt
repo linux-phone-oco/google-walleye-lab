@@ -1,0 +1,5 @@
+/home/mll/Projects/walleye-build/debian-root/root/78337eab5f14/from-root-f73b9aa361a1/install-left-up-from-root.toml: OK
+/home/mll/Projects/walleye-build/debian-root/root/78337eab5f14/boot.img: OK
+/home/mll/Projects/walleye-build/debian-root/root/78337eab5f14/root.tar.gz: OK
+/home/mll/Projects/walleye-build/debian-root/root/78337eab5f14/rootfs.img: OK
+/home/mll/Projects/walleye-build/debian-root/root/78337eab5f14/from-root-f73b9aa361a1/dry-run-left-up-from-root.txt: OK

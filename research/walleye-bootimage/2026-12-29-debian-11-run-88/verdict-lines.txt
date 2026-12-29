@@ -1,0 +1,4 @@
+lpoco-health 19700831-214341: healthy: 32 pass, 8 in known gaps, 14 not measured, 0 fail; a known gap now passes: haptics/vibrator, usb-otg/usb-awake, haptics/haptics-driver-bound [conditions: no-sim, no-network]
+lpoco-health 19700831-214909: healthy: 32 pass, 8 in known gaps, 14 not measured, 0 fail; a known gap now passes: haptics/vibrator, usb-otg/usb-awake, haptics/haptics-driver-bound [conditions: no-sim, no-network]
+lpoco-health 19700831-215439: healthy: 32 pass, 8 in known gaps, 14 not measured, 0 fail; a known gap now passes: haptics/vibrator, usb-otg/usb-awake, haptics/haptics-driver-bound [conditions: no-sim, no-network]
+lpoco-health 19700831-225248: healthy: 32 pass, 8 in known gaps, 14 not measured, 0 fail; a known gap now passes: haptics/vibrator, usb-otg/usb-awake, haptics/haptics-driver-bound [conditions: no-sim, no-network]

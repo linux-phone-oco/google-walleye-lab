@@ -1,0 +1,13 @@
+77fd37b4475b85ab754ee78248b27f96fb5adb831f259c7da40cd8c063f939c2  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/0-read.sh
+aa0d22fb4c12f76aa54e0c0cb0eb448107a4df1fdca0bcbe05b6fe2134206908  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/3-finding-read.sh
+aa8cf4dcc05d7dcf35b32dcd4d5cbe7301e22a1f566886f6dd53afdb0a91261e  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/3-read.sh
+b2c03506809ba52c9328926c2c3ab357d2d19d34f8a74072f63d33fecead35d5  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/3-rmtfs-read.sh
+f8d35412f40090ff5c829ea74d4475545eda09b955af6f45ee1a797a951bf18a  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/4-read.sh
+5864801a8e9787b0a52ae02cf6a12eb5851651bc1bfad712c005610c2a97bc7f  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/hour-health.sh
+3f9ae1b6ad35788a1b51928ec8cb5cda90485123fd9777ff934877808b26a444  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/judge.sh
+0ca86edef127db7e2ae81dc15282eabedc8527751659c47e16531644ada4a473  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/outcomes.sh
+061b63099209d996305c788d7a267a5af383d670159fa626fba77b4df983527a  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/row.sh
+f8a7cfb6ad3381410396d139b5d0f734c4865a3c1883db2747d3e802b4dcc4d4  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/start.sh
+18960de3a53078ef57c009fdddeab863a83ae2f63a5b3341fe1dbe786a03781b  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/status-read.sh
+ea2eb0fdc26f339ed476f4cce01ae83b8c07197cc73967c00a8476deef885388  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/trial.sh
+797497cc9cc7248f236961bb9859ed60f67ff890ae2979e69ad2065cad139b85  /home/mll/lab-material/walleye/debian-11-go-22-run-88-2026-12-29/expected-outcomes.tsv

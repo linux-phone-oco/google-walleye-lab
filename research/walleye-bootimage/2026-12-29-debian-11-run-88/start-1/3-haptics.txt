@@ -1,0 +1,2 @@
+/sys/class/input/event1/device/name
+crw-rw---- 1 root input 13, 65 Dec 18  2026 /dev/input/event1
