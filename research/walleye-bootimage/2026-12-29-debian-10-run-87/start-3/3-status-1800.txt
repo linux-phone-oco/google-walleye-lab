@@ -1,0 +1,34 @@
+== date 1970-08-31T19:55:28+00:00
+== uptime 1811.42 14323.59
+== boot_id 91355eff-eb5c-48f8-bcf5-b5ff897130a5
+/sys/class/power_supply/qcom-battery/capacity = 99;
+/sys/class/power_supply/qcom-battery/charge_full_design = 2700000;
+/sys/class/power_supply/qcom-battery/charge_term_current = 50000;
+/sys/class/power_supply/qcom-battery/current_now = 9765;
+/sys/class/power_supply/qcom-battery/present = 1;
+/sys/class/power_supply/qcom-battery/status = Unknown;
+/sys/class/power_supply/qcom-battery/technology = Li-ion;
+/sys/class/power_supply/qcom-battery/temp = 298;
+/sys/class/power_supply/qcom-battery/temp_alert_max = 450;
+/sys/class/power_supply/qcom-battery/temp_alert_min = 100;
+/sys/class/power_supply/qcom-battery/temp_max = 600;
+/sys/class/power_supply/qcom-battery/temp_min = 0;
+/sys/class/power_supply/qcom-battery/type = Battery;
+/sys/class/power_supply/qcom-battery/uevent = DEVTYPE=power_supply;OF_NAME=fuel-gauge;OF_FULLNAME=/soc@0/spmi@800f000/pmic@2/fuel-gauge@4000;OF_COMPATIBLE_0=qcom,pmi8998-fg;OF_COMPATIBLE_N=1;POWER_SUPPLY_NAME=qcom-battery;POWER_SUPPLY_TYPE=Battery;POWER_SUPPLY_STATUS=Unknown;POWER_SUPPLY_PRESENT=1;POWER_SUPPLY_TECHNOLOGY=Li-ion;POWER_SUPPLY_VOLTAGE_MAX_DESIGN=4400000;POWER_SUPPLY_VOLTAGE_MIN_DESIGN=3400000;POWER_SUPPLY_VOLTAGE_NOW=4358387;POWER_SUPPLY_CURRENT_NOW=9765;POWER_SUPPLY_CHARGE_FULL_DESIGN=2700000;POWER_SUPPLY_CAPACITY=99;POWER_SUPPLY_TEMP=298;POWER_SUPPLY_TEMP_MAX=600;POWER_SUPPLY_TEMP_MIN=0;POWER_SUPPLY_TEMP_ALERT_MIN=100;POWER_SUPPLY_TEMP_ALERT_MAX=450;POWER_SUPPLY_TYPE=Battery;POWER_SUPPLY_CHARGE_TERM_CURRENT=50000;
+/sys/class/power_supply/qcom-battery/voltage_max_design = 4400000;
+/sys/class/power_supply/qcom-battery/voltage_min_design = 3400000;
+/sys/class/power_supply/qcom-battery/voltage_now = 4358387;
+/sys/class/power_supply/qcom-battery/waiting_for_supplier = 0;
+/sys/class/power_supply/pmi8998-charger/current_max = 500000;
+/sys/class/power_supply/pmi8998-charger/current_now = 0;
+/sys/class/power_supply/pmi8998-charger/health = Good;
+/sys/class/power_supply/pmi8998-charger/manufacturer = Qualcomm;
+/sys/class/power_supply/pmi8998-charger/model_name = 800f000.spmi:pmic@2:charger@1000;
+/sys/class/power_supply/pmi8998-charger/online = 1;
+/sys/class/power_supply/pmi8998-charger/status = Full;
+/sys/class/power_supply/pmi8998-charger/type = USB;
+/sys/class/power_supply/pmi8998-charger/uevent = DEVTYPE=power_supply;OF_NAME=charger;OF_FULLNAME=/soc@0/spmi@800f000/pmic@2/charger@1000;OF_COMPATIBLE_0=qcom,pmi8998-charger;OF_COMPATIBLE_N=1;POWER_SUPPLY_NAME=pmi8998-charger;POWER_SUPPLY_TYPE=USB;POWER_SUPPLY_STATUS=Full;POWER_SUPPLY_HEALTH=Good;POWER_SUPPLY_ONLINE=1;POWER_SUPPLY_VOLTAGE_NOW=0;POWER_SUPPLY_CURRENT_MAX=500000;POWER_SUPPLY_CURRENT_NOW=0;POWER_SUPPLY_TYPE=USB;POWER_SUPPLY_USB_TYPE=Unknown [SDP] DCP CDP;POWER_SUPPLY_MODEL_NAME=800f000.spmi:pmic@2:charger@1000;POWER_SUPPLY_MANUFACTURER=Qualcomm;
+/sys/class/power_supply/pmi8998-charger/usb_type = Unknown [SDP] DCP CDP;
+/sys/class/power_supply/pmi8998-charger/voltage_now = 0;
+/sys/class/power_supply/pmi8998-charger/waiting_for_supplier = 0;
+== petter [ 1802.529657] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17817000.watchdog

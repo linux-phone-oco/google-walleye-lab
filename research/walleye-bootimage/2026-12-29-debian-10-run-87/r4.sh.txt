@@ -1,0 +1,22 @@
+#!/bin/sh
+# R4: the door's reboot call timed, $3 = quiet (20 s of quiet before) or warm (right after a warm-up true); the bootloader reached; fastboot reboot back; home read.
+set -u
+WT=$1; R=$2; W=$3; A=$R/after; cd "$WT" || exit 1
+door() { devlab phone root --connection root --device device.toml "$@"; }
+S=$(awk '/^\[fastboot\]/{f=1;next} /^\[/{f=0} f&&/^serial *=/{gsub(/[" ]/,"",$0); sub(/^serial=/,""); sub(/#.*/,""); print}' device.toml); [ -n "$S" ] || exit 1
+if [ "$W" = quiet ]; then sleep 25; else echo true | door --within 30 >/dev/null 2>&1 || { echo "r4 $W: warm-up failed" >> "$A/r4.txt"; exit 1; }; fi
+l=$(cat /proc/loadavg); t0=$(date +%s.%N); rc=0
+echo 'systemctl --no-block reboot --reboot-argument=bootloader' | door --within 30 > "$A/r4-$W-reboot.txt" 2> "$A/r4-$W-reboot.err" || rc=$?
+t1=$(date +%s.%N); end=$(( $(date +%s) + 90 )); fb=no
+while [ "$(date +%s)" -lt "$end" ]; do if timeout 5 fastboot -s "$S" getvar product >/dev/null 2>&1; then fb=yes; break; fi; sleep 1; done
+t2=$(date +%s.%N)
+echo "r4 $W: reboot call rc $rc, call $(awk -v a="$t0" -v b="$t1" 'BEGIN{printf "%.3f", b-a}') s, call start to fastboot $(awk -v a="$t0" -v b="$t2" 'BEGIN{printf "%.3f", b-a}') s, bootloader reached $fb, load $l, at $(date -Is)" >> "$A/r4.txt"
+[ "$fb" = yes ] || exit 1
+timeout 10 fastboot -s "$S" getvar current-slot > "$A/r4-$W-getvar.txt" 2>&1; timeout 10 fastboot -s "$S" getvar battery-voltage >> "$A/r4-$W-getvar.txt" 2>&1
+timeout 20 fastboot -s "$S" reboot > "$A/r4-$W-fbreboot.txt" 2>&1; echo "r4 $W: fastboot reboot rc $?" >> "$A/r4.txt"
+sleep 80; end=$(( $(date +%s) + 300 ))
+while [ "$(date +%s)" -lt "$end" ]; do
+  if door --within 40 < "$R/4-read.sh" > "$R/private/after-r4-$W-home.raw" 2> "$A/r4-$W-home.err" && grep -q '^lpoco-health [^ ]*: ' "$R/private/after-r4-$W-home.raw"; then echo "r4 $W: home read at $(date -Is)" >> "$A/r4.txt"; exit 0; fi
+  sleep 10
+done
+echo "r4 $W: home NOT read back" >> "$A/r4.txt"; exit 1

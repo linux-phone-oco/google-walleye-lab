@@ -1,0 +1,6 @@
+r4 quiet: reboot call rc 0, call 11.565 s, call start to fastboot 18.575 s, bootloader reached yes, load 17.12 13.08 11.79 23/2279 2369900, at 2026-12-29T10:37:19+01:00
+r4 quiet: fastboot reboot rc 0
+r4 quiet: home read at 2026-12-29T10:39:44+01:00
+r4 warm: reboot call rc 0, call 1.030 s, call start to fastboot 8.040 s, bootloader reached yes, load 12.18 13.22 12.11 5/2196 2542160, at 2026-12-29T10:39:53+01:00
+r4 warm: fastboot reboot rc 0
+r4 warm: home read at 2026-12-29T10:42:19+01:00
