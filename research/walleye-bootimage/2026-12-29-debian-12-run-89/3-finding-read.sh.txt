@@ -1,0 +1,7 @@
+echo "== date $(date -Is)"; echo "== boot_id $(cat /proc/sys/kernel/random/boot_id)"
+echo "== dmesg-haptics"; dmesg | grep -E 'drv2624|c17a000'
+echo "== devices_deferred"; cat /sys/kernel/debug/devices_deferred
+echo "== rmtfs-show"; systemctl show -p ActiveState,FragmentPath,UnitFileState rmtfs
+echo "== rmtfs-journal"; journalctl -b -u rmtfs -o short-monotonic --no-pager
+echo "== failed-units"; systemctl --failed --no-legend --plain
+echo "== qrtr-remoteproc"; dmesg | grep -iE 'qrtr|remoteproc|rmtfs' | tail -n 80

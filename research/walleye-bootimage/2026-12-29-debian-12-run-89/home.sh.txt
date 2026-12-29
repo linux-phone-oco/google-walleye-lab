@@ -1,0 +1,36 @@
+#!/bin/sh
+# run 89, GO 23: step (4) of a start of debian-12, the way back to the home system (proven-6). $1 = lab worktree, $2 = run folder (absolute), $3 = start number,
+# $4 = what failed, empty or absent if nothing did. start.sh runs it for starts 1 and 2 and for a failed start 3; for a start 3 held up it is run by hand after (a).
+# Ends with 0, with 10 after a failed judge of debian-12, with 1 at a stop. The phone only through the door.
+set -u
+WT=$1; R=$2; K=$3; failed=${4:-}; M=$R/start-$K
+mkdir -p "$M"; cd "$WT" || exit 1
+stop() { echo "STOP start $K: $*" | tee -a "$M/verdict.txt"; exit 1; }
+note_load() { echo "$(date -Is) $(cat /proc/loadavg)" >> "$M/loadavg.txt"; }   # grig's load beside every timed read
+door() { note_load; devlab phone root --connection root --device device.toml "$@"; }
+for script in 4-read.sh outcomes.sh; do [ -s "$R/$script" ] || stop "no $script"; done
+# shellcheck disable=SC2034
+JUDGE_DIR=$R; [ -r "$R/judge.sh" ] || stop "no judge.sh"   # judge.sh reads JUDGE_DIR
+# shellcheck source=/dev/null
+. "$R/judge.sh"
+# (4) back
+date -Is > "$M/4-reboot-sent.time"
+echo 'systemctl reboot' | door --within 60 > "$M/4-reboot.txt" 2> "$M/4-reboot.err"; echo $? > "$M/4-reboot-rc.txt"
+sleep 60
+end=$(( $(date +%s) + 300 )); ok=; last="no door read answered"
+while [ "$(date +%s)" -lt "$end" ]; do
+  if door --within 40 < "$R/4-read.sh" > "$R/private/start-$K-4-read.raw" 2> "$M/4-read.err"; then
+    if back4 "$R/private/start-$K-4-read.raw" "$R/private/start-$K-3-read.raw" "$R/home-boot-id.txt"; then ok=1; break; fi
+    last=$WHY
+  fi
+  sleep 10
+done
+date -Is > "$M/4-read.time"
+[ -n "$ok" ] || stop "the home system (proven-6) not read back with a health line within 360 s (outcome E: read getvar, write no flag); last: $last"
+count4 "$R/private/start-$K-4-read.raw" "$M" || stop "$WHY"
+boot_id "$R/private/start-$K-4-read.raw" > "$R/home-boot-id.txt"
+[ -z "$failed" ] || { echo "START $K NOT: $failed; back on slot a" | tee -a "$M/verdict.txt"; exit 10; }
+also=
+[ "$K" -eq 1 ] && also=", rmtfs as expected"
+[ "$K" -eq 3 ] && also=", the hour held"
+echo "START $K DONE: plan rc 0, 32/8/14/0, 54 lines equal expected, one drv2624:haptics event, 7 ranges nomap, back on slot a$also" | tee -a "$M/verdict.txt"

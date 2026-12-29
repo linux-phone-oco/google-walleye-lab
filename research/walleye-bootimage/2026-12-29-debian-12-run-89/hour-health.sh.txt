@@ -1,0 +1,9 @@
+echo "== date $(date -Is)"; echo "== uptime $(cat /proc/uptime)"; echo "== boot_id $(cat /proc/sys/kernel/random/boot_id)"
+echo "== before $(ls /var/lib/lpoco-health/ | tr '\n' ' ')"
+systemctl start lpoco-health.service; echo "== start-rc $?"
+echo "== uptime-after $(cat /proc/uptime)"
+echo "== after $(ls /var/lib/lpoco-health/ | tr '\n' ' ')"
+echo "== failed-units $(systemctl --failed --no-legend --plain | tr '\n' ';')"
+echo "== petter $(dmesg | grep lpoco-lease-petter | tail -n 1)"
+echo "== health-lines"; journalctl -b -o cat -u lpoco-health.service | grep '^lpoco-health [^ ]*: '
+echo "== latest"; cat /var/lib/lpoco-health/latest.jsonl

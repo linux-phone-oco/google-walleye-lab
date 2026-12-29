@@ -1,0 +1,11 @@
+== date 1970-09-01T05:28:09+00:00
+== uptime 215.46 1610.11
+== uname 7.3.0-proven-6
+== cpufreq
+ls: cannot access '/sys/devices/system/cpu/cpu0/cpufreq': No such file or directory
+== dmesg
+== clk
+== loop cpu0 ns 11075883381
+== loop cpu4 ns 28224565511
+== perf
+no perf

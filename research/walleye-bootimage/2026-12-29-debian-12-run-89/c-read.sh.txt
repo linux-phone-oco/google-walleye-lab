@@ -1,0 +1,2 @@
+echo "== um-sample"; cat /run/um-sample.txt
+echo "== um-timestamps"; systemctl --user -M root@ show -p UserspaceTimestampMonotonic -p GeneratorsStartTimestampMonotonic -p GeneratorsFinishTimestampMonotonic -p UnitsLoadStartTimestampMonotonic -p UnitsLoadFinishTimestampMonotonic

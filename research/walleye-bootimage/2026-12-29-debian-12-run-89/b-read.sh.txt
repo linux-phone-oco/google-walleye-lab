@@ -1,0 +1,16 @@
+echo "== date $(date -Is)"; echo "== uptime $(cat /proc/uptime)"; echo "== uname $(uname -r)"
+echo "== cpufreq"; ls /sys/devices/system/cpu/cpu0/cpufreq 2>&1
+echo "== dmesg"; dmesg | grep -iE 'cpufreq|osm|cpr'
+echo "== clk"; grep -i cpu /sys/kernel/debug/clk/clk_summary 2>&1
+# shellcheck disable=SC2016
+loop='i=0; while [ $i -lt 1000000 ]; do i=$((i+1)); done'
+for c in 0 4; do
+  t0=$(date +%s%N); taskset -c "$c" sh -c "$loop"; t1=$(date +%s%N)
+  echo "== loop cpu$c ns $((t1 - t0))"
+done
+echo "== perf"
+if command -v perf >/dev/null 2>&1; then
+  for c in 0 4; do echo "== perf cpu$c"; perf stat -e cycles,task-clock taskset -c "$c" sh -c "$loop" 2>&1; done
+else
+  echo "no perf"
+fi

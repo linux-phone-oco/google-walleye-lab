@@ -1,0 +1,3 @@
+echo "== date $(date -Is)"; echo "== uptime $(cat /proc/uptime)"; echo "== boot_id $(cat /proc/sys/kernel/random/boot_id)"
+for f in /sys/class/power_supply/qcom-battery/* /sys/class/power_supply/pmi8998-charger/*; do [ -f "$f" ] && echo "$f = $(cat "$f" 2>&1 | tr '\n' ';')"; done
+echo "== petter $(dmesg | grep lpoco-lease-petter | tail -n 1)"

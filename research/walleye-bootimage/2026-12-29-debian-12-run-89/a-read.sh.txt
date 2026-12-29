@@ -1,0 +1,3 @@
+echo "== date $(date -Is)"; echo "== uptime $(cat /proc/uptime)"; echo "== boot_id $(cat /proc/sys/kernel/random/boot_id)"; echo "== uname $(uname -r)"
+echo "== wakeup-count $(dmesg | grep -c 'remote wakeup not configured')"
+echo "== usb0"; grep . /sys/class/net/usb0/operstate /sys/class/net/usb0/statistics/*_packets /sys/class/net/usb0/statistics/*_errors /sys/class/net/usb0/statistics/*_dropped

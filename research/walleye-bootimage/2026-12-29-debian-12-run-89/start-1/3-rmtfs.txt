@@ -1,0 +1,3 @@
+ActiveState=active
+FragmentPath=/usr/lib/systemd/system/rmtfs.service
+UnitFileState=enabled

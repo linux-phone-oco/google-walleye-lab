@@ -1,0 +1,5 @@
+user manager samples at 0.5 s around one cold login (c-sample.sh.txt), counted from the raw file on the lab disk
+sample stamps: 36
+utime+stime ticks (100/s) of user@0's main pid, per sample: 975 975 975 975 975 975 975 975 975 975 975 975 975 975 975 975 8 56 119 178 242 304 364 423 484 543 600 658 717 775 835 896 955 980 980 980 
+main pids seen: 1558 1879 
+samples whose kernel stack is in epoll_wait: 19

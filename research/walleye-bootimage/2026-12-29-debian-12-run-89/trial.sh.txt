@@ -1,0 +1,122 @@
+#!/bin/sh
+# run 89, GO 23: judge.sh tried on run 88's real files (debian-11) and on made-up copies of them. Files only, no phone.
+# One line per case, "ok CASE" or "WRONG CASE: ..."; non-zero if any is wrong. What it made is left under trial/ (mode 700: it holds copies of private raws).
+set -u
+R=$(cd -- "$(dirname -- "$0")" && pwd) || exit 1
+O=$R/../debian-11-go-22-run-88-2026-12-29
+mkdir -p "$R/trial" && chmod 700 "$R/trial" || exit 1
+T=$(mktemp -d "$R/trial/judge-XXXXXX") || exit 1
+JUDGE_DIR=$R
+WHY=
+# shellcheck source=/dev/null
+. "$R/judge.sh"
+wrong=0
+
+# $1 = case, $2 = pass or fail, $3 = how many reasons a fail names, $4.. = the judge call, then "--", then what WHY must hold
+expect() {
+  case_name=$1; want=$2; reasons=$3; shift 3
+  call=
+  while [ "$1" != -- ]; do call="$call \"$1\""; shift; done
+  shift
+  judged=pass; WHY=   # judge.sh's own names (got, nums, raw, m) are not ours
+  eval "$call" || judged=fail
+  missing=
+  for text in "$@"; do
+    case $WHY in *"$text"*) ;; *) missing="$missing [$text]" ;; esac
+  done
+  counted=0
+  [ -z "$WHY" ] || counted=$(printf '%s\n' "$WHY" | awk -F'; ' '{print NF}')
+  if [ "$judged" = "$want" ] && [ -z "$missing" ] && [ "$counted" -eq "$reasons" ]; then
+    echo "ok $case_name"
+  else
+    echo "WRONG $case_name: judged $judged(want $want), $counted reasons (want $reasons), missing:$missing; WHY: $WHY"
+    wrong=1
+  fi
+}
+folder() { mkdir -p "$T/$1" && echo "$T/$1"; }
+
+# a run 88 3-read raw with the one thing debian-12 changes in it: the uname. $1 = the real one, $2 = the copy
+renamed() {
+  sed 's/^== uname 7\.3\.0-proven-10$/== uname 7.3.0-proven-11/' "$1" > "$2"
+  cmp -s "$1" "$2" && { echo "WRONG renamed: nothing changed in $1"; wrong=1; }
+}
+etclink='lrwxrwxrwx 1 root root 36 Jan  1  1970 rmtfs.service -> /usr/lib/systemd/system/rmtfs.service'
+
+# run 88's three starts: unchanged, debian-12's judge names the uname and nothing else; with it changed they pass
+for K in 1 2 3; do
+  real3=$O/private/start-$K-3-read.raw
+  renamed "$real3" "$T/good-$K-3-read.raw"
+  expect "a-run88-start-$K-unchanged" fail 1 judge3 "$real3" "$(folder "a$K")" -- "uname is not 7.3.0-proven-11 (read: 7.3.0-proven-10)"
+  expect "b-run88-start-$K-debian-12" pass 0 judge3 "$T/good-$K-3-read.raw" "$(folder "b$K")" --
+  expect "f-run88-start-$K-back" pass 0 back4 "$O/private/start-$K-4-read.raw" "$T/good-$K-3-read.raw" "$T/no-home-boot-id" --
+  expect "f-run88-start-$K-back-count" pass 0 count4 "$O/private/start-$K-4-read.raw" "$(folder "f$K")" --
+done
+
+# run 88's rmtfs read: no link in /etc, named; with the link added it passes
+realrmtfs=$O/private/start-1-3-rmtfs-read.raw
+sed "/ tqftpserv\\.service -> /i\\
+$etclink" "$realrmtfs" > "$T/good-rmtfs.raw"
+expect d-run88-rmtfs-unchanged fail 1 judge_rmtfs "$realrmtfs" "$(folder d-real)" -- "rmtfs.service is not linked in /etc's multi-user.target.wants"
+expect d-run88-rmtfs-with-etc-link pass 0 judge_rmtfs "$T/good-rmtfs.raw" "$(folder d-good-real)" --
+
+good3=$T/good-3-3-read.raw
+# $1 = case, $2 = sed script: a copy of the good debian-12 raw with one thing wrong
+variant() { sed "$2" "$good3" > "$T/$1.raw"; cmp -s "$T/$1.raw" "$good3" && { echo "WRONG $1: the variant changed nothing"; wrong=1; }; echo "$T/$1.raw"; }
+
+raw=$(variant c-haptics-outcome-fail '/"haptics-driver-bound"/s/"outcome":"pass"/"outcome":"fail"/; s/32 pass, 8 in known gaps/31 pass, 9 in known gaps/')
+expect c-haptics-outcome-fail fail 3 judge3 "$raw" "$(folder c1)" -- "pass 31 fail 9 skip 14 lines 54 " "'31 9 14 0'" "the 54 lines differ"
+raw=$(variant c-two-event-paths '/^\/sys\/class\/input\/event1\/device\/name$/a\
+/sys/class/input/event4/device/name')
+expect c-two-event-paths fail 1 judge3 "$raw" "$(folder c2)" -- "haptics: 2 event paths, not 1"
+raw=$(variant c-no-event-path '/^\/sys\/class\/input\/event1\/device\/name$/d')
+expect c-no-event-path fail 1 judge3 "$raw" "$(folder c3)" -- "haptics: 0 event paths, not 1"
+raw=$(variant c-reserved-mapped '/memory@95c00000/s/ nomap / map /')
+expect c-reserved-mapped fail 1 judge3 "$raw" "$(folder c4)" -- "reserved range 0x95c00000: 0 nomap lines, not 1"
+raw=$(variant c-uname-proven-10 's/^== uname 7\.3\.0-proven-11$/== uname 7.3.0-proven-10/')
+expect c-uname-proven-10 fail 1 judge3 "$raw" "$(folder c5)" -- "uname is not 7.3.0-proven-11 (read: 7.3.0-proven-10)"
+raw=$(variant c-not-a-character-device 's/^crw-rw----/-rw-r--r--/')
+expect c-not-a-character-device fail 1 judge3 "$raw" "$(folder c6)" -- "0 character device lines for /dev/input/event1"
+raw=$(variant c-other-device-line 's|/dev/input/event1$|/dev/input/event10|')
+expect c-other-device-line fail 1 judge3 "$raw" "$(folder c7)" -- "0 character device lines for /dev/input/event1"
+raw=$(variant c-haptics-detail 's/driver bound"/no driver"/')
+expect c-haptics-detail fail 1 judge3 "$raw" "$(folder c8)" -- "haptics-driver-bound report"
+
+# another expected list than the go's is named
+mkdir -p "$T/other-list" && cp "$R/outcomes.sh" "$T/other-list/" && sed '$d' "$R/expected-outcomes.tsv" > "$T/other-list/expected-outcomes.tsv"
+JUDGE_DIR=$T/other-list
+expect c-another-expected-list fail 2 judge3 "$good3" "$(folder c9)" -- "expected-outcomes.tsv is not the go's" "the 54 lines differ"
+# shellcheck disable=SC2034
+JUDGE_DIR=$R   # judge.sh reads it
+
+# $1 = file, $2 = ActiveState, $3 = FragmentPath, $4 = the rmtfs line of etc-wants, $5 = the usr-wants line
+rmtfs_raw() {
+  printf '%s\n' '== date 2026-12-29T11:00:00+00:00' '== boot_id 00000000-0000-0000-0000-000000000000' \
+    '== rmtfs-show' "ActiveState=$2" "FragmentPath=$3" 'UnitFileState=enabled' \
+    '== etc-wants' 'total 0' 'lrwxrwxrwx 1 root root 40 Dec 29 11:00 tqftpserv.service -> /usr/lib/systemd/system/tqftpserv.service' "$4" \
+    '== usr-wants' 'total 0' "$5" > "$1"
+}
+vendor=/usr/lib/systemd/system/rmtfs.service
+link='lrwxrwxrwx 1 root root 16 Dec 29 11:00 rmtfs.service -> ../rmtfs.service'
+rmtfs_raw "$T/d-good.raw" active "$vendor" "$etclink" "$link"
+expect d-rmtfs-good pass 0 judge_rmtfs "$T/d-good.raw" "$(folder d0)" --
+rmtfs_raw "$T/d-failed.raw" failed "$vendor" "$etclink" "$link"
+expect d-rmtfs-failed fail 1 judge_rmtfs "$T/d-failed.raw" "$(folder d1)" -- "rmtfs is not active (read: ActiveState=failed)"
+rmtfs_raw "$T/d-etc-fragment.raw" active /etc/systemd/system/rmtfs.service "$etclink" "$link"
+expect d-rmtfs-fragment-in-etc fail 1 judge_rmtfs "$T/d-etc-fragment.raw" "$(folder d2)" -- "FragmentPath=/etc/systemd/system/rmtfs.service"
+rmtfs_raw "$T/d-no-etc-link.raw" active "$vendor" '' "$link"
+expect d-rmtfs-no-etc-link fail 1 judge_rmtfs "$T/d-no-etc-link.raw" "$(folder d3)" -- "rmtfs.service is not linked in /etc's multi-user.target.wants"
+rmtfs_raw "$T/d-no-vendor.raw" active "$vendor" "$etclink" ''
+expect d-rmtfs-no-vendor-link fail 1 judge_rmtfs "$T/d-no-vendor.raw" "$(folder d4)" -- "no vendor link rmtfs.service"
+sed '/ tqftpserv\.service -> /d' "$T/d-good.raw" > "$T/d-no-tqftpserv.raw"
+expect d-rmtfs-etc-wants-no-tqftpserv fail 1 judge_rmtfs "$T/d-no-tqftpserv.raw" "$(folder d5)" -- "tqftpserv.service is not in /etc's multi-user.target.wants"
+: > "$T/d-empty.raw"
+expect d-rmtfs-empty-read fail 5 judge_rmtfs "$T/d-empty.raw" "$(folder d6)" -- "rmtfs is not active" "not linked in /etc"
+
+# the hour's judge, which decides whether start 3 is left up
+hour=$O/private/start-3-3-hour-health.raw
+expect e-hour-run88 pass 0 judge_hour "$hour" "$(folder e1)" "$good3" --
+sed 's/32 pass, 8 in known gaps/31 pass, 9 in known gaps/; /"haptics-driver-bound"/s/"outcome":"pass"/"outcome":"fail"/' "$hour" > "$T/e-hour-fail.raw"
+expect e-hour-haptics-fail fail 3 judge_hour "$T/e-hour-fail.raw" "$(folder e2)" "$good3" -- "pass 31 fail 9 skip 14 lines 54 " "'31 9 14 0'" "the 54 lines differ"
+
+echo "trial files: $T"
+exit "$wrong"

@@ -1,0 +1,1 @@
+systemd-run --unit=um-sample --collect sh -c 'end=$(($(date +%s)+120)); while [ $(date +%s) -lt $end ]; do p=$(systemctl show -p MainPID --value user@0.service); if [ "$p" != 0 ]; then date +%s.%N; cat /proc/$p/stat /proc/$p/stack; ps --ppid $p -o pid=,comm=,time=; fi; sleep 0.5; done > /run/um-sample.txt 2>&1'
