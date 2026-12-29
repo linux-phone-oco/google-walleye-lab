@@ -53,6 +53,7 @@ pub mod touch_words;
 pub mod transport;
 pub mod ufs;
 pub mod uptime;
+pub mod usb_suspend;
 pub mod watch;
 pub mod way_backs;
 pub mod wdt0;
