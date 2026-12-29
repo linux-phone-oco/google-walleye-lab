@@ -856,11 +856,11 @@ kernel_tag = "int/walleye/proven/v7.3/8"
 unproven_part = "lab/fuel-gauge"
 
 # proven/12 (item walleye-reserved-on-the-base; research walleye-debian-10-packed, walleye-debian-10-run-87 and walleye-proven-12-declared): proven/11 and ONE change, the ranges the Pixel 2 reserves: kernel int/walleye/proven/v7.3/9
-# (/8 and topic/walleye-reserved, seven no-map ranges in the board file; research walleye-reserved-ranges). The root's parts are proven/11's, all with their runs: the root differs from proven/11's in the composition's kernel line, the kernel's
+# (/8 and topic/walleye-reserved, seven no-map ranges in the board file; research walleye-reserved-ranges). The root's parts are proven/11's, all with their runs: the root differs from proven/11's in the composition's kernel line and the fuel gauge's part line (run 85 now, not unproven), the kernel's
 # package and dpkg's status. Was debian-10: the same bytes, pack f3365f551751. proven/11 keeps its table: a try holds its tag.
 # PROVEN ON THESE BYTES (run 87, GO 21, outcome A): three starts from memory, health 30 pass, 9 known gaps, 14 not measured, 0 fail each, the 53 outcome lines of run 85's; the seven ranges nomap in the phone's own dmesg each start; the third
 # held an hour, then a new health run at 30/9/14/0; proven/10 back on slot a after each.
-# NOT PROVEN: a start from storage; the mark; a write of proven/12 (slot a holds proven/10, run 83); a hung start (promote's "hands" cell); off the cable; that the ranges change any fault (none of theirs was seen before them).
+# NOT PROVEN: a start from storage; the mark; a write of proven/12 (slot a holds proven/10, run 83); a hung start (promote's "hands" cell); off the cable; that the ranges change any fault (runs 59-84 showed none from them, research walleye-reserved-ranges).
 # CARRIED FROM PROVEN/10 AND PROVEN/11 (other roots' bytes) AND NOT RUN AGAIN: a reboot hung in device_shutdown ended by the sysrq bound (run 81), the root's end in the bootloader when sshd stops (run 82), and proven/11's open points of the fuel gauge.
 [images.proven-12]
 path = "debian-root/root/f3365f551751/boot.img"
