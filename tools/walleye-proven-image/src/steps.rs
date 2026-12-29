@@ -21,9 +21,10 @@ const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 /// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`, the lease's hard
 /// limit as `<<lease.hard_limit>>` and the declaration's file as `<<declaration.path>>`: the one place an image's
 /// dry run differs where its reviewed plan does.
-/// Source: research/walleye-bootimage/2026-12-28-image-install-050/dry-run.txt, what the pinned image-install
-/// 0.5.0's `run now --plan ... --dry-run` printed of that plan, 0.4.0's (research walleye-slot-rules-dry-run says
-/// each line that 0.1.0's did not have) but for line 4.
+/// Source: research/walleye-bootimage/2026-12-29-image-install-070/dry-run.txt, what the pinned image-install
+/// 0.7.0's `run now --plan ... --dry-run` printed of that plan, 0.5.0's but for line 1 (research
+/// walleye-slot-rules-dry-run says each line that 0.1.0's did not have).
+/// Line 1: the phone's way to fastboot; Android's probe is given 5 s, as said from 0.7.0 on.
 /// Line 2: the plan's target is slot a and slot b is kept, each a refusal before a write.
 /// Line 3, and lines 4 and 6: each image is held to its partition's size, as the device says it, before its write.
 /// Line 4: the write by Android's dd, as the first write's line 4 below.
@@ -50,10 +51,10 @@ const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
 const REVIEWED_WRITE_PLAN: &str = include_str!("write-plan-reviewed.toml");
 
 /// The first write's reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>` and the
-/// declaration's file as `<<declaration.path>>`. Source: research/walleye-bootimage/2026-12-28-image-install-050/
-/// write-dry-run.txt, what the pinned image-install 0.5.0's `run now --plan ... --dry-run` printed of the plan above
-/// (0.4.0's but for line 4; research walleye-write-pack-050). What each line does and what it writes on the
-/// phone:
+/// declaration's file as `<<declaration.path>>`. Source: research/walleye-bootimage/2026-12-29-image-install-070/
+/// write-dry-run.txt, what the pinned image-install 0.7.0's `run now --plan ... --dry-run` printed of the plan above
+/// (0.5.0's but for line 1; research walleye-write-pack-050 for what 0.5.0 changed). What each line does and what it
+/// writes on the phone:
 /// 1. a phone in Android is restarted into its bootloader and waited for, one already there is left. Writes nothing.
 /// 2. the slot it runs from is read in the bootloader and in Android, which must agree; {other} is the other one,
 ///    and the run is refused where the phone runs from slot a, the target, or where {other} would be b, the kept

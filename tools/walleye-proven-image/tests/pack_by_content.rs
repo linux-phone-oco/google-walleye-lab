@@ -273,7 +273,7 @@ fn the_steps_plan_is_read_from_the_folder_named_by_the_root() {
             "2026-12-24-step-2-dry-run-on-image-install/install-steps.toml",
         ),
         (
-            "2026-12-28-image-install-050/dry-run.txt",
+            "2026-12-29-image-install-070/dry-run.txt",
             "2026-12-24-step-2-dry-run-on-image-install/dry-run.txt",
         ),
     ] {
