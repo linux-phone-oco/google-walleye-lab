@@ -1248,7 +1248,7 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 # `--plans-again PACK` makes every plan of a kept pack again with the pinned image-install, in a folder of the pack's own (PACK/plans-SHA12), the pack's files untouched; a run takes the plans there, and the image's
 # row of tests/host/proven-images.toml says the folder (`plans_folder`). Plans made before [install.battery] stood here (image-install 0.8.0) are refused: every plan of a pack that will run is made so.
-# Kept from before it: proven/12's from-root plans in root/f3365f551751/from-root-5cda96ea57d0 (the door's probe 20 s), proven/13's in root/78337eab5f14/from-root-f73b9aa361a1 (30 s), proven/11's in
+# proven/13's are in root/78337eab5f14/plans-cf3727385d20 (made 2026-12-29 from main, research walleye-install-battery). Kept from before it: proven/12's from-root plans in root/f3365f551751/from-root-5cda96ea57d0 (the door's probe 20 s), proven/13's in root/78337eab5f14/from-root-f73b9aa361a1 (30 s), proven/11's in
 # root/873ff7b3df32/ (no probe_wait, so image-install ends their probe at 5 s).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
