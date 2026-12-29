@@ -1,0 +1,4 @@
+echo "== date $(date -Is)"; echo "== boot_id $(cat /proc/sys/kernel/random/boot_id)"
+echo "== rmtfs-show"; systemctl show -p ActiveState,FragmentPath,UnitFileState rmtfs
+echo "== etc-wants"; ls -l /etc/systemd/system/multi-user.target.wants/
+echo "== usr-wants"; ls -l /usr/lib/systemd/system/multi-user.target.wants/

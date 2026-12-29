@@ -1,0 +1,1 @@
+{"run":"19700901-032259","device":"google-walleye","boot":"98f51478-3d5d-400c-b3d3-effecd7f9176","at":"1970-09-01T03:22:59Z","kernel":"7.3.0-proven-11","shell":"none","booted":"unknown","clock":"floor","layer":"base","component":"haptics","test":"haptics-driver-bound","outcome":"pass","detail":"drv2624:haptics on 0-005a, driver bound"}

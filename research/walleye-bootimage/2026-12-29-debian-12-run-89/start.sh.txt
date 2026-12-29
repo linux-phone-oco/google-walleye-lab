@@ -1,0 +1,80 @@
+#!/bin/sh
+# run 89, GO 23: ONE start of debian-12 from RAM, judged by GO 23's gates. $1 = lab worktree, $2 = run folder (absolute), $3 = start number (1 judges rmtfs, 3 holds the hour).
+# Each step's raw answer in its own file; a failing gate stops the start. A failed judge of debian-12 does not leave the phone up: the finding is read, the phone
+# goes back (home.sh), and the start ends with 10 (a stop ends with 1). A start 3 that held is left up. The phone only through the door; every fastboot names the serial.
+set -u
+WT=$1; R=$2; K=$3; M=$R/start-$K; P=$HOME/Projects/walleye-build/debian-root/root/ab27b29b4498; F=$P
+mkdir -p "$M"; cd "$WT" || exit 1
+stop() { echo "STOP start $K: $*" | tee -a "$M/verdict.txt"; exit 1; }
+note_load() { echo "$(date -Is) $(cat /proc/loadavg)" >> "$M/loadavg.txt"; }   # grig's load beside every timed read
+door() { note_load; devlab phone root --connection root --device device.toml "$@"; }
+for script in 3-read.sh 3-rmtfs-read.sh 3-finding-read.sh status-read.sh hour-health.sh 4-read.sh outcomes.sh home.sh; do [ -s "$R/$script" ] || stop "no $script"; done
+# shellcheck disable=SC2034
+JUDGE_DIR=$R; [ -r "$R/judge.sh" ] || stop "no judge.sh"   # judge.sh reads JUDGE_DIR
+# shellcheck source=/dev/null
+. "$R/judge.sh"
+S=$(awk '/^\[fastboot\]/{f=1;next} /^\[/{f=0} f&&/^serial *=/{gsub(/[" ]/,"",$0); sub(/^serial=/,""); sub(/#.*/,""); print}' device.toml); [ -n "$S" ] || stop "no serial"
+II=$(sh bin/install-image-install.sh) || stop "no image-install"
+lpoco lab keeper status > "$M/lease.txt"; grep -q '^kept by walleye-keeper' "$M/lease.txt" || stop "the lease is not mine"
+# (1) a warm-up call, then to the bootloader through the door
+t0=$(date +%s.%N); rc=0; echo true | door --within 30 > "$M/1-warmup.out" 2> "$M/1-warmup.err" || rc=$?; t1=$(date +%s.%N)
+echo "rc $rc start $t0 end $t1 seconds $(awk -v a="$t0" -v b="$t1" 'BEGIN{printf "%.3f", b-a}')" > "$M/1-warmup.txt"
+[ "$rc" -eq 0 ] || stop "the warm-up door call failed ($rc)"
+date -Is > "$M/1-reboot-sent.time"
+echo 'systemctl --no-block reboot --reboot-argument=bootloader' | door --within 30 > "$M/1-reboot.txt" 2> "$M/1-reboot.err"; echo $? > "$M/1-reboot-rc.txt"
+end=$(( $(date +%s) + 90 ))
+note_load
+until timeout 5 fastboot -s "$S" getvar product >/dev/null 2>&1; do [ "$(date +%s)" -lt "$end" ] || stop "not in fastboot within 90 s"; sleep 1; done
+date -Is > "$M/1-fastboot-seen.time"
+: > "$M/1-getvar.raw"
+for v in battery-voltage current-slot slot-successful:a slot-successful:b slot-unbootable:a slot-unbootable:b slot-retry-count:a slot-retry-count:b; do timeout 10 fastboot -s "$S" getvar "$v" >> "$M/1-getvar.raw" 2>&1; done
+grep -E '^(battery-voltage|current-slot|slot-[a-z-]+:[ab]):' "$M/1-getvar.raw" > "$M/1-getvar.txt"
+[ "$(wc -l < "$M/1-getvar.txt")" -eq 8 ] || stop "getvar gave not 8 lines"
+V=$(sed -n 's/^battery-voltage: //p' "$M/1-getvar.txt"); [ "$V" -ge 3700 ] || stop "battery $V mV below 3700"
+grep -qx 'current-slot: a' "$M/1-getvar.txt" || stop "current slot is not a"
+# every sum right before the boot, the dry run equal
+sha256sum -c "$R/go.sha256" > "$M/2-sums.txt" 2>&1 || stop "a sum differs"
+WALLEYE_SERIAL=x "$II" run now --dry-run --plan "$F/install-left-up-from-root.toml" > "$M/2-dry-run.txt" 2> "$M/2-dry-run.err" || stop "the dry run failed"
+[ ! -s "$M/2-dry-run.err" ] || stop "the dry run wrote to stderr (2-dry-run.err)"
+cmp "$M/2-dry-run.txt" "$F/dry-run-left-up-from-root.txt" || stop "the dry run differs"
+# (2) the plan
+date -Is > "$M/2-start.time"
+ln -sf "private/start-$K-2-plan.raw" "$R/run.out"; rc=0; WALLEYE_SERIAL=$S "$II" run now --plan "$F/install-left-up-from-root.toml" > "$R/private/start-$K-2-plan.raw" 2>&1 < /dev/null || rc=$?
+date -Is > "$M/2-end.time"; echo $rc > "$M/2-plan-rc.txt"
+cp "$F/install.log" "$R/private/start-$K-2-install.log" 2>/dev/null   # image-install writes it beside the plan
+[ "$rc" -eq 0 ] || stop "the plan ended with $rc (outcome D, or S if the log shows rmtfs failed: its own way back has restarted the phone; read private/start-$K-2-plan.raw, then step 4's read by hand)"
+# (3) the status read in debian-12's root; what is judged from here on ends in the way back, passed or not, but for a start 3 that held
+door --within 60 < "$R/3-read.sh" > "$R/private/start-$K-3-read.raw" 2> "$M/3-read.err" || stop "the status read through the door failed ($?)"
+date -Is > "$M/3-read.time"
+rmtfs_unread=
+if [ "$K" -eq 1 ]; then
+  door --within 60 < "$R/3-rmtfs-read.sh" > "$R/private/start-$K-3-rmtfs-read.raw" 2> "$M/3-rmtfs-read.err" || rmtfs_unread="the rmtfs read through the door failed ($?)"
+fi
+failed=
+judge3 "$R/private/start-$K-3-read.raw" "$M" || failed=$WHY
+if [ "$K" -eq 1 ]; then
+  judge_rmtfs "$R/private/start-$K-3-rmtfs-read.raw" "$M" || failed="${failed:+$failed; }${rmtfs_unread:+$rmtfs_unread; }$WHY"
+fi
+if [ "$K" -eq 3 ] && [ -z "$failed" ]; then
+  for at in 1800 3600; do
+    up=$(echo 'cut -d. -f1 /proc/uptime' | door --within 30 2>> "$M/3-uptime.err") || { failed="uptime not read before $at"; break; }
+    [ "$up" -lt "$at" ] && sleep $(( at - up ))
+    door --within 60 < "$R/status-read.sh" > "$M/3-status-$at.txt" 2> "$M/3-status-$at.err" || { failed="the status read at $at failed ($?)"; break; }
+    lpoco lab keeper renew walleye-keeper >> "$M/lease.txt" 2>&1
+  done
+  # the root's health suite at the hour's end
+  if [ -z "$failed" ]; then
+    door --within 300 < "$R/hour-health.sh" > "$R/private/start-$K-3-hour-health.raw" 2> "$M/3-hour-health.err"; echo $? > "$M/3-hour-health-rc.txt"
+    judge_hour "$R/private/start-$K-3-hour-health.raw" "$M" "$R/private/start-$K-3-read.raw" || failed=$WHY
+  fi
+fi
+if [ -n "$failed" ]; then
+  echo "NOT start $K: $failed" | tee -a "$M/verdict.txt"
+  door --within 60 < "$R/3-finding-read.sh" > "$R/private/start-$K-3-finding-read.raw" 2> "$M/3-finding-read.err" || echo "the finding read failed ($?)" | tee -a "$M/verdict.txt"
+fi
+# (4) a start 3 that held is left up for (a), and home.sh is run by hand after it; every other start goes back now
+if [ "$K" -eq 3 ] && [ -z "$failed" ]; then
+  echo "START 3 HELD: plan rc 0, 32/8/14/0, 54 lines equal expected, one drv2624:haptics event, 7 ranges nomap, the hour held; debian-12 left up for (a)" | tee -a "$M/verdict.txt"
+  exit 0
+fi
+sh "$R/home.sh" "$WT" "$R" "$K" "$failed"; exit $?

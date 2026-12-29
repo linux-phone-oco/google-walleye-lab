@@ -1,0 +1,24 @@
+== date 1970-09-01T04:27:20+00:00
+== uptime 3653.94 29030.85
+== boot_id 4305ab0f-30cf-460e-a11a-93a77870281d
+== uname 7.3.0-proven-11
+== wakeup-count 0
+== usb0
+/sys/class/net/usb0/operstate:up
+/sys/class/net/usb0/statistics/rx_packets:89212
+/sys/class/net/usb0/statistics/tx_packets:45641
+/sys/class/net/usb0/statistics/rx_crc_errors:0
+/sys/class/net/usb0/statistics/rx_errors:0
+/sys/class/net/usb0/statistics/rx_fifo_errors:0
+/sys/class/net/usb0/statistics/rx_frame_errors:0
+/sys/class/net/usb0/statistics/rx_length_errors:0
+/sys/class/net/usb0/statistics/rx_missed_errors:0
+/sys/class/net/usb0/statistics/rx_over_errors:0
+/sys/class/net/usb0/statistics/tx_aborted_errors:0
+/sys/class/net/usb0/statistics/tx_carrier_errors:0
+/sys/class/net/usb0/statistics/tx_errors:0
+/sys/class/net/usb0/statistics/tx_fifo_errors:0
+/sys/class/net/usb0/statistics/tx_heartbeat_errors:0
+/sys/class/net/usb0/statistics/tx_window_errors:0
+/sys/class/net/usb0/statistics/rx_dropped:0
+/sys/class/net/usb0/statistics/tx_dropped:0

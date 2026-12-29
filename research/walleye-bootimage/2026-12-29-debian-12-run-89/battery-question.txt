@@ -1,0 +1,6 @@
+[    0.2 s] > host: fastboot -s {serial} getvar battery-voltage (up to 60 s)
+[    0.3 s] < battery-voltage: 4353
+[    0.2 s] > host: fastboot -s {serial} getvar battery-voltage (up to 60 s)
+[    0.3 s] < battery-voltage: 4353
+[    0.2 s] > host: fastboot -s {serial} getvar battery-voltage (up to 60 s)
+[    0.3 s] < battery-voltage: 4353
