@@ -952,7 +952,7 @@ impl Settings {
 }
 
 /// A path with a leading `~/` taken from the home folder.
-fn home_path(text: &str) -> PathBuf {
+pub(crate) fn home_path(text: &str) -> PathBuf {
     match text.strip_prefix("~/") {
         Some(rest) => home().join(rest),
         None => PathBuf::from(text),
