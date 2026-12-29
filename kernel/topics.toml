@@ -501,7 +501,11 @@ state = "known-good"
 test_run = "walleye-debian-11-run-88"
 tested_commit = "b73342b6dee4"
 
+# The USB gadget's stale suspend mend (item walleye-debian-12-gate-from-ram, research walleye-debian-12-run-89): known-good since 2026-12-29 by run 89 on the tag int/walleye/proven/v7.3/11, tested_commit the second parent of the tag's merge of the topic. Known-good says the
+# tag booted and passed with it; that the link sends again after a host's reset is NOT SHOWN (walleye-usb-suspend not run). Written by hand (decision 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand).
 [[lists.proven.entries]]
 branch = "topic/u-ether-stale-suspend"
 for = "the gadget network link sends again after the host reset a suspended device (Malcolm Macdonald's linux-usb v2 patch, carried unchanged)"
-state = "trying"
+state = "known-good"
+test_run = "walleye-debian-12-run-89"
+tested_commit = "98c46d753b2f"
