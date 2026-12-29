@@ -157,4 +157,5 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `walleye-kernel-config-slim` | open | walleye-bootimage | walleye's kernel builds only what walleye has: a config made from the board, not arm64 defconfig (no nouveau, Mellanox and the like) |
 | - | `walleye-qcom-wdt-bite-resets` | open | walleye-bootimage | Does a qcom_wdt bite reset walleye, and how slowly? |
 | - | `walleye-ramoops-across-restart` | open | walleye-first-fastboot-boot | Keep a crash log across a restart in the phone's second ramoops ranges (alt_ramoops 0xa3800000, ramoops_meta 0xaffff000) |
+| - | `walleye-strict-check-before-land` | open | walleye-bootimage | The strict check of a new pack can pass only after its declaration lands |
 
