@@ -476,7 +476,11 @@ test_run = "walleye-debian-9-run-85"
 tested_commit = "727556c23273"
 
 # The ranges the phone reserves that our board tree left free (item walleye-reserved-on-the-base, research walleye-reserved-ranges, decision 2026-12-29-walleye-reserve-phone-ranges): the test walleye-reserved-ranges holds them; /8 and before are its known failure.
+# Known-good since 2026-12-29 by run 87 on the tag int/walleye/proven/v7.3/9 (research walleye-debian-10-run-87); tested_commit is the second parent of the tag's merge of the topic. Written by hand (decision
+# 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand).
 [[lists.proven.entries]]
 branch = "topic/walleye-reserved"
 for = "the seven ranges the Pixel 2 reserves, reserved no-map in the board file"
-state = "trying"
+state = "known-good"
+test_run = "walleye-debian-10-run-87"
+tested_commit = "832823e4a841"

@@ -48,7 +48,7 @@ fn proven_4_is_declared_on_its_tag_and_brings_ufs_up() {
 #[test]
 fn an_image_whose_layer_tag_is_another_is_refused() {
     let moved = lab("device.toml").replacen(
-        "tag = \"int/walleye/proven/v7.3/8\"",
+        "tag = \"int/walleye/proven/v7.3/9\"",
         "tag = \"int/walleye/proven/v7.3/3\"",
         1,
     );
@@ -76,17 +76,23 @@ const RUN_35: &str = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base";
 /// proven/11's three are known-good by run 85, each at the second parent of the tag /8's merge of it
 /// (`git log --first-parent --format='%p | %s' int/walleye/proven/v7.3/8`: cd3980bc9e7d, 58ff1dbc725e,
 /// 5cdc03e0c6a5), read 2026-12-28.
+/// proven/12's one is known-good by run 87, at the second parent of the tag /9's merge of it (`git log
+/// --first-parent --format='%p | %s' int/walleye/proven/v7.3/9`: 1a9585858d88), read 2026-12-29.
 #[test]
-fn the_list_is_known_good_up_to_the_fuel_gauges_three_and_the_reserved_ranges_are_trying() {
+fn the_list_is_known_good_up_to_the_reserved_ranges() {
     let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
     // the ten proven before the modem, then the two modem topics and the qrtr fix, then the fuel gauge's three,
-    // then the phone's reserved ranges (debian-10), trying until a run proves them
+    // then the phone's reserved ranges
     assert_eq!(list.len(), 17);
-    assert!(list[..16].iter().all(|e| matches!(e, Entry::Proven { .. })));
-    let reserved = Entry::Trying {
-        branch: "topic/walleye-reserved".into(),
-    };
-    assert_eq!(list[16..], [reserved]);
+    assert!(list.iter().all(|e| matches!(e, Entry::Proven { .. })));
+    assert_eq!(
+        list[16..],
+        [Entry::Proven {
+            branch: "topic/walleye-reserved".into(),
+            commit: "832823e4a841".into(),
+            run: "walleye-debian-10-run-87".into(),
+        }]
+    );
     let by_85 = |branch: &str, commit: &str| Entry::Proven {
         branch: branch.into(),
         commit: commit.into(),
@@ -197,7 +203,7 @@ fn a_part_without_topics_a_topic_off_the_list_and_topics_without_a_part_are_refu
     // an image with no row and no part brings nothing up: it fits a list with nothing trying but a later image's
     let mut only_later = told();
     only_later
-        .retain(|name, _| matches!(name, "debian-3" | "debian-8" | "debian-10" | "proven-11"));
+        .retain(|name, _| matches!(name, "debian-3" | "debian-8" | "proven-11" | "proven-12"));
     let i = image(&no_part, &only_later, "proven-4").unwrap();
     assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-fuel-gauge-status")).is_ok());
     assert!(part_topics_fit(&i, &list_with_trying("topic/walleye-ufs"))
@@ -701,8 +707,8 @@ const AFTER_5: [&str; 8] = [
     "proven-9",
     "proven-10",
     "proven-11",
+    "proven-12",
     "debian-8",
-    "debian-10",
 ];
 
 /// The lab's words about images without the rows of [`AFTER_5`].
@@ -815,29 +821,29 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
         assert_eq!(
             i.later_topics,
             [
-                "topic/walleye-reserved",
                 "topic/walleye-modem",
                 "topic/htc-radio-smem",
                 "topic/walleye-fuel-gauge-rfc",
                 "topic/walleye-fuel-gauge-board",
                 "backport/qrtr-announce-again/v7.3",
-                "topic/walleye-fuel-gauge-status"
+                "topic/walleye-fuel-gauge-status",
+                "topic/walleye-reserved"
             ],
             "{name}"
         );
         part_topics_fit(&i, &list).unwrap();
     }
     let modem = image(&manifest, &told(), "debian-3").unwrap();
-    // proven/9 names the qrtr fix too, debian-8 and proven/11 the fuel gauge's, debian-10 the reserved ranges,
+    // proven/9 names the qrtr fix too, debian-8 and proven/11 the fuel gauge's, proven/12 the reserved ranges,
     // none of which debian-3's tag holds
     assert_eq!(
         modem.later_topics,
         [
-            "topic/walleye-reserved",
             "topic/walleye-fuel-gauge-rfc",
             "topic/walleye-fuel-gauge-board",
             "backport/qrtr-announce-again/v7.3",
-            "topic/walleye-fuel-gauge-status"
+            "topic/walleye-fuel-gauge-status",
+            "topic/walleye-reserved"
         ]
     );
     let said = part_topics_fit(&modem, &list).unwrap();
@@ -851,7 +857,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     untold.remove("proven-10");
     untold.remove("debian-8");
     untold.remove("proven-11");
-    untold.remove("debian-10");
+    untold.remove("proven-12");
     let five = image(&manifest, &untold, "proven-5").unwrap();
     let e = part_topics_fit(&five, &list).unwrap_err();
     assert!(
@@ -1079,10 +1085,10 @@ fn a_later_trys_topic_is_no_stray_of_the_earlier_try_of_the_same_number() {
     let list = list_with_trying("topic/walleye-fuel-gauge-status");
     let manifest = table(&lab("device.toml"));
     let earlier = image(&manifest, &told(), "debian-8").unwrap();
-    // debian-10, of the number 12, comes later than both
+    // proven/12 comes later than both
     assert_eq!(
         earlier.later_topics,
-        ["topic/walleye-reserved", "topic/walleye-fuel-gauge-status"]
+        ["topic/walleye-fuel-gauge-status", "topic/walleye-reserved"]
     );
     part_topics_fit(&earlier, &list).unwrap();
 
