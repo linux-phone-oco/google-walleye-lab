@@ -143,12 +143,11 @@ steps_plan = "research/walleye-bootimage/2026-12-29-debian-10-steps/install-step
 steps_lease = "root"
 composition_as_packed = "research/walleye-bootimage/2026-12-29-debian-10/composition.txt"
 
-[debian-11]
-# proven/12 and one change, the vibrator (research walleye-debian-11-packed): a try of the number 13. The root's part lab/haptics is unproven.
-counts_as = 13
+[proven-13]
+# Was debian-11: proven/12 and one change, the vibrator (research walleye-debian-11-packed, walleye-debian-11-run-88 and walleye-proven-13-declared). Its root was packed with lab/haptics unproven, which [images.proven-13] still says.
 debian_pack = "debian-root/root/78337eab5f14"
 kernel_built = "debian-11/boot/a755465665a4"   # kernel and dtb of int/walleye/proven/v7.3/10, built as [procedures.walleye-debian-root] parts_dir
-topics = ["topic/walleye-drv2624", "topic/walleye-drv2624-board"]   # trying in [lists.proven] until a run proves them
+topics = ["topic/walleye-drv2624", "topic/walleye-drv2624-board"]   # known-good in [lists.proven] by run 88
 plan = "research/walleye-bootimage/2026-12-29-debian-11/install.toml"   # one start from memory, nothing written; the hour's plan and the one left running are beside it
 # The declared steps' plan writes the spare slot: read by the check, no part of this image's proof. It has no lease of the host's: the root writes it.
 steps_plan = "research/walleye-bootimage/2026-12-29-debian-11-steps/install-steps.toml"
