@@ -14,6 +14,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
 | 11 | `walleye-fuel-gauge-board-enable` | in-progress | walleye-bootimage | The fuel gauge is enabled on walleye's board (&pmi8998_fg okay with the battery) and BATTERY_PMI8998_FG built, on top of topic/walleye-fuel-gauge-rfc |
 | 22 | `walleye-nfc-nxp-nci-node` | in-progress | nfc | NFC: nxp-nci node for the PN553 from the Android dtb |
+| 1 | `walleye-debian-11-gate-from-ram` | open | walleye-bootimage | debian-11 (proven/12 and the vibrator, kernel /10) through the RAM gate: three starts, the hour |
 | 2 | `walleye-ram-boot-slot-rules` | open | walleye-bootimage | The flow holds the two slot rules of a RAM boot: none while the current slot is unmarked, and a current slot found unbootable after one is a named outcome with its way back |
 | 5 | `walleye-display-backlight-sysfs-write` | open | walleye-display-at-boot | B1: write the backlight through sysfs after boot and read the dsi errors |
 | 6 | `walleye-checks-name-their-sources` | open | walleye-bootimage | Every check in procedures/*.rs and every expectation in tests/host/*.sh names its source, host selftest fixtures are text a phone printed kept as files, and a CI gate refuses the rest |
