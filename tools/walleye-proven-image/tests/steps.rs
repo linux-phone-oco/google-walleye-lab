@@ -1,8 +1,8 @@
 //! The declared steps' plan against captured text, never typed stand-ins:
 //!  - research/walleye-bootimage/2026-12-28-slot-rules-dry-run/install-steps.toml: what image-install 0.4.0's
 //!    `plan now` wrote of this lab's device.toml for proven-4-lease, from the files of its built pack (the folder's
-//!    README says how), and 2026-12-28-image-install-050/dry-run.txt: what the pinned release's `run now --dry-run`
-//!    prints of it;
+//!    README says how), and 2026-12-29-image-install-070/dry-run.txt: what the pinned release's `run now --dry-run`
+//!    prints of it; 2026-12-28-image-install-050/dry-run.txt, what 0.5.0 printed of it: refused;
 //!  - the first folder's proven-5-install-steps.toml and debian-6-install-steps.toml, with the second's
 //!    debian-6-dry-run.txt: the same of those images' packs; proven-5's dry run is derived here, not kept;
 //!  - research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml and dry-run.txt:
@@ -19,7 +19,9 @@ use walleye_proven_image::{steps, told_of, TOLD};
 
 const CAPTURE: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run";
 /// The pinned release's dry runs of the plans in `CAPTURE`.
-const DRY_RUNS: &str = "research/walleye-bootimage/2026-12-28-image-install-050";
+const DRY_RUNS: &str = "research/walleye-bootimage/2026-12-29-image-install-070";
+const BEFORE_THE_PROBE_TIME: &str =
+    "research/walleye-bootimage/2026-12-28-image-install-050/dry-run.txt";
 const BEFORE_THE_SLOT_RULES: &str =
     "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install";
 const EARLIER_DRY_RUNS: [&str; 2] = [
@@ -403,13 +405,30 @@ fn the_captured_dry_run_is_the_reviewed_one_with_the_plans_images() {
     assert!(said.contains("29 lines"), "{said}");
 }
 
+/// Line 1 of a release before 0.7.0 does not say the time Android's probe is given.
+#[test]
+fn the_dry_run_of_the_release_before_is_refused_at_the_probe_line() {
+    let refused =
+        steps::dry_run_is_the_plans(&table(&plan()), &lab(BEFORE_THE_PROBE_TIME)).unwrap_err();
+    assert!(
+        refused.contains("line 1 is not the reviewed dry run's: `bring the phone"),
+        "{refused}"
+    );
+}
+
 /// The dry run of a release before the slot rules names no target slot: image-install 0.1.0's and osfact's of the
-/// same plan are refused at line 2, the line that now says which slot is written and which is kept.
+/// same plan are refused at line 2, the line that now says which slot is written and which is kept. Their line 1,
+/// which 0.7.0 alone says otherwise, is put as it is now, so that the slot line is what is judged.
 #[test]
 fn the_dry_runs_of_releases_before_the_slot_rules_are_refused_at_the_slot_line() {
     let earlier = [format!("{BEFORE_THE_SLOT_RULES}/dry-run.txt")];
     for path in earlier.iter().map(String::as_str).chain(EARLIER_DRY_RUNS) {
-        let refused = steps::dry_run_is_the_plans(&table(&plan()), &lab(path)).unwrap_err();
+        let text = with(
+            &lab(path),
+            "(in Android) run",
+            "within 5 s (the running system answers) run",
+        );
+        let refused = steps::dry_run_is_the_plans(&table(&plan()), &text).unwrap_err();
         assert!(
             refused.contains("line 2 is not the reviewed dry run's: `read the slot"),
             "{path}: {refused}"

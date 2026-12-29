@@ -14,7 +14,7 @@ const CHECK: &str =
     "the plan of the declared steps writes the spare slot's system and boot and nothing else";
 const CAPTURE: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run";
 /// The pinned release's dry runs of the plans in `CAPTURE`.
-const DRY_RUNS: &str = "research/walleye-bootimage/2026-12-28-image-install-050";
+const DRY_RUNS: &str = "research/walleye-bootimage/2026-12-29-image-install-070";
 const LEASE_PLAN: &str =
     "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml";
 const LEASE_DRY_RUN: &str =
