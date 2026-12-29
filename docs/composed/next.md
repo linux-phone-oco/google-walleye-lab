@@ -147,9 +147,11 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 70 | `walleye-claim-test-layer-boots` | open | walleye-first-fastboot-boot | Claim the bring-up step test-layer-boots when the test layer reports booted=test on walleye |
 | 90 | `walleye-camera-camss-diff` | open | camera-rear | Camera: diff wahoo downstream camera dtsi against sdm660 camss tables (host only), then port |
 | 95 | `walleye-fingerprint-spi-hwid` | open | fingerprint | Fingerprint: read the sensor's HWID over SPI from a test kernel (one try), find the QUP and whether TrustZone blocks it |
+| - | `end-state-and-battery-rule-disagree` | open | walleye-bootimage | The keeper's end state is our root on slot a, while the battery rule beside it reads only Android and fastboot |
 | - | `kernel-b4-config-in-lane` | open |  | The lane's b4 config takes the pack's lines (rust-ide-check b4-config: prep-perpatch-check-cmd set to the gate's own checkpatch command) and adds only the lane's recipients; b4 am for FROMLIST topics; sending stays the author's word |
 | - | `kernel-gate-in-walleye-land-check` | open |  | The walleye lane's land-check runs the kernel gate (lab-tools' kernel check verb, which runs the pack's rust-ide-check) for each topic with an upstream item and refuses on a finding; trailers: upstream-bound commits carry Assisted-by naming the tools the run record shows, no agent Signed-off-by, no Co-Authored-By (the author: 'yes, obviously') |
 | - | `lease-reach-typed-again` | open | walleye-bootimage | lease_reach is typed again beside lpoco-health's REACH_S and follows it by hand |
+| - | `promote-table-says-two-things` | open | walleye-bootimage | [procedures.promote] says NOT RUNNABLE YET and mark not known beside a default written and marked; AGENTS.md types the default again |
 | - | `walleye-build-steps-in-rust` | open | walleye-bootimage | The kernel, dtb and ramdisk steps of a walleye image are a tool's verbs, not shell records copied from the last image's folder |
 | - | `walleye-disp-snapshot-null-oops` | open | walleye-display-s6e3fa5 | Display: a NULL oops in dpu_crtc_duplicate_state from msm_disp_snapshot_capture_state right after SMMU faults |
 | - | `walleye-fuel-gauge-charge-counter` | open | walleye-bootimage | walleye's battery supply gives no charge counter: CHARGE_COUNTER and CHARGE_FULL are missing from the RFC fuel gauge driver |
@@ -158,4 +160,5 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `walleye-qcom-wdt-bite-resets` | open | walleye-bootimage | Does a qcom_wdt bite reset walleye, and how slowly? |
 | - | `walleye-ramoops-across-restart` | open | walleye-first-fastboot-boot | Keep a crash log across a restart in the phone's second ramoops ranges (alt_ramoops 0xa3800000, ramoops_meta 0xaffff000) |
 | - | `walleye-strict-check-before-land` | open | walleye-bootimage | The strict check of a new pack can pass only after its declaration lands |
+| - | `walleye-tools-ask-the-manifest-crates` | open | walleye-bootimage | walleye's new tools parse device.toml themselves where lpoco-manifest and lpoco-promote hold the types |
 
