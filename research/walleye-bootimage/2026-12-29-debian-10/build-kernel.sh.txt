@@ -1,0 +1,54 @@
+#!/bin/sh
+# A walleye kernel built twice from one tree, on a build host through offload. The steps of debian-9's build-kernel.sh.txt, with what differs
+# there: no git is asked (offload sends no .git: the caller checks the tree and reads the time), the target's compiler is the unwrapped
+# clang, -j8, and the device tree of the board is kept beside the image.
+# Run as `offload --no-fallback --with SRC --back OUT -- env KBUILD_BUILD_TIMESTAMP=T sh build-kernel.sh SRC B OUT RELSUFFIX [CONFIG...]`
+# from the folder that holds this script, shell.nix, walleye.config. SRC: a clean tree; B: a scratch folder on the
+# host, removed at the end; OUT: a new folder, brought back; RELSUFFIX: the release is 7.3.0RELSUFFIX; CONFIG: lines .config must hold.
+set -eu
+SRC=$1 B=$2 OUT=$3 SUF=$4; shift 4
+: "${KBUILD_BUILD_TIMESTAMP:?}" "${KERNEL_CC:?}"
+D=$(cd "$(dirname "$0")" && pwd)
+[ -z "$(ls -A "$OUT" 2>/dev/null)" ] || { echo "OUT $OUT holds files: a kept folder is never written again" >&2; exit 1; }
+rm -rf "$B"
+done_ok=
+trap 'rm -rf "$B"; [ -n "$done_ok" ] || { rm -rf "$OUT"; mkdir -p "$OUT"; }' EXIT
+export LOCALVERSION=
+# WORKAROUND(msm-headers-hash-order): gen_header.py orders blocks by Python's hash of names; unfixed, msm.ko's build id differs.
+export PYTHONHASHSEED=0
+export KBUILD_BUILD_USER=walleye KBUILD_BUILD_HOST=lab KBUILD_BUILD_VERSION=1
+REL=7.3.0$SUF
+quiet=-Wno-unused-command-line-argument
+k() { make -C "$SRC" O="$B/obj" ARCH=arm64 LLVM=1 CC="$KERNEL_CC" KCFLAGS=$quiet HOSTCFLAGS=$quiet HOSTCXXFLAGS=$quiet "$@"; }
+build() {
+	to=$1
+	mkdir -p "$B/obj" "$to"
+	k defconfig
+	printf 'CONFIG_LOCALVERSION="%s"\n# CONFIG_LOCALVERSION_AUTO is not set\n' "$SUF" > "$B/release.config"
+	(cd "$B/obj" && "$SRC/scripts/kconfig/merge_config.sh" -m .config "$D/walleye.config" "$B/release.config")
+	cp "$B/release.config" "$to/release.config"
+	k olddefconfig
+	for s in $CONFIGS; do
+		grep -qx "CONFIG_$s" "$B/obj/.config" || { echo "config lacks $s" >&2; exit 1; }
+	done
+	grep -qx "CONFIG_LOCALVERSION=\"$SUF\"" "$B/obj/.config" || { echo "config lacks LOCALVERSION $SUF" >&2; exit 1; }
+	if grep -qx CONFIG_LOCALVERSION_AUTO=y "$B/obj/.config"; then echo "config sets LOCALVERSION_AUTO" >&2; exit 1; fi
+	k -j8 DTC_FLAGS=-@ Image.gz modules qcom/msm8998-google-walleye.dtb
+	[ "$(cat "$B/obj/include/config/kernel.release")" = "$REL" ]
+	rm -rf "$B/stage"; k INSTALL_MOD_PATH="$B/stage" INSTALL_MOD_STRIP=1 DEPMOD=true modules_install
+	depmod -b "$B/stage" "$REL"
+	cp "$B/obj/arch/arm64/boot/Image.gz" "$B/obj/System.map" "$to/"
+	cp "$B/obj/.config" "$to/kernel.config"
+	cp "$B/obj/arch/arm64/boot/dts/qcom/msm8998-google-walleye.dtb" "$to/board.dtb"
+	cp -a "$B/stage/lib/modules/$REL" "$to/modules"
+	rm -f "$to/modules/build" "$to/modules/source"
+	(cd "$to" && find Image.gz System.map kernel.config board.dtb modules -type f | LC_ALL=C sort | xargs sha256sum > SHA256SUMS)
+}
+CONFIGS="$*"
+build "$B/first"
+rm -rf "$B/obj"
+build "$OUT"
+cmp "$B/first/SHA256SUMS" "$OUT/SHA256SUMS" || { echo "the two builds differ:" >&2; diff "$B/first/SHA256SUMS" "$OUT/SHA256SUMS" >&2; exit 1; }
+[ ! -f "$SRC/drivers/input/misc/drv2624.c" ] || k W=1 drivers/input/misc/drv2624.o > "$OUT/w1.log" 2>&1
+done_ok=1
+echo BUILD-DONE; wc -l < "$OUT/SHA256SUMS"; grep -v ' modules/' "$OUT/SHA256SUMS"

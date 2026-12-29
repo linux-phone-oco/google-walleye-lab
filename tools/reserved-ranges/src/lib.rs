@@ -12,6 +12,7 @@ pub mod cut;
 pub mod data;
 pub mod dtb;
 pub mod supplies;
+pub mod tags;
 
 /// Exit code of a check that could not read its inputs.
 pub const UNREAD: i32 = 2;

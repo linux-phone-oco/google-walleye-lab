@@ -2,7 +2,7 @@
 
 use argenv_resolve::InputResolveExt;
 use reserved_ranges::cli::{usage, Command, Contract as C};
-use reserved_ranges::{compare, cut, supplies, Asked, UNREAD};
+use reserved_ranges::{compare, cut, supplies, tags, Asked, UNREAD};
 use std::path::PathBuf;
 
 /// The value of a flag the command cannot go without.
@@ -50,6 +50,10 @@ fn main() {
             &file(C::CUT_FILE.get_from(&r), "--cut"),
             &file(C::KEEP.get_from(&r), "--keep"),
             &asked(C::CUT_FILE.get_from(&r)),
+        ),
+        Some(Command::Tags) => tags::print(
+            &file(C::DEVICE.get_from(&r), "--device"),
+            &need(C::PROCEDURE.get_from(&r), "--procedure"),
         ),
         None => {
             eprintln!("reserved-ranges: a command is required\n\n{}", usage());

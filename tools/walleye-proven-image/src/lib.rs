@@ -10,7 +10,8 @@
 //! health/suite/checks/base/96-composed-base.sh reads the file and fails two). The lab names the part an
 //! image brings up as `unproven_part` in its `[images.NAME]` table of device.toml, and the part's kernel
 //! `topics` in its row of tests/host/proven-images.toml: entries of the list, `trying` until a run proves the
-//! kernel half and known-good by that run after, while the root part stays unproven.
+//! kernel half and known-good by that run after, while the root part stays unproven. A Debian image whose step
+//! is a change of the kernel alone has no root part: its row names the topics, and its table no `unproven_part`.
 //!
 //! An image's pack is found by its content ([`Pack`]): where its table declares the root's sum, in the folder of
 //! its built folder that sum names, so that a new pack never lands on one a run may be reading.
@@ -703,7 +704,9 @@ fn twice<'a>(names: impl Iterator<Item = &'a str>) -> Option<&'a str> {
 /// The kernel topics of the image's unproven part are the ones its row of [`TOLD`] names: each is an entry
 /// of the list, trying until a run proves the kernel half or known-good by that run - the root part stays
 /// the image's unproven one either way, as its packed composition says. No other entry is trying but the ones a
-/// later image's row names, and an image that brings no part up names no topics. (Which entries a later image
+/// later image's row names, and an image that brings no part up names no topics - but for a Debian image with a
+/// kernel of its own ([`Image::kernel_built`]): a change of the kernel alone brings no root part, so its topics
+/// stand without one. (Which entries a later image
 /// names are also not asked of this one's tag: read.rs tag_holds_every_topic, which says their names.) A named topic that is known-good is only checked to be an
 /// entry of the list: which known-good entries are a part's is the row's word, read by no other check.
 pub fn part_topics_fit(image: &Image, list: &[Entry]) -> Result<String, String> {
@@ -719,31 +722,25 @@ pub fn part_topics_fit(image: &Image, list: &[Entry]) -> Result<String, String> 
                 .any(|t| t == b)
         })
         .collect();
-    let Some(part) = &image.unproven_part else {
-        return if !image.part_topics.is_empty() {
-            Err(format!(
-                "{0}'s row in {TOLD} names topics but [images.{0}] declares no unproven_part",
-                image.name
-            ))
-        } else if !stray.is_empty() {
-            Err(format!(
-                "[lists.proven] has trying topics ({}), but [images.{}] declares no unproven_part",
-                stray.join(", "),
-                image.name
-            ))
-        } else {
-            Ok("no unproven part and no trying topic".to_string())
-        };
+    // what the topics are of: the root part, or the image's own kernel when a change of the kernel alone brings none
+    let what = match &image.unproven_part {
+        Some(part) => format!("the unproven part {part}"),
+        None if image.is_debian()
+            && image.kernel_built.is_some()
+            && !image.part_topics.is_empty()
+            && image.unproven_with.is_empty() =>
+        {
+            "its own kernel, unproven,".to_string()
+        }
+        None => return no_part_fits(image, &stray),
     };
     // a Debian image keeps an earlier image's kernel (image()), so a part it brings up with no topics has no kernel half
     if image.part_topics.is_empty() && image.is_debian() && stray.is_empty() {
-        return Ok(format!(
-            "the unproven part {part} is the root's alone: no kernel topic"
-        ));
+        return Ok(format!("{what} is the root's alone: no kernel topic"));
     }
     if image.part_topics.is_empty() {
         return Err(format!(
-            "{} brings up {part}, but its row in {TOLD} names no topics",
+            "{} brings up {what}, but its row in {TOLD} names no topics",
             image.name
         ));
     }
@@ -767,15 +764,30 @@ pub fn part_topics_fit(image: &Image, list: &[Entry]) -> Result<String, String> 
             Some(Entry::Proven { run, .. }) => Ok(format!("{topic} (known-good by {run})")),
             Some(Entry::Trying { .. }) => Ok(format!("{topic} (trying)")),
             None => Err(format!(
-                "{topic} is not an entry of [lists.proven], but {}'s row in {TOLD} names it a topic of {part}",
+                "{topic} is not an entry of [lists.proven], but {}'s row in {TOLD} names it a topic of {what}",
                 image.name
             )),
         })
         .collect::<Result<_, _>>()?;
-    Ok(format!(
-        "the unproven part {part} has the topics {}",
-        stands.join(", ")
-    ))
+    Ok(format!("{what} has the topics {}", stands.join(", ")))
+}
+
+/// An image with no root part to bring up names no topics and has no trying one.
+fn no_part_fits(image: &Image, stray: &[&str]) -> Result<String, String> {
+    if !image.part_topics.is_empty() {
+        Err(format!(
+            "{0}'s row in {TOLD} names topics but [images.{0}] declares no unproven_part",
+            image.name
+        ))
+    } else if !stray.is_empty() {
+        Err(format!(
+            "[lists.proven] has trying topics ({}), but [images.{}] declares no unproven_part",
+            stray.join(", "),
+            image.name
+        ))
+    } else {
+        Ok("no unproven part and no trying topic".to_string())
+    }
 }
 
 /// The root's composition file says the image's tag, every proven part with its run, the unproven part and each part

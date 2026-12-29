@@ -12,8 +12,8 @@ const DOOR: &str = r#"PATH="$HOME/.local/bin:$PATH"; printf '%s\n' "$1" | lpoco 
 
 /// Seconds the door's whole verb may take. The reboot and each try of the way back's confirmation stay under the 10 s
 /// image-install gives them. The probe covers the door's first answer after 20 s or more of quiet, 7.3 s (4 of 4; a
-/// call right after another about 1 s: research walleye-door-answer-read). image-install 0.6.0 ends a probe at 5 s all
-/// the same: until a plan can declare that time, a go sends the door `true` right before image-install.
+/// call right after another about 1 s: research walleye-door-answer-read). The plan declares the same time as
+/// `[install.from_android] probe_wait` (image-install 0.7.0, 1 to 120 s), which ends a probe at 5 s unless told.
 const PROBE_S: u32 = 20;
 const COMMAND_S: u32 = 8;
 
@@ -85,6 +85,8 @@ impl OwnRoot {
                 .ok_or_else(|| format!("the plan has no [install.{table}] {key}"))?;
             *said = toml_edit::value(argv.into_iter().collect::<Array>());
         }
+        // the loop above found the table
+        plan["install"]["from_android"]["probe_wait"] = toml_edit::value(i64::from(PROBE_S));
         Ok(plan.to_string())
     }
 
@@ -436,6 +438,13 @@ mod tests {
                 .collect();
             assert_eq!(said, argv);
         }
+        // and the probe's time, which is the door's own: image-install ends it at 5 s unless told
+        let waits = after["install"]["from_android"]
+            .as_table_mut()
+            .unwrap()
+            .remove("probe_wait")
+            .and_then(|w| w.as_integer());
+        assert_eq!(waits, root.probe(device()).last().unwrap().parse().ok());
         assert_eq!(after, start);
         assert_eq!(made.lines().next(), START.lines().next());
     }

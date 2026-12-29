@@ -42,3 +42,6 @@ why = "walleye's proven base (runs 80-83, written to slot a in run 83): started 
 
 [outside.debian-8]
 why = "a try of proven/11 (run 84, started from RAM by its install plans, never by the named image boot), not declared proven: its fuel gauge says Discharging with the cable in (item walleye-fuel-gauge-false-discharging); [procedures.walleye-debian-root] names a later image (proven-11), so no table names this one (device.toml)"
+
+[outside.proven-11]
+why = "walleye's proven base (run 85, started from RAM by its install plans, never by the named image boot); [procedures.walleye-debian-root] names a later image (debian-10), so no table names this one (device.toml)"
