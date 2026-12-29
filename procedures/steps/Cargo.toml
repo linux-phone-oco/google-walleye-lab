@@ -12,6 +12,8 @@ name = "walleye_tries"
 [dependencies]
 # Ctrl-C and a hang-up reach the watching parent, which then runs the way back
 ctrlc = { version = "3", features = ["termination"] }
+# walleye-usb-suspend sets one flag on every signal that would end it, the quit key too, and puts the port back first
+signal-hook = "0.3"
 # the runner every attended procedure shares; its release is the tag
 lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-attended-v0.48.1" }
 # the procedure's own choice (the pin) is declared once, as the runner's options are
