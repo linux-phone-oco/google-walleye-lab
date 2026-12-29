@@ -1,0 +1,24 @@
+# module names that differ, the release masked (< debian-10, > debian-11):
+# < ./usr/lib/modules/REL/kernel/drivers/input/ff-memless.ko
+# root.tar.gz of debian-10 against debian-11: every regular file's sha256, and every entry's type, mode, owner and name; all that differs
+# the modules of the two releases are not listed: under usr/lib/modules/7.3.0-proven-9 and -10, 1683 and 1682 regular files, the same names once the release is masked but for ff-memless.ko above; their lines are left out below
+## content (< debian-10, > debian-11)
+> 2d4ef8f6bbd7046c08df50acef51a3d79d4dda8231924ba48f2364473a74fe7c  ./usr/lib/lpoco-health/device/base/haptics-bound.sh
+< 6b9ed68604a750d9e14fb8907cada32b4a55a6630517443bdb53dbb116a72bdf  ./usr/share/osfact/composition
+< 00c0ec9c985a3d7741bcee7ee09c54dd1e92fe526880a75a3e453b03a10163bd  ./usr/share/osfact/composition-needs
+< 658329c47b512726b3e4a79247cc484159b373625315cbd063ac497f8e5ac39a  ./usr/share/osfact/packages
+> c6f9ab872b00975d9f240289b425c0b039867093bfac6a52d1dd161fafd96065  ./usr/share/osfact/composition
+> 88a502aa15a2d6490e5cc34fe4a06affa5f7982cbdd45ea91061effb9d30eb22  ./usr/share/osfact/composition-needs
+> eacb204ed04057c41df2ef1b2f532812bd4f86f8c7b4ef74a39341b98c5c5616  ./usr/share/osfact/packages
+< 0503ffa98614cbe13c2a21492c787cbb476dfdbbedf7144a3b65fd25376a8d1b  ./var/lib/dpkg/info/linux-google-walleye.list
+< b7eb6324cb689774b6f31ddd8ece9fb83d61c60ac6b7e0747b280cae85deb115  ./var/lib/dpkg/info/linux-google-walleye.md5sums
+> e65b037053208af3102d853b9f31a54521959d634c19a47f2ec40d03b6e2236a  ./var/lib/dpkg/info/linux-google-walleye.list
+> 1dc1315c8720a7c0b21c849d4b94f383dbb9c7b05f5264784d1c59760f016056  ./var/lib/dpkg/info/linux-google-walleye.md5sums
+< 77a9fb566318af86346478c999eff46510ca8b1e0af2c2d14c19ee7895c7a45b  ./var/lib/dpkg/status
+< b7997e8c1ef69df554039422b8731d278ddb86c4a35dae3b9947d43c34d19669  ./var/lib/dpkg/status-old
+> baf9fe6b38ada6eb3b5c5dc6eee7df2203ae174b0b15fbff766629597b658f4d  ./var/lib/dpkg/status
+> 3e0a048a5965924d630ef4f56c81af6a69dcff81cb1e4c39ea3f11e8acab7962  ./var/lib/dpkg/status-old
+## entries
+> -rw-r--r-- 0/0 ./usr/lib/lpoco-health/device/base/haptics-bound.sh
+< -rw-r--r-- 0/0 ./usr/lib/modules/REL/kernel/drivers/input/ff-memless.ko
+< lrwxrwxrwx 0/0 ./etc/systemd/system/multi-user.target.wants/rmtfs.service -> /usr/lib/systemd/system/rmtfs.service

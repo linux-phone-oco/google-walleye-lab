@@ -1,0 +1,41 @@
+#!/bin/sh
+# The composed dtb of a walleye tree, on a build host through offload: debian-8's steps (research/walleye-bootimage/2026-12-28-debian-8/
+# dtb-steps.sh.txt), with what differs there: no git is asked (offload sends no .git: the caller checks the tree), the paths are
+# arguments, and cargo runs here because this job already runs on a build host.
+# Run as `offload --no-fallback --with TREE --with LAB --with IN --back OUT -- sh dtb-steps.sh TREE LAB IN B OUT`, IN a folder holding
+# dtbo.img (the phone's) and before.dtb (the dtb the last image carries). B a scratch folder, removed at the end; OUT new or empty.
+set -eu
+W=$1 LAB=$2 IN=$3 O=$4 OUT=$5
+P1=$LAB/research/walleye-bootimage/2026-12-02-proven-1
+QCOM=$W/arch/arm64/boot/dts/qcom
+LAID="msm8998-google-walleye-composed-base.dts msm8998-google-walleye-composed.dts msm8998-google-walleye-composed-stubs.dtsi"
+[ -z "$(ls -A "$OUT" 2>/dev/null)" ] || { echo "OUT $OUT holds files: a kept folder is never written again" >&2; exit 1; }
+export LOCALVERSION=
+rm -rf "$O"; mkdir -p "$O/obj" "$OUT"
+# the wrapper is laid into the tree for make and taken out again, whatever ends the script
+trap 'for f in $LAID; do rm -f "$QCOM/$f"; done; rm -rf "$O"' EXIT
+quiet=-Wno-unused-command-line-argument
+k() { make -C "$W" O="$O/obj" ARCH=arm64 LLVM=1 CC="${KERNEL_CC:?}" KCFLAGS=$quiet HOSTCFLAGS=$quiet DTC_FLAGS=-@ "$@"; }
+k defconfig >/dev/null
+e=$(xxd -s $((32+32*3)) -l 8 -p "$IN/dtbo.img")
+size=$((0x$(echo "$e" | cut -c1-8)))
+off=$((0x$(echo "$e" | cut -c9-16)))
+dd if="$IN/dtbo.img" of="$O/ov3.dtb" bs=1 skip="$off" count="$size" 2>/dev/null
+cp "$P1/msm8998-google-walleye-composed-base.dts" "$P1/msm8998-google-walleye-composed.dts" "$QCOM/"
+k -j8 qcom/msm8998-google-walleye-composed-base.dtb
+made=$O/obj/arch/arm64/boot/dts/qcom
+sh "$LAB/build/gen-overlay-stubs.sh" "$O/ov3.dtb" "$made/msm8998-google-walleye-composed-base.dtb" "$OUT/msm8998-google-walleye-composed-stubs.dtsi"
+cp "$OUT/msm8998-google-walleye-composed-stubs.dtsi" "$QCOM/"
+k -j8 qcom/msm8998-google-walleye-composed.dtb
+cp "$made/msm8998-google-walleye-composed.dtb" "$O/step3.dtb"
+fdtput -t s "$O/step3.dtb" /__symbols__ clock_gcc /soc@0/clock-controller@100000
+dtc=$O/obj/scripts/dtc/dtc
+CARGO_TARGET_DIR=$O/cargo cargo run --locked -q -j4 --manifest-path "$LAB/tools/walleye-dtb-rename/Cargo.toml" -- --base "$O/step3.dtb" --path /soc@0/i2c@c179000 --name qup@c179000 --out "$O/step4.dtb"
+CARGO_TARGET_DIR=$O/cargo cargo run --locked -q -j4 --manifest-path "$LAB/tools/walleye-dtb-crossover/Cargo.toml" -- --base "$O/step4.dtb" --group "$LAB/build/dtb-crossover/s1-dsi-symbol-stub.dtsi" --out "$O/laid.dtb" --dtc "$dtc"
+cp "$O/laid.dtb" "$OUT/msm8998-google-walleye.dtb"
+"$dtc" -q -s -I dtb -O dts "$IN/before.dtb" > "$O/before.dts"
+"$dtc" -q -s -I dtb -O dts "$OUT/msm8998-google-walleye.dtb" > "$O/after.dts"
+diff -u --label before --label after "$O/before.dts" "$O/after.dts" > "$OUT/dtb.diff" || true
+{ for p in /soc@0/i2c@c17a000/vibrator@5a /soc@0/i2c@c17a000; do printf '%s status: ' "$p"; fdtget -t s "$OUT/msm8998-google-walleye.dtb" "$p" status 2>&1 || true; done
+  printf 'vibrator reset-gpios: '; fdtget -t i "$OUT/msm8998-google-walleye.dtb" /soc@0/i2c@c17a000/vibrator@5a reset-gpios 2>&1 || true; } > "$OUT/vibrator.txt"
+echo DTB-DONE; sha256sum "$IN/before.dtb" "$OUT/msm8998-google-walleye.dtb"; cat "$OUT/vibrator.txt"

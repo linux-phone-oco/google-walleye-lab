@@ -11,10 +11,13 @@ use toml_edit::{Array, DocumentMut};
 const DOOR: &str = r#"PATH="$HOME/.local/bin:$PATH"; printf '%s\n' "$1" | lpoco lab phone --connection "$2" --device "$3" --within "$4" root"#;
 
 /// Seconds the door's whole verb may take. The reboot and each try of the way back's confirmation stay under the 10 s
-/// image-install gives them. The probe covers the door's first answer after 20 s or more of quiet, 7.3 s (4 of 4; a
-/// call right after another about 1 s: research walleye-door-answer-read). The plan declares the same time as
-/// `[install.from_android] probe_wait` (image-install 0.7.0, 1 to 120 s), which ends a probe at 5 s unless told.
-const PROBE_S: u32 = 20;
+/// image-install gives them. The probe covers the door's first answer after 20 s or more of quiet: 7.3 s (4 of 4;
+/// research walleye-door-answer-read), then 11.3 to 11.7 s in run 87 (4 of 4): the root user's systemd manager,
+/// stopped after the last session, starts anew at the next login, about 9.9 s (research walleye-debian-10-run-87,
+/// R2; item walleye-door-answer-time); a call right after another about 1 s. 30 s is what lab-tools' owner asks
+/// until that is remedied. The plan declares the same time as `[install.from_android] probe_wait` (image-install 0.7.0, 1 to 120 s), which ends a probe at 5 s
+/// unless told.
+const PROBE_S: u32 = 30;
 const COMMAND_S: u32 = 8;
 
 #[derive(Debug, Clone)]
@@ -203,16 +206,22 @@ mod tests {
             .fold(0.0, f64::max)
     }
 
+    /// Seconds of the slowest first answer of run 87 (four of four, 11.3 to 11.7 s), as the walleye coordinator
+    /// read it on 2026-12-29 (research walleye-debian-10-run-87).
+    const RUN_87_SLOWEST_S: f64 = 11.7;
+
     #[test]
     fn the_probe_waits_out_the_door_s_slow_first_answer_twice_over() {
         let slowest = slowest_answer_s();
         assert!(slowest > 7.0, "GO 19 read otherwise: {slowest}");
         let probe = own_root().probe(device());
         let within: f64 = probe.last().unwrap().parse().unwrap();
-        assert!(
-            within >= 2.0 * slowest,
-            "{within} s for a first answer of {slowest} s"
-        );
+        for slowest in [slowest, RUN_87_SLOWEST_S] {
+            assert!(
+                within >= 2.0 * slowest,
+                "{within} s for a first answer of {slowest} s"
+            );
+        }
     }
 
     /// What the phone answers: its command line's serial and slot, its `/` and whether system_a's ext4 is mounted.
