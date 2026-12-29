@@ -54,6 +54,7 @@ pub mod transport;
 pub mod ufs;
 pub mod uptime;
 pub mod watch;
+pub mod way_backs;
 pub mod wdt0;
 
 #[cfg(test)]

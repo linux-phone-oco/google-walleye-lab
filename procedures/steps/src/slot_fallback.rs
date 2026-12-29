@@ -161,19 +161,46 @@ fn image_of(plan: &toml::Table, name: &str) -> Result<(String, String), String> 
     Ok((text("file")?, text("sha256")?))
 }
 
+/// The device.toml the plan's [install.declaration] names.
+fn declaration_of(plan: &toml::Table) -> Result<&str, String> {
+    plan.get("install")
+        .and_then(|i| i.get("declaration")?.get("path")?.as_str())
+        .filter(|path| path.starts_with('/') && path.ends_with("/device.toml"))
+        .ok_or_else(|| {
+            "the plan names no [install.declaration] path to a device.toml: it is held to none"
+                .to_string()
+        })
+}
+
+/// The plan's text with its [install.declaration] naming `declaration`: the pinned image-install then reads that file's values against the plan's own sum of them.
+fn held_to_the_declaration(plan: &str, declaration: &std::path::Path) -> Result<String, String> {
+    let parse = |text: &str| -> Result<toml::Table, String> {
+        text.parse()
+            .map_err(|e| format!("the fall-back plan is not TOML: {e}"))
+    };
+    let parsed = parse(plan)?;
+    let named = declaration_of(&parsed)?;
+    let held = plan.replace(
+        &format!("\"{named}\""),
+        &format!("\"{}\"", declaration.display()),
+    );
+    // another way of quoting the path would leave it as it was, and image-install would read the main clone's file
+    if std::path::Path::new(declaration_of(&parse(&held)?)?) != declaration {
+        return Err(format!(
+            "the plan's declaration {named} could not be replaced by {}: nothing shows what it would be held to",
+            declaration.display()
+        ));
+    }
+    Ok(held)
+}
+
 /// The dry run image-install printed of `plan` is, line for line, the reviewed one with the plan's images in it: whatever else it says - a lease, a root entered, another
 /// partition, a way back run after the last step - is a difference, and a difference is refused.
 pub fn dry_run_is_the_reviewed_one(plan: &str, dry_run: &str) -> Done {
     let plan: toml::Table = plan
         .parse()
         .map_err(|e| format!("the fall-back plan is not TOML: {e}"))?;
-    let declaration = plan
-        .get("install")
-        .and_then(|i| i.get("declaration")?.get("path")?.as_str())
-        .filter(|path| path.starts_with('/') && path.ends_with("/device.toml"))
-        .ok_or(
-            "the plan names no [install.declaration] path to a device.toml: it is held to none",
-        )?;
+    let declaration = declaration_of(&plan)?;
     let mut want = REVIEWED_DRY_RUN
         .trim_end()
         .replace("<<declaration.path>>", declaration);
@@ -359,6 +386,8 @@ pub struct SlotFallback {
     android: Android,
     /// the pinned image-install (a test names a stand-in; a run asks bin/install-image-install.sh)
     image_install: Option<String>,
+    /// the device.toml the plan is held to instead of the one it names: a check before a landing holds it to the tree it checks; a run holds it to none but its own
+    held_to: Option<std::path::PathBuf>,
 }
 
 impl SlotFallback {
@@ -370,7 +399,18 @@ impl SlotFallback {
             lab,
             s,
             image_install: None,
+            held_to: None,
         }
+    }
+
+    pub fn held_to(mut self, declaration: std::path::PathBuf) -> SlotFallback {
+        self.held_to = Some(declaration);
+        self
+    }
+
+    pub fn with_image_install(mut self, program: String) -> SlotFallback {
+        self.image_install = Some(program);
+        self
     }
 
     fn saved(&self, name: &str) -> Result<String, String> {
@@ -441,8 +481,11 @@ impl SlotFallback {
     pub fn the_plan_is_the_packed_one_left_to_itself(&self) -> impl FnOnce() -> Done + 'static {
         let u = self.clone();
         move || {
-            let plan = std::fs::read_to_string(&u.s.steps_plan)
+            let mut plan = std::fs::read_to_string(&u.s.steps_plan)
                 .map_err(|e| format!("{}: {e}", u.s.steps_plan.display()))?;
+            if let Some(declaration) = &u.held_to {
+                plan = held_to_the_declaration(&plan, declaration)?;
+            }
             plan_leaves_the_start_to_itself(&plan)?;
             let parsed: toml::Table = plan
                 .parse()
@@ -1200,10 +1243,10 @@ mod tests {
         assert!(manifest["images"][image]
             .get("self_reboot_window")
             .is_some());
-        assert!(own["plan"]
-            .as_str()
-            .unwrap()
-            .ends_with(&format!("/{image}/pack/{PLAN_FILE}")));
+        // the pack's plans made again beside its files, for the pinned image-install
+        let plan = own["plan"].as_str().unwrap();
+        assert!(plan.contains(&format!("/{image}/pack/plans-")), "{plan}");
+        assert!(plan.ends_with(&format!("/{PLAN_FILE}")), "{plan}");
     }
 
     /// The stand-in lab's device.toml without the line that starts with `key`.

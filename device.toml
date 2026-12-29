@@ -1344,12 +1344,14 @@ read_wait = 30                      # seconds each read of the image's shell (th
 dry_run_image = "board"             # the image a dry run walks when WALLEYE_BOOT_IMAGE is not set (lpoco-attended check walks every procedure)
 
 # The slot fall-back as ONE command (procedures/slot-fallback-on-the-pixel-2.rs; item walleye-step-2-fallback-by-retry-count; the stage go walleye-ufs-on-the-base-stage-go, bound (e)): UFS step 2's steps with the start
-# left to itself, as osfact packs them (no lease, no root entered, no host way back; after = "stay"), carried out by the pinned osfact - the same two writes, the activation, the start - and then NOTHING is sent: the image ends its boot at
-# its self_reboot_window, the bootloader finds the slot's tries spent and starts Android's slot. The host only looks (tests/host/phone-state.sh) until Android answers, then reads the slots' flags. A keeper runs it under the stage go.
-# The plan at `plan` below was made before image-install's slot rules and names no target slot, so the pinned release runs it not (research walleye-slot-rules-dry-run): a run takes a pack made anew, in a new folder.
+# left to itself (no lease, no root entered, no host way back; after = "stay"), carried out by the pinned image-install - the same two writes, the activation, the start - and then NOTHING is sent: the image ends its boot at
+# its self_reboot_window, the bootloader finds the slot's tries spent and starts Android's slot. The host only looks (tests/host/phone-state.sh) until Android answers, then reads the slots' flags.
+# IT WRITES: from Android on slot b it writes slot a's system and boot (proven-4-lease's) and makes a active, over whatever a holds. It is run only under a go; no go is open for it and it is not run now.
+# Its plan is made again over the kept pack for the pinned release, beside the pack's files (research walleye-slot-fallback-plans): a change of [install] here, or a pin of image-install that refuses the plan, fails
+# `make land-check` (procedures/steps, bin way-back-dry-runs) until the plans are made again.
 [procedures.slot-fallback-on-the-pixel-2]
 image = "proven-4-lease"            # the image step 2's plan puts on boot_{other}: named for its [images.NAME] self_reboot_window (with no lease its boot ends there) and for tools/walleye-proven-image --image
-plan = "~/Projects/walleye-build/proven-4-lease/pack/install-steps-left-to-itself.toml"   # the plan osfact pack wrote beside step 2's for the start left to itself (the start step's also_left_to_itself = true above; sha256 84f60a07, research slot-fallback-left-to-itself); the run takes it as packed and keeps a copy in its folder
+plan = "~/Projects/walleye-build/proven-4-lease/pack/plans-90785297939c/install-steps-left-to-itself.toml"   # image-install 0.8.0's plan of the kept pack's files (sha256 4bd589f0); the run takes it as made and keeps a copy in its folder
 # No tries here: the tries the bootloader gives a slot at set_active are read in the run from what osfact says after the activation (1 when this phone last printed them, not the 7 of Qualcomm's source: research walleye-stage2-forced-way-back-argument-finding; procedures/steps/fixtures/stage2-run9-slots-after-switch.txt)
 start_wait = 60                     # seconds from a restart to our image's answer, between two tries of the slot ([install.connection] wait; 21 s in run 38): counted only where the tries are more than 1
 fallback_wait = 240                 # seconds from the image's own end of its last try to Android answering adb ([boot] back_wait's 240; run 38's restart to adb took under 60 s; run 4's fall-back came through a watchdog reset in 3 to 4 minutes, this image restarts by itself)

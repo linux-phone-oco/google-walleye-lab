@@ -5,11 +5,12 @@ TAD ?= tad
 LAND_BASE ?= origin/main
 
 .PHONY: setup check canon verify land-regen land-check
-land-check:       ## what land runs before it pushes: every image the change declares is named by a run and has its SHA256SUMS line (tools/walleye-images-complete; the lines only where ~/Projects/walleye-build is); each image the change touches is rebuilt from its recipe on the lab (nix sandbox) with the pinned lpoco-bringup and must equal its declared sha256
+land-check:       ## what land runs before it pushes: every image the change declares is named by a run and has its SHA256SUMS line (tools/walleye-images-complete; the lines only where ~/Projects/walleye-build is); each image the change touches is rebuilt from its recipe on the lab (nix sandbox) with the pinned lpoco-bringup and must equal its declared sha256; the slot fall-back's plan is dry-run anew with the pinned image-install against this tree's device.toml and must read as reviewed (procedures/steps, bin way-back-dry-runs; no phone)
 	@cargo run --locked -q --manifest-path tools/walleye-cmdline-budget/Cargo.toml
 	@mkdir -p tools/walleye-images-complete/target && git show $(LAND_BASE):device.toml >tools/walleye-images-complete/target/landed-device.toml
 	@cargo run --locked -q --manifest-path tools/walleye-images-complete/Cargo.toml -- --unchanged-in tools/walleye-images-complete/target/landed-device.toml $(addprefix --images-dir ,$(wildcard $(HOME)/Projects/walleye-build))
 	@B=$$(sh bin/install-bringup.sh) && "$$B" image ensure --rebuild --changed-since $(LAND_BASE)
+	@cargo run --locked -q --manifest-path procedures/steps/Cargo.toml --bin way-back-dry-runs || [ $$? = 2 ]
 setup:            ## install tad and ikb from their pinned releases (checksums checked)
 	./bin/install-tad.sh
 	$(TAD) engine
