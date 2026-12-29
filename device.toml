@@ -1320,13 +1320,13 @@ url_tqftpserv = "https://snapshot.debian.org/archive/debian/20261218T000000Z/poo
 
 # The one write of walleye's default into slot a (item walleye-default-enters-system-a; lpoco-promote's keys, its README). NOT RUNNABLE YET: the pack is made from proven/10 (runs 80 and 81: the root renews its lease, a hung restart is ended), but there is
 # no mark (lab-tools' boot/mark-and-restart), no records of the runs, and no procedures/promote.rs; mark and mark_kept stand empty for them, and lpoco-promote would refuse the table as it is.
-# The plan is the write alone, made by `tools/walleye-debian-root --self-start` from [images.proven-10] (research walleye-self-start-10-packed, made again under image-install 0.5.0: walleye-write-pack-050; its folder is named by its content, this file among it: a rebuild moves this line): boot_{other} and system_{other}, no activate, no start; it is run while
+# The plan is the write alone, made by `tools/walleye-debian-root --self-start` from [images.proven-10] (research walleye-self-start-10-packed), its plan made again under image-install 0.9.0 with the battery asked before the writes, at least 3700 mV (`--plans-again`, research walleye-put-back-plan; its folder is named by its content, this file among it: a rebuild moves this line): boot_{other} and system_{other}, no activate, no start. Beside it install-steps-put-back.toml writes the same two as a later promote's put-back, saying the battery and going on. It is run while
 # Android is on b, so {other} is a - never bare. It names a as its target ([install] target_slot) and b as kept (kept_slot below), so image-install refuses it from slot a; before a go it is read with `walleye-proven-image --write-pack PACK --lab LAB --strict`. NEVER slot b, the boot chain, the table's layout, calibration, radio or modemst1/modemst2/fsg/fsc. set_active a clears b's ACTIVE flag only: b's contents and marks stay.
 [procedures.promote]
 lane = "walleye"
 default = "proven-10"              # on the phone since run 83: written to slot a and marked (research first-write-run-83)
 candidate = "proven-10"            # the accepted composition is [images.proven-10]; the written boot image is it with system_a entered by itself (no `word` judged yet)
-plan = "~/Projects/walleye-build/debian-root/self-start/436425bde934/install-steps.toml"
+plan = "~/Projects/walleye-build/debian-root/self-start/4154af8ff156/install-steps.toml"
 writes = "boot_{other} system_{other}"
 product = "walleye"                # `fastboot getvar product` on this phone (research/walleye-bootimage/2026-12-24-debian-hour-run-60/slots.txt)
 kept_slot = "b"                    # Android's, the slot never written

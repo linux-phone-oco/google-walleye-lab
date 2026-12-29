@@ -61,6 +61,30 @@ pub fn declaration(manifest: &str, facts: &Facts) -> Result<String, String> {
     toml::to_string(&table).map_err(|e| format!("device.toml: {e}"))
 }
 
+/// The init inside a kept pack's boot.img is made of the `[boot]` of the pack's device.toml: it is what this lab's
+/// device.toml declares for the image that starts by itself now, so what goes to the slot enters what the lab
+/// declares.
+pub fn starts_as_declared(pack: &Path, manifest: &str, facts: &Facts) -> Result<(), String> {
+    let own = pack.join("device.toml");
+    let table = |text: &str, what: &dyn std::fmt::Display| {
+        text.parse::<toml::Table>()
+            .map_err(|e| format!("{what}: {e}"))
+    };
+    let kept = std::fs::read_to_string(&own).map_err(|e| format!("{}: {e}", own.display()))?;
+    let kept = table(&kept, &own.display())?;
+    let made = table(
+        &declaration(manifest, facts)?,
+        &"the declaration of this lab's device.toml",
+    )?;
+    if kept.get("boot") != made.get("boot") {
+        return Err(format!(
+            "{}'s [boot], of which its boot.img was made, is not what this lab's device.toml declares: make the pack again",
+            own.display()
+        ));
+    }
+    Ok(())
+}
+
 /// The declaration image-install plans the write from: the manifest's write steps alone - no activation, no
 /// start - with the slot they mean to write and the one never written, the way Android is reached and the fastboot
 /// reboot that ends a run that failed.

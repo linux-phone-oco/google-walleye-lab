@@ -1,0 +1,9 @@
+walleye's image that starts from system_a by itself, and its write (tools/walleye-debian-root --self-start). It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.
+
+The plan (install-steps.toml) writes system_{other} and boot_{other} and nothing else. {other} is the slot the phone is not on: the plan names slot a as its target and slot b as kept, so image-install refuses a run from slot a, which would overwrite Android on slot b, before anything is written. Run it only through the promote procedure, or on a go that names as its condition that the current slot reads b (`adb shell getprop ro.boot.slot_suffix` says _b). It activates and starts nothing. The procedure then sends `fastboot set_active a`, which clears slot b's ACTIVE flag and leaves b's contents and marks as they are.
+
+The put-back plan (install-steps-put-back.toml) writes the same two, to put this image back into the slot after a later promote failed: it says the battery and goes on whatever it reads ([install.battery] not_passed), where the write plan refuses under the floor.
+
+A first start that enters no root waits in the bootloader; one restart from there should land on b (inferred from run 39's spent try, not seen).
+
+The root writes its own lease while ssh.service is active (parts/up.toml), so a start from this image stays up while it is well. A keeper plan that leaves it running must stop lpoco-up.timer or restart the phone, or the root stays up.

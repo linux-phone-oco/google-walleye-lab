@@ -36,7 +36,7 @@ contract! {
         ty: Type::String,
         arg: Some(Arg { value_name: "PACK", ..Arg::long("plans-again") }),
         env: Some(Env::new("WALLEYE_DEBIAN_ROOT_PLANS_AGAIN")),
-        summary: "Instead of packing: make every plan of a kept pack again by the pinned image-install, in a folder of the pack's own named by their bytes; nothing in the pack is rewritten. The plans name the manifest the pack's plans name.",
+        summary: "Instead of packing: make every plan of a kept pack again by the pinned image-install, in a folder of the pack's own named by their bytes; nothing in the pack is rewritten. The plans name the manifest the pack's plans name. A write pack (--self-start's) is kept again whole, in a new folder of OUT/self-start named by its content: the same images, the write declaration of this device.toml, its write plan and put-back plan.",
         ..Input::EMPTY
     };
 

@@ -5,8 +5,8 @@
 use crate::read::{held_to, pinned_dry_run, sum_of, table, writes_the_packs_own_files, Found};
 use std::fs;
 use std::path::Path;
-use walleye_debian_root::facts::Facts;
-use walleye_debian_root::itself::{declaration, plan_declaration};
+use walleye_debian_root::facts::{proven_image, Facts};
+use walleye_debian_root::itself::{plan_declaration, starts_as_declared};
 use walleye_debian_root::sum::Sum;
 use walleye_proven_image::steps;
 
@@ -33,14 +33,14 @@ fn read(lab: &Path, pack: &Path) -> Result<String, String> {
     held_to_this_labs_declaration(&plan, &pack, &manifest)?;
     writes_the_packs_own_files(&plan, &pack)?;
     is_as_it_was_kept(&pack)?;
-    writes_the_proven_root(&plan, &facts)?;
-    starts_as_this_lab_declares(&pack, &manifest, &facts)?;
+    writes_the_candidates_root(&plan, &manifest)?;
+    starts_as_declared(&pack, &manifest, &facts)?;
     let kept = kept_dry_run(&plan, &pack)?;
     steps::write_dry_run_is_the_plans(&plan, &pinned_dry_run(lab, &plan_file)?)
         .map_err(|why| format!("the pinned image-install's dry run of the plan: {why}"))?;
     let read = fs::read(&plan_file).map_err(|e| format!("{}: {e}", plan_file.display()))?;
     Ok(format!(
-        "{reviewed}; held to the pack's own {}, which is what this lab's device.toml declares; its files are as kept and the pack's own, its root the proven one, its boot.img made of the [boot] this lab declares; {kept}, as is the pinned image-install's of it now; the plan read is {}, sha256 {}",
+        "{reviewed}; held to the pack's own {}, which is what this lab's device.toml declares; its files are as kept and the pack's own, its root the promote candidate's, its boot.img made of the [boot] this lab declares; {kept}, as is the pinned image-install's of it now; the plan read is {}, sha256 {}",
         steps::WRITE_DECLARATION,
         plan_file.display(),
         Sum::of(&read)
@@ -105,31 +105,21 @@ fn held_to_this_labs_declaration(
     Ok(())
 }
 
-/// The root written is the one walleye-debian-root takes: the `root_sha256` of the image
-/// `[procedures.walleye-debian-root] image` names.
-fn writes_the_proven_root(plan: &toml::Table, facts: &Facts) -> Result<(), String> {
-    let (_, proven) = facts.itself.proven.as_ref().map_err(Clone::clone)?;
+/// The root written is the one the promote judged: the `root_sha256` of the image `[procedures.promote] candidate`
+/// names, as lpoco-promote's gate holds the plan's root to it (promote/src/gate.rs, `the_candidate`), and a proven one:
+/// the part that image brought names a run.
+fn writes_the_candidates_root(plan: &toml::Table, manifest: &str) -> Result<(), String> {
+    let lab: toml::Table = manifest.parse().map_err(|e| format!("device.toml: {e}"))?;
+    let candidate = lab
+        .get("procedures")
+        .and_then(|p| p.get("promote")?.get("candidate")?.as_str())
+        .ok_or("device.toml has no [procedures.promote] candidate")?;
+    let (_, judged) = proven_image(&lab, candidate)?;
     let [rootfs, _] = steps::images(plan)?;
-    if rootfs.sha256 != proven.to_string() {
+    if rootfs.sha256 != judged.to_string() {
         return Err(format!(
-            "the plan writes the root {}, not the proven root, [images.{}]'s {proven}",
-            rootfs.sha256, facts.image
-        ));
-    }
-    Ok(())
-}
-
-/// The init inside boot.img is made of the `[boot]` of the pack's device.toml: it is what walleye-debian-root makes of
-/// this lab's device.toml now, so the image that goes to the slot enters what the lab declares.
-fn starts_as_this_lab_declares(pack: &Path, manifest: &str, facts: &Facts) -> Result<(), String> {
-    let own = pack.join("device.toml");
-    let made: toml::Table = declaration(manifest, facts)?
-        .parse()
-        .map_err(|e| format!("the declaration of this lab's device.toml: {e}"))?;
-    if table(&own)?.get("boot") != made.get("boot") {
-        return Err(format!(
-            "{}'s [boot], of which its boot.img was made, is not what this lab's device.toml declares: make the pack again",
-            own.display()
+            "the plan writes the root {}, not the promote candidate's, [images.{candidate}]'s {judged}",
+            rootfs.sha256
         ));
     }
     Ok(())

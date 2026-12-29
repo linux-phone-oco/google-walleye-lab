@@ -142,7 +142,7 @@ fn has_a_run(whole: &toml::Table, part: &str) -> bool {
 /// `[images] dir` and the entry of the image the root is taken from; the other entries have other shapes and are not
 /// read. An image not yet packed has no entry, so only the image that starts by itself asks for it. Its root is proven
 /// once the part it brought (`unproven_part`) names a run.
-fn proven_image(whole: &toml::Table, image: &str) -> Result<(PathBuf, Sum), String> {
+pub fn proven_image(whole: &toml::Table, image: &str) -> Result<(PathBuf, Sum), String> {
     let images = whole.get("images").and_then(|i| i.as_table());
     let said = |table: Option<&toml::Table>, key: &str| {
         table
