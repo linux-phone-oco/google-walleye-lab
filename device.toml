@@ -226,8 +226,8 @@ run = "88"
 dir = "build/images/debian-root/packages"
 
 [package_files.debian.linux-google-walleye]
-file = "linux-google-walleye_7.3.0+proven10_arm64.deb"
-sha256 = "cf5756bebc1078ba22532f08e979a0f6dd6a6d537c476f22d1ee7065fa7fad96"
+file = "linux-google-walleye_7.3.0+proven11_arm64.deb"
+sha256 = "62de4dab2744985b3a1eae2102d9f848530cf29d92a5e3f3bcbc0a39bca8df6e"
 
 [package_files.debian.lpoco-health]
 file = "lpoco-health_0.66.10_arm64.deb"
@@ -894,6 +894,15 @@ root_sha256 = "f90f0028b241c4a6cdc3c18c3575c439be6346c4a4e3bb183cd0ecfdf9a39121"
 kernel_tag = "int/walleye/proven/v7.3/10"
 unproven_part = "lab/haptics"
 
+# proven/13 and one kernel change, the USB gadget's stale suspend mend (item walleye-debian-12-gate-from-ram; research walleye-debian-12-packed): topic/u-ether-stale-suspend 98c46d753b2f on grenudi/linux, Malcolm Macdonald's linux-usb v2 patch carried unchanged under that
+# name (research/usb-gadget-after-host-restart/2026-12-29 in the docs). Kernel int/walleye/proven/v7.3/11 = /10 + that topic, drivers/usb/gadget/function/u_ether.c only; the dtb is /10's byte for byte. A SECOND difference from proven/13 comes with the pack and no one chose it for
+# this image: the osfact that packed it puts rmtfs's link below /etc (proven/13 was packed before that release). NOT PROVEN: a candidate until its try from RAM.
+[images.debian-12]
+path = "debian-root/root/ab27b29b4498/boot.img"
+sha256 = "a5824a065a9f9eca2ea115c2326124c92f8a1c0f6ad9457b9d97046a95cf07d2"
+root_sha256 = "b64a7f61d3081f0e81737ea18182090127a920aa8e736e8dd760368c16572e06"
+kernel_tag = "int/walleye/proven/v7.3/11"
+
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:
 # QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, QCOM_Q6V5_PAS=y, QCOM_SYSMON=y, QCOM_MDT_LOADER=y), version 7.3.0-00012-gcfab9228e249, Image.gz 2627fb91.
@@ -1244,7 +1253,7 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
-# here reaches the phone. The kernel and dtb are proven/13's (int/walleye/proven/v7.3/10), both in parts_dir below (built as debian-11), the display's part of the ramdisk proven-5's.
+# here reaches the phone. The kernel is debian-12's (int/walleye/proven/v7.3/11 = /10 and topic/u-ether-stale-suspend) and the dtb proven/13's (/11's own is /10's byte for byte), both in parts_dir below; the display's part of the ramdisk is proven-5's.
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 # `--plans-again PACK` makes every plan of a kept pack again with the pinned image-install, in a folder of the pack's own (PACK/plans-SHA12), the pack's files untouched; a run takes the plans there, and the image's
 # row of tests/host/proven-images.toml says the folder (`plans_folder`). Plans made before [install.battery] stood here (image-install 0.8.0) are refused: every plan of a pack that will run is made so.
@@ -1252,17 +1261,17 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 # root/873ff7b3df32/ (no probe_wait, so image-install ends their probe at 5 s).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "proven-13"                 # proven/12 with the vibrator, on int/walleye/proven/v7.3/10 (was debian-11, the same root)
-parts_dir = "~/Projects/walleye-build/debian-11/boot/a755465665a4/parts"
-kernel_sha256 = "31146535fd797bcf4b5c0a086b9654937889c28b590ee4ed1a0d5f148dc517cc"
+image = "debian-12"                 # proven/13 and one change, the USB gadget's stale suspend mend, on int/walleye/proven/v7.3/11
+parts_dir = "~/Projects/walleye-build/debian-12/boot/55f6ef5cacab/parts"
+kernel_sha256 = "5ba0c20fdfd3785f16032f001112ac706fc86a433f4a3fc400a4874ea7b0d572"
 dtb_sha256 = "73ff9a6193d4104db92c47f9936ae0565bc1885e1dfc41a2f9fefd9fa51aa17f"
-kernel_release = "7.3.0-proven-10"
-kernel_modules = "~/Projects/walleye-build/debian-11/kernel/31146535fd79/modules"
+kernel_release = "7.3.0-proven-11"
+kernel_modules = "~/Projects/walleye-build/debian-12/kernel/5ba0c20fdfd3/modules"
 lab_debs = "build/walleye-lab-debs.nix"   # rmtfs, diag-router and walleye-modem: the package files with no url_
-proven_ramdisk_sha256 = "6a1829bac35aaa511184ab5e5fda822f61fe09a611f6c299d220f7bb6064e17e"
+proven_ramdisk_sha256 = "f6e2a9d2ceb56bee43cff0da24822689a2ca7e9e14e45b85537fc1b348926bcb"
 net = 43
 source_date_epoch = 1797552000   # 2026-12-18, the Debian snapshot's day: the layer's packages give the same bytes whenever they are packed
-package_version = "7.3.0+proven10"
+package_version = "7.3.0+proven11"
 petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.4.1/lpoco-lease-petter-aarch64-unknown-linux-gnu"
 petter_sha256 = "53957274c4cfbe8af468a0c8e33afb1199338beb5b5b0546f4af22345407927b"
 # The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init

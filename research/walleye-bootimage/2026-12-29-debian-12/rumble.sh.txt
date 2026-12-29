@@ -1,0 +1,22 @@
+# One 500 ms rumble on debian-12's vibrator (item walleye-haptics-felt), for GO 23's window: `devlab phone --connection root sh < rumble.sh.txt`. Nothing is written to any storage.
+# The root has no fftest and no evtest; it has Debian's perl-base. The effect is one force-feedback rumble at full strength, uploaded and played on drv2624:haptics' event node, the node kept open while it plays (closing it ends the effect).
+# The kernel says nothing on a play (/11 has no dynamic debug, the driver logs none), so the chip is asked: its GO (0c) and RTP amplitude (0e) registers, through regmap's debugfs, during the play and after it.
+# Expected: `uploaded effect N`, `playing`, during the play `0c: 01` and `0e: 7f`, after it `0c: 00`, `done`, and status 0. The registers' lines are what show that the driver drove the chip; that the motor moved, only a hand says.
+n=$(grep -lx drv2624:haptics /sys/class/input/event*/device/name)
+r=$(ls -d /sys/kernel/debug/regmap/*-005a)/registers
+exec perl -e '
+$| = 1;
+open(my $f, "+<", $ARGV[0]) or die "open $ARGV[0]: $!\n";
+# struct ff_effect, 64-bit, 48 bytes: type FF_RUMBLE, id -1, direction, trigger, replay length 500 ms and delay, padding, strong and weak magnitude
+my $e = pack("S s S S S S S x2 S S x28", 0x50, -1, 0, 0, 0, 500, 0, 0xffff, 0);
+ioctl($f, 0x40304580, $e) or die "upload (EVIOCSFF): $!\n";
+my $id = unpack("x2 s", $e);
+print "uploaded effect $id\n";
+# struct input_event, 24 bytes: time, type EV_FF, code = the effect, value 1 = play once
+syswrite($f, pack("x16 S S l", 0x15, $id, 1)) == 24 or die "play: $!\n";
+print "playing\n";
+sub chip { open(my $h, "<", $ARGV[1]) or die "$ARGV[1]: $!\n"; print grep { /^0[ce]:/ } <$h>; }
+select(undef, undef, undef, 0.2); chip();
+select(undef, undef, undef, 0.8); chip();
+print "done\n";
+' "/dev/input/$(basename "${n%/device/name}")" "$r"

@@ -23,6 +23,17 @@ pub enum Verdict {
     Fail(String),
 }
 
+/// Why the dry run is skipped: only a machine that holds no built images at all. The words come first, for land cuts a long line.
+fn skipped(plan: &Path, built: &Path) -> Option<String> {
+    (!plan.exists() && !built.is_dir()).then(|| {
+        format!(
+            "its dry run was NOT run: no built images on this machine (no {}), so nothing shows that its plan {} is still accepted",
+            built.display(),
+            plan.display()
+        )
+    })
+}
+
 /// The slot fall-back of `lab`'s device.toml: its plan taken as it lies, held to that device.toml, accepted by image-install (the pinned one, or `image_install` in a test) and
 /// its dry run the reviewed one.
 pub fn the_slot_fall_back(lab: &Path, image_install: Option<String>) -> Verdict {
@@ -47,11 +58,8 @@ pub fn the_slot_fall_back(lab: &Path, image_install: Option<String>) -> Verdict 
         value(&format!("{SLOT_FALLBACK}.{key}"))
     });
     let plan = s.steps_plan.clone();
-    if !plan.exists() && !home_path("~/Projects/walleye-build").is_dir() {
-        return Verdict::Skip(format!(
-            "no ~/Projects/walleye-build on this machine: {} is not read",
-            plan.display()
-        ));
+    if let Some(why) = skipped(&plan, &home_path("~/Projects/walleye-build")) {
+        return Verdict::Skip(why);
     }
     s.lab = lab.to_path_buf();
     let kept = std::env::temp_dir().join(format!(
@@ -142,6 +150,25 @@ mod tests {
         let given = std::fs::read_to_string(d.join("given.toml")).unwrap();
         assert!(given.contains(&format!("path = \"{}\"", d.join("device.toml").display())));
         assert!(!given.contains(PLANS_DECLARATION));
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn only_a_machine_without_built_images_skips_and_it_says_what_was_not_run() {
+        let (d, _) = lab("skip", PLAN);
+        let gone = d.join("no-plan.toml");
+        let why = skipped(&gone, &d.join("no-walleye-build")).unwrap();
+        assert!(
+            why.starts_with("its dry run was NOT run: no built images"),
+            "{why}"
+        );
+        assert!(why.contains(&gone.display().to_string()), "{why}");
+        // built images with the plan gone, or a plan that is there: not skipped
+        assert_eq!(skipped(&gone, &d), None);
+        assert_eq!(
+            skipped(&d.join("plan.toml"), &d.join("no-walleye-build")),
+            None
+        );
         let _ = std::fs::remove_dir_all(d);
     }
 
