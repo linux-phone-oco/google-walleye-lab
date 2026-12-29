@@ -132,12 +132,11 @@ steps_plan = "research/walleye-bootimage/2026-12-28-debian-9-steps/install-steps
 steps_lease = "root"
 composition_as_packed = "research/walleye-bootimage/2026-12-28-debian-9/composition.txt"
 
-[debian-10]
-# proven/11 and one change, the ranges the phone reserves (research walleye-debian-10-packed): a try of the number 12. No root part is unproven.
-counts_as = 12
+[proven-12]
+# Was debian-10: proven/11 and one change, the ranges the phone reserves (research walleye-debian-10-packed, walleye-debian-10-run-87 and walleye-proven-12-declared). No root part is unproven.
 debian_pack = "debian-root/root/f3365f551751"
 kernel_built = "debian-10/boot/3fcea21b55fc"   # kernel and dtb of int/walleye/proven/v7.3/9, built as [procedures.walleye-debian-root] parts_dir
-topics = ["topic/walleye-reserved"]   # trying in [lists.proven] until a run proves it
+topics = ["topic/walleye-reserved"]   # known-good in [lists.proven] by run 87
 plan = "research/walleye-bootimage/2026-12-29-debian-10/install.toml"   # one start from memory, nothing written; the hour's plan and the one left running are beside it
 # The declared steps' plan writes the spare slot: read by the check, no part of this image's proof. It has no lease of the host's: the root writes it.
 steps_plan = "research/walleye-bootimage/2026-12-29-debian-10-steps/install-steps.toml"

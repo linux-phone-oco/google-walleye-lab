@@ -106,7 +106,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/walleye/proven/v7.3/8"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
+tag = "int/walleye/proven/v7.3/9"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "kernel/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it (build/walleye.config until 2026-12-24: older comments below name it so)
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
@@ -855,9 +855,14 @@ root_sha256 = "eb5d2f2e20c254522046442d2b6805b4928716244da11216a67599803c2dcdfb"
 kernel_tag = "int/walleye/proven/v7.3/8"
 unproven_part = "lab/fuel-gauge"
 
-# debian-10: proven/11 with ONE change, the ranges the Pixel 2 reserves: kernel int/walleye/proven/v7.3/9 is /8 and topic/walleye-reserved (seven no-map ranges in the board file; research walleye-reserved-ranges). The root's parts are proven/11's, all with their runs.
-# A candidate, not through the gate, started on no phone (research walleye-debian-10-packed). proven/11 keeps its table: a try holds its tag.
-[images.debian-10]
+# proven/12 (item walleye-reserved-on-the-base; research walleye-debian-10-packed, walleye-debian-10-run-87 and walleye-proven-12-declared): proven/11 and ONE change, the ranges the Pixel 2 reserves: kernel int/walleye/proven/v7.3/9
+# (/8 and topic/walleye-reserved, seven no-map ranges in the board file; research walleye-reserved-ranges). The root's parts are proven/11's, all with their runs: the root differs from proven/11's in the composition's kernel line, the kernel's
+# package and dpkg's status. Was debian-10: the same bytes, pack f3365f551751. proven/11 keeps its table: a try holds its tag.
+# PROVEN ON THESE BYTES (run 87, GO 21, outcome A): three starts from memory, health 30 pass, 9 known gaps, 14 not measured, 0 fail each, the 53 outcome lines of run 85's; the seven ranges nomap in the phone's own dmesg each start; the third
+# held an hour, then a new health run at 30/9/14/0; proven/10 back on slot a after each.
+# NOT PROVEN: a start from storage; the mark; a write of proven/12 (slot a holds proven/10, run 83); a hung start (promote's "hands" cell); off the cable; that the ranges change any fault (none of theirs was seen before them).
+# CARRIED FROM PROVEN/10 AND PROVEN/11 (other roots' bytes) AND NOT RUN AGAIN: a reboot hung in device_shutdown ended by the sysrq bound (run 81), the root's end in the bootloader when sshd stops (run 82), and proven/11's open points of the fuel gauge.
+[images.proven-12]
 path = "debian-root/root/f3365f551751/boot.img"
 sha256 = "7e568aa5561672255e643b62bf5442d4b21e4a082c762162788e20dce8f1489b"
 root_sha256 = "87c8d7b14baae946a3b82de108df2c600f41deb34d77fbfb3d3e0a8d3c72a8e2"
@@ -1213,14 +1218,14 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
-# here reaches the phone. The kernel and dtb are debian-10's (int/walleye/proven/v7.3/9), both in parts_dir below, the display's part of the ramdisk proven-5's.
+# here reaches the phone. The kernel is proven/12's (int/walleye/proven/v7.3/9), with its dtb, both in parts_dir below (built as debian-10), the display's part of the ramdisk proven-5's.
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
-# `--from-root PACK` makes a kept pack's from-root plans again in a folder of its own (PACK/from-root-SHA12), the pack's files untouched; debian-10's are in
+# `--from-root PACK` makes a kept pack's from-root plans again in a folder of its own (PACK/from-root-SHA12), the pack's files untouched; proven/12's are in
 # root/f3365f551751/from-root-5cda96ea57d0: the door's probe 20 s, declared as probe_wait (image-install 0.7.0). proven/11's, in root/873ff7b3df32/, have no
 # probe_wait, so image-install ends their probe at 5 s: made again by --from-root (a new folder) they declare it.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-10"                 # proven/11 with the ranges the phone reserves, on int/walleye/proven/v7.3/9
+image = "proven-12"                 # proven/11 with the ranges the phone reserves, on int/walleye/proven/v7.3/9 (was debian-10, the same root)
 parts_dir = "~/Projects/walleye-build/debian-10/boot/3fcea21b55fc/parts"
 kernel_sha256 = "6004dfa2262aae2311ed980bf3d4aee7e4dfa1b0775d3af062ef9c60aeeb471e"
 dtb_sha256 = "4061acdc63f7266abcf64cd4711498253263d737f172ca1fa4e8474b2372f276"
