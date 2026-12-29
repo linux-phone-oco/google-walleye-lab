@@ -470,10 +470,10 @@ fn written_whole(
 mod tests {
     use super::*;
 
-    /// image-install 0.8.0's own plan of this write (the pinned release, of the kept set's images and the declaration
+    /// image-install 0.9.0's own plan of this write (the pinned release, of the kept set's images and the declaration
     /// this tool writes beside them). It names its declaration too.
     const MADE: &str = include_str!(
-        "../../../research/walleye-bootimage/2026-12-29-image-install-080/write-install-steps.toml"
+        "../../../research/walleye-bootimage/2026-12-29-image-install-090/write-install-steps.toml"
     );
 
     /// image-install 0.1.0's plan of the same write (research walleye-default-system-a): no slot rule in it.
@@ -489,7 +489,7 @@ mod tests {
     }
 
     /// The declaration file MADE was made from, as MADE names it.
-    const DECLARATION: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-29-image-install-080/write-plan-device.toml.txt";
+    const DECLARATION: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-29-image-install-090/write-plan-device.toml.txt";
 
     fn only_the_two_writes(plan: &str) -> Result<(), String> {
         super::only_the_two_writes(plan, Path::new(DECLARATION))

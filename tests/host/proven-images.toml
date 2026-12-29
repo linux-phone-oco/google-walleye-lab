@@ -148,7 +148,7 @@ composition_as_packed = "research/walleye-bootimage/2026-12-29-debian-10/composi
 [proven-13]
 # Was debian-11: proven/12 and one change, the vibrator (research walleye-debian-11-packed, walleye-debian-11-run-88 and walleye-proven-13-declared). Its root was packed with lab/haptics unproven, which [images.proven-13] still says.
 debian_pack = "debian-root/root/78337eab5f14"
-plans_folder = "plans-cf3727385d20"   # its plans made again for image-install 0.8.0 and the battery's floor (`walleye-debian-root --plans-again`); the pack's own are refused since
+plans_folder = "plans-cf44993b29c7"   # its plans made again by image-install 0.9.0, with the battery's floor (`walleye-debian-root --plans-again`); the pack's own are refused since
 kernel_built = "debian-11/boot/a755465665a4"   # kernel and dtb of int/walleye/proven/v7.3/10, built as [procedures.walleye-debian-root] parts_dir
 topics = ["topic/walleye-drv2624", "topic/walleye-drv2624-board"]   # known-good in [lists.proven] by run 88
 plan = "research/walleye-bootimage/2026-12-29-debian-11-080/install.toml"   # one start from memory, nothing written; the hour's plan and the one left running are beside it
@@ -160,6 +160,7 @@ composition_as_packed = "research/walleye-bootimage/2026-12-29-debian-11/composi
 [proven-14]
 # Was debian-12: proven/13 and ONE change, its kernel: int/walleye/proven/v7.3/11 = /10 and topic/u-ether-stale-suspend, the USB gadget's stale suspend mend (research walleye-debian-12-packed, walleye-debian-12-run-89 and walleye-proven-14-declared). The osfact that packed it adds rmtfs's link below /etc: a second difference from proven/13.
 debian_pack = "debian-root/root/ab27b29b4498"
+plans_folder = "plans-c016878c7dc9"   # its plans made again by image-install 0.9.0 (`walleye-debian-root --plans-again`), as every plan since the pin moved
 kernel_built = "debian-12/boot/55f6ef5cacab"   # kernel of int/walleye/proven/v7.3/11 and /10's dtb, built as [procedures.walleye-debian-root] parts_dir
 topics = ["topic/u-ether-stale-suspend"]   # known-good in [lists.proven] by run 89
 plan = "research/walleye-bootimage/2026-12-29-debian-12/install.toml"   # one start from memory, nothing written; the hour's plan and the one left running are beside it
