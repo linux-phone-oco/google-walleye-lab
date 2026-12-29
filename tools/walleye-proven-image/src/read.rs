@@ -751,7 +751,10 @@ pub fn root_reads_never_writes(lab: &Lab) -> Found {
 /// that plan, over the pack's own files. An image not built here is not known yet, never a pass.
 pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
     let image = need!(lab.image());
-    let packed = image.pack.dir_in(&lab.build).join("install-steps.toml");
+    let packed = match built_steps_plan(lab, image) {
+        Ok(packed) => packed,
+        Err(why) => return Found::Fail(why),
+    };
     let Some(plan) = told_of(&lab.told, &image.name, "steps_plan") else {
         // A pack that made a steps plan nobody named is a plan a run could take unread.
         return if packed.is_file() {
@@ -776,6 +779,26 @@ pub fn steps_plan_writes_the_spare_slot_only(lab: &Lab) -> Found {
         built_pack_is_the_plan(lab, &image.pack, &plan, &packed)
             .map(|built| format!("{plan}: {reviewed}; {built}")),
     )
+}
+
+/// The built pack's own steps plan, the one a run takes: in the pack's folder, or, where the row says `plans_folder`,
+/// in that folder of the pack's own, where `walleye-debian-root --plans-again` keeps the plans of a kept pack made
+/// again.
+fn built_steps_plan(lab: &Lab, image: &Image) -> Result<PathBuf, String> {
+    let mut folder = image.pack.dir_in(&lab.build);
+    if let Some(plans) = told_of(&lab.told, &image.name, "plans_folder") {
+        let named_by_content = plans.strip_prefix("plans-").is_some_and(|sum| {
+            sum.len() == 12 && sum.chars().all(|c| "0123456789abcdef".contains(c))
+        });
+        if !named_by_content {
+            return Err(format!(
+                "{TOLD} [{}] plans_folder = \"{plans}\": not a folder `walleye-debian-root --plans-again` names, plans- and 12 hex digits",
+                image.name
+            ));
+        }
+        folder.push(plans);
+    }
+    Ok(folder.join("install-steps.toml"))
 }
 
 /// A named plan read and held to the reviewed one, with the hard limit its image's row says, or, where the row says

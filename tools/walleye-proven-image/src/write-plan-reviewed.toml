@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.4.0/image-install/schema/install.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.8.0/image-install/schema/install.schema.json
 [install]
 device = "google-walleye"
 serial_env = "WALLEYE_SERIAL"
@@ -6,14 +6,18 @@ target_slot = "a"
 kept_slot = "b"
 
 [install.declaration]
-path = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-28-slot-rules-dry-run/write-plan-device.toml.txt"
-values_sha256 = "98d7513a76d5f08806efeeeb412cf3c4c5a90d8e3532b871ec30377c56c507fc"
+path = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-29-image-install-080/write-plan-device.toml.txt"
+values_sha256 = "72d9ea4ad9bad0ecc33dfedad69d749e24598b872b3d7bc83497cc2793b7fb1d"
 
 [install.from_android]
 probe = ["adb", "-s", "{serial}", "get-state"]
 reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
 fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
 wait = 60
+
+[install.battery]
+variable = "battery-voltage"
+floor_mv = 3700
 
 [install.android]
 stage = "/data/local/tmp"
