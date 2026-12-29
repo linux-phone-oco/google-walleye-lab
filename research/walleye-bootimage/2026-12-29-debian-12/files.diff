@@ -1,0 +1,17 @@
+# root.tar.gz of debian-11 (proven/13) against debian-12: every regular file's sha256, and every entry's type, mode, owner and name; all that differs
+# the modules of the two releases are not listed: under usr/lib/modules/7.3.0-proven-10 and -11, 1682 regular files each, the same names once the release is masked (REL), 1667 of them with other content; their lines are left out below
+## content (< debian-11, > debian-12)
+< c6f9ab872b00975d9f240289b425c0b039867093bfac6a52d1dd161fafd96065  ./usr/share/osfact/composition
+> e65b122b89d702a56609421ce5bb84abf8898ca0e491b2368f000fa4e9331440  ./usr/share/osfact/composition
+< eacb204ed04057c41df2ef1b2f532812bd4f86f8c7b4ef74a39341b98c5c5616  ./usr/share/osfact/packages
+> 1302e057a43fe170715257147e6692dade09cf984c54ac345d30fa90e9002cad  ./usr/share/osfact/packages
+< e65b037053208af3102d853b9f31a54521959d634c19a47f2ec40d03b6e2236a  ./var/lib/dpkg/info/linux-google-walleye.list
+< 1dc1315c8720a7c0b21c849d4b94f383dbb9c7b05f5264784d1c59760f016056  ./var/lib/dpkg/info/linux-google-walleye.md5sums
+> b14343503c5a822afb73740383debb2bbf4dfc7b94695c1fbe58688c769259f0  ./var/lib/dpkg/info/linux-google-walleye.list
+> 6d19088d42a2a96c0b954c42b360fba9ca5f4d679e23d53758479e446f0c11fb  ./var/lib/dpkg/info/linux-google-walleye.md5sums
+< baf9fe6b38ada6eb3b5c5dc6eee7df2203ae174b0b15fbff766629597b658f4d  ./var/lib/dpkg/status
+< 3e0a048a5965924d630ef4f56c81af6a69dcff81cb1e4c39ea3f11e8acab7962  ./var/lib/dpkg/status-old
+> 5a47a1d19249f74f1616ee8a8c6ccccda4f5c4ee9c87fcf2c07579cccde42a9a  ./var/lib/dpkg/status
+> dbbc036201e80ed8738091629611d8cb0b0a14c813f63f9d53c98e7e1a866e3f  ./var/lib/dpkg/status-old
+## entries
+> lrwxrwxrwx 0/0 ./etc/systemd/system/multi-user.target.wants/rmtfs.service -> /usr/lib/systemd/system/rmtfs.service

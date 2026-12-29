@@ -156,3 +156,15 @@ plan = "research/walleye-bootimage/2026-12-29-debian-11-080/install.toml"   # on
 steps_plan = "research/walleye-bootimage/2026-12-29-debian-11-steps-080/install-steps.toml"
 steps_lease = "root"
 composition_as_packed = "research/walleye-bootimage/2026-12-29-debian-11/composition.txt"
+
+[debian-12]
+# proven/13 and ONE change, its kernel: int/walleye/proven/v7.3/11 = /10 and topic/u-ether-stale-suspend, the USB gadget's stale suspend mend (research walleye-debian-12-packed). the osfact that packed it adds rmtfs's link below /etc: a second difference from proven/13.
+counts_as = 14
+debian_pack = "debian-root/root/ab27b29b4498"
+kernel_built = "debian-12/boot/55f6ef5cacab"   # kernel of int/walleye/proven/v7.3/11 and /10's dtb, built as [procedures.walleye-debian-root] parts_dir
+topics = ["topic/u-ether-stale-suspend"]   # trying in [lists.proven] until a run proves it
+plan = "research/walleye-bootimage/2026-12-29-debian-12/install.toml"   # one start from memory, nothing written; the hour's plan and the one left running are beside it
+# The declared steps' plan writes the spare slot: read by the check, no part of this image's proof. It has no lease of the host's: the root writes it.
+steps_plan = "research/walleye-bootimage/2026-12-29-debian-12-steps/install-steps.toml"
+steps_lease = "root"
+composition_as_packed = "research/walleye-bootimage/2026-12-29-debian-12/composition.txt"

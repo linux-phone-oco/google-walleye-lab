@@ -81,12 +81,19 @@ const RUN_35: &str = "walleye-proven-4-run-35-ufs-reads-on-the-composed-base";
 /// proven/13's two are known-good by run 88, each at the second parent of the tag /10's merge of it (`git log
 /// --first-parent --format='%p | %s' int/walleye/proven/v7.3/10`: 4978d45f284a, 0cbd1279f0cb), read 2026-12-29.
 #[test]
-fn the_list_is_known_good_up_to_the_vibrators_two() {
+fn the_list_is_known_good_up_to_the_vibrators_two_and_the_usb_mend_is_trying() {
     let list = proven_list(&table(&lab("kernel/topics.toml"))).unwrap();
     // the ten proven before the modem, then the two modem topics and the qrtr fix, then the fuel gauge's three,
-    // then the phone's reserved ranges, then the vibrator's two (proven/13)
-    assert_eq!(list.len(), 19);
-    assert!(list.iter().all(|e| matches!(e, Entry::Proven { .. })));
+    // then the phone's reserved ranges, then the vibrator's two (proven/13); then the USB gadget's mend (debian-12),
+    // trying until a run proves it
+    assert_eq!(list.len(), 20);
+    assert!(list[..19].iter().all(|e| matches!(e, Entry::Proven { .. })));
+    assert_eq!(
+        list[19],
+        Entry::Trying {
+            branch: "topic/u-ether-stale-suspend".into(),
+        }
+    );
     assert_eq!(
         list[16],
         Entry::Proven {
@@ -101,7 +108,7 @@ fn the_list_is_known_good_up_to_the_vibrators_two() {
         run: "walleye-debian-11-run-88".into(),
     };
     assert_eq!(
-        list[17..],
+        list[17..19],
         [
             by_88("topic/walleye-drv2624", "37d683387626"),
             by_88("topic/walleye-drv2624-board", "b73342b6dee4"),
@@ -219,7 +226,7 @@ fn a_part_without_topics_a_topic_off_the_list_and_topics_without_a_part_are_refu
     only_later.retain(|name, _| {
         matches!(
             name,
-            "debian-3" | "debian-8" | "proven-11" | "proven-12" | "proven-13"
+            "debian-3" | "debian-8" | "debian-12" | "proven-11" | "proven-12" | "proven-13"
         )
     });
     let i = image(&no_part, &only_later, "proven-4").unwrap();
@@ -840,6 +847,7 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
         assert_eq!(
             i.later_topics,
             [
+                "topic/u-ether-stale-suspend",
                 "topic/walleye-modem",
                 "topic/htc-radio-smem",
                 "topic/walleye-fuel-gauge-rfc",
@@ -856,10 +864,11 @@ fn a_later_images_topics_are_no_strays_of_an_earlier_one_and_are_the_later_ones_
     }
     let modem = image(&manifest, &told(), "debian-3").unwrap();
     // proven/9 names the qrtr fix too, debian-8 and proven/11 the fuel gauge's, proven/12 the reserved ranges,
-    // proven/13 the vibrator's, none of which debian-3's tag holds
+    // proven/13 the vibrator's, debian-12 the USB mend's (first: the rows are read by name), none of which debian-3's tag holds
     assert_eq!(
         modem.later_topics,
         [
+            "topic/u-ether-stale-suspend",
             "topic/walleye-fuel-gauge-rfc",
             "topic/walleye-fuel-gauge-board",
             "backport/qrtr-announce-again/v7.3",
@@ -1109,10 +1118,11 @@ fn a_later_trys_topic_is_no_stray_of_the_earlier_try_of_the_same_number() {
     let list = list_with_trying("topic/walleye-fuel-gauge-status");
     let manifest = table(&lab("device.toml"));
     let earlier = image(&manifest, &told(), "debian-8").unwrap();
-    // proven/12 and proven/13 come later than both
+    // proven/12, proven/13 and debian-12 come later than both
     assert_eq!(
         earlier.later_topics,
         [
+            "topic/u-ether-stale-suspend",
             "topic/walleye-fuel-gauge-status",
             "topic/walleye-reserved",
             "topic/walleye-drv2624",
@@ -1120,6 +1130,7 @@ fn a_later_trys_topic_is_no_stray_of_the_earlier_try_of_the_same_number() {
         ]
     );
     let after_eight = [
+        "topic/u-ether-stale-suspend",
         "topic/walleye-reserved",
         "topic/walleye-drv2624",
         "topic/walleye-drv2624-board",
