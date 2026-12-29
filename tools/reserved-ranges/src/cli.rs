@@ -3,6 +3,7 @@
 //!   reserved-ranges supplies --ours DTB --ours-node PATH --phone DTB --phone-node PATH [--label WHAT]
 //!   reserved-ranges cut --phone DTB --keep FILE
 //!   reserved-ranges check-cut --cut FILE --keep FILE
+//!   reserved-ranges tags --device FILE --procedure NAME
 
 use argenv_resolve::*;
 
@@ -12,6 +13,7 @@ contract! {
         Supplies => SUPPLIES = "supplies", "Judge the voltages a node of ours asks for against the phone's node's: every *-supply, both directions.";
         Cut => CUT = "cut", "Print the phone's tree cut to the nodes and properties --keep names, as dts text.";
         CheckCut => CHECK_CUT = "check-cut", "Fail a committed cut that holds more than --keep names, or anything shaped like a MAC, serial or IMEI.";
+        Tags => TAGS = "tags", "Print the kernel tags to compare: the layer's, and that of the image the procedure packs.";
     }
 
     OURS: String, Command = Input {
@@ -104,6 +106,24 @@ contract! {
         ..Input::EMPTY
     };
 
+    DEVICE: String, Command = Input {
+        key: "device",
+        ty: Type::String,
+        subcommands: &[Command::Tags],
+        arg: Some(Arg { value_name: "FILE", ..Arg::long("device") }),
+        summary: "The lab's manifest.",
+        ..Input::EMPTY
+    };
+
+    PROCEDURE: String, Command = Input {
+        key: "procedure",
+        ty: Type::String,
+        subcommands: &[Command::Tags],
+        arg: Some(Arg { value_name: "NAME", ..Arg::long("procedure") }),
+        summary: "The [procedures.NAME] whose image is packed.",
+        ..Input::EMPTY
+    };
+
     HELP: bool = Input {
         key: "help",
         ty: Type::Bool,
@@ -116,7 +136,7 @@ contract! {
 /// The usage `--help` prints, read from the declaration above.
 pub fn usage() -> String {
     let mut out = String::from(
-        "Usage: reserved-ranges compare|supplies|cut|check-cut [flags]\n\nAre the RAM ranges our device tree reserves, and the voltages it asks for, the phone's own?\nEach line is `pass|fail|known-fail|skip NAME WHAT: what was read`; exit 0 on pass or known-fail (and supplies' skip of a disabled node), 1 on fail, 2 when not read.\n\nCommands:\n",
+        "Usage: reserved-ranges compare|supplies|cut|check-cut|tags [flags]\n\nAre the RAM ranges our device tree reserves, and the voltages it asks for, the phone's own?\nEach line is `pass|fail|known-fail|skip NAME WHAT: what was read`; exit 0 on pass or known-fail (and supplies' skip of a disabled node), 1 on fail, 2 when not read.\n\nCommands:\n",
     );
     for c in Contract::commands() {
         out.push_str(&format!(

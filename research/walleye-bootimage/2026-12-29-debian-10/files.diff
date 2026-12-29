@@ -1,0 +1,16 @@
+# root.tar.gz of debian-9 (root/873ff7b3df32) against debian-10 (root/f3365f551751): every regular file's sha256, and every entry's type, mode, owner and name; all that differs
+# the modules of the two releases are not listed: under usr/lib/modules/7.3.0-proven-8 and -9, 1683 regular files each, the same names once the release is masked; their lines are left out below
+## content (< debian-9 (root/873ff7b3df32), > debian-10 (root/f3365f551751))
+< 90e46972613fe3fb786649d502334e4a4c59427c2304a177d4e4ad16efc8c5f0  ./usr/share/osfact/composition
+> 6b9ed68604a750d9e14fb8907cada32b4a55a6630517443bdb53dbb116a72bdf  ./usr/share/osfact/composition
+< 100c261dc55884aa8e4eee9929917b97a4d9abe10f8d745b1c54b0c86fcc1b18  ./usr/share/osfact/packages
+> 658329c47b512726b3e4a79247cc484159b373625315cbd063ac497f8e5ac39a  ./usr/share/osfact/packages
+< 8f650f303ab54adb48045485f094e0beeed3771b4d01241622f3724e4ad12c3d  ./var/lib/dpkg/info/linux-google-walleye.list
+< ec2ce3aff7aae25c8243b96451bf1eefd29466bdc240cb855bfd9eaaa287961d  ./var/lib/dpkg/info/linux-google-walleye.md5sums
+> 0503ffa98614cbe13c2a21492c787cbb476dfdbbedf7144a3b65fd25376a8d1b  ./var/lib/dpkg/info/linux-google-walleye.list
+> b7eb6324cb689774b6f31ddd8ece9fb83d61c60ac6b7e0747b280cae85deb115  ./var/lib/dpkg/info/linux-google-walleye.md5sums
+< 615ab84b4e94f429aa391dea594895e6cb22ae331baf2438cd9f494e485c378a  ./var/lib/dpkg/status
+< 509789067783820b5d69dc4021baab5a2a6dd815205408eb65c83349a8767779  ./var/lib/dpkg/status-old
+> 77a9fb566318af86346478c999eff46510ca8b1e0af2c2d14c19ee7895c7a45b  ./var/lib/dpkg/status
+> b7997e8c1ef69df554039422b8731d278ddb86c4a35dae3b9947d43c34d19669  ./var/lib/dpkg/status-old
+## entries

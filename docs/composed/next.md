@@ -6,6 +6,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 
 | rank | item | status | about | what |
 |---|---|---|---|---|
+| 1 | `walleye-reserved-on-the-base` | in-progress | walleye-bootimage | debian-10: proven/11 with the phone's reserved ranges kept (kernel int/walleye/proven/v7.3/9) |
 | 2 | `walleye-door-answer-time` | in-progress | walleye-bootimage | Time the devlab door's answer from proven/10 on slot a, against the from-root plans' 4 s probe |
 | 6 | `walleye-procedures-on-step-groups` | in-progress | walleye-attend-program-display | The walleye procedures use lpoco-attended's step groups: phone_ready and leave_known_good in place of the repeated gate, boot, shell and way-back lines |
 | 7 | `walleye-adsp-q6-mi2s` | in-progress | walleye-audio-haptics | Take porthole's ADSP remoteproc, q6 and sound card patches (0084, 0085, 0159) onto our kernel |

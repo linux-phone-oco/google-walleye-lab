@@ -1,0 +1,28 @@
+# The environment of the walleye kernel build when it runs on a build host (b-bh-o's answer, 2026-12-28): offload's
+# default toolchain (lab-machine's offload/toolchain.nix, the same nixpkgs pin) and what a kernel build needs beside it:
+# python3 (gen_header.py of the msm display headers), kmod (depmod), elfutils, and the unwrapped clang for the target,
+# as lab-tools bringup/src/kernel.nix compiles it (the wrapped one cannot cross-compile; it builds the host tools).
+let
+  pkgs = import (builtins.fetchTarball {
+    url = "https://github.com/NixOS/nixpkgs/archive/cdaea047fcab9e534ffff5011e32872ec500665d.tar.gz";
+    sha256 = "1rd6jj80i3n88mh6yrvaah60yx3pb0sf9bbd7sp7gnq0i4axgfys";
+  }) { config = { }; overlays = [ ]; };
+  llvm = pkgs.llvmPackages_23;
+in
+pkgs.mkShell {
+  name = "walleye-kernel-build";
+  packages = with pkgs; [
+    rustc cargo clippy rustfmt
+    pkg-config cmake perl gnumake
+    llvm.clang llvm.lld llvm.llvm llvm.libclang
+    bison flex bc cpio lz4 zstd gzip xz dtc
+    git rsync which gawk patch
+    python3 kmod unixtools.xxd
+  ];
+  buildInputs = with pkgs; [ openssl elfutils zlib ];
+  hardeningDisable = [ "all" ];
+  LIBCLANG_PATH = "${llvm.libclang.lib}/lib";
+  KERNEL_CC = "${llvm.clang-unwrapped}/bin/clang";
+  # the kernel's own host tools (certs/extract-cert) load libcrypto, as lab-tools kernel.nix sets it
+  LD_LIBRARY_PATH = "${pkgs.lib.makeLibraryPath [ pkgs.openssl pkgs.elfutils pkgs.zlib ]}";
+}

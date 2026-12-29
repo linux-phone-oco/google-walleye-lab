@@ -1,0 +1,83 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.7.0/image-install/schema/install.schema.json
+[install]
+device = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+target_slot = "a"
+kept_slot = "b"
+after = "way-back"
+
+[install.declaration]
+path = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/device.toml"
+values_sha256 = "c553e9d611da572b1d9e4a09427aa53f81881310c95b51e0be87922cce5586d7"
+
+[install.connection]
+address = "172.16.43.1"
+shell_port = 23
+wait = 60
+
+[install.root_connection]
+address = "172.16.43.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/walleye/walleye-test-image-ed25519"
+wait = 60
+
+[install.from_android]
+probe = ["adb", "-s", "{serial}", "get-state"]
+reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
+fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
+wait = 60
+
+[install.android]
+stage = "/data/local/tmp"
+by_name = "/dev/block/by-name"
+wait = 240
+write_wait = 600
+
+[[install.image]]
+name = "rootfs"
+file = "/home/mll/Projects/walleye-build/debian-root/root/f3365f551751/rootfs.img"
+sha256 = "87c8d7b14baae946a3b82de108df2c600f41deb34d77fbfb3d3e0a8d3c72a8e2"
+
+[[install.image]]
+name = "boot"
+file = "/home/mll/Projects/walleye-build/debian-root/root/f3365f551751/boot.img"
+sha256 = "7e568aa5561672255e643b62bf5442d4b21e4a082c762162788e20dce8f1489b"
+
+[[install.slot_step]]
+write = "rootfs"
+to = "system_{other}"
+via = "android-dd"
+
+[[install.slot_step]]
+write = "boot"
+to = "boot_{other}"
+via = "fastboot"
+
+[[install.slot_step]]
+activate = "{other}"
+via = "fastboot"
+
+[[install.slot_step]]
+start = "{other}"
+via = "fastboot"
+
+[install.partition_root]
+partition = "system_{other}"
+path = "/mm"
+overlay_size_mib = 400
+command = "/sbin/init"
+check = "sh -c 'test -e /sbin/init && { PATH=/sbin:/usr/sbin:$PATH; n=0; while [ $n -lt 40 ] && ! test -s /var/lib/lpoco-health/latest.jsonl; do sleep 1; n=$((n+1)); done; echo ---waited $n s; echo ---rc-status; rc-status -a; echo ---lpoco-health; rc-service lpoco-health status; echo ---boot-log; cat /var/log/lpoco-health-boot.log; echo ---latest; cat /var/lib/lpoco-health/latest.jsonl; test -s /var/lib/lpoco-health/latest.jsonl; }'"
+check_wait = 300
+
+[install.way_back]
+via = "fastboot"
+do = "reboot"
+wait = 240
+back_on = ["adb", "-s", "{serial}", "get-state"]
+
+[install.way_back.to_bootloader]
+file = "/home/mll/Projects/walleye-build/walleye-reboot/walleye-reboot"
+sha256 = "fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba"
+to = "/tmp/walleye-reboot"
+command = "/tmp/walleye-reboot --command bootloader"
