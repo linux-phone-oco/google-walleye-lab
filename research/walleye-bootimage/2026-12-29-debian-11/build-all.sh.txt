@@ -1,0 +1,12 @@
+#!/bin/sh
+# One walleye kernel tag built twice and its composed dtb, in one job on a build host: build-kernel.sh, then dtb-steps.sh, on the same tree.
+# Run as `offload --no-fallback --with TREE --with LAB --with IN --back OUT -- env KBUILD_BUILD_TIMESTAMP=T sh build-all.sh TREE LAB IN B OUT RELSUFFIX CONFIG...`
+set -eu
+W=$1 LAB=$2 IN=$3 B=$4 OUT=$5 SUF=$6; shift 6
+# a host keeps the folders of an earlier, failed job: empty ones are cleared, a file in them stops the run
+[ -z "$(find "$OUT" -type f 2>/dev/null)" ] || { echo "OUT $OUT holds files: a kept folder is never written again" >&2; exit 1; }
+rm -rf "$OUT"; mkdir -p "$OUT"
+D=$(cd "$(dirname "$0")" && pwd)
+sh "$D/build-kernel.sh" "$W" "$B/kernel" "$OUT/kernel" "$SUF" "$@"
+sh "$D/dtb-steps.sh" "$W" "$LAB" "$IN" "$B/dtb" "$OUT/dtb"
+echo ALL-DONE

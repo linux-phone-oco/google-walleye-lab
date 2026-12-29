@@ -484,3 +484,13 @@ for = "the seven ranges the Pixel 2 reserves, reserved no-map in the board file"
 state = "known-good"
 test_run = "walleye-debian-10-run-87"
 tested_commit = "832823e4a841"
+
+[[lists.proven.entries]]
+branch = "topic/walleye-drv2624"
+for = "the TI DRV2624 haptics driver, a force-feedback input device"
+state = "trying"
+
+[[lists.proven.entries]]
+branch = "topic/walleye-drv2624-board"
+for = "the board's vibrator node on blsp1_i2c6 and defconfig's INPUT_DRV2624_HAPTICS=y"
+state = "trying"

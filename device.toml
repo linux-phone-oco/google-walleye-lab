@@ -214,14 +214,19 @@ run = "81"
 name = "lab/fuel-gauge"
 run = "85"
 
+# debian-11, one change over proven/12: the vibrator (parts/lab/haptics.toml, the health check of its bound driver), with the kernel that carries it, int/walleye/proven/v7.3/10 = /9 and topic/walleye-drv2624 and topic/walleye-drv2624-board
+# (item walleye-haptics-on-the-base). No run of it: not shown, and that the phone vibrates needs a person (item walleye-haptics-felt).
+[[composition.part]]
+name = "lab/haptics"
+
 # The Debian root's packages that are files of the lab, held by sha256 (lab-tools osfact/README.md, "A package that is only a file of the lab").
 # tools/walleye-debian-root puts them under `dir` (a folder of this lab through its images link) from where [procedures.walleye-debian-root] says.
 [package_files]
 dir = "build/images/debian-root/packages"
 
 [package_files.debian.linux-google-walleye]
-file = "linux-google-walleye_7.3.0+proven9_arm64.deb"
-sha256 = "d7c7b61f04fc6a68dbf472ae2cf72052c44db17cf110f5cf42345fe5307300f8"
+file = "linux-google-walleye_7.3.0+proven10_arm64.deb"
+sha256 = "cf5756bebc1078ba22532f08e979a0f6dd6a6d537c476f22d1ee7065fa7fad96"
 
 [package_files.debian.lpoco-health]
 file = "lpoco-health_0.66.10_arm64.deb"
@@ -868,6 +873,15 @@ sha256 = "7e568aa5561672255e643b62bf5442d4b21e4a082c762162788e20dce8f1489b"
 root_sha256 = "87c8d7b14baae946a3b82de108df2c600f41deb34d77fbfb3d3e0a8d3c72a8e2"
 kernel_tag = "int/walleye/proven/v7.3/9"
 
+# debian-11: proven/12 with ONE change, walleye's vibrator: kernel int/walleye/proven/v7.3/10 is /9 and topic/walleye-drv2624 (the TI DRV2624 driver, a force-feedback input device) and topic/walleye-drv2624-board (its node on blsp1_i2c6 and
+# CONFIG_INPUT_DRV2624_HAPTICS=y), and the part lab/haptics (its health check). A candidate, not through the gate, started on no phone (research walleye-debian-11-packed). Pack 78337eab5f14, its from-root plans with the door's probe 30 s.
+[images.debian-11]
+path = "debian-root/root/78337eab5f14/boot.img"
+sha256 = "8ab5b8553d74b07f2311261151ca54b68161ff9a49f5311a29e579532313b129"
+root_sha256 = "f90f0028b241c4a6cdc3c18c3575c439be6346c4a4e3bb183cd0ecfdf9a39121"
+kernel_tag = "int/walleye/proven/v7.3/10"
+unproven_part = "lab/haptics"
+
 # The modem image from the tag with NO part fragment and NO dt/ file (item walleye-modem-image, the modem part of walleye-parts-into-topics; research walleye-modem-image-built): the tag int/walleye/ufs-off-modem-part/v7.3/1 is the board, the watchdog and topic/walleye-modem
 # (remoteproc_mss with its firmware names, the ipa smp2p entries and the ipa node; arm64 defconfig has QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, so no defconfig commit). Its kernel is arm64 defconfig + build/walleye.config ONLY (build/walleye-modem.config is not an input; the grep of the built .config:
 # QCOM_Q6V5_MSS=m, QCOM_IPA=m, QCOM_RMTFS_MEM=m, QCOM_Q6V5_PAS=y, QCOM_SYSMON=y, QCOM_MDT_LOADER=y), version 7.3.0-00012-gcfab9228e249, Image.gz 2627fb91.
@@ -1218,24 +1232,25 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
-# here reaches the phone. The kernel is proven/12's (int/walleye/proven/v7.3/9), with its dtb, both in parts_dir below (built as debian-10), the display's part of the ramdisk proven-5's.
+# here reaches the phone. The kernel and dtb are debian-11's (int/walleye/proven/v7.3/10), both in parts_dir below, the display's part of the ramdisk proven-5's.
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 # `--from-root PACK` makes a kept pack's from-root plans again in a folder of its own (PACK/from-root-SHA12), the pack's files untouched; proven/12's are in
-# root/f3365f551751/from-root-5cda96ea57d0: the door's probe 20 s, declared as probe_wait (image-install 0.7.0). proven/11's, in root/873ff7b3df32/, have no
+# root/f3365f551751/from-root-5cda96ea57d0: the door's probe 20 s, declared as probe_wait (image-install 0.7.0); debian-11's are in
+# root/78337eab5f14/from-root-f73b9aa361a1 (probe 30 s). proven/11's, in root/873ff7b3df32/, have no
 # probe_wait, so image-install ends their probe at 5 s: made again by --from-root (a new folder) they declare it.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "proven-12"                 # proven/11 with the ranges the phone reserves, on int/walleye/proven/v7.3/9 (was debian-10, the same root)
-parts_dir = "~/Projects/walleye-build/debian-10/boot/3fcea21b55fc/parts"
-kernel_sha256 = "6004dfa2262aae2311ed980bf3d4aee7e4dfa1b0775d3af062ef9c60aeeb471e"
-dtb_sha256 = "4061acdc63f7266abcf64cd4711498253263d737f172ca1fa4e8474b2372f276"
-kernel_release = "7.3.0-proven-9"
-kernel_modules = "~/Projects/walleye-build/debian-10/kernel/6004dfa2262a/modules"
+image = "debian-11"                 # proven/12 with the vibrator, on int/walleye/proven/v7.3/10
+parts_dir = "~/Projects/walleye-build/debian-11/boot/a755465665a4/parts"
+kernel_sha256 = "31146535fd797bcf4b5c0a086b9654937889c28b590ee4ed1a0d5f148dc517cc"
+dtb_sha256 = "73ff9a6193d4104db92c47f9936ae0565bc1885e1dfc41a2f9fefd9fa51aa17f"
+kernel_release = "7.3.0-proven-10"
+kernel_modules = "~/Projects/walleye-build/debian-11/kernel/31146535fd79/modules"
 lab_debs = "build/walleye-lab-debs.nix"   # rmtfs, diag-router and walleye-modem: the package files with no url_
-proven_ramdisk_sha256 = "32da11024de92618b7cc5a72d358f20254c781e17f42231e0a261e4efc4dad9c"
+proven_ramdisk_sha256 = "6a1829bac35aaa511184ab5e5fda822f61fe09a611f6c299d220f7bb6064e17e"
 net = 43
 source_date_epoch = 1797552000   # 2026-12-18, the Debian snapshot's day: the layer's packages give the same bytes whenever they are packed
-package_version = "7.3.0+proven9"
+package_version = "7.3.0+proven10"
 petter_url = "https://github.com/linux-phone-oco/lab-tools/releases/download/lpoco-lease-petter-v0.4.1/lpoco-lease-petter-aarch64-unknown-linux-gnu"
 petter_sha256 = "53957274c4cfbe8af468a0c8e33afb1199338beb5b5b0546f4af22345407927b"
 # The programs the generated init starts, written only into the declaration that init is made from (a [[boot.start]] here would start them in every init
