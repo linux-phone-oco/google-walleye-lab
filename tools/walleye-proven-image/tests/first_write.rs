@@ -1,5 +1,5 @@
-//! The first write's plan and dry run against captured text: research/walleye-bootimage/2026-12-29-image-install-080
-//! (write-install-steps.toml, write-plan-device.toml.txt, write-dry-run.txt: what image-install 0.8.0's `plan now` and
+//! The first write's plan and dry run against captured text: research/walleye-bootimage/2026-12-29-image-install-090
+//! (write-install-steps.toml, write-plan-device.toml.txt, write-dry-run.txt: what image-install 0.9.0's `plan now` and
 //! `run now --dry-run` made and said of the set of debian-root/self-start/f6860ef2c2fa), and the dry runs that 0.5.0
 //! and 0.4.0 printed of that set before, which are refused. A case is one of those texts with
 //! one thing changed here. The program's own cases run it on a pack made up in a temporary folder, whose image-install
@@ -16,8 +16,8 @@ use walleye_debian_root::itself::{declaration, plan_declaration};
 use walleye_proven_image::steps;
 
 /// The pinned release's plan of the first write and its dry run of it.
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-29-image-install-080";
-const DRY_RUN: &str = "research/walleye-bootimage/2026-12-29-image-install-080/write-dry-run.txt";
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-29-image-install-090";
+const DRY_RUN: &str = "research/walleye-bootimage/2026-12-29-image-install-090/write-dry-run.txt";
 /// What image-install 0.5.0 printed of the plan 0.4.0 made of the same set: line 1 does not say the time Android's
 /// probe is given.
 const BEFORE_THE_PROBE_TIME: &str =
@@ -27,7 +27,7 @@ const ONE_DD: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run/w
 const PACKED: &str = "/home/mll/Projects/walleye-build/debian-root/self-start/f6860ef2c2fa";
 const ROOTFS: &str = "76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1";
 const BOOT: &str = "e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2";
-const HELD_TO: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-29-image-install-080/write-plan-device.toml.txt";
+const HELD_TO: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-29-image-install-090/write-plan-device.toml.txt";
 /// The declaration the plan of the releases before the battery's floor was held to.
 const HELD_BEFORE: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-28-slot-rules-dry-run/write-plan-device.toml.txt";
 

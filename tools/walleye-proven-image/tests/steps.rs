@@ -1,5 +1,5 @@
 //! The declared steps' plan against captured text, never typed stand-ins:
-//!  - research/walleye-bootimage/2026-12-29-image-install-080/install-steps.toml: what image-install 0.8.0's
+//!  - research/walleye-bootimage/2026-12-29-image-install-090/install-steps.toml: what image-install 0.9.0's
 //!    `plan now` wrote of this lab's device.toml for proven-4-lease, from the files of its built pack (the folder of
 //!    2026-12-28-slot-rules-dry-run says how), and dry-run.txt beside it: what the same release's `run now --dry-run`
 //!    prints of it; 2026-12-28-image-install-050/dry-run.txt, what 0.5.0 printed of an earlier plan: refused;
@@ -18,7 +18,7 @@ use toml::Table;
 use walleye_proven_image::{steps, told_of, TOLD};
 
 /// The pinned release's plans and its dry runs of them.
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-29-image-install-080";
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-29-image-install-090";
 const BEFORE_THE_PROBE_TIME: &str =
     "research/walleye-bootimage/2026-12-28-image-install-050/dry-run.txt";
 const BEFORE_THE_SLOT_RULES: &str =

@@ -1262,7 +1262,7 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 # `--plans-again PACK` makes every plan of a kept pack again with the pinned image-install, in a folder of the pack's own (PACK/plans-SHA12), the pack's files untouched; a run takes the plans there, and the image's
 # row of tests/host/proven-images.toml says the folder (`plans_folder`). Plans made before [install.battery] stood here (image-install 0.8.0) are refused: every plan of a pack that will run is made so.
-# proven/13's are in root/78337eab5f14/plans-cf3727385d20 (made 2026-12-29 from main, research walleye-install-battery). Kept from before it: proven/12's from-root plans in root/f3365f551751/from-root-5cda96ea57d0 (the door's probe 20 s), proven/13's in root/78337eab5f14/from-root-f73b9aa361a1 (30 s), proven/11's in
+# proven/13's are in root/78337eab5f14/plans-cf44993b29c7 and proven/14's in root/ab27b29b4498/plans-c016878c7dc9 (made 2026-12-29 by image-install 0.9.0, research walleye-image-install-090). Kept from before them: proven/12's from-root plans in root/f3365f551751/from-root-5cda96ea57d0 (the door's probe 20 s), proven/13's in root/78337eab5f14/from-root-f73b9aa361a1 (30 s), proven/11's in
 # root/873ff7b3df32/ (no probe_wait, so image-install ends their probe at 5 s).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
@@ -1365,7 +1365,7 @@ dry_run_image = "board"             # the image a dry run walks when WALLEYE_BOO
 # `make land-check` (procedures/steps, bin way-back-dry-runs) until the plans are made again.
 [procedures.slot-fallback-on-the-pixel-2]
 image = "proven-4-lease"            # the image step 2's plan puts on boot_{other}: named for its [images.NAME] self_reboot_window (with no lease its boot ends there) and for tools/walleye-proven-image --image
-plan = "~/Projects/walleye-build/proven-4-lease/pack/plans-90785297939c/install-steps-left-to-itself.toml"   # image-install 0.8.0's plan of the kept pack's files (sha256 4bd589f0); the run takes it as made and keeps a copy in its folder
+plan = "~/Projects/walleye-build/proven-4-lease/pack/plans-b4fcf874af00/install-steps-left-to-itself.toml"   # image-install 0.9.0's plan of the kept pack's files (sha256 ea72fa9f); the run takes it as made and keeps a copy in its folder
 # No tries here: the tries the bootloader gives a slot at set_active are read in the run from what osfact says after the activation (1 when this phone last printed them, not the 7 of Qualcomm's source: research walleye-stage2-forced-way-back-argument-finding; procedures/steps/fixtures/stage2-run9-slots-after-switch.txt)
 start_wait = 60                     # seconds from a restart to our image's answer, between two tries of the slot ([install.connection] wait; 21 s in run 38): counted only where the tries are more than 1
 fallback_wait = 240                 # seconds from the image's own end of its last try to Android answering adb ([boot] back_wait's 240; run 38's restart to adb took under 60 s; run 4's fall-back came through a watchdog reset in 3 to 4 minutes, this image restarts by itself)

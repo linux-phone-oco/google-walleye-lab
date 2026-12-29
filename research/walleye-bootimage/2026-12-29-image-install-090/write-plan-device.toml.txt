@@ -1,0 +1,45 @@
+[boot]
+back_wait = 240
+
+[device]
+arch = "aarch64"
+codename = "google-walleye"
+serial_env = "WALLEYE_SERIAL"
+
+[health]
+battery_floor_mv = 3700
+
+[install]
+after = "stay"
+target_slot = "a"
+
+[install.android]
+by_name = "/dev/block/by-name"
+stage = "/data/local/tmp"
+wait = 240
+write_wait = 600
+
+[install.battery]
+variable = "battery-voltage"
+
+[install.from_android]
+fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
+probe = ["adb", "-s", "{serial}", "get-state"]
+reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
+wait = 60
+
+[[install.step]]
+to = "system_{other}"
+via = "android-dd"
+write = "rootfs"
+
+[[install.step]]
+to = "boot_{other}"
+via = "fastboot"
+write = "boot"
+
+[install.way_back]
+back_on = ["adb", "-s", "{serial}", "get-state"]
+
+[procedures.promote]
+kept_slot = "b"

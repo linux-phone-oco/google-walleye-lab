@@ -10,8 +10,8 @@
 use toml::{Table, Value};
 
 /// The reviewed plan without its `[[install.image]]` rows and its `[install.declaration]`: UFS step 2 whole. Source:
-/// what image-install 0.8.0's `plan now` wrote of this lab's device.toml for proven-4-lease,
-/// research/walleye-bootimage/2026-12-29-image-install-080/install-steps.toml: rootfs to system_{other} by
+/// what image-install 0.9.0's `plan now` wrote of this lab's device.toml for proven-4-lease,
+/// research/walleye-bootimage/2026-12-29-image-install-090/install-steps.toml: rootfs to system_{other} by
 /// Android's dd, boot to boot_{other} by fastboot, {other} made active, the device started from it under the
 /// lease, the root on system_{other} entered read-only under a tmpfs overlay, and the way back through the
 /// bootloader, with slot a the plan's target and slot b kept, and the battery asked of the bootloader and held to
@@ -22,8 +22,8 @@ const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 /// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`, the lease's hard
 /// limit as `<<lease.hard_limit>>` and the declaration's file as `<<declaration.path>>`: the one place an image's
 /// dry run differs where its reviewed plan does.
-/// Source: research/walleye-bootimage/2026-12-29-image-install-080/dry-run.txt, what the pinned image-install
-/// 0.8.0's `run now --plan ... --dry-run` printed of that plan, 0.7.0's but for line 2 (research
+/// Source: research/walleye-bootimage/2026-12-29-image-install-090/dry-run.txt, what the pinned image-install
+/// 0.9.0's `run now --plan ... --dry-run` printed of that plan, 0.8.0's, and 0.7.0's but for line 2 (research
 /// walleye-slot-rules-dry-run says each line that 0.1.0's did not have).
 /// Line 1: the phone's way to fastboot; Android's probe is given 5 s, as said from 0.7.0 on.
 /// Line 2: the bootloader is asked the battery at each arrival, and under 3700 mV, or with no number, nothing more
@@ -46,17 +46,17 @@ const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
 
 /// The first write's reviewed plan: walleye's root and the boot image that enters it by itself, written to the spare
 /// slot, {other}, with slot a the target and slot b kept, and nothing made active and nothing started. Source, whole
-/// and as captured: what image-install 0.8.0's `plan now` wrote of the plan-device.toml
+/// and as captured: what image-install 0.9.0's `plan now` wrote of the plan-device.toml
 /// `walleye-debian-root --self-start` makes of this lab's device.toml and of the kept set
-/// debian-root/self-start/f6860ef2c2fa (research/walleye-bootimage/2026-12-29-image-install-080/
+/// debian-root/self-start/f6860ef2c2fa (research/walleye-bootimage/2026-12-29-image-install-090/
 /// write-install-steps.toml). That set is proven/8's; the pack that will run is made anew, so its `[[install.image]]`
 /// rows and its `[install.declaration]` are no part of what is compared.
 const REVIEWED_WRITE_PLAN: &str = include_str!("write-plan-reviewed.toml");
 
 /// The first write's reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>` and the
-/// declaration's file as `<<declaration.path>>`. Source: research/walleye-bootimage/2026-12-29-image-install-080/
-/// write-dry-run.txt, what the pinned image-install 0.8.0's `run now --plan ... --dry-run` printed of the plan above
-/// (0.7.0's but for line 2; research walleye-write-pack-050 for what 0.5.0 changed). What each line does and what it
+/// declaration's file as `<<declaration.path>>`. Source: research/walleye-bootimage/2026-12-29-image-install-090/
+/// write-dry-run.txt, what the pinned image-install 0.9.0's `run now --plan ... --dry-run` printed of the plan above
+/// (0.8.0's, and 0.7.0's but for line 2; research walleye-write-pack-050 for what 0.5.0 changed). What each line does and what it
 /// writes on the phone:
 /// 1. a phone in Android is restarted into its bootloader and waited for, one already there is left. Writes nothing.
 /// 2. each time the run comes to the bootloader, its `battery-voltage` is asked first: under 3700 mV, or with no

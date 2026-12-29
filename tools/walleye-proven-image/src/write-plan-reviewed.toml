@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.8.0/image-install/schema/install.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.9.0/image-install/schema/install.schema.json
 [install]
 device = "google-walleye"
 serial_env = "WALLEYE_SERIAL"
@@ -6,7 +6,7 @@ target_slot = "a"
 kept_slot = "b"
 
 [install.declaration]
-path = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-29-image-install-080/write-plan-device.toml.txt"
+path = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-29-image-install-090/write-plan-device.toml.txt"
 values_sha256 = "72d9ea4ad9bad0ecc33dfedad69d749e24598b872b3d7bc83497cc2793b7fb1d"
 
 [install.from_android]

@@ -93,24 +93,24 @@ mod tests {
     use std::path::PathBuf;
 
     const DEVICE: &str = include_str!("../../../device.toml");
-    /// The plan image-install 0.8.0 made for the start left to itself (research walleye-image-install-080).
+    /// The plan image-install 0.9.0 made for the start left to itself (research/walleye-bootimage/2026-12-29-image-install-090).
     const PLAN: &str = include_str!(
-        "../../../research/walleye-bootimage/2026-12-29-image-install-080/install-steps-left-to-itself.toml"
+        "../../../research/walleye-bootimage/2026-12-29-image-install-090/install-steps-left-to-itself.toml"
     );
     /// The plan osfact packed before the slot rules: it names no target slot (research walleye-slot-fallback-left-to-itself; sha256 84f60a07).
     const OLD_PLAN: &str = include_str!(
         "../../../research/walleye-bootimage/2026-12-20-slot-fallback-left-to-itself/install-steps-left-to-itself.toml"
     );
-    /// What image-install 0.8.0 printed for [`OLD_PLAN`]'s dry run, exit 2 (captured 2026-12-29).
+    /// What image-install 0.8.0 printed for [`OLD_PLAN`]'s dry run, exit 2 (captured 2026-12-29; 0.9.0 prints the same).
     const REFUSAL: &str = include_str!("../fixtures/slot-fallback-refused-no-target-slot.txt");
-    /// What image-install 0.8.0 printed for [`PLAN`]'s dry run.
+    /// What image-install 0.9.0 printed for [`PLAN`]'s dry run.
     const DRY_RUN: &str = include_str!(
-        "../../../research/walleye-bootimage/2026-12-29-image-install-080/dry-run-left-to-itself.txt"
+        "../../../research/walleye-bootimage/2026-12-29-image-install-090/dry-run-left-to-itself.txt"
     );
     const PLANS_DECLARATION: &str =
         "/home/mll/Projects/linux-phone-oco/google-walleye-lab/device.toml";
 
-    /// A lab whose device.toml is the real one with the fall-back's plan pointed at `plan`, and an image-install that answers as 0.8.0 did: the refusal for a plan with no
+    /// A lab whose device.toml is the real one with the fall-back's plan pointed at `plan`, and an image-install that answers as 0.9.0 did: the refusal for a plan with no
     /// target slot, the captured dry run for one that names it. It keeps the plan it was given.
     fn lab(name: &str, plan: &str) -> (PathBuf, String) {
         let d = std::env::temp_dir().join(format!("wt-way-backs-{name}-{}", std::process::id()));
