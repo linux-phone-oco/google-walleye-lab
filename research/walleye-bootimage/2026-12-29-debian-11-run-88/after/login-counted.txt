@@ -1,0 +1,29 @@
+# counted from the fresh-login read on proven/10 (raw on the lab disk, private/after-login-read.raw); times are the phone's monotonic seconds
+login 1: starting at 73.574, libbpf line +0.215 s, queued start job +10.007 s (gap 9.791 s), started +10.154 s, manager says 9.975s.
+  consumed 10.146s CPU time, 9.6M memory peak.
+login 2: starting at 95.362, libbpf line +0.155 s, queued start job +9.908 s (gap 9.754 s), started +10.096 s, manager says 9.965s.
+  consumed 10.133s CPU time, 8.8M memory peak.
+login 3: starting at 116.647, libbpf line +0.195 s, queued start job +9.938 s (gap 9.743 s), started +10.033 s, manager says 9.861s.
+  consumed 10.065s CPU time, 9.1M memory peak.
+login 4: starting at 138.080, libbpf line +0.253 s, queued start job +10.007 s (gap 9.754 s), started +10.169 s, manager says 9.939s.
+  consumed 10.201s CPU time, 9.1M memory peak.
+login 5: starting at 191.201, libbpf line +0.240 s, queued start job +10.037 s (gap 9.797 s), started +10.183 s, manager says 9.968s.
+== user-blame (this login)
+113ms ssh-agent.socket
+== user-critical-chain (this login)
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+default.target @9.968s
+└─basic.target @9.968s
+  └─sockets.target @9.967s
+    └─ssh-agent.socket @9.853s +113ms
+      └─app.slice @9.843s
+        └─-.slice @9.780s
+== user units named by the journal: 1 (init.scope )
+== loginctl
+RuntimePath=/run/user/0
+Slice=user-0.slice
+State=active
+Sessions=15 14
+Linger=no
+== the read itself: rc 0 seconds 46.910 at 2026-12-29T13:03:22+01:00; phone uptime at its start 202.02 s, at its end 237.52 s

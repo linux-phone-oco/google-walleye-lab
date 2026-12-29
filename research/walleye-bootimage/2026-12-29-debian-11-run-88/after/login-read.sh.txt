@@ -1,0 +1,7 @@
+echo "== date $(date -Is)"; echo "== uptime $(cat /proc/uptime)"; echo "== boot_id $(cat /proc/sys/kernel/random/boot_id)"; echo "== uname $(uname -r)"
+echo "== user-blame"; systemd-analyze --user blame 2>&1 || { echo "== user-blame-machine"; systemd-analyze --user -M root@ blame 2>&1; }
+echo "== user-critical-chain"; systemd-analyze --user critical-chain 2>&1 || { echo "== user-critical-chain-machine"; systemd-analyze --user -M root@ critical-chain 2>&1; }
+echo "== user0-journal"; journalctl -b -u user@0.service -o short-monotonic --no-pager 2>&1 | tail -n 200
+for unit in $(journalctl -b -F _SYSTEMD_USER_UNIT 2>/dev/null); do echo "== user-unit $unit"; journalctl -b -o short-monotonic --no-pager _SYSTEMD_USER_UNIT="$unit" 2>&1 | tail -n 60; done
+echo "== loginctl"; loginctl show-user root 2>&1
+echo "== uptime-end $(cat /proc/uptime)"

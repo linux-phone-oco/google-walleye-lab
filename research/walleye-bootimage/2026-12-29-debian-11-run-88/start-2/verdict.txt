@@ -1,0 +1,1 @@
+START 2 DONE: plan rc 0, 32/8/14/0, 54 lines equal expected, one drv2624:haptics event, 7 ranges nomap, back on slot a

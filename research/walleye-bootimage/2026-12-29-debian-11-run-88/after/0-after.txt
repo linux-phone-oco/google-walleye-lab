@@ -1,0 +1,10 @@
+== date 1970-08-31T22:57:17+00:00
+== uptime 238.51 1761.01
+== boot_id 82db8d04-871a-4a26-a02f-dbb01c4a2614
+== slot androidboot.slot_suffix=_a
+== composition c6e1f16c3f4a0103e71bd6aa3932949f11a748489f0bdf7c9d808556aacafeeb  /usr/share/osfact/composition
+kernel int/walleye/proven/v7.3/6
+== uname 7.3.0-proven-6
+== lockbooter_a 61b455fc(cut)  /dev/disk/by-partlabel/lockbooter_a
+== health
+lpoco-health 19700831-225518: healthy: 29 pass, 9 in known gaps, 14 not measured, 0 fail; a known gap now passes: usb-otg/usb-awake [conditions: no-sim, no-network]

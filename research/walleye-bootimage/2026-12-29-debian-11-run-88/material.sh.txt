@@ -1,0 +1,14 @@
+#!/bin/sh
+# run 88: the git files from the raw ones. $1 = run folder, $2 = material folder in the lab worktree. Nothing from private/ is copied whole.
+set -eu
+R=$1; D=$2; mkdir -p "$D/after"
+for f in 0-read.sh 3-read.sh 3-rmtfs-read.sh 3-finding-read.sh 4-read.sh hour-health.sh status-read.sh judge.sh outcomes.sh row.sh start.sh trial.sh material.sh go.sha256 scripts.sha256; do cp "$R/$f" "$D/$f.txt"; done
+cp "$R/after/login-read.sh" "$D/after/login-read.sh.txt"
+cp "$R/row.txt" "$R/expected-outcomes.tsv" "$R/0-door-sh-root.result" "$R/0-door-sh-root-argument.result" "$R/row-started.time" "$D/"
+cp "$R/after/login-read.result" "$R/after/login-loadavg.txt" "$D/after/"
+for K in 1 2 3; do
+  mkdir -p "$D/start-$K"
+  for f in 1-fastboot-seen.time 1-getvar.txt 1-reboot-rc.txt 1-reboot-sent.time 1-warmup.txt 2-start.time 2-end.time 2-plan-rc.txt 2-sums.txt 3-read.time 3-counts.txt 3-outcomes.tsv 3-outcomes-vs-expected.diff 3-haptics.txt 3-haptics-report.json 3-reserved.txt 3-reserved-count.txt 4-reboot-sent.time 4-reboot-rc.txt 4-read.time 4-counts.txt 4-outcomes.tsv loadavg.txt verdict.txt; do cp "$R/start-$K/$f" "$D/start-$K/"; done
+done
+cp "$R/start-1/3-rmtfs.txt" "$D/start-1/"
+for f in 3-hour-counts.txt 3-hour-outcomes.tsv 3-hour-outcomes-vs-expected.diff 3-hour-health-rc.txt 3-status-1800.txt 3-status-3600.txt; do cp "$R/start-3/$f" "$D/start-3/"; done
