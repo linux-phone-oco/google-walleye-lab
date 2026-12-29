@@ -551,12 +551,18 @@ mod tests {
         }
     }
 
-    /// proven/10 is the base of the default in slot a (item walleye-default-enters-system-a) and proven/11, 12 and
-    /// 13 bases a write there may be made from: the part of each has its run, so `--self-start` takes its root.
+    /// proven/10 is the base of the default in slot a (item walleye-default-enters-system-a) and proven/11 to 14
+    /// bases a write there may be made from: the part of each has its run, so `--self-start` takes its root.
     #[test]
     fn a_proven_images_root_is_one_a_self_start_takes() {
         let (at, text) = declared();
-        for image in ["proven-10", "proven-11", "proven-12", "proven-13"] {
+        for image in [
+            "proven-10",
+            "proven-11",
+            "proven-12",
+            "proven-13",
+            "proven-14",
+        ] {
             let mut said: toml::Table = text.parse().unwrap();
             said["procedures"]["walleye-debian-root"]["image"] = image.into();
             let root = said["images"][image]["root_sha256"]

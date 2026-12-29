@@ -106,7 +106,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/walleye/proven/v7.3/10"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
+tag = "int/walleye/proven/v7.3/11"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "kernel/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it (build/walleye.config until 2026-12-24: older comments below name it so)
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
@@ -894,10 +894,15 @@ root_sha256 = "f90f0028b241c4a6cdc3c18c3575c439be6346c4a4e3bb183cd0ecfdf9a39121"
 kernel_tag = "int/walleye/proven/v7.3/10"
 unproven_part = "lab/haptics"
 
-# proven/13 and one kernel change, the USB gadget's stale suspend mend (item walleye-debian-12-gate-from-ram; research walleye-debian-12-packed): topic/u-ether-stale-suspend 98c46d753b2f on grenudi/linux, Malcolm Macdonald's linux-usb v2 patch carried unchanged under that
+# proven/14 (item walleye-debian-12-gate-from-ram; research walleye-debian-12-packed, walleye-debian-12-run-89 and walleye-proven-14-declared): proven/13 and ONE kernel change, the USB gadget's stale suspend mend: topic/u-ether-stale-suspend 98c46d753b2f on grenudi/linux, Malcolm Macdonald's linux-usb v2 patch carried unchanged under that
 # name (research/usb-gadget-after-host-restart/2026-12-29 in the docs). Kernel int/walleye/proven/v7.3/11 = /10 + that topic, drivers/usb/gadget/function/u_ether.c only; the dtb is /10's byte for byte. A SECOND difference from proven/13 comes with the pack and no one chose it for
-# this image: the osfact that packed it puts rmtfs's link below /etc (proven/13 was packed before that release). NOT PROVEN: a candidate until its try from RAM.
-[images.debian-12]
+# this image: the osfact that packed it puts rmtfs's link below /etc (proven/13 was packed before that release). Was debian-12: the same bytes, pack ab27b29b4498, not repacked. proven/13 keeps its table: a try holds its tag.
+# PROVEN ON THESE BYTES (run 89, GO 23, outcome A): three starts from memory, health 32 pass, 8 known gaps, 14 not measured, 0 fail each, the 54 outcome lines of run 88's; drv2624:haptics bound each start; rmtfs active, linked below /etc and /usr (start 1);
+# the third start held an hour, then a new health run at 32/8/14/0; proven/10 back on slot a after each.
+# THE MEND IS NOT SHOWN FOR ITS PURPOSE: it is in, builds, boots and holds the hour; no host restarted the port under it (walleye-usb-suspend was not run). The vibrator plays by its registers and is not yet felt (item walleye-haptics-felt).
+# NOT PROVEN: a start from storage; the mark; a write of proven/14 (slot a holds proven/10, run 83); a real restart of the host; a hung start (promote's "hands" cell); off the cable; Wi-Fi.
+# CARRIED FROM EARLIER ROOTS AND NOT RUN AGAIN: a reboot hung in device_shutdown ended by the sysrq bound (run 81), the root's end in the bootloader when sshd stops (run 82), and proven/11's open points of the fuel gauge.
+[images.proven-14]
 path = "debian-root/root/ab27b29b4498/boot.img"
 sha256 = "a5824a065a9f9eca2ea115c2326124c92f8a1c0f6ad9457b9d97046a95cf07d2"
 root_sha256 = "b64a7f61d3081f0e81737ea18182090127a920aa8e736e8dd760368c16572e06"
@@ -1253,7 +1258,7 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
-# here reaches the phone. The kernel is debian-12's (int/walleye/proven/v7.3/11 = /10 and topic/u-ether-stale-suspend) and the dtb proven/13's (/11's own is /10's byte for byte), both in parts_dir below; the display's part of the ramdisk is proven-5's.
+# here reaches the phone. The kernel is proven/14's (int/walleye/proven/v7.3/11 = /10 and topic/u-ether-stale-suspend; built as debian-12) and the dtb proven/13's (/11's own is /10's byte for byte), both in parts_dir below; the display's part of the ramdisk is proven-5's.
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 # `--plans-again PACK` makes every plan of a kept pack again with the pinned image-install, in a folder of the pack's own (PACK/plans-SHA12), the pack's files untouched; a run takes the plans there, and the image's
 # row of tests/host/proven-images.toml says the folder (`plans_folder`). Plans made before [install.battery] stood here (image-install 0.8.0) are refused: every plan of a pack that will run is made so.
@@ -1261,7 +1266,7 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 # root/873ff7b3df32/ (no probe_wait, so image-install ends their probe at 5 s).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-12"                 # proven/13 and one change, the USB gadget's stale suspend mend, on int/walleye/proven/v7.3/11
+image = "proven-14"                 # proven/13 and one change, the USB gadget's stale suspend mend, on int/walleye/proven/v7.3/11 (was debian-12, the same root)
 parts_dir = "~/Projects/walleye-build/debian-12/boot/55f6ef5cacab/parts"
 kernel_sha256 = "5ba0c20fdfd3785f16032f001112ac706fc86a433f4a3fc400a4874ea7b0d572"
 dtb_sha256 = "73ff9a6193d4104db92c47f9936ae0565bc1885e1dfc41a2f9fefd9fa51aa17f"
