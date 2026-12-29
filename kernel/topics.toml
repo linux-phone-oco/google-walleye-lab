@@ -485,12 +485,18 @@ state = "known-good"
 test_run = "walleye-debian-10-run-87"
 tested_commit = "832823e4a841"
 
+# The vibrator (item walleye-haptics-on-the-base, research walleye-debian-11-run-88): known-good since 2026-12-29 by run 88 on the tag int/walleye/proven/v7.3/10; each tested_commit is the second parent of the tag's merge of the topic. Written by hand (decision
+# 2026-12-03-walleye-a-tag-booted-before-its-record-is-written-known-good-by-hand).
 [[lists.proven.entries]]
 branch = "topic/walleye-drv2624"
 for = "the TI DRV2624 haptics driver, a force-feedback input device"
-state = "trying"
+state = "known-good"
+test_run = "walleye-debian-11-run-88"
+tested_commit = "37d683387626"
 
 [[lists.proven.entries]]
 branch = "topic/walleye-drv2624-board"
 for = "the board's vibrator node on blsp1_i2c6 and defconfig's INPUT_DRV2624_HAPTICS=y"
-state = "trying"
+state = "known-good"
+test_run = "walleye-debian-11-run-88"
+tested_commit = "b73342b6dee4"

@@ -106,7 +106,7 @@ needs = []                         # none yet: no userland of ours runs on walle
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/walleye/proven/v7.3/9"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
+tag = "int/walleye/proven/v7.3/10"   # walleye's one kernel: the tag of the newest proven image ([images.proven-N] kernel_tag), which osfact writes into the root's composition (lpoco-health's 96-composed-base.sh reads it); moves with each proven tag (tests/host/layer-kernel-tag-is-proven.sh). Was a topic branch (item walleye-proven-1-root-names-the-wrong-kernel-topic)
 config = "kernel/walleye.config"          # over the arm64 defconfig; build/build-kernel.sh merges it (build/walleye.config until 2026-12-24: older comments below name it so)
 dtbs = ["qcom/msm8998-google-walleye.dtb"]   # from dt/msm8998-google-walleye.dts (UFS off, by decision 2026-11-19-walleye-ufs-off-by-a-gate)
 
@@ -214,10 +214,11 @@ run = "81"
 name = "lab/fuel-gauge"
 run = "85"
 
-# debian-11, one change over proven/12: the vibrator (parts/lab/haptics.toml, the health check of its bound driver), with the kernel that carries it, int/walleye/proven/v7.3/10 = /9 and topic/walleye-drv2624 and topic/walleye-drv2624-board
-# (item walleye-haptics-on-the-base). No run of it: not shown, and that the phone vibrates needs a person (item walleye-haptics-felt).
+# proven/13, one change over proven/12: the vibrator (parts/lab/haptics.toml, the health check of its bound driver), with the kernel that carries it, int/walleye/proven/v7.3/10 = /9 and topic/walleye-drv2624 and topic/walleye-drv2624-board
+# (item walleye-haptics-on-the-base): run 88 passed the gate from memory, the driver bound and offering force feedback. That the phone vibrates needs a person and is not shown (item walleye-haptics-felt).
 [[composition.part]]
 name = "lab/haptics"
+run = "88"
 
 # The Debian root's packages that are files of the lab, held by sha256 (lab-tools osfact/README.md, "A package that is only a file of the lab").
 # tools/walleye-debian-root puts them under `dir` (a folder of this lab through its images link) from where [procedures.walleye-debian-root] says.
@@ -873,9 +874,14 @@ sha256 = "7e568aa5561672255e643b62bf5442d4b21e4a082c762162788e20dce8f1489b"
 root_sha256 = "87c8d7b14baae946a3b82de108df2c600f41deb34d77fbfb3d3e0a8d3c72a8e2"
 kernel_tag = "int/walleye/proven/v7.3/9"
 
-# debian-11: proven/12 with ONE change, walleye's vibrator: kernel int/walleye/proven/v7.3/10 is /9 and topic/walleye-drv2624 (the TI DRV2624 driver, a force-feedback input device) and topic/walleye-drv2624-board (its node on blsp1_i2c6 and
-# CONFIG_INPUT_DRV2624_HAPTICS=y), and the part lab/haptics (its health check). A candidate, not through the gate, started on no phone (research walleye-debian-11-packed). Pack 78337eab5f14, its from-root plans with the door's probe 30 s.
-[images.debian-11]
+# proven/13 (item walleye-haptics-on-the-base; research walleye-debian-11-packed, walleye-debian-11-run-88 and walleye-proven-13-declared): proven/12 and ONE change, walleye's vibrator: kernel int/walleye/proven/v7.3/10 is /9 and topic/walleye-drv2624
+# (the TI DRV2624 driver, a force-feedback input device) and topic/walleye-drv2624-board (its node on blsp1_i2c6 and CONFIG_INPUT_DRV2624_HAPTICS=y), and the part lab/haptics (its health check). Was debian-11: the same bytes, pack 78337eab5f14,
+# not repacked. Its root says `part lab/haptics unproven`, as it was packed, so unproven_part stays here; [[composition.part]] lab/haptics has run 88 for what is packed next. proven/12 keeps its table: a try holds its tag.
+# PROVEN ON THESE BYTES (run 88, GO 22, outcome A): three starts from memory, health 32 pass, 8 known gaps, 14 not measured, 0 fail each, the 54 outcome lines of run 87's with the two haptics lines; drv2624:haptics bound each start; rmtfs
+# active from the vendor's unit below /usr, read at start 1 (this root has no rmtfs link below /etc); the third start held an hour, then a new health run at 32/8/14/0; proven/10 back on slot a after each.
+# NOT PROVEN: that the motor moves (item walleye-haptics-felt); a start from storage; the mark; a write of proven/13 (slot a holds proven/10, run 83); a hung start (promote's "hands" cell); off the cable.
+# CARRIED FROM EARLIER ROOTS AND NOT RUN AGAIN: a reboot hung in device_shutdown ended by the sysrq bound (run 81), the root's end in the bootloader when sshd stops (run 82), and proven/11's open points of the fuel gauge.
+[images.proven-13]
 path = "debian-root/root/78337eab5f14/boot.img"
 sha256 = "8ab5b8553d74b07f2311261151ca54b68161ff9a49f5311a29e579532313b129"
 root_sha256 = "f90f0028b241c4a6cdc3c18c3575c439be6346c4a4e3bb183cd0ecfdf9a39121"
@@ -1232,15 +1238,15 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 
 # walleye's Debian root and its RAM-boot image, packed on the lab machine by tools/walleye-debian-root (items walleye-debian-root-deb-parts,
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
-# here reaches the phone. The kernel and dtb are debian-11's (int/walleye/proven/v7.3/10), both in parts_dir below, the display's part of the ramdisk proven-5's.
+# here reaches the phone. The kernel and dtb are proven/13's (int/walleye/proven/v7.3/10), both in parts_dir below (built as debian-11), the display's part of the ramdisk proven-5's.
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
 # `--from-root PACK` makes a kept pack's from-root plans again in a folder of its own (PACK/from-root-SHA12), the pack's files untouched; proven/12's are in
-# root/f3365f551751/from-root-5cda96ea57d0: the door's probe 20 s, declared as probe_wait (image-install 0.7.0); debian-11's are in
+# root/f3365f551751/from-root-5cda96ea57d0: the door's probe 20 s, declared as probe_wait (image-install 0.7.0); proven/13's are in
 # root/78337eab5f14/from-root-f73b9aa361a1 (probe 30 s). proven/11's, in root/873ff7b3df32/, have no
 # probe_wait, so image-install ends their probe at 5 s: made again by --from-root (a new folder) they declare it.
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
-image = "debian-11"                 # proven/12 with the vibrator, on int/walleye/proven/v7.3/10
+image = "proven-13"                 # proven/12 with the vibrator, on int/walleye/proven/v7.3/10 (was debian-11, the same root)
 parts_dir = "~/Projects/walleye-build/debian-11/boot/a755465665a4/parts"
 kernel_sha256 = "31146535fd797bcf4b5c0a086b9654937889c28b590ee4ed1a0d5f148dc517cc"
 dtb_sha256 = "73ff9a6193d4104db92c47f9936ae0565bc1885e1dfc41a2f9fefd9fa51aa17f"
