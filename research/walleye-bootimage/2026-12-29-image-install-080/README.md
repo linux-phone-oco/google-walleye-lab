@@ -14,4 +14,5 @@ The plans and dry runs name the lab's main clone, `/home/mll/Projects/linux-phon
 captures were made in a worktree: that one path is rewritten, nothing else.
 
 Against the captures before them: each plan gained `[install.battery] variable, floor_mv = 3700`, each dry run one
-line, line 2 (`fastboot -s $WALLEYE_SERIAL getvar battery-voltage`, at least 3700 mV).
+line, line 2 (`fastboot -s $WALLEYE_SERIAL getvar battery-voltage`, at least 3700 mV). Against the captures of 0.4.0
+(2026-12-28-slot-rules-dry-run) the left-to-itself dry run also words line 1 and the write of the root differently: releases between the two.
