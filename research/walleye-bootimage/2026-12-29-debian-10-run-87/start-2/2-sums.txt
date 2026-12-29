@@ -1,0 +1,5 @@
+/home/mll/Projects/walleye-build/debian-root/root/f3365f551751/install-left-up.toml: OK
+/home/mll/Projects/walleye-build/debian-root/root/f3365f551751/boot.img: OK
+/home/mll/Projects/walleye-build/debian-root/root/f3365f551751/root.tar.gz: OK
+/home/mll/Projects/walleye-build/debian-root/root/f3365f551751/rootfs.img: OK
+/home/mll/.local/share/agent-worktrees/google-walleye-lab/walleye-keeper-1798531631/research/walleye-bootimage/2026-12-29-debian-10/dry-run-left-up.txt: OK

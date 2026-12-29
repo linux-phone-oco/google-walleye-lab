@@ -1,0 +1,12 @@
+#!/bin/sh
+# run 87, GO 21: the three starts in a row. $1 = lab worktree, $2 = run folder (absolute). The first non-zero exit ends the row.
+# Meant for: systemd-run --user --collect --setenv=PATH="$PATH" sh RUN/row.sh WORKTREE RUN
+set -u
+WT=$1; R=$2
+: > "$R/row.txt" || exit 1
+for K in 1 2 3; do
+  rc=0; sh "$R/start.sh" "$WT" "$R" "$K" > "$R/row-start-$K.log" 2>&1 || rc=$?
+  echo "start $K: rc $rc: $(tail -n 1 "$R/row-start-$K.log")" >> "$R/row.txt"
+  [ "$rc" -eq 0 ] || { echo "ROW STOPPED at $K" >> "$R/row.txt"; exit "$rc"; }
+done
+echo "ROW DONE" >> "$R/row.txt"

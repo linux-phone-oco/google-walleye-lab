@@ -1,0 +1,16 @@
+echo "== date $(date -Is)"; echo "== uptime $(cat /proc/uptime)"; echo "== boot_id $(cat /proc/sys/kernel/random/boot_id)"; echo "== uname $(uname -r)"
+echo "== R1 qrtr69"; qrtr-lookup | awk '$1==69'; echo "== R1 qrtr-lines $(qrtr-lookup | wc -l)"
+echo "== R1 remoteproc"; for f in /sys/class/remoteproc/*/state; do echo "$f $(cat /sys/class/remoteproc/$(basename $(dirname $f))/name 2>/dev/null) $(cat $f)"; done
+echo "== R2 journal"; journalctl -b -u 'user@*.service' -u systemd-logind --since -2min -o short-monotonic --no-pager
+echo "== R2 loginctl"; loginctl show-user root -p Linger -p State
+echo "== R2 stopdelay"; systemd-analyze cat-config systemd/logind.conf | grep -i UserStopDelay
+echo "== R3 debugfs $(grep -c ' /sys/kernel/debug debugfs ' /proc/mounts)"; ls -ld /sys/kernel/debug /sys/kernel/debug/devices_deferred
+HU=$(systemctl show lpoco-health.service -p User --value); echo "== R3 health-user '$HU'"
+if [ -n "$HU" ] && [ "$HU" != root ]; then runuser -u "$HU" -- sh -c 'cat /sys/kernel/debug/devices_deferred >/dev/null' ; echo "== R3 as-health-user rc $?"; fi
+echo "== R3 deferred-lines $(wc -l < /sys/kernel/debug/devices_deferred)"; head -n 1 /sys/kernel/debug/devices_deferred
+D=$(head -n 1 /sys/kernel/debug/devices_deferred | cut -f1 | cut -d' ' -f1); echo "== R3 first '$D'"
+for f in /sys/bus/*/devices/"$D"/waiting_for_supplier; do [ -e "$f" ] && echo "$f $(cat $f)"; done
+echo "== R2 sshd-journal"; journalctl -b -u ssh -u sshd -o short-monotonic --since -1min --no-pager
+echo "== R2 sshd-T"; sshd -T 2>/dev/null | grep -iE "^(usedns|gssapiauthentication|usepam)"
+echo "== R2 resolv"; grep -i '^nameserver' /etc/resolv.conf; echo "== R2 resolv-lines $(wc -l < /etc/resolv.conf 2>/dev/null)"
+for a in 172.16.43.1 172.16.43.2; do s=$(date +%s.%N); getent hosts $a; rc=$?; e=$(date +%s.%N); echo "== R2 getent $a rc $rc seconds $(awk -v a=$s -v b=$e 'BEGIN{printf "%.3f", b-a}')"; done

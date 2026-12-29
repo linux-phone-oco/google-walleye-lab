@@ -1,0 +1,82 @@
+# run 87, GO 21: the judging of a start's raw answers. Files in, files out, no phone. Sourced by start.sh, which sets
+# JUDGE_DIR (the run folder, for outcomes.sh). Each function returns non-zero with every unmet gate named in WHY.
+RUN85=$HOME/lab-material/walleye/debian-9-go-18-run-85-2026-12-28/start-1/3-outcomes.tsv
+
+why() { WHY="${WHY:+$WHY; }$*"; }
+verdict_line() { grep '^lpoco-health [^ ]*: ' "$1" | tail -n 1; }
+verdict_run() { verdict_line "$1" | sed -n 's/^lpoco-health \([^ ]*\): .*/\1/p'; }
+# "pass known-gaps not-measured fail" of a raw's last verdict line, nothing if the line has another form
+verdict_numbers() { verdict_line "$1" | sed -nE 's/^lpoco-health [^ ]*:.* ([0-9]+) pass, ([0-9]+) in known gaps, ([0-9]+) not measured, ([0-9]+) fail([^a-z].*)?$/\1 \2 \3 \4/p'; }
+boot_id() { sed -n 's/^== boot_id //p' "$1"; }
+after() { sed -n "/^== $1\$/,\$p" "$2" | sed 1d; }   # the lines after a section's header, to the end
+
+# $1 = reports.jsonl, $2 = folder, $3 = file prefix: the outcome lines and their counts. A known gap's outcome word is
+# "fail" (which ones are known is the verdict line's to say); "not measured" is "skip".
+count_reports() {
+	sh "$JUDGE_DIR/outcomes.sh" "$1" > "$2/$3-outcomes.tsv" 2> "$2/$3-outcomes.err"
+	[ -s "$2/$3-outcomes.err" ] && why "the reports did not parse ($3-outcomes.err)"
+	LC_ALL=C sort -o "$2/$3-outcomes.tsv" "$2/$3-outcomes.tsv"   # one order whatever the caller's locale
+	awk -F'\t' '{n[$4]++} END {printf "pass %d\nfail %d\nskip %d\nlines %d\n", n["pass"], n["fail"], n["skip"], NR}' "$2/$3-outcomes.tsv" > "$2/$3-counts.txt"
+}
+
+# step 3, debian-10's root: $1 = 3-read raw, $2 = start folder
+judge3() {
+	raw=$1; m=$2; WHY=
+	grep -qx '== uname 7.3.0-proven-9' "$raw" || why "uname is not 7.3.0-proven-9 (read: $(sed -n 's/^== uname //p' "$raw"))"
+	[ -n "$(verdict_line "$raw")" ] || why "no health verdict line"
+	after reports "$raw" > "$m/3-reports.jsonl"
+	count_reports "$m/3-reports.jsonl" "$m" 3
+	got=$(tr '\n' ' ' < "$m/3-counts.txt")
+	[ "$got" = "pass 30 fail 9 skip 14 lines 53 " ] || why "outcome counts are '$got', not 'pass 30 fail 9 skip 14 lines 53'"
+	nums=$(verdict_numbers "$raw"); echo "verdict pass/gaps/unmeasured/fail $nums" >> "$m/3-counts.txt"
+	[ "$nums" = "30 9 14 0" ] || why "the verdict line says '$nums', not 30/9/14/0"
+	LC_ALL=C sort "$RUN85" 2>&1 | diff - "$m/3-outcomes.tsv" > "$m/3-outcomes-vs-run-85.diff" 2>&1 || why "the 53 lines differ from run 85's (3-outcomes-vs-run-85.diff)"
+	sed -n '/^== reserved$/,/^== health$/p' "$raw" | sed '/^== /d' > "$m/3-reserved.txt"
+	: > "$m/3-reserved-count.txt"
+	for base in 85f00000 95c00000 9d400000 a1300000 a1800000 a3800000 affff000; do
+		n=$(grep -iE "0x0*$base([^0-9a-f]|\$)" "$m/3-reserved.txt" | grep -cw nomap)
+		echo "0x$base $n" >> "$m/3-reserved-count.txt"
+		[ "$n" -eq 1 ] || why "reserved range 0x$base: $n nomap lines, not 1"
+	done
+	[ -z "$WHY" ]
+}
+
+# K=3, the health suite after the hour: $1 = hour-health raw, $2 = start folder, $3 = the 3-read raw of the same boot
+judge_hour() {
+	raw=$1; m=$2; WHY=
+	[ -n "$(verdict_line "$raw")" ] || why "no health verdict line after the hour"
+	run=$(verdict_run "$raw")
+	[ "$run" != "$(verdict_run "$3")" ] || why "no new health run after the hour (last verdict is still $run)"
+	after latest "$raw" > "$m/3-hour-reports.jsonl"
+	count_reports "$m/3-hour-reports.jsonl" "$m" 3-hour
+	latest=$(jq -r .run "$m/3-hour-reports.jsonl" 2>/dev/null | sort -u)
+	[ "$latest" = "$run" ] || why "the latest report (run '$latest') is not the last verdict's run '$run'"
+	nums=$(verdict_numbers "$raw"); echo "verdict pass/gaps/unmeasured/fail $nums" >> "$m/3-hour-counts.txt"
+	[ "${nums##* }" = 0 ] || why "the hour's health fail count is '${nums##* }', not 0"
+	[ -z "$WHY" ]
+}
+
+# step 4, is this read the home system come back? $1 = 4-read raw, $2 = debian-10's 3-read raw, $3 = home boot id file
+back4() {
+	raw=$1; WHY=
+	grep -qx '== slot androidboot.slot_suffix=_a' "$raw" || why "not slot _a"
+	grep -q '^== uname 7.3.0-proven-6$' "$raw" || why "uname is not 7.3.0-proven-6 (read: $(sed -n 's/^== uname //p' "$raw"))"
+	[ -n "$(verdict_line "$raw")" ] || why "no health verdict line"
+	id=$(boot_id "$raw"); was=$(boot_id "$2")
+	if [ -z "$id" ] || [ -z "$was" ]; then why "a boot id is missing"; else
+		[ "$id" != "$was" ] || why "the boot id is still debian-10's"
+		if [ -f "$3" ] && grep -qF -- "$id" "$3"; then why "the boot id is the home boot read before"; fi
+	fi
+	[ -z "$WHY" ]
+}
+
+# step 4's health, once back: $1 = 4-read raw, $2 = start folder
+count4() {
+	raw=$1; m=$2; WHY=
+	after reports "$raw" > "$m/4-reports.jsonl"
+	count_reports "$m/4-reports.jsonl" "$m" 4
+	[ -s "$m/4-outcomes.tsv" ] || why "no report lines"
+	nums=$(verdict_numbers "$raw"); echo "verdict pass/gaps/unmeasured/fail $nums" >> "$m/4-counts.txt"
+	[ "${nums##* }" = 0 ] || why "back home the health fail count is '${nums##* }', not 0"
+	[ -z "$WHY" ]
+}

@@ -1,0 +1,5 @@
+pass 30
+fail 9
+skip 14
+lines 53
+verdict pass/gaps/unmeasured/fail 30 9 14 0

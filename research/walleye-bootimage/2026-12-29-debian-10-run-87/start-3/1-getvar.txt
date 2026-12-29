@@ -1,0 +1,8 @@
+battery-voltage: 4358
+current-slot: a
+slot-successful:a: yes
+slot-successful:b: yes
+slot-unbootable:a: no
+slot-unbootable:b: no
+slot-retry-count:a: 0
+slot-retry-count:b: 0

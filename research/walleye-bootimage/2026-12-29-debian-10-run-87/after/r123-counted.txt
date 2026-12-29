@@ -1,0 +1,107 @@
+== date 1970-08-31T20:30:08+00:00
+== uptime 248.92 1855.63
+== boot_id 47276450-66b0-4d30-b40f-7b351f86d685
+== uname 7.3.0-proven-6
+== R1 qrtr69
+       69       1        0    0    88 ATH10k WLAN firmware service
+== R1 qrtr-lines 63
+== R1 remoteproc
+/sys/class/remoteproc/remoteproc0/state 4080000.remoteproc running
+== R2 journal
+[   58.699258] localhost systemd[1]: Starting systemd-logind.service - User Login Management...
+[   58.989764] localhost systemd-logind[613]: Watching system buttons on /dev/input/event0 (pm8941_pwrkey)
+[   58.994080] localhost systemd-logind[613]: Watching system buttons on /dev/input/event1 (soc@0:gpio_keys)
+[   58.994617] localhost systemd-logind[613]: New seat seat0.
+[   59.032360] localhost systemd[1]: Started systemd-logind.service - User Login Management.
+[  137.803659] localhost systemd-logind[613]: Removed session 8.
+[  137.803775] localhost (sd-pam)[853]: pam_unix(systemd-user:session): session closed for user root
+[  137.809501] localhost systemd[1]: user@0.service: Deactivated successfully.
+[  137.812315] localhost systemd[1]: user@0.service: Consumed 10.146s CPU time, 8.8M memory peak.
+[  138.008106] localhost systemd-logind[613]: New session 10 of user root.
+[  138.309477] localhost systemd[1]: Starting user@0.service - User Manager for UID 0...
+[  138.385750] localhost (systemd)[1499]: pam_unix(systemd-user:session): session opened for user root(uid=0) by root(uid=0)
+[  138.407478] localhost systemd-logind[613]: New session 11 of user root.
+[  138.505326] localhost systemd[1499]: Failed to open libbpf, cgroup BPF features disabled: Operation not supported
+[  148.282423] localhost systemd[1499]: Queued start job for default target default.target.
+[  148.314328] localhost systemd[1499]: Starting ssh-agent.socket - OpenSSH Agent socket...
+[  148.451152] localhost systemd[1499]: Startup finished in 9.974s.
+[  148.452095] localhost systemd[1]: Started user@0.service - User Manager for UID 0.
+[  148.615350] localhost systemd-logind[613]: Session 10 logged out. Waiting for processes to exit.
+[  148.624272] localhost systemd-logind[613]: Removed session 10.
+[  148.910746] localhost systemd-logind[613]: New session 12 of user root.
+[  149.172205] localhost systemd-logind[613]: Session 12 logged out. Waiting for processes to exit.
+[  149.183922] localhost systemd-logind[613]: Removed session 12.
+[  159.555944] localhost systemd-logind[613]: Removed session 11.
+[  159.556157] localhost (sd-pam)[1501]: pam_unix(systemd-user:session): session closed for user root
+[  159.570021] localhost systemd[1]: user@0.service: Deactivated successfully.
+[  159.577001] localhost systemd[1]: user@0.service: Consumed 10.177s CPU time, 9M memory peak.
+[  200.909019] localhost systemd-logind[613]: New session 13 of user root.
+[  200.975938] localhost systemd[1]: Starting user@0.service - User Manager for UID 0...
+[  201.062200] localhost (systemd)[1559]: pam_unix(systemd-user:session): session opened for user root(uid=0) by root(uid=0)
+[  201.080591] localhost systemd-logind[613]: New session 14 of user root.
+[  201.173255] localhost systemd[1559]: Failed to open libbpf, cgroup BPF features disabled: Operation not supported
+[  210.922535] localhost systemd[1559]: Queued start job for default target default.target.
+[  210.962981] localhost systemd[1559]: Starting ssh-agent.socket - OpenSSH Agent socket...
+[  211.085588] localhost systemd[1559]: Startup finished in 9.935s.
+[  211.086912] localhost systemd[1]: Started user@0.service - User Manager for UID 0.
+[  211.259024] localhost systemd-logind[613]: Session 13 logged out. Waiting for processes to exit.
+[  211.269375] localhost systemd-logind[613]: Removed session 13.
+[  211.575589] localhost systemd-logind[613]: New session 15 of user root.
+[  211.726862] localhost systemd-logind[613]: Session 15 logged out. Waiting for processes to exit.
+[  211.736278] localhost systemd-logind[613]: Removed session 15.
+[  212.055423] localhost systemd-logind[613]: New session 16 of user root.
+[  212.213800] localhost systemd-logind[613]: Session 16 logged out. Waiting for processes to exit.
+[  212.221914] localhost systemd-logind[613]: Removed session 16.
+[  212.550365] localhost systemd-logind[613]: New session 17 of user root.
+[  212.707601] localhost systemd-logind[613]: Session 17 logged out. Waiting for processes to exit.
+[  212.716679] localhost systemd-logind[613]: Removed session 17.
+[  223.064195] localhost (sd-pam)[1561]: pam_unix(systemd-user:session): session closed for user root
+[  223.064372] localhost systemd-logind[613]: Removed session 14.
+[  223.077485] localhost systemd[1]: user@0.service: Deactivated successfully.
+[  223.084060] localhost systemd[1]: user@0.service: Consumed 10.132s CPU time, 9.1M memory peak.
+[  238.187609] localhost systemd-logind[613]: New session 18 of user root.
+[  238.266317] localhost systemd[1]: Starting user@0.service - User Manager for UID 0...
+[  238.348825] localhost (systemd)[1621]: pam_unix(systemd-user:session): session opened for user root(uid=0) by root(uid=0)
+[  238.363355] localhost systemd-logind[613]: New session 19 of user root.
+[  238.450042] localhost systemd[1621]: Failed to open libbpf, cgroup BPF features disabled: Operation not supported
+[  248.206482] localhost systemd[1621]: Queued start job for default target default.target.
+[  248.238212] localhost systemd[1621]: Starting ssh-agent.socket - OpenSSH Agent socket...
+[  248.336475] localhost systemd[1621]: Startup finished in 9.910s.
+[  248.338682] localhost systemd[1]: Started user@0.service - User Manager for UID 0.
+[  248.493341] localhost systemd-logind[613]: Session 18 logged out. Waiting for processes to exit.
+[  248.502398] localhost systemd-logind[613]: Removed session 18.
+[  248.769723] localhost systemd-logind[613]: New session 20 of user root.
+== R2 loginctl
+State=active
+Linger=no
+== R2 stopdelay
+#UserStopDelaySec=10
+== R3 debugfs 1
+drwx------ 45 root root 0 Jan  1  1970 /sys/kernel/debug
+-r--r--r--  1 root root 0 Jan  1  1970 /sys/kernel/debug/devices_deferred
+== R3 health-user ''
+== R3 deferred-lines 0
+== R3 first ''
+== R2 sshd-journal
+[  200.781565] localhost sshd-session[1554]: pam_unix(sshd:session): session opened for user root(uid=0) by root(uid=0)
+[  211.541895] localhost sshd-session[1574]: pam_unix(sshd:session): session opened for user root(uid=0) by root(uid=0)
+[  211.625314] localhost sshd-session[1574]: pam_env(sshd:session): Unable to open env file: /etc/default/locale
+[  211.681184] localhost sshd-session[1574]: pam_unix(sshd:session): session closed for user root
+[  212.008613] localhost unix_chkpwd[1588]: account root has password changed in future
+[  212.024153] localhost sshd-session[1585]: pam_unix(sshd:session): session opened for user root(uid=0) by root(uid=0)
+[  212.128962] localhost sshd-session[1585]: pam_env(sshd:session): Unable to open env file: /etc/default/locale
+[  212.179738] localhost sshd-session[1585]: pam_unix(sshd:session): session closed for user root
+[  212.515064] localhost sshd-session[1595]: pam_unix(sshd:session): session opened for user root(uid=0) by root(uid=0)
+[  212.617261] localhost sshd-session[1595]: pam_env(sshd:session): Unable to open env file: /etc/default/locale
+[  212.668752] localhost sshd-session[1595]: pam_unix(sshd:session): session closed for user root
+[  238.056615] localhost sshd-session[1616]: pam_unix(sshd:session): session opened for user root(uid=0) by root(uid=0)
+[  248.740633] localhost sshd-session[1636]: pam_unix(sshd:session): session opened for user root(uid=0) by root(uid=0)
+[  248.859498] localhost sshd-session[1636]: pam_env(sshd:session): Unable to open env file: /etc/default/locale
+== R2 sshd-T
+usepam yes
+gssapiauthentication no
+usedns no
+== R2 resolv
+== R2 resolv-lines 
+== R2 getent 172.16.43.1 rc 2 seconds 0.016
+== R2 getent 172.16.43.2 rc 2 seconds 0.013

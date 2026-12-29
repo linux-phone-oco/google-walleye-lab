@@ -6,7 +6,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 
 | rank | item | status | about | what |
 |---|---|---|---|---|
-| 1 | `walleye-reserved-on-the-base` | in-progress | walleye-bootimage | debian-10: proven/11 with the phone's reserved ranges kept (kernel int/walleye/proven/v7.3/9) |
 | 2 | `walleye-door-answer-time` | in-progress | walleye-bootimage | Time the devlab door's answer from proven/10 on slot a, against the from-root plans' 4 s probe |
 | 6 | `walleye-procedures-on-step-groups` | in-progress | walleye-attend-program-display | The walleye procedures use lpoco-attended's step groups: phone_ready and leave_known_good in place of the repeated gate, boot, shell and way-back lines |
 | 7 | `walleye-adsp-q6-mi2s` | in-progress | walleye-audio-haptics | Take porthole's ADSP remoteproc, q6 and sound card patches (0084, 0085, 0159) onto our kernel |
@@ -15,9 +14,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 11 | `walleye-alpine-profile-enables-services` | in-progress | walleye-bootimage | walleye's own osfact Alpine profile enables its services ([[enable]] links: udev, dbus, sshd, modemmanager, rmtfs, tqftpserv) and the phone's rc-status shows them started |
 | 11 | `walleye-fuel-gauge-board-enable` | in-progress | walleye-bootimage | The fuel gauge is enabled on walleye's board (&pmi8998_fg okay with the battery) and BATTERY_PMI8998_FG built, on top of topic/walleye-fuel-gauge-rfc |
 | 22 | `walleye-nfc-nxp-nci-node` | in-progress | nfc | NFC: nxp-nci node for the PN553 from the Android dtb |
-| 1 | `walleye-debian-10-gate-from-ram` | open | walleye-bootimage | debian-10 (proven/11 on kernel /9, the phone's reserved ranges kept) through the RAM gate: three starts from memory, the hour held, the seven ranges read on the phone |
 | 2 | `walleye-ram-boot-slot-rules` | open | walleye-bootimage | The flow holds the two slot rules of a RAM boot: none while the current slot is unmarked, and a current slot found unbootable after one is a named outcome with its way back |
-| 3 | `walleye-wlfw-read-on-kernel-8` | open | walleye-bootimage | Read the modem's WLFW service (QMI 69) on proven/10's root with today's kernel, read only |
 | 5 | `walleye-display-backlight-sysfs-write` | open | walleye-display-at-boot | B1: write the backlight through sysfs after boot and read the dsi errors |
 | 6 | `walleye-checks-name-their-sources` | open | walleye-bootimage | Every check in procedures/*.rs and every expectation in tests/host/*.sh names its source, host selftest fixtures are text a phone printed kept as files, and a CI gate refuses the rest |
 | 8 | `walleye-modem-first-card-run` | open | modem-calls | First modem run with a SIM in the Pixel 2: is the card seen, does it ask for a PIN, then online - does it register, on what network and band, how strong |

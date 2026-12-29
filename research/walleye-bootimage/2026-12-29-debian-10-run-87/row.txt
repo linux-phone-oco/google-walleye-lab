@@ -1,0 +1,4 @@
+start 1: rc 0: START 1 DONE: plan rc 0, 30/9/14/0, 53 lines equal run 85, 7 ranges nomap, back on slot a
+start 2: rc 0: START 2 DONE: plan rc 0, 30/9/14/0, 53 lines equal run 85, 7 ranges nomap, back on slot a
+start 3: rc 0: START 3 DONE: plan rc 0, 30/9/14/0, 53 lines equal run 85, 7 ranges nomap, back on slot a
+ROW DONE
