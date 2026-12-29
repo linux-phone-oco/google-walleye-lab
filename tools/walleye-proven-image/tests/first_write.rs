@@ -1,7 +1,7 @@
-//! The first write's plan and dry run against captured text: research/walleye-bootimage/2026-12-28-slot-rules-dry-run
-//! (write-install-steps.toml, write-plan-device.toml.txt, write-dry-run.txt: what image-install 0.4.0's `plan now` and
-//! `run now --dry-run` made and said of the set of debian-root/self-start/f6860ef2c2fa) and, for the dry run the pinned
-//! release prints of that same plan, 2026-12-29-image-install-070/write-dry-run.txt. A case is one of those texts with
+//! The first write's plan and dry run against captured text: research/walleye-bootimage/2026-12-29-image-install-080
+//! (write-install-steps.toml, write-plan-device.toml.txt, write-dry-run.txt: what image-install 0.8.0's `plan now` and
+//! `run now --dry-run` made and said of the set of debian-root/self-start/f6860ef2c2fa), and the dry runs that 0.5.0
+//! and 0.4.0 printed of that set before, which are refused. A case is one of those texts with
 //! one thing changed here. The program's own cases run it on a pack made up in a temporary folder, whose image-install
 //! is a stand-in that prints the text the case gives it: the real one's refusals are image-install's own to show.
 
@@ -15,16 +15,21 @@ use walleye_debian_root::facts::Facts;
 use walleye_debian_root::itself::{declaration, plan_declaration};
 use walleye_proven_image::steps;
 
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run";
-/// The pinned release's dry run of the plan above.
-const DRY_RUN: &str = "research/walleye-bootimage/2026-12-29-image-install-070/write-dry-run.txt";
-/// What image-install 0.5.0 printed of it: line 1 does not say the time Android's probe is given.
+/// The pinned release's plan of the first write and its dry run of it.
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-29-image-install-080";
+const DRY_RUN: &str = "research/walleye-bootimage/2026-12-29-image-install-080/write-dry-run.txt";
+/// What image-install 0.5.0 printed of the plan 0.4.0 made of the same set: line 1 does not say the time Android's
+/// probe is given.
 const BEFORE_THE_PROBE_TIME: &str =
     "research/walleye-bootimage/2026-12-28-image-install-050/write-dry-run.txt";
+/// What image-install 0.4.0 printed of its plan of the set: one dd for the root.
+const ONE_DD: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run/write-dry-run.txt";
 const PACKED: &str = "/home/mll/Projects/walleye-build/debian-root/self-start/f6860ef2c2fa";
 const ROOTFS: &str = "76795754baeca8622ef6ef1c4864607f880aa2643608359f7ca3fddb01267ec1";
 const BOOT: &str = "e747c1017989cc7724d60bdd7eeac246448328bfd398f9aef8b38eb761efc0a2";
-const HELD_TO: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-28-slot-rules-dry-run/write-plan-device.toml.txt";
+const HELD_TO: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-29-image-install-080/write-plan-device.toml.txt";
+/// The declaration the plan of the releases before the battery's floor was held to.
+const HELD_BEFORE: &str = "/home/mll/Projects/linux-phone-oco/google-walleye-lab/research/walleye-bootimage/2026-12-28-slot-rules-dry-run/write-plan-device.toml.txt";
 
 fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -67,26 +72,30 @@ fn of_pack(folder: &str, rootfs: &str, boot: &str) -> (String, String) {
 fn the_dry_run_of_the_release_before_is_refused_at_the_probe_line() {
     let (plan, _) = of_pack("/packs/a", ROOTFS, BOOT);
     let earlier = read_repo(BEFORE_THE_PROBE_TIME)
-        .replace(HELD_TO, "/packs/a/plan-device.toml")
+        .replace(HELD_BEFORE, "/packs/a/plan-device.toml")
         .replace(PACKED, "/packs/a");
     let refused = steps::write_dry_run_is_the_plans(&table(&plan), &earlier).unwrap_err();
     assert!(refused.contains("line 1 is not the reviewed"), "{refused}");
 }
 
 /// image-install 0.5.0 writes and reads back in pieces of 16 MiB; a dry run that says one dd is another release's.
-/// Line 1 of 0.4.0's capture is put as it is now, so that the write is what is judged.
+/// Lines 1 and 2 of 0.4.0's capture are put as they are now, so that the write is what is judged: line 1 says the
+/// time Android's probe is given, and the line of the battery's question, which it did not have, is put after it.
 #[test]
 fn an_earlier_releases_dry_run_with_one_dd_is_refused_at_the_write() {
-    let (plan, _) = of_pack("/packs/a", ROOTFS, BOOT);
+    let (plan, now) = of_pack("/packs/a", ROOTFS, BOOT);
+    let battery = now.lines().nth(1).unwrap();
+    assert!(battery.contains("getvar battery-voltage"), "{battery}");
     let earlier = with(
-        &captured("write-dry-run.txt"),
+        &read_repo(ONE_DD),
         "(in Android) run",
         "within 5 s (the running system answers) run",
     )
-    .replace(HELD_TO, "/packs/a/plan-device.toml")
+    .replacen('\n', &format!("\n{battery}\n"), 1)
+    .replace(HELD_BEFORE, "/packs/a/plan-device.toml")
     .replace(PACKED, "/packs/a");
     let refused = steps::write_dry_run_is_the_plans(&table(&plan), &earlier).unwrap_err();
-    assert!(refused.contains("line 4 is not the reviewed"), "{refused}");
+    assert!(refused.contains("line 5 is not the reviewed"), "{refused}");
 }
 
 #[test]
@@ -99,7 +108,7 @@ fn the_captured_write_plan_and_its_dry_run_are_the_reviewed_ones() {
         "{said}"
     );
     let said = steps::write_dry_run_is_the_plans(&table(&plan), &dry_run).unwrap();
-    assert!(said.contains("11 lines"), "{said}");
+    assert!(said.contains("12 lines"), "{said}");
 }
 
 #[test]
@@ -115,40 +124,42 @@ fn a_dry_run_that_differs_in_anything_else_is_refused_naming_the_line() {
     let plan = table(&plan);
     for (from, to, line) in [
         ("bring the phone", "` bring the phone", 1),
+        ("at least 3700 mV", "at least 3000 mV", 2),
+        ("getvar battery-voltage", "getvar battery-soc-ok", 2),
         (
             "the plan's target is slot a",
             "the plan's target is slot b",
-            2,
+            3,
         ),
-        ("slot b is kept", "slot a is kept", 2),
+        ("slot b is kept", "slot a is kept", 3),
         (
             "held to its partition's size",
             "written whatever its size",
-            3,
+            4,
         ),
         (
             "to /dev/block/by-name/system_{other}",
             "to /dev/block/by-name/userdata",
-            4,
+            5,
         ),
         (
             "blockdev --getsize64 /dev/block/by-name/system_{other}",
             "true",
-            4,
+            5,
         ),
-        ("/data/local/tmp/rootfs.img`", "/dev/block/sda`", 4),
-        ("flash boot_{other}", "flash boot_a", 6),
-        ("flash boot_{other}", "flash xbl_{other}", 6),
-        ("after = \"stay\"", "after = \"way-back\"", 8),
+        ("/data/local/tmp/rootfs.img`", "/dev/block/sda`", 5),
+        ("flash boot_{other}", "flash boot_a", 7),
+        ("flash boot_{other}", "flash xbl_{other}", 7),
+        ("after = \"stay\"", "after = \"way-back\"", 9),
         (
             "way back: fastboot -s $WALLEYE_SERIAL reboot",
             "way back: fastboot -s $WALLEYE_SERIAL erase userdata",
-            9,
+            10,
         ),
         (
             "reads as when the plan was made",
             "has changed since the plan was made",
-            11,
+            12,
         ),
     ] {
         let refused = steps::write_dry_run_is_the_plans(&plan, &with(&real, from, to)).unwrap_err();
@@ -164,20 +175,20 @@ fn a_dry_run_that_differs_in_anything_else_is_refused_naming_the_line() {
     );
     assert!(steps::write_dry_run_is_the_plans(&plan, &activated)
         .unwrap_err()
-        .contains("line 8"));
+        .contains("line 9"));
     let more = format!("{real}then: `fastboot -s $WALLEYE_SERIAL erase userdata`\n");
     assert!(steps::write_dry_run_is_the_plans(&plan, &more)
         .unwrap_err()
-        .contains("line 12"));
+        .contains("line 13"));
     let cut = real.trim_end_matches('\n');
     assert!(steps::write_dry_run_is_the_plans(&plan, cut)
         .unwrap_err()
-        .contains("line 12"));
+        .contains("line 13"));
     // the sum in the text is not the plan's
     let other_sum = with(&real, &ROOTFS[..12], "000000000000");
     assert!(steps::write_dry_run_is_the_plans(&plan, &other_sum)
         .unwrap_err()
-        .contains("line 5"));
+        .contains("line 6"));
 }
 
 #[test]
@@ -469,6 +480,6 @@ fn a_kept_or_printed_dry_run_that_differs_fails() {
     for (file, name) in [("dry-run.txt", "kept"), ("printed.txt", "printed")] {
         let made = Made::new(&format!("differs-{name}"));
         made.change(&made.pack.join(file), "flash boot_{other}", "flash boot_a");
-        made.fails("line 6 is not the reviewed");
+        made.fails("line 7 is not the reviewed");
     }
 }

@@ -526,6 +526,12 @@ sha256 = "fd73925bffb8462f212267b9cfc120bd87b80239bbd4866856eeed6487e554ba"
 to = "/tmp/walleye-reboot"
 command = "/tmp/walleye-reboot --command bootloader"
 
+# The battery, asked of the bootloader before a run reads or sends anything there, at each arrival (image-install since 0.8.0, its README "The battery's floor"): at or above [health] battery_floor_mv the run goes on,
+# under it or with no number of millivolts in the answer it writes nothing more and takes its way back. Every plan carries the variable and the floor, so a plan made without this table is refused: it is made again.
+# walleye's `fastboot getvar battery-voltage` answers `battery-voltage: 4358` (run 88: research/walleye-bootimage/2026-12-29-debian-11-run-88/start-2/1-getvar.txt). No run has asked it through a plan yet: NOT KNOWN YET.
+[install.battery]
+variable = "battery-voltage"
+
 # A phone that is in Android is brought to fastboot before step 1 (osfact since lab-tools #587: three host commands as argv, never run through a shell; osfact stops naming the bound if fastboot never answers).
 # wait = 60: the phone was listed in fastboot 13 s after `adb reboot bootloader` (research/walleye-bootimage/2026-11-26/transport.txt) and the way back allows 60 s for the same (the read-only root boot's, retired 2026-12-23, in git history).
 # Not run on the phone yet: NOT KNOWN YET (the next keeper run that installs from Android).
@@ -1240,10 +1246,10 @@ sha256 = "84b5e1cb2feb2895e27864480d21f387d106358e0d59d73c1f63cf5e3b367f0e"
 # walleye-debian-root-boots-and-reports): `cargo run --release --manifest-path tools/walleye-debian-root/Cargo.toml` from the lab's folder. Nothing
 # here reaches the phone. The kernel and dtb are proven/13's (int/walleye/proven/v7.3/10), both in parts_dir below (built as debian-11), the display's part of the ramdisk proven-5's.
 # From a worktree, give --plans-held-to the main clone's device.toml: the plans name it and image-install reads it again at each run.
-# `--from-root PACK` makes a kept pack's from-root plans again in a folder of its own (PACK/from-root-SHA12), the pack's files untouched; proven/12's are in
-# root/f3365f551751/from-root-5cda96ea57d0: the door's probe 20 s, declared as probe_wait (image-install 0.7.0); proven/13's are in
-# root/78337eab5f14/from-root-f73b9aa361a1 (probe 30 s). proven/11's, in root/873ff7b3df32/, have no
-# probe_wait, so image-install ends their probe at 5 s: made again by --from-root (a new folder) they declare it.
+# `--plans-again PACK` makes every plan of a kept pack again with the pinned image-install, in a folder of the pack's own (PACK/plans-SHA12), the pack's files untouched; a run takes the plans there, and the image's
+# row of tests/host/proven-images.toml says the folder (`plans_folder`). Plans made before [install.battery] stood here (image-install 0.8.0) are refused: every plan of a pack that will run is made so.
+# Kept from before it: proven/12's from-root plans in root/f3365f551751/from-root-5cda96ea57d0 (the door's probe 20 s), proven/13's in root/78337eab5f14/from-root-f73b9aa361a1 (30 s), proven/11's in
+# root/873ff7b3df32/ (no probe_wait, so image-install ends their probe at 5 s).
 [procedures.walleye-debian-root]
 out = "~/Projects/walleye-build/debian-root"   # packages/ and root/SHA12 under it
 image = "proven-13"                 # proven/12 with the vibrator, on int/walleye/proven/v7.3/10 (was debian-11, the same root)

@@ -10,57 +10,62 @@
 use toml::{Table, Value};
 
 /// The reviewed plan without its `[[install.image]]` rows and its `[install.declaration]`: UFS step 2 whole. Source:
-/// what image-install 0.4.0's `plan now` wrote of this lab's device.toml for proven-4-lease,
-/// research/walleye-bootimage/2026-12-28-slot-rules-dry-run/install-steps.toml: rootfs to system_{other} by
+/// what image-install 0.8.0's `plan now` wrote of this lab's device.toml for proven-4-lease,
+/// research/walleye-bootimage/2026-12-29-image-install-080/install-steps.toml: rootfs to system_{other} by
 /// Android's dd, boot to boot_{other} by fastboot, {other} made active, the device started from it under the
 /// lease, the root on system_{other} entered read-only under a tmpfs overlay, and the way back through the
-/// bootloader, with slot a the plan's target and slot b kept. It repeats device.toml's tables on purpose: a
-/// declaration that changes is reviewed here before a plan of it passes.
+/// bootloader, with slot a the plan's target and slot b kept, and the battery asked of the bootloader and held to
+/// its floor. It repeats device.toml's tables on purpose: a declaration that changes is reviewed here before a plan
+/// of it passes.
 const REVIEWED_PLAN: &str = include_str!("steps-plan-reviewed.toml");
 
 /// The reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>`, the lease's hard
 /// limit as `<<lease.hard_limit>>` and the declaration's file as `<<declaration.path>>`: the one place an image's
 /// dry run differs where its reviewed plan does.
-/// Source: research/walleye-bootimage/2026-12-29-image-install-070/dry-run.txt, what the pinned image-install
-/// 0.7.0's `run now --plan ... --dry-run` printed of that plan, 0.5.0's but for line 1 (research
+/// Source: research/walleye-bootimage/2026-12-29-image-install-080/dry-run.txt, what the pinned image-install
+/// 0.8.0's `run now --plan ... --dry-run` printed of that plan, 0.7.0's but for line 2 (research
 /// walleye-slot-rules-dry-run says each line that 0.1.0's did not have).
 /// Line 1: the phone's way to fastboot; Android's probe is given 5 s, as said from 0.7.0 on.
-/// Line 2: the plan's target is slot a and slot b is kept, each a refusal before a write.
-/// Line 3, and lines 4 and 6: each image is held to its partition's size, as the device says it, before its write.
-/// Line 4: the write by Android's dd, as the first write's line 4 below.
-/// Line 10: the bootloader is asked the activated slot's tries after the activation's read back, said and never
+/// Line 2: the bootloader is asked the battery at each arrival, and under 3700 mV, or with no number, nothing more
+/// is written and the way back is taken.
+/// Line 3: the plan's target is slot a and slot b is kept, each a refusal before a write.
+/// Line 4, and lines 5 and 7: each image is held to its partition's size, as the device says it, before its write.
+/// Line 5: the write by Android's dd, as the first write's line 5 below.
+/// Line 11: the bootloader is asked the activated slot's tries after the activation's read back, said and never
 /// judged (lab-tools #811).
-/// Line 14: after the lease of a start that hands over, image-install says whether the started image is asked
+/// Line 15: after the lease of a start that hands over, image-install says whether the started image is asked
 /// which slot it started from. It is asked only where `[install.connection]` declares `started_slot`, a shell line
 /// the started image answers with `_a` or `_b`; device.toml declares none, so it is not known: a bootloader that
 /// fell back to the other slot would have the root entered on the partition written while the old slot's image
 /// runs, and nothing here sees it.
-/// Line 17: the partition is set read-only and mounted without its journal replayed.
-/// Line 29: the declaration still reads as when the plan was made; a changed one is another line, refused here.
+/// Line 18: the partition is set read-only and mounted without its journal replayed.
+/// Line 30: the declaration still reads as when the plan was made; a changed one is another line, refused here.
 /// The dry runs of releases before the slot rules are refused from line 2 on (the research folders of
 /// 2026-12-24-step-2-dry-run-on-image-install, 2026-12-20-step-2-on-the-pin and 2026-12-13-switch-root-foreground).
 const REVIEWED_DRY_RUN: &str = include_str!("steps-dry-run-reviewed.txt");
 
 /// The first write's reviewed plan: walleye's root and the boot image that enters it by itself, written to the spare
 /// slot, {other}, with slot a the target and slot b kept, and nothing made active and nothing started. Source, whole
-/// and as captured: what image-install 0.4.0's `plan now` wrote of the plan-device.toml
+/// and as captured: what image-install 0.8.0's `plan now` wrote of the plan-device.toml
 /// `walleye-debian-root --self-start` makes of this lab's device.toml and of the kept set
-/// debian-root/self-start/f6860ef2c2fa (research/walleye-bootimage/2026-12-28-slot-rules-dry-run/
+/// debian-root/self-start/f6860ef2c2fa (research/walleye-bootimage/2026-12-29-image-install-080/
 /// write-install-steps.toml). That set is proven/8's; the pack that will run is made anew, so its `[[install.image]]`
 /// rows and its `[install.declaration]` are no part of what is compared.
 const REVIEWED_WRITE_PLAN: &str = include_str!("write-plan-reviewed.toml");
 
 /// The first write's reviewed dry run, the images' files and sums as `<<NAME.file>>` and `<<NAME.sha256>>` and the
-/// declaration's file as `<<declaration.path>>`. Source: research/walleye-bootimage/2026-12-29-image-install-070/
-/// write-dry-run.txt, what the pinned image-install 0.7.0's `run now --plan ... --dry-run` printed of the plan above
-/// (0.5.0's but for line 1; research walleye-write-pack-050 for what 0.5.0 changed). What each line does and what it
+/// declaration's file as `<<declaration.path>>`. Source: research/walleye-bootimage/2026-12-29-image-install-080/
+/// write-dry-run.txt, what the pinned image-install 0.8.0's `run now --plan ... --dry-run` printed of the plan above
+/// (0.7.0's but for line 2; research walleye-write-pack-050 for what 0.5.0 changed). What each line does and what it
 /// writes on the phone:
 /// 1. a phone in Android is restarted into its bootloader and waited for, one already there is left. Writes nothing.
-/// 2. the slot it runs from is read in the bootloader and in Android, which must agree; {other} is the other one,
+/// 2. each time the run comes to the bootloader, its `battery-voltage` is asked first: under 3700 mV, or with no
+///    number in the answer, nothing more is written and the way back is taken. Writes nothing.
+/// 3. the slot it runs from is read in the bootloader and in Android, which must agree; {other} is the other one,
 ///    and the run is refused where the phone runs from slot a, the target, or where {other} would be b, the kept
 ///    slot. So {other} is a and the phone runs from b. Writes nothing.
-/// 3. each image is held to its partition's size before the first write. Writes nothing.
-/// 4. as root in Android: the size of system_{other} is read; the root image is pushed to /data/local/tmp/rootfs.img
+/// 4. each image is held to its partition's size before the first write. Writes nothing.
+/// 5. as root in Android: the size of system_{other} is read; the root image is pushed to /data/local/tmp/rootfs.img
 ///    (a staged copy, written to userdata; `adb push` held to [install.android] write_wait), and one root script sums
 ///    the staged copy, writes it by dd to system_{other} 16 MiB at a time, each piece synced, and sums what the
 ///    partition then holds. Writes the staged copy and system_{other}: what system_{other} held is gone. The script
@@ -68,17 +73,17 @@ const REVIEWED_WRITE_PLAN: &str = include_str!("write-plan-reviewed.toml");
 ///    [install.android] stall_wait, 60 s where not said (0.4.1: one dd, the whole script within write_wait). A script
 ///    given up may leave system_{other} untouched, partly written, or written and not verified; slot b and Android
 ///    are untouched.
-/// 5. system_{other} is read back over the image's length and its sha256 compared (by line 4's script); the staged
+/// 6. system_{other} is read back over the image's length and its sha256 compared (by line 5's script); the staged
 ///    copy is removed. Writes nothing but that removal.
-/// 6. in the bootloader: the size of boot_{other} is read, then `fastboot flash boot_{other}` (held to write_wait).
+/// 7. in the bootloader: the size of boot_{other} is read, then `fastboot flash boot_{other}` (held to write_wait).
 ///    Writes boot_{other}: what it held is gone.
-/// 7. the phone is restarted to Android (no slot was made active) and boot_{other} is read back as root, in pieces
-///    under stall_wait as line 4's, and its sha256 compared. Writes nothing.
-/// 8. nothing follows the last step: no slot is made active, nothing is started and nothing is marked, so the next
+/// 8. the phone is restarted to Android (no slot was made active) and boot_{other} is read back as root, in pieces
+///    under stall_wait as line 5's, and its sha256 compared. Writes nothing.
+/// 9. nothing follows the last step: no slot is made active, nothing is started and nothing is marked, so the next
 ///    start is still from the slot it ran from, b.
-/// 9. and 10. the way back, run where a step fails: `fastboot reboot`, then adb waited for. It writes nothing and
-///    takes nothing back: what was written stays.
-/// 11. the plan-device.toml the plan was made from still reads as it did; a changed one refuses the run. Writes
+/// 10. and 11. the way back, run where a step fails: `fastboot reboot`, then adb waited for. It writes nothing and
+///     takes nothing back: what was written stays.
+/// 12. the plan-device.toml the plan was made from still reads as it did; a changed one refuses the run. Writes
 ///     nothing.
 ///
 /// No line erases, formats, unlocks, names a partition but system_{other} and boot_{other} to write, or sends
@@ -244,13 +249,20 @@ fn differs_only_in_images(plan: &Table, reviewed: &Table, declaration: &str) -> 
     };
     let reviewed = beside_those(reviewed, "the reviewed plan")?;
     let rest = beside_those(plan, "the plan")?;
-    let differs = |key: &&String| rest.get(*key) != reviewed.get(*key);
-    if let Some(key) = rest.keys().chain(reviewed.keys()).find(differs) {
-        if ["target_slot", "kept_slot"].contains(&key.as_str()) && !rest.contains_key(key) {
+    // a plan made before a rule of the pinned release is said as such, whatever else differs
+    for (key, before) in [
+        ("kept_slot", "image-install's slot rules"),
+        ("target_slot", "image-install's slot rules"),
+        ("battery", "the battery's floor"),
+    ] {
+        if reviewed.contains_key(key) && !rest.contains_key(key) {
             return Err(format!(
-                "the plan's [install] names no `{key}`: it was made before image-install's slot rules, and the pinned release runs it not; make it anew, in a new folder"
+                "the plan's [install] names no `{key}`: it was made before {before}, and the pinned release runs it not; make it anew, in a new folder"
             ));
         }
+    }
+    let differs = |key: &&String| rest.get(*key) != reviewed.get(*key);
+    if let Some(key) = rest.keys().chain(reviewed.keys()).find(differs) {
         return Err(format!(
             "the plan's [install] `{key}` is not the reviewed plan's: what it writes or runs there is not known to be the spare slot's system and boot"
         ));
@@ -369,6 +381,26 @@ pub fn plan_is_the_declarations(
         return Err(format!(
             "the plan's [install.lease] is not device.toml's [install.lease.{name}]"
         ));
+    }
+    // the battery's question is [install.battery]'s word, its floor [health]'s one
+    let floor = manifest
+        .get("health")
+        .and_then(|h| h.get("battery_floor_mv"));
+    let battery = declared
+        .get("battery")
+        .and_then(Value::as_table)
+        .map(|battery| {
+            let mut battery = battery.clone();
+            if let Some(floor) = floor {
+                battery.insert("floor_mv".into(), floor.clone());
+            }
+            Value::Table(battery)
+        });
+    if packed.get("battery") != battery.as_ref() {
+        return Err(
+            "the plan's [install.battery] is not device.toml's [install.battery] with [health] battery_floor_mv"
+                .to_string(),
+        );
     }
     if within(packed, "way_back", "to_bootloader") != within(declared, "way_back", "to_bootloader")
     {

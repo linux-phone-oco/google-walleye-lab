@@ -90,12 +90,20 @@ pub fn plan_declaration(manifest: &str) -> Result<String, String> {
     let mut back = toml::Table::new();
     back.insert("back_on".into(), part(&["install", "way_back", "back_on"])?);
     install.insert("way_back".into(), back.into());
+    // the writes ask the bootloader the battery first, and hold the device's floor to its answer
+    install.insert("battery".into(), part(&["install", "battery"])?);
+    let mut health = toml::Table::new();
+    health.insert(
+        "battery_floor_mv".into(),
+        part(&["health", "battery_floor_mv"])?,
+    );
     let mut boot = toml::Table::new();
     boot.insert("back_wait".into(), part(&["boot", "back_wait"])?);
     let mut plan = toml::Table::new();
     plan.insert("device".into(), part(&["device"])?);
     plan.insert("boot".into(), boot.into());
     plan.insert("install".into(), install.into());
+    plan.insert("health".into(), health.into());
     let one = |key: &str, value| toml::Value::from(toml::Table::from_iter([(key.into(), value)]));
     let kept = part(&["procedures", "promote", "kept_slot"])?;
     plan.insert("procedures".into(), one("promote", one("kept_slot", kept)));
@@ -196,6 +204,13 @@ mod tests {
             .iter()
             .all(|s| s.get("activate").is_none() && s.get("start").is_none()));
         assert_eq!(plan["install"]["after"].as_str(), Some("stay"));
+        // the writes ask the battery, and the floor they are held to is the device's one
+        let manifest: toml::Table = text.parse().unwrap();
+        assert_eq!(plan["install"]["battery"], manifest["install"]["battery"]);
+        assert_eq!(
+            plan["health"]["battery_floor_mv"],
+            manifest["health"]["battery_floor_mv"]
+        );
     }
 
     /// image-install holds the slot rules where the plan names them, and `only_the_two_writes` takes no plan without

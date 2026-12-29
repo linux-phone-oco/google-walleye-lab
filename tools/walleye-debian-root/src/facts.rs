@@ -114,10 +114,11 @@ fn plan_tables(whole: &toml::Table) -> String {
     let kept_slot = whole
         .get("procedures")
         .and_then(|p| p.get("promote")?.get("kept_slot"));
+    let floor = whole.get("health").and_then(|h| h.get("battery_floor_mv"));
     ["device", "boot", "install"]
         .iter()
         .map(|key| whole.get(*key))
-        .chain([kept_slot])
+        .chain([kept_slot, floor])
         .map(|said| said.map(ToString::to_string).unwrap_or_default())
         .collect::<Vec<_>>()
         .join("\n")
@@ -297,8 +298,8 @@ impl Facts {
         let held: toml::Table = text.parse().map_err(|e| why(&e))?;
         if plan_tables(&held) != self.install_tables {
             return Err(format!(
-                "{} says [device], [boot], [install] or [procedures.promote] kept_slot otherwise than {}: its plans \
-                 would not be this packing's",
+                "{} says [device], [boot], [install], [procedures.promote] kept_slot or [health] battery_floor_mv \
+                 otherwise than {}: its plans would not be this packing's",
                 file_at.display(),
                 self.device.display()
             ));

@@ -23,6 +23,10 @@ reboot = ["adb", "-s", "{serial}", "reboot", "bootloader"]
 fastboot = ["fastboot", "-s", "{serial}", "getvar", "product"]
 wait = 60
 
+[install.battery]
+variable = "battery-voltage"
+floor_mv = 3700
+
 [install.lease]
 path = "/run/walleye/lease"
 reach = 90

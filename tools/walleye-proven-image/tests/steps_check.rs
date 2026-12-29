@@ -2,7 +2,7 @@
 //! not built, where it is built without its plan, and where the plan's files are not the pack's own.
 //! The lab is this repository (its device.toml and tests/host/proven-images.toml). The plans its rows name were
 //! made before the slot rules; a case that reads past them holds, at the rows' own paths, the plans made again by
-//! the pinned image-install (research/walleye-bootimage/2026-12-28-slot-rules-dry-run). The built folder is made up
+//! the pinned image-install (research/walleye-bootimage/2026-12-29-image-install-080). The built folder is made up
 //! in a temporary folder and holds no real image, so only this one check's line is read - the others skip or fail
 //! as they must.
 
@@ -12,9 +12,8 @@ use std::process::Command;
 
 const CHECK: &str =
     "the plan of the declared steps writes the spare slot's system and boot and nothing else";
-const CAPTURE: &str = "research/walleye-bootimage/2026-12-28-slot-rules-dry-run";
-/// The pinned release's dry runs of the plans in `CAPTURE`.
-const DRY_RUNS: &str = "research/walleye-bootimage/2026-12-29-image-install-070";
+/// The pinned release's plans and its dry runs of them.
+const CAPTURE: &str = "research/walleye-bootimage/2026-12-29-image-install-080";
 const LEASE_PLAN: &str =
     "research/walleye-bootimage/2026-12-24-step-2-dry-run-on-image-install/install-steps.toml";
 const LEASE_DRY_RUN: &str =
@@ -61,7 +60,7 @@ fn captured_lab(name: &str) -> PathBuf {
     let own = made.join("device.toml").display().to_string();
     for (capture, at) in [
         (format!("{CAPTURE}/install-steps.toml"), LEASE_PLAN),
-        (format!("{DRY_RUNS}/dry-run.txt"), LEASE_DRY_RUN),
+        (format!("{CAPTURE}/dry-run.txt"), LEASE_DRY_RUN),
         (
             format!("{CAPTURE}/proven-5-install-steps.toml"),
             PROVEN_5_PLAN,
