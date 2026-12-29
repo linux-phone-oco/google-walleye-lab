@@ -2,7 +2,8 @@
 # walleye-dtb-slpi-carveout, run on the lab host: does the dtb carry the phone's running memory layout for the sensor hub (item walleye-slpi-carveout-dts; decision 2026-11-23-walleye-slpi-carveout-running-layout)?
 # Passes only when (1) every /reserved-memory node of the dtb with a reg lies inside the phone's DRAM (the /memory banks of the phone's own running fdt: the board dts leaves its /memory to the bootloader), no two overlap, and each lies
 # inside one reserved region of the phone's fdt or touches none of them; (2) the SLPI block (label slpi_mem) is exactly 15 MiB (0xf00000), no-map; (3) mpss_mem, mba_mem, venus_mem, slpi_mem and ipa_gpu_mem equal, by address and size, the
-# phone's running fdt entries (FIXTURE, the phone's own text: modem_region, pil_mba_region, pil_video_region, pil_slpi_region, pil_ipa_gpu_region); (4) the labels the layout deleted (ipa_fw_mem, ipa_gsi_mem, gpu_mem, wlan_msa_mem) are gone;
+# phone's running fdt entries (FIXTURE, the phone's own text: modem_region, pil_mba_region, pil_video_region, pil_slpi_region, pil_ipa_gpu_region); (4) the labels the layout deleted (ipa_fw_mem, ipa_gsi_mem, gpu_mem) are gone
+# (wlan_msa_mem is deleted too, and defined again by topic/walleye-wifi-wcn3990 at 0x89200000: (1) judges where it lies, and mainline's 0x95700000 is inside the SLPI block);
 # (5) remoteproc_slpi is okay with firmware-name qcom/msm8998/google/walleye/slpi_v2.mdt and its memory-region is slpi_mem. Sources: research walleye-slpi-carveout-answer (the table, the firmware's program headers).
 # Prints one line `pass|fail|skip walleye-dtb-slpi-carveout kernel DETAIL`; exit 0 only on pass. Read-only. Needs fdtget (dtc) and awk; no gawk extension.
 # Environment: DTB (the dtb to read; no default: the image build names it), FIXTURE (default tests/fixtures/phone-text/walleye-running-fdt-memory.cap in this lab).
@@ -59,7 +60,7 @@ for pr in mpss_mem:modem_region mba_mem:pil_mba_region venus_mem:pil_video_regio
   [ "$o" = "$(regs "$ph")" ] || say fail "$N: $lbl is '$o', the phone's $pn is '$(regs "$ph")'"
 done
 # (4) the deleted labels
-for l in ipa_fw_mem ipa_gsi_mem gpu_mem wlan_msa_mem; do
+for l in ipa_fw_mem ipa_gsi_mem gpu_mem; do
   fdtget "$DTB" /__symbols__ "$l" >/dev/null 2>&1 && say fail "$N: the label $l is still in the dtb"
 done
 # (5) the remoteproc

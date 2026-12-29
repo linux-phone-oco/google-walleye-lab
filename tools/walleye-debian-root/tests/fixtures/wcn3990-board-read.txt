@@ -1,0 +1,4 @@
+== wcn3990-board
+usr/lib/firmware/ath10k/WCN3990/hw1.0/board-2.bin
+usr/lib/firmware/updates/ath10k/WCN3990/hw1.0/board-2.bin
+== end

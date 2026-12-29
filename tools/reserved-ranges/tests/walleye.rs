@@ -7,7 +7,9 @@ use reserved_ranges::compare::{self, Files};
 use reserved_ranges::cut::{self, Keep};
 use reserved_ranges::data::{self, Row};
 use reserved_ranges::dtb::{self, Ram, Range};
+use reserved_ranges::supplies::{self, Node, Volts};
 use reserved_ranges::Asked;
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -126,6 +128,27 @@ fn an_exception_cannot_stand_over_a_range_of_the_phone() {
     let found = compare::judge(&ours, &phone("over"), &rows);
     assert_eq!(found.faults.len(), 1, "{:?}", found.faults);
     assert!(found.faults[0].contains("stands by an exception"));
+}
+
+#[test]
+fn an_excepted_range_the_kernel_may_map_or_hand_out_fails() {
+    let starts: Vec<u64> = exceptions().iter().map(|row| row.range.start).collect();
+    // the one excepted range of the capture, as it is but for one property
+    for (no_map, reusable) in [(false, false), (true, true)] {
+        let mut changed = ours("ours-kernel-8", "mapped");
+        for range in &mut changed.reserved {
+            if starts.contains(&range.start) {
+                (range.no_map, range.reusable) = (no_map, reusable);
+            }
+        }
+        let found = compare::judge(&changed, &phone("mapped"), &exceptions());
+        assert_eq!(found.faults.len(), 1, "{:?}", found.faults);
+        assert!(
+            found.faults[0].contains("must be no-map"),
+            "{:?}",
+            found.faults
+        );
+    }
 }
 
 fn exit_of(fixture: &str, label: &str, test: &str) -> i32 {
@@ -303,5 +326,137 @@ fn a_cut_that_would_hold_an_identifier_is_not_printed() {
         &compiled(&changed, "unprinted"),
         &lab("tests/host/reserved-ranges-keep.toml"),
     );
+    assert_eq!(code, reserved_ranges::UNREAD);
+}
+
+const OUR_WIFI: &str = "/soc@0/wifi@18800000";
+const PHONE_WIFI: &str = "/soc/qcom,icnss@18800000";
+
+fn supplies_of(dts: &str, node: &str, test: &str) -> Result<Node, String> {
+    supplies::read(&fs::read(compiled(dts, test)).unwrap(), node)
+}
+
+fn phone_supplies(test: &str) -> BTreeMap<String, Volts> {
+    let node = supplies_of(&text(&phone_cut()), PHONE_WIFI, &format!("{test}-phone"));
+    let Ok(Node::Enabled(supplies)) = node else {
+        panic!("{node:?}");
+    };
+    supplies
+}
+
+/// What fails in our Wi-Fi node's supplies after `from` is changed to `to` in our captured tree.
+fn supply_faults_after(from: &str, to: &str, test: &str) -> Vec<String> {
+    let as_captured = text(&here("tests/fixtures/ours-wifi.dts"));
+    assert!(as_captured.contains(from), "{from}: not in the fixture");
+    let node = supplies_of(&as_captured.replacen(from, to, 1), OUR_WIFI, test);
+    let Ok(Node::Enabled(ours)) = node else {
+        panic!("{node:?}");
+    };
+    supplies::judge(&ours, &phone_supplies(test))
+        .into_iter()
+        .filter_map(|(right, detail)| (!right).then_some(detail))
+        .collect()
+}
+
+#[test]
+fn the_phones_wifi_node_asks_for_these_voltages() {
+    // the running fdt (sha256 b15ec009...): regulator-l5, -l7-pin-ctrl, -l17-pin-ctrl, -l25-pin-ctrl
+    let expected = [
+        ("vdd-0.8-cx-mx-supply", (800_000, 800_000)),
+        ("vdd-1.3-rfa-supply", (1_304_000, 1_304_000)),
+        ("vdd-1.8-xo-supply", (1_800_000, 1_800_000)),
+        ("vdd-3.3-ch0-supply", (3_104_000, 3_312_000)),
+    ];
+    let read: Vec<(String, Volts)> = phone_supplies("asks").into_iter().collect();
+    assert_eq!(
+        read,
+        expected.map(|(name, volts)| (name.to_string(), Ok(volts)))
+    );
+}
+
+#[test]
+fn our_wifi_node_asks_for_the_phones_voltages() {
+    assert_eq!(
+        supply_faults_after("okay", "okay", "same"),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn another_voltage_of_ours_fails() {
+    // l17 at 1.300 V where the phone gives 1.304 V
+    let faults = supply_faults_after(
+        "regulator-min-microvolt = <0x0013e5c0>;",
+        "regulator-min-microvolt = <0x0013d620>;",
+        "voltage",
+    );
+    assert_eq!(
+        faults,
+        ["vdd-1.3-rfa-supply: ours 1300000..1304000 uV, the phone's 1304000..1304000 uV"]
+    );
+}
+
+#[test]
+fn a_supply_only_one_side_names_fails() {
+    let faults = supply_faults_after("vdd-1.8-xo-supply", "vdd-1.8-other-supply", "named");
+    assert_eq!(
+        faults,
+        [
+            "vdd-1.8-other-supply: the phone's node names no such supply",
+            "vdd-1.8-xo-supply: the phone's node names it, ours does not"
+        ]
+    );
+}
+
+#[test]
+fn a_supply_that_names_no_regulator_fails() {
+    let faults = supply_faults_after("phandle = <0x000000b1>;", "", "dangling");
+    assert_eq!(faults.len(), 1, "{faults:?}");
+    assert!(faults[0].contains("not read (names no node)"), "{faults:?}");
+}
+
+fn supplies_exit(ours: &str, phone: &str, test: &str) -> i32 {
+    supplies::run(&supplies::Files {
+        ours: compiled(ours, &format!("{test}-exit-ours")),
+        ours_node: OUR_WIFI.into(),
+        phone: compiled(phone, &format!("{test}-exit-phone")),
+        phone_node: PHONE_WIFI.into(),
+        asked: Asked {
+            name: "test".into(),
+            label: test.into(),
+        },
+    })
+}
+
+#[test]
+fn ci_reads_supplies_by_its_exit_code() {
+    let ours = text(&here("tests/fixtures/ours-wifi.dts"));
+    let phone = text(&phone_cut());
+    assert_eq!(supplies_exit(&ours, &phone, "equal"), 0);
+    let disabled = ours.replace("status = \"okay\";", "status = \"disabled\";");
+    assert_eq!(supplies_exit(&disabled, &phone, "off"), 0);
+    // the phone's node with no supply of its own: every one of ours is one the phone lacks
+    let bare = phone.replace("-supply = <", "-unsupplied = <");
+    assert_eq!(supplies_exit(&ours, &bare, "bare"), 1);
+}
+
+#[test]
+fn a_disabled_node_of_ours_sets_no_voltage_and_a_missing_one_is_not_read() {
+    let captured = text(&here("tests/fixtures/ours-wifi.dts"));
+    let disabled = captured.replace("status = \"okay\";", "status = \"disabled\";");
+    assert_eq!(
+        supplies_of(&disabled, OUR_WIFI, "disabled"),
+        Ok(Node::Disabled)
+    );
+    let code = supplies::run(&supplies::Files {
+        ours: compiled(&captured, "missing"),
+        ours_node: "/soc@0/no-such-node".into(),
+        phone: compiled(&text(&phone_cut()), "missing-phone"),
+        phone_node: PHONE_WIFI.into(),
+        asked: Asked {
+            name: "test".into(),
+            label: "missing".into(),
+        },
+    });
     assert_eq!(code, reserved_ranges::UNREAD);
 }

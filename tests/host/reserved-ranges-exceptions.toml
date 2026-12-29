@@ -6,3 +6,9 @@ name = "rmtfs_mem"
 range = [0x88f00000, 0x200000]
 reason = "the phone allocates it at run time: its qcom,rmtfs_sharedmem@0 is reg <0x0 0x200000>, address 0; mainline's msm8998.dtsi fixes it, in DRAM no other processor holds"
 source = "research walleye-reserved-ranges; phone fdt b15ec009 node qcom,rmtfs_sharedmem@0"
+
+[[range]]
+name = "wlan_msa_mem"
+range = [0x89200000, 0x100000]
+reason = "the phone allocates it at run time: its icnss node asks for 1 MiB (qcom,wlan-msa-memory = <0x100000>) and reserves no range; topic/walleye-wifi-wcn3990 fixes it, in DRAM the phone's tree reserves for nobody"
+source = "research walleye-reserved-ranges; phone fdt b15ec009 node qcom,icnss@18800000"
