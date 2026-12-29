@@ -922,6 +922,14 @@ pub fn writes_the_packs_own_files(plan: &Table, folder: &Path) -> Result<(), Str
 /// What the pinned image-install, the lab's (bin/install-image-install.sh), prints of `plan` when asked for its dry
 /// run, which runs and writes nothing.
 pub fn pinned_dry_run(lab: &Path, plan: &Path) -> Result<String, String> {
+    pinned(
+        lab,
+        &["run", "now", "--plan", &plan.to_string_lossy(), "--dry-run"],
+    )
+}
+
+/// What the lab's pinned image-install (bin/install-image-install.sh) prints of `args`, run in the lab.
+pub fn pinned(lab: &Path, args: &[&str]) -> Result<String, String> {
     // the script takes another number from the environment; here the pin is meant
     let install = [
         "-u",
@@ -930,11 +938,7 @@ pub fn pinned_dry_run(lab: &Path, plan: &Path) -> Result<String, String> {
         "bin/install-image-install.sh",
     ];
     let image_install = text("env", &install, lab)?;
-    let printed = said(
-        &image_install,
-        &["run", "now", "--plan", &plan.to_string_lossy(), "--dry-run"],
-        lab,
-    )?;
+    let printed = said(&image_install, args, lab)?;
     Ok(String::from_utf8_lossy(&printed).into_owned())
 }
 

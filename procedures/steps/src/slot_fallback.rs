@@ -129,10 +129,10 @@ pub fn tries_said(said: &str, other: &str) -> Result<u64, String> {
 }
 
 /// The name of the environment variable the plan says image-install reads the device's serial from (`[install] serial_env`, from device.toml's `[device] serial_env`).
-fn serial_env_of(plan: &str) -> Result<String, String> {
+pub(crate) fn serial_env_of(plan: &str) -> Result<String, String> {
     let plan: toml::Table = plan
         .parse()
-        .map_err(|e| format!("the fall-back plan is not TOML: {e}"))?;
+        .map_err(|e| format!("the plan is not TOML: {e}"))?;
     plan.get("install")
         .and_then(|i| i.get("serial_env"))
         .and_then(Value::as_str)
@@ -142,7 +142,7 @@ fn serial_env_of(plan: &str) -> Result<String, String> {
 }
 
 /// The file and the sha256 of the plan's image `name`.
-fn image_of(plan: &toml::Table, name: &str) -> Result<(String, String), String> {
+pub(crate) fn image_of(plan: &toml::Table, name: &str) -> Result<(String, String), String> {
     let row = plan
         .get("install")
         .and_then(|i| i.get("image"))

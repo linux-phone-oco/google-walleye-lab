@@ -47,6 +47,9 @@ fn plans_again(device: &str, pack: &str) -> Result<(), String> {
     // image-install reads each plan's files by their whole paths, so the pack's is one too
     let pack = std::fs::canonicalize(pack).map_err(|e| format!("{pack}: {e}"))?;
     let work = Work::fresh(&facts)?;
+    if keep::is_a_write_pack(&pack) {
+        return write_pack_again(&facts, &pack, &image_install, work);
+    }
     let set = work.dir("set")?;
     let folder = plan::plans_again(&pack, &set, &mut facts, &image_install, |facts, start| {
         plan::the_packs_hour(facts, &pack, start)
@@ -59,6 +62,28 @@ fn plans_again(device: &str, pack: &str) -> Result<(), String> {
     })?;
     work.remove()?;
     println!("kept: {}", folder.display());
+    Ok(())
+}
+
+/// A kept write pack made again: the same images, a new write declaration of this lab's device.toml and its plans.
+fn write_pack_again(
+    facts: &Facts,
+    pack: &std::path::Path,
+    image_install: &std::path::Path,
+    work: Work,
+) -> Result<(), String> {
+    let manifest = std::fs::read_to_string(&facts.device)
+        .map_err(|e| format!("{}: {e}", facts.device.display()))?;
+    itself::starts_as_declared(pack, &manifest, facts)?;
+    let declaration = itself::plan_declaration(&manifest)?;
+    let planning = keep::Planning {
+        declaration: &declaration,
+        image_install,
+    };
+    let kept = keep::the_write_pack_again(facts, pack, &planning, &work)?;
+    plan::writes_only(&kept, image_install)?;
+    work.remove()?;
+    println!("kept: {}", kept.folder.display());
     Ok(())
 }
 
@@ -89,7 +114,10 @@ fn made_in(facts: &Facts, work: &Work) -> Result<(), String> {
         &ramdisk,
         &boot,
         &init.declaration,
-        &plan_declaration,
+        &keep::Planning {
+            declaration: &plan_declaration,
+            image_install: &tools.image_install,
+        },
         work,
     )?;
     plan::writes_only(&kept, &tools.image_install)?;

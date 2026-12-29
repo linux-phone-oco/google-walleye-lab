@@ -66,6 +66,13 @@ pub fn in_a_folder_named_by_content(
     settled(&set, folder, &sums)
 }
 
+/// What a write pack's plans are made from and by: the write declaration, and the pinned image-install. Both name the
+/// pack's folder, so that a changed declaration or a new pin is a new folder, never the plans of the old one.
+pub struct Planning<'a> {
+    pub declaration: &'a str,
+    pub image_install: &'a Path,
+}
+
 /// The set of the image that starts by itself: its boot and ramdisk, the proven root and image set beside them and
 /// the declarations it was made from, in `OUT/self-start/SHA12`.
 pub fn the_image_that_starts_by_itself(
@@ -74,11 +81,10 @@ pub fn the_image_that_starts_by_itself(
     ramdisk: &Ramdisk,
     boot: &(PathBuf, Sum),
     declaration: &str,
-    plan_declaration: &str,
+    planning: &Planning,
     work: &Work,
 ) -> Result<Kept, String> {
     let set = work.dir("set")?;
-    let mut sums = String::new();
     let (image, sum) = boot;
     copy(image, &set.join("boot.img"))?;
     copy(&ramdisk.path, &set.join("ramdisk"))?;
@@ -98,12 +104,63 @@ pub fn the_image_that_starts_by_itself(
         &itself::image_set(&proven_set, &facts.image, image, sum)?,
     )?;
     write(&set.join("device.toml"), declaration)?;
-    write(&set.join("plan-device.toml"), plan_declaration)?;
+    kept_by_content(facts, &set, planning)
+}
+
+/// A write pack: the image that starts by itself, kept with its write plan and no plan of a start from memory.
+pub fn is_a_write_pack(pack: &Path) -> bool {
+    pack.join("plan-device.toml").is_file() && !pack.join("install.toml").exists()
+}
+
+/// A kept write pack made again for what the pinned image-install and the lab's declaration say now: its images and
+/// the declaration its boot.img was made from, unchanged, in a folder of its own for the new write declaration and
+/// image-install. The pack is held to its own sums first, and nothing of it is written.
+pub fn the_write_pack_again(
+    facts: &Facts,
+    pack: &Path,
+    planning: &Planning,
+    work: &Work,
+) -> Result<Kept, String> {
+    run::ran(
+        Command::new("sha256sum")
+            .args(["-c", "--quiet", "SHA256SUMS"])
+            .current_dir(pack),
+    )
+    .map_err(|e| {
+        format!(
+            "{} is not as it was kept (the files it names are above): {e}",
+            pack.display()
+        )
+    })?;
+    let set = work.dir("set")?;
+    for name in ["boot.img", "ramdisk", "rootfs.img", "root.tar.gz"] {
+        run::ran(
+            Command::new("cp")
+                .arg("--reflink=auto")
+                .arg(pack.join(name))
+                .arg(set.join(name)),
+        )?;
+    }
+    for name in ["image-set.json", "device.toml"] {
+        copy(&pack.join(name), &set.join(name))?;
+    }
+    kept_by_content(facts, &set, planning)
+}
+
+/// The set of a write pack with the write declaration, what plans it and the NOTE, its files' sums listed in
+/// SHA256SUMS, in `OUT/self-start/SHA12` named by that list.
+fn kept_by_content(facts: &Facts, set: &Path, planning: &Planning) -> Result<Kept, String> {
+    write(&set.join("plan-device.toml"), planning.declaration)?;
+    write(
+        &set.join("planned-by"),
+        &format!("image-install {}\n", Sum::of_file(planning.image_install)?),
+    )?;
     // the note is among the sums: a changed word to the keeper is a new folder
     write(
         &set.join("NOTE"),
         &note_of_the_image_that_starts_by_itself(facts),
     )?;
+    let mut sums = String::new();
     for name in [
         "boot.img",
         "ramdisk",
@@ -112,6 +169,7 @@ pub fn the_image_that_starts_by_itself(
         "image-set.json",
         "device.toml",
         "plan-device.toml",
+        "planned-by",
         "NOTE",
     ] {
         sums.push_str(&format!("{}  {name}\n", Sum::of_file(&set.join(name))?));
@@ -121,7 +179,7 @@ pub fn the_image_that_starts_by_itself(
         .out
         .join("self-start")
         .join(Sum::of(sums.as_bytes()).short());
-    settled(&set, folder, &sums)
+    settled(set, folder, &sums)
 }
 
 /// What the keeper of a start from memory has to know, beside the plans.
@@ -135,7 +193,7 @@ fn note_of_the_root(facts: &Facts) -> String {
 /// What the keeper of the first write has to know, beside the plan.
 fn note_of_the_image_that_starts_by_itself(facts: &Facts) -> String {
     format!(
-        "walleye's image that starts from {partition} by itself, and its write (tools/walleye-debian-root --self-start). It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n\nThe plan (install-steps.toml) writes system_{{other}} and boot_{{other}} and nothing else. {{other}} is the slot the phone is not on: the plan names slot a as its target and slot b as kept, so image-install refuses a run from slot a, which would overwrite Android on slot b, before anything is written. Run it only through the promote procedure, or on a go that names as its condition that the current slot reads b (`adb shell getprop ro.boot.slot_suffix` says _b). It activates and starts nothing. The procedure then sends `fastboot set_active a`, which clears slot b's ACTIVE flag and leaves b's contents and marks as they are.\n\nA first start that enters no root waits in the bootloader; one restart from there should land on b (inferred from run 39's spent try, not seen).\n\nThe root writes its own lease while ssh.service is active (parts/up.toml), so a start from this image stays up while it is well. A keeper plan that leaves it running must stop lpoco-up.timer or restart the phone, or the root stays up.\n",
+        "walleye's image that starts from {partition} by itself, and its write (tools/walleye-debian-root --self-start). It holds neard (GPL-2.0-only) and walleye's kernel package: not to be passed on.\n\nThe plan (install-steps.toml) writes system_{{other}} and boot_{{other}} and nothing else. {{other}} is the slot the phone is not on: the plan names slot a as its target and slot b as kept, so image-install refuses a run from slot a, which would overwrite Android on slot b, before anything is written. Run it only through the promote procedure, or on a go that names as its condition that the current slot reads b (`adb shell getprop ro.boot.slot_suffix` says _b). It activates and starts nothing. The procedure then sends `fastboot set_active a`, which clears slot b's ACTIVE flag and leaves b's contents and marks as they are.\n\nThe put-back plan (install-steps-put-back.toml) writes the same two, to put this image back into the slot after a later promote failed: it says the battery and goes on whatever it reads ([install.battery] not_passed), where the write plan refuses under the floor.\n\nA first start that enters no root waits in the bootloader; one restart from there should land on b (inferred from run 39's spent try, not seen).\n\nThe root writes its own lease while ssh.service is active (parts/up.toml), so a start from this image stays up while it is well. A keeper plan that leaves it running must stop lpoco-up.timer or restart the phone, or the root stays up.\n",
         partition = facts.itself.partition,
     )
 }

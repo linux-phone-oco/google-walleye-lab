@@ -289,7 +289,8 @@ fn left_running(start: &str) -> Result<String, String> {
 
 /// The write plan of the image that starts by itself, by the pinned image-install from the set's own declaration and
 /// image set: install-steps.toml, checked and its dry run kept. The plan of a start from memory it makes beside it is
-/// taken away, since this image starts from storage.
+/// taken away, since this image starts from storage. Beside them the put-back of the same two writes, made by
+/// `plan now --put-back`: install-steps-put-back.toml with its own dry run.
 pub fn writes_only(kept: &Kept, image_install: &Path) -> Result<(), String> {
     let declaration = kept.folder.join("plan-device.toml");
     let plan = kept.folder.join("install-steps.toml");
@@ -319,7 +320,52 @@ pub fn writes_only(kept: &Kept, image_install: &Path) -> Result<(), String> {
         image_install,
         &plan,
         "dry-run.txt",
+    )?;
+    the_put_back(kept, image_install, &declaration, &named)
+}
+
+/// The put-back of a promote that failed (lpoco-promote's `previous_plan`): the same two writes, whose plan says the
+/// battery and goes on.
+fn the_put_back(
+    kept: &Kept,
+    image_install: &Path,
+    declaration: &Path,
+    named: &Path,
+) -> Result<(), String> {
+    let plan = kept.folder.join("install-steps-put-back.toml");
+    written_whole(&kept.folder.join("put-back.log"), |log| {
+        run::logged(
+            Command::new(image_install)
+                .args(["plan", "now", "--put-back", "--device"])
+                .arg(declaration)
+                .arg("--set")
+                .arg(kept.folder.join("image-set.json")),
+            log,
+        )
+    })?;
+    let made = read(&plan)?;
+    only_the_two_writes(&made, named)
+        .and_then(|()| goes_on_under_the_floor(&made))
+        .map_err(|e| format!("{}: {e}", plan.display()))?;
+    checked_and_dry_run(
+        declaration,
+        &kept.folder,
+        image_install,
+        &plan,
+        "dry-run-put-back.txt",
     )
+}
+
+/// A put-back that stopped under the battery floor would leave the slot unwritten.
+fn goes_on_under_the_floor(plan: &str) -> Result<(), String> {
+    let plan: toml::Table = plan.parse().map_err(|e| format!("no TOML: {e}"))?;
+    let said = plan
+        .get("install")
+        .and_then(|i| i.get("battery")?.get("not_passed")?.as_str());
+    if said != Some("goes on") {
+        return Err("it does not say [install.battery] not_passed = \"goes on\"".into());
+    }
+    Ok(())
 }
 
 /// The two writes of the image that starts by itself, as image-install's plan says them, and the slot rules the plan
@@ -641,6 +687,88 @@ mod tests {
         }
         std::fs::remove_file(pack.join("install-hour.toml")).unwrap();
         assert!(again().unwrap_err().contains("install-hour.toml"));
+        std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn a_write_pack_is_kept_again_whole_with_its_write_and_put_back_plans_and_the_old_one_is_not_written(
+    ) {
+        let base = std::env::temp_dir().join(format!("write-pack-again-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let pack = base.join("pack");
+        std::fs::create_dir_all(&pack).unwrap();
+        let tool = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let lab = tool.join("../../device.toml").canonicalize().unwrap();
+        // the set the stand-in makes each plan of: the pinned release's write plan without its declaration's table
+        let (from, to) = (
+            MADE.find("[install.declaration]").unwrap(),
+            MADE.find("[install.from_android]").unwrap(),
+        );
+        let set = format!("{}{}", &MADE[..from], &MADE[to..]);
+        let files = [
+            ("boot.img", "boot"),
+            ("ramdisk", "ramdisk"),
+            ("rootfs.img", "rootfs"),
+            ("root.tar.gz", "root"),
+            ("image-set.json", set.as_str()),
+            ("device.toml", "[boot]\n"),
+            ("plan-device.toml", "old declaration\n"),
+            ("NOTE", "old note\n"),
+        ];
+        let mut sums = String::new();
+        for (name, text) in files {
+            std::fs::write(pack.join(name), text).unwrap();
+            sums += &format!("{}  {name}\n", crate::sum::Sum::of(text.as_bytes()));
+        }
+        std::fs::write(pack.join("SHA256SUMS"), sums).unwrap();
+        assert!(crate::keep::is_a_write_pack(&pack));
+        let text = std::fs::read_to_string(&lab).unwrap();
+        let mut facts = Facts::of(&lab, &text).unwrap();
+        facts.out = base.join("out");
+        let work = crate::work::Work::fresh(&facts).unwrap();
+
+        let fake = tool.join("tests/fixtures/image-install-plan.sh");
+        let planning = crate::keep::Planning {
+            declaration: "new declaration\n",
+            image_install: &fake,
+        };
+        let kept = crate::keep::the_write_pack_again(&facts, &pack, &planning, &work).unwrap();
+        assert_eq!(
+            kept.folder.parent(),
+            Some(facts.out.join("self-start").as_path())
+        );
+        let now = |name: &str| std::fs::read_to_string(kept.folder.join(name)).unwrap();
+        assert_eq!(now("plan-device.toml"), "new declaration\n");
+        assert_eq!(now("rootfs.img"), "rootfs");
+        assert!(now("NOTE").contains("install-steps-put-back.toml"));
+        assert_eq!(
+            std::fs::read_to_string(pack.join("plan-device.toml")).unwrap(),
+            "old declaration\n"
+        );
+        writes_only(&kept, &fake).unwrap();
+        assert!(now("install-steps-put-back.toml").contains("# put back"));
+        assert!(kept.folder.join("dry-run-put-back.txt").exists());
+
+        // another image-install, another folder: its plans are never the old one's
+        let other = base.join("image-install-other");
+        std::fs::write(
+            &other,
+            std::fs::read_to_string(&fake).unwrap() + "# other\n",
+        )
+        .unwrap();
+        let pinned = crate::keep::Planning {
+            image_install: &other,
+            ..planning
+        };
+        let again = crate::keep::the_write_pack_again(&facts, &pack, &pinned, &work).unwrap();
+        assert_ne!(again.folder, kept.folder);
+
+        // a pack that is not as it was kept is not taken
+        std::fs::write(pack.join("boot.img"), "another boot").unwrap();
+        let refused = crate::keep::the_write_pack_again(&facts, &pack, &pinned, &work)
+            .err()
+            .unwrap();
+        assert!(refused.contains("is not as it was kept"), "{refused}");
         std::fs::remove_dir_all(&base).unwrap();
     }
 

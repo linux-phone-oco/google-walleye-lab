@@ -147,13 +147,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: the check proves itself on captured text (the tag without the UFS topic, proven/3's root, a plan that flashes are refused), clippy clean, then reads device.toml (the kernel clone and the built image are not in CI - its checks of them say not known yet, exit 2)
+      - name: the check proves itself on captured text (the tag without the UFS topic, proven/3's root, a plan that flashes are refused), clippy clean, then reads device.toml (the kernel clone and the built image are not in CI - its checks of them say not known yet, exit 2) and asks the pinned image-install whether it still makes the reviewed first write (stand-in images)
         run: |
           cd tools/walleye-proven-image
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo run --locked -q -- --image proven-4 --lab ../.. || [ $? = 2 ]
+          cargo run --locked -q -- --reviewed-write --lab ../..
   dtb-crossover:
     name: the crossover tool lays a group over a dtb (the decompiled base, the group appended, compiled again)
     runs-on: ubuntu-latest

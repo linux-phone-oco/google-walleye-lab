@@ -32,6 +32,8 @@ walleye-gpt = { path = "../../tools/walleye-gpt" }
 flate2 = "1.1.11"
 # the guided touch test hashes the frame it sent, to compare with the hash the phone reads back from its framebuffer
 sha2 = "0.11"
+# the declaration a write pack's plans are held to is asked of the tool that packs it (itself::plan_declaration): the put-back plan's way-back check
+walleye-debian-root = { path = "../../tools/walleye-debian-root" }
 # an image's own module list is read on the host: the boot image by osfact's reader of its format, as lpoco-attended re-exports it (lpoco_attended::osfact), its xz ramdisk, the newc archive
 xz2 = "0.1"
 cpio = "0.5"

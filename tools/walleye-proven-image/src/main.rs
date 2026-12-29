@@ -5,6 +5,7 @@
 
 mod cli;
 mod read;
+mod reviewed;
 mod write;
 
 use argenv_resolve::InputResolveExt;
@@ -74,23 +75,32 @@ fn main() {
         return;
     }
     let strict = C::STRICT.get_from(&r).unwrap_or(false);
-    match (C::IMAGE.get_from(&r), C::WRITE_PACK.get_from(&r)) {
-        (Some(image), None) => read_the_image(
+    let reviewed = C::REVIEWED_WRITE.get_from(&r).unwrap_or(false);
+    match (C::IMAGE.get_from(&r), C::WRITE_PACK.get_from(&r), reviewed) {
+        (Some(image), None, false) => read_the_image(
             &image,
             strict,
             C::LAB.get_from(&r),
             C::KERNEL_REPO.get_from(&r),
             C::BUILD.get_from(&r),
         ),
-        (None, Some(pack)) => read_the_first_write(&pack, strict, C::LAB.get_from(&r)),
+        (None, Some(pack), false) => read_the_first_write(&pack, strict, C::LAB.get_from(&r)),
+        (None, None, true) => read_the_reviewed_write(strict, C::LAB.get_from(&r)),
         _ => {
             eprintln!(
-                "walleye-proven-image: exactly one of --image NAME and --write-pack DIR is required\n\n{}",
+                "walleye-proven-image: exactly one of --image NAME, --write-pack DIR and --reviewed-write is required\n\n{}",
                 cli::usage()
             );
             std::process::exit(64);
         }
     }
+}
+
+fn read_the_reviewed_write(strict: bool, lab: Option<String>) {
+    let lab = lab.unwrap_or_else(|| ".".into());
+    let found = reviewed::made_by_the_pin(Path::new(&lab));
+    println!("{}", found.line(reviewed::NAME));
+    say_the_verdict("the reviewed first write", &[found], strict);
 }
 
 fn read_the_image(

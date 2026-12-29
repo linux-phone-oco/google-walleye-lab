@@ -254,21 +254,15 @@ impl Made {
             scratch(&format!("{name}-packs")),
         );
         let manifest = fs::read_to_string(repo().join("device.toml")).unwrap();
-        // a first write starts from a proven root: proven-9's here, whatever the tool packs now
-        let packed = table(&manifest)["procedures"]["walleye-debian-root"]["image"]
+        // the write's root is the promote candidate's: the made-up one here
+        let lab_says = table(&manifest);
+        let candidate = lab_says["procedures"]["promote"]["candidate"]
             .as_str()
-            .unwrap()
-            .to_string();
-        let manifest = with(
-            &manifest,
-            &format!("image = \"{packed}\""),
-            "image = \"proven-9\"",
-        );
-        let proven = table(&manifest)["images"]["proven-9"]["root_sha256"]
+            .unwrap();
+        let judged = lab_says["images"][candidate]["root_sha256"]
             .as_str()
-            .unwrap()
-            .to_string();
-        let manifest = with(&manifest, &proven, &sum(b"the proven root"));
+            .unwrap();
+        let manifest = with(&manifest, judged, &sum(b"the proven root"));
         write(&lab.join("device.toml"), &manifest);
         write(&lab.join("tests/host/proven-images.toml"), "");
         let stand_in = lab.join("image-install-stand-in");
@@ -441,12 +435,13 @@ fn a_pack_whose_init_is_not_the_one_the_lab_declares_now_fails() {
 #[test]
 fn a_first_write_of_a_root_no_run_proved_fails() {
     let made = Made::new("unproven-root");
+    // the part the candidate brought, without its run
     made.change(
         &made.lab.join("device.toml"),
-        "name = \"up\"\nrun = \"78\"\n",
-        "name = \"up\"\n",
+        "name = \"shutdown-ends/sysrq\"\nrun = \"81\"\n",
+        "name = \"shutdown-ends/sysrq\"\n",
     );
-    made.fails("brings up, which has no run");
+    made.fails("brings shutdown-ends/sysrq, which has no run");
 }
 
 #[test]
@@ -461,14 +456,14 @@ fn a_pack_made_from_a_declaration_the_lab_no_longer_makes_fails() {
 }
 
 #[test]
-fn a_pack_whose_root_is_not_the_proven_one_or_whose_files_differ_from_the_plan_fails() {
+fn a_pack_whose_root_is_not_the_candidates_or_whose_files_differ_from_the_plan_fails() {
     let made = Made::new("other-root");
     made.change(
         &made.lab.join("device.toml"),
         &sum(b"the proven root"),
         &"3".repeat(64),
     );
-    made.fails("not the proven root");
+    made.fails("not the promote candidate's");
 
     let made = Made::new("other-boot");
     fs::write(made.pack.join("boot.img"), b"another boot").unwrap();

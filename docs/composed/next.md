@@ -150,7 +150,9 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `lease-reach-typed-again` | open | walleye-bootimage | lease_reach is typed again beside lpoco-health's REACH_S and follows it by hand |
 | - | `promote-table-says-two-things` | open | walleye-bootimage | [procedures.promote] says NOT RUNNABLE YET and mark not known beside a default written and marked; AGENTS.md types the default again |
 | - | `walleye-build-steps-in-rust` | open | walleye-bootimage | The kernel, dtb and ramdisk steps of a walleye image are a tool's verbs, not shell records copied from the last image's folder |
+| - | `walleye-cpu-clock-at-bootloader-rate` | open | walleye-bootimage | walleye's CPUs may run at the bootloader's clock: measure each core's rate |
 | - | `walleye-disp-snapshot-null-oops` | open | walleye-display-s6e3fa5 | Display: a NULL oops in dpu_crtc_duplicate_state from msm_disp_snapshot_capture_state right after SMMU faults |
+| - | `walleye-door-user-manager-at-each-login` | open | walleye-bootimage | walleye's cold door call waits 9.6 s on user@0 loading its units at each login |
 | - | `walleye-fuel-gauge-charge-counter` | open | walleye-bootimage | walleye's battery supply gives no charge counter: CHARGE_COUNTER and CHARGE_FULL are missing from the RFC fuel gauge driver |
 | - | `walleye-haptics-felt` | open | walleye-audio-haptics | The Pixel 2 vibrates and a person feels it |
 | - | `walleye-ipa-shutdown-with-modem-live` | open | walleye-bootimage | A restart with the modem live tears ipa down under it: GSI timeouts, 2 kernel WARNINGs, about 4 s, once minutes |

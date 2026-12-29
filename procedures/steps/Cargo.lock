@@ -329,7 +329,7 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "shlex",
  "toml",
 ]
@@ -342,7 +342,7 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
 ]
 
 [[package]]
@@ -389,9 +389,18 @@ dependencies = [
  "lpoco-manifest",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "signal-hook",
  "toml",
+]
+
+[[package]]
+name = "lpoco-lease-petter"
+version = "0.4.1"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-lease-petter-v0.4.1#5b7fa44e127a55dee32b41d89226c98b4840933a"
+dependencies = [
+ "argenv-resolve",
+ "libc",
 ]
 
 [[package]]
@@ -477,7 +486,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha1",
- "sha2",
+ "sha2 0.11.1",
  "toml",
 ]
 
@@ -647,6 +656,17 @@ dependencies = [
 
 [[package]]
 name = "sha2"
+version = "0.10.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "digest 0.10.7",
+]
+
+[[package]]
+name = "sha2"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19"
@@ -790,6 +810,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "walleye-debian-root"
+version = "0.1.0"
+dependencies = [
+ "argenv-resolve",
+ "cpio",
+ "lpoco-lease-petter",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "toml",
+ "toml_edit",
+ "xz2",
+]
+
+[[package]]
 name = "walleye-glass-health"
 version = "0.1.0"
 dependencies = [
@@ -826,9 +861,10 @@ dependencies = [
  "ctrlc",
  "flate2",
  "lpoco-attended",
- "sha2",
+ "sha2 0.11.1",
  "signal-hook",
  "toml",
+ "walleye-debian-root",
  "walleye-glass-health",
  "walleye-gpt",
  "walleye-images-complete",
