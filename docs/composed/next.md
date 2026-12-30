@@ -144,7 +144,9 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 70 | `walleye-claim-test-layer-boots` | open | walleye-first-fastboot-boot | Claim the bring-up step test-layer-boots when the test layer reports booted=test on walleye |
 | 90 | `walleye-camera-camss-diff` | open | camera-rear | Camera: diff wahoo downstream camera dtsi against sdm660 camss tables (host only), then port |
 | 95 | `walleye-fingerprint-spi-hwid` | open | fingerprint | Fingerprint: read the sensor's HWID over SPI from a test kernel (one try), find the QUP and whether TrustZone blocks it |
+| - | `battery-comment-says-not-known-after-run-89` | open | walleye-bootimage | [install.battery]'s comment says NOT KNOWN YET after run 89 asked the battery through a plan three times |
 | - | `end-state-and-battery-rule-disagree` | open | walleye-bootimage | The keeper's end state is our root on slot a, while the battery rule beside it reads only Android and fastboot |
+| - | `image-install-stood-in-by-shell-in-kept-tests` | open | walleye-bootimage | Kept tests stand image-install in by hand-written shell with sed, where the pinned tool is there |
 | - | `kernel-b4-config-in-lane` | open |  | The lane's b4 config takes the pack's lines (rust-ide-check b4-config: prep-perpatch-check-cmd set to the gate's own checkpatch command) and adds only the lane's recipients; b4 am for FROMLIST topics; sending stays the author's word |
 | - | `kernel-gate-in-walleye-land-check` | open |  | The walleye lane's land-check runs the kernel gate (lab-tools' kernel check verb, which runs the pack's rust-ide-check) for each topic with an upstream item and refuses on a finding; trailers: upstream-bound commits carry Assisted-by naming the tools the run record shows, no agent Signed-off-by, no Co-Authored-By (the author: 'yes, obviously') |
 | - | `lease-reach-typed-again` | open | walleye-bootimage | lease_reach is typed again beside lpoco-health's REACH_S and follows it by hand |
@@ -161,4 +163,5 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `walleye-ramoops-across-restart` | open | walleye-first-fastboot-boot | Keep a crash log across a restart in the phone's second ramoops ranges (alt_ramoops 0xa3800000, ramoops_meta 0xaffff000) |
 | - | `walleye-strict-check-before-land` | open | walleye-bootimage | The strict check of a new pack can pass only after its declaration lands |
 | - | `walleye-tools-ask-the-manifest-crates` | open | walleye-bootimage | walleye's new tools parse device.toml themselves where lpoco-manifest and lpoco-promote hold the types |
+| - | `write-pack-names-typed-in-three-crates` | open | walleye-bootimage | The write pack's file names and the battery's 'goes on' word are typed again in three crates |
 
